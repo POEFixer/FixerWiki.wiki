@@ -11,7 +11,7 @@
 | # | Section | Description |
 |:--|:--------|:------------|
 | 1 | [Getting Started](#1-getting-started) | Prerequisites, project setup, folder structure |
-| 2 | [Plugin Lifecycle](#2-plugin-lifecycle) | Load → Enable → Frame Loop → Disable → Unload |
+| 2 | [Plugin Lifecycle](#2-plugin-lifecycle) | Load, Enable, Frame Loop, Disable, Unload |
 | 3 | [IPlugin Interface](#3-iplugin-interface-reference) | All virtual methods |
 | 4 | [PluginContext API](#4-plugincontext-api-reference) | Function pointers for game data access (v1-v4) |
 | 5 | [Data Structures](#5-data-structures-reference) | All PluginSDK structs and enums |
