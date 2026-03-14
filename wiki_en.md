@@ -973,20 +973,52 @@ The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functi
 
 #### Kill Counter
 
-A comprehensive kill/chest/death tracking overlay.
+A comprehensive kill/chest/death tracking overlay with persistent statistics.
 
-- **Monster Kill Tracking:** Counts killed monsters by rarity (Normal, Magic, Rare, Unique, Unknown) using disappearance-based detection.
-- **Chest Tracking:** Counts opened chests by type (Magic, Rare, Expedition, Breach, Strongbox).
-- **Death Counter:** Tracks player deaths.
-- **Per-Map Counters:** Automatic reset when entering a new area and killing the first monster (old counters remain visible until first kill in new area).
-- **Lifetime Totals:** Persistent statistics stored in a SQLite3 database.
+![Kill Counter Overlay](images/killcount_overlay.png)
+
+- **Monster Kill Tracking:** Counts killed monsters by rarity (Normal, Magic, Rare, Unique, Unknown) using disappearance-based detection — monitors entities within InnerCircle (~60 units) and OuterCircle (~120 units) zones.
+- **Chest Tracking:** Counts opened chests by type (Magic, Rare, Expedition, Breach, Strongbox) by detecting state transitions (closed → opened).
+- **Death Counter:** Tracks player deaths by monitoring HP transitions.
+- **Per-Map Counters:** Automatic reset when entering a new area. Old counters remain visible until first kill in new area.
+- **Lifetime Totals:** Persistent statistics stored in a SQLite3 database (`Plugins/KillCount/data/killcount.db`). Tracks session history per area (name, hash, level, timestamps, all counters).
 - **Overlay:**
   - Draggable when the program menu is active ("Drag to reposition" hint appears).
   - Non-interactive and title-bar-free when menu is hidden.
-  - Configurable opacity (0-100%), adjustable size.
-  - Tab bar for switching between Map and Total views.
-- **Icon Atlas:** Displays entity type icons from the shared `Resources/radar/icons.png` sprite sheet.
-- **Settings:** Configure which counters to display, opacity, overlay mode, reset buttons.
+  - Configurable opacity (0-100%).
+  - Tab bar for switching between Map and Total views (both can be enabled simultaneously).
+  - Color-coded sections: orange headers (Monsters), light blue (Chests), red (Deaths).
+- **Icon Atlas:** Displays entity type icons from the shared `Resources/radar/icons.png` sprite sheet with fallback icons for all categories.
+- **Settings:** Configure which counters to display (5 monster types + 5 chest types + deaths), opacity, overlay mode, reset buttons for map/lifetime stats.
+
+![Kill Counter Settings](images/killcount_settings.png)
+
+#### Ninja Pricer
+
+A real-time item price overlay that fetches prices from poe.ninja and displays them on ground items, inventory, and stash tabs.
+
+![NinjaPricer Ground Items](images/ninjapricer_ground.png)
+
+- **poe.ninja Integration:** Fetches prices from the Exchange API across 13 categories: Currency, Fragments, Abyss, Uncut Gems, Essences, Soul Cores, Idols, Runes, Omens (Ritual), Expedition, Liquid Emotions (Delirium), Catalysts (Breach), Lineage Support Gems.
+- **Three Display Locations:**
+  - **Ground Items:** Shows prices on dropped items in the game world. Detects stack counts (e.g., "2x Divine Orb" → doubled price). Position configurable: Top, Bottom, Left, Right of the item label.
+  - **Inventory:** Shows prices on items in the player inventory grid. Adaptive font sizing for small cells. Position configurable: corners of each cell.
+  - **Stash Tabs:** Shows prices on items in the currently open stash tab. Auto-detects stash UI and active tab index.
+- **Price Display:**
+  - Three currency modes: Divine (D), Exalted (E), Chaos (C).
+  - Color-coded: gold (>= 1 Divine), white (>= 0.1 Divine), gray (< 0.1 Divine).
+  - Adjustable text size (0.5x to 2.0x).
+- **Auto-Refresh:** Background thread fetches prices every 5-60 minutes (configurable). Manual refresh button available. Local JSON cache for offline fallback.
+- **League Detection:** Fetches current league list from poe2scout.com API. Fallback leagues: Fate of the Vaal, HC Fate of the Vaal, Standard, Hardcore.
+- **Visibility Controls:**
+  - Hide when game not focused.
+  - Hide hotkey (hold to temporarily hide overlay).
+  - Per-category toggles (enable/disable any of 13 price categories).
+- **Settings:** League selector, currency mode, text scale, display position per location, refresh interval, category toggles, hide hotkey.
+
+![NinjaPricer Inventory](images/ninjapricer_inventory.png)
+
+![NinjaPricer Settings](images/ninjapricer_settings.png)
 
 #### Example Plugin
 
