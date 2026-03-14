@@ -1,28 +1,8 @@
-[← Back to Home](Home)
+[← Home](Home)
 
 ---
 
 # Plugin Development Guide
-
-> This guide is available in English only.
-
-## Table of Contents
-
-| # | Section | Description |
-|:--|:--------|:------------|
-| 1 | [Getting Started](#1-getting-started) | Prerequisites, project setup, folder structure |
-| 2 | [Plugin Lifecycle](#2-plugin-lifecycle) | Load, Enable, Frame Loop, Disable, Unload |
-| 3 | [IPlugin Interface](#3-iplugin-interface-reference) | All virtual methods |
-| 4 | [PluginContext API](#4-plugincontext-api-reference) | Function pointers for game data access (v1-v4) |
-| 5 | [Data Structures](#5-data-structures-reference) | All PluginSDK structs and enums |
-| 6 | [ImGui Usage](#6-imgui-usage-in-plugins) | Shared context, overlay rendering, draggable pattern |
-| 7 | [Settings Persistence](#7-settings-persistence) | Recommended save/load patterns |
-| 8 | [Common Recipes](#8-common-recipes) | Code snippets for common tasks |
-| 9 | [Building and Deploying](#9-building-and-deploying) | Build settings, third-party libs, debugging |
-| 10 | [Troubleshooting](#10-troubleshooting) | Common problems and solutions |
-
----
-
 
 ## 1. Getting Started
 
@@ -1288,6 +1268,7 @@ Copy your built DLL to `Plugins/YourPlugin/YourPlugin.dll` next to the main exec
 | Kill/death detection doesn't work | Dead entities are removed from the snapshot. Use disappearance-based detection instead of HP transition. See Section 8. |
 | C2491 "dllimport function" errors | Your third-party library headers define `__declspec(dllimport)`. Create a local override header that sets the API macro to empty (see SQLite3 example in Section 9). |
 
+
 ---
 
-[← Back to Home](Home) | [English Wiki](wiki_en) | [Russian Wiki](wiki_ru)
+[← Home](Home)

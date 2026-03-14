@@ -1,34 +1,10 @@
-**Language:** English | [Русский](wiki_ru)
-
-[← Back to Home](Home)
+[← Home](Home)
 
 ---
 
 # POEFixer Wiki
 
 Welcome to the POEFixer documentation. Below is a breakdown of the program's functionality, organized by interface tabs.
-
-## Table of Contents
-
-| # | Section | Description |
-|:--|:--------|:------------|
-| 1 | [Login (Trade Browser)](#1-login-trade-browser) | Built-in browser for trade URL management |
-| 2 | [Trade](#2-trade) | Real-time WebSocket trade monitoring |
-| 3 | [Settings](#3-settings) | Game mode, scanner, theme, language |
-| 4 | [AutoPot [PoE 2]](#4-autopot-poe-2) | Automated flask usage and vitals overlay |
-| 5 | [Radar [PoE 2]](#5-radar-poe-2) | Map overlay and entity tracking |
-| 6 | [Smoother](#6-smoother) | Game performance patches |
-| 7 | [AutoCraft](#7-autocraft) | Automated item crafting |
-| 8 | [HealthBars](#8-healthbars) | Entity HP/ES bar overlay |
-| 9 | [Atlas](#9-atlas) | Atlas tree overlay and navigation |
-| 10 | [Hotkeys](#10-hotkeys-custom-hotkeys) | Advanced macro and automation system |
-| 11 | [Launcher](#11-launcher-limited-user) | Sandboxed game launching |
-| 12 | [Logs](#12-logs) | Application event monitoring |
-| 13 | [Follow Bot](#13-follow-bot) | Automatic player following |
-| 14 | [Debug [PoE 2]](#14-debug-poe-2) | Low-level memory inspection tools |
-| 15 | [Plugins](#15-plugins) | Native C++ plugin management |
-
----
 
 ---
 
@@ -57,9 +33,9 @@ Once you have configured a search on the official site (e.g., "Headhunter" with 
 
 > **Note:** If you see a "WebView2 Missing" error, the application will provide a link to download the necessary runtime from Microsoft.
 
-![Login Tab Overview](images/login_tab_overview.png)
+![Login Tab](images/login_tab_overview.png)
 
-![Adding a new trade link](images/login_add_link.png)
+![Add Link](images/login_add_link.png)
 
 ---
 
@@ -71,7 +47,7 @@ The **Trade** tab is the command center for real-time market monitoring. It util
 
 The main view displays a list of all your active trade search connections.
 
-![Trade Tab Main View](images/trade_tab_main.png)
+![Trade Tab](images/trade_tab_main.png)
 
 #### Connection List Columns
 
@@ -335,7 +311,7 @@ Customize the core behavior of the radar.
   - **Hide Outside Network Bubble:** Hides entities that are outside the server's update range to prevent "ghost" entities (stale data).
 - **Show Player Names:** Toggles the display of names above players.
 
-![Radar General Settings](images/radar_general.png)
+![Radar Settings](images/radar_general.png)
 
 #### 2. Icons
 
@@ -408,7 +384,7 @@ Toggle individual patches to disable specific graphical effects. This can signif
 - **EpkRemoval:** Removes effect packages for cleaner visuals.
 - **Camera:** Enables extended camera zoom limits (configurable via a slider).
 
-![Patches List](images/smoother_patches.png)
+![Patches](images/smoother_patches.png)
 
 #### Advanced Customization Tools
 
@@ -470,7 +446,7 @@ Go to the Smoother tab -> Specify the path to the .ggpk file -> Click Load Data 
 
 The crafting process is managed entirely through the in-game overlay window.
 
-![AutoCraft Overlay](images/autocraft_overlay.png)
+![AutoCraft](images/autocraft_overlay.png)
 
 - **Target Item:** Displays the name of the item currently selected for crafting.
 - **Currency:** A dropdown menu to select the currency type you want to use (e.g., Chaos Orb, Orb of Alteration). The tool automatically detects available currency in your inventory.
@@ -532,7 +508,7 @@ These settings apply to the entire HealthBars system or define defaults.
   - Define the percentage of HP at which the bar changes color to indicate the monster is within Culling Strike range.
   - Configurable separately for **White**, **Magic**, **Rare**, and **Unique** monsters.
 
-![HealthBars Global Settings](images/healthbars_global.png)
+![HealthBars Global](images/healthbars_global.png)
 
 ### Entity Groups
 
@@ -578,7 +554,7 @@ Customize the visual appearance with a full color picker (supports transparency)
 - **Border Thickness:** Adjusts the thickness of the black outline around the bars.
 - **Bar Gap:** Sets the vertical spacing between the HP bar and the ES bar.
 
-![HealthBars Group Config](images/healthbars_group.png)
+![HealthBars Group](images/healthbars_group.png)
 
 ---
 
@@ -743,9 +719,9 @@ Built-in global shortcuts for controlling the application.
 - **Radar - Add from Map:** Adds the entity under your cursor to the Radar filter list.
 - **Radar - Add POI:** Adds a Point of Interest at the cursor location.
 
-![Custom Hotkeys](images/hotkeys_custom.png)
+![Hotkeys](images/hotkeys_custom.png)
 
-![MouseMove Settings](images/hotkeys_mousemove.png)
+![MouseMove](images/hotkeys_mousemove.png)
 
 ---
 
@@ -764,7 +740,7 @@ The core of this tab is the management of restricted Windows user accounts.
 - **Delete User:** Remove the currently selected Limited User from your system.
 - **Manage All Users:** View a list of all users on the system. **Warning:** This allows you to delete *any* user, so use this with caution.
 
-![Launcher Tab](images/launcher_tab.png)
+![Launcher](images/launcher_tab.png)
 ![Create User](images/launcher_create_user.png)
 
 #### Game Configuration
@@ -792,7 +768,7 @@ The **Logs** tab is a powerful system event viewer that allows you to monitor th
 
 The interface is divided into four main areas: the Control Bar, Category Filters, the Log List, and the Status Bar.
 
-![Logs Tab](images/logs_tab.png)
+![Logs](images/logs_tab.png)
 
 ### 1. Control Bar (Top)
 
@@ -821,7 +797,7 @@ When expanded, this section allows fine-grained control over which modules gener
   - *Icon:* Item icon loading status.
 - **All / None:** Quick buttons to enable or disable all categories at once.
 
-![Category Filters](images/logs_filters.png)
+![Filters](images/logs_filters.png)
 
 ### 3. Log List (Center)
 
@@ -975,7 +951,7 @@ The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functi
 
 A comprehensive kill/chest/death tracking overlay with persistent statistics.
 
-![Kill Counter Overlay](images/killcount_overlay.png)
+![KillCount](images/killcount_overlay.png)
 
 - **Monster Kill Tracking:** Counts killed monsters by rarity (Normal, Magic, Rare, Unique, Unknown) using disappearance-based detection — monitors entities within InnerCircle (~60 units) and OuterCircle (~120 units) zones.
 - **Chest Tracking:** Counts opened chests by type (Magic, Rare, Expedition, Breach, Strongbox) by detecting state transitions (closed → opened).
@@ -991,13 +967,13 @@ A comprehensive kill/chest/death tracking overlay with persistent statistics.
 - **Icon Atlas:** Displays entity type icons from the shared `Resources/radar/icons.png` sprite sheet with fallback icons for all categories.
 - **Settings:** Configure which counters to display (5 monster types + 5 chest types + deaths), opacity, overlay mode, reset buttons for map/lifetime stats.
 
-![Kill Counter Settings](images/killcount_settings.png)
+![KillCount Settings](images/killcount_settings.png)
 
 #### Ninja Pricer
 
 A real-time item price overlay that fetches prices from poe.ninja and displays them on ground items, inventory, and stash tabs.
 
-![NinjaPricer Ground Items](images/ninjapricer_ground.png)
+![NinjaPricer Ground](images/ninjapricer_ground.png)
 
 - **poe.ninja Integration:** Fetches prices from the Exchange API across 13 categories: Currency, Fragments, Abyss, Uncut Gems, Essences, Soul Cores, Idols, Runes, Omens (Ritual), Expedition, Liquid Emotions (Delirium), Catalysts (Breach), Lineage Support Gems.
 - **Three Display Locations:**
@@ -1041,6 +1017,7 @@ See the [Plugin Development Guide](../PluginDevelopmentGuide.md) for detailed in
 - Draggable overlay pattern
 - Troubleshooting guide
 
+
 ---
 
-[← Back to Home](Home) | [Русский](wiki_ru) | [Plugin Development Guide](Plugin-Development-Guide)
+[← Home](Home)
