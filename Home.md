@@ -34,7 +34,7 @@ Welcome to the official POEFixer documentation hub. POEFixer is a comprehensive 
 | **HealthBars** | Customizable HP/ES bars over entities with per-rarity configuration | PoE 2 |
 | **Follow Bot** | Automatic player following with A* pathfinding and item pickup | PoE 2 |
 | **Map Clear Bot** | Autonomous map clearing with coverage planning and combat | PoE 2 |
-| **AutoCraft** | Automated crafting with mod matching and currency management | PoE 1 and PoE 2 |
+| **AutoCraft** | Automated crafting with mod matching and currency management | PoE 2 |
 | **Smoother** | Game file patching for performance optimization | PoE 1 and PoE 2 |
 | **Atlas Overlay** | Atlas tree visualization with search, pathfinding, and groups | PoE 2 |
 | **Custom Hotkeys** | Advanced macro system with conditions, chains, and auto-aim | PoE 2 |
@@ -47,7 +47,6 @@ Welcome to the official POEFixer documentation hub. POEFixer is a comprehensive 
 
 | Spec | Value |
 |:-----|:------|
-| **Build** | MSVC v143, C++20, x64 Release |
 | **Overlay** | DirectX 11 + ImGui |
 | **Theme** | Fluent Design (4 themes: Dark, Light, Blue, Midnight) |
 | **Localization** | 11 languages |
