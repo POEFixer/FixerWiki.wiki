@@ -24,6 +24,28 @@ Welcome to the official POEFixer documentation hub. POEFixer is a comprehensive 
 
 ---
 
+## Quick Navigation (EN)
+
+| # | Tab | Description |
+|:--|:----|:------------|
+| 1 | [Login (Trade Browser)](wiki_en#1-login-trade-browser) | Built-in browser for trade URL management |
+| 2 | [Trade](wiki_en#2-trade) | Real-time WebSocket trade monitoring and auto-stash |
+| 3 | [Settings](wiki_en#3-settings) | Game mode, scanner type, theme, language |
+| 4 | [AutoPot](wiki_en#4-autopot-poe-2) | Automated flask usage and vitals overlay |
+| 5 | [Radar](wiki_en#5-radar-poe-2) | Map overlay, entity tracking, pathfinding |
+| 6 | [Smoother](wiki_en#6-smoother) | Game performance patches and visual mods |
+| 7 | [AutoCraft](wiki_en#7-autocraft-still-in-development) | Automated item crafting with mod matching |
+| 8 | [HealthBars](wiki_en#8-healthbars) | Entity HP/ES bar overlay |
+| 9 | [Atlas](wiki_en#9-atlas) | Atlas tree overlay and navigation |
+| 10 | [Hotkeys](wiki_en#10-hotkeys-custom-hotkeys) | Advanced macro and automation system |
+| 11 | [Launcher](wiki_en#11-launcher-limited-user) | Sandboxed game launching |
+| 12 | [Logs](wiki_en#12-logs) | Application event monitoring |
+| 13 | [Follow Bot](wiki_en#13-follow-bot) | Automatic player following |
+| 14 | [Debug](wiki_en#14-debug-poe-2) | Low-level memory inspection tools |
+| 15 | [Plugins](wiki_en#15-plugins) | Native C++ plugin management |
+
+---
+
 ## Feature Overview
 
 | Feature | Description | Game Support |
