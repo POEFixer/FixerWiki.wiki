@@ -2,28 +2,29 @@
 
 Welcome to the official POEFixer documentation hub. POEFixer is a comprehensive overlay and automation toolkit for Path of Exile 2 (and Path of Exile 1).
 
+**[Discord](https://discord.gg/ysg64jfG62)** — Join our community for support, updates, and discussions.
+
 ---
 
-## Quick Navigation
+## User Guides
 
-### User Guides
-
-| Page | Description |
-|:-----|:------------|
-| **[English Wiki](wiki_en)** | Full application documentation in English — all features, tabs, and settings |
-| **[Russian Wiki / Русский](wiki_ru)** | Полная документация приложения на русском языке |
-
-### Developer Resources
-
-| Page | Description |
-|:-----|:------------|
-| **[Plugin Development Guide](Plugin-Development-Guide)** | Complete guide for creating native C++ DLL plugins — SDK reference, data structures, code examples |
+| Language | Wiki | Plugin Development Guide |
+|:---------|:-----|:-------------------------|
+| **English** | [Wiki (EN)](wiki_en) | [Plugin Guide (EN)](Plugin-Development-Guide) |
+| **Русский** | [Wiki (RU)](wiki_ru) | [Plugin Guide (RU)](Plugin-Development-Guide-RU) |
+| **Deutsch** | [Wiki (DE)](wiki_de) | [Plugin Guide (DE)](Plugin-Development-Guide-DE) |
+| **Francais** | [Wiki (FR)](wiki_fr) | [Plugin Guide (FR)](Plugin-Development-Guide-FR) |
+| **Espanol** | [Wiki (ES)](wiki_es) | [Plugin Guide (ES)](Plugin-Development-Guide-ES) |
+| **Portugues (BR)** | [Wiki (PT)](wiki_pt) | [Plugin Guide (PT)](Plugin-Development-Guide-PT) |
+| **Thai** | [Wiki (TH)](wiki_th) | [Plugin Guide (TH)](Plugin-Development-Guide-TH) |
+| **Ukrainian** | [Wiki (UA)](wiki_ua) | [Plugin Guide (UA)](Plugin-Development-Guide-UA) |
+| **Japanese** | [Wiki (JA)](wiki_ja) | [Plugin Guide (JA)](Plugin-Development-Guide-JA) |
+| **Korean** | [Wiki (KO)](wiki_ko) | [Plugin Guide (KO)](Plugin-Development-Guide-KO) |
+| **Chinese** | [Wiki (ZH)](wiki_zh) | [Plugin Guide (ZH)](Plugin-Development-Guide-ZH) |
 
 ---
 
 ## Feature Overview
-
-POEFixer provides the following major features:
 
 | Feature | Description | Game Support |
 |:--------|:------------|:-------------|
@@ -50,13 +51,5 @@ POEFixer provides the following major features:
 | **Overlay** | DirectX 11 + ImGui |
 | **Theme** | Fluent Design (4 themes: Dark, Light, Blue, Midnight) |
 | **Localization** | 11 languages |
-| **Plugin SDK** | Version 4 (39+ bridge functions) |
+| **Plugin SDK** | Version 4 (43 bridge functions) |
 | **Scanner Modes** | Memory Scanner (PoE 2) / WGC Visual Scanner (PoE 1 and PoE 2) |
-
----
-
-## Links
-
-- [English Documentation](wiki_en)
-- [Russian Documentation](wiki_ru)
-- [Plugin Development Guide](Plugin-Development-Guide)
