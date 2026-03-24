@@ -4,1018 +4,1286 @@
 
 # POEFixer Wiki
 
-Bem-vindo a documentacao do POEFixer. Abaixo esta uma descricao detalhada das funcionalidades do programa, organizada por abas da interface.
+Bem-vindo à documentação do POEFixer. Abaixo está uma descrição detalhada das funcionalidades do programa, organizada por abas da interface.
 
 ---
 
-## 1. Login (Trade Browser)
+## 1. Status
 
-A aba **Login** e o ponto de partida para sua experiencia de negociacao. Ela integra um navegador web completo diretamente no aplicativo, permitindo que voce interaja com o site oficial de Trade do Path of Exile sem sair da ferramenta.
+A aba **Status** exibe informações sobre sua licença e conexão, e gerencia atualizações do aplicativo.
 
-### Recursos Principais
+### Licença e Conexão
+
+- **Status da Conexão:** Exibe se você está conectado ao servidor do POEFixer (verde = conectado, vermelho = desconectado).
+- **Informações da Licença:** Mostra o nível atual da sua licença e a data de expiração.
+- **Versão:** Exibe a versão atual do aplicativo.
+
+### Atualizações
+
+Quando uma nova versão estiver disponível, a aba Status notifica você com detalhes da versão e um changelog.
+
+- **[Baixar Atualização]** — Baixa o arquivo de atualização com uma barra de progresso mostrando porcentagem, velocidade e tempo estimado.
+- **[Aplicar Atualização]** — Após o download ser concluído, aplica a atualização. O arquivo é verificado via hash SHA256 antes de ser aplicado para garantir a integridade.
+- **[Abrir Pasta]** — Abre a pasta contendo o arquivo de atualização baixado.
+- **Atualizações Obrigatórias:** Se sua versão estiver abaixo do mínimo exigido, o aplicativo solicitará que você atualize antes de poder continuar.
+
+### Mensagens do Servidor
+
+O servidor pode enviar anúncios importantes (manutenção, avisos, etc.) que aparecem como uma janela modal com título, mensagem e botão para dispensar.
+---
+
+## 2. Login (Navegador de Trade)
+
+A aba **Login** é o ponto de partida para sua experiência de negociação. Ela integra um navegador web completo diretamente no aplicativo, permitindo que você interaja com o site oficial de Trade do Path of Exile sem sair da ferramenta.
+
+### Funcionalidades Principais
 
 #### Navegador Web Integrado
 
-Alimentado pelo **WebView2**, o navegador integrado oferece uma experiencia identica a usar Chrome ou Edge.
+Desenvolvido com **WebView2**, o navegador integrado oferece uma experiência idêntica à de usar o Chrome ou Edge.
 
-- **Gerenciamento de Sessao:** O aplicativo captura automaticamente os cookies da sua sessao. Isso e crucial para a aba **Trade** se conectar a API oficial WebSocket e receber atualizacoes em tempo real.
-- **Suporte ao Modo de Jogo:** Detecta e suporta automaticamente os sites de trade de Path of Exile 1 e Path of Exile 2 com base nas suas configuracoes.
-- **Navegacao:** Inclui uma barra de enderecos para entrada manual de URL e um botao **Home** para retornar rapidamente a pagina principal de busca de trade.
+- **Gerenciamento de Sessão:** O aplicativo captura automaticamente seus cookies de sessão. Isso é essencial para que a aba **Trade** se conecte à API oficial de WebSocket e receba atualizações em tempo real.
+- **Suporte a Modos de Jogo:** Detecta e suporta automaticamente os sites de trade do Path of Exile 1 e Path of Exile 2 com base nas suas configurações.
+- **Navegação:** Inclui uma barra de endereços para entrada manual de URL e um botão **Início** para retornar rapidamente à página principal de busca de trade.
 
 #### Adicionando Filtros de Trade
 
-Depois de configurar uma busca no site oficial (por exemplo, "Headhunter" com stats especificos), voce pode adiciona-la ao sistema de monitoramento do aplicativo.
+Depois de configurar uma busca no site oficial (por exemplo, "Headhunter" com atributos específicos), você pode adicioná-la ao sistema de monitoramento do aplicativo.
 
 1. **Configure a Busca:** Use o navegador para configurar seus filtros no site de trade.
-2. **Clique em "Add":** Pressione o botao grande **Add** no topo da aba.
-3. **Validacao:** A ferramenta verifica se a URL e valida e corresponde ao seu modo de jogo atual (PoE 1 vs PoE 2).
-4. **Confirmacao:** Uma caixa de dialogo aparecera, permitindo que voce nomeie a busca antes de comecar o monitoramento na aba **Trade**.
+2. **Clique em "Adicionar":** Pressione o grande botão **Adicionar** no topo da aba.
+3. **Validação:** A ferramenta verifica se a URL é válida e corresponde ao modo de jogo atual (PoE 1 vs PoE 2).
+4. **Confirmação:** Uma janela aparecerá, permitindo que você nomeie a busca antes que ela comece a ser monitorada na aba **Trade**.
 
-> **Nota:** Se voce vir um erro "WebView2 Missing", o aplicativo fornecera um link para baixar o runtime necessario da Microsoft.
-
-![Login Tab](images/login_tab_overview.png)
-
-![Add Link](images/login_add_link.png)
+> **Nota:** Se você vir um erro "WebView2 Ausente", o aplicativo fornecerá um link para baixar o runtime necessário da Microsoft.
 
 ---
 
-## 2. Trade
+## 3. Trade
 
-A aba **Trade** e o centro de comando para monitoramento de mercado em tempo real. Ela utiliza a API oficial WebSocket do Path of Exile para receber notificacoes instantaneas sobre novas listagens de itens que correspondem aos seus criterios de busca.
+A aba **Trade** é o centro de comando para monitoramento de mercado em tempo real. Ela utiliza a API oficial de WebSocket do Path of Exile para receber notificações instantâneas sobre novas listagens de itens que correspondam aos seus critérios de busca.
 
-### Visao Geral da Interface
+### Visão Geral da Interface
 
-A visualizacao principal exibe uma lista de todas as suas conexoes de busca de trade ativas.
+A visualização principal exibe uma lista de todas as suas conexões de busca de trade ativas.
 
 ![Trade Tab](images/trade_tab_main.png)
 
-#### Colunas da Lista de Conexoes
+#### Colunas da Lista de Conexões
 
 1.  **Status:**
-    -   **Verde:** Conectado e escutando por novos itens.
+    -   **Verde:** Conectado e monitorando novos itens.
     -   **Laranja:** Conectando...
     -   **Vermelho:** Desconectado.
-    -   **Rate Limit:** Se voce estiver com rate limit pela API, um cronometro de contagem regressiva aparecera aqui mostrando quando voce pode reconectar.
-2.  **Nome:** O nome da sua busca (ex: "Headhunter").
-    -   **Clique:** Abre a URL de busca no seu navegador web padrao.
+    -   **Limite de Taxa:** Se você estiver com limite de taxa pela API, um cronômetro regressivo aparecerá aqui mostrando quando você poderá reconectar.
+2.  **Nome:** O nome da sua busca (por exemplo, "Headhunter").
+    -   **Clique:** Abre a URL da busca no seu navegador padrão.
     -   **Tooltip:** Passe o mouse para ver a URL completa.
-3.  **Estatisticas:**
-    -   **Icone de Handshake:** Numero de itens encontrados nesta sessao.
-    -   **Icone de Check:** Numero de mensagens whisper enviadas com sucesso.
-    -   **Icone de X:** Numero de tentativas de whisper que falharam.
-4.  **Acoes:**
-    -   **Botao Play/Stop:** Iniciar ou parar manualmente a busca ao vivo para esta conexao especifica.
-    -   **Carrinho de Compras:** Abre o menu **Manual Buy** para compra em massa de itens desta busca.
-    -   **Caneta (Editar):** Atualizar o Nome ou URL da conexao.
-    -   **Engrenagem (Configuracoes):** Abre a janela detalhada de **Settings & Logs** para esta conexao.
-    -   **Lixeira (Excluir):** Remover permanentemente esta conexao de busca.
+3.  **Estatísticas:**
+    -   **Ícone de Aperto de Mão:** Número de itens encontrados nesta sessão.
+    -   **Ícone de Confirmação:** Número de mensagens de whisper enviadas com sucesso.
+    -   **Ícone X:** Número de tentativas de whisper que falharam.
+    -   **Ícone de Raio:** Porcentagem de uso do limite de gastos (código de cores: verde < 75%, amarelo >= 75%, vermelho >= 100%).
+4.  **Ações:**
+    -   **Botão Play/Stop:** Iniciar ou parar manualmente a busca ao vivo para esta conexão específica.
+    -   **Carrinho de Compras:** Abre o menu de **Compra Manual** para comprar itens em massa desta busca.
+    -   **Caneta (Editar):** Atualizar o Nome ou URL da conexão.
+    -   **Engrenagem (Configurações):** Abre a janela detalhada de **Configurações e Logs** para esta conexão.
+    -   **Área de Transferência (Logs):** Abre os logs de trade para esta conexão específica.
+    -   **Lixeira (Excluir):** Remove permanentemente esta conexão de busca.
+
+### Modos de Trade
+
+O sistema suporta dois modos de compra de itens:
+
+#### Busca ao Vivo Ativa
+
+Notificações em tempo real via WebSocket do site de trade. Quando um item correspondente aos seus filtros é listado, o sistema automaticamente:
+1. Envia uma mensagem de whisper ao vendedor.
+2. Navega até o hideout do vendedor (modo Memory Scanner).
+3. Aceita o trade quando a UI de trade aparece.
+4. Verifica se o item foi recebido via comparação de snapshot do inventário.
+
+#### Compra Manual
+
+Compra em massa acionada pelo usuário a partir de uma URL de busca. Clique no ícone de **Carrinho de Compras** em qualquer conexão para:
+- **Comprar N Itens** — Comprar uma quantidade específica de itens.
+- **Comprar Todos** — Comprar todos os itens disponíveis nos resultados da busca.
+
+> **Nota:** A Busca ao Vivo Ativa e a Compra Manual são mutuamente exclusivas — você não pode executar ambas simultaneamente na mesma conexão. Se tentar, uma janela de aviso explicará o conflito.
 
 ### Controles Globais
 
-Na parte inferior da aba, voce encontrara controles globais:
+Na parte inferior da aba, você encontrará controles globais:
 
--   **Connect All:** Conecta sequencialmente a todas as buscas habilitadas. Adiciona um pequeno atraso entre conexoes para evitar acionar rate limits da API.
--   **Disconnect All:** Para imediatamente todas as buscas ativas.
--   **Add Link:** Adicionar manualmente uma URL de busca de trade se voce preferir nao usar o navegador da aba **Login**.
+-   **Conectar Todos:** Conecta sequencialmente a todas as buscas habilitadas. Adiciona um pequeno atraso entre conexões para evitar ativar limites de taxa da API.
+-   **Desconectar Todos:** Para imediatamente todas as buscas ativas.
+-   **Adicionar Link:** Adiciona manualmente uma URL de busca de trade se você preferir não usar o navegador da aba **Login**.
+-   **Todos os Logs de Trade:** Abre uma janela modal mostrando o histórico de trade de todas as conexões.
 
-### Auto-Stash (Apenas no Modo Memory Scanner)
+### Auto-Stash (Apenas Modo Memory Scanner)
 
-Quando o **Memory Scanner** esta habilitado, o sistema de trade suporta gerenciamento automatico de inventario durante negociacoes.
+Quando o **Memory Scanner** está habilitado, o sistema de trade suporta gerenciamento automático de inventário durante as negociações.
 
-- **Enable Auto-Stash:** Checkbox para ativar o deposito automatico no stash durante fluxos de trade.
-- **Inventory Threshold:** Quando o preenchimento do seu inventario excede esta porcentagem (10-80%), o sistema teleportara automaticamente para seu hideout e depositara itens no stash antes de continuar as compras.
-- **Protected Slots:** Voce pode marcar slots especificos do inventario como protegidos — itens nesses slots nunca serao movidos para o stash.
+- **Habilitar Auto-Stash:** Caixa de seleção para ativar o depósito automático no stash durante os fluxos de trade.
+- **Limite do Inventário:** Quando a ocupação do seu inventário excede esta porcentagem (10-80%), o sistema automaticamente teleporta para o seu hideout e deposita itens no stash antes de continuar as compras.
+- **Slots Protegidos:** Você pode marcar slots específicos do inventário como protegidos — itens nesses slots nunca serão movidos para o stash.
 
 #### Como o Auto-Stash Funciona
 
-1. Antes de cada compra, o sistema tira um snapshot do inventario e verifica o preenchimento.
-2. Se o preenchimento exceder o limite, o sistema teleporta para seu hideout.
-3. Ele caminha ate o stash, abre-o e faz Ctrl+Click em todos os itens nao protegidos para o stash.
-4. Apos o despejo no stash ser concluido, retorna as negociacoes.
+1. Antes de cada compra, o sistema tira um snapshot do inventário e verifica a ocupação.
+2. Se a ocupação exceder o limite, o sistema teleporta para o seu hideout.
+3. Ele caminha até o stash, abre-o e faz Ctrl+Clique em todos os itens não protegidos para colocá-los no stash.
+4. Após o depósito no stash ser concluído, retorna às negociações.
 
-#### Configuracoes do Auto-Stash (na aba Settings)
+#### Configurações do Auto-Stash (na aba Configurações)
 
-| Configuracao | Intervalo | Padrao | Descricao |
+| Configuração | Faixa | Padrão | Descrição |
 |---------|-------|---------|-------------|
-| Stash Inventory Threshold | 10-80% | 50% | Porcentagem de preenchimento que aciona o despejo no stash |
-| Stash Click Retries | 1-20 | 5 | Tentativas maximas para abrir a entidade do stash |
-| Item Transfer Max Clicks | 5-100 | 40 | Tentativas maximas de Ctrl+Click antes de abortar |
-| Item Transfer Delay | 30-1000ms | 100ms | Atraso apos cada Ctrl+Click |
-| Stash Open Verify Delay | 50-2000ms | 200ms | Atraso apos clicar na entidade do stash |
-| Movement Key | Virtual key | T (0x54) | Tecla usada para caminhar ate o stash |
-| Walk Cursor Distance | 100-800px | 400px | Pixels a frente do jogador para o cursor de caminhada |
-| Protected Inventory Slots | 12x5 bitmask | 0 | Mascara de protecao bit-por-slot |
+| Limite do Inventário para Stash | 10-80% | 50% | % de ocupação que aciona o depósito no stash |
+| Tentativas de Clique no Stash | 1-20 | 5 | Máximo de tentativas para abrir a entidade do stash |
+| Máximo de Cliques para Transferência | 5-100 | 80 | Máximo de tentativas de Ctrl+Clique antes de abortar |
+| Atraso na Transferência de Itens | 30-1000ms | 100ms | Atraso após cada Ctrl+Clique |
+| Atraso de Verificação de Abertura do Stash | 50-2000ms | 200ms | Atraso após clicar na entidade do stash |
+| Tecla de Movimento | Tecla virtual | T (0x54) | Tecla usada para caminhar até o stash |
+| Distância do Cursor ao Caminhar | 100-800px | 400px | Pixels à frente do jogador para o cursor de caminhada |
+| Slots Protegidos do Inventário | Máscara de bits 12x5 | 0 | Máscara de proteção por slot |
 
-> **Seguranca:** Uma hotkey de parada interrompe imediatamente todas as operacoes de stash. O bloqueio de entrada e protegido por guardas RAII (sempre liberados). Cada Ctrl+Click verifica se a UI do stash ainda esta aberta.
+> **Segurança:** Uma tecla de atalho de parada interrompe imediatamente todas as operações de stash. O bloqueio de entrada é sempre liberado com segurança. Cada Ctrl+Clique verifica se a UI do stash ainda está aberta.
 
-### Configuracoes e Logs da Conexao
+### Configurações e Logs da Conexão
 
-Clicar no icone de **Engrenagem** em qualquer conexao abre uma janela modal detalhada.
+Clicar no ícone de **Engrenagem** em qualquer conexão abre uma janela modal detalhada.
+#### 1. Configurações Gerais
 
-![Connection Settings](images/trade_connection_settings.png)
-
-#### 1. Configuracoes Gerais
-
--   **Auto Reconnect:** Se habilitado, a ferramenta tentara automaticamente reconectar se a conexao cair.
--   **Enable Notification:** Mostra uma notificacao popup de overlay no jogo quando um novo item e encontrado.
--   **Multi-Item Whisper Delay:** Adiciona um atraso configuravel (em milissegundos) entre mensagens whisper. Isso e crucial para buscas de alto volume para evitar ser sinalizado por spam.
+-   **Reconexão Automática:** Se habilitado, a ferramenta tentará reconectar automaticamente se a conexão cair.
+-   **Habilitar Notificação:** Mostra uma notificação pop-up no jogo quando um novo item é encontrado.
+-   **Atraso de Whisper Multi-Item:** Adiciona um atraso configurável (em milissegundos) entre mensagens de whisper. Isso é crucial para buscas de alto volume para evitar ser marcado por spam.
 
 #### 2. Filtros de Moeda
 
-Filtre notificacoes recebidas com base no preco da listagem. Isso permite ignorar listagens muito baratas ou muito caras sem alterar os filtros do site.
+Filtre notificações recebidas com base no preço da listagem. Isso permite que você ignore listagens muito baratas ou muito caras sem alterar os filtros do site.
 
--   **Suporte PoE 1 / PoE 2:** A lista de moedas ajusta-se automaticamente com base no modo de jogo selecionado.
--   **Min/Max:** Defina quantidades minimas e maximas para moedas especificas (ex: notificar apenas para itens listados entre 100 e 150 Chaos Orbs).
+-   **Suporte PoE 1 / PoE 2:** A lista de moedas se ajusta automaticamente com base no modo de jogo selecionado.
+-   **Mín/Máx:** Defina quantidades mínimas e máximas para moedas específicas (por exemplo, notificar apenas para itens listados entre 100 e 150 Chaos Orbs).
 
 #### 3. Logs de Trade
 
-No lado direito da janela de configuracoes, voce pode ver um historico de itens encontrados por esta busca especifica.
+No lado direito da janela de configurações, você pode ver o histórico de itens encontrados por esta busca específica.
 
 ![Trade Logs](images/trade_logs.png)
 
--   **Card de Item:** Exibe o icone do item, nome e preco listado.
--   **Info do Vendedor:** Mostra o nome do jogador e ha quanto tempo o item foi listado.
--   **Mods:** Lista os modificadores explicitos do item.
+-   **Card do Item:** Exibe o ícone do item, nome e preço listado.
+-   **Informações do Vendedor:** Mostra o nome do jogador e há quanto tempo o item foi listado.
+-   **Modificadores:** Lista os modificadores explícitos do item.
 -   **Indicadores de Status:**
-    -   **Travel:** Indica se o hideout do vendedor foi visitado com sucesso.
-    -   **Buy:** Indica se a mensagem de trade foi copiada/enviada com sucesso.
+    -   **Viagem:** Indica se o hideout do vendedor foi visitado com sucesso.
+    -   **Compra:** Indica se a mensagem de trade foi copiada/enviada com sucesso.
+-   **Filtragem:** Filtre por status (Pendente, Sucesso, Falha), intervalo de datas, URL de busca ou busca por texto.
+-   **Estatísticas:** Estatísticas por dia, por URL de busca e por sessão estão disponíveis.
 
 ---
 
-## 3. Settings
+## 4. Limite de Gastos
 
-A aba **Settings** e o centro de controle para configurar o comportamento global do aplicativo, integracao com o jogo e preferencias de interface do usuario.
+A aba **Limite de Gastos** permite definir limites de gastos de moeda para suas buscas de trade. Isso evita gastos excessivos ao parar automaticamente as compras quando seus limites definidos são atingidos.
 
-### Selecao de Jogo
+### Visão Geral
 
-- **Path of Exile 2 / Path of Exile 1:** Selecione o modo de jogo que voce esta jogando atualmente. Isso ajusta as URLs de busca de trade, logica de deteccao de janela e compatibilidade do scanner.
-- **League:** Escolha sua liga atual (ex: Standard, Hardcore ou ligas temporarias) no menu suspenso para garantir que as buscas de trade mirem a economia correta.
+Os limites de gastos são baseados em regras: você define quanto de uma moeda específica está disposto a gastar, e o sistema acompanha seu progresso em tempo real. As regras podem se aplicar a todas as conexões de trade ou a conexões específicas.
+
+![Spend Limit](images/spend_limit_tab.png)
+
+### Criando uma Regra
+
+Clique no botão verde **[+ Adicionar Limite]** para abrir a janela de criação de regra:
+
+1. **Moeda:** Selecione entre 8 moedas suportadas — Divine Orb, Exalted Orb, Chaos Orb, Regal Orb, Vaal Orb, Orb of Alchemy, Orb of Annulment, Mirror of Kalandra.
+2. **Valor do Limite:** Defina a quantidade máxima que você deseja gastar.
+3. **Seleção de Links:** Escolha a quais conexões de trade esta regra se aplica:
+   - Não selecionar nenhuma = aplica-se a **todas as conexões** (regra global).
+   - Selecionar conexões específicas = aplica-se apenas àquelas.
+4. Clique em **[Salvar]** para ativar a regra.
+
+### Tabela de Regras
+
+A interface principal mostra todas as suas regras em uma tabela com 6 colunas:
+
+| Coluna | Descrição |
+|--------|-------------|
+| **Habilitar** | Caixa de seleção para ativar/desativar a regra sem excluí-la |
+| **Moeda** | Ícone e nome da moeda sendo rastreada |
+| **Limite** | Valor máximo permitido |
+| **Progresso** | Barra de progresso visual + texto "gasto / limite (porcentagem%)". Cores: verde (< 75%), amarelo (>= 75%), vermelho (>= 100%). Mostra um emblema **ATINGIDO** quando o limite é alcançado |
+| **Aplicado A** | Mostra "Todos os Links" ou emblemas em formato de pílula para conexões específicas |
+| **Ações** | Botões Editar (caneta), Resetar contador (rotação), Excluir (lixeira) |
+
+### Como Funciona
+
+- O sistema rastreia toda moeda gasta através dos fluxos de trade **Busca ao Vivo Ativa** e **Compra Manual**.
+- Quando o limite de uma regra é atingido e a regra está habilitada, compras futuras usando essa moeda são bloqueadas.
+- As regras usam rastreamento independente por moeda — você pode ter limites separados para Divine Orbs e Chaos Orbs simultaneamente.
+- Regras desabilitadas são visualmente esmaecidas (45% de opacidade) e não aplicam limites.
+
+### Painel de Resumo
+
+Abaixo da tabela de regras, um resumo baseado em cards mostra os gastos agregados por conexão:
+- Um card por conexão mais um card "Global".
+- Cada card mostra o gasto total discriminado por moeda com ícones.
+
+### Controles
+
+- **[+ Adicionar Limite]** — Criar uma nova regra.
+- **[Resetar Todos]** — Resetar todos os contadores de gastos para zero (as regras permanecem).
+- **[Resetar]** por regra — Resetar apenas o contador daquela regra.
+
+---
+
+## 5. Configurações
+
+A aba **Configurações** é o centro de controle para configurar o comportamento global do aplicativo, integração com o jogo e preferências da interface do usuário.
+
+### Seleção de Jogo
+
+- **Path of Exile 2 / Path of Exile 1:** Selecione o modo de jogo que você está jogando atualmente. Isso ajusta as URLs de busca de trade, lógica de detecção de janela e compatibilidade do scanner.
+- **Liga:** Escolha sua liga atual (por exemplo, Standard, Hardcore ou ligas temporárias) no menu suspenso para garantir que as buscas de trade utilizem a economia correta.
+
+> **Nota:** As configurações de Game Client, Liga, HTTP Client e Método de Escaneamento ficam bloqueadas enquanto conexões de trade ou bots estiverem em execução. Você verá uma janela modal explicando quais conexões precisam ser desconectadas antes de alterar essas configurações. Desconecte primeiro, depois altere a configuração.
 
 ### Tipo de Scanner
 
-Escolha como o aplicativo le dados do cliente do jogo.
+Escolha como o aplicativo lê dados do cliente do jogo.
 
 - **WGC (Windows Graphics Capture):**
-  -   **Descricao:** Captura a janela do jogo visualmente mesmo quando esta em segundo plano. Recomendado para PoE 1 ou se o Memory Scanner nao estiver disponivel.
-  -   **Corner Density:** Ajusta o limite para analise de quadros (configuracao avancada).
-  -   **Use Full Window:** Quando habilitado, escaneia toda a janela do jogo. Se desabilitado, voce pode definir manualmente uma area especifica da tela para escanear (util para monitores ultrawide ou configuracoes especificas).
-  -   **Select Area:** Ferramenta interativa para desenhar o retangulo de escaneamento na sua tela.
+  -   **Descrição:** Captura a janela do jogo visualmente, mesmo quando está em segundo plano. Recomendado para PoE 1 ou se o Memory Scanner não estiver disponível.
+  -   **Densidade de Cantos:** Ajusta o limite para análise de quadros (configuração avançada).
+  -   **Usar Janela Inteira:** Quando habilitado, escaneia toda a janela do jogo. Se desabilitado, você pode definir manualmente uma área específica da tela para escanear (útil para monitores ultrawide ou configurações específicas).
+  -   **Selecionar Área:** Ferramenta interativa para desenhar o retângulo de escaneamento na sua tela.
 - **Memory Scanner (Apenas PoE 2):**
-  -   **Descricao:** Le diretamente a memoria do jogo para identificar itens e entidades. Geralmente e mais rapido e preciso para PoE 2, mas requer que o jogo esteja em um estado compativel.
+  -   **Descrição:** Lê diretamente a memória do jogo para identificar itens e entidades. Geralmente é mais rápido e preciso para PoE 2, mas requer que o jogo esteja em um estado compatível.
 
-### Configuracoes de Clique
+### HTTP Client
 
-Configure como o aplicativo interage com a entrada de mouse do jogo, principalmente para negociacao automatizada ou gerenciamento de inventario.
+Escolha o backend HTTP para requisições de trade:
 
-- **Enable Auto Click:** Interruptor principal para permitir que o aplicativo realize cliques do mouse.
-- **Click Count:** Numero de cliques por acao (se nao houver moeda no inventario, o item pode nao ser comprado na primeira vez).
-- **Click Interval:** Atraso (em milissegundos) entre cliques.
-- **Scan Timeout:** Tempo maximo (em segundos) que o scanner tentara encontrar um item antes de desistir.
-- **Hold Ctrl:** Segura automaticamente a tecla `Ctrl` durante cliques (util para mover itens rapidamente entre inventario e stash).
-- **Return Cursor:** Retorna o cursor do mouse a sua posicao original apos realizar uma acao de clique.
-- **Block Input:** Bloqueia temporariamente a entrada do mouse do usuario enquanto o aplicativo esta realizando uma acao automatizada para evitar interferencia.
-- **Enable Rate Limit:** Limita a frequencia de acoes para evitar sinalizacao pelos servidores do jogo.
-- **Fast Trade:** Otimiza configuracoes para interacoes de negociacao rapida.
-- **Fast Mouse Click:** Reduz o atraso de entrada para eventos de mouse down/up.
+- **WebView2 (padrão):** HTTP baseado em navegador que compartilha cookies e sessões com o navegador integrado. Funciona imediatamente sem configuração.
+- **TLS-Client DLL:** Um backend HTTP alternativo para melhor compatibilidade com conexões do site de trade. Quando habilitado, você pode configurar:
+  - **Tipo de Navegador:** Aleatório, Chrome ou Firefox — determina o perfil de fingerprint TLS.
+  - O perfil selecionado (User-Agent, cabeçalhos Sec-Ch-Ua) é mantido entre sessões.
 
-### Avancado
+> **Dica:** Se você tiver problemas de conexão com o WebView2, tente mudar para TLS-Client.
 
-- **Return to Hideout:** Tenta automaticamente digitar `/hideout` no chat apos certas acoes (se configurado).
-- **Streamer Mode:** Oculta o overlay e as janelas do aplicativo de softwares de streaming (como OBS) para que os espectadores vejam apenas o jogo.
+### Configurações de Clique
 
-### Notificacoes de Desktop
+Configure como o aplicativo interage com a entrada de mouse do jogo, principalmente para trade automatizado ou gerenciamento de inventário.
 
-Personalize as notificacoes pop-up que aparecem quando uma busca de trade encontra um item.
+- **Habilitar Clique Automático:** Interruptor principal para permitir que o aplicativo execute cliques de mouse.
+- **Contagem de Cliques:** Número de cliques por ação (se não houver moeda no inventário, o item pode não ser comprado na primeira tentativa).
+- **Intervalo de Cliques:** Atraso (em milissegundos) entre cliques.
+- **Timeout do Scanner:** Tempo máximo (em segundos) que o scanner tentará encontrar um item antes de desistir.
+- **Segurar Ctrl:** Segura automaticamente a tecla `Ctrl` durante cliques (útil para mover itens rapidamente entre inventário e stash).
+- **Retornar Cursor:** Retorna o cursor do mouse à sua posição original após executar uma ação de clique.
+- **Bloquear Entrada:** Bloqueia temporariamente a entrada do mouse do usuário enquanto o aplicativo está executando uma ação automatizada para evitar interferência.
+- **Habilitar Limite de Taxa:** Limita a frequência de ações para evitar marcação pelos servidores do jogo.
+- **Trade Rápido:** Otimiza configurações para interações de trade rápidas.
+- **Clique de Mouse Rápido:** Reduz o atraso de entrada para eventos de mouse down/up.
 
-- **Enable Desktop Notifications:** Ativar/desativar notificacoes em nivel de sistema.
-- **Position:** Escolha onde as notificacoes aparecem na sua tela (Superior-Direito, Superior-Esquerdo, Inferior-Direito, Inferior-Esquerdo).
-- **Display Time:** Por quanto tempo a notificacao permanece visivel (em segundos).
-- **Enable Sound:** Reproduz um efeito sonoro quando uma notificacao aparece.
-- **Display Options:**
-  -   **Show Icon:** Exibe o icone do item.
-  -   **Show Price:** Mostra o preco listado.
-  -   **Show Seller:** Mostra o nome do personagem do vendedor.
-  -   **Show Mods:** Lista os modificadores explicitos do item.
-- **Test Notification:** Envia uma notificacao de exemplo para testar suas configuracoes atuais.
+### Avançado
 
-### Tema e Aparencia
+- **Retornar ao Hideout:** Tenta automaticamente digitar `/hideout` no chat após certas ações (se configurado).
+- **Modo Streamer:** Oculta o overlay e janelas do aplicativo de softwares de streaming (como OBS) para que os espectadores vejam apenas o jogo.
 
-- **Theme:** Escolha entre 4 temas visuais para todo o aplicativo:
-  - **Dark** — Tema escuro padrao com contraste sutil.
+### Tema e Aparência
+
+- **Tema:** Escolha entre 4 temas visuais para todo o aplicativo:
+  - **Dark** — Tema escuro padrão com contraste sutil.
   - **Light** — Tema claro para ambientes bem iluminados.
-  - **Blue** — Tema escuro com cores de destaque azul.
-  - **Midnight** — Tema escuro profundo com brilho minimo.
-- **Font Scale:** Ajuste o tamanho global do texto (0.8x a 1.5x) para melhor legibilidade em telas de alta resolucao.
+  - **Blue** — Tema escuro com cores de destaque azuis.
+  - **Midnight** — Tema escuro profundo com brilho mínimo.
+- **Escala da Fonte:** Ajuste o tamanho global do texto (0.8x a 1.5x) para melhor legibilidade em telas de alta resolução.
 
 ### Idioma e Interface
 
-- **Language:** Troque o idioma da interface do aplicativo (ex: Ingles, Russo, Coreano, etc.). 11 idiomas sao suportados.
-- Todas as strings relacionadas a temas sao localizadas em todos os idiomas suportados.
+- **Idioma:** Alterne o idioma da interface do aplicativo (por exemplo, Inglês, Russo, Coreano, etc.). 11 idiomas são suportados.
+- Todas as strings relacionadas a temas são localizadas em todos os idiomas suportados.
 
 ![Settings Tab](images/settings_tab.png)
 
 ---
 
-## 4. AutoPot [PoE 2]
+## 6. AutoPot [PoE 2]
 
-A aba **AutoPot** fornece uso automatizado de frascos e recursos utilitarios especificamente para Path of Exile 2. Inclui um sistema abrangente para gerenciar a Vida (HP), Escudo de Energia (ES) e Mana (MP) do seu personagem atraves de acoes automatizadas e overlays visuais.
+A aba **AutoPot** fornece uso automatizado de frascos e funcionalidades utilitárias especificamente para Path of Exile 2. Inclui um sistema abrangente para gerenciar a Vida (HP), Escudo de Energia (ES) e Mana (MP) do seu personagem através de ações automatizadas e overlays visuais.
 
-### Recursos Principais
+### Funcionalidades Principais
 
 #### 1. Dispositivo de Entrada e Status do Driver
 
 O sistema depende de um controle virtual para simular entrada de forma segura.
 
-- **ViGEmBus Driver:** Verifica se o driver ViGEmBus necessario esta instalado e fornece um link de download se estiver ausente.
-- **Controller Detection:** Detecta automaticamente controles fisicos (Gamepad) e controles virtuais.
-- **Safety Warnings:** Avisa se voce vinculou teclas do gamepad mas nenhum controle foi detectado.
+- **Driver ViGEmBus:** Verifica se o driver ViGEmBus necessário está instalado e fornece um link para download caso esteja ausente.
+- **Detecção de Controle:** Detecta automaticamente controles físicos (Gamepad) e controles virtuais.
+- **Avisos de Segurança:** Avisa se você vinculou teclas de gamepad, mas nenhum controle foi detectado.
 
-#### 2. Vitals Overlay (HUD)
+#### 2. Overlay de Vitais (HUD)
 
-Um overlay visual personalizavel que exibe seu HP, ES e MP atuais sobre o jogo.
+Um overlay visual personalizável que exibe seus valores atuais de HP, ES e MP sobre o jogo.
 
-- **Display Modes:** Escolha entre 7 estilos diferentes:
-  - *Horizontal Bars* (Visual classico)
-  - *Vertical Bars* (Visualizacao lateral compacta)
-  - *Percent Text* (Leitura simples de texto)
-  - *Circles* (Indicadores de anel)
-  - *Compact Blocks* (Quadrados minimalistas)
-  - *Minimal Dots* (Pontos discretos)
-  - *Glass Panel* (Fundo transparente)
-- **Personalizacao:**
-  - **Scale:** Ajuste o tamanho do overlay (0.5x a 3.0x).
-  - **Toggle Visibility:** Mostre ou oculte independentemente as barras de HP, ES e MP.
-  - **Numeric Values:** Alterne entre porcentagem e numeros absolutos.
-  - **Draggable:** Quando o menu esta aberto, uma "Dica de Arraste" aparece, permitindo mover o overlay para qualquer lugar da tela.
+- **Modos de Exibição:** Escolha entre 7 estilos diferentes:
+  - *Barras Horizontais* (Visual clássico)
+  - *Barras Verticais* (Visualização lateral compacta)
+  - *Texto Percentual* (Leitura simples em texto)
+  - *Círculos* (Indicadores em anel)
+  - *Blocos Compactos* (Quadrados minimalistas)
+  - *Pontos Mínimos* (Pontos discretos)
+  - *Painel de Vidro* (Fundo transparente)
+- **Personalização:**
+  - **Escala:** Ajuste o tamanho do overlay (0.5x a 3.0x).
+  - **Alternar Visibilidade:** Mostre ou oculte independentemente as barras de HP, ES e MP.
+  - **Valores Numéricos:** Alterne entre porcentagem e números absolutos.
+  - **Arrastável:** Quando o menu está aberto, uma "Dica de Arraste" aparece, permitindo mover o overlay para qualquer lugar da tela.
 
-#### 3. Modos de Automacao
+#### 3. Modos de Automação
 
-Selecione a logica que melhor se adapta a build do seu personagem:
+Selecione a lógica que melhor se adapta à build do seu personagem:
 
-- **Life:** Monitora apenas HP.
-- **Energy Shield (ES):** Monitora apenas ES.
-- **Life + ES:** Monitora ambos.
-- **Mind Over Matter (MOM):** Monitora MP (frequentemente usado para mitigacao de dano).
-- **MOM + Life:** Monitora MP e HP.
+- **Vida:** Monitora apenas HP.
+- **Escudo de Energia (ES):** Monitora apenas ES.
+- **Vida + ES:** Monitora ambos.
+- **Mind Over Matter (MOM):** Monitora MP (frequentemente usado para mitigação de dano).
+- **MOM + Vida:** Monitora MP e HP.
 - **MOM + ES:** Monitora MP e ES.
-- **All:** Monitora HP, ES e MP simultaneamente.
+- **Todos:** Monitora HP, ES e MP simultaneamente.
 
-#### 4. Configuracao de Limites
+#### 4. Configuração de Limites
 
-Controle preciso sobre quando as pocoes sao usadas.
+Controle preciso sobre quando os frascos são usados.
 
-- **Sliders:** Defina o limite percentual (1-100%) para HP, ES e MP. Quando os valores caem abaixo deste nivel, a tecla correspondente e acionada.
-- **Smart Visibility:** Apenas os sliders relevantes para o **Modo** selecionado sao exibidos para manter a interface limpa.
+- **Controles Deslizantes:** Defina o limite percentual (1-100%) para HP, ES e MP. Quando os valores caem abaixo deste nível, a tecla correspondente é acionada.
+- **Visibilidade Inteligente:** Apenas os controles deslizantes relevantes para o **Modo** selecionado são exibidos para manter a UI limpa.
 
-#### 5. Auto Disconnect (Chicken)
+#### 5. Desconexão Automática (Chicken)
 
-Um recurso de seguranca para deslogar ou desconectar automaticamente se seus sinais vitais cairem a um nivel critico.
+Um recurso de segurança para deslogar ou desconectar automaticamente se seus vitais caírem a um nível crítico.
 
-- **Separate Triggers:** Toggles de habilitacao independentes e limites para HP, ES e MP.
-- **Visual Indicators:** Os limites sao visualizados no Vitals Overlay como linhas tracejadas ou marcadores, mostrando exatamente quando a desconexao sera acionada.
+- **Gatilhos Separados:** Alternâncias independentes de habilitação e limites para HP, ES e MP.
+- **Indicadores Visuais:** Os limites são visualizados no Overlay de Vitais como linhas tracejadas ou marcadores, mostrando exatamente quando a desconexão será acionada.
 
-#### 6. Key Bindings e Atrasos
+#### 6. Atalhos de Teclas e Atrasos
 
-Configure quais teclas pressionar para cada acao.
+Configure quais teclas pressionar para cada ação.
 
-- **Key 1:** Tipicamente usada para Vida (HP) ou Escudo de Energia (ES) dependendo do modo selecionado.
-- **Key 2:** Tipicamente usada para Mana (MP) ou como acionamento secundario de frasco.
-- **Key 3:** Tecla dedicada para Escudo de Energia (ES), disponivel exclusivamente no modo "All".
-- **Input Types:** Suporta tanto teclas de Teclado quanto botoes de Gamepad.
-- **Delays:** Defina um cooldown (em milissegundos) para cada tecla para evitar acoes muito rapidas.
+- **Tecla 1:** Normalmente usada para Vida (HP) ou Escudo de Energia (ES) dependendo do modo selecionado.
+- **Tecla 2:** Normalmente usada para Mana (MP) ou como gatilho secundário de frasco.
+- **Tecla 3:** Tecla dedicada para Escudo de Energia (ES), disponível exclusivamente no modo "Todos".
+- **Tipos de Entrada:** Suporta teclas de Teclado e botões de Gamepad.
+- **Atrasos:** Defina um cooldown (em milissegundos) para cada tecla para evitar ações muito rápidas.
 
 ![AutoPot Tab](images/autopot_tab.png)
-
-![Vitals Overlay](images/vitals_overlay.png)
-
 ---
 
-## 5. Radar [PoE 2]
+## 7. Radar [PoE 2]
 
-Um assistente visual avancado e sistema de overlay de mapa projetado especificamente para Path of Exile 2. Ajuda na navegacao, rastreamento de entidades e filtragem.
+Um assistente visual avançado e sistema de overlay de mapa projetado especificamente para Path of Exile 2. Ajuda com navegação, rastreamento de entidades e filtragem.
 
-### Recursos Principais
+### Funcionalidades Principais
 
-#### 1. Configuracoes Gerais
+#### 1. Configurações Gerais
 
 Personalize o comportamento principal do radar.
 
-- **Draw Walkable Map:** Alterna a visualizacao da malha de navegacao do jogo (terreno caminhavel). Util para ver caminhos validos em areas escuras.
-  - **Color:** Personalize a cor do overlay do mapa.
-  - **Border Thickness:** Ajuste a espessura do contorno das bordas do mapa.
-- **Map Fix:** Alterna um modo de correcao para problemas de alinhamento do mapa.
-- **Visibility Logic:**
-  - **Hide in Town/Hideout:** Desabilita automaticamente o radar em zonas seguras para reduzir a desordem.
-  - **Hide in Background:** Oculta o overlay quando a janela do jogo nao esta em foco (alt-tab).
-  - **Hide on Pause:** Oculta o overlay quando o jogo esta pausado.
-  - **Hide Outside Network Bubble:** Oculta entidades que estao fora do alcance de atualizacao do servidor para evitar entidades "fantasma" (dados obsoletos).
-- **Show Player Names:** Alterna a exibicao de nomes acima dos jogadores.
+- **Desenhar Mapa Caminhável:** Alterna a visualização da malha de navegação do jogo (terreno caminhável). Útil para ver caminhos válidos em áreas escuras.
+  - **Cor:** Personalize a cor do overlay do mapa.
+  - **Espessura da Borda:** Ajuste a espessura do contorno das bordas do mapa.
+- **Correção de Mapa:** Alterna um modo de correção para problemas de alinhamento do mapa.
+- **Lógica de Visibilidade:**
+  - **Ocultar em Cidade/Hideout:** Desabilita automaticamente o radar em zonas seguras para reduzir poluição visual.
+  - **Ocultar em Segundo Plano:** Oculta o overlay quando a janela do jogo não está em foco (alt-tab).
+  - **Ocultar ao Pausar:** Oculta o overlay quando o jogo está pausado.
+  - **Ocultar Fora da Bolha de Rede:** Oculta entidades que estão fora do alcance de atualização do servidor para evitar entidades "fantasmas" (dados obsoletos).
+- **Mostrar Nomes de Jogadores:** Alterna a exibição de nomes acima dos jogadores.
 
-![Radar Settings](images/radar_general.png)
+![Radar Walkable Map](images/radar_walkable_map.png)
+#### 2. Ícones
 
-#### 2. Icones
+Personalize a representação visual das entidades no radar.
 
-Personalize a representacao visual das entidades no radar.
-
-- **Groups:** As entidades sao categorizadas em grupos (Base, League, Breach, Delirium, Expedition, etc.).
-- **Customization:** Para cada grupo, voce pode atribuir icones especificos e ajustar seu tamanho. Isso permite diferenciar entre um monstro normal, um chefe ou uma mecanica de liga especifica com um unico olhar.
+- **Grupos:** As entidades são categorizadas em grupos (Base, Liga, Breach, Delirium, Expedition, etc.).
+- **Personalização:** Para cada grupo, você pode atribuir ícones específicos e ajustar seu tamanho. Isso permite diferenciar entre um monstro normal, um chefe ou uma mecânica de liga específica com um olhar rápido.
 
 ![Radar Icons](images/radar_icons.png)
 
-#### 3. Path Finder
+#### 3. Buscador de Caminho
 
-Uma ferramenta de navegacao poderosa que desenha linhas/caminhos para alvos especificos.
+Uma poderosa ferramenta de navegação que desenha linhas/caminhos para alvos específicos.
 
-- **Enable Path Finder:** Alterna o sistema de desenho de caminho.
-- **Multicolor:** Aleatoriza as cores dos caminhos para melhor distincao entre multiplos alvos.
-- **Important POI:** Alterna a exibicao de "Pontos de Interesse" (como Objetivos de Quest ou Waypoints) com fundos de texto opcionais.
-- **Target Management:**
-  - **Add Target:** Adicione manualmente um alvo pelo nome.
-  - **Add from Map:** Entre em um modo interativo para clicar em um objeto no radar para adiciona-lo como alvo.
-  - **Add to Global/Area:** Escolha se o alvo deve ser rastreado em todas as areas (Global) ou apenas na zona atual (Area).
-- **Ignored Areas:** Voce pode desabilitar o Path Finder em zonas especificas para evitar desordem.
+- **Habilitar Buscador de Caminho:** Alterna o sistema de desenho de caminhos.
+- **Multicor:** Randomiza as cores dos caminhos para melhor distinção entre múltiplos alvos.
+- **POI Importantes:** Alterna a exibição de "Pontos de Interesse" (como Objetivos de Missão ou Waypoints) com fundos de texto opcionais.
+- **Gerenciamento de Alvos:**
+  - **Adicionar Alvo:** Adicione manualmente um alvo por nome.
+  - **Adicionar do Mapa:** Entre em um modo interativo para clicar em um objeto no radar para adicioná-lo como alvo.
+  - **Adicionar ao Global/Área:** Escolha se o alvo deve ser rastreado em todas as áreas (Global) ou apenas na zona atual (Área).
+- **Áreas Ignoradas:** Você pode desabilitar o Buscador de Caminho em zonas específicas para evitar poluição visual.
 
-![Path Finder](images/radar_pathfinder.png)
-
+![Path Finder In-Game](images/radar_pathfinder_ingame.png)
 #### 4. Filtros (Gerenciamento de Entidades)
 
-Ajuste fino de quais entidades sao mostradas no radar e como sao exibidas.
+Ajuste fino de quais entidades são exibidas no radar e como são mostradas.
 
-- **Add Nearby Entities:** Uma lista suspensa que escaneia a memoria atual em busca de entidades validas proximas ao jogador (Monstros, Baus, NPCs, etc.). Selecione uma entidade e clique em "Add" para criar instantaneamente um filtro para ela.
-- **Manual Input:** Para usuarios avancados, permite adicionar filtros digitando manualmente o caminho de metadados.
-- **Edit Mode:** Clique no botao "E" ao lado de qualquer filtro para abrir o editor detalhado:
-  - **Name:** Defina um nome de exibicao personalizado.
-  - **Color:** Escolha uma cor de texto personalizada.
-  - **Icon:** Alterne a exibicao de icone, escolha um icone especifico e ajuste seu tamanho.
-  - **Draw Path:** Toggle especifico para desenhar um caminho ate esta entidade (se o Path Finder estiver habilitado).
-  - **Ignore:** Oculte completamente esta entidade do radar.
+- **Adicionar Entidades Próximas:** Uma lista suspensa que escaneia a memória atual em busca de entidades válidas próximas ao jogador (Monstros, Baús, NPCs, etc.). Selecione uma entidade e clique em "Adicionar" para criar instantaneamente um filtro para ela.
+- **Entrada Manual:** Para usuários avançados, permite adicionar filtros digitando manualmente o caminho de metadados.
+- **Modo de Edição:** Clique no botão "E" ao lado de qualquer filtro para abrir o editor detalhado:
+  - **Nome:** Defina um nome de exibição personalizado.
+  - **Cor:** Escolha uma cor de texto personalizada.
+  - **Ícone:** Alterne a exibição de ícone, escolha um ícone específico e ajuste seu tamanho.
+  - **Desenhar Caminho:** Alternância específica para desenhar um caminho até esta entidade (se o Buscador de Caminho estiver habilitado).
+  - **Ignorar:** Ocultar completamente esta entidade do radar.
 
 ![Filters](images/radar_filters.png)
-
-![Edit Entity](images/radar_edit_entity.png)
-
 ---
 
-## 6. Smoother
+## 8. Smoother
 
-A aba **Smoother** e uma ferramenta abrangente projetada para otimizar o desempenho do jogo e personalizar elementos visuais. Funciona modificando os arquivos de dados do jogo (`.ggpk` ou similar) para desabilitar ou alterar recursos graficos especificos.
+A aba **Smoother** é uma ferramenta abrangente projetada para otimizar o desempenho do jogo e personalizar elementos visuais. Funciona modificando os arquivos de dados do jogo (`.ggpk` ou similares) para desabilitar ou alterar funcionalidades gráficas específicas.
 
-### Recursos Principais
+### Funcionalidades Principais
 
-#### Selecao de Jogo e Configuracao
+#### Seleção de Jogo e Configuração
 
-- **Game Version:** Suporte para Path of Exile 1 e Path of Exile 2.
-- **Path Configuration:** Voce deve especificar o caminho para o arquivo `Content.ggpk` do jogo (ou diretorio `Bundles2` para PoE 2). A ferramenta inclui um explorador de arquivos e validacao para garantir que o caminho correto seja selecionado.
-- **Backup System:**
-  - **Create Backup:** Cria automaticamente backups dos arquivos originais antes de aplicar quaisquer patches.
-  - **Restore All:** Um unico botao para reverter todas as alteracoes e restaurar o jogo ao seu estado original.
-  - **Clear Backup:** Exclui backups e hashes armazenados (util se voce quiser comecar do zero).
-  - **Game Updates:** Detecta automaticamente se o jogo foi atualizado e solicita que voce crie um novo backup para evitar corrupcao.
+- **Versão do Jogo:** Suporte para Path of Exile 1 e Path of Exile 2.
+- **Configuração de Caminho:** Você deve especificar o caminho para o arquivo `Content.ggpk` do jogo (ou diretório `Bundles2` para PoE 2). A ferramenta inclui um explorador de arquivos e validação para garantir que o caminho correto seja selecionado.
+- **Sistema de Backup:**
+  - **Criar Backup:** Cria automaticamente backups dos arquivos originais antes de aplicar qualquer patch.
+  - **Restaurar Tudo:** Um único botão para reverter todas as alterações e restaurar o jogo ao seu estado original.
+  - **Limpar Backup:** Exclui backups e hashes armazenados (útil se você quiser começar do zero).
+  - **Atualizações do Jogo:** Detecta automaticamente se o jogo foi atualizado e solicita que você crie um novo backup para evitar corrupção.
 
 #### Patches de Desempenho
 
-Alterne patches individuais para desabilitar efeitos graficos especificos. Isso pode aumentar significativamente o FPS em sistemas menos potentes.
+Alterne patches individuais para desabilitar efeitos gráficos específicos. Isso pode aumentar significativamente o FPS em sistemas mais fracos.
 
-- **Fog / Atlas Fog:** Remove efeitos de nevoa de mapas e do Atlas.
-- **Shadows & Lights:** Desabilita sombras dinamicas e calculos de iluminacao.
-- **Particles:** Remove particulas ambientais (chuva, poeira) e efeitos gerais de particulas.
-- **Corpses:** Impede a renderizacao de cadaveres (apenas PoE 1).
-- **Delirium:** Remove a nevoa visual e o overlay associado a liga Delirium.
-- **EpkRemoval:** Remove pacotes de efeitos para visuais mais limpos.
-- **Camera:** Habilita limites estendidos de zoom da camera (configuravel via slider).
+- **Neblina / Neblina do Atlas:** Remove efeitos de neblina dos mapas e do Atlas.
+- **Sombras e Luzes:** Desabilita sombras dinâmicas e cálculos de iluminação.
+- **Partículas:** Remove partículas ambientais (chuva, poeira) e efeitos de partículas em geral.
+- **Cadáveres:** Impede que cadáveres sejam renderizados (apenas PoE 1).
+- **Delirium:** Remove a neblina visual e overlay associados à liga Delirium.
+- **Remoção de Epk:** Remove pacotes de efeitos para visuais mais limpos.
+- **Câmera:** Habilita limites de zoom de câmera estendidos (configurável via controle deslizante).
 
 ![Patches](images/smoother_patches.png)
 
-#### Ferramentas de Personalizacao Avancada
+#### Ferramentas de Personalização Avançada
 
-##### 1. Color Mods
+##### 1. Modificações de Cor
 
-Personalize as cores do texto de modificadores e stats de itens.
+Personalize as cores de texto de modificadores e atributos de itens.
 
-- **Search & Add:** Busque stats especificos (ex: "Physical Damage") e atribua uma cor personalizada.
-- **Presets:** Inclui presets padrao para mods perigosos (Reflect, No Regen) ou drops valiosos.
-- **Export/Import:** Compartilhe suas configuracoes de cores com outros via arquivos JSON.
-- **Edit Descriptions:** Voce pode ate reescrever a descricao textual dos mods para maior clareza.
+- **Buscar e Adicionar:** Busque atributos específicos (por exemplo, "Physical Damage") e atribua uma cor personalizada a eles.
+- **Predefinições:** Inclui predefinições padrão para modificadores perigosos (Reflect, No Regen) ou drops valiosos.
+- **Exportar/Importar:** Compartilhe suas configurações de cores com outros via arquivos JSON.
+- **Editar Descrições:** Você pode até reescrever a descrição textual dos modificadores para maior clareza.
 
 ![Color Mods](images/smoother_color_mods.png)
 
-##### 2. Spell Effects
+##### 2. Efeitos de Habilidades
 
-Um poderoso editor baseado em arvore para desabilitar efeitos de habilidades especificas.
+Um poderoso editor baseado em árvore para desabilitar efeitos de habilidades específicas.
 
-- **Tree View:** Navegue por todos os efeitos do jogo organizados por categoria.
-- **Selective Disabling:** Desabilite efeitos de habilidades especificas (ex: "Discharge", "Tornado Shot") para reduzir a desordem visual sem remover tudo.
-- **Search:** Encontre rapidamente efeitos pelo nome.
+- **Visualização em Árvore:** Navegue por todos os efeitos do jogo organizados por categoria.
+- **Desabilitação Seletiva:** Desabilite efeitos para habilidades específicas (por exemplo, "Discharge", "Tornado Shot") para reduzir poluição visual sem remover tudo.
+- **Busca:** Encontre efeitos rapidamente por nome.
 
 ![Spell Effects](images/smoother_spell_effects.png)
 
-##### 3. Black Screen (Modo de Desempenho)
+##### 3. Tela Preta (Modo de Desempenho)
 
-Um modo de otimizacao extremo que remove texturas e shaders, renderizando o mundo do jogo majoritariamente em preto enquanto mantem elementos essenciais de jogabilidade visiveis.
+Um modo de otimização extrema que remove texturas e shaders, renderizando o mundo do jogo majoritariamente preto enquanto mantém elementos essenciais de gameplay visíveis.
 
-- **File Extensions:** Escolha quais tipos de arquivo ignorar (ex: texturas `.dds`, sons `.wav`).
-- **Animation Blocks:** Desabilite categorias especificas de animacao como ParticleEffects, Lights ou WindEvents.
-- **SkinMesh Settings:**
-  - **Ignore List:** Selecione modelos 3D especificos (metadados) para manter visiveis mesmo no modo Black Screen. Isso e crucial para manter seu personagem, chefes especificos ou mecanicas importantes visiveis.
-  - **Scanning:** A ferramenta escaneia arquivos do jogo para construir uma lista completa de modelos disponiveis para voce alternar.
+- **Extensões de Arquivo:** Escolha quais tipos de arquivo ignorar (por exemplo, texturas `.dds`, sons `.wav`).
+- **Blocos de Animação:** Desabilite categorias específicas de animação como ParticleEffects, Lights ou WindEvents.
+- **Configurações de SkinMesh:**
+  - **Lista de Ignorados:** Selecione modelos 3D específicos (metadados) para manter visíveis mesmo no modo Tela Preta. Isso é crucial para manter seu personagem, chefes específicos ou mecânicas importantes visíveis.
+  - **Escaneamento:** A ferramenta escaneia os arquivos do jogo para construir uma lista completa de modelos disponíveis para você alternar.
 
-![Black Screen](images/smoother_black_screen.png)
-
+![Black Screen Result](images/smoother_black_screen_result.png)
 ---
 
-## 7. AutoCraft (ainda em desenvolvimento!)
+## 9. AutoCraft
 
-A aba **AutoCraft** fornece uma ferramenta de automacao poderosa para criar itens usando spam de moedas (ex: Chaos Orb) ate que modificadores especificos sejam alcancados.
+A aba **AutoCraft** fornece uma poderosa ferramenta de automação para criar itens usando spam de moedas (por exemplo, Chaos Orb) até que modificadores específicos sejam obtidos.
 
-### Visao Geral
+### Visão Geral
 
-O AutoCraft funciona aplicando automaticamente uma moeda selecionada a um item repetidamente. Apos cada aplicacao, ele escaneia os modificadores do item para verificar se correspondem aos seus criterios desejados. Se uma correspondencia for encontrada, o processo para imediatamente.
+O AutoCraft funciona aplicando automaticamente uma moeda selecionada a um item repetidamente. Após cada aplicação, ele escaneia os modificadores do item para verificar se correspondem aos seus critérios desejados. Se uma correspondência for encontrada, o processo para imediatamente.
 
-### Primeiros Passos
+### Começando
 
-Va ate a aba Smoother -> Especifique o caminho para o arquivo .ggpk -> Clique em Load Data (isso e muito importante! pois precisamos obter informacoes de mods do cliente do jogo)
+Vá para a aba Smoother -> Especifique o caminho para o arquivo .ggpk -> Clique em Carregar Dados (isso é muito importante! pois precisamos obter informações de modificadores do cliente do jogo)
 
-1. **Habilite o Modulo:** Va ate a aba **AutoCraft** na janela principal do POEFixer e marque a caixa **"Enable AutoCraft"**.
-2. **Ativacao no Jogo:**
-   - Mude para a janela do jogo.
-   - Passe o cursor do mouse sobre o item que deseja criar no seu inventario.
+1. **Habilitar o Módulo:** Vá para a aba **AutoCraft** na janela principal do POEFixer e marque a caixa **"Habilitar AutoCraft"**.
+2. **Ativação no Jogo:**
+   - Alterne para a janela do jogo.
+   - Passe o cursor do mouse sobre o item que deseja fabricar no seu inventário.
    - Pressione **`Ctrl + Alt`**.
-   - Isso abrira a janela do **AutoCraft Overlay**.
+   - Isso abrirá a janela do **Overlay do AutoCraft**.
 
-### Descricao da Interface (O Overlay)
+### Descrição da Interface (O Overlay)
 
-O processo de crafting e gerenciado inteiramente pela janela de overlay no jogo.
+O processo de fabricação é gerenciado inteiramente através da janela de overlay no jogo.
 
 ![AutoCraft](images/autocraft_overlay.png)
 
-- **Target Item:** Exibe o nome do item atualmente selecionado para crafting.
-- **Currency:** Um menu suspenso para selecionar o tipo de moeda que voce deseja usar (ex: Chaos Orb, Orb of Alteration). A ferramenta detecta automaticamente moedas disponiveis no seu inventario.
-- **Limit:** Um recurso de seguranca que define o numero maximo de itens de moeda a usar. O padrao e 10. O bot parara se este limite for atingido, evitando a perda acidental de toda a moeda.
-- **Search Mods:**
-  - Digite neste campo para buscar modificadores especificos (ex: "maximum life", "resistance").
-  - Uma lista de mods correspondentes aparecera abaixo. Clique em um mod para seleciona-lo para configuracao.
-- **Mod Configuration:**
-  - Uma vez que um mod e selecionado, voce pode definir valores minimos para seus stats (ex: se voce quer pelo menos "+80 to Maximum Life", defina o valor para 80).
-  - Clique no botao **"+ Add"** para adiciona-lo a sua Lista de Alvos.
-- **Target Mods List:**
-  - Exibe todos os criterios que voce esta procurando.
-  - **Logic:** O sistema usa logica **"OR"**. Isso significa que se *qualquer mod unico* nesta lista for encontrado no item com os valores requeridos, o processo de crafting parara como "Sucesso".
-  - Use os botoes "Edit" ou "X" (Excluir) para gerenciar seus alvos.
+- **Item Alvo:** Exibe o nome do item atualmente selecionado para fabricação.
+- **Moeda:** Um menu suspenso para selecionar o tipo de moeda que você deseja usar (por exemplo, Chaos Orb, Orb of Alteration). A ferramenta detecta automaticamente moedas disponíveis no seu inventário.
+- **Limite:** Um recurso de segurança que define o número máximo de itens de moeda a usar. O padrão é 10. O bot parará se este limite for atingido, evitando perda acidental de toda a moeda.
+- **Buscar Modificadores:**
+  - Digite neste campo para buscar modificadores específicos (por exemplo, "maximum life", "resistance").
+  - Uma lista de modificadores correspondentes aparecerá abaixo. Clique em um modificador para selecioná-lo para configuração.
+- **Configuração de Modificador:**
+  - Uma vez que um modificador é selecionado, você pode definir valores mínimos para seus atributos (por exemplo, se você deseja pelo menos "+80 to Maximum Life", defina o valor para 80).
+  - Clique no botão **"+ Adicionar"** para adicioná-lo à sua Lista de Alvos.
+- **Lista de Modificadores Alvo:**
+  - Exibe todos os critérios que você está procurando.
+  - **Lógica:** O sistema usa lógica **"OU"**. Isso significa que se *qualquer modificador individual* desta lista for encontrado no item com os valores necessários, o processo de fabricação parará como "Sucesso".
+  - Use os botões "Editar" ou "X" (Excluir) para gerenciar seus alvos.
 
-### Processo de Crafting
+### Processo de Fabricação
 
-1. **Preparacao:** Certifique-se de ter moeda suficiente da selecionada no seu inventario.
-2. **Inicio:** Clique no botao verde **"START CRAFT"** no overlay.
-3. **Execucao:**
-   - O bot clicara automaticamente com o botao direito na moeda.
-   - Segurara **Shift** para habilitar aplicacao em massa.
-   - Clicara com o botao esquerdo no item alvo para aplicar a moeda.
-   - Apos cada clique, le instantaneamente os novos modificadores do item.
-4. **Parada:**
-   - **Sucesso:** Um mod correspondente e encontrado.
-   - **Limite Atingido:** O limite de moeda configurado e alcancado.
-   - **Parada Manual:** Voce clica no botao "STOP".
+1. **Preparação:** Certifique-se de que você tem moeda suficiente do tipo selecionado no seu inventário.
+2. **Iniciar:** Clique no botão verde **"INICIAR FABRICAÇÃO"** no overlay.
+3. **Execução:**
+   - O bot clicará automaticamente com o botão direito na moeda.
+   - Ele segurará **Shift** para habilitar a aplicação em massa.
+   - Ele clicará com o botão esquerdo no item alvo para aplicar a moeda.
+   - Após cada clique, ele lê instantaneamente os novos modificadores do item.
+4. **Parando:**
+   - **Sucesso:** Um modificador correspondente é encontrado.
+   - **Limite Atingido:** O limite de moeda configurado é atingido.
+   - **Parada Manual:** Você clica no botão "PARAR".
+   - **Parada de Emergência:** Pressione a tecla de parada de emergência (padrão: Escape).
    - **Erro:** Se o item ou moeda for movido/perdido.
 
-> **Aviso:** O bot simula cliques do mouse. Nao mova seu mouse ou use o teclado enquanto o processo de crafting estiver em execucao (exceto para pressionar a hotkey de parada de emergencia se configurada, ou clicar em Stop na interface).
+> **Aviso:** O bot simula cliques de mouse. Não mova o mouse nem use o teclado enquanto o processo de fabricação estiver em execução (exceto para pressionar a tecla de Parada de emergência ou clicar em Parar na UI).
 
-### Configuracoes
+### Configurações
 
-O modulo AutoCraft expoe configuracoes configuraveis diretamente na interface:
+O módulo AutoCraft tem configurações ajustáveis:
 
-- **Timing:** Atrasos ajustaveis para intervalo de clique, timeout de scan e cooldowns de acao.
-- **Safety:** Limite de moeda por sessao, suporte a hotkey de parada de emergencia.
-- **Behavior:** Configuravel segurar shift para crafting em massa, opcoes de retorno do cursor.
-
-> **Parada de Emergencia:** Voce pode configurar uma hotkey global para parar imediatamente o processo de crafting a qualquer momento.
+- **Temporização:**
+  - Atraso de Clique (1-1000ms, padrão: 130ms) — atraso entre cliques de fabricação.
+  - Duração do Clique (1-200ms, padrão: 24ms) — quanto tempo um clique é mantido.
+  - Atraso Pré-Clique (1-500ms, padrão: 60ms) — atraso antes de cada clique.
+  - Atraso Pós-Clique Direito (1-1000ms, padrão: 100ms) — atraso após clicar com o botão direito na moeda.
+  - Máximo de Tentativas Sem Mudança (1-10, padrão: 3) — tentativas se os modificadores não mudarem.
+- **Comportamento:**
+  - Máximo de Moeda Padrão (1-1000, padrão: 10) — máximo de moeda a usar por sessão.
+  - Parar na Primeira Correspondência — parar na primeira correspondência de modificador bem-sucedida.
+  - Selecionar Moeda Automaticamente — selecionar automaticamente a moeda correta.
+  - Verificar Modificadores a Cada Clique — verificar mudanças de modificadores após cada aplicação.
+- **Segurança:**
+  - Tecla de Parada de Emergência (padrão: Escape) — para instantaneamente o processo de fabricação.
+- **Log de Fabricação:** Alterne a exibição de um log de histórico de fabricação rolável (máximo de 50 entradas por padrão).
 
 ---
 
-## 8. HealthBars
+## 10. HealthBars
 
-A aba **HealthBars** oferece um sistema de overlay altamente personalizavel que exibe barras de Vida (HP) e Escudo de Energia (ES) diretamente sobre entidades no mundo do jogo. Este auxilio visual ajuda voce a identificar rapidamente alvos prioritarios, monitorar seu proprio status e executar mecanicas como Culling Strike com precisao.
+A aba **HealthBars** oferece um sistema de overlay altamente personalizável que exibe barras de Vida (HP) e Escudo de Energia (ES) diretamente sobre entidades no mundo do jogo. Este auxílio visual ajuda a identificar rapidamente alvos prioritários, monitorar seu próprio status e executar mecânicas como Culling Strike com precisão.
 
-### Configuracoes Globais
+### Configurações Globais
 
-Estas configuracoes se aplicam a todo o sistema de HealthBars ou definem padroes.
+Estas configurações se aplicam a todo o sistema de HealthBars ou definem padrões.
 
-- **Enable HealthBars:** Ativa ou desativa todo o recurso.
-- **Draw in Town / Draw in Hideout:** Escolha se barras de vida devem ser exibidas quando voce esta em zonas seguras como cidades ou seu hideout.
-- **Interpolate Position:** Suaviza o movimento das barras de vida para acompanhar o movimento da entidade.
-  - **Interpolation Rate:** Ajusta a velocidade de suavizacao (em milissegundos). Valores mais baixos sao mais responsivos, enquanto valores mais altos sao mais suaves.
-- **Height Offset:** Ajusta globalmente a posicao vertical de todas as barras de vida em relacao ao modelo da entidade (util se as barras estiverem flutuando muito alto ou cortando o modelo).
-- **Culling Strike Thresholds:**
-  - Defina a porcentagem de HP na qual a barra muda de cor para indicar que o monstro esta dentro do alcance de Culling Strike.
-  - Configuravel separadamente para monstros **White**, **Magic**, **Rare** e **Unique**.
+- **Habilitar HealthBars:** Alterna todo o recurso entre ligado e desligado.
+- **Desenhar em Cidade / Desenhar no Hideout:** Escolha se as barras de vida devem ser exibidas quando você está em zonas seguras como cidades ou seu hideout.
+- **Interpolar Posição:** Suaviza o movimento das barras de vida para acompanhar o movimento da entidade.
+  - **Taxa de Interpolação:** Ajusta a velocidade de suavização (em milissegundos). Valores mais baixos são mais responsivos, enquanto valores mais altos são mais suaves.
+- **Offset de Altura:** Ajusta globalmente a posição vertical de todas as barras de vida em relação ao modelo da entidade (útil se as barras estiverem flutuando muito alto ou cortando o modelo).
+- **Limites de Culling Strike:**
+  - Defina a porcentagem de HP na qual a barra muda de cor para indicar que o monstro está dentro do alcance de Culling Strike.
+  - Configurável separadamente para monstros **Brancos**, **Mágicos**, **Raros** e **Únicos**.
 
 ![HealthBars Global](images/healthbars_global.png)
 
 ### Grupos de Entidades
 
-Voce pode configurar independentemente barras de vida para diferentes tipos de entidades. Isso permite, por exemplo, ter barras grandes e distintas para chefes Unique enquanto mantem barras de monstros White sutis ou ocultas.
+Você pode configurar independentemente as barras de vida para diferentes tipos de entidades. Isso permite, por exemplo, ter barras grandes e distintas para chefes Únicos enquanto mantém as barras de monstros Brancos sutis ou ocultas.
 
 **Grupos Suportados:**
 
-- **White Monsters:** Inimigos normais.
-- **Magic Monsters:** Inimigos azuis.
-- **Rare Monsters:** Inimigos amarelos.
-- **Unique Monsters:** Chefes e inimigos unicos.
-- **Friendly Monsters:** Minions e NPCs aliados.
-- **Player:** Seu personagem e outros jogadores.
+- **Monstros Brancos:** Inimigos normais.
+- **Monstros Mágicos:** Inimigos azuis.
+- **Monstros Raros:** Inimigos amarelos.
+- **Monstros Únicos:** Chefes e inimigos únicos.
+- **Monstros Aliados:** Minions e NPCs aliados.
+- **Jogador:** Seu personagem e outros jogadores.
 
-### Configuracao por Grupo
+### Configuração por Grupo
 
-Cada grupo tem sua propria secao expansivel com as seguintes opcoes:
+Cada grupo tem sua própria seção recolhível com as seguintes opções:
 
 #### Visibilidade e Elementos
 
-- **Enable Group:** Ativa barras de vida para este grupo especifico.
-- **Show Health Bar:** Exibe a barra principal de HP.
-- **Show ES Bar:** Exibe a barra de Escudo de Energia (empilhada acima da barra de HP).
-- **Show Culling Strike:** Muda a cor da barra de HP quando o alvo esta abaixo do limite de Culling Strike definido.
-- **Show Text:** Exibe o valor numerico de HP (ex: "1.5M", "100K").
-  - **Show Text Background:** Adiciona uma caixa de fundo atras do texto para melhor legibilidade.
+- **Habilitar Grupo:** Alterna as barras de vida para este grupo específico.
+- **Mostrar Barra de Vida:** Exibe a barra principal de HP.
+- **Mostrar Barra de ES:** Exibe a barra de Escudo de Energia (empilhada acima da barra de HP).
+- **Mostrar Culling Strike:** Muda a cor da barra de HP quando o alvo está abaixo do limite de Culling Strike definido.
+- **Mostrar Texto:** Exibe o valor numérico de HP (por exemplo, "1.5M", "100K").
+  - **Mostrar Fundo do Texto:** Adiciona uma caixa de fundo atrás do texto para melhor legibilidade.
 
 #### Cores
 
-Personalize a aparencia visual com um seletor de cores completo (suporta transparencia):
+Personalize a aparência visual com um seletor de cores completo (suporta transparência):
 
-- **Health Color:** Cor da barra de HP.
-- **ES Color:** Cor da barra de Escudo de Energia.
-- **Background Color:** Cor de fundo da porcao vazia das barras.
-- **Text Color:** Cor do texto numerico.
-- **Text Background:** Cor da caixa de fundo do texto.
+- **Cor da Vida:** Cor da barra de HP.
+- **Cor do ES:** Cor da barra de Escudo de Energia.
+- **Cor de Fundo:** Cor de fundo da porção vazia das barras.
+- **Cor do Texto:** Cor do texto numérico.
+- **Fundo do Texto:** Cor da caixa de fundo do texto.
 
-#### Dimensoes e Layout
+#### Dimensões e Layout
 
-- **Scale (Width/Height):** Ajusta o tamanho da barra de vida.
-- **Shift (X/Y):** Ajuste fino da posicao da barra em relacao a entidade (offset em pixels).
-- **Graduations:** Adiciona marcas de escala verticais a barra para ajudar a estimar porcentagens de HP.
-- **Border Thickness:** Ajusta a espessura do contorno preto ao redor das barras.
-- **Bar Gap:** Define o espacamento vertical entre a barra de HP e a barra de ES.
+- **Escala (Largura/Altura):** Ajusta o tamanho da barra de vida.
+- **Deslocamento (X/Y):** Ajuste fino da posição da barra em relação à entidade (offset em pixels).
+- **Graduações:** Adiciona marcas verticais à barra para ajudar a estimar porcentagens de HP.
+- **Espessura da Borda:** Ajusta a espessura do contorno preto ao redor das barras.
+- **Espaçamento entre Barras:** Define o espaçamento vertical entre a barra de HP e a barra de ES.
 
-![HealthBars Group](images/healthbars_group.png)
-
+![HealthBars In-Game](images/healthbars_ingame.png)
 ---
 
-## 9. Atlas
+## 11. Atlas
 
-A aba **Atlas** fornece um overlay abrangente para o Atlas do jogo, oferecendo visualizacao aprimorada, pathfinding e ferramentas de gerenciamento para otimizar sua estrategia de mapeamento. Ajuda voce a acompanhar a conclusao, encontrar mapas especificos e planejar sua rota pelo Atlas.
+A aba **Atlas** fornece um overlay abrangente para o Atlas no jogo, oferecendo visualização aprimorada, busca de caminhos e ferramentas de gerenciamento para otimizar sua estratégia de mapeamento. Ajuda a acompanhar completude, encontrar mapas específicos e planejar sua rota pelo Atlas.
 
-### Recursos Principais
+### Funcionalidades Principais
 
 #### 1. Overlay Interativo
 
-O recurso principal e um overlay altamente personalizavel que desenha diretamente sobre a tela do Atlas no jogo.
+A funcionalidade principal é um overlay altamente personalizável que desenha diretamente sobre a tela do Atlas no jogo.
 
-- **Enable Overlay:** Ativa ou desativa todo o sistema de overlay do Atlas.
-- **Hide When Not Focused:** Oculta automaticamente o overlay quando a janela do jogo nao esta em foco para economizar recursos e espaco na tela.
-- **Controller Mode:** Navegacao otimizada e ajustes de exibicao para jogadores usando controle.
+- **Habilitar Overlay:** Alterna todo o sistema de overlay do Atlas entre ligado e desligado.
+- **Ocultar Quando Não em Foco:** Oculta automaticamente o overlay quando a janela do jogo não está em foco para economizar recursos e espaço na tela.
+- **Modo Controle:** Navegação otimizada e ajustes de exibição para jogadores usando um controle.
 
 ![Atlas Overlay](images/atlas_overlay.png)
 
-#### 2. Busca e Navegacao
+#### 2. Busca e Navegação
 
-Localize facilmente mapas especificos ou planeje seu caminho de progressao.
+Localize facilmente mapas específicos ou planeje seu caminho de progressão.
 
-- **Search Maps:** Uma barra de busca dedicada permite digitar o nome de um mapa (correspondencias parciais suportadas). O overlay destacara os mapas correspondentes.
-- **Visual Pathfinding (Draw Lines):**
-  - **Route Lines:** Desenha linhas de conexao entre nos para visualizar caminhos.
-  - **Path Thickness:** Espessura ajustavel para melhor visibilidade.
-  - **Search Lines:** Desenha linhas da sua posicao atual/no inicial ate os mapas correspondentes a sua consulta de busca.
-  - **Citadel/Tower Lines:** Desenha linhas ate objetivos importantes como Cidadelas ou Torres.
-  - **Range Sliders:** Configure a distancia maxima para desenhar estas linhas e evitar desordem na tela.
+- **Buscar Mapas:** Uma barra de busca dedicada permite digitar o nome de um mapa (correspondências parciais suportadas). O overlay destacará os mapas correspondentes.
+- **Busca de Caminhos Visual (Desenhar Linhas):**
+  - **Linhas de Rota:** Desenha linhas de conexão entre nós para visualizar caminhos.
+  - **Espessura do Caminho:** Espessura ajustável para melhor visibilidade.
+  - **Linhas de Busca:** Desenha linhas da sua posição atual/nó inicial até os mapas que correspondem à sua consulta de busca.
+  - **Linhas de Cidadela/Torre:** Desenha linhas até objetivos importantes como Cidadelas ou Torres.
+  - **Controles de Alcance:** Configure a distância máxima para desenhar essas linhas para evitar poluir a tela.
 
-#### 3. Personalizacao de Exibicao
+#### 3. Personalização de Exibição
 
-Filtre o que e mostrado para focar nos seus objetivos atuais.
+Filtre o que é mostrado para focar nos seus objetivos atuais.
 
-- **Hide Completed:** Oculta mapas que voce ja completou (objetivo bonus cumprido).
-- **Hide Inaccessible:** Oculta mapas que voce nao pode alcancar ou executar atualmente.
-- **Grid System:**
-  - **Show Grid:** Sobrepoe uma grade no Atlas para estimativa mais facil de coordenadas.
-  - **Skip Completed:** Remove celulas da grade para areas completadas.
-  - **Custom Color:** Cores de linhas da grade totalmente personalizaveis.
+- **Ocultar Completados:** Oculta mapas que você já completou (objetivo bônus cumprido).
+- **Ocultar Inacessíveis:** Oculta mapas que você não pode alcançar ou executar atualmente.
+- **Sistema de Grade:**
+  - **Mostrar Grade:** Sobrepõe uma grade no Atlas para estimativa mais fácil de coordenadas.
+  - **Pular Completados:** Remove células da grade para áreas completadas.
+  - **Cor Personalizada:** Cores de linhas da grade totalmente personalizáveis.
 
 #### 4. Melhorias Visuais
 
-Personalize a aparencia do overlay de acordo com sua preferencia.
+Personalize a aparência do overlay de acordo com sua preferência.
 
-- **Map Badges:** Exibe icones ou badges de texto em mapas indicando seu tier, bioma ou propriedades especificas.
-- **Biome Borders:** Desenha uma borda colorida ao redor de mapas pertencentes a biomas especificos.
-  - **Thickness:** Espessura da borda ajustavel.
-- **Colors & Scaling:**
-  - **Background/Font Colors:** Defina cores padrao globais para os elementos do overlay.
-  - **Scale Multiplier:** Ajuste o tamanho dos elementos do overlay (texto, icones) em relacao a interface do jogo.
-  - **Anchor Nudge:** Ajuste fino do alinhamento do overlay se nao corresponder perfeitamente a janela do jogo.
+- **Emblemas de Mapa:** Exibe ícones ou emblemas de texto em mapas indicando seu nível, bioma ou propriedades específicas.
+- **Bordas de Bioma:** Desenha uma borda colorida ao redor de mapas pertencentes a biomas específicos.
+  - **Espessura:** Espessura da borda ajustável.
+- **Cores e Escala:**
+  - **Cores de Fundo/Fonte:** Defina cores padrão globais para os elementos do overlay.
+  - **Multiplicador de Escala:** Ajuste o tamanho dos elementos do overlay (texto, ícones) em relação à UI do jogo.
+  - **Ajuste de Âncora:** Ajuste fino do alinhamento do overlay se não coincidir perfeitamente com a janela do jogo.
 
-#### 5. Gerenciamento de Biomas e Conteudo
+#### 5. Gerenciamento de Biomas e Conteúdo
 
-Controle detalhado sobre como mecanicas e regioes especificas do jogo sao destacadas.
+Controle detalhado sobre como mecânicas e regiões específicas do jogo são destacadas.
 
-- **Biome Settings:** Alterne a visibilidade e personalize as cores da borda para cada bioma especifico.
-- **Content Settings:**
-  - **Badges:** Configure destaques para tipos especificos de conteudo (ex: Breach, Delirium, Expedition, Ritual) associados a mapas.
-  - **Overrides:** Para cada tipo de conteudo, voce pode definir cores personalizadas de fundo e fonte para destaca-los.
+- **Configurações de Bioma:** Alterne a visibilidade e personalize as cores das bordas para cada bioma específico.
+- **Configurações de Conteúdo:**
+  - **Emblemas:** Configure destaques para tipos específicos de conteúdo (por exemplo, Breach, Delirium, Expedition, Ritual) associados a mapas.
+  - **Sobrescrições:** Para cada tipo de conteúdo, você pode definir cores personalizadas de fundo e fonte para destacá-los.
 
 #### 6. Grupos de Mapas
 
-Crie colecoes personalizadas de mapas para rastrear estrategias especificas (ex: "Farming", "Boss Rushing").
+Crie coleções personalizadas de mapas para acompanhar estratégias específicas (por exemplo, "Farmando", "Rush de Chefes").
 
-- **Custom Groups:** Crie grupos nomeados de mapas.
-- **Organization:** Reordene grupos, exclua-os ou renomeie-os.
-- **Styling:** Atribua cores unicas de fundo e fonte para cada grupo para identificacao visual rapida no Atlas.
-- **Management:** Adicione ou remova facilmente mapas de um grupo pelo nome.
+- **Grupos Personalizados:** Crie grupos nomeados de mapas.
+- **Organização:** Reordene grupos, exclua-os ou renomeie-os.
+- **Estilização:** Atribua cores únicas de fundo e fonte a cada grupo para identificação visual rápida no Atlas.
+- **Gerenciamento:** Adicione ou remova mapas de um grupo facilmente por nome.
 
 ![Map Groups](images/atlas_map_groups.png)
 
 ---
 
-## 10. Hotkeys (Hotkeys Personalizadas)
+## 12. Hotkeys (Atalhos Personalizados)
 
-A aba **Hotkeys** e um poderoso sistema de automacao e macros que permite criar comportamentos complexos, scripts de auto-mira e gatilhos baseados em reacao. Esta dividida em duas secoes principais: **Custom Hotkeys** e **System Hotkeys**.
+A aba **Hotkeys** é um poderoso sistema de automação e macros que permite criar comportamentos complexos, scripts de mira automática e gatilhos baseados em reações. É dividida em duas seções principais: **Atalhos Personalizados** e **Atalhos do Sistema**.
 
-### Custom Hotkeys
+### Atalhos Personalizados
 
-Esta secao permite definir seus proprios macros. Voce pode organiza-los em grupos, definir condicoes especificas e encadear multiplas acoes.
+Esta seção permite que você defina suas próprias macros. Você pode organizá-las em grupos, definir condições específicas e encadear múltiplas ações juntas.
 
 #### Grupos
 
-- **Add Group:** Crie uma nova pasta para organizar suas hotkeys (ex: "Combate", "Buffs").
-- **Toggle:** Habilite ou desabilite grupos inteiros de uma vez.
-- **Rename:** Clique duas vezes no nome de um grupo para renomea-lo.
+- **Adicionar Grupo:** Crie uma nova pasta para organizar seus atalhos (por exemplo, "Combate", "Buffs").
+- **Alternar:** Habilite ou desabilite grupos inteiros de uma vez.
+- **Renomear:** Clique duas vezes no nome de um grupo para renomeá-lo.
 
-#### Configuracao de Hotkey
+#### Configuração de Atalho
 
-Cada hotkey consiste em uma identidade, uma tecla de gatilho/saida, condicoes globais e uma lista de acoes.
+Cada atalho consiste em uma identidade, uma tecla de gatilho/saída, condições globais e uma lista de ações.
 
 1.  **Identidade:**
-    -   **Enabled:** Alterne hotkeys individuais.
-    -   **Name:** Clique duas vezes para renomear (ex: "Auto Pot", "Aim Bot").
-    -   **ID:** Um numero unico (ex: #1) usado para encadear macros.
+    -   **Habilitado:** Alterne atalhos individuais.
+    -   **Nome:** Clique duas vezes para renomear (por exemplo, "Auto Pot", "Auto Mira").
+    -   **ID:** Um número único (por exemplo, #1) usado para encadear macros.
 
-2.  **Condicoes Globais:**
-    -   **Focus:** Se marcado, a hotkey so funciona quando a janela do jogo esta em primeiro plano (previne acionamentos acidentais enquanto em alt-tab).
-    -   **Safe Zone:** Se marcado, a hotkey e desabilitada em Cidades e Hideouts (previne desperdicio de recursos).
+2.  **Condições Globais:**
+    -   **Foco:** Se marcado, o atalho só funciona quando a janela do jogo está em primeiro plano (evita acionamentos acidentais ao alternar janelas).
+    -   **Zona Segura:** Se marcado, o atalho é desabilitado em Cidades e Hideouts (evita desperdício de recursos).
 
-3.  **Output Key (Gatilho):**
-    -   Clique no botao para atribuir uma tecla (Teclado, Mouse ou Gamepad).
-    -   **Function:** Esta e a tecla que o programa simulara pressionamento quando as acoes forem executadas. Tambem pode servir como gatilho manual para acoes "Chain".
-    -   **Modifiers:** Suporta Ctrl, Shift, Alt e Gamepad LT.
+3.  **Tecla de Saída (Gatilho):**
+    -   Clique no botão para atribuir uma tecla (Teclado, Mouse ou Gamepad).
+    -   **Função:** Esta é a tecla que o programa simulará pressionar quando as ações forem executadas. Também pode servir como gatilho manual para ações "Encadear".
+    -   **Modificadores:** Suporta Ctrl, Shift, Alt e Gamepad LT.
 
-#### Acoes
+#### Ações
 
-Voce pode adicionar multiplas acoes a uma unica hotkey. Elas executam em sequencia ou loop com base em suas configuracoes.
+Você pode adicionar múltiplas ações a um único atalho. Elas são executadas em sequência ou em loop com base em suas configurações.
 
--   **Repeat:**
-    -   Simplesmente pressiona a Output Key repetidamente.
-    -   **Infinite:** Executa infinitamente enquanto a hotkey estiver ativa.
-    -   **Count:** Executa um numero especifico de vezes.
-    -   **Interval:** Tempo (ms) entre pressionamentos.
+-   **Repetir:**
+    -   Simplesmente pressiona a Tecla de Saída repetidamente.
+    -   **Infinito:** Executa para sempre enquanto o atalho estiver ativo.
+    -   **Contagem:** Executa um número específico de vezes.
+    -   **Intervalo:** Tempo (ms) entre pressionamentos.
 
--   **Chain (Encadear Hotkeys):**
-    -   Aciona *outra* hotkey pelo seu ID.
-    -   **Trigger Mode:**
-        -   *Program Only:* Dispara apenas se esta hotkey foi acionada automaticamente.
-        -   *User Only:* Dispara apenas se VOCE pressionou fisicamente a tecla.
-        -   *Always:* Dispara em ambos os casos.
-    -   **Delay:** Tempo de espera antes de acionar a proxima hotkey.
+-   **Encadear (Vincular Atalhos):**
+    -   Aciona *outro* atalho pelo seu ID.
+    -   **Modo de Acionamento:**
+        -   *Apenas Programa:* Dispara apenas se este atalho foi acionado automaticamente.
+        -   *Apenas Usuário:* Dispara apenas se VOCÊ pressionou fisicamente a tecla.
+        -   *Sempre:* Dispara em ambos os casos.
+    -   **Atraso:** Tempo de espera antes de acionar o próximo atalho.
 
--   **Vitals (Health / Energy Shield / Mana):**
-    -   Aciona o pressionamento da tecla quando seu HP/ES/Mana atende a uma condicao (ex: `< 50%`).
-    -   Util para Auto-Pot, Auto-Logout ou habilidades de panico.
+-   **Vitais (Vida / Escudo de Energia / Mana):**
+    -   Aciona o pressionamento de tecla quando seu HP/ES/Mana atende a uma condição (por exemplo, `< 50%`).
+    -   Útil para Auto-Pot, Auto-Logout ou habilidades de pânico.
 
--   **Buffs / Charges:**
-    -   **Check Charges:** Aciona com base nas contagens de Power/Frenzy/Endurance/Spirit charges.
-    -   **Check Buff:** Aciona se um nome de buff especifico estiver presente/ausente ou tiver uma certa contagem de stacks/tempo restante.
-    -   **Charged Staff:** Verificacao especifica para "charged_staff_stack".
+-   **Buffs / Cargas:**
+    -   **Verificar Cargas:** Aciona baseado na contagem de cargas de Poder/Frenesi/Resistência/Espírito.
+    -   **Verificar Buff:** Aciona se um buff específico por nome estiver presente/ausente ou tiver uma certa contagem de stacks/tempo restante.
+    -   **Cajado Carregado:** Verificação específica para "charged_staff_stack".
 
--   **Monster Count:**
-    -   Aciona quando um certo numero de monstros (com filtros opcionais de Raridade) estao dentro de um raio especifico.
-    -   Util para usar habilidades AoE automaticamente quando cercado.
+-   **Contagem de Monstros:**
+    -   Aciona quando um certo número de monstros (com filtros opcionais de Raridade) estão dentro de um raio específico.
+    -   Útil para usar habilidades AoE automaticamente quando cercado.
 
--   **Hold:**
-    -   Segura a Output Key pressionada por uma duracao especifica (ms).
+-   **Segurar:**
+    -   Mantém a Tecla de Saída pressionada por uma duração especificada (ms).
 
--   **MouseMove (Auto-Aim):**
-    -   A acao mais avancada. Encontra um alvo, move o cursor do mouse ate ele e (opcionalmente) pressiona a tecla.
-    -   **Target Types:**
-        -   **Monster:** Filtrar por Raridade (Normal/Magic/Rare/Unique).
-        -   **Chest:** Filtrar por tipo (Strongbox, Expedition, Breach, etc.).
-        -   **Player/NPC:** Selecionar nomes especificos da area atual.
-        -   **Custom:** Mirar em qualquer entidade pelo seu caminho de Metadata.
-    -   **Settings:**
-        -   **Radius:** Distancia maxima para buscar alvos.
-        -   **Hold Time:** Por quanto tempo rastrear o alvo.
-        -   **Debug Mode:** Desenha um circulo vermelho (raio) e texto branco (metadata da entidade) no overlay.
-        -   **Scan All:** Ignora filtros padrao e mira em tudo (para testes).
+-   **Mover Mouse (Auto-Mira):**
+    -   A ação mais avançada. Encontra um alvo, move o cursor do mouse até ele e (opcionalmente) pressiona a tecla.
+    -   **Tipos de Alvo:**
+        -   **Monstro:** Filtrar por Raridade (Normal/Mágico/Raro/Único).
+        -   **Baú:** Filtrar por tipo (Strongbox, Expedition, Breach, etc.).
+        -   **Jogador/NPC:** Selecionar nomes específicos da área atual.
+        -   **Personalizado:** Mire em qualquer entidade pelo seu caminho de Metadados.
+    -   **Configurações:**
+        -   **Raio:** Distância máxima para buscar alvos.
+        -   **Tempo de Manutenção:** Quanto tempo rastrear o alvo.
+        -   **Modo Debug:** Desenha um círculo vermelho (raio) e texto branco (metadados da entidade) no overlay.
+        -   **Escanear Tudo:** Ignora filtros padrão e mira em tudo (para testes).
 
-### System Hotkeys
+### Atalhos do Sistema
 
 Atalhos globais integrados para controlar o aplicativo.
 
-- **Menu Toggle:** Mostrar/Ocultar o menu do overlay.
-- **Stop Trade:** Parada de emergencia para automacao de trade.
-- **Radar - Add from Map:** Adiciona a entidade sob seu cursor a lista de filtros do Radar.
-- **Radar - Add POI:** Adiciona um Ponto de Interesse na localizacao do cursor.
+- **Alternar Menu:** Mostrar/Ocultar o menu do overlay. Suporta modificadores (Nenhum, Ctrl, Shift, Alt).
+- **Parar Trade:** Parada de emergência para automação de trade. Suporta modificadores.
+- **Pausar Busca ao Vivo:** Pausar todas as notificações de busca ao vivo. Suporta modificadores.
+- **Atalho do Bot:** Iniciar/parar o bot.
+- **Radar - Adicionar do Mapa:** Adiciona a entidade sob seu cursor à lista de filtros do Radar.
+- **Radar - Adicionar POI:** Adiciona um Ponto de Interesse na localização do cursor.
 
 ![Hotkeys](images/hotkeys_custom.png)
+---
 
-![MouseMove](images/hotkeys_mousemove.png)
+## 13. Notificações
+
+A aba **Notificações** configura como e onde você recebe alertas sobre eventos de trade e atividade no jogo. Suporta três canais de notificação: Pop-ups na área de trabalho, DMs no Discord e mensagens no Telegram.
+
+### Notificações na Área de Trabalho
+
+Notificações toast do Windows em nível de sistema que aparecem na sua tela.
+
+- **Habilitar Notificações na Área de Trabalho:** Alternância principal.
+- **Posição:** Escolha onde as notificações aparecem — Superior Direito, Superior Esquerdo, Inferior Direito, Inferior Esquerdo.
+- **Tempo de Exibição:** Quanto tempo a notificação permanece visível (3-30 segundos).
+- **Habilitar Som:** Reproduz um efeito sonoro quando uma notificação aparece.
+- **Opções de Exibição:**
+  - **Mostrar Ícone:** Exibe a imagem do ícone do item.
+  - **Mostrar Preço:** Mostra o preço listado e a moeda.
+  - **Mostrar Vendedor:** Mostra o nome da conta do vendedor.
+  - **Mostrar Modificadores:** Lista os modificadores explícitos do item.
+- **[Testar Notificação]** — Envia uma notificação de exemplo para visualizar suas configurações atuais.
+
+![Notification Popup](images/notification_popup.png)
+### Notificações Remotas (Recurso Pago)
+
+Receba notificações no seu celular ou desktop via Discord ou Telegram quando estiver longe do jogo.
+
+> **Nota:** Notificações remotas requerem um nível de licença pago.
+
+#### Integração com Discord
+
+- **Indicador de Status:** Mostra "Vinculado" (verde) ou "Não Vinculado" (amarelo).
+- **[Vincular Discord]** — Abre um fluxo OAuth2 para conectar sua conta do Discord. Você receberá notificações de trade como DMs do Discord pelo bot do POEFixer.
+- **[Desvincular]** — Remove a conexão com o Discord.
+
+#### Integração com Telegram
+
+- **Indicador de Status:** Mostra "Vinculado" (verde) ou "Não Vinculado" (amarelo).
+- **[Vincular Telegram]** — Inicia o processo de vinculação via bot do POEFixer no Telegram. Siga o deep-link para iniciar uma conversa com o bot.
+- **[Desvincular]** — Remove a conexão com o Telegram.
+
+#### Testar Notificações Remotas
+
+- **[Enviar Teste]** — Envia uma notificação de teste para todos os serviços vinculados. Tem um cooldown de 30 segundos entre testes (mostra cronômetro regressivo).
+
+### Notificações de Eventos
+
+Configure quais eventos do jogo acionam notificações remotas (Discord/Telegram):
+
+| Evento | Descrição |
+|-------|-------------|
+| **Detecção de Problema no Jogo** | Alerta quando o jogo trava ou desconecta |
+| **Inventário Cheio** | Alerta quando o inventário do jogador atinge a capacidade |
+| **Stash Cheio** | Alerta quando a aba do stash atinge a capacidade |
+| **Atualização Disponível** | Alerta quando uma nova versão do POEFixer é lançada |
+| **Limite de Gastos Atingido** | Alerta quando um limite de gasto de moeda é atingido |
+
+Cada evento tem uma caixa de seleção de alternância independente.
+
+![Notifications Tab](images/notifications_tab.png)
 
 ---
 
-## 11. Launcher (Usuario Limitado)
+## 14. Follow Bot
 
-A aba **Launcher** fornece um ambiente seguro e isolado para executar o jogo. Permite criar e gerenciar "Usuarios Limitados" — contas Windows com permissoes restritas — e iniciar o jogo sob esses contextos de usuario especificos. Isso e particularmente util para seguranca (Sandboxing) e para executar multiplas instancias do jogo com configuracoes/permissoes separadas.
+A aba **Follow Bot** permite que seu personagem siga automaticamente outro jogador ou entidade. Isso é particularmente útil para jogar com um personagem de suporte (Aurabot) ou em dual-boxing.
 
-### Recursos Principais
-
-#### Gerenciamento de Usuarios
-
-O nucleo desta aba e o gerenciamento de contas de usuario Windows restritas.
-
-- **User Selection:** Um menu suspenso permite escolher qual conta de Usuario Limitado usar para iniciar o jogo.
-- **Create New User:** Clique no botao **"Create New"** para abrir uma caixa de dialogo onde voce pode definir um novo nome de usuario e senha. Isso cria uma conta de usuario Windows real no seu sistema com privilegios limitados.
-- **Delete User:** Remova o Usuario Limitado atualmente selecionado do seu sistema.
-- **Manage All Users:** Visualize uma lista de todos os usuarios no sistema. **Aviso:** Isso permite excluir *qualquer* usuario, portanto use com cautela.
-
-![Launcher](images/launcher_tab.png)
-![Create User](images/launcher_create_user.png)
-
-#### Configuracao do Jogo
-
-- **Game Path:** Especifique o caminho completo para o executavel do seu jogo (ex: `PathofExile.exe` ou `PathofExile_x64.exe`).
-- **Browse:** Use o botao **"..."** para abrir um explorador de arquivos e selecionar o arquivo executavel.
-
-#### Iniciando
-
-- **Launch Game:** O botao grande na parte inferior inicia o jogo usando as credenciais do Usuario Limitado selecionado. O aplicativo lida com o processo complexo de fazer login do usuario em segundo plano e iniciar o processo de forma segura.
-
-### Funcionalidade Detalhada
-
-1.  **Isolamento:** Ao executar o jogo como um usuario diferente, o processo do jogo e isolado dos arquivos do seu usuario principal e de outros processos em execucao.
-2.  **Salvamento de Configuracao:** O launcher salva automaticamente o caminho do jogo selecionado e as preferencias do usuario em `limitedUser/config.json`, para que voce nao precise reinseri-los toda vez.
-3.  **Seguranca:** Senhas e credenciais sao gerenciadas com seguranca pelo backend do aplicativo (`LimitedUserManager`).
-
----
-
-## 12. Logs
-
-A aba **Logs** e um poderoso visualizador de eventos do sistema que permite monitorar o estado interno do aplicativo, depurar problemas e rastrear acoes automatizadas em tempo real. Oferece ferramentas extensivas de filtragem e gerenciamento para manter as informacoes relevantes e legiveis.
-
-### Visao Geral da Interface
-
-A interface e dividida em quatro areas principais: a Barra de Controle, Filtros de Categoria, a Lista de Logs e a Barra de Status.
-
-![Logs](images/logs_tab.png)
-
-### 1. Barra de Controle (Topo)
-
-Localizada no topo da aba, esta barra fornece acesso rapido a filtros globais e gerenciamento de janela.
-
-- **Search:** Um filtro de texto em tempo real. Digite aqui para filtrar instantaneamente logs pelo conteudo da mensagem ou carimbo de data/hora.
-- **Level Filters:** Botoes de alternancia para mostrar/ocultar logs com base na gravidade:
-  - **Info:** Mensagens informativas gerais (Azul).
-  - **Warning:** Problemas potenciais ou alertas importantes (Amarelo).
-  - **Error:** Falhas criticas ou erros (Vermelho).
-  - **Debug:** Informacoes profundas de estado interno (Cinza, disponivel apenas em builds Debug).
-- **Category Filter Toggle:** Clique no icone de filtro para expandir/recolher o painel detalhado de selecao de Categoria.
-- **Detach/Attach Window:** Move a aba Logs para uma janela separada e flutuante. Isso e util para manter logs visiveis em um segundo monitor enquanto usa outras abas no aplicativo principal.
-- **Save to File:** Exporta o historico de log atual para um arquivo de texto no diretorio `logs/`. Util para compartilhar com desenvolvedores para suporte.
-
-### 2. Filtros de Categoria (Expansivel)
-
-Quando expandido, esta secao permite controle granular sobre quais modulos geram logs.
-
-- **Categories:** Voce pode habilitar ou desabilitar logs para recursos especificos como **Trade**, **Radar**, **AutoPot**, **AutoCraft**, **Hotkeys**, etc.
-- **Trade Subgroups:** A categoria **Trade** e subdividida em subgrupos para depuracao precisa:
-  - *Connection:* Status da conexao com o site de trade.
-  - *Buy:* Acoes de compra e operacoes de area de transferencia.
-  - *WebSocket:* Eventos do fluxo de dados ao vivo.
-  - *RateLimit:* Avisos sobre rate limits da API.
-  - *Icon:* Status de carregamento de icones de itens.
-- **All / None:** Botoes rapidos para habilitar ou desabilitar todas as categorias de uma vez.
-
-![Filters](images/logs_filters.png)
-
-### 3. Lista de Logs (Centro)
-
-A area principal exibe o historico cronologico de eventos.
-
-- **Format:** Cada entrada mostra o Carimbo de Data/Hora, Icone de Nivel, Icone de Categoria e a Mensagem.
-- **Context Menu:** Clique com o botao direito em qualquer entrada de log para acessar opcoes de copia:
-  - **Copy Line:** Copiar a linha de log selecionada para a area de transferencia.
-  - **Copy Visible:** Copiar apenas os logs atualmente filtrados.
-  - **Copy All:** Copiar todo o historico de logs.
-- **Auto-Scroll:** A lista rola automaticamente para a entrada mais recente, a menos que voce role manualmente para cima para inspecionar logs mais antigos.
-
-### 4. Barra de Status (Inferior)
-
-Exibe estatisticas e ferramentas de manutencao.
-
-- **Counters:** Mostra o numero "Total" de logs na memoria e o numero "Shown" com base nos filtros atuais.
-- **Clear All:** Exclui permanentemente todas as entradas de log da memoria.
-- **Clear Filtered:** Exclui apenas os logs que estao atualmente visiveis (passando pelos filtros ativos).
-
----
-
-## 13. Follow Bot
-
-A aba **Follow Bot** permite que seu personagem siga automaticamente outro jogador ou entidade. Isso e particularmente util para jogar com um personagem de suporte (Aurabot) ou dual-boxing.
-
-### Recursos Principais
+### Funcionalidades Principais
 
 #### 1. Controle Geral
 
-- **Enable Follow Bot:** Interruptor principal para iniciar/parar o bot.
-- **Status Indicator:** Exibe o estado atual do bot (ex: *Following*, *WaitingForTarget*, *Stuck*) com codificacao de cores para verificacoes rapidas de status.
+- **Modo do Bot:** Selecione entre **Follow Bot** e **Map Clear Bot** no menu suspenso no topo.
+- **Habilitar Follow Bot:** Interruptor principal para iniciar/parar o bot.
+- **Indicador de Status:** Exibe o estado atual do bot (por exemplo, *Seguindo*, *AguardandoAlvo*, *Travado*) com codificação de cores para verificações rápidas de status.
 
-#### 2. Configuracoes de Alvo
+#### 2. Configurações de Alvo
 
-Configure quem seguir e a que distancia ficar.
+Configure quem seguir e quão perto ficar.
 
-- **Target Name:** Insira manualmente o nome do jogador/personagem a seguir.
-- **Pick Player:** Uma lista suspensa mostrando jogadores proximos. Selecione um para preencher automaticamente o Nome do Alvo.
-- **Stop Distance:** A distancia na qual o bot parara de se mover em direcao ao alvo (para evitar ficar exatamente em cima dele).
+- **Nome do Alvo:** Insira manualmente o nome do jogador/personagem a seguir.
+- **Selecionar Jogador:** Uma lista suspensa mostrando jogadores próximos. Selecione um para preencher automaticamente o Nome do Alvo.
+- **Distância de Parada:** A distância na qual o bot parará de se mover em direção ao alvo (padrão: 80 unidades).
 
-#### 3. Configuracoes de Movimento
+#### 3. Configurações de Movimento
 
 Ajuste fino de como o bot se move e interage com o jogo.
 
-- **Move Key:** Atribua a tecla usada para movimento (geralmente sua tecla "Force Move" no jogo). Clique no botao e pressione a tecla desejada para vincular.
-- **Click Ahead Distance:** Quao longe a frente da posicao atual o bot deve tentar clicar.
-- **Click Interval:** Tempo (em ms) entre cliques de movimento.
-- **Update Interval:** Com que frequencia a logica do bot executa.
-- **Path Recalc Interval:** Com que frequencia o algoritmo de pathfinding recalcula a rota ate o alvo.
-- **Return Cursor:** Se habilitado, retorna o cursor do mouse a sua posicao original apos um clique de movimento.
-- **Require Focus:** Se habilitado, o bot so se move quando a janela do jogo esta em primeiro plano.
-- **Disable in Town:** Pausa automaticamente o bot quando em cidade ou hideout.
+- **Tecla de Movimento:** Atribua a tecla usada para movimento (geralmente sua tecla "Forçar Movimento" no jogo). Clique no botão e pressione a tecla desejada para vincular.
+- **Distância de Clique à Frente:** Quão longe à frente da posição atual o bot deve tentar clicar (1.0-80.0 unidades de grade).
+- **Intervalo de Cliques:** Tempo (em ms) entre cliques de movimento (16-500ms).
+- **Intervalo de Atualização:** Com que frequência a lógica do bot é executada (8-200ms).
+- **Intervalo de Recálculo de Caminho:** Com que frequência o algoritmo de pathfinding recalcula a rota até o alvo (50-2000ms).
+- **Retornar Cursor:** Se habilitado, retorna o cursor do mouse à sua posição original após um clique de movimento.
+- **Exigir Foco:** Se habilitado, o bot só se move quando a janela do jogo está em primeiro plano.
+- **Desabilitar em Cidade:** Pausa automaticamente o bot quando em cidade ou hideout.
 
-#### 4. Configuracoes Anti-Travamento
+#### 4. Movimento Humano do Mouse
 
-Mecanismos para lidar com situacoes onde o bot fica travado.
+Faz o movimento do mouse parecer natural em vez de teleportar o cursor.
 
-- **Stuck Timeout:** Por quanto tempo (em ms) esperar sem movimento bem-sucedido antes de declarar "Travado".
-- **Max Recovery:** Numero de tentativas de destravamento antes de desistir ou redefinir.
+- **Habilitar Mouse Humano:** Alternar movimento realista do cursor.
+- **Velocidade:** Multiplicador de velocidade de movimento (0.3-3.0).
+- **Curvatura:** Quão curvo é o caminho do mouse (0.0-3.0).
+- **Tremor:** Simulação de tremor natural da mão (0.0-3.0).
+- **Excesso:** Quanto o cursor ultrapassa o alvo (0.0-0.5).
 
-#### 5. Configuracoes de Depuracao
+#### 5. Esquiva
 
-Ferramentas visuais para diagnosticar pathfinding e logica.
+- **Tecla de Esquiva:** Tecla para pressionar para esquivar (padrão: Espaço).
+- **Esquivar Quando Travado:** Esquivar automaticamente quando o bot fica travado.
+- **Cooldown da Esquiva:** Tempo mínimo entre esquivas (500-30000ms).
 
-- **Debug Overlay:** Habilita o desenho de informacoes de depuracao na tela.
-- **Show Path:** Desenha o caminho calculado ate o alvo.
-- **Show Waypoints:** Destaca os pontos especificos onde o bot esta clicando.
-- **Show Stop Radius:** Visualiza o circulo ao redor do alvo onde o bot parara.
-- **Metadata Debug:** Ferramentas para visualizar metadados de entidades e testar pathfinding para objetos especificos (similar a Custom Hotkeys).
+#### 6. Configurações Anti-Travamento
+
+Mecanismos para lidar com situações em que o bot fica travado.
+
+- **Timeout de Travamento:** Quanto tempo (em ms) esperar sem movimento bem-sucedido antes de declarar "Travado" (1000-10000ms).
+- **Máximo de Tentativas de Recuperação:** Número de tentativas para destravar antes de desistir (1-10).
+
+#### 7. Integração com o Lançador do Jogo
+
+Se o jogo não estiver em execução, o bot pode automaticamente:
+1. Lançar o processo do jogo.
+2. Esperar pela tela de login e clicar em "Log In".
+3. Esperar pela seleção de personagem e clicar em "Play".
+4. Esperar o jogo carregar, depois iniciar o bot.
+
+Configure o campo **Caminho do Jogo** para apontar para o executável do jogo para este recurso.
+
+#### 8. Configurações de Debug
+
+Ferramentas visuais para diagnosticar pathfinding e lógica.
+
+- **Overlay de Debug:** Habilita o desenho de informações de debug na tela.
+- **Mostrar Caminho:** Desenha o caminho calculado até o alvo.
+- **Mostrar Waypoints:** Destaca os pontos específicos onde o bot está clicando.
+- **Mostrar Raio de Parada:** Visualiza o círculo ao redor do alvo onde o bot parará.
 
 ---
 
-## 14. Debug [PoE 2]
+## 15. Map Clear Bot
 
-A aba **Debug** fornece ferramentas de inspecao de baixo nivel para examinar estruturas de memoria do jogo em tempo real. E projetada principalmente para desenvolvedores de plugins e usuarios avancados que precisam entender dados de entidades, valores de componentes e hierarquia de elementos da interface.
+O **Map Clear Bot** é um bot de mapeamento totalmente autônomo que explora áreas, luta contra monstros, abre baús e coleta itens. É acessado pela aba **Bot** selecionando "Map Clear Bot" no menu suspenso de Modo do Bot.
 
-### 1. Lista de Entidades
+### Como Funciona
 
-Uma tabela filtravel mostrando todas as entidades atualmente carregadas no jogo.
+O Map Clear Bot usa um algoritmo de exploração baseado em cobertura:
+1. Ele divide o mapa em uma grade de células.
+2. Ele visita sistematicamente células não visitadas, priorizando áreas próximas.
+3. Quando monstros são detectados, ele muda para o modo de combate.
+4. Quando baús são encontrados, ele os abre.
+5. Quando itens caem, ele os coleta.
+6. Ele continua até que o limite de cobertura seja atingido ou você o pare.
 
-- **Columns:** Entity ID, Address, Metadata Path, Type, SubType, State, Rarity, Zone (InnerCircle/OuterCircle/Far).
-- **Type Filters:** Filtre rapidamente por tipo de entidade — Monsters, Chests, NPCs, Players, Items, Shrines, AreaTransitions, ExpeditionMarkers, ExpeditionRemnants, etc.
-- **Distance Filter:** Slider para mostrar apenas entidades dentro de um alcance especifico (0-5000 unidades de grid).
-- **Search:** Busca baseada em texto pelo caminho de metadados.
-- **Count Display:** Mostra o numero total de entidades e a contagem filtrada.
+### Movimento e Exploração
 
-### 2. Entity Watch (Inspetor de Componentes)
+Todas as configurações de movimento da seção Follow Bot se aplicam (Tecla de Movimento, Distância de Clique à Frente, Mouse Humano, etc.). Configurações adicionais específicas do Map Clear:
 
-Clique em uma entidade na lista para "observa-la". O worker thread do aplicativo lera dados detalhados de componentes para essa entidade a cada quadro.
+- **Limite de Cobertura:** Porcentagem alvo de exploração antes de considerar o mapa "completo" (50-100%, padrão: 95%).
+- **Raio de Exploração:** Quão longe à frente o bot procura por células inexploradas (5-30 unidades de grade).
+- **Tamanho da Célula de Cobertura:** Tamanho de cada célula da grade para rastreamento de cobertura (2-8 unidades de grade).
 
-**Componentes Disponiveis:**
-- **Life:** Sinais vitais de Health/EnergyShield/Mana (cada um com Current, Total, Regeneration, ReservedFlat, ReservedPercent).
-- **Render:** Posicao mundial (X/Y/Z), posicao no grid, altura do terreno, limites do modelo (X/Y/Z).
-- **Positioned:** Valor de Reaction, flag IsFriendly.
+### Configurações de Combate
+
+- **Habilitar Combate:** Alternar luta automática contra monstros.
+- **Raio de Combate:** Quão longe o bot detecta e engaja monstros (100-1000 pixels).
+- **Tempo Máximo de Combate:** Tempo máximo gasto lutando antes de seguir em frente (1000-30000ms). Evita ficar travado em inimigos imbatíveis.
+
+### Anti-Cerco
+
+Um recurso de segurança para evitar ser cercado por muitos monstros.
+
+- **Habilitar Evitar Cerco:** Alternar a mecânica de fuga.
+- **Contagem Mínima de Monstros:** Número de monstros próximos que aciona a fuga (1-20).
+- **Raio de Detecção:** Quão longe verificar por monstros cercando (50-1000 pixels).
+
+### Interação com Baús
+
+- **Abrir Baús:** Habilitar abertura automática de baús.
+- **Filtros de Tipo de Baú:** Alterne quais tipos de baú abrir:
+  - Normal, Mágico, Raro, Strongbox, Expedition, Breach.
+- **Raio de Detecção de Baús:** Quão longe procurar por baús (100-800 pixels).
+- **Raio de Clique em Baús:** Distância máxima para clicar em um baú (50-300 pixels).
+- **Atraso ao Abrir Baú:** Tempo de espera após clicar em um baú (50-2000ms).
+- **Máximo de Tentativas por Baú:** Quantas vezes tentar abrir um baú antes de desistir (1-10).
+
+### Coleta de Itens
+
+- **Habilitar Coleta de Itens:** Alternar coleta automática de loot.
+- **Raio de Coleta:** Quão longe procurar por itens (50-3000 pixels).
+- **Máximo de Tentativas de Coleta:** Quantas vezes tentar coletar um item (1-20).
+- **Tempo de Espera de Animação:** Quanto tempo esperar pela animação de coleta (100-3000ms).
+
+### Estados do Bot
+
+O Map Clear Bot alterna entre esses estados automaticamente:
+
+| Estado | Descrição |
+|-------|-------------|
+| **Explorando** | Movendo-se para áreas não visitadas do mapa |
+| **Combate** | Lutando contra monstros detectados |
+| **AbrindoBaú** | Interagindo com um baú próximo |
+| **ColetandoItem** | Recolhendo loot caído |
+| **RetornandoÀRota** | Retornando ao caminho de exploração após combate/loot |
+| **Travado** | Modo de recuperação — tentando se destravar |
+| **Concluído** | Limite de cobertura atingido |
+
+### Overlay de Debug
+
+O overlay de debug do Map Clear Bot mostra informações adicionais:
+- **Mostrar Caminho** — A rota de exploração planejada.
+- **Mostrar Painel** — Painel de debug com estado atual, % de cobertura, contagem de entidades na lista negra.
+- **Filtros de Tipo de Entidade** — Filtre quais tipos de entidade aparecem no debug: Monstro, NPC, Baú, Jogador, Santuário, Item, Transição, Delirium, Outro.
+- **Detalhes da Entidade** — Selecione qualquer entidade para ver seu ID, caminho, tipo, subtipo, HP/ES, posição e dados de componentes.
+
+---
+
+## 16. Lançador (Usuário Limitado)
+
+A aba **Lançador** fornece um ambiente seguro e isolado para executar o jogo. Permite criar e gerenciar "Usuários Limitados" — contas do Windows com permissões restritas — e iniciar o jogo sob esses contextos de usuário específicos. Isso é particularmente útil para segurança (Sandboxing) e para executar múltiplas instâncias do jogo com configurações/permissões separadas.
+
+### Funcionalidades Principais
+
+#### Gerenciamento de Usuários
+
+O núcleo desta aba é o gerenciamento de contas de usuário restritas do Windows.
+
+- **Seleção de Usuário:** Um menu suspenso permite escolher qual conta de Usuário Limitado usar para iniciar o jogo.
+- **Criar Novo Usuário:** Clique no botão **"Criar Novo"** para abrir uma janela onde você pode definir um novo nome de usuário e senha. Isso cria uma conta de usuário real do Windows no seu sistema com privilégios limitados.
+- **Excluir Usuário:** Remove o Usuário Limitado atualmente selecionado do seu sistema.
+- **Gerenciar Todos os Usuários:** Visualize uma lista de todos os usuários no sistema. **Aviso:** Isso permite excluir *qualquer* usuário, portanto use com cautela.
+#### Configuração do Jogo
+
+- **Caminho do Jogo:** Especifique o caminho completo para o executável do jogo (por exemplo, `PathofExile.exe` ou `PathofExile_x64.exe`).
+- **Navegar:** Use o botão **"..."** para abrir um explorador de arquivos e selecionar o arquivo executável.
+
+#### Iniciando
+
+- **Iniciar Jogo:** O grande botão na parte inferior inicia o jogo usando as credenciais do Usuário Limitado selecionado. O aplicativo lida com o processo complexo de fazer login do usuário em segundo plano e iniciar o processo de forma segura.
+
+### Funcionalidade Detalhada
+
+1.  **Isolamento:** Ao executar o jogo como um usuário diferente, o processo do jogo é isolado dos arquivos do seu usuário principal e de outros processos em execução.
+2.  **Salvamento de Configuração:** O lançador salva automaticamente o caminho do jogo selecionado e as preferências do usuário, para que você não precise reinseri-los toda vez.
+3.  **Segurança:** Senhas e credenciais são gerenciadas de forma segura pelo backend do aplicativo.
+
+---
+
+## 17. Logs
+
+A aba **Logs** é um poderoso visualizador de eventos do sistema que permite monitorar o estado interno do aplicativo, depurar problemas e rastrear ações automatizadas em tempo real. Oferece ferramentas extensivas de filtragem e gerenciamento para manter as informações relevantes e legíveis.
+
+### Visão Geral da Interface
+
+A interface é dividida em quatro áreas principais: a Barra de Controle, Filtros de Categoria, a Lista de Logs e a Barra de Status.
+### 1. Barra de Controle (Topo)
+
+Localizada no topo da aba, esta barra fornece acesso rápido a filtros globais e gerenciamento de janelas.
+
+- **Busca:** Um filtro de texto em tempo real. Digite aqui para filtrar logs instantaneamente pelo conteúdo da mensagem ou timestamp.
+- **Filtros de Nível:** Botões de alternância para mostrar/ocultar logs com base na severidade:
+  - **Info:** Mensagens informativas gerais (Azul).
+  - **Aviso:** Problemas potenciais ou alertas importantes (Amarelo).
+  - **Erro:** Falhas críticas ou erros (Vermelho).
+  - **Debug:** Informações profundas de estado interno (Cinza, disponível apenas em builds Debug).
+- **Alternância de Filtro de Categoria:** Clique no ícone de filtro para expandir/recolher o painel detalhado de seleção de Categoria.
+- **Destacar/Anexar Janela:** Move a aba de Logs para uma janela flutuante separada. Útil para manter os logs visíveis em um segundo monitor enquanto usa outras abas no aplicativo principal.
+- **Salvar em Arquivo:** Exporta o histórico de logs atual para um arquivo de texto no diretório `logs/`. Útil para compartilhar com desenvolvedores para suporte.
+
+### 2. Filtros de Categoria (Recolhível)
+
+Quando expandido, esta seção permite controle refinado sobre quais módulos geram logs.
+
+- **Categorias:** Você pode habilitar ou desabilitar logs para funcionalidades específicas como **Trade**, **Radar**, **AutoPot**, **AutoCraft**, **Hotkeys**, **Bot**, etc.
+- **Subgrupos de Trade:** A categoria **Trade** é subdividida em subgrupos para depuração precisa:
+  - *Conexão:* Status da conexão com o site de trade.
+  - *Compra:* Ações de compra e operações de área de transferência.
+  - *WebSocket:* Eventos do fluxo de dados ao vivo.
+  - *Limite de Taxa:* Avisos sobre limites de taxa da API.
+  - *Ícone:* Status de carregamento de ícones de itens.
+- **Subgrupos de Bot:** A categoria **Bot** tem subgrupos:
+  - *Configurações:* Alterações de configuração do bot.
+  - *Habilidade:* Uso de habilidades e cooldowns.
+  - *Monstro:* Detecção de monstros e combate.
+  - *Objetos:* Interação com baús.
+  - *Itens:* Eventos de coleta de itens.
+- **Todos / Nenhum:** Botões rápidos para habilitar ou desabilitar todas as categorias de uma vez.
+### 3. Lista de Logs (Centro)
+
+A área principal exibe o histórico cronológico de eventos.
+
+- **Formato:** Cada entrada mostra o Timestamp, Ícone de Nível, Ícone de Categoria e a Mensagem.
+- **Menu de Contexto:** Clique com o botão direito em qualquer entrada de log para acessar opções de cópia:
+  - **Copiar Linha:** Copia a linha de log selecionada para a área de transferência.
+  - **Copiar Visíveis:** Copia apenas os logs atualmente filtrados.
+  - **Copiar Todos:** Copia todo o histórico de logs.
+- **Rolagem Automática:** A lista rola automaticamente para a entrada mais recente, a menos que você role manualmente para cima para inspecionar logs mais antigos.
+
+### 4. Barra de Status (Inferior)
+
+Exibe estatísticas e ferramentas de manutenção.
+
+- **Contadores:** Mostra o número "Total" de logs na memória e o número "Exibidos" com base nos filtros atuais.
+- **Limpar Todos:** Exclui permanentemente todas as entradas de log da memória.
+- **Limpar Filtrados:** Exclui apenas os logs que estão atualmente visíveis (que passam pelos filtros ativos).
+
+---
+
+## 18. Debug [PoE 2]
+
+A aba **Debug** fornece ferramentas de inspeção de baixo nível para examinar estruturas de memória do jogo em tempo real. É projetada principalmente para desenvolvedores de plugins e usuários avançados que precisam entender dados de entidades, valores de componentes e hierarquia de elementos de UI.
+
+### 1. Desempenho
+
+Monitoramento de desempenho em tempo real:
+- **Tempo de Quadro:** Contador de FPS, total de milissegundos por quadro.
+- **Detalhamento da Thread de Trabalho:** Tempo por estágio para UpdateGameData, UpdateEntities, UpdateInventories, etc.
+- **Status do PathFinder:** Estado inicializado, dimensões da grade, contagem de caminhos em cache.
+- **Desempenho de Plugins:** Tempo de renderização de UI/configurações por plugin.
+
+### 2. Jogador
+
+Inspeção do estado atual do jogador:
+- **Vitais:** HP, ES, MP — valores atuais, máximos e percentuais.
+- **Lista de Buffs:** Tabela rolável de todos os buffs ativos com nome, cargas, tempo restante, duração total, slot de frasco, efetividade e ID da entidade de origem.
+- **Posição:** Posição na grade, posição no mundo, altura do terreno.
+- **Cache de Componentes:** Endereços de todos os componentes do jogador.
+
+### 3. Lista de Entidades
+
+Uma tabela filtrável mostrando todas as entidades carregadas atualmente no jogo.
+
+- **Colunas:** ID da Entidade, Endereço, Caminho de Metadados, Tipo, SubTipo, Estado, Raridade, Zona (InnerCircle/OuterCircle/Far).
+- **Filtros de Tipo:** Filtre rapidamente por tipo de entidade — Monstros, Baús, NPCs, Jogadores, Itens, Santuários, Transições de Área, Marcadores de Expedition, Remanescentes de Expedition, etc.
+- **Filtro de Distância:** Controle deslizante para mostrar apenas entidades dentro de um alcance específico (0-5000 unidades de grade).
+- **Busca:** Busca baseada em texto pelo caminho de metadados.
+- **Exibição de Contagem:** Mostra o número total de entidades e a contagem filtrada.
+
+### 4. Observação de Entidade (Inspetor de Componentes)
+
+Clique em uma entidade na lista para "observá-la". A thread de trabalho do aplicativo lerá dados detalhados de componentes para essa entidade a cada quadro.
+
+**Componentes Disponíveis:**
+- **Life:** Vitais de Vida/EscudoDeEnergia/Mana (cada um com Atual, Total, Regeneração, ReservadoFixo, ReservadoPercento).
+- **Render:** Posição no mundo (X/Y/Z), posição na grade, altura do terreno, limites do modelo (X/Y/Z).
+- **Positioned:** Valor de Reação, flag IsFriendly.
 - **Targetable:** Flags IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState.
-- **Animated:** Caminho de animacao atual, ID de animacao.
-- **Stats:** CurrentWeaponIndex, IsShapeshifted, dicionarios de stats para itens e buffs (stat ID -> valor).
-- **Actor:** AnimationId, AnimationName, lista de habilidades ativas (com Name, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
-- **Buffs:** Todos os buffs ativos com nome, cargas, tempo restante, duracao total, slot de frasco, eficacia, ID de entidade de origem.
+- **Animated:** Caminho da animação atual, ID da animação.
+- **Stats:** CurrentWeaponIndex, IsShapeshifted, dicionários de atributos para itens e buffs (ID do atributo -> valor).
+- **Actor:** AnimationId, AnimationName, lista de habilidades ativas (com Nome, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
+- **Buffs:** Todos os buffs ativos com nome, cargas, tempo restante, duração total, slot de frasco, efetividade, ID da entidade de origem.
+- **Todos os Componentes:** Exibe uma lista completa de todos os pares nome->endereço de componentes (34 componentes no total), mesmo para componentes sem análise dedicada.
 
-- **All Components:** Exibe uma lista completa de todos os pares nome->endereco de componentes (34 componentes no total), mesmo para componentes sem analise dedicada.
+### 5. Explorador de Componentes
 
-### 3. Component Explorer
-
-Uma sub-aba dedicada para inspecionar todas as 34 classes de componentes de objetos de jogo em detalhe.
+Uma sub-aba dedicada para inspecionar todas as 34 classes de componentes de objetos do jogo em detalhes.
 
 - **20 Componentes Originais:** Actor, Animated, Buffs, Charges, Chest, DiesAfterTime, Life, MinimapIcon, Mods, NPC, Player, Positioned, Render, Shrine, Stack, StateMachine, Stats, Targetable, Transitionable, TriggerableBlockage.
 - **13 Novos Componentes:** Quality, Flask, Sockets (com dados); AreaTransition, Base, Beam, ClientAnimationController, CurrencyInfo, HeartbeatClickable, Magnetic, ObjectMagicProperties, Pathfinding, Projectile (apenas marcadores).
 - **Colunas de Indicadores:** Q (Quality), F (Flask), S (Sockets), W (outros componentes importantes) mostram rapidamente quais componentes uma entidade possui.
-- **Distance Filter:** Seletor de alcance de 0-5000 unidades de grid.
-- **Item Properties:** Secao combinada mostrando dados de Quality, Sockets, Flask e resumo de tipo para entidades de item.
+- **Filtro de Distância:** Seletor de alcance de 0-5000 unidades de grade.
+- **Propriedades de Item:** Seção combinada mostrando dados de Quality, Sockets, Flask e resumo de tipo para entidades de itens.
 
-### 4. Inventory Debug
+### 6. Debug de Inventário
 
-Inspecione o sistema de inventario do jogo em detalhe.
+Inspecione o sistema de inventário do jogo em detalhes.
 
-- **ServerData:** Exibe o endereco do componente ServerData.
-- **Inventory List:** Mostra todos os inventarios do jogador (ID, Address, Name).
-- **Inventory Watch:** Selecione um inventario para inspecionar:
-  - **Slot Grid:** Representacao visual de slots ocupados/vazios.
-  - **Item List:** Todos os itens com seus caminhos de metadados, raridade, posicao de slot.
-  - **Item Mods:** Detalhamento completo de mods (Implicit, Explicit, Enchant, Hellscape) com valores.
+- **ServerData:** Exibe o endereço do componente ServerData.
+- **Lista de Inventários:** Mostra todos os inventários do jogador (ID, Endereço, Nome).
+- **Observação de Inventário:** Selecione um inventário para inspecionar:
+  - **Grade de Slots:** Representação visual de slots ocupados/vazios.
+  - **Lista de Itens:** Todos os itens com seu caminho de metadados, raridade, posição do slot.
+  - **Modificadores de Item:** Detalhamento completo de modificadores (Implícito, Explícito, Encantamento, Hellscape) com valores.
 
-### 5. UI Explorer
+### 7. Explorador de UI
 
-Navegue pela hierarquia de arvore de elementos da interface do jogo.
+Navegue pela hierarquia da árvore de elementos de UI do jogo.
 
-- **Game UI Root:** Inspecione elementos sob a raiz da interface do jogo (paineis, menus, botoes).
-- **Top-Level UI Root:** Acesse a raiz da interface de nivel superior para telas de login/carregamento.
-- **Tree Navigation:** Expanda/recolha elementos da interface para ver filhos, enderecos e propriedades.
-- **Search:** Filtre elementos por nome/caminho.
-- **GameCullValue:** Exibido para calculos de escala da interface.
+- **Raiz de UI do Jogo:** Inspecione elementos sob a raiz de UI do jogo (painéis, menus, botões).
+- **Raiz de UI de Nível Superior:** Acesse a raiz de UI de nível superior para telas de login/carregamento.
+- **Navegação em Árvore:** Expanda/recolha elementos de UI para ver filhos, endereços e propriedades.
+- **Busca:** Filtre elementos por nome/caminho.
+- **GameCullValue:** Exibido para cálculos de escala de UI.
 
 ---
 
-## 15. Plugins
+## 19. Plugins
 
-A aba **Plugins** gerencia plugins nativos de DLL C++ que estendem a funcionalidade do POEFixer. Plugins podem renderizar overlays, acessar dados do jogo e se integrar perfeitamente com a interface existente.
+A aba **Plugins** gerencia plugins DLL nativos em C++ que estendem a funcionalidade do POEFixer. Os plugins podem renderizar overlays, acessar dados do jogo e se integrar perfeitamente com a UI existente.
 
 ### Gerenciamento de Plugins
 
-- **Plugin List:** Mostra todos os plugins descobertos no diretorio `Plugins/`.
-- **Enable/Disable:** Ative ou desative plugins individuais. O estado e salvo entre sessoes.
-- **Per-Plugin Settings:** Cada plugin habilitado pode renderizar sua propria secao de configuracoes diretamente na aba Plugins.
-- **SDK Version Check:** O host valida a compatibilidade da versao do Plugin SDK ao carregar. Versao atual do SDK: **4**.
+- **Lista de Plugins:** Mostra todos os plugins descobertos no diretório `Plugins/`.
+- **Habilitar/Desabilitar:** Alterne plugins individuais entre ligado e desligado. O estado é salvo entre sessões.
+- **Configurações por Plugin:** Cada plugin habilitado pode renderizar sua própria seção de configurações diretamente na aba de Plugins.
+- **Verificação de Versão do SDK:** O host valida a compatibilidade da versão do SDK do plugin ao carregar. Versão atual do SDK: **4**.
 
-### Plugins Disponiveis
+### Plugins Disponíveis
 
-#### Kill Counter
+#### Contador de Kills
 
-Um overlay abrangente de rastreamento de mortes/baus/mortes com estatisticas persistentes.
+Um overlay abrangente de rastreamento de kills/baús/mortes com estatísticas persistentes.
 
 ![KillCount](images/killcount_overlay.png)
 
-- **Monster Kill Tracking:** Conta monstros mortos por raridade (Normal, Magic, Rare, Unique, Unknown) usando deteccao baseada em desaparecimento — monitora entidades dentro das zonas InnerCircle (~60 unidades) e OuterCircle (~120 unidades).
-- **Chest Tracking:** Conta baus abertos por tipo (Magic, Rare, Expedition, Breach, Strongbox) detectando transicoes de estado (fechado -> aberto).
-- **Death Counter:** Rastreia mortes do jogador monitorando transicoes de HP.
-- **Per-Map Counters:** Reinicializacao automatica ao entrar em uma nova area. Contadores antigos permanecem visiveis ate a primeira morte na nova area.
-- **Lifetime Totals:** Estatisticas persistentes armazenadas em um banco de dados SQLite3 (`Plugins/KillCount/data/killcount.db`). Rastreia historico de sessao por area (nome, hash, nivel, carimbos de data/hora, todos os contadores).
+- **Rastreamento de Kills de Monstros:** Conta monstros mortos por raridade (Normal, Mágico, Raro, Único, Desconhecido) usando detecção baseada em desaparecimento — monitora entidades dentro das zonas InnerCircle (~60 unidades) e OuterCircle (~120 unidades).
+- **Rastreamento de Baús:** Conta baús abertos por tipo (Mágico, Raro, Expedition, Breach, Strongbox) detectando transições de estado (fechado -> aberto).
+- **Contador de Mortes:** Rastreia mortes do jogador monitorando transições de HP.
+- **Contadores por Mapa:** Reset automático ao entrar em uma nova área. Contadores antigos permanecem visíveis até o primeiro kill na nova área.
+- **Totais de Tempo de Vida:** Estatísticas persistentes armazenadas em um banco de dados SQLite3 (`Plugins/KillCount/data/killcount.db`). Rastreia histórico de sessão por área (nome, hash, nível, timestamps, todos os contadores).
 - **Overlay:**
-  - Arrastavel quando o menu do programa esta ativo (dica "Drag to reposition" aparece).
-  - Nao interativo e sem barra de titulo quando o menu esta oculto.
-  - Opacidade configuravel (0-100%).
-  - Barra de abas para alternar entre visualizacoes Map e Total (ambas podem ser habilitadas simultaneamente).
-  - Secoes codificadas por cores: cabecalhos laranja (Monsters), azul claro (Chests), vermelho (Deaths).
-- **Icon Atlas:** Exibe icones de tipo de entidade da folha de sprites compartilhada `Resources/radar/icons.png` com icones de fallback para todas as categorias.
-- **Settings:** Configure quais contadores exibir (5 tipos de monstros + 5 tipos de baus + mortes), opacidade, modo de overlay, botoes de reinicializacao para estatisticas de mapa/vitalicio.
+  - Arrastável quando o menu do programa está ativo (dica "Arraste para reposicionar" aparece).
+  - Não interativo e sem barra de título quando o menu está oculto.
+  - Opacidade configurável (0-100%).
+  - Barra de abas para alternar entre visualizações de Mapa e Total (ambas podem ser habilitadas simultaneamente).
+  - Seções com código de cores: cabeçalhos laranja (Monstros), azul claro (Baús), vermelho (Mortes).
+- **Atlas de Ícones:** Exibe ícones de tipo de entidade da folha de sprites compartilhada `Resources/radar/icons.png` com ícones de fallback para todas as categorias.
+- **Configurações:** Configure quais contadores exibir (5 tipos de monstros + 5 tipos de baús + mortes), opacidade, modo do overlay, botões de reset para estatísticas de mapa/tempo de vida.
 
 ![KillCount Settings](images/killcount_settings.png)
 
 #### Ninja Pricer
 
-Um overlay de precos de itens em tempo real que busca precos do poe.ninja e os exibe em itens no chao, inventario e abas do stash.
+Um overlay de preços de itens em tempo real que busca preços do **poe2scout** (padrão) e **poe.ninja**, exibindo-os em itens no chão, inventário e abas do stash.
+- **Duas Fontes de Preços:**
+  - **poe2scout** — Fonte de dados padrão com cobertura abrangente de PoE 2.
+  - **poe.ninja** — Fonte de dados alternativa/suplementar.
+  - Você pode selecionar sua fonte preferida nas configurações do plugin.
+- **Integração com API Exchange:** Busca preços em 13 categorias: Moedas, Fragmentos, Abyss, Gemas Brutas, Essências, Núcleos de Alma, Ídolos, Runas, Presságios (Ritual), Expedition, Emoções Líquidas (Delirium), Catalisadores (Breach), Gemas de Suporte de Linhagem.
+- **Três Locais de Exibição:**
+  - **Itens no Chão:** Mostra preços em itens caídos no mundo do jogo. Detecta contagem de pilhas (por exemplo, "2x Divine Orb" -> preço dobrado). Posição configurável: Topo, Inferior, Esquerda, Direita do rótulo do item.
+  - **Inventário:** Mostra preços em itens na grade de inventário do jogador. Tamanho de fonte adaptativo para células pequenas. Posição configurável: cantos de cada célula.
+  - **Abas do Stash:** Mostra preços em itens na aba do stash atualmente aberta. Auto-detecta a UI do stash e o índice da aba ativa.
+- **Exibição de Preços:**
+  - Três modos de moeda: Divine (D), Exalted (E), Chaos (C).
+  - Código de cores: dourado (>= 1 Divine), branco (>= 0.1 Divine), cinza (< 0.1 Divine).
+  - Tamanho de texto ajustável (0.5x a 2.0x).
+- **Atualização Automática:** Thread em segundo plano busca preços a cada 5-60 minutos (configurável). Botão de atualização manual disponível. Cache JSON local para fallback offline.
+- **Detecção de Liga:** Busca a lista de ligas atual da API do poe2scout.com. Ligas de fallback: Fate of the Vaal, HC Fate of the Vaal, Standard, Hardcore.
+- **Controles de Visibilidade:**
+  - Ocultar quando o jogo não está em foco.
+  - Tecla de atalho para ocultar (segure para ocultar temporariamente o overlay).
+  - Alternâncias por categoria (habilitar/desabilitar qualquer uma das 13 categorias de preços).
+- **Configurações:** Seletor de liga, seleção de fonte de dados, modo de moeda, escala de texto, posição de exibição por local, intervalo de atualização, alternâncias de categoria, tecla de atalho para ocultar.
 
-![NinjaPricer Ground](images/ninjapricer_ground.png)
-
-- **Integracao poe.ninja:** Busca precos da Exchange API em 13 categorias: Currency, Fragments, Abyss, Uncut Gems, Essences, Soul Cores, Idols, Runes, Omens (Ritual), Expedition, Liquid Emotions (Delirium), Catalysts (Breach), Lineage Support Gems.
-- **Tres Locais de Exibicao:**
-  - **Ground Items:** Mostra precos em itens caidos no mundo do jogo. Detecta contagens de stack (ex: "2x Divine Orb" -> preco dobrado). Posicao configuravel: Cima, Baixo, Esquerda, Direita do rotulo do item.
-  - **Inventory:** Mostra precos em itens no grid de inventario do jogador. Dimensionamento adaptativo de fonte para celulas pequenas. Posicao configuravel: cantos de cada celula.
-  - **Stash Tabs:** Mostra precos em itens na aba do stash atualmente aberta. Detecta automaticamente a interface do stash e o indice da aba ativa.
-- **Exibicao de Preco:**
-  - Tres modos de moeda: Divine (D), Exalted (E), Chaos (C).
-  - Codificado por cores: ouro (>= 1 Divine), branco (>= 0.1 Divine), cinza (< 0.1 Divine).
-  - Tamanho de texto ajustavel (0.5x a 2.0x).
-- **Auto-Refresh:** Thread em segundo plano busca precos a cada 5-60 minutos (configuravel). Botao de atualizacao manual disponivel. Cache JSON local para fallback offline.
-- **League Detection:** Busca lista de ligas atuais da API poe2scout.com. Ligas de fallback: Fate of the Vaal, HC Fate of the Vaal, Standard, Hardcore.
-- **Visibility Controls:**
-  - Ocultar quando o jogo nao esta em foco.
-  - Hotkey para ocultar (segure para ocultar temporariamente o overlay).
-  - Toggles por categoria (habilitar/desabilitar qualquer uma das 13 categorias de preco).
-- **Settings:** Seletor de liga, modo de moeda, escala de texto, posicao de exibicao por local, intervalo de atualizacao, toggles de categoria, hotkey para ocultar.
-
-![NinjaPricer Inventory](images/ninjapricer_inventory.png)
-
+![NinjaPricer In-Game](images/ninjapricer_ingame.png)
 ![NinjaPricer Settings](images/ninjapricer_settings.png)
 
-#### Example Plugin
+#### Plugin de Exemplo
 
-Uma implementacao de referencia demonstrando todos os recursos do Plugin SDK:
+Uma implementação de referência demonstrando todas as funcionalidades do Plugin SDK:
 
-- **Buff Inspector:** Lista buffs do jogador com filtragem e barras de progresso.
-- **Entity Explorer:** Lista de depuracao de entidades com mecanismo de observacao, arvores de componentes.
-- **Inventory Inspector:** Visualizador de ServerData, seletor de inventario, grid de slots, mods de itens.
-- **Memory Viewer:** Visualizador de dump hexadecimal, demonstracao de `Read<T>`, scanner de padroes.
-- **UI Explorer:** Navegador completo de arvore de elementos da interface com busca e destaque.
+- **Inspetor de Buffs:** Lista buffs do jogador com filtragem e barras de progresso.
+- **Explorador de Entidades:** Lista de debug de entidades com mecanismo de observação, árvores de componentes.
+- **Inspetor de Inventário:** Visualizador de ServerData, seletor de inventário, grade de slots, modificadores de itens.
+- **Visualizador de Memória:** Visualizador de dump hexadecimal, demonstração de `Read<T>`, scanner de padrões.
+- **Explorador de UI:** Navegador completo de árvore de elementos de UI com busca e destaque.
 
 ### Criando Plugins
 
-Consulte o [Guia de Desenvolvimento de Plugins](../PluginDevelopmentGuide.md) para instrucoes detalhadas sobre como criar seus proprios plugins, incluindo:
-- Configuracao de projeto e build
-- Implementacao da interface IPlugin
-- Referencia da API PluginContext (v1-v4)
+Consulte o [Guia de Desenvolvimento de Plugins](../PluginDevelopmentGuide.md) para instruções detalhadas sobre como criar seus próprios plugins, incluindo:
+- Configuração do projeto e configuração de build
+- Implementação da interface IPlugin
+- Referência da API PluginContext (v1-v4)
 - Estruturas de dados e enums
-- Receitas e padroes comuns
-- Padrao de overlay arrastavel
-- Guia de resolucao de problemas
+- Receitas e padrões comuns
+- Padrão de overlay arrastável
+- Guia de solução de problemas
 
 
 ---

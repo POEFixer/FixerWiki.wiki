@@ -30,9 +30,6 @@ When a new version is available, the Status tab notifies you with version detail
 ### Server Messages
 
 The server can send important announcements (maintenance, warnings, etc.) which appear as a modal dialog with a title, message, and dismiss button.
-
-![Status Tab](images/status_tab.png)
-
 ---
 
 ## 2. Login (Trade Browser)
@@ -59,10 +56,6 @@ Once you have configured a search on the official site (e.g., "Headhunter" with 
 4. **Confirmation:** A dialog will appear, allowing you to name the search before it starts monitoring in the **Trade** tab.
 
 > **Note:** If you see a "WebView2 Missing" error, the application will provide a link to download the necessary runtime from Microsoft.
-
-![Login Tab](images/login_tab_overview.png)
-
-![Add Link](images/login_add_link.png)
 
 ---
 
@@ -161,9 +154,6 @@ When the **Memory Scanner** is enabled, the trade system supports automatic inve
 ### Connection Settings & Logs
 
 Clicking the **Gear** icon on any connection opens a detailed modal window.
-
-![Connection Settings](images/trade_connection_settings.png)
-
 #### 1. General Settings
 
 -   **Auto Reconnect:** If enabled, the tool will automatically try to reconnect if the connection drops.
@@ -390,9 +380,6 @@ Configure which keys to press for each action.
 - **Delays:** Set a cooldown (in milliseconds) for each key to prevent spamming actions too quickly.
 
 ![AutoPot Tab](images/autopot_tab.png)
-
-![Vitals Overlay](images/vitals_overlay.png)
-
 ---
 
 ## 7. Radar [PoE 2]
@@ -417,9 +404,6 @@ Customize the core behavior of the radar.
 - **Show Player Names:** Toggles the display of names above players.
 
 ![Radar Walkable Map](images/radar_walkable_map.png)
-
-![Radar Settings](images/radar_general.png)
-
 #### 2. Icons
 
 Customize the visual representation of entities on the radar.
@@ -443,9 +427,6 @@ A powerful navigation tool that draws lines/paths to specific targets.
 - **Ignored Areas:** You can disable the Path Finder in specific zones to avoid clutter.
 
 ![Path Finder In-Game](images/radar_pathfinder_ingame.png)
-
-![Path Finder](images/radar_pathfinder.png)
-
 #### 4. Filters (Entity Management)
 
 Fine-tune which entities are shown on the radar and how they are displayed.
@@ -460,9 +441,6 @@ Fine-tune which entities are shown on the radar and how they are displayed.
   - **Ignore:** Completely hide this entity from the radar.
 
 ![Filters](images/radar_filters.png)
-
-![Edit Entity](images/radar_edit_entity.png)
-
 ---
 
 ## 8. Smoother
@@ -529,9 +507,6 @@ An extreme optimization mode that removes textures and shaders, rendering the ga
   - **Scanning:** The tool scans game files to build a complete list of available models for you to toggle.
 
 ![Black Screen Result](images/smoother_black_screen_result.png)
-
-![Black Screen](images/smoother_black_screen.png)
-
 ---
 
 ## 9. AutoCraft
@@ -676,9 +651,6 @@ Customize the visual appearance with a full color picker (supports transparency)
 - **Bar Gap:** Sets the vertical spacing between the HP bar and the ES bar.
 
 ![HealthBars In-Game](images/healthbars_ingame.png)
-
-![HealthBars Group](images/healthbars_group.png)
-
 ---
 
 ## 11. Atlas
@@ -845,9 +817,6 @@ Built-in global shortcuts for controlling the application.
 - **Radar - Add POI:** Adds a Point of Interest at the cursor location.
 
 ![Hotkeys](images/hotkeys_custom.png)
-
-![MouseMove](images/hotkeys_mousemove.png)
-
 ---
 
 ## 13. Notifications
@@ -870,9 +839,6 @@ System-level Windows toast notifications that appear on your screen.
 - **[Test Notification]** — Sends a sample notification to preview your current settings.
 
 ![Notification Popup](images/notification_popup.png)
-
-![Notification Settings](images/notifications_desktop.png)
-
 ### Remote Notifications (Paid Feature)
 
 Receive notifications on your phone or desktop via Discord or Telegram when you are away from the game.
@@ -1065,10 +1031,6 @@ The debug overlay for Map Clear Bot shows additional information:
 - **Entity Type Filters** — Filter which entity types appear in debug: Monster, NPC, Chest, Player, Shrine, Item, Transition, Delirium, Other.
 - **Entity Details** — Select any entity to see its ID, path, type, subtype, HP/ES, position, and component data.
 
-![Map Clear Bot](images/bot_mapclear.png)
-
-![Map Clear Bot Debug](images/bot_mapclear_debug.png)
-
 ---
 
 ## 16. Launcher (Limited User)
@@ -1085,10 +1047,6 @@ The core of this tab is the management of restricted Windows user accounts.
 - **Create New User:** Click the **"Create New"** button to open a dialog where you can define a new username and password. This creates a real Windows user account on your system with limited privileges.
 - **Delete User:** Remove the currently selected Limited User from your system.
 - **Manage All Users:** View a list of all users on the system. **Warning:** This allows you to delete *any* user, so use this with caution.
-
-![Launcher](images/launcher_tab.png)
-![Create User](images/launcher_create_user.png)
-
 #### Game Configuration
 
 - **Game Path:** Specify the full path to your game executable (e.g., `PathofExile.exe` or `PathofExile_x64.exe`).
@@ -1113,9 +1071,6 @@ The **Logs** tab is a powerful system event viewer that allows you to monitor th
 ### Interface Overview
 
 The interface is divided into four main areas: the Control Bar, Category Filters, the Log List, and the Status Bar.
-
-![Logs](images/logs_tab.png)
-
 ### 1. Control Bar (Top)
 
 Located at the top of the tab, this bar provides quick access to global filters and window management.
@@ -1148,9 +1103,6 @@ When expanded, this section allows fine-grained control over which modules gener
   - *Objects:* Chest interaction.
   - *Items:* Item pickup events.
 - **All / None:** Quick buttons to enable or disable all categories at once.
-
-![Filters](images/logs_filters.png)
-
 ### 3. Log List (Center)
 
 The main area displays the chronological history of events.
@@ -1288,9 +1240,6 @@ A comprehensive kill/chest/death tracking overlay with persistent statistics.
 #### Ninja Pricer
 
 A real-time item price overlay that fetches prices from **poe2scout** (default) and **poe.ninja**, displaying them on ground items, inventory, and stash tabs.
-
-![NinjaPricer Ground](images/ninjapricer_ground.png)
-
 - **Dual Price Sources:**
   - **poe2scout** — Default data source with comprehensive PoE 2 coverage.
   - **poe.ninja** — Alternative/supplementary data source.
@@ -1313,9 +1262,6 @@ A real-time item price overlay that fetches prices from **poe2scout** (default) 
 - **Settings:** League selector, data source selection, currency mode, text scale, display position per location, refresh interval, category toggles, hide hotkey.
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)
-
-![NinjaPricer Inventory](images/ninjapricer_inventory.png)
-
 ![NinjaPricer Settings](images/ninjapricer_settings.png)
 
 #### Example Plugin
