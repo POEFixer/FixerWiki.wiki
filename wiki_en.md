@@ -8,7 +8,34 @@ Welcome to the POEFixer documentation. Below is a breakdown of the program's fun
 
 ---
 
-## 1. Login (Trade Browser)
+## 1. Status
+
+The **Status** tab shows your license and connection information, and handles application updates.
+
+### License & Connection
+
+- **Connection Status:** Displays whether you are connected to the POEFixer server (green = connected, red = disconnected).
+- **License Info:** Shows your current license tier and expiration date.
+- **Version:** Displays the current application version.
+
+### Updates
+
+When a new version is available, the Status tab notifies you with version details and a changelog.
+
+- **[Download Update]** — Downloads the update file with a progress bar showing percentage, speed, and ETA.
+- **[Apply Update]** — After download completes, applies the update. The file is verified via SHA256 hash before applying to ensure integrity.
+- **[Open Folder]** — Opens the folder containing the downloaded update file.
+- **Mandatory Updates:** If your version is below the minimum required, the application will prompt you to update before you can continue.
+
+### Server Messages
+
+The server can send important announcements (maintenance, warnings, etc.) which appear as a modal dialog with a title, message, and dismiss button.
+
+![Status Tab](images/status_tab.png)
+
+---
+
+## 2. Login (Trade Browser)
 
 The **Login** tab is the starting point for your trading experience. It integrates a full-featured web browser directly into the application, allowing you to interact with the official Path of Exile Trade website without leaving the tool.
 
@@ -39,7 +66,7 @@ Once you have configured a search on the official site (e.g., "Headhunter" with 
 
 ---
 
-## 2. Trade
+## 3. Trade
 
 The **Trade** tab is the command center for real-time market monitoring. It utilizes the official Path of Exile WebSocket API to receive instant notifications about new item listings that match your search criteria.
 
@@ -63,12 +90,34 @@ The main view displays a list of all your active trade search connections.
     -   **Handshake Icon:** Number of items found in this session.
     -   **Check Icon:** Number of successful whisper messages sent.
     -   **X Icon:** Number of failed whisper attempts.
+    -   **Bolt Icon:** Spend limit usage percentage (color-coded: green < 75%, yellow >= 75%, red >= 100%).
 4.  **Actions:**
     -   **Play/Stop Button:** Manually start or stop the live search for this specific connection.
     -   **Shopping Cart:** Opens the **Manual Buy** menu to bulk purchase items from this search.
     -   **Pen (Edit):** Update the Name or URL of the connection.
     -   **Gear (Settings):** Opens the detailed **Settings & Logs** window for this connection.
+    -   **Clipboard (Logs):** Opens trade logs for this specific connection.
     -   **Trash (Delete):** Permanently remove this search connection.
+
+### Trade Modes
+
+The system supports two modes of buying items:
+
+#### Active Live Search
+
+Real-time WebSocket notifications from the trade site. When an item matching your filters is listed, the system automatically:
+1. Sends a whisper message to the seller.
+2. Navigates to the seller's hideout (Memory Scanner mode).
+3. Accepts the trade when the trade UI appears.
+4. Verifies the item was received via inventory snapshot comparison.
+
+#### Manual Buy
+
+User-triggered bulk purchase from a search URL. Click the **Shopping Cart** icon on any connection to:
+- **Buy N Items** — Purchase a specific number of items.
+- **Buy All** — Purchase all available items from the search results.
+
+> **Note:** Active Live Search and Manual Buy are mutually exclusive — you cannot run both simultaneously on the same connection. If you try, a warning modal will explain the conflict.
 
 ### Global Controls
 
@@ -77,6 +126,7 @@ At the bottom of the tab, you will find global controls:
 -   **Connect All:** Sequentially connects to all enabled searches. It adds a small delay between connections to prevent triggering API rate limits.
 -   **Disconnect All:** Immediately stops all active searches.
 -   **Add Link:** Manually add a trade search URL if you prefer not to use the **Login** tab browser.
+-   **All Trade Logs:** Opens a modal showing trade history across all connections.
 
 ### Auto-Stash (Memory Scanner Mode Only)
 
@@ -99,14 +149,14 @@ When the **Memory Scanner** is enabled, the trade system supports automatic inve
 |---------|-------|---------|-------------|
 | Stash Inventory Threshold | 10-80% | 50% | Fullness % that triggers stash dump |
 | Stash Click Retries | 1-20 | 5 | Max attempts to open stash entity |
-| Item Transfer Max Clicks | 5-100 | 40 | Max Ctrl+Click attempts before aborting |
+| Item Transfer Max Clicks | 5-100 | 80 | Max Ctrl+Click attempts before aborting |
 | Item Transfer Delay | 30-1000ms | 100ms | Delay after each Ctrl+Click |
 | Stash Open Verify Delay | 50-2000ms | 200ms | Delay after clicking stash entity |
 | Movement Key | Virtual key | T (0x54) | Key used for walking to stash |
 | Walk Cursor Distance | 100-800px | 400px | Pixels ahead of player for walk cursor |
-| Protected Inventory Slots | 12×5 bitmask | 0 | Bit-per-slot protection mask |
+| Protected Inventory Slots | 12x5 bitmask | 0 | Bit-per-slot protection mask |
 
-> **Safety:** A stop hotkey immediately halts all stash operations. Input blocking is protected by RAII guards (always released). Every Ctrl+Click verifies the stash UI is still open.
+> **Safety:** A stop hotkey immediately halts all stash operations. Input blocking is always safely released. Every Ctrl+Click verifies the stash UI is still open.
 
 ### Connection Settings & Logs
 
@@ -139,10 +189,67 @@ On the right side of the settings window, you can see a history of items found b
 -   **Status Indicators:**
     -   **Travel:** Indicates if the seller's hideout was successfully visited.
     -   **Buy:** Indicates if the trade message was successfully copied/sent.
+-   **Filtering:** Filter by status (Pending, Success, Failed), date range, search URL, or text search.
+-   **Statistics:** Per-day, per-search-URL, and per-session statistics are available.
 
 ---
 
-## 3. Settings
+## 4. Spend Limit
+
+The **Spend Limit** tab lets you set currency spending caps for your trade searches. This prevents overspending by automatically stopping purchases when your defined limits are reached.
+
+### Overview
+
+Spend limits are rule-based: you define how much of a specific currency you're willing to spend, and the system tracks your progress in real-time. Rules can apply to all trade connections or to specific ones.
+
+![Spend Limit](images/spend_limit_tab.png)
+
+### Creating a Rule
+
+Click the green **[+ Add Limit]** button to open the rule creation dialog:
+
+1. **Currency:** Select from 8 supported currencies — Divine Orb, Exalted Orb, Chaos Orb, Regal Orb, Vaal Orb, Orb of Alchemy, Orb of Annulment, Mirror of Kalandra.
+2. **Limit Amount:** Set the maximum quantity you want to spend.
+3. **Link Selection:** Choose which trade connections this rule applies to:
+   - Select none = applies to **all connections** (global rule).
+   - Select specific connections = applies only to those.
+4. Click **[Save]** to activate the rule.
+
+### Rules Table
+
+The main interface shows all your rules in a table with 6 columns:
+
+| Column | Description |
+|--------|-------------|
+| **Enable** | Checkbox to toggle the rule on/off without deleting it |
+| **Currency** | Icon and name of the currency being tracked |
+| **Limit** | Maximum amount allowed |
+| **Progress** | Visual progress bar + "spent / limit (percentage%)" text. Colors: green (< 75%), yellow (>= 75%), red (>= 100%). Shows a **REACHED** badge when the limit is hit |
+| **Applied To** | Shows "All Links" or pill-shaped badges for specific connections |
+| **Actions** | Edit (pencil), Reset counter (rotate), Delete (trash) buttons |
+
+### How It Works
+
+- The system tracks every currency spent through both **Active Live Search** and **Manual Buy** trade flows.
+- When a rule's limit is reached and the rule is enabled, further purchases using that currency are blocked.
+- Rules use independent tracking per currency — you can have separate limits for Divine Orbs and Chaos Orbs simultaneously.
+- Disabled rules are visually dimmed (45% opacity) and do not enforce limits.
+
+### Summary Panel
+
+Below the rules table, a card-based summary shows aggregated spending per connection:
+- One card per connection plus a "Global" card.
+- Each card shows total spending broken down by currency with icons.
+
+### Controls
+
+- **[+ Add Limit]** — Create a new rule.
+- **[Reset All]** — Reset all spending counters to zero (rules remain).
+- Per-rule **[Reset]** — Reset only that rule's counter.
+
+---
+
+## 5. Settings
 
 The **Settings** tab is the control center for configuring the application's global behavior, game integration, and user interface preferences.
 
@@ -150,6 +257,8 @@ The **Settings** tab is the control center for configuring the application's glo
 
 - **Path of Exile 2 / Path of Exile 1:** Select the game mode you are currently playing. This adjusts the trade search URLs, window detection logic, and scanner compatibility.
 - **League:** Choose your current league (e.g., Standard, Hardcore, or temporary leagues) from the dropdown menu to ensure trade searches target the correct economy.
+
+> **Note:** Game Client, League, HTTP Client, and Scan Method settings are locked while trade connections or bots are actively running. You will see a modal explaining which connections need to be disconnected before you can change these settings. Disconnect first, then change the setting.
 
 ### Scanner Type
 
@@ -162,6 +271,17 @@ Choose how the application reads data from the game client.
   -   **Select Area:** Interactive tool to draw the scanning rectangle on your screen.
 - **Memory Scanner (PoE 2 Only):**
   -   **Description:** Directly reads game memory to identify items and entities. This is generally faster and more accurate for PoE 2 but requires the game to be in a compatible state.
+
+### HTTP Client
+
+Choose the HTTP backend for trade requests:
+
+- **WebView2 (default):** Browser-based HTTP that shares cookies and sessions with the built-in browser. Works out of the box.
+- **TLS-Client DLL:** An alternative HTTP backend for improved compatibility with trade site connections. When enabled, you can configure:
+  - **Browser Type:** Random, Chrome, or Firefox — determines the TLS fingerprint profile.
+  - The selected profile (User-Agent, Sec-Ch-Ua headers) is persisted between sessions.
+
+> **Tip:** If you experience connection issues with WebView2, try switching to TLS-Client.
 
 ### Click Settings
 
@@ -183,21 +303,6 @@ Configure how the application interacts with the game mouse input, primarily for
 - **Return to Hideout:** Automatically attempts to type `/hideout` in chat after certain actions (if configured).
 - **Streamer Mode:** Hides the application's overlay and windows from streaming software (like OBS) so viewers only see the game.
 
-### Desktop Notifications
-
-Customize the pop-up notifications that appear when a trade search finds an item.
-
-- **Enable Desktop Notifications:** Toggle system-level notifications on/off.
-- **Position:** Choose where notifications appear on your screen (Top-Right, Top-Left, Bottom-Right, Bottom-Left).
-- **Display Time:** How long the notification stays visible (in seconds).
-- **Enable Sound:** Plays a sound effect when a notification appears.
-- **Display Options:**
-  -   **Show Icon:** Displays the item's icon.
-  -   **Show Price:** Shows the listed price.
-  -   **Show Seller:** Shows the seller's character name.
-  -   **Show Mods:** Lists the item's explicit modifiers.
-- **Test Notification:** Sends a sample notification to test your current settings.
-
 ### Theme & Appearance
 
 - **Theme:** Choose from 4 visual themes for the entire application:
@@ -216,7 +321,7 @@ Customize the pop-up notifications that appear when a trade search finds an item
 
 ---
 
-## 4. AutoPot [PoE 2]
+## 6. AutoPot [PoE 2]
 
 The **AutoPot** tab provides automated flask usage and utility features specifically for Path of Exile 2. It includes a comprehensive system for managing your character's Health (HP), Energy Shield (ES), and Mana (MP) through automated actions and visual overlays.
 
@@ -290,7 +395,7 @@ Configure which keys to press for each action.
 
 ---
 
-## 5. Radar [PoE 2]
+## 7. Radar [PoE 2]
 
 An advanced visual assistant and map overlay system designed specifically for Path of Exile 2. It helps with navigation, entity tracking, and filtering.
 
@@ -310,6 +415,8 @@ Customize the core behavior of the radar.
   - **Hide on Pause:** Hides the overlay when the game is paused.
   - **Hide Outside Network Bubble:** Hides entities that are outside the server's update range to prevent "ghost" entities (stale data).
 - **Show Player Names:** Toggles the display of names above players.
+
+![Radar Walkable Map](images/radar_walkable_map.png)
 
 ![Radar Settings](images/radar_general.png)
 
@@ -335,6 +442,8 @@ A powerful navigation tool that draws lines/paths to specific targets.
   - **Add to Global/Area:** Choose whether the target should be tracked in all areas (Global) or only the current zone (Area).
 - **Ignored Areas:** You can disable the Path Finder in specific zones to avoid clutter.
 
+![Path Finder In-Game](images/radar_pathfinder_ingame.png)
+
 ![Path Finder](images/radar_pathfinder.png)
 
 #### 4. Filters (Entity Management)
@@ -356,7 +465,7 @@ Fine-tune which entities are shown on the radar and how they are displayed.
 
 ---
 
-## 6. Smoother
+## 8. Smoother
 
 The **Smoother** tab is a comprehensive tool designed to optimize game performance and customize visual elements. It works by modifying the game's data files (`.ggpk` or similar) to disable or alter specific graphical features.
 
@@ -419,11 +528,13 @@ An extreme optimization mode that removes textures and shaders, rendering the ga
   - **Ignore List:** Select specific 3D models (metadata) to keep visible even in Black Screen mode. This is crucial for keeping your character, specific bosses, or important mechanics visible.
   - **Scanning:** The tool scans game files to build a complete list of available models for you to toggle.
 
+![Black Screen Result](images/smoother_black_screen_result.png)
+
 ![Black Screen](images/smoother_black_screen.png)
 
 ---
 
-## 7. AutoCraft (still in development!)
+## 9. AutoCraft
 
 The **AutoCraft** tab provides a powerful automation tool for crafting items using currency spam (e.g., Chaos Orb) until specific modifiers are hit.
 
@@ -475,23 +586,33 @@ The crafting process is managed entirely through the in-game overlay window.
    - **Success:** A matching mod is found.
    - **Limit Reached:** The configured currency limit is hit.
    - **Manual Stop:** You click the "STOP" button.
+   - **Emergency Stop:** Press the emergency stop hotkey (default: Escape).
    - **Error:** If the item or currency is moved/lost.
 
-> **Warning:** The bot simulates mouse clicks. Do not move your mouse or use the keyboard while the crafting process is running (except to press the emergency Stop hotkey if configured, or clicking Stop in the UI).
+> **Warning:** The bot simulates mouse clicks. Do not move your mouse or use the keyboard while the crafting process is running (except to press the emergency Stop hotkey or clicking Stop in the UI).
 
 ### Settings
 
-The AutoCraft module exposes configurable settings directly in the UI:
+The AutoCraft module has configurable settings:
 
-- **Timing:** Adjustable delays for click interval, scan timeout, and action cooldowns.
-- **Safety:** Currency limit per session, emergency stop hotkey support.
-- **Behavior:** Configurable shift-hold for bulk crafting, cursor return options.
-
-> **Emergency Stop:** You can configure a global hotkey to immediately stop the crafting process at any time.
+- **Timing:**
+  - Click Delay (1-1000ms, default: 130ms) — delay between craft clicks.
+  - Click Duration (1-200ms, default: 24ms) — how long a click is held.
+  - Pre-Click Delay (1-500ms, default: 60ms) — delay before each click.
+  - Post Right-Click Delay (1-1000ms, default: 100ms) — delay after right-clicking currency.
+  - Max No-Change Retries (1-10, default: 3) — retries if mods don't change.
+- **Behavior:**
+  - Default Max Currency (1-1000, default: 10) — maximum currency to use per session.
+  - Stop on First Match — halt on first successful mod match.
+  - Auto Pick Currency — automatically select the right currency.
+  - Check Mods Every Click — verify mod changes after each application.
+- **Safety:**
+  - Emergency Stop Key (default: Escape) — instantly stops the crafting process.
+- **Craft Log:** Toggle display of a scrollable crafting history log (max 50 entries by default).
 
 ---
 
-## 8. HealthBars
+## 10. HealthBars
 
 The **HealthBars** tab offers a highly customizable overlay system that displays Health (HP) and Energy Shield (ES) bars directly over entities in the game world. This visual aid helps you quickly identify high-priority targets, monitor your own status, and execute mechanics like Culling Strike with precision.
 
@@ -554,11 +675,13 @@ Customize the visual appearance with a full color picker (supports transparency)
 - **Border Thickness:** Adjusts the thickness of the black outline around the bars.
 - **Bar Gap:** Sets the vertical spacing between the HP bar and the ES bar.
 
+![HealthBars In-Game](images/healthbars_ingame.png)
+
 ![HealthBars Group](images/healthbars_group.png)
 
 ---
 
-## 9. Atlas
+## 11. Atlas
 
 The **Atlas** tab provides a comprehensive overlay for the in-game Atlas, offering enhanced visualization, pathfinding, and management tools to streamline your mapping strategy. It helps you track completion, find specific maps, and plan your route through the Atlas.
 
@@ -631,7 +754,7 @@ Create custom collections of maps for tracking specific strategies (e.g., "Farmi
 
 ---
 
-## 10. Hotkeys (Custom Hotkeys)
+## 12. Hotkeys (Custom Hotkeys)
 
 The **Hotkeys** tab is a powerful automation and macro system that allows you to create complex behaviors, auto-aim scripts, and reaction-based triggers. It is divided into two main sections: **Custom Hotkeys** and **System Hotkeys**.
 
@@ -714,8 +837,10 @@ You can add multiple actions to a single hotkey. They execute in sequence or loo
 
 Built-in global shortcuts for controlling the application.
 
-- **Menu Toggle:** Show/Hide the overlay menu.
-- **Stop Trade:** Emergency stop for trade automation.
+- **Menu Toggle:** Show/Hide the overlay menu. Supports modifiers (None, Ctrl, Shift, Alt).
+- **Stop Trade:** Emergency stop for trade automation. Supports modifiers.
+- **Pause Live Search:** Pause all live search notifications. Supports modifiers.
+- **Bot Hotkey:** Start/stop the bot.
 - **Radar - Add from Map:** Adds the entity under your cursor to the Radar filter list.
 - **Radar - Add POI:** Adds a Point of Interest at the cursor location.
 
@@ -725,9 +850,230 @@ Built-in global shortcuts for controlling the application.
 
 ---
 
-## 11. Launcher (Limited User)
+## 13. Notifications
 
-The **Launcher** tab provides a secure and isolated environment for running the game. It allows you to create and manage "Limited Users"—Windows accounts with restricted permissions—and launch the game under these specific user contexts. This is particularly useful for security (Sandboxing) and for running multiple instances of the game with separate configurations/permissions.
+The **Notifications** tab configures how and where you receive alerts about trade events and game activity. It supports three notification channels: Desktop pop-ups, Discord DMs, and Telegram messages.
+
+### Desktop Notifications
+
+System-level Windows toast notifications that appear on your screen.
+
+- **Enable Desktop Notifications:** Master toggle.
+- **Position:** Choose where notifications appear — Top-Right, Top-Left, Bottom-Right, Bottom-Left.
+- **Display Time:** How long the notification stays visible (3-30 seconds).
+- **Enable Sound:** Plays a sound effect when a notification appears.
+- **Display Options:**
+  - **Show Icon:** Displays the item's icon image.
+  - **Show Price:** Shows the listed price and currency.
+  - **Show Seller:** Shows the seller's account name.
+  - **Show Mods:** Lists the item's explicit modifiers.
+- **[Test Notification]** — Sends a sample notification to preview your current settings.
+
+![Notification Popup](images/notification_popup.png)
+
+![Notification Settings](images/notifications_desktop.png)
+
+### Remote Notifications (Paid Feature)
+
+Receive notifications on your phone or desktop via Discord or Telegram when you are away from the game.
+
+> **Note:** Remote notifications require a paid license tier.
+
+#### Discord Integration
+
+- **Status Indicator:** Shows "Linked" (green) or "Not Linked" (yellow).
+- **[Link Discord]** — Opens an OAuth2 flow to connect your Discord account. You will receive trade notifications as Discord DMs from the POEFixer bot.
+- **[Unlink]** — Removes the Discord connection.
+
+#### Telegram Integration
+
+- **Status Indicator:** Shows "Linked" (green) or "Not Linked" (yellow).
+- **[Link Telegram]** — Initiates the linking process via the POEFixer Telegram bot. Follow the deep-link to start a conversation with the bot.
+- **[Unlink]** — Removes the Telegram connection.
+
+#### Test Remote Notifications
+
+- **[Send Test]** — Sends a test notification to all linked services. Has a 30-second cooldown between tests (shows countdown timer).
+
+### Event Notifications
+
+Configure which game events trigger remote notifications (Discord/Telegram):
+
+| Event | Description |
+|-------|-------------|
+| **Game Problem Detection** | Alerts when game crashes or disconnects |
+| **Inventory Full** | Alerts when player inventory reaches capacity |
+| **Stash Full** | Alerts when stash tab reaches capacity |
+| **Update Available** | Alerts when a new POEFixer version is released |
+| **Spend Limit Reached** | Alerts when a currency spending limit is hit |
+
+Each event has an independent toggle checkbox.
+
+![Notifications Tab](images/notifications_tab.png)
+
+---
+
+## 14. Follow Bot
+
+The **Follow Bot** tab allows your character to automatically follow another player or entity. This is particularly useful for playing with a support character (Aurabot) or dual-boxing.
+
+### Key Features
+
+#### 1. General Control
+
+- **Bot Mode:** Select between **Follow Bot** and **Map Clear Bot** from the dropdown at the top.
+- **Enable Follow Bot:** Master switch to start/stop the bot.
+- **Status Indicator:** Displays the current state of the bot (e.g., *Following*, *WaitingForTarget*, *Stuck*) with color coding for quick status checks.
+
+#### 2. Target Settings
+
+Configure who to follow and how close to stay.
+
+- **Target Name:** Manually enter the name of the player/character to follow.
+- **Pick Player:** A dropdown list showing nearby players. Select one to automatically fill the Target Name.
+- **Stop Distance:** The distance at which the bot will stop moving towards the target (default: 80 units).
+
+#### 3. Movement Settings
+
+Fine-tune how the bot moves and interacts with the game.
+
+- **Move Key:** Assign the key used for movement (usually your "Force Move" key in-game). Click the button and press the desired key to bind it.
+- **Click Ahead Distance:** How far ahead of the current position the bot should try to click (1.0-80.0 grid units).
+- **Click Interval:** Time (in ms) between movement clicks (16-500ms).
+- **Update Interval:** How often the bot logic runs (8-200ms).
+- **Path Recalc Interval:** How often the pathfinding algorithm recalculates the route to the target (50-2000ms).
+- **Return Cursor:** If enabled, returns the mouse cursor to its original position after a movement click.
+- **Require Focus:** If enabled, the bot only moves when the game window is in the foreground.
+- **Disable in Town:** Automatically pauses the bot when in town or hideout.
+
+#### 4. Human Mouse Movement
+
+Makes mouse movement look natural instead of teleporting the cursor.
+
+- **Enable Human Mouse:** Toggle realistic cursor movement.
+- **Speed:** Movement speed multiplier (0.3-3.0).
+- **Curvature:** How curved the mouse path is (0.0-3.0).
+- **Tremor:** Natural hand shake simulation (0.0-3.0).
+- **Overshoot:** How much the cursor overshoots the target (0.0-0.5).
+
+#### 5. Dodge Roll
+
+- **Dodge Roll Key:** Key to press for dodge rolling (default: Space).
+- **Dodge When Stuck:** Automatically dodge roll when the bot gets stuck.
+- **Dodge Roll Cooldown:** Minimum time between dodge rolls (500-30000ms).
+
+#### 6. Anti-Stuck Settings
+
+Mechanisms to handle situations where the bot gets stuck.
+
+- **Stuck Timeout:** How long (in ms) to wait without successful movement before declaring "Stuck" (1000-10000ms).
+- **Max Recovery Attempts:** Number of attempts to un-stuck before giving up (1-10).
+
+#### 7. Game Launcher Integration
+
+If the game is not running, the bot can automatically:
+1. Launch the game process.
+2. Wait for the login screen and click "Log In".
+3. Wait for character select and click "Play".
+4. Wait for the game to load, then start the bot.
+
+Configure the **Game Path** field to point to your game executable for this feature.
+
+#### 8. Debug Settings
+
+Visual tools to diagnose pathfinding and logic.
+
+- **Debug Overlay:** Enables drawing debug information on the screen.
+- **Show Path:** Draws the calculated path to the target.
+- **Show Waypoints:** Highlights the specific points the bot is clicking.
+- **Show Stop Radius:** Visualizes the circle around the target where the bot will stop.
+
+---
+
+## 15. Map Clear Bot
+
+The **Map Clear Bot** is a fully autonomous mapping bot that explores areas, fights monsters, opens chests, and picks up items. It is accessed from the **Bot** tab by selecting "Map Clear Bot" from the Bot Mode dropdown.
+
+### How It Works
+
+The Map Clear Bot uses a coverage-based exploration algorithm:
+1. It divides the map into a grid of cells.
+2. It systematically visits unvisited cells, prioritizing nearby areas.
+3. When monsters are detected, it switches to combat mode.
+4. When chests are found, it opens them.
+5. When items drop, it picks them up.
+6. It continues until the coverage threshold is reached or you stop it.
+
+### Movement & Exploration
+
+All movement settings from the Follow Bot section apply (Move Key, Click Ahead Distance, Human Mouse, etc.). Additional Map Clear-specific settings:
+
+- **Coverage Threshold:** Target exploration percentage before considering the map "complete" (50-100%, default: 95%).
+- **Exploration Radius:** How far ahead the bot looks for unexplored cells (5-30 grid units).
+- **Coverage Cell Size:** Size of each grid cell for coverage tracking (2-8 grid units).
+
+### Combat Settings
+
+- **Enable Combat:** Toggle automatic monster fighting.
+- **Combat Radius:** How far away the bot detects and engages monsters (100-1000 pixels).
+- **Max Combat Time:** Maximum time spent fighting before moving on (1000-30000ms). Prevents getting stuck on unkillable enemies.
+
+### Anti-Surround
+
+A safety feature to avoid getting surrounded by too many monsters.
+
+- **Enable Avoid Surround:** Toggle the flee mechanic.
+- **Minimum Monster Count:** Number of nearby monsters that triggers fleeing (1-20).
+- **Detection Radius:** How far to check for surrounding monsters (50-1000 pixels).
+
+### Chest Interaction
+
+- **Open Chests:** Enable automatic chest opening.
+- **Chest Type Filters:** Toggle which chest types to open:
+  - Normal, Magic, Rare, Strongbox, Expedition, Breach.
+- **Chest Detection Radius:** How far to look for chests (100-800 pixels).
+- **Chest Click Radius:** Maximum distance for clicking a chest (50-300 pixels).
+- **Chest Open Delay:** Wait time after clicking a chest (50-2000ms).
+- **Max Chest Attempts:** How many times to try opening a chest before giving up (1-10).
+
+### Item Pickup
+
+- **Enable Item Pickup:** Toggle automatic loot collection.
+- **Pickup Radius:** How far to look for items (50-3000 pixels).
+- **Max Pickup Attempts:** How many times to try picking up an item (1-20).
+- **Animation Wait Time:** How long to wait for pickup animation (100-3000ms).
+
+### Bot States
+
+The Map Clear Bot cycles through these states automatically:
+
+| State | Description |
+|-------|-------------|
+| **Exploring** | Moving to unvisited map areas |
+| **Combat** | Fighting detected monsters |
+| **OpeningChest** | Interacting with a nearby chest |
+| **PickingUpItem** | Collecting dropped loot |
+| **ReturningToRoute** | Returning to exploration path after combat/loot |
+| **Stuck** | Recovery mode — trying to get unstuck |
+| **Completed** | Coverage threshold reached |
+
+### Debug Overlay
+
+The debug overlay for Map Clear Bot shows additional information:
+- **Show Path** — The planned exploration route.
+- **Show Panel** — Debug panel with current state, coverage %, blacklisted entity count.
+- **Entity Type Filters** — Filter which entity types appear in debug: Monster, NPC, Chest, Player, Shrine, Item, Transition, Delirium, Other.
+- **Entity Details** — Select any entity to see its ID, path, type, subtype, HP/ES, position, and component data.
+
+![Map Clear Bot](images/bot_mapclear.png)
+
+![Map Clear Bot Debug](images/bot_mapclear_debug.png)
+
+---
+
+## 16. Launcher (Limited User)
+
+The **Launcher** tab provides a secure and isolated environment for running the game. It allows you to create and manage "Limited Users" — Windows accounts with restricted permissions — and launch the game under these specific user contexts. This is particularly useful for security (Sandboxing) and for running multiple instances of the game with separate configurations/permissions.
 
 ### Key Features
 
@@ -755,12 +1101,12 @@ The core of this tab is the management of restricted Windows user accounts.
 ### Detailed Functionality
 
 1.  **Isolation:** By running the game as a different user, the game process is isolated from your main user's files and other running processes.
-2.  **Configuration Saving:** The launcher automatically saves your selected game path and user preferences to `limitedUser/config.json`, so you don't need to re-enter them every time.
-3.  **Security:** Passwords and credentials are managed securely by the application's backend (`LimitedUserManager`).
+2.  **Configuration Saving:** The launcher automatically saves your selected game path and user preferences, so you don't need to re-enter them every time.
+3.  **Security:** Passwords and credentials are managed securely by the application's backend.
 
 ---
 
-## 12. Logs
+## 17. Logs
 
 The **Logs** tab is a powerful system event viewer that allows you to monitor the application's internal state, debug issues, and track automated actions in real-time. It offers extensive filtering and management tools to keep the information relevant and readable.
 
@@ -788,13 +1134,19 @@ Located at the top of the tab, this bar provides quick access to global filters 
 
 When expanded, this section allows fine-grained control over which modules generate logs.
 
-- **Categories:** You can enable or disable logs for specific features like **Trade**, **Radar**, **AutoPot**, **AutoCraft**, **Hotkeys**, etc.
+- **Categories:** You can enable or disable logs for specific features like **Trade**, **Radar**, **AutoPot**, **AutoCraft**, **Hotkeys**, **Bot**, etc.
 - **Trade Subgroups:** The **Trade** category is further divided into subgroups for precise debugging:
   - *Connection:* Status of the trade site connection.
   - *Buy:* Buy actions and clipboard operations.
   - *WebSocket:* Live data stream events.
   - *RateLimit:* Warnings about API rate limits.
   - *Icon:* Item icon loading status.
+- **Bot Subgroups:** The **Bot** category has subgroups:
+  - *Settings:* Bot configuration changes.
+  - *Skill:* Skill usage and cooldowns.
+  - *Monster:* Monster detection and combat.
+  - *Objects:* Chest interaction.
+  - *Items:* Item pickup events.
 - **All / None:** Quick buttons to enable or disable all categories at once.
 
 ![Filters](images/logs_filters.png)
@@ -820,62 +1172,27 @@ Displays statistics and maintenance tools.
 
 ---
 
-## 13. Follow Bot
-
-The **Follow Bot** tab allows your character to automatically follow another player or entity. This is particularly useful for playing with a support character (Aurabot) or dual-boxing.
-
-### Key Features
-
-#### 1. General Control
-
-- **Enable Follow Bot:** Master switch to start/stop the bot.
-- **Status Indicator:** Displays the current state of the bot (e.g., *Following*, *WaitingForTarget*, *Stuck*) with color coding for quick status checks.
-
-#### 2. Target Settings
-
-Configure who to follow and how close to stay.
-
-- **Target Name:** Manually enter the name of the player/character to follow.
-- **Pick Player:** A dropdown list showing nearby players. Select one to automatically fill the Target Name.
-- **Stop Distance:** The distance at which the bot will stop moving towards the target (to avoid standing exactly on top of them).
-
-#### 3. Movement Settings
-
-Fine-tune how the bot moves and interacts with the game.
-
-- **Move Key:** Assign the key used for movement (usually your "Force Move" key in-game). Click the button and press the desired key to bind it.
-- **Click Ahead Distance:** How far ahead of the current position the bot should try to click.
-- **Click Interval:** Time (in ms) between movement clicks.
-- **Update Interval:** How often the bot logic runs.
-- **Path Recalc Interval:** How often the pathfinding algorithm recalculates the route to the target.
-- **Return Cursor:** If enabled, returns the mouse cursor to its original position after a movement click.
-- **Require Focus:** If enabled, the bot only moves when the game window is in the foreground.
-- **Disable in Town:** Automatically pauses the bot when in town or hideout.
-
-#### 4. Anti-Stuck Settings
-
-Mechanisms to handle situations where the bot gets stuck.
-
-- **Stuck Timeout:** How long (in ms) to wait without successful movement before declaring "Stuck".
-- **Max Recovery:** Number of attempts to un-stuck before giving up or resetting.
-
-#### 5. Debug Settings
-
-Visual tools to diagnose pathfinding and logic.
-
-- **Debug Overlay:** Enables drawing debug information on the screen.
-- **Show Path:** Draws the calculated path to the target.
-- **Show Waypoints:** Highlights the specific points the bot is clicking.
-- **Show Stop Radius:** Visualizes the circle around the target where the bot will stop.
-- **Metadata Debug:** Tools to view entity metadata and test pathfinding to specific objects (similar to Custom Hotkeys).
-
----
-
-## 14. Debug [PoE 2]
+## 18. Debug [PoE 2]
 
 The **Debug** tab provides low-level inspection tools for examining game memory structures in real-time. It is primarily designed for plugin developers and advanced users who need to understand entity data, component values, and UI element hierarchy.
 
-### 1. Entity List
+### 1. Performance
+
+Real-time performance monitoring:
+- **Frame Timing:** FPS counter, total milliseconds per frame.
+- **Worker Thread Breakdown:** Per-stage timing for UpdateGameData, UpdateEntities, UpdateInventories, etc.
+- **PathFinder Status:** Initialized state, grid dimensions, cached paths count.
+- **Plugin Performance:** Per-plugin UI/settings rendering time.
+
+### 2. Player
+
+Current player state inspection:
+- **Vitals:** HP, ES, MP — current, max, and percentage values.
+- **Buff List:** Scrollable table of all active buffs with name, charges, time remaining, total duration, flask slot, effectiveness, and source entity ID.
+- **Position:** Grid position, world position, terrain height.
+- **Component Cache:** Addresses for all player components.
+
+### 3. Entity List
 
 A filterable table showing all entities currently loaded in the game.
 
@@ -885,7 +1202,7 @@ A filterable table showing all entities currently loaded in the game.
 - **Search:** Text-based search by metadata path.
 - **Count Display:** Shows total number of entities and filtered count.
 
-### 2. Entity Watch (Component Inspector)
+### 4. Entity Watch (Component Inspector)
 
 Click on an entity in the list to "watch" it. The application's worker thread will then read detailed component data for that entity every frame.
 
@@ -895,13 +1212,12 @@ Click on an entity in the list to "watch" it. The application's worker thread wi
 - **Positioned:** Reaction value, IsFriendly flag.
 - **Targetable:** IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState flags.
 - **Animated:** Current animation path, animation ID.
-- **Stats:** CurrentWeaponIndex, IsShapeshifted, stat dictionaries for items and buffs (stat ID → value).
+- **Stats:** CurrentWeaponIndex, IsShapeshifted, stat dictionaries for items and buffs (stat ID -> value).
 - **Actor:** AnimationId, AnimationName, active skills list (with Name, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
 - **Buffs:** All active buffs with name, charges, time remaining, total duration, flask slot, effectiveness, source entity ID.
+- **All Components:** Displays a full list of all component name->address pairs (34 total components), even for components without dedicated parsing.
 
-- **All Components:** Displays a full list of all component name→address pairs (34 total components), even for components without dedicated parsing.
-
-### 3. Component Explorer
+### 5. Component Explorer
 
 A dedicated sub-tab for inspecting all 34 game object component classes in detail.
 
@@ -911,7 +1227,7 @@ A dedicated sub-tab for inspecting all 34 game object component classes in detai
 - **Distance Filter:** 0-5000 grid unit range selector.
 - **Item Properties:** Combined section showing Quality, Sockets, Flask data, and type summary for item entities.
 
-### 4. Inventory Debug
+### 6. Inventory Debug
 
 Inspect the game's inventory system in detail.
 
@@ -922,7 +1238,7 @@ Inspect the game's inventory system in detail.
   - **Item List:** All items with their metadata path, rarity, slot position.
   - **Item Mods:** Full mod breakdown (Implicit, Explicit, Enchant, Hellscape) with values.
 
-### 5. UI Explorer
+### 7. UI Explorer
 
 Navigate the game's UI element tree hierarchy.
 
@@ -934,7 +1250,7 @@ Navigate the game's UI element tree hierarchy.
 
 ---
 
-## 15. Plugins
+## 19. Plugins
 
 The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functionality. Plugins can render overlays, access game data, and integrate seamlessly with the existing UI.
 
@@ -954,7 +1270,7 @@ A comprehensive kill/chest/death tracking overlay with persistent statistics.
 ![KillCount](images/killcount_overlay.png)
 
 - **Monster Kill Tracking:** Counts killed monsters by rarity (Normal, Magic, Rare, Unique, Unknown) using disappearance-based detection — monitors entities within InnerCircle (~60 units) and OuterCircle (~120 units) zones.
-- **Chest Tracking:** Counts opened chests by type (Magic, Rare, Expedition, Breach, Strongbox) by detecting state transitions (closed → opened).
+- **Chest Tracking:** Counts opened chests by type (Magic, Rare, Expedition, Breach, Strongbox) by detecting state transitions (closed -> opened).
 - **Death Counter:** Tracks player deaths by monitoring HP transitions.
 - **Per-Map Counters:** Automatic reset when entering a new area. Old counters remain visible until first kill in new area.
 - **Lifetime Totals:** Persistent statistics stored in a SQLite3 database (`Plugins/KillCount/data/killcount.db`). Tracks session history per area (name, hash, level, timestamps, all counters).
@@ -971,13 +1287,17 @@ A comprehensive kill/chest/death tracking overlay with persistent statistics.
 
 #### Ninja Pricer
 
-A real-time item price overlay that fetches prices from poe.ninja and displays them on ground items, inventory, and stash tabs.
+A real-time item price overlay that fetches prices from **poe2scout** (default) and **poe.ninja**, displaying them on ground items, inventory, and stash tabs.
 
 ![NinjaPricer Ground](images/ninjapricer_ground.png)
 
-- **poe.ninja Integration:** Fetches prices from the Exchange API across 13 categories: Currency, Fragments, Abyss, Uncut Gems, Essences, Soul Cores, Idols, Runes, Omens (Ritual), Expedition, Liquid Emotions (Delirium), Catalysts (Breach), Lineage Support Gems.
+- **Dual Price Sources:**
+  - **poe2scout** — Default data source with comprehensive PoE 2 coverage.
+  - **poe.ninja** — Alternative/supplementary data source.
+  - You can select your preferred source in the plugin settings.
+- **Exchange API Integration:** Fetches prices across 13 categories: Currency, Fragments, Abyss, Uncut Gems, Essences, Soul Cores, Idols, Runes, Omens (Ritual), Expedition, Liquid Emotions (Delirium), Catalysts (Breach), Lineage Support Gems.
 - **Three Display Locations:**
-  - **Ground Items:** Shows prices on dropped items in the game world. Detects stack counts (e.g., "2x Divine Orb" → doubled price). Position configurable: Top, Bottom, Left, Right of the item label.
+  - **Ground Items:** Shows prices on dropped items in the game world. Detects stack counts (e.g., "2x Divine Orb" -> doubled price). Position configurable: Top, Bottom, Left, Right of the item label.
   - **Inventory:** Shows prices on items in the player inventory grid. Adaptive font sizing for small cells. Position configurable: corners of each cell.
   - **Stash Tabs:** Shows prices on items in the currently open stash tab. Auto-detects stash UI and active tab index.
 - **Price Display:**
@@ -990,7 +1310,9 @@ A real-time item price overlay that fetches prices from poe.ninja and displays t
   - Hide when game not focused.
   - Hide hotkey (hold to temporarily hide overlay).
   - Per-category toggles (enable/disable any of 13 price categories).
-- **Settings:** League selector, currency mode, text scale, display position per location, refresh interval, category toggles, hide hotkey.
+- **Settings:** League selector, data source selection, currency mode, text scale, display position per location, refresh interval, category toggles, hide hotkey.
+
+![NinjaPricer In-Game](images/ninjapricer_ingame.png)
 
 ![NinjaPricer Inventory](images/ninjapricer_inventory.png)
 
