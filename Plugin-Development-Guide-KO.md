@@ -248,8 +248,11 @@ extern "C" PLUGIN_API void DestroyPlugin(IPlugin* plugin) {
 #### `ReadItemPath(entityAddress)` → `string`
 아이템의 메타데이터 경로를 반환합니다.
 
-#### `ReadItemDisplayName(entityAddress)` → `string`
-아이템의 사람이 읽을 수 있는 표시 이름을 반환합니다 (예: `"Divine Orb"`, `"Chaos Orb"`). 메타데이터 경로를 반환하는 `ReadItemName`과 달리, `BaseItemTypeData.DisplayNamePtr`에서 실제 이름을 읽습니다.
+#### `ReadItemBaseTypeName(entityAddress)` → `string`
+아이템의 기본 타입 이름을 반환합니다 (예: `"Divine Orb"`, `"Chaos Orb"`). 메타데이터 경로를 반환하는 `ReadItemName`과 달리, `BaseItemTypeData.BaseTypeName`에서 실제 기본 타입 이름을 읽습니다.
+
+#### `ReadItemUniqueName(entityAddress)` → `string`
+Words.dat에서 유니크 아이템 이름을 반환합니다 (예: `"Headhunter"`, `"Brimstone Call"`). 유니크가 아닌 아이템의 경우 빈 문자열을 반환합니다.
 
 ### 오버레이 모드 *(SDK v2)*
 
@@ -573,7 +576,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Ptr` | `uintptr_t` | 인벤토리 메모리 주소 |
 | `Items` | `vector<InventoryItemInfo>` | 인벤토리 내 아이템 |
 
-아이템 필드: `Address`, `Name` (메타데이터 경로), `Path` (Name과 동일), `DisplayName` (사람이 읽을 수 있는 이름, 예: "Divine Orb"), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
+아이템 필드: `Address`, `Name` (메타데이터 경로), `Path` (Name과 동일), `BaseTypeName` (기본 타입 이름, 예: "Divine Orb"), `UniqueName` (Words.dat의 유니크 아이템 이름, 예: "Headhunter", 유니크가 아니면 빈 문자열), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
 
 ### `ExtendedItemModInfo`
 `ReadExtendedItemMods()` 반환값:
@@ -641,7 +644,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `HasLife` / `Life` | `bool` / `DebugLifeComp` | Life 컴포넌트 — `Life.Health`, `Life.EnergyShield`, `Life.Mana` (각각 `DebugVital`: `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`) |
 | `HasRender` / `Render` | `bool` / `DebugRenderComp` | 위치 (WorldX/Y/Z, GridX/Y), TerrainHeight, ModelBounds (X/Y/Z) |
 | `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Reaction 값, IsFriendly 플래그 |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, NeedsTrue, MeetsQuestState, NeedsFalse |
+| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState, MeetsItemRequirements |
 | `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Animation Path (string), Id (uint32) |
 | `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex, IsShapeshifted, StatsItems/StatsBuff (스탯 ID→값 쌍의 벡터) |
 | `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId, AnimationName, ActiveSkills (`DebugActiveSkill` 벡터), DeployedCounts[256] |
@@ -656,6 +659,9 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Address` | `uintptr_t` | 인벤토리 주소 |
 | `TotalBoxesX/Y` | `int` | 그리드 크기 |
 | `ServerRequestCounter` | `int` | 서버 동기화 카운터 |
+| `GridScreenX` / `GridScreenY` | `float` | 그리드 UI 화면 위치 |
+| `CellSize` | `float` | 그리드 셀 크기 (픽셀) |
+| `GridValid` | `bool` | 그리드 UI 데이터가 유효한지 여부 |
 | `SlotOccupied` | `vector<bool>` | 슬롯별 점유 상태 |
 | `Items` | `vector<DebugInventoryItem>` | 경로, 레어도, 모드가 포함된 아이템 |
 
@@ -665,7 +671,8 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 |------|------|------|
 | `Address` | `uintptr_t` | 아이템 엔티티 주소 |
 | `Path` | `string` | 아이템 메타데이터 경로 |
-| `DisplayName` | `string` | 사람이 읽을 수 있는 아이템 이름 |
+| `BaseTypeName` | `string` | 기본 타입 이름 (예: "Divine Orb") |
+| `UniqueName` | `string` | Words.dat의 유니크 아이템 이름 (유니크가 아니면 빈 문자열) |
 | `SlotX` / `SlotY` | `int` | 인벤토리 내 그리드 위치 |
 | `Rarity` | `int` | 0=일반, 1=매직, 2=레어, 3=유니크 |
 | `ItemLevel` | `int` | 아이템 레벨 |
@@ -1129,7 +1136,7 @@ if (!invList.empty()) {
         for (auto& item : inv.Items) {
             ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
                 item.Rarity, item.ItemLevel,
-                item.DisplayName.c_str(), item.Path.c_str(),
+                item.BaseTypeName.c_str(), item.Path.c_str(),
                 (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
                 (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
         }

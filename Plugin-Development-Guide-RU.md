@@ -248,8 +248,11 @@ True, если окно игры является активным (на пер�
 #### `ReadItemPath(entityAddress)` → `string`
 Возвращает путь метаданных предмета.
 
-#### `ReadItemDisplayName(entityAddress)` → `string`
-Возвращает удобочитаемое отображаемое имя предмета (например, `"Divine Orb"`, `"Chaos Orb"`). В отличие от `ReadItemName`, который возвращает путь метаданных, эта функция читает реальное имя из `BaseItemTypeData.DisplayNamePtr`.
+#### `ReadItemBaseTypeName(entityAddress)` → `string`
+Возвращает имя базового типа предмета (например, `"Divine Orb"`, `"Chaos Orb"`). В отличие от `ReadItemName`, который возвращает путь метаданных, эта функция читает реальное имя базового типа из `BaseItemTypeData.BaseTypeName`.
+
+#### `ReadItemUniqueName(entityAddress)` → `string`
+Возвращает уникальное имя предмета из Words.dat (например, `"Headhunter"`, `"Brimstone Call"`). Возвращает пустую строку для не-уникальных предметов.
 
 ### Режим оверлея *(SDK v2)*
 
@@ -573,7 +576,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Ptr` | `uintptr_t` | Адрес инвентаря в памяти |
 | `Items` | `vector<InventoryItemInfo>` | Предметы в инвентаре |
 
-Поля предмета: `Address`, `Name` (путь метаданных), `Path` (то же, что Name), `DisplayName` (удобочитаемое, например "Divine Orb"), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
+Поля предмета: `Address`, `Name` (путь метаданных), `Path` (то же, что Name), `BaseTypeName` (имя базового типа, например "Divine Orb"), `UniqueName` (уникальное имя предмета из Words.dat, например "Headhunter", пустое для не-уникальных), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
 
 ### `ExtendedItemModInfo`
 Возвращается `ReadExtendedItemMods()`:
@@ -641,7 +644,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `HasLife` / `Life` | `bool` / `DebugLifeComp` | Компонент Life — `Life.Health`, `Life.EnergyShield`, `Life.Mana` (каждый — `DebugVital` с `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`) |
 | `HasRender` / `Render` | `bool` / `DebugRenderComp` | Позиция (WorldX/Y/Z, GridX/Y), TerrainHeight, ModelBounds (X/Y/Z) |
 | `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Значение Reaction, флаг IsFriendly |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, NeedsTrue, MeetsQuestState, NeedsFalse |
+| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState, MeetsItemRequirements |
 | `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Путь анимации (string), Id (uint32) |
 | `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex, IsShapeshifted, StatsItems/StatsBuff (векторы пар ID характеристики→значение) |
 | `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId, AnimationName, ActiveSkills (вектор `DebugActiveSkill`), DeployedCounts[256] |
@@ -656,6 +659,9 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Address` | `uintptr_t` | Адрес инвентаря |
 | `TotalBoxesX/Y` | `int` | Размеры сетки |
 | `ServerRequestCounter` | `int` | Счётчик синхронизации с сервером |
+| `GridScreenX` / `GridScreenY` | `float` | Позиция сетки UI на экране |
+| `CellSize` | `float` | Размер ячейки сетки в пикселях |
+| `GridValid` | `bool` | Валидны ли данные сетки UI |
 | `SlotOccupied` | `vector<bool>` | Занятость каждого слота |
 | `Items` | `vector<DebugInventoryItem>` | Предметы с путём, редкостью и модификаторами |
 
@@ -665,7 +671,8 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 |------|-----|----------|
 | `Address` | `uintptr_t` | Адрес сущности предмета |
 | `Path` | `string` | Путь метаданных предмета |
-| `DisplayName` | `string` | Удобочитаемое имя предмета |
+| `BaseTypeName` | `string` | Имя базового типа (например "Divine Orb") |
+| `UniqueName` | `string` | Уникальное имя предмета из Words.dat (пустое для не-уникальных) |
 | `SlotX` / `SlotY` | `int` | Позиция в сетке инвентаря |
 | `Rarity` | `int` | 0=Обычный, 1=Магический, 2=Редкий, 3=Уникальный |
 | `ItemLevel` | `int` | Уровень предмета |
@@ -1130,7 +1137,7 @@ if (!invList.empty()) {
         for (auto& item : inv.Items) {
             ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
                 item.Rarity, item.ItemLevel,
-                item.DisplayName.c_str(), item.Path.c_str(),
+                item.BaseTypeName.c_str(), item.Path.c_str(),
                 (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
                 (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
         }

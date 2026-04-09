@@ -248,8 +248,11 @@ extern "C" PLUGIN_API void DestroyPlugin(IPlugin* plugin) {
 #### `ReadItemPath(entityAddress)` → `string`
 アイテムのメタデータパスを返します。
 
-#### `ReadItemDisplayName(entityAddress)` → `string`
-アイテムの人間が読める表示名を返します（例: `"Divine Orb"`, `"Chaos Orb"`）。メタデータパスを返す `ReadItemName` とは異なり、`BaseItemTypeData.DisplayNamePtr` から実際の名前を読み取ります。
+#### `ReadItemBaseTypeName(entityAddress)` → `string`
+アイテムのベースタイプ名を返します（例: `"Divine Orb"`, `"Chaos Orb"`）。メタデータパスを返す `ReadItemName` とは異なり、`BaseItemTypeData.BaseTypeName` から実際のベースタイプ名を読み取ります。
+
+#### `ReadItemUniqueName(entityAddress)` → `string`
+Words.datからユニークアイテム名を返します（例: `"Headhunter"`, `"Brimstone Call"`）。ユニーク以外のアイテムには空文字列を返します。
 
 ### オーバーレイモード *(SDK v2)*
 
@@ -573,7 +576,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Ptr` | `uintptr_t` | インベントリメモリアドレス |
 | `Items` | `vector<InventoryItemInfo>` | インベントリ内のアイテム |
 
-アイテムフィールド: `Address`, `Name`（メタデータパス）, `Path`（Nameと同じ）, `DisplayName`（人間が読める名前、例: "Divine Orb"）, `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
+アイテムフィールド: `Address`, `Name`（メタデータパス）, `Path`（Nameと同じ）, `BaseTypeName`（ベースタイプ名、例: "Divine Orb"）, `UniqueName`（Words.datからのユニークアイテム名、例: "Headhunter"、ユニーク以外は空文字列）, `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
 
 ### `ExtendedItemModInfo`
 `ReadExtendedItemMods()` の戻り値:
@@ -641,7 +644,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `HasLife` / `Life` | `bool` / `DebugLifeComp` | Lifeコンポーネント — `Life.Health`, `Life.EnergyShield`, `Life.Mana`（各 `DebugVital`: `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`） |
 | `HasRender` / `Render` | `bool` / `DebugRenderComp` | 位置（WorldX/Y/Z、GridX/Y）、TerrainHeight、ModelBounds（X/Y/Z） |
 | `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Reaction値、IsFriendlyフラグ |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable、IsHighlightable、IsTargettedByPlayer、HiddenFromPlayer、NeedsTrue、MeetsQuestState、NeedsFalse |
+| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable、IsHighlightable、IsTargettedByPlayer、HiddenFromPlayer、MeetsQuestState、MeetsItemRequirements |
 | `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Animation Path（string）、Id（uint32） |
 | `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex、IsShapeshifted、StatsItems/StatsBuff（統計ID→値ペアのベクトル） |
 | `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId、AnimationName、ActiveSkills（`DebugActiveSkill` のベクトル）、DeployedCounts[256] |
@@ -656,6 +659,9 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Address` | `uintptr_t` | インベントリアドレス |
 | `TotalBoxesX/Y` | `int` | グリッド寸法 |
 | `ServerRequestCounter` | `int` | サーバー同期カウンタ |
+| `GridScreenX` / `GridScreenY` | `float` | グリッドUIのスクリーン位置 |
+| `CellSize` | `float` | グリッドセルのピクセルサイズ |
+| `GridValid` | `bool` | グリッドUIデータが有効かどうか |
 | `SlotOccupied` | `vector<bool>` | スロットごとの占有状況 |
 | `Items` | `vector<DebugInventoryItem>` | パス、レアリティ、mod付きアイテム |
 
@@ -665,7 +671,8 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 |-----------|-----|------|
 | `Address` | `uintptr_t` | アイテムエンティティアドレス |
 | `Path` | `string` | アイテムメタデータパス |
-| `DisplayName` | `string` | 人間が読めるアイテム名 |
+| `BaseTypeName` | `string` | ベースタイプ名（例: "Divine Orb"） |
+| `UniqueName` | `string` | Words.datからのユニークアイテム名（ユニーク以外は空文字列） |
 | `SlotX` / `SlotY` | `int` | インベントリ内のグリッド位置 |
 | `Rarity` | `int` | 0=ノーマル、1=マジック、2=レア、3=ユニーク |
 | `ItemLevel` | `int` | アイテムレベル |
@@ -1129,7 +1136,7 @@ if (!invList.empty()) {
         for (auto& item : inv.Items) {
             ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
                 item.Rarity, item.ItemLevel,
-                item.DisplayName.c_str(), item.Path.c_str(),
+                item.BaseTypeName.c_str(), item.Path.c_str(),
                 (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
                 (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
         }

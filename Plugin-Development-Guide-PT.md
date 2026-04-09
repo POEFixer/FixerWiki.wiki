@@ -248,8 +248,11 @@ Retorna o nome do tipo base do item.
 #### `ReadItemPath(entityAddress)` -> `string`
 Retorna o caminho de metadados do item.
 
-#### `ReadItemDisplayName(entityAddress)` -> `string`
-Retorna o nome legivel do item (ex., `"Divine Orb"`, `"Chaos Orb"`). Diferente de `ReadItemName` que retorna o caminho de metadados, este le o nome real de `BaseItemTypeData.DisplayNamePtr`.
+#### `ReadItemBaseTypeName(entityAddress)` -> `string`
+Retorna o nome do tipo base do item (ex., `"Divine Orb"`, `"Chaos Orb"`). Diferente de `ReadItemName` que retorna o caminho de metadados, este le o nome real do tipo base de `BaseItemTypeData.BaseTypeName`.
+
+#### `ReadItemUniqueName(entityAddress)` -> `string`
+Retorna o nome unico do item de Words.dat (ex., `"Headhunter"`, `"Brimstone Call"`). Retorna string vazia para itens nao unicos.
 
 ### Modo overlay *(SDK v2)*
 
@@ -573,7 +576,7 @@ Estado do minimapa/mapa grande:
 | `Ptr` | `uintptr_t` | Endereco de memoria do inventario |
 | `Items` | `vector<InventoryItemInfo>` | Itens no inventario |
 
-Campos do item: `Address`, `Name` (caminho de metadados), `Path` (mesmo que Name), `DisplayName` (legivel, ex. "Divine Orb"), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
+Campos do item: `Address`, `Name` (caminho de metadados), `Path` (mesmo que Name), `BaseTypeName` (nome do tipo base, ex. "Divine Orb"), `UniqueName` (nome unico do item de Words.dat, ex. "Headhunter", vazio para nao unicos), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
 
 ### `ExtendedItemModInfo`
 Retornado por `ReadExtendedItemMods()`:
@@ -641,7 +644,7 @@ Dados completos de componentes de `GetWatchedEntityData()`:
 | `HasLife` / `Life` | `bool` / `DebugLifeComp` | Componente Life -- `Life.Health`, `Life.EnergyShield`, `Life.Mana` (cada um e um `DebugVital` com `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`) |
 | `HasRender` / `Render` | `bool` / `DebugRenderComp` | Posicao (WorldX/Y/Z, GridX/Y), TerrainHeight, ModelBounds (X/Y/Z) |
 | `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Valor de Reaction, flag IsFriendly |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, NeedsTrue, MeetsQuestState, NeedsFalse |
+| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState, MeetsItemRequirements |
 | `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Path de animacao (string), Id (uint32) |
 | `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex, IsShapeshifted, StatsItems/StatsBuff (vetores de pares ID de stat->valor) |
 | `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId, AnimationName, ActiveSkills (vetor de `DebugActiveSkill`), DeployedCounts[256] |
@@ -656,6 +659,9 @@ Detalhes de inventario de `GetWatchedInventoryData()`:
 | `Address` | `uintptr_t` | Endereco do inventario |
 | `TotalBoxesX/Y` | `int` | Dimensoes da grade |
 | `ServerRequestCounter` | `int` | Contador de sincronizacao do servidor |
+| `GridScreenX` / `GridScreenY` | `float` | Posicao da grade na tela |
+| `CellSize` | `float` | Tamanho da celula da grade em pixels |
+| `GridValid` | `bool` | Se os dados da grade sao validos |
 | `SlotOccupied` | `vector<bool>` | Ocupacao por slot |
 | `Items` | `vector<DebugInventoryItem>` | Itens com caminho, raridade e modificadores |
 
@@ -665,7 +671,8 @@ Detalhes de inventario de `GetWatchedInventoryData()`:
 |-------|------|-----------|
 | `Address` | `uintptr_t` | Endereco da entidade do item |
 | `Path` | `string` | Caminho de metadados do item |
-| `DisplayName` | `string` | Nome legivel do item |
+| `BaseTypeName` | `string` | Nome do tipo base do item (ex. "Divine Orb") |
+| `UniqueName` | `string` | Nome unico do item de Words.dat (vazio para nao unicos) |
 | `SlotX` / `SlotY` | `int` | Posicao na grade do inventario |
 | `Rarity` | `int` | 0=Normal, 1=Magico, 2=Raro, 3=Unico |
 | `ItemLevel` | `int` | Nivel do item |
@@ -1130,7 +1137,7 @@ if (!invList.empty()) {
         for (auto& item : inv.Items) {
             ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
                 item.Rarity, item.ItemLevel,
-                item.DisplayName.c_str(), item.Path.c_str(),
+                item.BaseTypeName.c_str(), item.Path.c_str(),
                 (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
                 (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
         }

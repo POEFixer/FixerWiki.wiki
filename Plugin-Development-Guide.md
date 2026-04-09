@@ -248,8 +248,11 @@ Returns the item's base type name.
 #### `ReadItemPath(entityAddress)` → `string`
 Returns the item's metadata path.
 
-#### `ReadItemDisplayName(entityAddress)` → `string`
-Returns the item's human-readable display name (e.g., `"Divine Orb"`, `"Chaos Orb"`). Unlike `ReadItemName` which returns the metadata path, this reads the actual name from `BaseItemTypeData.DisplayNamePtr`.
+#### `ReadItemBaseTypeName(entityAddress)` → `string`
+Returns the item's base type name (e.g., `"Divine Orb"`, `"Chaos Orb"`). Unlike `ReadItemName` which returns the metadata path, this reads the actual base type name from `BaseItemTypeData.BaseTypeName`.
+
+#### `ReadItemUniqueName(entityAddress)` → `string`
+Returns the unique item name from Words.dat (e.g., `"Headhunter"`, `"Brimstone Call"`). Returns empty string for non-unique items.
 
 ### Overlay Mode *(SDK v2)*
 
@@ -573,7 +576,7 @@ Minimap/largemap state:
 | `Ptr` | `uintptr_t` | Inventory memory address |
 | `Items` | `vector<InventoryItemInfo>` | Items in inventory |
 
-Item fields: `Address`, `Name` (metadata path), `Path` (same as Name), `DisplayName` (human-readable, e.g. "Divine Orb"), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
+Item fields: `Address`, `Name` (metadata path), `Path` (same as Name), `BaseTypeName` (base type name, e.g. "Divine Orb"), `UniqueName` (unique item name from Words.dat, e.g. "Headhunter", empty for non-uniques), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
 
 ### `ExtendedItemModInfo`
 Returned by `ReadExtendedItemMods()`:
@@ -641,7 +644,7 @@ Full component data from `GetWatchedEntityData()`:
 | `HasLife` / `Life` | `bool` / `DebugLifeComp` | Life component — `Life.Health`, `Life.EnergyShield`, `Life.Mana` (each a `DebugVital` with `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`) |
 | `HasRender` / `Render` | `bool` / `DebugRenderComp` | Position (WorldX/Y/Z, GridX/Y), TerrainHeight, ModelBounds (X/Y/Z) |
 | `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Reaction value, IsFriendly flag |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, NeedsTrue, MeetsQuestState, NeedsFalse |
+| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState, MeetsItemRequirements |
 | `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Animation Path (string), Id (uint32) |
 | `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex, IsShapeshifted, StatsItems/StatsBuff (vectors of stat ID→value pairs) |
 | `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId, AnimationName, ActiveSkills (vector of `DebugActiveSkill`), DeployedCounts[256] |
@@ -656,6 +659,9 @@ Inventory details from `GetWatchedInventoryData()`:
 | `Address` | `uintptr_t` | Inventory address |
 | `TotalBoxesX/Y` | `int` | Grid dimensions |
 | `ServerRequestCounter` | `int` | Server sync counter |
+| `GridScreenX` / `GridScreenY` | `float` | Grid UI screen position |
+| `CellSize` | `float` | Grid cell size in pixels |
+| `GridValid` | `bool` | Whether grid UI data is valid |
 | `SlotOccupied` | `vector<bool>` | Per-slot occupancy |
 | `Items` | `vector<DebugInventoryItem>` | Items with path, rarity, and mods |
 
@@ -665,7 +671,8 @@ Inventory details from `GetWatchedInventoryData()`:
 |-------|------|-------------|
 | `Address` | `uintptr_t` | Item entity address |
 | `Path` | `string` | Item metadata path |
-| `DisplayName` | `string` | Human-readable item name |
+| `BaseTypeName` | `string` | Base type name (e.g. "Divine Orb") |
+| `UniqueName` | `string` | Unique item name from Words.dat (empty for non-uniques) |
 | `SlotX` / `SlotY` | `int` | Grid position in inventory |
 | `Rarity` | `int` | 0=Normal, 1=Magic, 2=Rare, 3=Unique |
 | `ItemLevel` | `int` | Item level |
@@ -1130,7 +1137,7 @@ if (!invList.empty()) {
         for (auto& item : inv.Items) {
             ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
                 item.Rarity, item.ItemLevel,
-                item.DisplayName.c_str(), item.Path.c_str(),
+                item.BaseTypeName.c_str(), item.Path.c_str(),
                 (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
                 (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
         }

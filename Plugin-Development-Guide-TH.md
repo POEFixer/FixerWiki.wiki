@@ -248,8 +248,11 @@ struct `PluginContext` (กำหนดใน `plugin_sdk/PluginContext.h`) ใ�
 #### `ReadItemPath(entityAddress)` -> `string`
 คืนค่า path เมตาดาต้าของไอเท็ม
 
-#### `ReadItemDisplayName(entityAddress)` -> `string`
-คืนค่าชื่อที่อ่านได้ของไอเท็ม (เช่น `"Divine Orb"`, `"Chaos Orb"`) ต่างจาก `ReadItemName` ที่คืนค่า path เมตาดาต้า ฟังก์ชันนี้อ่านชื่อจริงจาก `BaseItemTypeData.DisplayNamePtr`
+#### `ReadItemBaseTypeName(entityAddress)` -> `string`
+คืนค่าชื่อประเภทพื้นฐานของไอเท็ม (เช่น `"Divine Orb"`, `"Chaos Orb"`) ต่างจาก `ReadItemName` ที่คืนค่า path เมตาดาต้า ฟังก์ชันนี้อ่านชื่อประเภทพื้นฐานจริงจาก `BaseItemTypeData.BaseTypeName`
+
+#### `ReadItemUniqueName(entityAddress)` -> `string`
+คืนค่าชื่อไอเท็มไม่ซ้ำจาก Words.dat (เช่น `"Headhunter"`, `"Brimstone Call"`) คืนค่าสตริงว่างสำหรับไอเท็มที่ไม่ใช่ไม่ซ้ำ
 
 ### โหมด overlay *(SDK v2)*
 
@@ -573,7 +576,7 @@ Buff/debuff ที่ใช้งานอยู่:
 | `Ptr` | `uintptr_t` | ที่อยู่หน่วยความจำคลัง |
 | `Items` | `vector<InventoryItemInfo>` | ไอเท็มในคลัง |
 
-ฟิลด์ไอเท็ม: `Address`, `Name` (path เมตาดาต้า), `Path` (เหมือน Name), `DisplayName` (อ่านได้, เช่น "Divine Orb"), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
+ฟิลด์ไอเท็ม: `Address`, `Name` (path เมตาดาต้า), `Path` (เหมือน Name), `BaseTypeName` (ชื่อประเภทพื้นฐาน, เช่น "Divine Orb"), `UniqueName` (ชื่อไอเท็มไม่ซ้ำจาก Words.dat, เช่น "Headhunter", ว่างสำหรับไอเท็มที่ไม่ใช่ไม่ซ้ำ), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
 
 ### `ExtendedItemModInfo`
 คืนค่าโดย `ReadExtendedItemMods()`:
@@ -641,7 +644,7 @@ Buff/debuff ที่ใช้งานอยู่:
 | `HasLife` / `Life` | `bool` / `DebugLifeComp` | คอมโพเนนต์ Life -- `Life.Health`, `Life.EnergyShield`, `Life.Mana` (แต่ละตัวเป็น `DebugVital` ที่มี `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`) |
 | `HasRender` / `Render` | `bool` / `DebugRenderComp` | ตำแหน่ง (WorldX/Y/Z, GridX/Y), TerrainHeight, ModelBounds (X/Y/Z) |
 | `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | ค่า Reaction, แฟล็ก IsFriendly |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, NeedsTrue, MeetsQuestState, NeedsFalse |
+| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState, MeetsItemRequirements |
 | `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Path แอนิเมชัน (string), Id (uint32) |
 | `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex, IsShapeshifted, StatsItems/StatsBuff (เวกเตอร์ของคู่ stat ID->ค่า) |
 | `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId, AnimationName, ActiveSkills (เวกเตอร์ของ `DebugActiveSkill`), DeployedCounts[256] |
@@ -656,6 +659,9 @@ Buff/debuff ที่ใช้งานอยู่:
 | `Address` | `uintptr_t` | ที่อยู่คลัง |
 | `TotalBoxesX/Y` | `int` | ขนาดกริด |
 | `ServerRequestCounter` | `int` | ตัวนับซิงค์เซิร์ฟเวอร์ |
+| `GridScreenX` / `GridScreenY` | `float` | ตำแหน่งหน้าจอ UI กริด |
+| `CellSize` | `float` | ขนาดเซลล์กริดเป็นพิกเซล |
+| `GridValid` | `bool` | ข้อมูล UI กริดถูกต้องหรือไม่ |
 | `SlotOccupied` | `vector<bool>` | การครอบครองต่อช่อง |
 | `Items` | `vector<DebugInventoryItem>` | ไอเท็มพร้อม path, ระดับความหายากและ mod |
 
@@ -665,7 +671,8 @@ Buff/debuff ที่ใช้งานอยู่:
 |-------|--------|---------|
 | `Address` | `uintptr_t` | ที่อยู่ entity ไอเท็ม |
 | `Path` | `string` | path เมตาดาต้าไอเท็ม |
-| `DisplayName` | `string` | ชื่อไอเท็มที่อ่านได้ |
+| `BaseTypeName` | `string` | ชื่อประเภทพื้นฐาน (เช่น "Divine Orb") |
+| `UniqueName` | `string` | ชื่อไอเท็มไม่ซ้ำจาก Words.dat (ว่างสำหรับไอเท็มที่ไม่ใช่ไม่ซ้ำ) |
 | `SlotX` / `SlotY` | `int` | ตำแหน่งในกริดคลัง |
 | `Rarity` | `int` | 0=ปกติ, 1=เวทมนตร์, 2=หายาก, 3=ไม่ซ้ำ |
 | `ItemLevel` | `int` | ระดับไอเท็ม |
@@ -1130,7 +1137,7 @@ if (!invList.empty()) {
         for (auto& item : inv.Items) {
             ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
                 item.Rarity, item.ItemLevel,
-                item.DisplayName.c_str(), item.Path.c_str(),
+                item.BaseTypeName.c_str(), item.Path.c_str(),
                 (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
                 (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
         }

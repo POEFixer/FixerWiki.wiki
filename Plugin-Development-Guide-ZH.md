@@ -248,8 +248,11 @@ extern "C" PLUGIN_API void DestroyPlugin(IPlugin* plugin) {
 #### `ReadItemPath(entityAddress)` → `string`
 返回物品的元数据路径。
 
-#### `ReadItemDisplayName(entityAddress)` → `string`
-返回物品的人类可读显示名称（例如 `"Divine Orb"`, `"Chaos Orb"`）。与返回元数据路径的 `ReadItemName` 不同，此函数从 `BaseItemTypeData.DisplayNamePtr` 读取实际名称。
+#### `ReadItemBaseTypeName(entityAddress)` → `string`
+返回物品的基础类型名称（例如 `"Divine Orb"`, `"Chaos Orb"`）。与返回元数据路径的 `ReadItemName` 不同，此函数从 `BaseItemTypeData.BaseTypeName` 读取实际基础类型名称。
+
+#### `ReadItemUniqueName(entityAddress)` → `string`
+返回物品的传奇名称（来自 Words.dat，例如 `"Headhunter"`, `"Brimstone Call"`）。非传奇物品返回空字符串。
 
 ### 覆盖层模式 *(SDK v2)*
 
@@ -573,7 +576,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Ptr` | `uintptr_t` | 背包内存地址 |
 | `Items` | `vector<InventoryItemInfo>` | 背包中的物品 |
 
-物品字段: `Address`, `Name`（元数据路径）, `Path`（与 Name 相同）, `DisplayName`（人类可读，例如 "Divine Orb"）, `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
+物品字段: `Address`, `Name`（元数据路径）, `Path`（与 Name 相同）, `BaseTypeName`（基础类型名称，例如 "Divine Orb"）, `UniqueName`（传奇名称，来自 Words.dat，例如 "Headhunter"，非传奇物品为空）, `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
 
 ### `ExtendedItemModInfo`
 由 `ReadExtendedItemMods()` 返回:
@@ -641,7 +644,7 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `HasLife` / `Life` | `bool` / `DebugLifeComp` | Life 组件 — `Life.Health`, `Life.EnergyShield`, `Life.Mana`（每个都是 `DebugVital`: `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`） |
 | `HasRender` / `Render` | `bool` / `DebugRenderComp` | 位置（WorldX/Y/Z、GridX/Y）、TerrainHeight、ModelBounds（X/Y/Z） |
 | `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Reaction 值、IsFriendly 标志 |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable、IsHighlightable、IsTargettedByPlayer、HiddenFromPlayer、NeedsTrue、MeetsQuestState、NeedsFalse |
+| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable、IsHighlightable、IsTargettedByPlayer、HiddenFromPlayer、MeetsQuestState、MeetsItemRequirements |
 | `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Animation Path (string)、Id (uint32) |
 | `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex、IsShapeshifted、StatsItems/StatsBuff（统计 ID→值对的向量） |
 | `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId、AnimationName、ActiveSkills（`DebugActiveSkill` 向量）、DeployedCounts[256] |
@@ -656,6 +659,9 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `Address` | `uintptr_t` | 背包地址 |
 | `TotalBoxesX/Y` | `int` | 网格尺寸 |
 | `ServerRequestCounter` | `int` | 服务器同步计数器 |
+| `GridScreenX` / `GridScreenY` | `float` | 网格 UI 屏幕位置 |
+| `CellSize` | `float` | 网格单元格大小（像素） |
+| `GridValid` | `bool` | 网格 UI 数据是否有效 |
 | `SlotOccupied` | `vector<bool>` | 每槽位占用情况 |
 | `Items` | `vector<DebugInventoryItem>` | 带路径、稀有度和词缀的物品 |
 
@@ -665,7 +671,8 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 |------|------|------|
 | `Address` | `uintptr_t` | 物品实体地址 |
 | `Path` | `string` | 物品元数据路径 |
-| `DisplayName` | `string` | 人类可读的物品名称 |
+| `BaseTypeName` | `string` | 基础类型名称（例如 "Divine Orb"） |
+| `UniqueName` | `string` | 传奇名称（来自 Words.dat，非传奇物品为空） |
 | `SlotX` / `SlotY` | `int` | 背包中的网格位置 |
 | `Rarity` | `int` | 0=普通, 1=魔法, 2=稀有, 3=传奇 |
 | `ItemLevel` | `int` | 物品等级 |
@@ -1129,7 +1136,7 @@ if (!invList.empty()) {
         for (auto& item : inv.Items) {
             ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
                 item.Rarity, item.ItemLevel,
-                item.DisplayName.c_str(), item.Path.c_str(),
+                item.BaseTypeName.c_str(), item.Path.c_str(),
                 (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
                 (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
         }
