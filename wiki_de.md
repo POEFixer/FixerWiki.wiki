@@ -142,7 +142,7 @@ Wenn der **Memory Scanner** aktiviert ist, unterstützt das Handelssystem eine a
 |-------------|---------|----------|--------------|
 | Inventarschwelle für Truhe | 10-80 % | 50 % | Füllmenge in %, die die Truheneinlagerung auslöst |
 | Klickversuche für Truhe | 1-20 | 5 | Maximale Versuche, die Truhe zu öffnen |
-| Max. Artikelübertragungsklicks | 5-100 | 80 | Maximale Strg+Klick-Versuche vor Abbruch |
+| Max. Artikelübertragungsklicks | 5-200 | 145 | Maximale Strg+Klick-Versuche vor Abbruch |
 | Artikelübertragungsverzögerung | 30-1000 ms | 100 ms | Verzögerung nach jedem Strg+Klick |
 | Truhenöffnungsverzögerung | 50-2000 ms | 200 ms | Verzögerung nach dem Klicken auf die Truhe |
 | Bewegungstaste | Virtuelle Taste | T (0x54) | Taste zum Gehen zur Truhe |
@@ -295,11 +295,15 @@ Konfigurieren Sie, wie die Anwendung mit der Spielmauseingabe interagiert, haupt
 
 ### Design & Erscheinungsbild
 
-- **Design:** Wählen Sie aus 4 visuellen Designs für die gesamte Anwendung:
+- **Design:** Wählen Sie aus 8 visuellen Designs für die gesamte Anwendung:
   - **Dark** — Standard-Dunkeldesign mit dezentem Kontrast.
   - **Light** — Helles Design für gut beleuchtete Umgebungen.
   - **Blue** — Dunkles Design mit blauen Akzentfarben.
   - **Midnight** — Sehr dunkles Design mit minimaler Helligkeit.
+  - **Emerald** — Dunkles Theme mit grünen Akzentfarben.
+  - **Rose** — Dunkles Theme mit rosa Akzentfarben.
+  - **Nord** — Dunkles Theme, inspiriert von der Nord-Farbpalette.
+  - **Sunset** — Warmes dunkles Theme mit orangefarbenen/bernsteinfarbenen Akzenten.
 - **Schriftgröße:** Passen Sie die globale Textgröße an (0,8x bis 1,5x) für bessere Lesbarkeit auf hochauflösenden Bildschirmen.
 
 ### Sprache & Oberfläche
@@ -584,6 +588,68 @@ Das AutoCraft-Modul hat konfigurierbare Einstellungen:
 - **Sicherheit:**
   - Notstopp-Taste (Standard: Escape) — Stoppt den Herstellungsprozess sofort.
 - **Herstellungsprotokoll:** Anzeige eines scrollbaren Herstellungsverlaufsprotokolls umschalten (Standard max. 50 Einträge).
+
+### Custom Craft (Node-Editor)
+
+Der **Custom Craft**-Unterreiter innerhalb von AutoCraft bietet einen visuellen Node-Graph-Editor (ähnlich Unreal Engine Blueprints) zum Erstellen komplexer automatisierter Handwerks-Workflows. Anstelle von einfachem Währungs-Spam können Sie mehrstufige Handwerksrezepte mit Bedingungen, Schleifen und Stash-Interaktionen erstellen.
+
+#### Erste Schritte
+
+1. Wechseln Sie zum **AutoCraft**-Tab und wählen Sie den **Custom Craft**-Unterreiter.
+2. Klicken Sie auf **[+ New Config]**, um eine neue Handwerkskonfiguration zu erstellen.
+3. Ziehen Sie Nodes aus dem Kontextmenü (Rechtsklick auf die Leinwand) auf den Editor.
+4. Verbinden Sie Nodes, indem Sie von Ausgabe-Pins zu Eingabe-Pins ziehen.
+5. Klicken Sie auf **[Run]**, um den Graphen auszuführen.
+
+#### Editor-Oberfläche
+
+- **Leinwand:** Ziehen zum Schwenken, Scrollen zum Zoomen. Rechtsklick für das Node-Erstellungsmenü.
+- **Werkzeugleiste:** Neu/Speichern/Laden/Import/Export von Konfigurationen, Ausführung starten/stoppen.
+- **Konfigurations-Tabs:** Mehrere Konfigurationen können gleichzeitig als Tabs geöffnet sein.
+- **Eigenschaftenpanel:** Rechte Seitenleiste mit Einstellungen für den ausgewählten Node.
+- **Rückgängig/Wiederherstellen:** Ctrl+Z / Ctrl+Y (bis zu 50 Verlaufsschritte).
+- **Auto-Speichern:** Geänderte Konfigurationen werden nach 2 Sekunden Inaktivität automatisch gespeichert.
+
+#### Pin-Typen
+
+| Pin | Farbe | Form | Beschreibung |
+|-----|-------|------|-------------|
+| Exec | Weiß | Dreieck | Ausführungsfluss |
+| Bool | Rot | Kreis | Wahr/Falsch-Werte |
+| Int | Grün | Kreis | Ganzzahlen |
+| Float | Limettengrün | Kreis | Dezimalzahlen |
+| String | Orange | Kreis | Textwerte |
+| Item | Lila | Raute | Gegenstandsreferenzen |
+| Inventory | Cyan | Raute | Inventarreferenzen |
+| Entity | Gelb | Raute | Entitätsreferenzen |
+
+#### Verfügbare Nodes (29 insgesamt)
+
+**Ablaufsteuerung (6):** Start, Branch (If), WhileLoop, ForLoop, Delay, Log.
+
+**Stash & Inventar (5):** OpenStash, SwitchStashTab, TakeItemFromStash, CloseStash, CheckCursor.
+
+**Gegenstandsprüfung (5):** GetItemMods, GetModAtIndex, HasMod (Any/Minimum/Maximum/Exact), GetItemRarity, GetItemBaseName.
+
+**Handwerk (3):** FindItemInInventory (mit visuellem Gegenstandswähler), FindCurrency, UseCurrencyOnItem (unterstützt Tab-übergreifendes Handwerk).
+
+**Vergleich & Logik (5):** CompareInt, CompareString, AND, OR, NOT.
+
+**Variablen (2):** SetVariable, GetVariable.
+
+**Hilfsmittel (2):** Comment, Reroute.
+
+#### Tab-übergreifendes Handwerk
+
+Custom Craft unterstützt Handwerk, wenn Währung und Zielgegenstand in verschiedenen Stash-Tabs sind. Der Graph wechselt automatisch zwischen den Tabs.
+
+#### Vorlagen
+
+Eine integrierte **Chaos Orb Reroll**-Vorlage ist als Ausgangspunkt enthalten.
+
+#### Konfigurationsspeicher
+
+Konfigurationen werden als JSON-Dateien in `Configs/custom_craft/` gespeichert. Import/Export zum Teilen möglich.
 
 ---
 
@@ -872,6 +938,7 @@ Konfigurieren Sie, welche Spielereignisse Remote-Benachrichtigungen auslösen (D
 | **Truhe voll** | Warnt, wenn eine Truhenregisterkarte die Kapazität erreicht |
 | **Update verfügbar** | Warnt, wenn eine neue POEFixer-Version veröffentlicht wird |
 | **Ausgabenlimit erreicht** | Warnt, wenn ein Währungsausgabenlimit erreicht ist |
+| **Currency Not Found** | Benachrichtigung, wenn das System eine angegebene Währung nicht finden kann |
 
 Jedes Ereignis hat ein unabhängiges Kontrollkästchen.
 
@@ -1167,17 +1234,14 @@ Klicken Sie auf eine Entität in der Liste, um sie zu „beobachten". Der Worker
 - **Stats:** CurrentWeaponIndex, IsShapeshifted, Werteverzeichnisse für Gegenstände und Buffs (Stat-ID -> Wert).
 - **Actor:** AnimationId, AnimationName, aktive Fähigkeitsliste (mit Name, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
 - **Buffs:** Alle aktiven Buffs mit Name, Ladungen, Restzeit, Gesamtdauer, Flaschenplatz, Effektivität, Quell-Entitäts-ID.
-- **Alle Komponenten:** Zeigt eine vollständige Liste aller Komponentenname->Adress-Paare (34 Gesamtkomponenten), auch für Komponenten ohne dediziertes Parsing.
+- **Alle Komponenten:** Zeigt eine vollständige Liste aller Komponentenname->Adress-Paare, auch für Komponenten ohne dediziertes Parsing.
 
 ### 5. Komponenten-Explorer
 
-Eine dedizierte Unterregisterkarte zur Inspektion aller 34 Spielobjekt-Komponentenklassen im Detail.
-
-- **Ursprüngliche 20 Komponenten:** Actor, Animated, Buffs, Charges, Chest, DiesAfterTime, Life, MinimapIcon, Mods, NPC, Player, Positioned, Render, Shrine, Stack, StateMachine, Stats, Targetable, Transitionable, TriggerableBlockage.
-- **Neue 13 Komponenten:** Quality, Flask, Sockets (datentragend); AreaTransition, Base, Beam, ClientAnimationController, CurrencyInfo, HeartbeatClickable, Magnetic, ObjectMagicProperties, Pathfinding, Projectile (nur Markierung).
-- **Indikatorspalten:** Q (Quality), F (Flask), S (Sockets), W (andere wichtige Komponenten) zeigen auf einen Blick, welche Komponenten eine Entität hat.
-- **Entfernungsfilter:** 0-5000 Rastereinheiten-Bereichswähler.
-- **Gegenstandseigenschaften:** Kombinierter Bereich mit Quality-, Sockets-, Flask-Daten und Typzusammenfassung für Gegenstandsentitäten.
+Dedizierter Unterreiter zur Inspektion von Spielobjekt-Komponenten. Das Spiel verwendet 21 Komponentenklassen, von denen 8 vollständige Datenanalyse im Debug-UI haben.
+- **Analysierte Komponenten (8):** Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs — werden mit vollständiger Feldaufschlüsselung im Entity-Watch-Panel angezeigt.
+- **Zusätzliche Komponenten (13):** Base, Charges, Chest, DiesAfterTime, MinimapIcon, Mods, NPC, Player, Shrine, Stack, StateMachine, Transitionable, TriggerableBlockage — werden mit Name und Adresse in der Ansicht 'All Components' aufgelistet.
+- **Distance Filter:** Bereichsauswahl 0-5000 Gittereinheiten.
 
 ### 6. Inventar-Debug
 
@@ -1244,7 +1308,7 @@ Ein Echtzeit-Gegenstandspreis-Overlay, das Preise von **poe2scout** (Standard) u
   - **poe2scout** — Standard-Datenquelle mit umfassender PoE 2-Abdeckung.
   - **poe.ninja** — Alternative/ergänzende Datenquelle.
   - Sie können Ihre bevorzugte Quelle in den Plugin-Einstellungen auswählen.
-- **Exchange API-Integration:** Ruft Preise in 13 Kategorien ab: Currency, Fragments, Abyss, Uncut Gems, Essences, Soul Cores, Idols, Runes, Omens (Ritual), Expedition, Liquid Emotions (Delirium), Catalysts (Breach), Lineage Support Gems.
+- **Exchange API-Integration:** 15 Währungskategorien: Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys (nur poe2scout), Incursion (nur poe2scout). Zusätzlich 7 Kategorien für einzigartige Gegenstände (nur poe2scout): Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research.
 - **Drei Anzeigeorte:**
   - **Bodengegenstände:** Zeigt Preise auf fallengelassenen Gegenständen in der Spielwelt. Erkennt Stapelmengen (z. B. „2x Divine Orb" -> verdoppelter Preis). Position konfigurierbar: Oben, Unten, Links, Rechts des Gegenstandslabels.
   - **Inventar:** Zeigt Preise auf Gegenständen im Spielerinventarraster. Adaptive Schriftgröße für kleine Zellen. Position konfigurierbar: Ecken jeder Zelle.
@@ -1258,7 +1322,7 @@ Ein Echtzeit-Gegenstandspreis-Overlay, das Preise von **poe2scout** (Standard) u
 - **Sichtbarkeitssteuerung:**
   - Ausblenden, wenn Spiel nicht fokussiert.
   - Ausblend-Hotkey (gedrückt halten, um Overlay vorübergehend auszublenden).
-  - Pro-Kategorie-Umschalter (jede der 13 Preiskategorien aktivieren/deaktivieren).
+  - Pro-Kategorie-Umschalter (einzelne Preiskategorien aktivieren/deaktivieren).
 - **Einstellungen:** Liga-Auswahl, Datenquellen-Auswahl, Währungsmodus, Textskalierung, Anzeigeposition pro Standort, Aktualisierungsintervall, Kategorie-Umschalter, Ausblend-Hotkey.
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)

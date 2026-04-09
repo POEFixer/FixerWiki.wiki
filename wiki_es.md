@@ -142,7 +142,7 @@ Cuando el **Memory Scanner** esta habilitado, el sistema de comercio soporta la 
 |---------|-------|---------|-------------|
 | Umbral de Inventario del Alijo | 10-80% | 50% | Porcentaje de ocupacion que activa el deposito en el alijo |
 | Reintentos de Clic en el Alijo | 1-20 | 5 | Intentos maximos para abrir la entidad del alijo |
-| Clics Maximos de Transferencia | 5-100 | 80 | Intentos maximos de Ctrl+Clic antes de abortar |
+| Clics Maximos de Transferencia | 5-200 | 145 | Intentos maximos de Ctrl+Clic antes de abortar |
 | Retraso de Transferencia de Objetos | 30-1000ms | 100ms | Retraso despues de cada Ctrl+Clic |
 | Retraso de Verificacion de Apertura del Alijo | 50-2000ms | 200ms | Retraso despues de hacer clic en la entidad del alijo |
 | Tecla de Movimiento | Tecla virtual | T (0x54) | Tecla usada para caminar al alijo |
@@ -295,11 +295,15 @@ Configura como la aplicacion interactua con la entrada del raton del juego, prin
 
 ### Tema y Apariencia
 
-- **Tema:** Elige entre 4 temas visuales para toda la aplicacion:
+- **Tema:** Elige entre 8 temas visuales para toda la aplicacion:
   - **Oscuro** — Tema oscuro predeterminado con contraste sutil.
   - **Claro** — Tema claro para ambientes bien iluminados.
   - **Azul** — Tema oscuro con colores de acento azul.
   - **Medianoche** — Tema oscuro profundo con brillo minimo.
+  - **Emerald** — Tema oscuro con colores de acento verdes.
+  - **Rose** — Tema oscuro con colores de acento rosa.
+  - **Nord** — Tema oscuro inspirado en la paleta Nord.
+  - **Sunset** — Tema oscuro calido con acentos naranja/ambar.
 - **Escala de Fuente:** Ajusta el tamano global del texto (0.8x a 1.5x) para mejor legibilidad en pantallas de alta resolucion.
 
 ### Idioma e Interfaz
@@ -584,6 +588,83 @@ El modulo AutoCraft tiene configuraciones ajustables:
 - **Seguridad:**
   - Tecla de Detencion de Emergencia (predeterminada: Escape) — detiene instantaneamente el proceso de fabricacion.
 - **Registro de Fabricacion:** Alterna la visualizacion de un historial de fabricacion desplazable (maximo 50 entradas por defecto).
+
+### Custom Craft (Editor de Nodos)
+
+El sistema **Custom Craft** es un editor visual de nodos que permite disenar flujos de fabricacion complejos mediante programacion visual. Los nodos se conectan entre si a traves de pines de entrada y salida, creando grafos de ejecucion que el motor ejecuta secuencialmente.
+
+#### Nodos Disponibles (29 nodos en 7 categorias)
+
+**Flujo (6):**
+- **Start** — Punto de entrada del grafo.
+- **Stop** — Detiene la ejecucion del grafo.
+- **Loop** — Ejecuta un subgrafo un numero determinado de veces.
+- **If/Else** — Bifurcacion condicional basada en una condicion booleana.
+- **Wait** — Pausa la ejecucion por un tiempo configurable (ms).
+- **Label/Goto** — Salto a un punto nombrado dentro del grafo.
+
+**Alijo (5):**
+- **Open Stash** — Abre el alijo del jugador.
+- **Close Stash** — Cierra la interfaz del alijo.
+- **Switch Tab** — Cambia a una pestana del alijo especifica por nombre.
+- **Find Item In Stash** — Busca un objeto en el alijo por nombre o tipo.
+- **Find Currency** — Localiza una moneda especifica en el alijo.
+
+**Inspeccion (5):**
+- **Check Mods** — Verifica si un objeto tiene modificadores que cumplan criterios especificos.
+- **Check Item Rarity** — Verifica la rareza del objeto (Normal, Magico, Raro, Unico).
+- **Check Mod Count** — Cuenta el numero de modificadores de un tipo determinado.
+- **Read Item** — Lee los datos completos de un objeto (nombre, mods, rareza).
+- **Compare Values** — Compara dos valores numericos o de texto.
+
+**Fabricacion (3):**
+- **Use Currency On Item** — Aplica una moneda a un objeto objetivo con soporte de Shift para aplicacion en masa.
+- **Currency Reroll** — Reroll masivo con verificacion de mods por iteracion.
+- **Vendor Recipe** — Ejecuta una receta de vendedor.
+
+**Logica (5):**
+- **AND** — Operador logico AND.
+- **OR** — Operador logico OR.
+- **NOT** — Operador logico NOT.
+- **Counter** — Incrementa/decrementa un contador interno.
+- **Random** — Genera un valor aleatorio dentro de un rango.
+
+**Variables (2):**
+- **Set Variable** — Almacena un valor en una variable nombrada.
+- **Get Variable** — Recupera el valor de una variable nombrada.
+
+**Utilidad (2):**
+- **Log Message** — Escribe un mensaje en el registro de fabricacion.
+- **Notification** — Muestra una notificacion emergente al usuario.
+
+#### Tipos de Pines
+
+| Tipo de Pin | Color | Descripcion |
+|------------|-------|-------------|
+| **Ejecucion** | Blanco | Flujo de control — determina el orden de ejecucion |
+| **Booleano** | Rojo | Valores verdadero/falso para condiciones |
+| **Entero** | Verde | Valores numericos enteros |
+| **Cadena** | Azul | Valores de texto |
+| **Objeto** | Naranja | Referencias a objetos del juego |
+
+#### Fabricacion entre Pestanas del Alijo
+
+El sistema soporta fabricacion entre pestanas del alijo (cross-tab crafting). Cuando la moneda y el objeto objetivo estan en pestanas diferentes:
+
+1. Clic derecho en la moneda en su pestana — la moneda se "adjunta al cursor".
+2. Cambiar a la pestana del objeto objetivo (clic en la pestana de la UI).
+3. Clic izquierdo (Shift+clic para reroll) en el objeto objetivo.
+4. Despues de la aplicacion, cambiar de vuelta a la pestana de moneda para la siguiente iteracion.
+
+#### Plantillas
+
+- **Guardar/Cargar:** Los flujos de fabricacion se pueden guardar como plantillas JSON reutilizables.
+- **Plantillas Personalizadas:** Almacenadas en `Resources/custom_craft_templates/`.
+- **Compartir:** Las plantillas pueden exportarse e importarse entre usuarios.
+
+#### Almacenamiento de Configuracion
+
+La configuracion de Custom Craft se persiste en `Configs/auto_craft/config.json`, incluyendo los grafos de nodos, posiciones del editor y configuraciones de categorias de pestanas del alijo.
 
 ---
 
@@ -872,6 +953,7 @@ Configura cuales eventos del juego activan notificaciones remotas (Discord/Teleg
 | **Alijo Lleno** | Alerta cuando la pestana del alijo alcanza su capacidad |
 | **Actualizacion Disponible** | Alerta cuando una nueva version de POEFixer es lanzada |
 | **Limite de Gasto Alcanzado** | Alerta cuando se alcanza un limite de gasto de moneda |
+| **Currency Not Found** | Alerta cuando el sistema no puede encontrar una moneda especificada |
 
 Cada evento tiene una casilla de verificacion de activacion independiente.
 
@@ -1167,17 +1249,14 @@ Haz clic en una entidad de la lista para "vigilarla". El hilo de trabajo de la a
 - **Stats:** CurrentWeaponIndex, IsShapeshifted, diccionarios de estadisticas para objetos y buffs (ID de estadistica -> valor).
 - **Actor:** AnimationId, AnimationName, lista de habilidades activas (con Nombre, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
 - **Buffs:** Todos los buffs activos con nombre, cargas, tiempo restante, duracion total, espacio de frasco, efectividad, ID de entidad fuente.
-- **Todos los Componentes:** Muestra una lista completa de todos los pares nombre->direccion de componentes (34 componentes en total), incluso para componentes sin analisis dedicado.
+- **Todos los Componentes:** Muestra una lista completa de todos los pares nombre->direccion de componentes, incluso para componentes sin analisis dedicado.
 
 ### 5. Explorador de Componentes
 
-Una sub-pestana dedicada para inspeccionar las 34 clases de componentes de objetos del juego en detalle.
-
-- **20 Componentes Originales:** Actor, Animated, Buffs, Charges, Chest, DiesAfterTime, Life, MinimapIcon, Mods, NPC, Player, Positioned, Render, Shrine, Stack, StateMachine, Stats, Targetable, Transitionable, TriggerableBlockage.
-- **13 Componentes Nuevos:** Quality, Flask, Sockets (con datos); AreaTransition, Base, Beam, ClientAnimationController, CurrencyInfo, HeartbeatClickable, Magnetic, ObjectMagicProperties, Pathfinding, Projectile (solo marcadores).
-- **Columnas Indicadoras:** Q (Quality), F (Flask), S (Sockets), W (otros componentes importantes) muestran de un vistazo cuales componentes tiene una entidad.
-- **Filtro de Distancia:** Selector de rango de 0-5000 unidades de cuadricula.
-- **Propiedades de Objetos:** Seccion combinada que muestra datos de Quality, Sockets, Flask y resumen de tipo para entidades de objetos.
+Sub-pestana dedicada a la inspeccion de componentes de objetos del juego. El juego utiliza 21 clases de componentes, de las cuales 8 tienen analisis completo en la interfaz de depuracion.
+- **Componentes analizados (8):** Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs.
+- **Componentes adicionales (13):** Base, Charges, Chest, DiesAfterTime, MinimapIcon, Mods, NPC, Player, Shrine, Stack, StateMachine, Transitionable, TriggerableBlockage.
+- **Distance Filter:** Selector de rango 0-5000 unidades de cuadricula.
 
 ### 6. Depuracion de Inventario
 
@@ -1244,7 +1323,7 @@ Una superposicion de precios de objetos en tiempo real que obtiene precios de **
   - **poe2scout** — Fuente de datos predeterminada con cobertura integral de PoE 2.
   - **poe.ninja** — Fuente de datos alternativa/complementaria.
   - Puedes seleccionar tu fuente preferida en la configuracion del plugin.
-- **Integracion con API de Exchange:** Obtiene precios en 13 categorias: Moneda, Fragmentos, Abismo, Gemas sin Cortar, Esencias, Nucleos de Alma, Idolos, Runas, Presagios (Ritual), Expedicion, Emociones Liquidas (Delirio), Catalizadores (Brecha), Gemas de Soporte de Linaje.
+- **Integracion con API de Exchange:** Obtiene precios en 15 categorias de monedas: Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys (solo poe2scout), Incursion (solo poe2scout). Tambien soporta 7 categorias de objetos unicos (solo poe2scout): Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research.
 - **Tres Ubicaciones de Visualizacion:**
   - **Objetos en el Suelo:** Muestra precios en objetos caidos en el mundo del juego. Detecta cantidades de pila (por ejemplo, "2x Divine Orb" -> precio duplicado). Posicion configurable: Superior, Inferior, Izquierda, Derecha de la etiqueta del objeto.
   - **Inventario:** Muestra precios en objetos en la cuadricula del inventario del jugador. Tamano de fuente adaptativo para celdas pequenas. Posicion configurable: esquinas de cada celda.
@@ -1258,7 +1337,7 @@ Una superposicion de precios de objetos en tiempo real que obtiene precios de **
 - **Controles de Visibilidad:**
   - Ocultar cuando el juego no esta en foco.
   - Tecla rapida de ocultar (mantener presionada para ocultar temporalmente la superposicion).
-  - Alternadores por categoria (habilitar/deshabilitar cualquiera de las 13 categorias de precios).
+  - Alternadores por categoria (habilitar/deshabilitar categorias individuales de precios).
 - **Configuracion:** Selector de liga, seleccion de fuente de datos, modo de moneda, escala de texto, posicion de visualizacion por ubicacion, intervalo de actualizacion, alternadores de categoria, tecla rapida de ocultar.
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)

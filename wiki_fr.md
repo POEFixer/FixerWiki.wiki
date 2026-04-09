@@ -142,7 +142,7 @@ Lorsque le **Scanner memoire** est active, le systeme d'echange prend en charge 
 |-----------|-------|------------|-------------|
 | Seuil d'inventaire pour la reserve | 10-80 % | 50 % | Pourcentage de remplissage declenchant le depot en reserve |
 | Tentatives de clic sur la reserve | 1-20 | 5 | Nombre maximal de tentatives d'ouverture de la reserve |
-| Clics max de transfert d'objets | 5-100 | 80 | Nombre maximal de Ctrl+clic avant abandon |
+| Clics max de transfert d'objets | 5-200 | 145 | Nombre maximal de Ctrl+clic avant abandon |
 | Delai de transfert d'objet | 30-1000 ms | 100 ms | Delai apres chaque Ctrl+clic |
 | Delai de verification d'ouverture de reserve | 50-2000 ms | 200 ms | Delai apres avoir clique sur la reserve |
 | Touche de deplacement | Touche virtuelle | T (0x54) | Touche utilisee pour marcher vers la reserve |
@@ -295,11 +295,15 @@ Configurez la facon dont l'application interagit avec les entrees de souris du j
 
 ### Theme et apparence
 
-- **Theme :** Choisissez parmi 4 themes visuels pour l'ensemble de l'application :
+- **Theme :** Choisissez parmi 8 themes visuels pour l'ensemble de l'application :
   - **Sombre** — Theme sombre par defaut avec un contraste subtil.
   - **Clair** — Theme clair pour les environnements bien eclaires.
   - **Bleu** — Theme sombre avec des couleurs d'accentuation bleues.
   - **Minuit** — Theme tres sombre avec une luminosite minimale.
+  - **Emerald** — Theme sombre avec des couleurs d'accent vertes.
+  - **Rose** — Theme sombre avec des couleurs d'accent roses.
+  - **Nord** — Theme sombre inspire de la palette Nord.
+  - **Sunset** — Theme sombre chaleureux avec des accents orange/ambre.
 - **Echelle de police :** Ajustez la taille globale du texte (0,8x a 1,5x) pour une meilleure lisibilite sur les ecrans haute resolution.
 
 ### Langue et interface
@@ -584,6 +588,68 @@ Le module AutoCraft dispose de parametres configurables :
 - **Securite :**
   - Touche d'arret d'urgence (par defaut : Echap) — arrete instantanement le processus de fabrication.
 - **Journal de fabrication :** Basculer l'affichage d'un journal d'historique de fabrication defilable (50 entrees maximum par defaut).
+
+### Custom Craft (Editeur de noeuds)
+
+Le sous-onglet **Custom Craft** dans AutoCraft fournit un editeur visuel de graphes de noeuds (similaire aux Blueprints d'Unreal Engine) pour creer des flux d'artisanat automatises complexes.
+
+#### Demarrage
+
+1. Allez dans l'onglet **AutoCraft** et selectionnez le sous-onglet **Custom Craft**.
+2. Cliquez sur **[+ New Config]** pour creer une nouvelle configuration.
+3. Glissez des noeuds depuis le menu contextuel (clic droit sur le canevas).
+4. Connectez les noeuds en tirant des pins de sortie vers les pins d'entree.
+5. Cliquez sur **[Run]** pour executer le graphe.
+
+#### Interface de l'editeur
+
+- **Canevas :** Glisser pour panoramiquer, defiler pour zoomer. Clic droit pour le menu de creation de noeuds.
+- **Barre d'outils :** Nouveau/Sauvegarder/Charger/Importer/Exporter, Executer/Arreter.
+- **Onglets de configuration :** Plusieurs configurations ouvertes simultanement.
+- **Panneau de proprietes :** Barre laterale droite avec les parametres du noeud selectionne.
+- **Annuler/Retablir :** Ctrl+Z / Ctrl+Y (jusqu'a 50 etapes).
+- **Sauvegarde automatique :** Les configurations modifiees sont sauvegardees apres 2 secondes d'inactivite.
+
+#### Types de pins
+
+| Pin | Couleur | Forme | Description |
+|-----|---------|-------|-------------|
+| Exec | Blanc | Triangle | Flux d'execution |
+| Bool | Rouge | Cercle | Valeurs Vrai/Faux |
+| Int | Vert | Cercle | Nombres entiers |
+| Float | Vert citron | Cercle | Nombres decimaux |
+| String | Orange | Cercle | Valeurs textuelles |
+| Item | Violet | Losange | References d'objets |
+| Inventory | Cyan | Losange | References d'inventaire |
+| Entity | Jaune | Losange | References d'entites |
+
+#### Noeuds disponibles (29 au total)
+
+**Controle de flux (6) :** Start, Branch (If), WhileLoop, ForLoop, Delay, Log.
+
+**Stash & Inventaire (5) :** OpenStash, SwitchStashTab, TakeItemFromStash, CloseStash, CheckCursor.
+
+**Inspection d'objets (5) :** GetItemMods, GetModAtIndex, HasMod (Any/Minimum/Maximum/Exact), GetItemRarity, GetItemBaseName.
+
+**Artisanat (3) :** FindItemInInventory (avec selecteur visuel), FindCurrency, UseCurrencyOnItem (prend en charge l'artisanat inter-onglets).
+
+**Comparaison & Logique (5) :** CompareInt, CompareString, AND, OR, NOT.
+
+**Variables (2) :** SetVariable, GetVariable.
+
+**Utilitaires (2) :** Comment, Reroute.
+
+#### Artisanat inter-onglets
+
+Custom Craft prend en charge l'artisanat lorsque la devise et l'objet cible se trouvent dans differents onglets de stash.
+
+#### Modeles
+
+Un modele integre **Chaos Orb Reroll** est inclus comme point de depart.
+
+#### Stockage des configurations
+
+Les configurations sont sauvegardees en JSON dans `Configs/custom_craft/`. Import/Export possible.
 
 ---
 
@@ -872,6 +938,7 @@ Configurez quels evenements du jeu declenchent des notifications a distance (Dis
 | **Reserve pleine** | Alerte lorsqu'un onglet de la reserve atteint sa capacite |
 | **Mise a jour disponible** | Alerte lorsqu'une nouvelle version de POEFixer est publiee |
 | **Limite de depenses atteinte** | Alerte lorsqu'une limite de depenses en devise est atteinte |
+| **Currency Not Found** | Alerte lorsque le systeme ne trouve pas une devise specifiee |
 
 Chaque evenement a une case a cocher de bascule independante.
 
@@ -1167,17 +1234,14 @@ Cliquez sur une entite dans la liste pour la "surveiller". Le thread de travail 
 - **Stats :** CurrentWeaponIndex, IsShapeshifted, dictionnaires de statistiques pour les objets et les buffs (ID stat -> valeur).
 - **Actor :** AnimationId, AnimationName, liste des competences actives (avec Nom, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
 - **Buffs :** Tous les buffs actifs avec nom, charges, temps restant, duree totale, emplacement de flacon, efficacite, ID de l'entite source.
-- **Tous les composants :** Affiche une liste complete de toutes les paires nom->adresse de composants (34 composants au total), meme pour les composants sans analyse dediee.
+- **Tous les composants :** Affiche une liste complete de toutes les paires nom->adresse de composants, meme pour les composants sans analyse dediee.
 
 ### 5. Explorateur de composants
 
-Un sous-onglet dedie a l'inspection de l'ensemble des 34 classes de composants d'objets de jeu en detail.
-
-- **20 composants d'origine :** Actor, Animated, Buffs, Charges, Chest, DiesAfterTime, Life, MinimapIcon, Mods, NPC, Player, Positioned, Render, Shrine, Stack, StateMachine, Stats, Targetable, Transitionable, TriggerableBlockage.
-- **13 nouveaux composants :** Quality, Flask, Sockets (porteurs de donnees) ; AreaTransition, Base, Beam, ClientAnimationController, CurrencyInfo, HeartbeatClickable, Magnetic, ObjectMagicProperties, Pathfinding, Projectile (marqueurs uniquement).
-- **Colonnes d'indicateurs :** Q (Quality), F (Flask), S (Sockets), W (autres composants importants) montrent d'un coup d'oeil quels composants une entite possede.
-- **Filtre de distance :** Selecteur de portee 0-5000 unites de grille.
-- **Proprietes d'objet :** Section combinee affichant Quality, Sockets, donnees Flask et resume de type pour les entites d'objets.
+Sous-onglet dedie a l'inspection des composants des objets de jeu. Le jeu utilise 21 classes de composants, dont 8 ont une analyse complete dans l'interface de debogage.
+- **Composants analyses (8) :** Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs.
+- **Composants supplementaires (13) :** Base, Charges, Chest, DiesAfterTime, MinimapIcon, Mods, NPC, Player, Shrine, Stack, StateMachine, Transitionable, TriggerableBlockage.
+- **Distance Filter :** Selecteur de plage 0-5000 unites de grille.
 
 ### 6. Debug d'inventaire
 
@@ -1244,7 +1308,7 @@ Un overlay de prix d'objets en temps reel qui recupere les prix depuis **poe2sco
   - **poe2scout** — Source de donnees par defaut avec une couverture complete de PoE 2.
   - **poe.ninja** — Source de donnees alternative/complementaire.
   - Vous pouvez selectionner votre source preferee dans les parametres du plugin.
-- **Integration de l'API d'echange :** Recupere les prix dans 13 categories : Devises, Fragments, Abime, Gemmes non taillees, Essences, Noyaux d'ame, Idoles, Runes, Presages (Rituel), Expedition, Emotions liquides (Delirium), Catalyseurs (Breche), Gemmes de soutien de lignee.
+- **Integration de l'API d'echange :** Recupere les prix dans 15 categories de devises : Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys (poe2scout uniquement), Incursion (poe2scout uniquement). Prend egalement en charge 7 categories d'objets uniques (poe2scout uniquement) : Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research.
 - **Trois emplacements d'affichage :**
   - **Objets au sol :** Affiche les prix sur les objets au sol dans le monde du jeu. Detecte les quantites empilees (par exemple, "2x Orbe divin" -> prix double). Position configurable : Haut, Bas, Gauche, Droite de l'etiquette de l'objet.
   - **Inventaire :** Affiche les prix sur les objets dans la grille d'inventaire du joueur. Taille de police adaptative pour les petites cellules. Position configurable : coins de chaque cellule.
@@ -1258,7 +1322,7 @@ Un overlay de prix d'objets en temps reel qui recupere les prix depuis **poe2sco
 - **Controles de visibilite :**
   - Masquer lorsque le jeu n'est pas au premier plan.
   - Raccourci de masquage (maintenir pour masquer temporairement l'overlay).
-  - Bascules par categorie (activer/desactiver l'une des 13 categories de prix).
+  - Bascules par categorie individuelles (activer/desactiver chaque categorie de prix).
 - **Parametres :** Selecteur de ligue, selection de la source de donnees, mode de devise, echelle de texte, position d'affichage par emplacement, intervalle de rafraichissement, bascules de categorie, raccourci de masquage.
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)

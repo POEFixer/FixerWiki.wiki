@@ -142,7 +142,7 @@ When the **Memory Scanner** is enabled, the trade system supports automatic inve
 |---------|-------|---------|-------------|
 | Stash Inventory Threshold | 10-80% | 50% | Fullness % that triggers stash dump |
 | Stash Click Retries | 1-20 | 5 | Max attempts to open stash entity |
-| Item Transfer Max Clicks | 5-100 | 80 | Max Ctrl+Click attempts before aborting |
+| Item Transfer Max Clicks | 5-200 | 145 | Max Ctrl+Click attempts before aborting |
 | Item Transfer Delay | 30-1000ms | 100ms | Delay after each Ctrl+Click |
 | Stash Open Verify Delay | 50-2000ms | 200ms | Delay after clicking stash entity |
 | Movement Key | Virtual key | T (0x54) | Key used for walking to stash |
@@ -295,11 +295,15 @@ Configure how the application interacts with the game mouse input, primarily for
 
 ### Theme & Appearance
 
-- **Theme:** Choose from 4 visual themes for the entire application:
+- **Theme:** Choose from 8 visual themes for the entire application:
   - **Dark** — Default dark theme with subtle contrast.
   - **Light** — Light theme for well-lit environments.
   - **Blue** — Dark theme with blue accent colors.
   - **Midnight** — Deep dark theme with minimal brightness.
+  - **Emerald** — Dark theme with green accent colors.
+  - **Rose** — Dark theme with pink/rose accent colors.
+  - **Nord** — Dark theme inspired by the Nord color palette.
+  - **Sunset** — Warm dark theme with orange/amber accents.
 - **Font Scale:** Adjust the global text size (0.8x to 1.5x) for better readability on high-resolution displays.
 
 ### Language & Interface
@@ -584,6 +588,100 @@ The AutoCraft module has configurable settings:
 - **Safety:**
   - Emergency Stop Key (default: Escape) — instantly stops the crafting process.
 - **Craft Log:** Toggle display of a scrollable crafting history log (max 50 entries by default).
+
+### Custom Craft (Node Editor)
+
+The **Custom Craft** sub-tab within AutoCraft provides a visual node-graph editor (similar to Unreal Engine Blueprints) for building complex crafting automation workflows. Instead of simple currency spam, you can create multi-step crafting recipes with conditions, loops, and stash interactions.
+
+#### Getting Started
+
+1. Switch to the **AutoCraft** tab and select the **Custom Craft** sub-tab.
+2. Click **[+ New Config]** to create a new crafting configuration.
+3. Drag nodes from the context menu (right-click on the canvas) onto the editor.
+4. Connect nodes by dragging from output pins to input pins.
+5. Click **[Run]** to execute the graph.
+
+#### Editor Interface
+
+- **Canvas:** Drag to pan, scroll to zoom. Right-click for the node creation context menu.
+- **Toolbar:** New/Save/Load/Import/Export configurations, Run/Stop execution.
+- **Config Tabs:** Multiple configurations can be open simultaneously as tabs.
+- **Properties Panel:** Right sidebar showing settings for the selected node.
+- **Undo/Redo:** Ctrl+Z / Ctrl+Y (up to 50 history steps).
+- **Auto-Save:** Dirty configurations are auto-saved after 2 seconds of idle time.
+
+#### Pin Types
+
+Pins are the connection points on nodes. Each pin has a type that determines what data it carries:
+
+| Pin | Color | Shape | Description |
+|-----|-------|-------|-------------|
+| Exec | White | Triangle | Execution flow (determines order of operations) |
+| Bool | Red | Circle | True/False values |
+| Int | Green | Circle | Integer numbers |
+| Float | Lime | Circle | Decimal numbers |
+| String | Orange | Circle | Text values |
+| Item | Purple | Diamond | Item references |
+| Inventory | Cyan | Diamond | Inventory references |
+| Entity | Yellow | Diamond | Entity references |
+
+#### Available Nodes (29 total)
+
+**Flow Control (6):**
+- **Start** — Entry point of the graph.
+- **Branch (If)** — Routes execution based on a Bool condition (True/False outputs).
+- **WhileLoop** — Repeats execution while a condition is true.
+- **ForLoop** — Repeats execution a fixed number of times.
+- **Delay** — Pauses execution for a configurable duration.
+- **Log** — Outputs a message to the execution log.
+
+**Stash & Inventory (5):**
+- **OpenStash** — Opens the stash by walking to it and clicking.
+- **SwitchStashTab** — Switches to a specific stash tab by name.
+- **TakeItemFromStash** — Picks up an item from a stash slot.
+- **CloseStash** — Closes the stash UI.
+- **CheckCursor** — Checks if an item is currently attached to the cursor.
+
+**Item Inspection (5):**
+- **GetItemMods** — Reads all modifiers from an item.
+- **GetModAtIndex** — Gets a specific modifier by index.
+- **HasMod** — Checks if an item has a specific modifier (supports Any/Minimum/Maximum/Exact matching).
+- **GetItemRarity** — Returns the rarity of an item.
+- **GetItemBaseName** — Returns the base type name of an item.
+
+**Crafting (3):**
+- **FindItemInInventory** — Locates an item in player inventory or stash (with visual item picker).
+- **FindCurrency** — Finds a currency item by name in inventory or stash.
+- **UseCurrencyOnItem** — Applies currency to an item (right-click currency, shift+click item). Supports cross-tab crafting when currency and item are in different stash tabs.
+
+**Comparison & Logic (5):**
+- **CompareInt** — Compares two integer values.
+- **CompareString** — Compares two string values.
+- **AND / OR / NOT** — Boolean logic gates.
+
+**Variables (2):**
+- **SetVariable** — Stores a value in a named variable.
+- **GetVariable** — Retrieves a value from a named variable.
+
+**Utility (2):**
+- **Comment** — A non-functional note for documenting your graph.
+- **Reroute** — A pass-through node for cleaner wire routing.
+
+#### Cross-Tab Crafting
+
+Custom Craft supports crafting with currency and target items in different stash tabs:
+1. The graph finds currency in one tab and the target item in another.
+2. Right-clicks the currency (attaches to cursor), then switches to the target item's tab.
+3. Shift+clicks the target item to apply the currency.
+4. Automatically handles tab switching for each iteration in loops.
+
+#### Templates
+
+A built-in **Chaos Orb Reroll** template is included as a starting point — it demonstrates a loop that applies Chaos Orbs until a desired modifier is found.
+
+#### Configuration Storage
+
+Configurations are saved as JSON files in `Configs/custom_craft/`. You can import/export configurations to share with others.
 
 ---
 
@@ -872,6 +970,7 @@ Configure which game events trigger remote notifications (Discord/Telegram):
 | **Stash Full** | Alerts when stash tab reaches capacity |
 | **Update Available** | Alerts when a new POEFixer version is released |
 | **Spend Limit Reached** | Alerts when a currency spending limit is hit |
+| **Currency Not Found** | Alerts when the system cannot find a specified currency item |
 
 Each event has an independent toggle checkbox.
 
@@ -1167,17 +1266,15 @@ Click on an entity in the list to "watch" it. The application's worker thread wi
 - **Stats:** CurrentWeaponIndex, IsShapeshifted, stat dictionaries for items and buffs (stat ID -> value).
 - **Actor:** AnimationId, AnimationName, active skills list (with Name, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
 - **Buffs:** All active buffs with name, charges, time remaining, total duration, flask slot, effectiveness, source entity ID.
-- **All Components:** Displays a full list of all component name->address pairs (34 total components), even for components without dedicated parsing.
+- **All Components:** Displays a full list of all component name->address pairs, even for components without dedicated parsing.
 
 ### 5. Component Explorer
 
-A dedicated sub-tab for inspecting all 34 game object component classes in detail.
+A dedicated sub-tab for inspecting game object components in detail. The game uses 21 component classes, of which 8 have full data parsing in the debug UI.
 
-- **Original 20 Components:** Actor, Animated, Buffs, Charges, Chest, DiesAfterTime, Life, MinimapIcon, Mods, NPC, Player, Positioned, Render, Shrine, Stack, StateMachine, Stats, Targetable, Transitionable, TriggerableBlockage.
-- **New 13 Components:** Quality, Flask, Sockets (data-bearing); AreaTransition, Base, Beam, ClientAnimationController, CurrencyInfo, HeartbeatClickable, Magnetic, ObjectMagicProperties, Pathfinding, Projectile (marker-only).
-- **Indicator Columns:** Q (Quality), F (Flask), S (Sockets), W (other important components) show at a glance which components an entity has.
+- **Parsed Components (8):** Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs — these are displayed with full field breakdowns in the Entity Watch panel.
+- **Additional Components (13):** Base, Charges, Chest, DiesAfterTime, MinimapIcon, Mods, NPC, Player, Shrine, Stack, StateMachine, Transitionable, TriggerableBlockage — these are listed with name and address in the "All Components" view.
 - **Distance Filter:** 0-5000 grid unit range selector.
-- **Item Properties:** Combined section showing Quality, Sockets, Flask data, and type summary for item entities.
 
 ### 6. Inventory Debug
 
@@ -1244,7 +1341,7 @@ A real-time item price overlay that fetches prices from **poe2scout** (default) 
   - **poe2scout** — Default data source with comprehensive PoE 2 coverage.
   - **poe.ninja** — Alternative/supplementary data source.
   - You can select your preferred source in the plugin settings.
-- **Exchange API Integration:** Fetches prices across 13 categories: Currency, Fragments, Abyss, Uncut Gems, Essences, Soul Cores, Idols, Runes, Omens (Ritual), Expedition, Liquid Emotions (Delirium), Catalysts (Breach), Lineage Support Gems.
+- **Exchange API Integration:** Fetches prices across 15 currency categories: Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys (poe2scout only), Incursion (poe2scout only). Additionally supports 7 unique item categories (poe2scout only): Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research.
 - **Three Display Locations:**
   - **Ground Items:** Shows prices on dropped items in the game world. Detects stack counts (e.g., "2x Divine Orb" -> doubled price). Position configurable: Top, Bottom, Left, Right of the item label.
   - **Inventory:** Shows prices on items in the player inventory grid. Adaptive font sizing for small cells. Position configurable: corners of each cell.
@@ -1258,7 +1355,7 @@ A real-time item price overlay that fetches prices from **poe2scout** (default) 
 - **Visibility Controls:**
   - Hide when game not focused.
   - Hide hotkey (hold to temporarily hide overlay).
-  - Per-category toggles (enable/disable any of 13 price categories).
+  - Per-category toggles (enable/disable individual price categories).
 - **Settings:** League selector, data source selection, currency mode, text scale, display position per location, refresh interval, category toggles, hide hotkey.
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)

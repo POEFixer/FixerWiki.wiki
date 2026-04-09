@@ -142,7 +142,7 @@ Quando o **Memory Scanner** está habilitado, o sistema de trade suporta gerenci
 |---------|-------|---------|-------------|
 | Limite do Inventário para Stash | 10-80% | 50% | % de ocupação que aciona o depósito no stash |
 | Tentativas de Clique no Stash | 1-20 | 5 | Máximo de tentativas para abrir a entidade do stash |
-| Máximo de Cliques para Transferência | 5-100 | 80 | Máximo de tentativas de Ctrl+Clique antes de abortar |
+| Máximo de Cliques para Transferência | 5-200 | 145 | Máximo de tentativas de Ctrl+Clique antes de abortar |
 | Atraso na Transferência de Itens | 30-1000ms | 100ms | Atraso após cada Ctrl+Clique |
 | Atraso de Verificação de Abertura do Stash | 50-2000ms | 200ms | Atraso após clicar na entidade do stash |
 | Tecla de Movimento | Tecla virtual | T (0x54) | Tecla usada para caminhar até o stash |
@@ -295,11 +295,15 @@ Configure como o aplicativo interage com a entrada de mouse do jogo, principalme
 
 ### Tema e Aparência
 
-- **Tema:** Escolha entre 4 temas visuais para todo o aplicativo:
+- **Tema:** Escolha entre 8 temas visuais para todo o aplicativo:
   - **Dark** — Tema escuro padrão com contraste sutil.
   - **Light** — Tema claro para ambientes bem iluminados.
   - **Blue** — Tema escuro com cores de destaque azuis.
   - **Midnight** — Tema escuro profundo com brilho mínimo.
+  - **Emerald** — Tema escuro com cores de destaque verdes.
+  - **Rose** — Tema escuro com cores de destaque rosa.
+  - **Nord** — Tema escuro inspirado na paleta Nord.
+  - **Sunset** — Tema escuro quente com destaques laranja/âmbar.
 - **Escala da Fonte:** Ajuste o tamanho global do texto (0.8x a 1.5x) para melhor legibilidade em telas de alta resolução.
 
 ### Idioma e Interface
@@ -584,6 +588,100 @@ O módulo AutoCraft tem configurações ajustáveis:
 - **Segurança:**
   - Tecla de Parada de Emergência (padrão: Escape) — para instantaneamente o processo de fabricação.
 - **Log de Fabricação:** Alterne a exibição de um log de histórico de fabricação rolável (máximo de 50 entradas por padrão).
+
+### Custom Craft (Editor de Nodos)
+
+A sub-aba **Custom Craft** dentro do AutoCraft fornece um editor visual de grafos de nodos (similar aos Blueprints do Unreal Engine) para construir fluxos de automação de crafting complexos. Em vez de simples spam de moeda, você pode criar receitas de fabricação com múltiplas etapas, condições, loops e interações com o stash.
+
+#### Começando
+
+1. Vá para a aba **AutoCraft** e selecione a sub-aba **Custom Craft**.
+2. Clique em **[+ Nova Config]** para criar uma nova configuração de crafting.
+3. Arraste nodos do menu de contexto (clique direito no canvas) para o editor.
+4. Conecte nodos arrastando dos pinos de saída para os pinos de entrada.
+5. Clique em **[Executar]** para rodar o grafo.
+
+#### Interface do Editor
+
+- **Canvas:** Arraste para navegar, role para zoom. Clique direito para o menu de contexto de criação de nodos.
+- **Barra de Ferramentas:** Novo/Salvar/Carregar/Importar/Exportar configurações, Executar/Parar execução.
+- **Abas de Config:** Múltiplas configurações podem ser abertas simultaneamente como abas.
+- **Painel de Propriedades:** Barra lateral direita mostrando configurações do nodo selecionado.
+- **Desfazer/Refazer:** Ctrl+Z / Ctrl+Y (até 50 passos de histórico).
+- **Auto-Save:** Configurações modificadas são salvas automaticamente após 2 segundos de inatividade.
+
+#### Tipos de Pinos
+
+Pinos são os pontos de conexão nos nodos. Cada pino tem um tipo que determina quais dados ele transporta:
+
+| Pino | Cor | Forma | Descrição |
+|------|-----|-------|-----------|
+| Exec | Branco | Triângulo | Fluxo de execução (determina a ordem das operações) |
+| Bool | Vermelho | Círculo | Valores Verdadeiro/Falso |
+| Int | Verde | Círculo | Números inteiros |
+| Float | Lima | Círculo | Números decimais |
+| String | Laranja | Círculo | Valores de texto |
+| Item | Roxo | Losango | Referências de itens |
+| Inventory | Ciano | Losango | Referências de inventário |
+| Entity | Amarelo | Losango | Referências de entidades |
+
+#### Nodos Disponíveis (29 no total)
+
+**Controle de Fluxo (6):**
+- **Start** -- Ponto de entrada do grafo.
+- **Branch (If)** -- Direciona a execução com base em uma condição Bool (saídas Verdadeiro/Falso).
+- **WhileLoop** -- Repete a execução enquanto uma condição for verdadeira.
+- **ForLoop** -- Repete a execução um número fixo de vezes.
+- **Delay** -- Pausa a execução por uma duração configurável.
+- **Log** -- Envia uma mensagem para o log de execução.
+
+**Stash e Inventário (5):**
+- **OpenStash** -- Abre o stash caminhando até ele e clicando.
+- **SwitchStashTab** -- Muda para uma aba do stash específica pelo nome.
+- **TakeItemFromStash** -- Pega um item de um slot do stash.
+- **CloseStash** -- Fecha a UI do stash.
+- **CheckCursor** -- Verifica se um item está atualmente preso ao cursor.
+
+**Inspeção de Itens (5):**
+- **GetItemMods** -- Lê todos os modificadores de um item.
+- **GetModAtIndex** -- Obtém um modificador específico pelo índice.
+- **HasMod** -- Verifica se um item possui um modificador específico (suporta correspondência Qualquer/Mínimo/Máximo/Exato).
+- **GetItemRarity** -- Retorna a raridade de um item.
+- **GetItemBaseName** -- Retorna o nome do tipo base de um item.
+
+**Fabricação (3):**
+- **FindItemInInventory** -- Localiza um item no inventário do jogador ou stash (com seletor visual de itens).
+- **FindCurrency** -- Encontra um item de moeda pelo nome no inventário ou stash.
+- **UseCurrencyOnItem** -- Aplica moeda a um item (clique direito na moeda, shift+clique no item). Suporta crafting cross-tab quando moeda e item estão em abas do stash diferentes.
+
+**Comparação e Lógica (5):**
+- **CompareInt** -- Compara dois valores inteiros.
+- **CompareString** -- Compara dois valores de texto.
+- **AND / OR / NOT** -- Portas de lógica booleana.
+
+**Variáveis (2):**
+- **SetVariable** -- Armazena um valor em uma variável nomeada.
+- **GetVariable** -- Recupera um valor de uma variável nomeada.
+
+**Utilitários (2):**
+- **Comment** -- Uma nota não-funcional para documentar seu grafo.
+- **Reroute** -- Um nodo de passagem para roteamento de fios mais limpo.
+
+#### Crafting Cross-Tab
+
+O Custom Craft suporta fabricação com moeda e itens alvo em abas do stash diferentes:
+1. O grafo encontra a moeda em uma aba e o item alvo em outra.
+2. Clica com o botão direito na moeda (prende ao cursor), depois muda para a aba do item alvo.
+3. Shift+clique no item alvo para aplicar a moeda.
+4. Gerencia automaticamente a troca de abas para cada iteração em loops.
+
+#### Templates
+
+Um template embutido de **Chaos Orb Reroll** é incluído como ponto de partida -- ele demonstra um loop que aplica Chaos Orbs até que um modificador desejado seja encontrado.
+
+#### Armazenamento de Configurações
+
+As configurações são salvas como arquivos JSON em `Configs/custom_craft/`. Você pode importar/exportar configurações para compartilhar com outros.
 
 ---
 
@@ -872,6 +970,7 @@ Configure quais eventos do jogo acionam notificações remotas (Discord/Telegram
 | **Stash Cheio** | Alerta quando a aba do stash atinge a capacidade |
 | **Atualização Disponível** | Alerta quando uma nova versão do POEFixer é lançada |
 | **Limite de Gastos Atingido** | Alerta quando um limite de gasto de moeda é atingido |
+| **Currency Not Found** | Alerta quando o sistema não consegue encontrar uma moeda especificada |
 
 Cada evento tem uma caixa de seleção de alternância independente.
 
@@ -1167,17 +1266,15 @@ Clique em uma entidade na lista para "observá-la". A thread de trabalho do apli
 - **Stats:** CurrentWeaponIndex, IsShapeshifted, dicionários de atributos para itens e buffs (ID do atributo -> valor).
 - **Actor:** AnimationId, AnimationName, lista de habilidades ativas (com Nome, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
 - **Buffs:** Todos os buffs ativos com nome, cargas, tempo restante, duração total, slot de frasco, efetividade, ID da entidade de origem.
-- **Todos os Componentes:** Exibe uma lista completa de todos os pares nome->endereço de componentes (34 componentes no total), mesmo para componentes sem análise dedicada.
+- **Todos os Componentes:** Exibe uma lista completa de todos os pares nome->endereço de componentes, mesmo para componentes sem análise dedicada.
 
 ### 5. Explorador de Componentes
 
-Uma sub-aba dedicada para inspecionar todas as 34 classes de componentes de objetos do jogo em detalhes.
+Uma sub-aba dedicada para inspecionar componentes de objetos do jogo em detalhes. O jogo usa 21 classes de componentes, das quais 8 possuem análise completa de dados na UI de debug.
 
-- **20 Componentes Originais:** Actor, Animated, Buffs, Charges, Chest, DiesAfterTime, Life, MinimapIcon, Mods, NPC, Player, Positioned, Render, Shrine, Stack, StateMachine, Stats, Targetable, Transitionable, TriggerableBlockage.
-- **13 Novos Componentes:** Quality, Flask, Sockets (com dados); AreaTransition, Base, Beam, ClientAnimationController, CurrencyInfo, HeartbeatClickable, Magnetic, ObjectMagicProperties, Pathfinding, Projectile (apenas marcadores).
-- **Colunas de Indicadores:** Q (Quality), F (Flask), S (Sockets), W (outros componentes importantes) mostram rapidamente quais componentes uma entidade possui.
+- **Componentes Analisados (8):** Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs -- estes são exibidos com detalhamento completo de campos no painel de Observação de Entidade.
+- **Componentes Adicionais (13):** Base, Charges, Chest, DiesAfterTime, MinimapIcon, Mods, NPC, Player, Shrine, Stack, StateMachine, Transitionable, TriggerableBlockage -- estes são listados com nome e endereço na visualização "Todos os Componentes".
 - **Filtro de Distância:** Seletor de alcance de 0-5000 unidades de grade.
-- **Propriedades de Item:** Seção combinada mostrando dados de Quality, Sockets, Flask e resumo de tipo para entidades de itens.
 
 ### 6. Debug de Inventário
 
@@ -1244,7 +1341,7 @@ Um overlay de preços de itens em tempo real que busca preços do **poe2scout** 
   - **poe2scout** — Fonte de dados padrão com cobertura abrangente de PoE 2.
   - **poe.ninja** — Fonte de dados alternativa/suplementar.
   - Você pode selecionar sua fonte preferida nas configurações do plugin.
-- **Integração com API Exchange:** Busca preços em 13 categorias: Moedas, Fragmentos, Abyss, Gemas Brutas, Essências, Núcleos de Alma, Ídolos, Runas, Presságios (Ritual), Expedition, Emoções Líquidas (Delirium), Catalisadores (Breach), Gemas de Suporte de Linhagem.
+- **Integração com API Exchange:** Busca preços em 15 categorias de moedas: Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys (apenas poe2scout), Incursion (apenas poe2scout). Também suporta 7 categorias de itens únicos (apenas poe2scout): Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research.
 - **Três Locais de Exibição:**
   - **Itens no Chão:** Mostra preços em itens caídos no mundo do jogo. Detecta contagem de pilhas (por exemplo, "2x Divine Orb" -> preço dobrado). Posição configurável: Topo, Inferior, Esquerda, Direita do rótulo do item.
   - **Inventário:** Mostra preços em itens na grade de inventário do jogador. Tamanho de fonte adaptativo para células pequenas. Posição configurável: cantos de cada célula.
@@ -1258,7 +1355,7 @@ Um overlay de preços de itens em tempo real que busca preços do **poe2scout** 
 - **Controles de Visibilidade:**
   - Ocultar quando o jogo não está em foco.
   - Tecla de atalho para ocultar (segure para ocultar temporariamente o overlay).
-  - Alternâncias por categoria (habilitar/desabilitar qualquer uma das 13 categorias de preços).
+  - Alternâncias por categoria (habilitar/desabilitar categorias individuais de preços).
 - **Configurações:** Seletor de liga, seleção de fonte de dados, modo de moeda, escala de texto, posição de exibição por local, intervalo de atualização, alternâncias de categoria, tecla de atalho para ocultar.
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)
