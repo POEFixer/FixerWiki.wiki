@@ -151,7 +151,7 @@ Load DLL (LoadLibrary)
 - **Возвращает**: Отображаемое имя во вкладке Plugins (например, `"My Plugin"`)
 
 ### `int GetSDKVersion()`
-- **Возвращает**: `PLUGIN_SDK_VERSION` (текущая версия: 4)
+- **Возвращает**: `PLUGIN_SDK_VERSION` (текущая версия: 5)
 - **Назначение**: Хост проверяет совместимость — значение должно совпадать
 
 ### `bool WantsOverlay()` *(SDK v2)*
@@ -467,6 +467,103 @@ auto snapshot = m_Context->GetSnapshot();
 // Scale for index 2 (height): screenHeight / (cullValue / baseHeight)
 ```
 
+### API UI-элементов *(SDK v5)*
+
+SDK v5 добавляет прямое чтение UI-элементов без механизма отладочного наблюдения. Навигация по дереву UI, проверка видимости, чтение текста и вычисление экранных прямоугольников.
+
+#### `ReadUiElement(addr)` -> `UiElementData`
+Чтение основных свойств UI-элемента (позиция, масштаб, флаги видимости, количество дочерних, адрес родителя).
+
+#### `GetUiChildren(addr)` -> `vector<uintptr_t>`
+Возвращает адреса всех дочерних элементов.
+
+#### `GetUiChildAt(addr, index)` -> `uintptr_t`
+Возвращает адрес дочернего элемента по индексу. Возвращает 0, если индекс вне диапазона.
+
+#### `ReadUiChildChain(root, indices, count)` -> `uintptr_t`
+Навигация по пути дочерних индексов от корневого элемента. Например, `{5, 1, 2}` обходит `root -> child[5] -> child[1] -> child[2]`. Возвращает 0, если любой шаг не удался.
+
+#### `IsUiElementVisible(addr)` -> `bool`
+Возвращает true, если элемент и все его предки видимы.
+
+#### `GetUiStringId(addr)` -> `string`
+Возвращает строковый идентификатор элемента (например, `"Stash"`, `"Log In"`).
+
+#### `ComputeUiScreenRect(addr, outX, outY, outW, outH)` -> `bool`
+Вычисляет экранный прямоугольник элемента с полным рекурсивным масштабированием. Возвращает false, если адрес элемента невалиден.
+
+#### `GetUiText(addr)` -> `string`
+Возвращает текстовое содержимое элемента.
+
+### API чтения компонентов *(SDK v5)*
+
+SDK v5 предоставляет 21 типизированную функцию чтения компонентов. Каждая принимает адрес компонента (из `EntityComponentCache`) и возвращает структуру данных с флагом `Valid`.
+
+| Функция | Возвращаемая структура | Компонент |
+|---------|----------------------|-----------|
+| `ReadLifeComponent(addr)` | `PluginLifeData` | Life (здоровье/ES/мана) |
+| `ReadRenderComponent(addr)` | `PluginRenderData` | Render (мировая позиция, границы модели) |
+| `ReadPositionedComponent(addr)` | `PluginPositionedData` | Positioned (реакция, флаг дружественности) |
+| `ReadTargetableComponent(addr)` | `PluginTargetableData` | Targetable (флаги доступности для выделения) |
+| `ReadChestComponent(addr)` | `PluginChestData` | Chest (состояние открытия, качество) |
+| `ReadShrineComponent(addr)` | `PluginShrineData` | Shrine (флаг доступности) |
+| `ReadStackComponent(addr)` | `PluginStackData` | Stack (текущий и максимальный размер) |
+| `ReadChargesComponent(addr)` | `PluginChargesData` | Charges (текущие, максимальные, за использование) |
+| `ReadPlayerComponent(addr)` | `PluginPlayerData` | Player (имя, опыт, уровень, класс) |
+| `ReadAnimatedComponent(addr)` | `PluginAnimatedData` | Animated (путь анимации, ID) |
+| `ReadTransitionableComponent(addr)` | `PluginTransitionableData` | Transitionable (флаг) |
+| `ReadTriggerableBlockageComponent(addr)` | `PluginTriggerableBlockageData` | TriggerableBlockage (заблокирован, мин/макс) |
+| `ReadMinimapIconComponent(addr)` | `PluginMinimapIconData` | MinimapIcon (флаг иконки) |
+| `ReadStateMachineComponent(addr)` | `PluginStateMachineData` | StateMachine (текущие значения состояний) |
+| `ReadBaseComponent(addr)` | `PluginBaseData` | Base (размер ячейки предмета, флаги влияния) |
+| `ReadModsComponent(addr)` | `PluginModsData` | Mods (редкость, опознан, списки модов) |
+| `ReadStatsComponent(addr)` | `PluginStatsData` | Stats (пары ключ-значение характеристик) |
+| `ReadBuffsComponent(addr)` | `PluginBuffsData` | Buffs (список активных баффов) |
+| `ReadActorComponent(addr)` | `PluginActorData` | Actor (анимация, навыки, счётчики деплоя) |
+| `ReadNpcComponent(addr)` | `PluginNpcData` | NPC (флаг скрытости, путь иконки) |
+| `ReadDiesAfterTimeComponent(addr)` | `PluginDiesAfterTimeData` | DiesAfterTime (общее время) |
+
+### Вспомогательные хелперы *(SDK v5)*
+
+Встроенные вспомогательные методы `PluginContext`, оборачивающие функции чтения компонентов для типичных операций:
+
+| Хелпер | Сигнатура | Описание |
+|--------|-----------|----------|
+| `GetHealthPercent` | `float (uintptr_t lifeAddr)` | Процент HP (0-100) |
+| `GetEsPercent` | `float (uintptr_t lifeAddr)` | Процент энергетического щита (0-100) |
+| `GetManaPercent` | `float (uintptr_t lifeAddr)` | Процент маны (0-100) |
+| `IsAlive` | `bool (uintptr_t lifeAddr)` | True, если HP > 0 |
+| `IsChestOpenedHelper` | `bool (uintptr_t chestAddr)` | True, если сундук открыт |
+| `GetWorldPosition` | `bool (uintptr_t renderAddr, float* x, float* y, float* z)` | Извлечение мировой позиции из Render |
+| `GetItemRarityFromMods` | `int (uintptr_t modsAddr)` | Редкость предмета из компонента Mods |
+| `IsItemIdentifiedHelper` | `bool (uintptr_t modsAddr)` | True, если предмет опознан |
+| `GetStackCountHelper` | `int (uintptr_t stackAddr)` | Текущий размер стака |
+| `GetPlayerNameHelper` | `string (uintptr_t playerAddr)` | Имя персонажа игрока |
+
+#### Пример использования SDK v5
+
+```cpp
+// Чтение здоровья сущности через чтение компонентов
+auto snapshot = m_Context->GetSnapshot();
+for (auto& entity : snapshot->Entities) {
+    if (entity.ComponentCache.HasLife()) {
+        auto life = m_Context->ReadLifeComponent(entity.ComponentCache.LifeAddr);
+        if (life.Valid) {
+            float hpPct = m_Context->GetHealthPercent(entity.ComponentCache.LifeAddr);
+        }
+    }
+}
+
+// Навигация по дереву UI
+uintptr_t gameUi = m_Context->GetGameUiRootAddress();
+const int path[] = {5, 1, 2};
+uintptr_t btn = m_Context->ReadUiChildChain(gameUi, path, 3);
+if (m_Context->IsUiElementVisible(btn)) {
+    float x, y, w, h;
+    m_Context->ComputeUiScreenRect(btn, &x, &y, &w, &h);
+}
+```
+
 ### PluginHelpers.h — Удобная обёртка *(SDK v3)*
 
 Заголовок `sdk/PluginHelpers.h` (включён в ExamplePlugin) предоставляет типобезопасный класс `MemoryReader`, оборачивающий сырые функции PluginContext:
@@ -618,6 +715,14 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `AreaTransitionAddr` | `uintptr_t` | `HasAreaTransition()` |
 | `MinimapIconAddr` | `uintptr_t` | `HasMinimapIcon()` |
 | `StatsAddr` | `uintptr_t` | `HasStats()` |
+| `ActorAddr` | `uintptr_t` | `HasActor()` |
+| `AnimatedAddr` | `uintptr_t` | `HasAnimated()` |
+| `BaseAddr` | `uintptr_t` | `HasBase()` |
+| `ChargesAddr` | `uintptr_t` | `HasCharges()` |
+| `ModsAddr` | `uintptr_t` | `HasMods()` |
+| `StackAddr` | `uintptr_t` | `HasStack()` |
+| `TransitionableAddr` | `uintptr_t` | `HasTransitionable()` |
+| `StateMachineAddr` | `uintptr_t` | `HasStateMachine()` |
 
 ### `DebugEntityInfo` *(SDK v4)*
 Метаданные сущности из `GetEntityDebugList()`:
@@ -718,6 +823,67 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `GenerationType` | `int` | 1=Префикс, 2=Суффикс, 3=Неявный |
 | `Value0` | `float` | Первое значение (NaN, если отсутствует) |
 | `Value1` | `float` | Второе значение (NaN, если отсутствует) |
+
+### `UiElementData` *(SDK v5)*
+Свойства UI-элемента из `ReadUiElement()`:
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `Valid` | `bool` | Успешно ли выполнено чтение |
+| `X` / `Y` | `float` | Позиция элемента |
+| `Width` / `Height` | `float` | Размер элемента |
+| `ScaleX` / `ScaleY` | `float` | Коэффициенты масштабирования |
+| `IsVisible` | `bool` | Флаг видимости |
+| `IsEnabled` | `bool` | Флаг активности |
+| `ChildCount` | `int` | Количество дочерних элементов |
+| `ParentAddr` | `uintptr_t` | Адрес родительского элемента |
+| `SelfAddr` | `uintptr_t` | Указатель на себя |
+
+### Структуры данных компонентов *(SDK v5)*
+
+Все функции чтения компонентов возвращают структуры с полем `Valid`. Основные структуры:
+
+**`PluginLifeData`** — `Health`, `EnergyShield`, `Mana` (каждое — `PluginVitalData` с `Current`, `Total`, `Regeneration`, `ReservedFlat`, `ReservedPercent`)
+
+**`PluginRenderData`** — `WorldX/Y/Z`, `GridX/Y`, `TerrainHeight`, `ModelBoundsX/Y/Z`
+
+**`PluginPositionedData`** — `Reaction`, `IsFriendly`, `GridX/Y`
+
+**`PluginTargetableData`** — `IsTargetable`, `IsHighlightable`, `IsTargettedByPlayer`, `HiddenFromPlayer`, `MeetsQuestState`, `MeetsItemRequirements`
+
+**`PluginChestData`** — `IsOpened`, `IsLocked`, `Quality`
+
+**`PluginShrineData`** — `IsAvailable`
+
+**`PluginStackData`** — `CurrentSize`, `MaxSize`
+
+**`PluginChargesData`** — `CurrentCharges`, `MaxCharges`, `ChargesPerUse`
+
+**`PluginPlayerData`** — `Name`, `XP`, `Level`, `ClassId`, `ClassNameHash`
+
+**`PluginAnimatedData`** — `AnimationPath`, `AnimationId`, `IsAnimating`
+
+**`PluginTransitionableData`** — `Flag`
+
+**`PluginTriggerableBlockageData`** — `IsBlocked`, `MinValue`, `MaxValue`
+
+**`PluginMinimapIconData`** — `IsIcon`
+
+**`PluginStateMachineData`** — `CurrentState1`, `CurrentState2`, `CurrentState3`
+
+**`PluginBaseData`** — `CellSizeX`, `CellSizeY`, `IsElder`, `IsShaper`, `IsHunter`, `IsCrusader`, `IsRedeemer`, `IsWarlord`
+
+**`PluginModsData`** — `Rarity`, `IsIdentified`, `ItemLevel`, `RequiredLevel`, `IsMirrored`, `IsSplit`, `IsCorrupted`, `ImplicitMods`, `ExplicitMods`, `EnchantMods`, `HellscapeMods`, `CrucibleMods` (каждое — `vector<PluginModData>` с `Key` и `Values`)
+
+**`PluginStatsData`** — `Stats` (`vector<pair<int,int>>` из ID характеристики в значение)
+
+**`PluginBuffsData`** — `Buffs` (`vector<PluginBuffData>` с `Name`, `TotalTime`, `TimeLeft`, `Charges`, `FlaskSlot`, `Effectiveness`, `SourceEntityId`)
+
+**`PluginActorData`** — `AnimationId`, `AnimationName`, `ActiveSkills` (`vector<PluginActiveSkillData>`), `DeployedCounts[256]`
+
+**`PluginNpcData`** — `IsHidden`, `IconPath`
+
+**`PluginDiesAfterTimeData`** — `TotalTime`
 
 ### Перечисления
 
@@ -1260,7 +1426,7 @@ $(SolutionDir)x64\Release\Plugins\YourPlugin\
 | Проблема | Решение |
 |----------|---------|
 | Plugin not loading | Проверьте, что имя DLL точно совпадает с именем папки |
-| "SDK version mismatch" | Пересоберите плагин с последними заголовками SDK (текущая версия: 4) |
+| "SDK version mismatch" | Пересоберите плагин с последними заголовками SDK (текущая версия: 5) |
 | LoadLibrary error 126 | У DLL есть неразрешённые зависимости. Для сторонних библиотек, таких как SQLite3, компилируйте их статически в DLL (см. Раздел 9). Используйте `dumpbin /dependents YourPlugin.dll` для проверки. |
 | Crash on load | Проверьте несовпадение CRT — оба должны использовать `/MD` |
 | ImGui not rendering | Убедитесь, что `ImGui::SetCurrentContext()` вызван в `SetContext()` |

@@ -151,7 +151,7 @@ Load DLL (LoadLibrary)
 - **返回值**: Plugins 选项卡中显示的名称（例如 `"My Plugin"`）
 
 ### `int GetSDKVersion()`
-- **返回值**: `PLUGIN_SDK_VERSION`（当前为 4）
+- **返回值**: `PLUGIN_SDK_VERSION`（当前为 5）
 - **用途**: 宿主检查兼容性 — 必须匹配
 
 ### `bool WantsOverlay()` *(SDK v2)*
@@ -467,6 +467,90 @@ auto snapshot = m_Context->GetSnapshot();
 // Scale for index 2 (height): screenHeight / (cullValue / baseHeight)
 ```
 
+### UI Element API *(SDK v5)*
+
+> *(Translation pending)*
+
+SDK v5 adds direct UI element reading without the debug watch mechanism. Navigate the UI tree, check visibility, read text, and compute screen rectangles.
+
+| Function | Return | Purpose |
+|----------|--------|---------|
+| `ReadUiElement(addr)` | `UiElementData` | Read core UI element properties |
+| `GetUiChildren(addr)` | `vector<uintptr_t>` | Get all child element addresses |
+| `GetUiChildAt(addr, index)` | `uintptr_t` | Get single child by index |
+| `ReadUiChildChain(root, indices, count)` | `uintptr_t` | Navigate child index path from root |
+| `IsUiElementVisible(addr)` | `bool` | Check visibility (including ancestors) |
+| `GetUiStringId(addr)` | `string` | Get element's string identifier |
+| `ComputeUiScreenRect(addr, outX, outY, outW, outH)` | `bool` | Compute screen rectangle with recursive scaling |
+| `GetUiText(addr)` | `string` | Get element's display text |
+
+### Component Reader API *(SDK v5)*
+
+21 typed component reader functions. Each takes a component address from `EntityComponentCache` and returns a struct with `Valid` flag.
+
+| Function | Return Struct | Component |
+|----------|---------------|-----------|
+| `ReadLifeComponent(addr)` | `PluginLifeData` | Life (HP/ES/Mana) |
+| `ReadRenderComponent(addr)` | `PluginRenderData` | Render (position, bounds) |
+| `ReadPositionedComponent(addr)` | `PluginPositionedData` | Positioned (reaction) |
+| `ReadTargetableComponent(addr)` | `PluginTargetableData` | Targetable (flags) |
+| `ReadChestComponent(addr)` | `PluginChestData` | Chest (opened, quality) |
+| `ReadShrineComponent(addr)` | `PluginShrineData` | Shrine (available) |
+| `ReadStackComponent(addr)` | `PluginStackData` | Stack (size) |
+| `ReadChargesComponent(addr)` | `PluginChargesData` | Charges |
+| `ReadPlayerComponent(addr)` | `PluginPlayerData` | Player (name, level) |
+| `ReadAnimatedComponent(addr)` | `PluginAnimatedData` | Animated (animation) |
+| `ReadTransitionableComponent(addr)` | `PluginTransitionableData` | Transitionable |
+| `ReadTriggerableBlockageComponent(addr)` | `PluginTriggerableBlockageData` | TriggerableBlockage |
+| `ReadMinimapIconComponent(addr)` | `PluginMinimapIconData` | MinimapIcon |
+| `ReadStateMachineComponent(addr)` | `PluginStateMachineData` | StateMachine |
+| `ReadBaseComponent(addr)` | `PluginBaseData` | Base (cell size, influence) |
+| `ReadModsComponent(addr)` | `PluginModsData` | Mods (rarity, mod lists) |
+| `ReadStatsComponent(addr)` | `PluginStatsData` | Stats (key-value pairs) |
+| `ReadBuffsComponent(addr)` | `PluginBuffsData` | Buffs (active buffs) |
+| `ReadActorComponent(addr)` | `PluginActorData` | Actor (skills, deploy) |
+| `ReadNpcComponent(addr)` | `PluginNpcData` | NPC (hidden, icon) |
+| `ReadDiesAfterTimeComponent(addr)` | `PluginDiesAfterTimeData` | DiesAfterTime |
+
+### Convenience Helpers *(SDK v5)*
+
+| Helper | Signature | Description |
+|--------|-----------|-------------|
+| `GetHealthPercent` | `float (uintptr_t lifeAddr)` | HP percentage (0-100) |
+| `GetEsPercent` | `float (uintptr_t lifeAddr)` | Energy Shield percentage |
+| `GetManaPercent` | `float (uintptr_t lifeAddr)` | Mana percentage |
+| `IsAlive` | `bool (uintptr_t lifeAddr)` | True if HP > 0 |
+| `IsChestOpenedHelper` | `bool (uintptr_t chestAddr)` | True if chest opened |
+| `GetWorldPosition` | `bool (uintptr_t renderAddr, float*, float*, float*)` | Extract world position |
+| `GetItemRarityFromMods` | `int (uintptr_t modsAddr)` | Item rarity from Mods |
+| `IsItemIdentifiedHelper` | `bool (uintptr_t modsAddr)` | True if identified |
+| `GetStackCountHelper` | `int (uintptr_t stackAddr)` | Stack count |
+| `GetPlayerNameHelper` | `string (uintptr_t playerAddr)` | Player name |
+
+#### SDK v5 Usage Example
+
+```cpp
+// Read entity health via component reader
+auto snapshot = m_Context->GetSnapshot();
+for (auto& entity : snapshot->Entities) {
+    if (entity.ComponentCache.HasLife()) {
+        auto life = m_Context->ReadLifeComponent(entity.ComponentCache.LifeAddr);
+        if (life.Valid) {
+            float hpPct = m_Context->GetHealthPercent(entity.ComponentCache.LifeAddr);
+        }
+    }
+}
+
+// Navigate UI tree
+uintptr_t gameUi = m_Context->GetGameUiRootAddress();
+const int path[] = {5, 1, 2};
+uintptr_t btn = m_Context->ReadUiChildChain(gameUi, path, 3);
+if (m_Context->IsUiElementVisible(btn)) {
+    float x, y, w, h;
+    m_Context->ComputeUiScreenRect(btn, &x, &y, &w, &h);
+}
+```
+
 ### PluginHelpers.h — 便捷封装 *(SDK v3)*
 
 `sdk/PluginHelpers.h` 头文件（包含在 ExamplePlugin 中）提供了类型安全的 `MemoryReader` 类，封装了原始的 PluginContext 函数:
@@ -618,6 +702,14 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `AreaTransitionAddr` | `uintptr_t` | `HasAreaTransition()` |
 | `MinimapIconAddr` | `uintptr_t` | `HasMinimapIcon()` |
 | `StatsAddr` | `uintptr_t` | `HasStats()` |
+| `ActorAddr` | `uintptr_t` | `HasActor()` |
+| `AnimatedAddr` | `uintptr_t` | `HasAnimated()` |
+| `BaseAddr` | `uintptr_t` | `HasBase()` |
+| `ChargesAddr` | `uintptr_t` | `HasCharges()` |
+| `ModsAddr` | `uintptr_t` | `HasMods()` |
+| `StackAddr` | `uintptr_t` | `HasStack()` |
+| `TransitionableAddr` | `uintptr_t` | `HasTransitionable()` |
+| `StateMachineAddr` | `uintptr_t` | `HasStateMachine()` |
 
 ### `DebugEntityInfo` *(SDK v4)*
 来自 `GetEntityDebugList()` 的实体元数据:
@@ -718,6 +810,26 @@ auto wstr = mem.ReadStdWString(wstringAddr);
 | `GenerationType` | `int` | 1=Prefix, 2=Suffix, 3=Implicit |
 | `Value0` | `float` | 第一个值（无则为 NaN） |
 | `Value1` | `float` | 第二个值（无则为 NaN） |
+
+### `UiElementData` *(SDK v5)*
+
+> *(Translation pending)*
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `Valid` | `bool` | Whether the read succeeded |
+| `X` / `Y` | `float` | Element position |
+| `Width` / `Height` | `float` | Element size |
+| `ScaleX` / `ScaleY` | `float` | Scale factors |
+| `IsVisible` | `bool` | Visibility flag |
+| `IsEnabled` | `bool` | Enabled flag |
+| `ChildCount` | `int` | Number of children |
+| `ParentAddr` | `uintptr_t` | Parent element address |
+| `SelfAddr` | `uintptr_t` | Self pointer |
+
+### Component Data Structs *(SDK v5)*
+
+All component reader functions return structs with a `Valid` field. See the English guide for full field listings of all 22 structs (`PluginLifeData`, `PluginRenderData`, `PluginPositionedData`, `PluginTargetableData`, `PluginChestData`, `PluginShrineData`, `PluginStackData`, `PluginChargesData`, `PluginPlayerData`, `PluginAnimatedData`, `PluginTransitionableData`, `PluginTriggerableBlockageData`, `PluginMinimapIconData`, `PluginStateMachineData`, `PluginBaseData`, `PluginModsData`, `PluginStatsData`, `PluginBuffsData`, `PluginActorData`, `PluginNpcData`, `PluginDiesAfterTimeData`).
 
 ### 枚举
 
@@ -1259,7 +1371,7 @@ $(SolutionDir)x64\Release\Plugins\YourPlugin\
 | 问题 | 解决方案 |
 |------|---------|
 | 插件未加载 | 检查 DLL 名称是否与文件夹名称完全匹配 |
-| "SDK version mismatch" | 使用最新的 SDK 头文件重新构建插件（当前版本: 4） |
+| "SDK version mismatch" | 使用最新的 SDK 头文件重新构建插件（当前版本: 5） |
 | LoadLibrary 错误 126 | DLL 存在未解析的依赖项。对于 SQLite3 等第三方库，将其静态编译到 DLL 中（见第 9 节）。使用 `dumpbin /dependents YourPlugin.dll` 检查。 |
 | 加载时崩溃 | 检查 CRT 不匹配 — 两者都必须使用 `/MD` |
 | ImGui 不渲染 | 确保在 `SetContext()` 中调用了 `ImGui::SetCurrentContext()` |

@@ -1308,9 +1308,16 @@ The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functi
 - **Plugin List:** Shows all discovered plugins from the `Plugins/` directory.
 - **Enable/Disable:** Toggle individual plugins on or off. State is saved between sessions.
 - **Per-Plugin Settings:** Each enabled plugin can render its own settings section directly in the Plugins tab.
-- **SDK Version Check:** The host validates plugin SDK version compatibility on load. Current SDK version: **4**.
+- **SDK Version Check:** The host validates plugin SDK version compatibility on load. Current SDK version: **5**.
 
 ### Available Plugins
+
+All plugin source code is available on GitHub:
+- [ExamplePlugin](https://github.com/POEFixer/ExamplePlugin) — SDK reference implementation with examples
+- [KillCount](https://github.com/POEFixer/KillCount) — Kill/chest/death tracking overlay
+- [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — poe.ninja / poe2scout price overlay
+
+Each repository is self-contained with SDK headers, ImGui, and a Visual Studio solution — clone, open, and build.
 
 #### Kill Counter
 
@@ -1376,7 +1383,7 @@ A reference implementation demonstrating all Plugin SDK features:
 See the [Plugin Development Guide](../PluginDevelopmentGuide.md) for detailed instructions on creating your own plugins, including:
 - Project setup and build configuration
 - IPlugin interface implementation
-- PluginContext API reference (v1-v4)
+- PluginContext API reference (v1-v5)
 - Data structures and enums
 - Common recipes and patterns
 - Draggable overlay pattern
