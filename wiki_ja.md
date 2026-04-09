@@ -1369,7 +1369,7 @@ Map Clear Botのデバッグオーバーレイは追加情報を表示します�
 
 ### プラグインの作成
 
-独自のプラグインの作成方法については、[Plugin Development Guide](../PluginDevelopmentGuide.md)を参照してください。以下の内容が含まれます：
+独自のプラグインの作成方法については、[Plugin Development Guide](Plugin-Development-Guide-JA)を参照してください。以下の内容が含まれます：
 - プロジェクトのセットアップとビルド設定
 - IPluginインターフェースの実装
 - PluginContext APIリファレンス（v1-v4）

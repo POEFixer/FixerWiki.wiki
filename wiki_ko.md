@@ -1373,7 +1373,7 @@ Path of Exile 2에 특화된 고급 시각 보조 및 맵 오버레이 시스템
 
 ### 플러그인 만들기
 
-자신만의 플러그인을 만들기 위한 자세한 지침은 [플러그인 개발 가이드](../PluginDevelopmentGuide.md)를 참조하세요:
+자신만의 플러그인을 만들기 위한 자세한 지침은 [플러그인 개발 가이드](Plugin-Development-Guide-KO)를 참조하세요:
 - 프로젝트 설정 및 빌드 설정
 - IPlugin 인터페이스 구현
 - PluginContext API 참조 (v1-v4)

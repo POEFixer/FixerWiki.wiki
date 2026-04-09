@@ -1340,7 +1340,7 @@ Eine Referenzimplementierung, die alle Plugin SDK-Funktionen demonstriert:
 
 ### Plugins erstellen
 
-Detaillierte Anleitungen zum Erstellen eigener Plugins finden Sie im [Plugin Development Guide](../PluginDevelopmentGuide.md), einschließlich:
+Detaillierte Anleitungen zum Erstellen eigener Plugins finden Sie im [Plugin Development Guide](Plugin-Development-Guide-DE), einschließlich:
 - Projekt-Setup und Build-Konfiguration
 - IPlugin-Schnittstellenimplementierung
 - PluginContext API-Referenz (v1-v4)

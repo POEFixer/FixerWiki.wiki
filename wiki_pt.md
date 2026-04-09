@@ -1373,7 +1373,7 @@ Uma implementação de referência demonstrando todas as funcionalidades do Plug
 
 ### Criando Plugins
 
-Consulte o [Guia de Desenvolvimento de Plugins](../PluginDevelopmentGuide.md) para instruções detalhadas sobre como criar seus próprios plugins, incluindo:
+Consulte o [Guia de Desenvolvimento de Plugins](Plugin-Development-Guide-PT) para instruções detalhadas sobre como criar seus próprios plugins, incluindo:
 - Configuração do projeto e configuração de build
 - Implementação da interface IPlugin
 - Referência da API PluginContext (v1-v4)

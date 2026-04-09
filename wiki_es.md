@@ -1355,7 +1355,7 @@ Una implementacion de referencia que demuestra todas las caracteristicas del SDK
 
 ### Creacion de Plugins
 
-Consulta la [Guia de Desarrollo de Plugins](../PluginDevelopmentGuide.md) para instrucciones detalladas sobre la creacion de tus propios plugins, incluyendo:
+Consulta la [Guia de Desarrollo de Plugins](Plugin-Development-Guide-ES) para instrucciones detalladas sobre la creacion de tus propios plugins, incluyendo:
 - Configuracion del proyecto y configuracion de compilacion
 - Implementacion de la interfaz IPlugin
 - Referencia de la API de PluginContext (v1-v4)

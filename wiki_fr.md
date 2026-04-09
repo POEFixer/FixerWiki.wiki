@@ -1340,7 +1340,7 @@ Une implementation de reference demontrant toutes les fonctionnalites du Plugin 
 
 ### Creation de plugins
 
-Consultez le [Guide de developpement de plugins](../PluginDevelopmentGuide.md) pour des instructions detaillees sur la creation de vos propres plugins, incluant :
+Consultez le [Guide de developpement de plugins](Plugin-Development-Guide-FR) pour des instructions detaillees sur la creation de vos propres plugins, incluant :
 - Configuration du projet et du build
 - Implementation de l'interface IPlugin
 - Reference de l'API PluginContext (v1-v4)

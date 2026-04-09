@@ -1374,7 +1374,7 @@
 
 ### 创建插件
 
-请参阅[插件开发指南](../PluginDevelopmentGuide.md)获取创建自己插件的详细说明，包括：
+请参阅[插件开发指南](Plugin-Development-Guide-ZH)获取创建自己插件的详细说明，包括：
 - 项目设置和构建配置
 - IPlugin 接口实现
 - PluginContext API 参考（v1-v4）
