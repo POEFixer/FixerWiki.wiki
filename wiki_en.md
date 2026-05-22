@@ -250,6 +250,19 @@ The **Settings** tab is the control center for configuring the application's glo
 
 > **Note:** Game Client, League, HTTP Client, and Scan Method settings are locked while trade connections or bots are actively running. You will see a modal explaining which connections need to be disconnected before you can change these settings. Disconnect first, then change the setting.
 
+### Manual Process Selection
+
+When you have multiple game instances running, this lets you pick which one POE2Fixer attaches to.
+
+- **Manual process selection** (checkbox): Toggle on to enable manual selection. The current attachment is preserved until you pick a specific process.
+- **Process dropdown**: Lists running game processes by `<name>.exe (PID: NNNNN)`. Selecting a different process closes any active trade operations and reattaches.
+- **Refresh button** (↻): Re-enumerates running processes — click after launching/closing a game instance.
+- **Auto-clear**: If the selected process closes, the checkbox automatically unchecks and POE2Fixer falls back to its default auto-attach behavior.
+
+The selection is session-only — every restart starts in automatic mode.
+
+<!-- screenshot placeholder -->
+
 ### Scanner Type
 
 Choose how the application reads data from the game client.

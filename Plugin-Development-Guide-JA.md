@@ -4,1387 +4,847 @@
 
 # プラグイン開発ガイド
 
-## 1. はじめに
-
-### 前提条件
-- **MSVC v143** (Visual Studio 2022)
-- **C++20** (`/std:c++20`)
-- **x64 Release** ビルド
-- **ランタイムライブラリ**: `/MD` (マルチスレッドDLL) — ホストと一致する必要があります
-
-### プロジェクトのセットアップ
-1. Visual Studioで新しい **C++ DLL** プロジェクトを作成します
-2. インクルードパスをPOEFixerのソースディレクトリに設定します（SDKおよびImGuiヘッダー用）
-3. ImGuiソースファイルをプロジェクトに追加します: `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp`
-4. プラグインソースにPlugin SDKヘッダーをインクルードします:
-   ```cpp
-   #include "plugin_sdk/PluginAPI.h"
-   #include "plugin_sdk/PluginContext.h"
-   #include "imgui/imgui.h"
-   ```
-   またはExamplePluginの便利なヘッダーを使用します:
-   ```cpp
-   #include "sdk/PluginHelpers.h"  // Includes all SDK headers + MemoryReader + utilities
-   ```
-5. プロジェクトのプリプロセッサ定義に `PLUGIN_EXPORTS` と `_CRT_SECURE_NO_WARNINGS` を定義します
-
-### フォルダ構造
-```
-Plugins/
-  YourPlugin/
-    YourPlugin.dll      <-- DLL名はフォルダ名と一致する必要があります
-    config/
-      settings.txt      <-- オプションの設定ファイル
-    data/
-      ...               <-- オプションのデータディレクトリ（データベース、キャッシュなど）
-```
-
-### ExamplePluginプロジェクト構造
-ExamplePluginは推奨されるプロジェクトレイアウトを実演します:
-```
-Plugins/ExamplePlugin/
-  ExamplePlugin.cpp        <-- メインプラグインエントリポイント + ファクトリエクスポート
-  sdk/
-    PluginHelpers.h        <-- MemoryReader、WideToNarrow、エンティティ/レアリティヘルパー
-  examples/
-    ExampleBuffs.h         <-- フィルタリングとプログレスバー付きバフリスト
-    ExampleEntities.h      <-- ウォッチ機構、コンポーネントツリー、JSONダンプ付きエンティティデバッグリスト
-    ExampleInventory.h     <-- ServerData、インベントリセレクタ、スロットグリッド、レアリティ付きアイテムmod
-    ExampleMemory.h        <-- Hexビューア、Read<T>デモ、パターンスキャナ
-    ExampleUiExplorer.h    <-- 検索、ナビゲーション、ハイライト付きフルUIエレメントエクスプローラ
-```
-
-### KillCountプラグイン構造
-SQLite3、アイコンアトラス、オーバーレイレンダリングを含むより完全なプラグインの例:
-```
-Plugins/KillCount/
-  KillCount.cpp            <-- メインプラグインエントリポイント、IPluginライフサイクル、設定UI
-  KillCount.h              <-- プラグインクラス宣言
-  KillTracker.cpp/h        <-- キル/チェスト/デスカウントエンジン
-  OverlayRenderer.cpp/h    <-- ドラッグで位置変更パターン付きImGuiオーバーレイ
-  IconAtlas.cpp/h           <-- スプライトシートテクスチャ読み込み（D3D11 + stb_image）
-  Database.cpp/h           <-- 永続統計用SQLite3ラッパー
-  DisplaySettings.h        <-- 設定構造体
-  sdk/
-    PluginHelpers.h        <-- ExamplePluginからコピー
-  lib/
-    sqlite3.c/h            <-- SQLite3アマルガメーション（Cとしてコンパイル）
-    sqlite3-vcpkg-config.h <-- 静的リンク用ローカルオーバーライド
-```
-
-### 命名規則
-DLLファイル名はフォルダ名と**正確に一致**する必要があります:
-- フォルダ: `Plugins/MyPlugin/` → DLL: `MyPlugin.dll`
-- ホストは `Plugins/` 内の各サブフォルダをスキャンし、`<FolderName>.dll` を探します
+POEFixerのプラグインは、`Plugins/<PluginName>/<PluginName>.dll`から実行時にロードされるネイティブC++ DLLです。ライブなゲーム状態の読み取り、ImGuiオーバーレイの描画、独自の設定の永続化、ホストイベントの購読が可能です。
 
 ---
 
-## 2. プラグインのライフサイクル
+## 1. 概要
+
+プラグインSDKは3層アーキテクチャを採用しています。
 
 ```
-Load DLL (LoadLibrary)
-  → CreatePlugin()           -- ファクトリ: IPluginのインスタンス化
-  → SetContext(ctx)           -- ホストサービスの受信
-  → SetPluginDirectory(dir)   -- フォルダパスの受信
-  → GetSDKVersion()           -- 互換性チェック
-  → GetName()                 -- UI用表示名
-  → [if enabled] OnEnable()  -- リソースの初期化
-  ↓
-  Main Loop (every frame):
-    → DrawUI()                -- オーバーレイのレンダリング（有効時のみ）
-    → DrawSettings()          -- Pluginsタブで設定をレンダリング
-    → WantsOverlay()          -- ホストがプラグインのオーバーレイモード要求を確認
-  ↓
-  Periodically / on shutdown:
-    → SaveSettings()          -- 設定の永続化
-  ↓
-  → OnDisable()               -- リソースのクリーンアップ
-  → DestroyPlugin(plugin)     -- ファクトリ: IPluginの削除
-  → FreeLibrary               -- DLLのアンロード
+Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::string/vector/function)
+                         │
+                         ▼  inline function-pointer calls only
+                  HostAbi  (pure-C ABI, POD structs only)
+                         │
+                         ▼  SEH-wrapped on the host side
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+                         │
+                         ▼
+                   GameClient + GameLibrary
 ```
 
-### スレッディング
-- すべての `Draw*` メソッドは**メイン/レンダースレッド**で呼び出されます
-- `GetSnapshot()` およびその他のPluginContext関数は**スレッドセーフ**です
-- ImGuiを呼び出すスレッドを生成しないでください — ImGuiはスレッドセーフではありません
+- プラグイン作者がインクルードするヘッダーは1つだけです: `POEFixer/plugin_sdk/PluginSDK.h`。
+- このヘッダーは`PluginSDK::`名前空間のすべてを宣言し、内部で`PluginAbi.h`からC ABIを取り込みます。後者の存在には言及できますが、ほとんど目にすることはありません。
+- すべての`std::*`コンテナはプラグインDLLの中に存在します。ホスト境界を越えるのはPODのみです。これは、あるツールチェーンバージョンでビルドされたプラグインがホストのSTLと絡まることがないことを意味します。共有される型は整数、浮動小数点数、ポインタ、小さな構造体だけです。
+
+SDKヘッダーは以下の場所にあります。
+
+- `POEFixer/plugin_sdk/PluginSDK.h` — プラグイン作者が使うC++ラッパー。
+- `POEFixer/plugin_sdk/PluginAbi.h` — その下にある純粋なC ABI。
+
+リポジトリに同梱されているリファレンスプラグイン(ドキュメントとして読んでください): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/KillCount/`, `Plugins/NinjaPricer/`。
 
 ---
 
-## 3. IPluginインターフェースリファレンス
+## 2. Hello-worldプラグイン
 
-すべてのプラグインは `IPlugin` インターフェース（`plugin_sdk/PluginAPI.h` で定義）を実装する必要があります:
-
-### `void SetPluginDirectory(const char* dir)`
-- **呼び出しタイミング**: 作成直後に1回
-- **パラメータ**: `"Plugins/YourPlugin"` のような相対パス
-- **目的**: 設定/リソース読み込み用にこのパスを保存します
-
-### `void SetContext(PluginContext* context)`
-- **呼び出しタイミング**: `SetPluginDirectory` の後に1回
-- **パラメータ**: ホストの `PluginContext` へのポインタ（プラグインの生存期間中有効）
-- **目的**: このポインタを保存します — すべてのゲームデータへのゲートウェイです
-- **重要**: ここで `ImGui::SetCurrentContext(ctx->ImGuiContext)` を呼び出してください
-
-### `void OnEnable(bool isGameOpened)`
-- **呼び出しタイミング**: ユーザーがプラグインを有効にした時、または以前有効だった場合は起動時
-- **パラメータ**: ゲームプロセスが現在アタッチされている場合は `true`
-- **目的**: 設定の読み込み、リソースの割り当て、状態の初期化
-
-### `void OnDisable()`
-- **呼び出しタイミング**: ユーザーがプラグインを無効にした時
-- **目的**: リソースの解放、バックグラウンド作業の停止
-
-### `void DrawUI()`
-- **呼び出しタイミング**: 毎フレーム、プラグインが有効な場合のみ
-- **目的**: ImGuiを使用してオーバーレイをレンダリング
-- **注意**: 競合を避けるため `"MyWindow##MyPlugin"` のようなユニークなウィンドウIDを使用してください
-
-### `void DrawSettings()`
-- **呼び出しタイミング**: 毎フレーム、Plugins設定タブ内（有効時のみ）
-- **目的**: ImGuiを使用してプラグイン設定をレンダリング
-
-### `void SaveSettings()`
-- **呼び出しタイミング**: 定期的およびアプリケーション終了時
-- **目的**: ディスクに設定を保存（例: `Plugins/YourPlugin/config/settings.txt`）
-
-### `const char* GetName()`
-- **戻り値**: Pluginsタブに表示される表示名（例: `"My Plugin"`）
-
-### `int GetSDKVersion()`
-- **戻り値**: `PLUGIN_SDK_VERSION`（現在5）
-- **目的**: ホストが互換性を確認 — 一致する必要があります
-
-### `bool WantsOverlay()` *(SDK v2)*
-- **戻り値**: プラグインがオーバーレイモード（ゲーム上の透明オーバーレイ）でレンダリングしたい場合は `true`
-- **デフォルト**: `false` — プラグインは通常の設定ウィンドウでのみレンダリング
-- **目的**: いずれかのプラグインが `true` を返すと、組み込み機能が必要としなくてもホストはオーバーレイモードに入ります
-
-### ファクトリエクスポート
-DLLはこれら2つのC関数をエクスポートする必要があります:
-```cpp
-extern "C" PLUGIN_API IPlugin* CreatePlugin() {
-    return new MyPlugin();
-}
-
-extern "C" PLUGIN_API void DestroyPlugin(IPlugin* plugin) {
-    delete plugin;
-}
-```
-
----
-
-## 4. PluginContext APIリファレンス
-
-`PluginContext` 構造体（`plugin_sdk/PluginContext.h` で定義）はゲームデータにアクセスするための関数ポインタを提供します。すべての型は `PluginSDK` 名前空間にあります。
-
-### ゲームデータアクセス
-
-#### `GetSnapshot()` → `shared_ptr<const PluginGameSnapshot>`
-ゲーム状態の完全なスナップショットを返します。フレームごとに1回更新されます。内容:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `CurrentState` | `GameStateTypes` | 現在のゲーム状態 |
-| `CurrentAreaName` | `string` | エリア名（例: "The Riverways"） |
-| `CurrentAreaHash` | `string` | ユニークなエリアインスタンスハッシュ |
-| `CurrentAreaLevel` | `uint8_t` | 現在のエリアのモンスターレベル |
-| `IsTown` | `bool` | 街にいる場合はtrue |
-| `IsHideout` | `bool` | ハイドアウトにいる場合はtrue |
-| `IsPaused` | `bool` | ゲームが一時停止している場合はtrue |
-| `IsSkillTreeVisible` | `bool` | スキルツリーパネルが開いている場合はtrue |
-| `WorldToGridConvertor` | `float` | ワールド→グリッド変換係数 |
-| `Player` | `RadarEntity` | ローカルプレイヤーエンティティデータ |
-| `Entities` | `vector<RadarEntity>` | 近くのすべてのエンティティ |
-| `LargeMap` / `MiniMap` | `MapData` | マップオーバーレイデータ |
-| `Vitals` | `PlayerVitals` | プレイヤーのHP/ES/MP + バフ |
-| `ScreenWidth` / `ScreenHeight` | `int` | ゲームウィンドウの寸法 |
-| `ProcessId` | `DWORD` | ゲームプロセスID |
-| `GameWindow` | `HWND` | ゲームウィンドウハンドル |
-| `GameWindowForeground` | `bool` | ゲームがフォアグラウンドの場合はtrue |
-| `IsAttached` | `bool` | ゲームプロセスにアタッチされている場合はtrue |
-| `IsWindowValid` | `bool` | ゲームウィンドウが有効な場合はtrue |
-| `LastUpdateTime` | `uint64_t` | 最終データ更新のタイムスタンプ |
-| `AreaChangeCounter` | `uint64_t` | エリア変更時にインクリメント |
-| `Inventories` | `vector<InventoryInfo>` | プレイヤーインベントリの内容 |
-| `CurrencyTotals` | `map<string,int>` | パス別カレンシー数 |
-| `InventoryGrid` | `InventoryGridInfo` | インベントリUIグリッド情報 |
-| `WorldToScreenMatrix` | `XMFLOAT4X4` | 3D→2D投影行列 |
-
-> **重要: エンティティフィルタリング**
-> 死亡エンティティ（`EntityState == Useless` のもの）はプラグインが受け取る前にスナップショットからフィルタリングされます。これは、生存から死亡へのHP遷移を**観察できない**ことを意味します。キルを検出する必要がある場合は、代わりに**消失ベースの検出**を使用してください — ゾーン別にエンティティIDを追跡し、`InnerCircle` または `OuterCircle` 近接範囲内でエンティティリストから消えた場合にキルとしてカウントします。詳細は[セクション8: よくあるレシピ](#detect-monster-kills-disappearance-based)を参照してください。
-
-#### `GetPlayerVitals()` → `PlayerVitals`
-プレイヤーバイタルへの便利なショートカットです。
-
-#### `GetCurrentState()` → `GameStateTypes`
-現在のゲーム状態列挙を返します。
-
-#### `IsAttached()` → `bool`
-ゲームプロセスがアタッチされ読み取り可能な場合はtrue。
-
-#### `IsInGame()` → `bool`
-現在ゲーム内にいる場合はtrue（ロード中やログイン画面ではない）。
-
-#### `IsGameForeground()` → `bool`
-ゲームウィンドウがフォアグラウンドウィンドウの場合はtrue。
-
-#### `GetProcessId()` → `DWORD`
-ゲームプロセスIDを返します。
-
-### アイテムデータアクセス
-
-#### `ReadExtendedItemMods(entityAddress)` → `ExtendedItemModInfo`
-アイテムエンティティのすべてのmodを読み取ります。
-
-#### `ReadItemRarity(entityAddress)` → `int`
-戻り値: 0=ノーマル、1=マジック、2=レア、3=ユニーク
-
-#### `ReadItemStackCount(entityAddress)` → `int`
-カレンシー/スタック可能アイテムのスタック数を返します。
-
-#### `ReadItemName(entityAddress)` → `string`
-アイテムのベースタイプ名を返します。
-
-#### `ReadItemPath(entityAddress)` → `string`
-アイテムのメタデータパスを返します。
-
-#### `ReadItemBaseTypeName(entityAddress)` → `string`
-アイテムのベースタイプ名を返します（例: `"Divine Orb"`, `"Chaos Orb"`）。メタデータパスを返す `ReadItemName` とは異なり、`BaseItemTypeData.BaseTypeName` から実際のベースタイプ名を読み取ります。
-
-#### `ReadItemUniqueName(entityAddress)` → `string`
-Words.datからユニークアイテム名を返します（例: `"Headhunter"`, `"Brimstone Call"`）。ユニーク以外のアイテムには空文字列を返します。
-
-### オーバーレイモード *(SDK v2)*
-
-#### `IsOverlayMode()` → `bool`
-ホストが現在オーバーレイモード（ゲームウィンドウ上の透明オーバーレイ）にある場合はtrueを返します。レンダリングを調整するために使用してください — 例えば、ゲームオーバーレイへの描画と設定ウィンドウへの描画の切り替え。
-
-### UI状態 *(SDK v4)*
-
-#### `IsMenuVisible()` → `bool`
-ホストの設定メニューが表示されている（オーバーレイがインタラクティブ）場合はtrueを返します。メニューが非表示の場合、オーバーレイウィンドウはクリックスルー（`WS_EX_TRANSPARENT`）になるため、ImGuiウィンドウはマウス入力を受け取れません。
-
-**ドラッグ可能オーバーレイパターン**の実装に使用してください:
-- **メニュー表示時**: ドラッグハンドルを表示し、インタラクション（タブ、ボタン）を許可
-- **メニュー非表示時**: ドラッグハンドルを削除し、`ImGuiWindowFlags_NoInputs` を追加してウィンドウを非インタラクティブに
-
-完全な実装は[セクション6: ドラッグ可能オーバーレイパターン](#draggable-overlay-pattern-sdk-v4)を参照してください。
-
-### メモリ読み取り *(SDK v2)*
-
-ゲームプロセスメモリへの直接アクセス。すべての読み取りは安全です（失敗時は0/空を返します）。
-
-#### `GetBaseAddress()` → `uintptr_t`
-ゲーム実行モジュールのベースアドレスを返します。アタッチされていない場合は0を返します。
-
-#### `GetModuleSize()` → `uintptr_t`
-ゲームモジュールのバイトサイズを返します。アタッチされていない場合は0を返します。
-
-#### `ReadProcessMemory(address, buffer, size)` → `bool`
-ゲームプロセスから生のバイトブロックを読み取ります。`buffer` は少なくとも `size` バイトが割り当てられている必要があります。成功時はtrueを返します。
+ロードされてホストログにメッセージを出力する最小限のプラグインです。
 
 ```cpp
-// Example: Read a 4-byte integer from game memory
-uint32_t value = 0;
-m_Context->ReadProcessMemory(address, &value, sizeof(value));
-
-// Example: Read a struct
-MyStruct data{};
-m_Context->ReadProcessMemory(structAddress, &data, sizeof(data));
-```
-
-#### `ReadString(address)` → `string`
-ゲームメモリからnull終端ASCII文字列を読み取ります（最大128文字）。
-
-#### `ReadUnicodeString(address)` → `wstring`
-ゲームメモリからnull終端Unicode（ワイド）文字列を読み取ります（最大128 wchar）。
-
-#### `GetPatternAddress(patternName)` → `uintptr_t`
-名前で解決されたパターンスキャンアドレスを取得します。見つからない場合は0を返します。
-
-標準パターン:
-| 名前 | 説明 |
-|------|------|
-| `"Game States"` | GameStatesベクトルルート |
-| `"File Root"` | ファイルレジストリ |
-| `"AreaChangeCounter"` | エリア遷移カウンタ |
-| `"Terrain Rotator Helper"` | 回転データ |
-| `"Terrain Rotation Selector"` | 回転セレクタ |
-| `"GameCullSize"` | スクリーンカル値 |
-
-### ワールドからスクリーンへの投影 *(SDK v2)*
-
-#### `WorldToScreen(worldX, worldY, worldZ, outX, outY)` → `bool`
-ワールド空間の位置をスクリーン座標に変換します。位置が画面上で可視の場合はtrueを返します。
-
-```cpp
-float screenX, screenY;
-if (m_Context->WorldToScreen(entity.WorldX, entity.WorldY, entity.WorldZ, &screenX, &screenY)) {
-    ImGui::GetBackgroundDrawList()->AddText(ImVec2(screenX, screenY), IM_COL32_WHITE, "Label");
-}
-```
-
-### インベントリ *(SDK v2)*
-
-#### `RequestInventoryScan(inventoryId)`
-ホストにインベントリスキャンを要求します。`-1` を渡すとすべてのインベントリをスキャンし、特定のインベントリIDを渡すこともできます。スナップショット内のインベントリデータはスキャン完了後（次のフレーム）に入力されます。
-
-**注意**: インベントリデータは自動的に更新されません — スキャンをトリガーするにはこの関数を呼び出す必要があります。継続的なインベントリデータが必要な場合は定期的に（例: 2秒ごとに）呼び出してください。
-
-### 地形データ *(SDK v2)*
-
-#### `GetWalkableGrid(outWidth, outHeight)` → `const uint8_t*`
-歩行可能グリッドデータへのポインタを返します。グリッドは2D配列で、0 = 歩行不可、非ゼロ = 歩行可能です。データが利用できない場合はnullptrを返します。
-
-#### `GetTerrainHeight(gridX, gridY)` → `float`
-グリッド位置の地形の高さを返します。範囲外またはデータ利用不可の場合は0を返します。
-
-### ネイティブコンテナ読み取り *(SDK v3)*
-
-これらの関数はゲームメモリからC++標準ライブラリコンテナを直接読み取り、ホストの `Core::Process` メソッドをミラーリングします。
-
-#### `ReadStdVector(containerAddress, elementSize, outCount)` → `void*`
-ゲームメモリから `StdVector`（24バイト構造体: `{First, Last, End}`）を読み取ります。`malloc` で確保された要素のバッファを返します。呼び出し元は返されたポインタを `free()` する必要があります。失敗時は `nullptr` を返します。
-
-```cpp
-// Example: Read a vector of uint32_t
-int count = 0;
-void* data = m_Context->ReadStdVector(vectorAddr, sizeof(uint32_t), &count);
-if (data && count > 0) {
-    uint32_t* values = static_cast<uint32_t*>(data);
-    for (int i = 0; i < count; i++) { /* values[i] */ }
-    free(data);
-}
-```
-
-#### `ReadStdList(containerAddress, elementSize, outCount)` → `void*`
-ゲームメモリから `StdList`（16バイト構造体: `{Head, Size}`）を読み取ります。リンクリストをたどり、連続バッファを返します。呼び出し元は `free()` する必要があります。
-
-#### `ReadStdBucket(containerAddress, elementSize, outCount)` → `void*`
-ゲームメモリから `StdBucket` を読み取ります（埋め込まれた `StdVector` を読み取ります）。呼び出し元は `free()` する必要があります。
-
-#### `ReadStdMap(containerAddress, keySize, valueSize, callback, userData)` → `int`
-`StdMap`（16バイト構造体: `{Head, Size}`）をたどり、各キーと値のペアに対して `callback` を呼び出します。訪問したノード数を返します。
-
-```cpp
-// Example: Read a map<uint32_t, float>
-struct MapResult { std::vector<std::pair<uint32_t, float>> entries; };
-MapResult result;
-m_Context->ReadStdMap(mapAddr, sizeof(uint32_t), sizeof(float),
-    [](const void* key, const void* value, void* userData) {
-        auto* r = static_cast<MapResult*>(userData);
-        uint32_t k; float v;
-        memcpy(&k, key, sizeof(k));
-        memcpy(&v, value, sizeof(v));
-        r->entries.push_back({k, v});
-    }, &result);
-```
-
-#### `ReadStdWString(containerAddress)` → `wstring`
-ゲームメモリから `StdWString`（インライン/ヒープバッファ付き32バイト構造体）を読み取ります。
-
-#### `GetInventoryName(inventoryId)` → `const char*`
-インベントリIDの人間が読める名前を返します（例: 1 → `"MainInventory1"`, 3 → `"Weapon1"`, 64 → `"Currency1"`）。
-
-### デバッグデータアクセス *(SDK v4)*
-
-SDK v4はホストのデバッグデータへの直接アクセスを提供します — エンティティコンポーネント、インベントリ詳細、UIエレメントツリー — 組み込みのDebugタブに対応しています。
-
-#### エンティティデバッグリスト
-
-#### `GetEntityDebugList()` → `vector<DebugEntityInfo>`
-デバッグメタデータ（Id、Address、Path、Type、SubType、State、Rarity、Zone）を含むすべてのエンティティのリストを返します。これはDebug→Entity Listタブに対応します。
-
-#### `WatchEntity(entityId)`
-エンティティのコンポーネントのウォッチを開始します。ホストのワーカースレッドがこのエンティティの完全なコンポーネントデータを毎フレーム読み取ります。
-
-#### `UnwatchEntity(entityId)`
-エンティティのコンポーネントのウォッチを停止します。ユーザーがエンティティツリーノードを折りたたんだ時にリソースを解放するために呼び出してください。
-
-#### `GetWatchedEntityData(entityId)` → `DebugEntityComponents`
-ウォッチされているエンティティの完全なコンポーネントデータを返します。8つの認識されたコンポーネント（Life、Render、Positioned、Targetable、Animated、Stats、Actor、Buffs）すべてのサブ構造体と、すべてのコンポーネントアドレスのリストを含みます。
-
-```cpp
-// Example: Watch entity on expand, read components
-auto entities = m_Context->GetEntityDebugList();
-for (auto& e : entities) {
-    if (ImGui::TreeNode(e.Path.c_str())) {
-        m_Context->WatchEntity(e.Id);
-        auto data = m_Context->GetWatchedEntityData(e.Id);
-        if (data.HasLife) {
-            ImGui::Text("HP: %d / %d  ES: %d / %d",
-                data.Life.Health.Current, data.Life.Health.Total,
-                data.Life.EnergyShield.Current, data.Life.EnergyShield.Total);
-        }
-        ImGui::TreePop();
-    } else {
-        m_Context->UnwatchEntity(e.Id);
-    }
-}
-```
-
-#### インベントリデバッグ
-
-#### `GetServerDataAddress()` → `uintptr_t`
-ServerDataコンポーネントのベースアドレスを返します。
-
-#### `GetPlayerInventoryList()` → `vector<pair<int, uintptr_t>>`
-すべてのプレイヤーインベントリIDとそのアドレス（ServerDataから）を返します。
-
-#### `WatchInventory(inventoryId)`
-詳細なデバッグ検査のためにインベントリのウォッチを開始します。ホストがスロット占有状況、アイテム詳細、modを読み取ります。
-
-#### `GetWatchedInventoryData()` → `DebugInventoryData`
-現在ウォッチされているインベントリの完全なデータを返します: グリッド寸法、スロット占有状況、レアリティとmod付きのアイテム。
-
-```cpp
-// Example: Inventory inspector
-auto invList = m_Context->GetPlayerInventoryList();
-m_Context->WatchInventory(invList[0].first);
-auto inv = m_Context->GetWatchedInventoryData();
-for (auto& item : inv.Items) {
-    ImGui::Text("[%s] Rarity=%d Mods=%d", item.Path.c_str(), item.Rarity,
-        (int)(item.ImplicitMods.size() + item.ExplicitMods.size()));
-}
-```
-
-#### UIエレメントツリー
-
-#### `GetGameUiRootAddress()` → `uintptr_t`
-ルートゲームUIエレメントアドレスを返します（ゲーム内UIツリーナビゲーション用）。
-
-#### `GetUiRootAddress()` → `uintptr_t`
-最上位UIルートアドレスを返します。
-
-#### `GetGameCullValue()` → `int`
-現在のGameCullSize値を返します。UIスケール計算に使用されます。画面寸法と組み合わせることで、UIエレメントの位置/サイズを正確に計算できます。
-
-```cpp
-// Example: UI scale calculation (matching host logic)
-int cullValue = m_Context->GetGameCullValue();
-auto snapshot = m_Context->GetSnapshot();
-// Scale for index 1 (width): screenWidth / (cullValue / baseWidth)
-// Scale for index 2 (height): screenHeight / (cullValue / baseHeight)
-```
-
-### UI Element API *(SDK v5)*
-
-> *(Translation pending)*
-
-SDK v5 adds direct UI element reading without the debug watch mechanism. Navigate the UI tree, check visibility, read text, and compute screen rectangles.
-
-| Function | Return | Purpose |
-|----------|--------|---------|
-| `ReadUiElement(addr)` | `UiElementData` | Read core UI element properties |
-| `GetUiChildren(addr)` | `vector<uintptr_t>` | Get all child element addresses |
-| `GetUiChildAt(addr, index)` | `uintptr_t` | Get single child by index |
-| `ReadUiChildChain(root, indices, count)` | `uintptr_t` | Navigate child index path from root |
-| `IsUiElementVisible(addr)` | `bool` | Check visibility (including ancestors) |
-| `GetUiStringId(addr)` | `string` | Get element's string identifier |
-| `ComputeUiScreenRect(addr, outX, outY, outW, outH)` | `bool` | Compute screen rectangle with recursive scaling |
-| `GetUiText(addr)` | `string` | Get element's display text |
-
-### Component Reader API *(SDK v5)*
-
-21 typed component reader functions. Each takes a component address from `EntityComponentCache` and returns a struct with `Valid` flag.
-
-| Function | Return Struct | Component |
-|----------|---------------|-----------|
-| `ReadLifeComponent(addr)` | `PluginLifeData` | Life (HP/ES/Mana) |
-| `ReadRenderComponent(addr)` | `PluginRenderData` | Render (position, bounds) |
-| `ReadPositionedComponent(addr)` | `PluginPositionedData` | Positioned (reaction) |
-| `ReadTargetableComponent(addr)` | `PluginTargetableData` | Targetable (flags) |
-| `ReadChestComponent(addr)` | `PluginChestData` | Chest (opened, quality) |
-| `ReadShrineComponent(addr)` | `PluginShrineData` | Shrine (available) |
-| `ReadStackComponent(addr)` | `PluginStackData` | Stack (size) |
-| `ReadChargesComponent(addr)` | `PluginChargesData` | Charges |
-| `ReadPlayerComponent(addr)` | `PluginPlayerData` | Player (name, level) |
-| `ReadAnimatedComponent(addr)` | `PluginAnimatedData` | Animated (animation) |
-| `ReadTransitionableComponent(addr)` | `PluginTransitionableData` | Transitionable |
-| `ReadTriggerableBlockageComponent(addr)` | `PluginTriggerableBlockageData` | TriggerableBlockage |
-| `ReadMinimapIconComponent(addr)` | `PluginMinimapIconData` | MinimapIcon |
-| `ReadStateMachineComponent(addr)` | `PluginStateMachineData` | StateMachine |
-| `ReadBaseComponent(addr)` | `PluginBaseData` | Base (cell size, influence) |
-| `ReadModsComponent(addr)` | `PluginModsData` | Mods (rarity, mod lists) |
-| `ReadStatsComponent(addr)` | `PluginStatsData` | Stats (key-value pairs) |
-| `ReadBuffsComponent(addr)` | `PluginBuffsData` | Buffs (active buffs) |
-| `ReadActorComponent(addr)` | `PluginActorData` | Actor (skills, deploy) |
-| `ReadNpcComponent(addr)` | `PluginNpcData` | NPC (hidden, icon) |
-| `ReadDiesAfterTimeComponent(addr)` | `PluginDiesAfterTimeData` | DiesAfterTime |
-
-### Convenience Helpers *(SDK v5)*
-
-| Helper | Signature | Description |
-|--------|-----------|-------------|
-| `GetHealthPercent` | `float (uintptr_t lifeAddr)` | HP percentage (0-100) |
-| `GetEsPercent` | `float (uintptr_t lifeAddr)` | Energy Shield percentage |
-| `GetManaPercent` | `float (uintptr_t lifeAddr)` | Mana percentage |
-| `IsAlive` | `bool (uintptr_t lifeAddr)` | True if HP > 0 |
-| `IsChestOpenedHelper` | `bool (uintptr_t chestAddr)` | True if chest opened |
-| `GetWorldPosition` | `bool (uintptr_t renderAddr, float*, float*, float*)` | Extract world position |
-| `GetItemRarityFromMods` | `int (uintptr_t modsAddr)` | Item rarity from Mods |
-| `IsItemIdentifiedHelper` | `bool (uintptr_t modsAddr)` | True if identified |
-| `GetStackCountHelper` | `int (uintptr_t stackAddr)` | Stack count |
-| `GetPlayerNameHelper` | `string (uintptr_t playerAddr)` | Player name |
-
-#### SDK v5 Usage Example
-
-```cpp
-// Read entity health via component reader
-auto snapshot = m_Context->GetSnapshot();
-for (auto& entity : snapshot->Entities) {
-    if (entity.ComponentCache.HasLife()) {
-        auto life = m_Context->ReadLifeComponent(entity.ComponentCache.LifeAddr);
-        if (life.Valid) {
-            float hpPct = m_Context->GetHealthPercent(entity.ComponentCache.LifeAddr);
-        }
-    }
-}
-
-// Navigate UI tree
-uintptr_t gameUi = m_Context->GetGameUiRootAddress();
-const int path[] = {5, 1, 2};
-uintptr_t btn = m_Context->ReadUiChildChain(gameUi, path, 3);
-if (m_Context->IsUiElementVisible(btn)) {
-    float x, y, w, h;
-    m_Context->ComputeUiScreenRect(btn, &x, &y, &w, &h);
-}
-```
-
-### PluginHelpers.h — 便利なラッパー *(SDK v3)*
-
-`sdk/PluginHelpers.h` ヘッダー（ExamplePluginに含まれる）は、生のPluginContext関数をラップする型安全な `MemoryReader` クラスを提供します:
-
-```cpp
-PluginSDK::MemoryReader mem(m_Context);
-
-// Read a single struct
-auto data = mem.Read<MyStruct>(address);
-
-// Read an array
-auto arr = mem.ReadArray<uint32_t>(address, count);
-
-// Read native containers — returns std::vector<T>
-auto vec = mem.ReadStdVector<uint32_t>(vectorAddr);
-auto list = mem.ReadStdList<MyNode>(listAddr);
-auto bucket = mem.ReadStdBucket<MyEntry>(bucketAddr);
-auto map = mem.ReadStdMap<uint32_t, float>(mapAddr);
-auto wstr = mem.ReadStdWString(wstringAddr);
-```
-
-`MemoryReader` は `ReadString()`、`ReadUnicodeString()`、`GetBaseAddress()`、`GetModuleSize()`、`GetPatternAddress()` の便利なラッパーも提供します。
-
-`PluginHelpers.h` のその他のユーティリティ:
-- `WideToNarrow(wstring)` — 安全なwstring→string変換（ASCII損失あり）
-- `GetEntityTypeName(type)` — 列挙から表示名へ（ExpeditionMarker/ExpeditionRemnantを含む）
-- `GetNearbyZoneName(zone)` — ゾーンから表示名へ
-- `GetRarityName(rarity)` / `GetRarityColor(rarity)` — レアリティ表示ヘルパー
-
-### ホストサービス
-
-#### `Log(level, message)`
-ホストのログシステムに書き込みます。レベル: `"Debug"`, `"Info"`, `"Warning"`, `"Error"`
-
-#### `ImGuiContext` (void*)
-ホストのImGuiコンテキスト。`SetContext()` 内で `ImGui::SetCurrentContext()` を呼び出してください。
-
-#### `D3DDevice` (void*)
-ホストの `ID3D11Device*`。キャストしてテクスチャ読み込みに使用してください。
-
----
-
-## 5. データ構造リファレンス
-
-すべての型は `PluginSDK` 名前空間にあります。プラグインは通常 `using namespace PluginSDK;` を追加します。
-
-### `RadarEntity`
-`snapshot->Entities` で利用可能なエンティティごとのデータ:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Id` | `uint32_t` | ユニークなエンティティID |
-| `Address` | `uintptr_t` | メモリアドレス（アイテムAPI呼び出し用） |
-| `EntityDetailsAddress` | `uintptr_t` | エンティティ詳細構造体アドレス |
-| `RenderComponentAddress` | `uintptr_t` | Renderコンポーネントアドレス（ショートカット） |
-| `IsValid` | `bool` | エンティティ有効性フラグ |
-| `entityType` | `EntityTypes` | エンティティカテゴリ |
-| `entitySubtype` | `EntitySubtypes` | エンティティサブカテゴリ |
-| `entityState` | `EntityStates` | エンティティ状態 |
-| `Rarity` | `int` | 0=ノーマル、1=マジック、2=レア、3=ユニーク |
-| `Reaction` | `uint8_t` | 0=敵対、1=中立、2=友好 |
-| `GridPositionX/Y` | `float` | 地形グリッド上の位置 |
-| `TerrainHeight` | `float` | エンティティ位置の地形の高さ |
-| `WorldX/Y/Z` | `float` | ワールド空間の位置 |
-| `ModelBoundsZ` | `float` | モデルの高さ |
-| `Path` | `wstring` | エンティティメタデータパス |
-| `PlayerName` | `wstring` | プレイヤー名（プレイヤーエンティティの場合） |
-| `TgtPath` | `string` | ターゲットパス（ナロー文字列） |
-| `CurrentHP/MaxHP` | `int` | エンティティ体力 |
-| `CurrentES/MaxES` | `int` | エンティティエナジーシールド |
-| `IsSleeping` | `bool` | 遠方エンティティフラグ |
-| `IsChestOpened` | `bool` | チェスト開放状態 |
-| `Zone` | `NearbyZone` | プレイヤーへの近接度 |
-| `ComponentCache` | `EntityComponentCache` | コンポーネントアドレス |
-
-> **重要**: 死亡エンティティ（`EntityState::Useless`）はプラグインに届く前にスナップショットから除去されます。モンスターのHPがゼロになるのを見ることはありません — リストから消えるだけです。`Zone` フィールドを使用してキル（エンティティがInnerCircle/OuterCircleから消えた）と範囲外に出たエンティティ（エンティティがFarゾーンにいた）を区別してください。
-
-### `Buff`
-アクティブなバフ/デバフ:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Name` | `string` | 内部バフ名（例: `"flask_effect_life"`） |
-| `TimeLeft` | `float` | 残り秒数 |
-| `Charges` | `short` | スタック数 |
-| `TotalTime` | `float` | 合計持続時間 |
-
-### `MapData`
-ミニマップ/ラージマップの状態:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `CenterX/Y` | `float` | マップ中心 |
-| `SizeX/Y` | `float` | マップ寸法 |
-| `ShiftX/Y` | `float` | 現在のパンオフセット |
-| `DefaultShiftX/Y` | `float` | デフォルトシフト値 |
-| `Zoom` | `float` | ズームレベル |
-| `Scale` | `float` | マップスケール係数 |
-| `IsVisible` | `bool` | マップが現在表示されている |
-
-### `InventoryInfo` / `InventoryItemInfo`
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Id` | `int` | インベントリID |
-| `TotalBoxesX/Y` | `int` | グリッド寸法 |
-| `Ptr` | `uintptr_t` | インベントリメモリアドレス |
-| `Items` | `vector<InventoryItemInfo>` | インベントリ内のアイテム |
-
-アイテムフィールド: `Address`, `Name`（メタデータパス）, `Path`（Nameと同じ）, `BaseTypeName`（ベースタイプ名、例: "Divine Orb"）, `UniqueName`（Words.datからのユニークアイテム名、例: "Headhunter"、ユニーク以外は空文字列）, `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
-
-### `ExtendedItemModInfo`
-`ReadExtendedItemMods()` の戻り値:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `ImplicitMods` | `vector<ItemModData>` | 暗黙のmod |
-| `ExplicitMods` | `vector<ItemModData>` | 明示的mod |
-| `EnchantMods` | `vector<ItemModData>` | エンチャントmod |
-| `HellscapeMods` | `vector<ItemModData>` | Hellscape mod |
-| `CrucibleMods` | `vector<ItemModData>` | Crucible mod |
-| `Rarity` | `int` | 0=ノーマル、1=マジック、2=レア、3=ユニーク |
-
-### `ItemModData`
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Key` | `string` | mod統計キー |
-| `Values` | `vector<float>` | modロール値 |
-
-### `EntityComponentCache`
-エンティティごとにキャッシュされたコンポーネントアドレス（`RadarEntity.ComponentCache` 経由で利用可能）:
-
-| フィールド | 型 | 存在確認メソッド |
-|-----------|-----|----------------|
-| `RenderAddr` | `uintptr_t` | `HasRender()` |
-| `PositionedAddr` | `uintptr_t` | `HasPositioned()` |
-| `ChestAddr` | `uintptr_t` | `HasChest()` |
-| `PlayerAddr` | `uintptr_t` | `HasPlayer()` |
-| `ShrineAddr` | `uintptr_t` | `HasShrine()` |
-| `LifeAddr` | `uintptr_t` | `HasLife()` |
-| `TargetableAddr` | `uintptr_t` | `HasTargetable()` |
-| `OMPAddr` | `uintptr_t` | `HasOMP()` |
-| `NPCAddr` | `uintptr_t` | `HasNPC()` |
-| `TriggerableBlockageAddr` | `uintptr_t` | `HasTriggerableBlockage()` |
-| `DiesAfterTimeAddr` | `uintptr_t` | `HasDiesAfterTime()` |
-| `BuffsAddr` | `uintptr_t` | `HasBuffs()` |
-| `WorldItemAddr` | `uintptr_t` | `HasWorldItem()` |
-| `AreaTransitionAddr` | `uintptr_t` | `HasAreaTransition()` |
-| `MinimapIconAddr` | `uintptr_t` | `HasMinimapIcon()` |
-| `StatsAddr` | `uintptr_t` | `HasStats()` |
-| `ActorAddr` | `uintptr_t` | `HasActor()` |
-| `AnimatedAddr` | `uintptr_t` | `HasAnimated()` |
-| `BaseAddr` | `uintptr_t` | `HasBase()` |
-| `ChargesAddr` | `uintptr_t` | `HasCharges()` |
-| `ModsAddr` | `uintptr_t` | `HasMods()` |
-| `StackAddr` | `uintptr_t` | `HasStack()` |
-| `TransitionableAddr` | `uintptr_t` | `HasTransitionable()` |
-| `StateMachineAddr` | `uintptr_t` | `HasStateMachine()` |
-
-### `DebugEntityInfo` *(SDK v4)*
-`GetEntityDebugList()` からのエンティティメタデータ:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Id` | `uint32_t` | エンティティID |
-| `Address` | `uintptr_t` | メモリアドレス |
-| `Path` | `string` | メタデータパス |
-| `EntityType` | `int` | エンティティタイプ（`EntityTypes` にキャスト） |
-| `EntitySubType` | `int` | エンティティサブタイプ（`EntitySubtypes` にキャスト） |
-| `EntityState` | `int` | エンティティ状態（`EntityStates` にキャスト） |
-| `Rarity` | `int` | 0=ノーマル、1=マジック、2=レア、3=ユニーク |
-| `Zone` | `NearbyZone` | プレイヤーへの近接度 |
-| `ComponentAddresses` | `vector<pair<string,uintptr_t>>` | すべてのコンポーネント名→アドレスペア |
-
-### `DebugEntityComponents` *(SDK v4)*
-`GetWatchedEntityData()` からの完全なコンポーネントデータ:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `EntityId` | `uint32_t` | このデータが対応するエンティティ |
-| `Valid` | `bool` | データが正常に読み取れたか |
-| `HasLife` / `Life` | `bool` / `DebugLifeComp` | Lifeコンポーネント — `Life.Health`, `Life.EnergyShield`, `Life.Mana`（各 `DebugVital`: `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`） |
-| `HasRender` / `Render` | `bool` / `DebugRenderComp` | 位置（WorldX/Y/Z、GridX/Y）、TerrainHeight、ModelBounds（X/Y/Z） |
-| `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Reaction値、IsFriendlyフラグ |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable、IsHighlightable、IsTargettedByPlayer、HiddenFromPlayer、MeetsQuestState、MeetsItemRequirements |
-| `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Animation Path（string）、Id（uint32） |
-| `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex、IsShapeshifted、StatsItems/StatsBuff（統計ID→値ペアのベクトル） |
-| `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId、AnimationName、ActiveSkills（`DebugActiveSkill` のベクトル）、DeployedCounts[256] |
-| `HasBuffs` / `Buffs` | `bool` / `vector<DebugBuff>` | アクティブバフ: Name、TotalTime、TimeLeft、Charges、FlaskSlot、Effectiveness、SourceEntityId |
-
-### `DebugInventoryData` *(SDK v4)*
-`GetWatchedInventoryData()` からのインベントリ詳細:
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `InventoryId` | `int` | インベントリID（なしの場合-1） |
-| `Address` | `uintptr_t` | インベントリアドレス |
-| `TotalBoxesX/Y` | `int` | グリッド寸法 |
-| `ServerRequestCounter` | `int` | サーバー同期カウンタ |
-| `GridScreenX` / `GridScreenY` | `float` | グリッドUIのスクリーン位置 |
-| `CellSize` | `float` | グリッドセルのピクセルサイズ |
-| `GridValid` | `bool` | グリッドUIデータが有効かどうか |
-| `SlotOccupied` | `vector<bool>` | スロットごとの占有状況 |
-| `Items` | `vector<DebugInventoryItem>` | パス、レアリティ、mod付きアイテム |
-
-### `DebugInventoryItem` *(SDK v4)*
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Address` | `uintptr_t` | アイテムエンティティアドレス |
-| `Path` | `string` | アイテムメタデータパス |
-| `BaseTypeName` | `string` | ベースタイプ名（例: "Divine Orb"） |
-| `UniqueName` | `string` | Words.datからのユニークアイテム名（ユニーク以外は空文字列） |
-| `SlotX` / `SlotY` | `int` | インベントリ内のグリッド位置 |
-| `Rarity` | `int` | 0=ノーマル、1=マジック、2=レア、3=ユニーク |
-| `ItemLevel` | `int` | アイテムレベル |
-| `RequiredLevel` | `int` | 必要キャラクターレベル |
-| `IsIdentified` | `bool` | アイテムが鑑定済みか |
-| `IsCorrupted` | `bool` | アイテムが汚染されているか |
-| `CraftedModCount` | `int` | クラフトmod数 |
-| `ImplicitMods` | `vector<DebugModInfo>` | 暗黙のmod |
-| `ExplicitMods` | `vector<DebugModInfo>` | 明示的mod |
-| `EnchantMods` | `vector<DebugModInfo>` | エンチャントmod |
-| `HellscapeMods` | `vector<DebugModInfo>` | Hellscape mod |
-
-### `DebugActiveSkill` *(SDK v4)*
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Name` | `string` | スキル名 |
-| `UseStage` | `int` | 現在の使用ステージ |
-| `CastType` | `int` | キャストタイプ |
-| `TotalUses` | `int` | 合計使用回数 |
-| `TotalCooldownTimeInMs` | `int` | クールダウン（ミリ秒） |
-| `CanBeUsed` | `bool` | スキルが現在使用可能か |
-
-### `DebugBuff` *(SDK v4)*
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Name` | `string` | 内部バフ名 |
-| `TotalTime` | `float` | 合計持続時間 |
-| `TimeLeft` | `float` | 残り秒数 |
-| `Charges` | `short` | スタック数 |
-| `FlaskSlot` | `short` | フラスコスロットインデックス |
-| `Effectiveness` | `short` | バフ効果 |
-| `SourceEntityId` | `uint32_t` | このバフを適用したエンティティ |
-
-### `DebugModInfo` *(SDK v4)*
-
-| フィールド | 型 | 説明 |
-|-----------|-----|------|
-| `Name` | `string` | mod表示名 |
-| `StatKey` | `string` | 統計キー識別子 |
-| `AffixName` | `string` | 接辞名 |
-| `GenerationType` | `int` | 1=Prefix、2=Suffix、3=Implicit |
-| `Value0` | `float` | 第一値（なしの場合NaN） |
-| `Value1` | `float` | 第二値（なしの場合NaN） |
-
-### `UiElementData` *(SDK v5)*
-
-> *(Translation pending)*
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Valid` | `bool` | Whether the read succeeded |
-| `X` / `Y` | `float` | Element position |
-| `Width` / `Height` | `float` | Element size |
-| `ScaleX` / `ScaleY` | `float` | Scale factors |
-| `IsVisible` | `bool` | Visibility flag |
-| `IsEnabled` | `bool` | Enabled flag |
-| `ChildCount` | `int` | Number of children |
-| `ParentAddr` | `uintptr_t` | Parent element address |
-| `SelfAddr` | `uintptr_t` | Self pointer |
-
-### Component Data Structs *(SDK v5)*
-
-All component reader functions return structs with a `Valid` field. See the English guide for full field listings of all 22 structs (`PluginLifeData`, `PluginRenderData`, `PluginPositionedData`, `PluginTargetableData`, `PluginChestData`, `PluginShrineData`, `PluginStackData`, `PluginChargesData`, `PluginPlayerData`, `PluginAnimatedData`, `PluginTransitionableData`, `PluginTriggerableBlockageData`, `PluginMinimapIconData`, `PluginStateMachineData`, `PluginBaseData`, `PluginModsData`, `PluginStatsData`, `PluginBuffsData`, `PluginActorData`, `PluginNpcData`, `PluginDiesAfterTimeData`).
-
-### 列挙型
-
-**`EntityTypes`**: Unidentified(0), Chest(1), NPC(2), Player(3), Shrine(4), Monster(5), DeliriumBomb(6), DeliriumSpawner(7), OtherImportantObjects(8), Item(9), Renderable(10), AreaTransition(11), ExpeditionMarker(12), ExpeditionRemnant(13)
-
-**`EntitySubtypes`**: _Unidentified(0), _None(1), PlayerSelf(2), PlayerOther(3), ChestWithMagicRarity(4), ChestWithRareRarity(5), ExpeditionChest(6), BreachChest(7), Strongbox(8), SpecialNPC(9), POIMonster(10), PinnacleBoss(11), WorldItem(12), InventoryItem(13)
-
-**`EntityStates`**: None(0), Useless(1), PlayerLeader(2), MonsterFriendly(3), PinnacleBossHidden(4)
-
-**`NearbyZone`**: None(0), InnerCircle(1, 約60グリッドユニット), OuterCircle(2, 約120グリッドユニット), Far(3)
-
-**`GameStateTypes`**: AreaLoadingState(0), ChangePasswordState(1), CreditsState(2), EscapeState(3), InGameState(4), PreGameState(5), LoginState(6), WaitingState(7), CreateCharacterState(8), SelectCharacterState(9), DeleteCharacterState(10), LoadingState(11), GameNotLoaded(12)
-
----
-
-## 6. プラグインでのImGui使用
-
-### 共有コンテキスト
-ホストとプラグインは同じImGuiコンテキストを共有します。`SetContext()` メソッドで以下を**必ず**呼び出してください:
-```cpp
-ImGui::SetCurrentContext(static_cast<ImGuiContext*>(m_Context->ImGuiContext));
-```
-
-### ウィンドウID
-ホストや他のプラグインとの競合を避けるため、常にユニークなウィンドウIDを使用してください:
-```cpp
-ImGui::Begin("My Window##MyPluginName", &showWindow);
-```
-
-### 利用可能な機能
-- ウィンドウ、タブ、ツリー、テーブル、描画リスト
-- D3D11デバイスによるテクスチャ読み込み
-- `ImGui::GetBackgroundDrawList()` によるオーバーレイレンダリング
-- `#include "imgui/IconsFontAwesome6.h"` によるFontAwesome 6アイコン（例: `ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT`）
-
-### オーバーレイレンダリング *(SDK v2)*
-`WorldToScreen()` を使用してエンティティ位置にラベル/図形を描画します:
-```cpp
-float sx, sy;
-if (m_Context->WorldToScreen(entity.WorldX, entity.WorldY, entity.WorldZ, &sx, &sy)) {
-    auto* drawList = ImGui::GetBackgroundDrawList();
-    drawList->AddText(ImVec2(sx, sy - 20), IM_COL32(255, 255, 0, 255), "Monster");
-    drawList->AddCircleFilled(ImVec2(sx, sy), 4.0f, IM_COL32(255, 0, 0, 255));
-}
-```
-
-### オーバーレイモード
-ホストにオーバーレイモードへの移行を要求するには、`WantsOverlay()` をオーバーライドして `true` を返します:
-```cpp
-bool WantsOverlay() override { return m_OverlayEnabled; }
-```
-オーバーレイモードでは、ホストウィンドウは透明でゲーム上に配置されます。`DrawUI()` の呼び出しはゲーム画面に直接レンダリングされます。
-
-### ドラッグ可能オーバーレイパターン *(SDK v4)*
-
-ホストオーバーレイは `WS_EX_TRANSPARENT` を使用して、メニューが非表示の時にウィンドウをクリックスルーにします。これはImGuiウィンドウがメニューが表示されていない限り**マウス入力を受け取れない**ことを意味します。ドラッグ可能なオーバーレイウィンドウ（組み込みのVitals Overlayのような）を作成するには、このデュアルモードパターンを使用してください:
-
-```cpp
-#include "imgui/IconsFontAwesome6.h"
-
-void MyPlugin::RenderOverlay() {
-    bool menuVisible = m_Context->IsMenuVisible ? m_Context->IsMenuVisible() : false;
-
-    if (menuVisible) {
-        // === ドラッグモード ===
-        // 背景、ドラッグヒント、インタラクティブコントロール付きウィンドウ
-        ImGui::SetNextWindowPos(ImVec2(m_PosX, m_PosY), ImGuiCond_Appearing);
-        ImGui::SetNextWindowBgAlpha(m_Alpha);
-
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar |
-            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoFocusOnAppearing;
-
-        ImGui::Begin("##MyOverlay", nullptr, flags);
-
-        // Drag hint (the entire window is draggable since there's no title bar)
-        ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f),
-            ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT " Drag to reposition");
-        ImGui::Spacing();
-
-        // ... your content here (tabs, text, icons, buttons — all interactive) ...
-
-        // Persist position when user drags the window
-        ImVec2 pos = ImGui::GetWindowPos();
-        if (pos.x != m_PosX || pos.y != m_PosY) {
-            m_PosX = pos.x;
-            m_PosY = pos.y;
-            // Save to settings on next SaveSettings() call
-        }
-
-        ImGui::End();
-    }
-    else {
-        // === 非インタラクティブモード ===
-        // 静的オーバーレイ — ドラッグなし、マウスインタラクションなし
-        ImGui::SetNextWindowPos(ImVec2(m_PosX, m_PosY));
-        ImGui::SetNextWindowBgAlpha(m_Alpha);
-
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar |
-            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoFocusOnAppearing |
-            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-            ImGuiWindowFlags_NoInputs;
-
-        ImGui::Begin("##MyOverlay", nullptr, flags);
-        // ... your content here (display-only, no interactive controls) ...
-        ImGui::End();
-    }
-}
-```
-
-**キーポイント:**
-- `ImGuiCond_Appearing` は最初の表示時にのみ位置を設定し、その後ImGuiがドラッグ位置を追跡します
-- `NoTitleBar` + `NoMove` なし = ウィンドウは空いた領域からドラッグ可能（ImGuiのデフォルト動作）
-- 非インタラクティブモードの `NoInputs` は `WS_EX_TRANSPARENT` を通じたフォーカス奪取を防止します
-- 後方互換性のため `IsMenuVisible` ポインタの null チェックを常に行ってください: `m_Context->IsMenuVisible ? m_Context->IsMenuVisible() : false`
-- セッション間で位置が保持されるよう設定ファイルに位置を保存してください
-
----
-
-## 7. 設定の永続化
-
-### 推奨パターン
-```cpp
-void OnEnable(bool isGameOpened) override {
-    LoadSettings();  // Load from Plugins/YourPlugin/config/settings.txt
-}
-
-void SaveSettings() override {
-    // Write to Plugins/YourPlugin/config/settings.txt
-    // The host calls this periodically and on shutdown
-}
-```
-
-### ファイルの場所
-設定は `<PluginDirectory>/config/` に保存します:
-```cpp
-std::filesystem::path settingsPath =
-    std::filesystem::path(m_Directory) / "config" / "settings.txt";
-```
-
-### シンプルなキー・バリュー形式
-多くの設定を持つプラグインには、シンプルなキー=値のテキスト形式が適しています:
-```cpp
-// Save
-std::ofstream file(configDir / "settings.txt");
-file << "ShowOverlay=" << (m_Settings.ShowOverlay ? 1 : 0) << "\n";
-file << "WindowAlpha=" << m_Settings.WindowAlpha << "\n";
-file << "PosX=" << m_Settings.PosX << "\n";
-file << "PosY=" << m_Settings.PosY << "\n";
-
-// Load
-std::ifstream file(settingsPath);
-std::string line;
-while (std::getline(file, line)) {
-    auto eq = line.find('=');
-    if (eq == std::string::npos) continue;
-    std::string key = line.substr(0, eq);
-    std::string val = line.substr(eq + 1);
-    if (key == "ShowOverlay") m_Settings.ShowOverlay = (val == "1");
-    else if (key == "WindowAlpha") m_Settings.WindowAlpha = std::stof(val);
-    else if (key == "PosX") m_Settings.PosX = std::stof(val);
-    else if (key == "PosY") m_Settings.PosY = std::stof(val);
-}
-```
-
----
-
-## 8. よくあるレシピ
-
-### プレイヤーHPパーセンテージの取得
-```cpp
-auto vitals = m_Context->GetPlayerVitals();
-int hpPercent = vitals.HPPercent; // 0-100
-```
-
-### インナーサークル内のすべてのモンスターをリスト
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-for (auto& e : snapshot->Entities) {
-    if (e.entityType == EntityTypes::Monster &&
-        e.Zone == NearbyZone::InnerCircle) {
-        // e.CurrentHP, e.Path, e.WorldX/Y/Z...
-    }
-}
-```
-
-### プレイヤーが特定のバフを持っているか確認
-```cpp
-auto vitals = m_Context->GetPlayerVitals();
-for (auto& buff : vitals.Buffs) {
-    if (buff.Name == "flask_effect_life") {
-        // buff.TimeLeft, buff.Charges...
-    }
-}
-```
-
-### 現在のエリア情報を取得
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-std::string area = snapshot->CurrentAreaName;
-bool isTown = snapshot->IsTown;
-int level = snapshot->CurrentAreaLevel;
-```
-
-### エンティティのワールド位置にテキストを描画 *(SDK v2)*
-```cpp
-for (auto& e : snapshot->Entities) {
-    if (e.entityType != EntityTypes::Monster) continue;
-    float sx, sy;
-    if (m_Context->WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, &sx, &sy)) {
-        auto* dl = ImGui::GetBackgroundDrawList();
-        dl->AddText(ImVec2(sx, sy - 15), IM_COL32(255, 255, 0, 255), "Monster");
-    }
-}
-```
-
-### インベントリからアイテムmodを読み取る
-```cpp
-// First, request an inventory scan (call periodically, e.g. every 2s)
-m_Context->RequestInventoryScan(-1);
-
-// Then read from snapshot (next frame)
-auto snapshot = m_Context->GetSnapshot();
-for (auto& inv : snapshot->Inventories) {
-    for (auto& item : inv.Items) {
-        auto mods = m_Context->ReadExtendedItemMods(item.Address);
-        // mods.ExplicitMods, mods.ImplicitMods...
-    }
-}
-```
-
-### タイプ別エンティティ数のカウント
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-int monsters = 0, items = 0;
-for (auto& e : snapshot->Entities) {
-    if (e.entityType == EntityTypes::Monster) monsters++;
-    if (e.entityType == EntityTypes::Item) items++;
-}
-```
-
-### エリア変更の検出
-```cpp
-static uint64_t lastAreaChange = 0;
-auto snapshot = m_Context->GetSnapshot();
-if (snapshot->AreaChangeCounter != lastAreaChange) {
-    lastAreaChange = snapshot->AreaChangeCounter;
-    // Area changed! Reset state...
-}
-```
-
-### ローディング画面かどうかの確認
-```cpp
-if (m_Context->GetCurrentState() == GameStateTypes::AreaLoadingState) {
-    // Currently loading...
-}
-```
-
-### モンスターキルの検出（消失ベース）
-死亡エンティティはスナップショットからフィルタリングされる（`EntityState::Useless`）ため、HPが0になることは検出できません。代わりに、エンティティをIDで追跡し、近くのゾーンから消えた時を検出してください:
-
-```cpp
-// In your tracker class:
-struct TrackedEntity {
-    uint32_t Id;
-    int Rarity;
-    PluginSDK::NearbyZone Zone;
+#define PLUGIN_EXPORTS
+#include "POEFixer/plugin_sdk/PluginSDK.h"
+
+class HelloPlugin : public PluginSDK::Plugin {
+public:
+    const char* GetName() const override { return "Hello"; }
+    void OnEnable(bool) override { ctx()->Log.Info("Hello, world"); }
 };
 
-std::unordered_map<uint32_t, TrackedEntity> m_PrevEntities;
+extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
+extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+```
 
-void DetectKills(const std::vector<PluginSDK::RadarEntity>& entities) {
-    std::unordered_set<uint32_t> currentIds;
+`Plugins/Hello/Hello.dll`としてビルドし、ホストを再起動して、**Plugins**タブから有効化します。
 
-    // Update tracking map with current monsters
-    for (const auto& e : entities) {
-        if (e.entityType != EntityTypes::Monster) continue;
-        if (e.entityState == EntityStates::MonsterFriendly) continue;
-        currentIds.insert(e.Id);
-        m_PrevEntities[e.Id] = { e.Id, e.Rarity, e.Zone };
+---
+
+## 3. プロジェクトの設定
+
+`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`を標準テンプレートとして使用してください。必須の設定:
+
+- **構成タイプ:** DynamicLibrary
+- **プラットフォームツールセット:** v143 (Visual Studio 2022)
+- **文字セット:** Unicode
+- **言語標準:** `stdcpp20`
+- **ランタイムライブラリ:** `MultiThreadedDLL` (Release) / `MultiThreadedDebugDLL` (Debug)。ホストと一致させる必要があります。
+- **プリプロセッサ定義:** `PLUGIN_EXPORTS;NDEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS`
+- **追加のインクルードディレクトリ:** `$(SolutionDir)POEFixer`
+- **出力ディレクトリ:** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
+- **ターゲット名:** フォルダ名と一致させる必要があります (`Plugins/MyPlugin/` → `MyPlugin.dll`)
+
+ホストは`Plugins/`内の各サブフォルダをスキャンし、`<FolderName>.dll`を探します。DLLは次の3つのシンボルをエクスポートする必要があります。
+
+- `CreatePlugin` — ファクトリ。`PluginSDK::Plugin*`を返します。
+- `DestroyPlugin` — デストラクタ。`PluginSDK::Plugin*`を受け取ります。
+- `PluginSDK_AttachHost` — `Context`の配線を行います。`PluginSDK.h`内で定義されており、`PLUGIN_EXPORTS`が設定されると自動的に出力されます。
+
+推奨されるソースレイアウト:
+
+```
+Plugins/YourPlugin/
+  YourPlugin.vcxproj
+  YourPlugin.vcxproj.filters
+  src/
+    YourPlugin.cpp        // class YourPlugin : public PluginSDK::Plugin
+    YourPluginSettings.h  // Save()/Load() POCO
+  config/                 // runtime-created by SaveSettings()
+    settings.json
+```
+
+`Directory()`はホストEXEのディレクトリを起点とする絶対UTF-8パスを返します。自分でEXEパスを前置する必要はありません。ディレクトリ文字列は`PluginSDK::Plugin`内で値として保持されているため、ホストのコンテナ再配置やリロードサイクルを経てもライフタイムの懸念なく維持されます。
+
+ImGuiを描画したい場合は、`<ClCompile>`に以下も追加してください(ホストもこれらをリンクしますが、プラグイン側のImGuiはDLLごとに独立しています)。
+
+```
+..\..\POEFixer\imgui\imgui.cpp
+..\..\POEFixer\imgui\imgui_draw.cpp
+..\..\POEFixer\imgui\imgui_tables.cpp
+..\..\POEFixer\imgui\imgui_widgets.cpp
+```
+
+`OnEnable`では、ホストのImGuiコンテキストにアタッチします。
+
+```cpp
+if (ctx()->ImGuiContext)
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+```
+
+---
+
+## 4. ライフサイクルフック
+
+`PluginSDK::Plugin`は仮想基底クラスです。プラグインで以下をオーバーライドします(おおむね呼び出し順)。
+
+| メソッド | 呼び出されるタイミング | 一般的な用途 |
+|---|---|---|
+| `const char* GetName() const` | 構築直後に一度 | プラグインの表示名を返す |
+| `void OnEnable(bool isGameAttached)` | ユーザーがプラグインを有効化したとき(または永続化されていた場合は起動時) | 設定の読み込み、イベント購読、ImGuiコンテキストへのアタッチ |
+| `void DrawSettings()` | プラグインの設定パネルが開いている間、毎フレーム | 設定用のImGuiコントロール |
+| `void DrawUI()` | プラグインが有効な間、毎フレーム | ImGuiオーバーレイ描画 (ゲームオーバーレイには`ImGui::GetBackgroundDrawList()`を使用) |
+| `bool WantsOverlay() const` | 毎フレームポーリング | ホストをオーバーレイ (クリックスルー) モードにしたい場合に`true`を返す |
+| `void SaveSettings()` | 定期的 (~5秒) および無効化時 | 設定をディスクに永続化 |
+| `void OnDisable()` | ユーザーが無効化したとき、またはホストシャットダウン時 | リソース解放、イベント購読解除 |
+
+必須なのは`GetName`のみです。それ以外は安全なデフォルト実装があります。
+
+ホストは`CreatePlugin`の直後に`GetSDKVersion()` (基底に定義されているのでオーバーライド禁止) を呼び出し、プラグインとホストの一致を検証します。不一致の場合、プラグインは拒否されます。
+
+---
+
+## 5. Context
+
+`ctx()`は`const PluginSDK::Context*`を返し、10個のサービスの集合体です。
+
+```cpp
+struct Context {
+    GameService       Game;        // snapshot, state flags, screen size
+    EntitiesService   Entities;    // enumerate, find-by-id, watch
+    ComponentsService Components;  // 21 component readers + collection enumerators
+    InventoryService  Inventory;   // scan + iterate + per-item helpers
+    UiService         Ui;          // tree walk, FindPanelByStringId, screen-rect
+    RenderService     Render;      // WorldToScreen + isometric map projection
+    TerrainService    Terrain;     // walkable grid (RAII), height, TGT locations
+    MemoryService     Memory;      // direct memory primitives (last resort)
+    LogService        Log;         // Debug/Info/Warn/Error
+    EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    void* ImGuiContext;            // pass to ImGui::SetCurrentContext
+    void* D3DDevice;               // ID3D11Device* for texture loading
+};
+```
+
+ひと目で各サービスの用途がわかる一覧:
+
+| サービス | 何のために使うか |
+|---|---|
+| `GameService`       | スナップショット、状態フラグ、画面・ウィンドウ情報 |
+| `EntitiesService`   | 列挙、IDによる検索、ライフサイクルの監視 |
+| `ComponentsService` | 21個のReader + 4個のEnumerator + 約10個の便利ヘルパー |
+| `InventoryService`  | スキャン、列挙、アイテムごとのMod読み取り |
+| `UiService`         | ツリーウォーク、`FindPanelByStringId`、`ComputeScreenRect` |
+| `RenderService`     | `WorldToScreen`、`GridTo{Large,Mini}Map`、変換 |
+| `TerrainService`    | 歩行可能グリッド・高さグリッド (RAII)、TGT locations |
+| `MemoryService`     | RPMプリミティブ — 上位APIが該当しない場合のみ |
+| `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
+| `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+
+`ctx()`はホストが`OnEnable`を呼んだ瞬間から`OnDisable`が戻るまで有効です。ホットリロードやDLLアンロード境界をまたいで`ctx()`をキャッシュしないでください。
+
+---
+
+## 6. ゲーム状態の読み取り
+
+`ctx()->Game.GetSnapshot()`は値型の`Snapshot`を返します。これは現在のフレームの不変ビュー全体です。`GetSnapshot()`は`abi->entities.enumerate`をたどり、戻る前に`snap.Entities`を構築するため、コストは近傍エンティティの数に応じてスケールします。フレームごとに1回だけ呼び出して再利用してください。
+
+```cpp
+PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
+if (snap.State != PluginSDK::GameState::InGame) return;
+
+ctx()->Log.Info(snap.CurrentAreaName.c_str());
+if (snap.IsTown || snap.IsHideout) return;  // safe area
+
+// snap.Vitals.HPPercent, snap.Vitals.MaxES, snap.Vitals.IsPaused
+// snap.Player.GridPositionX, snap.Player.Path (wstring), snap.Player.Components
+// snap.Entities is a std::vector<Entity> — every nearby entity, fully populated
+// snap.LargeMap / snap.MiniMap — visibility + projection inputs
+// snap.AreaChangeCounter — increments each portal transition
+```
+
+スナップショットが直接持つもの(追加のサービス呼び出し不要):
+- 状態とフラグ: `State`, `IsAttached`, `IsWindowValid`, `GameWindowForeground`, `IsTown`, `IsHideout`, `IsPaused`, `IsSkillTreeVisible`。
+- エリア: `CurrentAreaName`, `CurrentAreaHash`, `CurrentAreaLevel`, `AreaChangeCounter`。
+- ワールド: `Player` (完全な`Entity`), `Entities` (完全な`std::vector<Entity>`), `Vitals`, `LargeMap`, `MiniMap`, `WorldToScreenMatrix[16]`。
+- ウィンドウ: `ScreenWidth`, `ScreenHeight`, `ProcessId`, `GameWindow`, `LastUpdateTime`, `WorldToGridConvertor`。
+
+スナップショットに**含まれないもの** — サービス経由で取得します: インベントリの内容 (`InventoryService`)、バフ (`ComponentsService::EnumerateBuffs`)、アイテムごとのModリスト (`InventoryService::ReadItemMods`)、UIパネル (`UiService`)。
+
+フルスナップショットが不要なときの軽量ヘルパー:
+
+```cpp
+if (ctx()->Game.IsInGame())       { ... }
+if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
+if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
+HWND hw = ctx()->Game.GetGameWindow();
+DWORD pid = ctx()->Game.GetProcessId();
+PluginSDK::GameState st = ctx()->Game.GetState();
+```
+
+---
+
+## 7. コンポーネントの読み取り
+
+エンティティは`entity.Components`(`uintptr_t`アドレスからなる`ComponentAddresses`構造体)を介してコンポーネントを公開します。それぞれのアドレスを対応する`ComponentsService::Read*`に渡すと値型のスナップショットが得られます。
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (!e.Components.HasLife()) continue;
+    PluginSDK::Life life = ctx()->Components.ReadLife(e.Components.Life);
+    if (life.Valid && life.Health.Current > 0) {
+        ctx()->Log.Info("alive monster");
+    }
+}
+```
+
+コンポーネントReaderは**21個**あります: `ReadLife`, `ReadRender`, `ReadPositioned`, `ReadTargetable`, `ReadChest`, `ReadShrine`, `ReadStack`, `ReadCharges`, `ReadPlayer`, `ReadAnimated`, `ReadTransitionable`, `ReadTriggerableBlockage`, `ReadMinimapIcon`, `ReadStateMachine`, `ReadBase`, `ReadMods`, `ReadStats`, `ReadBuffs`, `ReadActor`, `ReadNpc`, `ReadDiesAfterTime`。
+
+`ComponentAddresses`自体は24個のスロットを保持します。上記21個に加えて3つのマーカー (`Buffs`, `WorldItem`, `AreaTransition`) と`OMP` (ホスト内部用) です。`Buffs`は存在マーカーで、実際のバフリストは`EnumerateBuffs`から取得します。`WorldItem` / `AreaTransition`は実際のコンポーネントというよりエンティティタイプのマーカーです。すべてのスロットには対応する`HasX()`述語が`ComponentAddresses`に存在します。
+
+可変サイズデータを持つコンポーネント用のコレクション形式Reader:
+
+```cpp
+auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            // std::vector<Buff>
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
+auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
+auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+```
+
+便利ヘルパー (一発呼び出し — 内部で`Read*`を呼び出します):
+
+```cpp
+float hpPct  = ctx()->Components.GetHealthPercent(e.Components.Life);
+bool  alive  = ctx()->Components.IsAlive(e.Components.Life);
+float esPct  = ctx()->Components.GetEsPercent(e.Components.Life);
+float mpPct  = ctx()->Components.GetManaPercent(e.Components.Life);
+int   rarity = ctx()->Components.GetItemRarity(e.Components.Mods);
+bool  ident  = ctx()->Components.IsItemIdentified(e.Components.Mods);
+int   stack  = ctx()->Components.GetStackCount(e.Components.Stack);
+bool  open   = ctx()->Components.IsChestOpened(e.Components.Chest);
+std::string name = ctx()->Components.GetPlayerName(e.Components.Player);
+float wx, wy, wz;
+if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
+```
+
+返される構造体すべてに`Valid`フラグがあり、「コンポーネントアドレスが0、または読み取り失敗」を例外を使わずに扱えます。すでに親構造体 (`Life`, `Mods`, …) を持っている場合は、ヘルパーを再度呼び出すのではなく、そのフィールドに直接アクセスしてください。ヘルパーは呼び出しのたびにコンポーネントを再読込します。
+
+### Entityのフィールド
+
+すべての`Entity` (`snap.Player`や`snap.Entities`のメンバーを含む) は同じフィールドセットを持ちます。
+
+| グループ | フィールド |
+|---|---|
+| Identity | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
+| Classification | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
+| Position | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
+| Quick vitals | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (合計値だけが必要なら`ReadLife`を回避できます) |
+| Strings | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, asset path) |
+| State | `IsSleeping`, `IsChestOpened` |
+| Components | `Components` (`ComponentAddresses`サブ構造体) |
+
+### 特定のエンティティを監視する
+
+複数フレームにわたって1つのエンティティを追跡したい (例: プレイヤーが開けている宝箱) ものの、毎フレーム全エンティティリストをスキャンしたくない場合は、watchを登録します。
+
+```cpp
+ctx()->Entities.Watch(entityId);
+// ...later:
+if (auto opt = ctx()->Entities.GetWatchedComponents(entityId)) {
+    PluginSDK::ComponentAddresses comps = *opt;
+    PluginSDK::Life l = ctx()->Components.ReadLife(comps.Life);
+}
+bool active = ctx()->Entities.IsWatched(entityId);
+ctx()->Entities.Unwatch(entityId);
+```
+
+`FindById(id)`は単発の検索用に`std::optional<Entity>`を返します。`GetPlayer()`は常にローカルプレイヤーを返します。
+
+---
+
+## 8. インベントリ
+
+`ctx()->Inventory.Scan(inventoryId)`はホスト側の再スキャンをトリガします。`-1`を渡すとすべてのインベントリをスキャンします。
+
+```cpp
+ctx()->Inventory.Scan(-1);
+std::vector<PluginSDK::Inventory> all = ctx()->Inventory.GetAll();
+
+for (const auto& inv : all) {
+    const char* name = ctx()->Inventory.GetName(inv.InventoryId);
+    ctx()->Log.Info(name);
+    for (const auto& item : inv.Items) {
+        ctx()->Log.Info(item.BaseTypeName.c_str());
+        // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
+        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
+        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
+        // item.Address — entity address for direct lookups below
+    }
+}
+```
+
+各`Inventory`は、画面上のどこにインベントリが描画されているかを示す`Grid`構造体も公開します。
+
+```cpp
+if (inv.Grid.Valid) {
+    float originX = inv.Grid.GridScreenX;
+    float originY = inv.Grid.GridScreenY;
+    float cell    = inv.Grid.CellSize;
+    // Slot (x, y) screen-space top-left = (originX + x*cell, originY + y*cell)
+}
+```
+
+IDで単一のインベントリを取得するには (`Items`がすでに構築された同じ構造体を返します):
+
+```cpp
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+```
+
+ラップ構造体なしでアイテムベクタだけが欲しい場合:
+
+```cpp
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+```
+
+### アイテムMod: 2つのAPI、2つのスコープ
+
+`ComponentsService::ReadMods(addr)`が返すのは要約フラグのみです (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`)。種類ごとのModリストは**含まれません**。
+
+完全な情報 (要約 + Modリスト) が必要なら、`InventoryService::ReadItemMods(entityAddr)`を使ってください。
+
+```cpp
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(item.Address);
+if (!im.Valid) return;
+// Same summary fields as the Mods component, plus:
+for (const auto& m : im.ImplicitMods)  { ... }   // std::vector<Mod>
+for (const auto& m : im.ExplicitMods)  { ... }
+for (const auto& m : im.EnchantMods)   { ... }
+for (const auto& m : im.HellscapeMods) { ... }
+for (const auto& m : im.CrucibleMods)  { ... }
+```
+
+すでにアイテムアドレスを保持している場合に再スキャンよりも安価なエンティティごとの直接読み取り:
+
+```cpp
+int          rarity = ctx()->Inventory.ReadItemRarity(item.Address);
+int          stack  = ctx()->Inventory.ReadItemStackCount(item.Address);
+std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
+std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
+std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
+```
+
+---
+
+## 9. UIツリー
+
+ゲームのUIツリーは`uintptr_t`の要素アドレスとして公開されています。ルートから開始し、子をたどり、要素フィールドを読み取ります。
+
+`StringId`で既知のパネルを探すきれいな方法:
+
+```cpp
+uintptr_t gameUiRoot = ctx()->Ui.GetGameUiRoot();
+uintptr_t invPanel   = ctx()->Ui.FindPanelByStringId(gameUiRoot, "Inventory");
+if (invPanel && ctx()->Ui.IsVisible(invPanel)) {
+    // panel is on-screen
+}
+```
+
+StringIdがわからない場合の手動ツリーウォーク:
+
+```cpp
+uintptr_t root = ctx()->Ui.GetUiRoot();
+PluginSDK::UiElement e = ctx()->Ui.Read(root);
+ctx()->Log.Info(("children=" + std::to_string(e.ChildCount)).c_str());
+
+for (uintptr_t child : ctx()->Ui.GetChildren(root)) {
+    std::string sid = ctx()->Ui.GetStringId(child);
+    if (sid == "InventoriesPanel") { /* found it */ }
+}
+
+// Or use a known index path:
+int path[] = { 5, 1, 2, 0 };
+uintptr_t logInButton = ctx()->Ui.FollowPath(root, path, 4);
+
+// Compute screen-space rect (post-scale, post-transform):
+float x, y, w, h;
+if (ctx()->Ui.ComputeScreenRect(invPanel, x, y, w, h)) {
+    // draw an overlay box at (x,y,w,h)
+}
+
+// Get displayed text:
+std::string label = ctx()->Ui.GetText(child);
+
+int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
+```
+
+`StringId`値はゲーム側で安定した識別子です。存在する場合はハードコードされたパスよりも優先してください。
+
+---
+
+## 10. レンダーと投影
+
+3つの投影ヘルパー、2つの座標系。
+
+**透視投影 (3Dワールド → 画面)** — ゲームがワールド内のオブジェクトを描画するのと同じ投影。ネームプレート、デバッグマーカー、ターゲットインジケータに向いています。
+
+```cpp
+float sx, sy;
+if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
+    ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, IM_COL32(255,0,0,255));
+}
+```
+
+**アイソメトリック (グリッド → ミニマップ)** — 大マップやミニマップに描画するレーダースタイルのオーバーレイ用。可視マップのズーム、パン、回転を尊重します。
+
+```cpp
+if (!snap.LargeMap.IsVisible) return;
+for (const auto& e : snap.Entities) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+        ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
+    }
+}
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+```
+
+バッチ処理 (エンティティごとの関数呼び出しをスキップ) には、変換を一度取得してインライン投影します。
+
+```cpp
+PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
+if (t.IsVisible) {
+    // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
+    // sx = t.CenterX + (dx - dy) * t.ScaleX;
+    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+}
+// And ctx()->Render.GetMiniMapTransform() for the minimap.
+```
+
+これらの呼び出しのみで構築されたレーダーの動作例は`Plugins/Radar/src/Radar.cpp`を参照してください。
+
+---
+
+## 11. 地形と歩行可能グリッド
+
+歩行可能グリッドはタイルあたり4ビットのビットマップで、プレイヤーが踏める地形セルを示します。ホストはエリア変更ごとにこれを更新し、プラグインはプラグインが解放するまで存続する安定したハンドル (RAII経由) を受け取ります。
+
+```cpp
+PluginSDK::WalkableGridHandle h = ctx()->Terrain.GetWalkableGrid();
+if (h.Valid()) {
+    const uint8_t* data       = h.Data();
+    const int      w          = h.Width();
+    const int      height     = h.Height();
+    const size_t   sizeBytes  = h.SizeBytes();   // (w * height) / 2
+    // POE2 packs two cells per byte:
+    //   gx & 1 == 0  →  low nibble  (data[gy * (w/2) + gx/2] & 0x0F)
+    //   gx & 1 == 1  →  high nibble ((data[gy * (w/2) + gx/2] >> 4) & 0x0F)
+    // Non-zero nibble = walkable.
+    //
+    // Always bound your byte index against sizeBytes — the host enforces an
+    // atomic snapshot, but defense-in-depth has caught at least one real bug.
+}
+// h is RAII — destructor releases the host reference automatically.
+```
+
+`HeightGridHandle`は同じ形状ですが、タイルあたり1つの`float`を保持します (`Data()`は`const float*`、加えて`ElementCount()`と`SizeBytes()`)。
+
+**ハンドル更新のために`OnAreaChange`を購読しないでください。** イベントはホストワーカーがエリア変更を検出したときに発火しますが、新しい歩行可能グリッドがまだパースされていない場合があります。1〜2フレームの間、古いポインタを保持してしまいます。代わりに、`DrawUI`内でフレームごとにポーリングしてください。
+
+```cpp
+auto current = ctx()->Terrain.GetWalkableGrid();
+if (current.Data() != m_walkable.Data()) {
+    m_walkable = std::move(current);   // swap when the host re-parses
+}
+```
+
+これは安価です (ABI呼び出し1回 + ポインタ比較1回)。プロダクションバージョンは`Plugins/Radar/src/Radar.cpp`を参照してください。
+
+他の地形アクセサ:
+
+```cpp
+bool  ok        = ctx()->Terrain.IsWalkable(gx, gy);
+float worldZ    = ctx()->Terrain.GetTerrainHeight(gx, gy);
+float worldToG  = ctx()->Terrain.GetWorldToGridConvertor();
+
+ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
+    // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
+    return true;  // continue
+});
+```
+
+---
+
+## 12. イベント
+
+ホストが発火するイベントを購読します。各`Subscribe`は`Token`を返し、後で`Unsubscribe`に渡せます。`EventsService`のデストラクタ (プラグインが無効化またはアンロードされたときに発火) は残っているものを自動解放するので、厳密には手動で`Unsubscribe`する*必要*はありませんが、礼儀として推奨されます。
+
+```cpp
+class MyPlugin : public PluginSDK::Plugin {
+    PluginSDK::EventsService::Token m_areaTok{};
+    PluginSDK::EventsService::Token m_frameTok{};
+
+public:
+    void OnEnable(bool) override {
+        auto& ev = const_cast<PluginSDK::EventsService&>(ctx()->Events);
+
+        m_areaTok = ev.OnAreaChange([this]{
+            ctx()->Log.Info("area changed");
+        });
+
+        m_frameTok = ev.OnFrame([this]{
+            // called every frame; keep work cheap
+        });
+
+        ev.OnGameAttached([this]{ ctx()->Log.Info("game attached"); });
+        ev.OnGameDetached([this]{ ctx()->Log.Info("game detached"); });
     }
 
-    // Disappeared from InnerCircle/OuterCircle = killed
-    for (auto it = m_PrevEntities.begin(); it != m_PrevEntities.end(); ) {
-        if (currentIds.count(it->first) == 0) {
-            if (it->second.Zone == NearbyZone::InnerCircle ||
-                it->second.Zone == NearbyZone::OuterCircle) {
-                OnMonsterKilled(it->second.Rarity);
-            }
-            it = m_PrevEntities.erase(it);
-        } else {
-            ++it;
-        }
+    void OnDisable() override {
+        auto& ev = const_cast<PluginSDK::EventsService&>(ctx()->Events);
+        ev.Unsubscribe(m_areaTok);
+        ev.Unsubscribe(m_frameTok);
     }
+};
+```
+
+4種類のイベントは`AreaChange`, `Frame`, `GameAttached`, `GameDetached`です。ディスパッチテーブルを構築したい場合は汎用の`Subscribe(EventKind, callback)`もあります。
+
+`const_cast`が必要なのは、`Events`が内部トークンマップを変更するためです。基底クラスは`const Context*`を返すことで、他のサービスを誤って変更してしまうことを防ぎます。
+
+### 購読のグループ化
+
+プラグインが複数の購読を所有する場合、`ExamplePlugin`のパターンが有効化/無効化を対称に保つきれいな方法です — トークンとカウンタを単一の状態構造体にまとめ、すべてを1つの`SubscribeAll/UnsubscribeAll`ペアでルーティングします。
+
+```cpp
+struct EventsDemoState {
+    std::atomic<int> frameCount{0}, areaChangeCount{0};
+    PluginSDK::EventsService::Token frameTok{}, areaTok{};
+    bool subscribed = false;
+};
+
+void SubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
+    auto& ev = const_cast<PluginSDK::EventsService&>(ctx->Events);
+    s.frameTok = ev.OnFrame      ([&s]{ s.frameCount.fetch_add(1); });
+    s.areaTok  = ev.OnAreaChange ([&s]{ s.areaChangeCount.fetch_add(1); });
+    s.subscribed = true;
+}
+
+void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
+    auto& ev = const_cast<PluginSDK::EventsService&>(ctx->Events);
+    ev.Unsubscribe(s.frameTok);
+    ev.Unsubscribe(s.areaTok);
+    s.frameTok = {}; s.areaTok = {};
+    s.subscribed = false;
 }
 ```
 
-**これが機能する理由**: 約120グリッドユニット以内のエンティティが突然消えた場合、ほぼ確実にキルされた（単に射程外に出たのではない）と言えます。`Far` ゾーンのエンティティはエンティティリストに自然に出入りするため、カウントしないでください。
+完全なパターンは`Plugins/ExamplePlugin/examples/ExampleEvents.h`を参照してください。
 
-**重要**: エリア変更時（`AreaChangeCounter` が変わった時）に `m_PrevEntities` をクリアして、偽陽性を防いでください。
+---
 
-### 生のゲームメモリを読み取る *(SDK v2)*
+## 13. 設定の永続化
+
+慣例: `<plugin directory>/config/settings.json`。`Directory()`はプラグインフォルダへの絶対UTF-8パスを返します。
+
+簡単な設定なら手書きのJSONライターで十分で、DLLを自己完結に保てます。動く例は`Plugins/Radar/src/RadarSettings.h`を参照してください。スケルトン:
+
 ```cpp
-// Read a struct from a known address
-struct MyGameStruct { int field1; float field2; };
-MyGameStruct data{};
-if (m_Context->ReadProcessMemory(someAddress, &data, sizeof(data))) {
-    // data.field1, data.field2 are now populated
-}
+struct MySettings {
+    bool  DrawEnabled = true;
+    float Opacity     = 0.9f;
 
-// Read a string from memory
-std::string str = m_Context->ReadString(stringAddress);
-```
-
-### パターンスキャン結果を使用 *(SDK v2)*
-```cpp
-uintptr_t gameStatesAddr = m_Context->GetPatternAddress("Game States");
-if (gameStatesAddr != 0) {
-    // Read data at the resolved pattern address
-    uint64_t value = 0;
-    m_Context->ReadProcessMemory(gameStatesAddr, &value, sizeof(value));
-}
-```
-
-### 歩行可能な地形を確認 *(SDK v2)*
-```cpp
-int gridW = 0, gridH = 0;
-const uint8_t* grid = m_Context->GetWalkableGrid(&gridW, &gridH);
-if (grid && gridW > 0 && gridH > 0) {
-    int x = (int)snapshot->Player.GridPositionX;
-    int y = (int)snapshot->Player.GridPositionY;
-    if (x >= 0 && x < gridW && y >= 0 && y < gridH) {
-        bool walkable = grid[y * gridW + x] != 0;
+    void Save(const std::string& directory) const {
+        std::filesystem::path p =
+            std::filesystem::path(directory) / "config" / "settings.json";
+        std::error_code ec;
+        std::filesystem::create_directories(p.parent_path(), ec);
+        std::ofstream out(p);
+        if (!out.is_open()) return;
+        out << "{\n";
+        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
+        out << "  \"Opacity\":"     << Opacity << "\n";
+        out << "}\n";
     }
-}
-```
 
-### MemoryReaderで型付きメモリ読み取り *(SDK v3)*
-```cpp
-PluginSDK::MemoryReader mem(m_Context);
-
-// Read a struct from a known address
-struct GameData { int level; float health; };
-auto data = mem.Read<GameData>(address);
-
-// Read a StdVector of pointers
-auto ptrs = mem.ReadStdVector<uintptr_t>(vectorAddr);
-for (auto ptr : ptrs) { /* process each pointer */ }
-
-// Read a StdMap<int, float>
-auto entries = mem.ReadStdMap<int, float>(mapAddr);
-for (auto& [key, value] : entries) { /* key, value */ }
-```
-
-### インベントリ名の取得 *(SDK v3)*
-```cpp
-for (auto& inv : snapshot->Inventories) {
-    const char* name = m_Context->GetInventoryName(inv.Id);
-    // name is e.g. "MainInventory1", "Weapon1", "Currency1"
-}
-```
-
-### エンティティコンポーネントアドレスの読み取り
-```cpp
-for (auto& e : snapshot->Entities) {
-    auto& cc = e.ComponentCache;
-    if (cc.HasLife()) {
-        // cc.LifeAddr contains the Life component address
-        // Use MemoryReader to read component structs
+    void Load(const std::string& directory) {
+        std::filesystem::path p =
+            std::filesystem::path(directory) / "config" / "settings.json";
+        if (!std::filesystem::exists(p)) return;
+        // ... parse ...
     }
-    if (cc.HasRender()) {
-        // cc.RenderAddr has the Render component address
-    }
-}
+};
+
+// In your plugin:
+void OnEnable(bool) override   { m_settings.Load(Directory()); }
+void SaveSettings() override   { m_settings.Save(Directory()); }
 ```
 
-### デバッグウォッチによるエンティティコンポーネントの検査 *(SDK v4)*
+構造化データ (ネストされたオブジェクト、配列) には、プラグインフォルダ内に実際のJSONライブラリをベンダー化してください。ホストは選択を強制しません。
+
+`SaveSettings`は定期的 (~5秒) および無効化時に呼び出されるので、自分で呼ぶ必要はありません。
+
+---
+
+## 14. ロギング
+
 ```cpp
-// Get all entities with debug info
-auto entities = m_Context->GetEntityDebugList();
-for (auto& e : entities) {
-    bool open = ImGui::TreeNode(e.Path.c_str());
-    if (open) {
-        m_Context->WatchEntity(e.Id);
-        auto comp = m_Context->GetWatchedEntityData(e.Id);
-        if (comp.HasLife) {
-            ImGui::Text("HP: %d/%d  ES: %d/%d  MP: %d/%d",
-                comp.Life.Health.Current, comp.Life.Health.Total,
-                comp.Life.EnergyShield.Current, comp.Life.EnergyShield.Total,
-                comp.Life.Mana.Current, comp.Life.Mana.Total);
-        }
-        if (comp.HasActor) {
-            ImGui::Text("Animation: %s (%d)  Skills: %d",
-                comp.Actor.AnimationName.c_str(), comp.Actor.AnimationId,
-                (int)comp.Actor.ActiveSkills.size());
-        }
-        ImGui::TreePop();
-    } else {
-        m_Context->UnwatchEntity(e.Id);
-    }
-}
+ctx()->Log.Debug("verbose detail");
+ctx()->Log.Info ("normal status");
+ctx()->Log.Warn ("something unexpected");
+ctx()->Log.Error("operation failed");
+ctx()->Log.Log  ("custom-level", "message");
 ```
 
-### スロットグリッド付きインベントリの検査 *(SDK v4)*
+4つのレベルすべてがホストの中央ロガーにルーティングされます。メッセージはホストのLogsタブとディスク上のログファイルに表示されます。呼び出し前に自分でフォーマットしてください。ホストはprintf形式の可変長引数を受け付けません。
+
+内部的には、便利メソッドは文字列`"Debug"`, `"Info"`, `"Warning"`, `"Error"`を出力します (`Warn`は`"Warning"`にマップ)。ホストブリッジは大文字小文字を無視した照合を行うので、プラグインが`Log("warn", "msg")`と呼んでも正しくルーティングされます。とはいえ、便利メソッドのほうが明瞭です。
+
+---
+
+## 15. メモリ (上級者向け)
+
+直接メモリプリミティブです。**可能な限り上位サービスを優先してください** — オフセットを理解し、ABI変更に対応し、SEH安全です。直接メモリ読み取りが適切なのは、必要なものに対応する上位呼び出しが存在しない場合だけです。
+
 ```cpp
-auto invList = m_Context->GetPlayerInventoryList();
-if (!invList.empty()) {
-    m_Context->WatchInventory(invList[0].first);
-    auto inv = m_Context->GetWatchedInventoryData();
-    if (inv.InventoryId >= 0) {
-        ImGui::Text("Grid: %dx%d  Items: %d",
-            inv.TotalBoxesX, inv.TotalBoxesY, (int)inv.Items.size());
-        for (auto& item : inv.Items) {
-            ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
-                item.Rarity, item.ItemLevel,
-                item.BaseTypeName.c_str(), item.Path.c_str(),
-                (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
-                (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
-        }
-    }
-}
+// Read a fixed-size value:
+uint64_t value = 0;
+ctx()->Memory.Read(addr, &value, sizeof(value));
+
+// Read game strings (null-terminated, narrow or wide):
+std::string  s  = ctx()->Memory.ReadString (strAddr);
+std::wstring ws = ctx()->Memory.ReadWString(wstrAddr);
+
+// Read a std::wstring container in the game's memory (handles SSO):
+std::wstring inner = ctx()->Memory.ReadStdWString(containerAddr);
+
+// Read a std::vector<T>; returns raw bytes you reinterpret_cast:
+std::vector<uint8_t> raw = ctx()->Memory.ReadStdVector(vecAddr, sizeof(MyT), /*maxElems=*/1024);
+const MyT* items = reinterpret_cast<const MyT*>(raw.data());
+size_t count = raw.size() / sizeof(MyT);
+
+// Module info:
+uintptr_t base = ctx()->Memory.GetBaseAddress();
+uintptr_t sz   = ctx()->Memory.GetModuleSize();
+uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a named pattern
 ```
 
-### UIエレメントツリーのナビゲーション *(SDK v4)*
+これらに頻繁に手を伸ばしているなら、必要なデータが上位サービスに属すべきかどうかを問い直してください。
+
+---
+
+## 16. ブリッジ / SEH安全性
+
+ホストとプラグインの間のDLL間呼び出しはすべて、ホスト側で`__try / __except`ブロック内で実行されます。古いポインタを参照したり、ゼロ除算したり、その他SDK呼び出し内でフォルトを起こすような不行儀なプラグインがあっても、ログにエラーが残るだけで、ホストプロセスはクラッシュ**しません**。ゲームは動き続け、ユーザーは他のプラグインを使い続けられます。
+
+だからといって、プラグインがいいかげんでよいわけではありません。SEHは症状を捕えるだけで、原因は捕えません。プラグインがフレームごとにフォルトを起こせば、ユーザーはエラーログの洪水を見ることになり、データは事実上利用不可能になります。SDK呼び出しのnull戻り値を扱い、コンポーネントデータの`Valid`フラグをチェックし、`uintptr_t`アドレスを直接参照しないでください — すでにRPMを適切にラップしている`ComponentsService` / `Ui` / `Memory`呼び出しを介して渡してください。
+
+ホストはバグのあるプラグインには対処できます。しかし、ハングしたプラグインDLLには対処できません — 100msかかる`DrawSettings`はUIスレッド全体をブロックします。フレームごとの作業は安価に保ってください。
+
+---
+
+## 17. よくある落とし穴
+
+プラグイン作者が最初に統合するときに遭遇する事柄の短いリスト。これらのほとんどは上記でインラインに文書化されていますが、チェックリストとしてここにまとめています。
+
+1. **`OnAreaChange`は歩行可能グリッドが再パースされる前に発火します。** イベントから`WalkableGridHandle`を更新せず、`DrawUI`内でフレームごとにポーリングし、`Data()`が変化したらスワップしてください。(§11)
+2. **`Entity::Zone`はローカルプレイヤーでは常に`None`です。** プレイヤーからの距離分類なので、プレイヤー自身は定義により距離0です。プレイヤー情報表示には出さないでください。
+3. **`Components.ReadMods()`は要約フラグのみを返します — Modリストはありません。** 種類別のModリストには、`Inventory.ReadItemMods(entityAddr)`を呼んでください。(§8)
+4. **地面に落ちたアイテムは`EntitySubtype`を持たない場合があります。** ワールド内のアイテムをフィルタリングするなら、狭いsubtypeチェックよりも`EntityType == Item || EntityType == Chest`を優先してください。
+5. **`Directory()`は絶対パスを返します。** EXEディレクトリを自分で前置しないでください — そうしないと`EXEDIR\EXEDIR\Plugins\X`になり、configの書き込みがプラグインフォルダの外側に着地します。
+6. **`ctx()`は`const Context*`を返します。** `EventsService::Subscribe`のような変更を伴うメソッドは`const_cast`が必要です。これは意図的なものです — 変更すべきでないサービスは、誤って変更できないようになっています。
+7. **`ImGui::SetCurrentContext`はDLLごとです。** 描画するすべてのエントリポイント (`OnEnable`, `DrawUI`, `DrawSettings`) で呼び出してください。プラグインDLLはデフォルトで独自のImGui状態を持つためです。
+8. **便利ヘルパーは呼び出しのたびにコンポーネントを再読込します。** `GetHealthPercent(addr)`は内部で新たに`ReadLife(addr)`を行います。すでに以前の呼び出しから`Life`構造体を持っている場合は、代わりにそのフィールドに直接アクセスしてください。
+
+---
+
+## 18. サービスクイックリファレンス
+
+すべてのサービスのすべての公開メソッドの1行要約。完全な型シグネチャと使い方は上記の本文セクションを参照してください。
+
+### GameService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `GetSnapshot()` | `Snapshot` | フレームごとの完全ビュー、`Entities`を含む |
+| `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
+| `IsAttached()` | `bool` | ゲームプロセスにアタッチ済み |
+| `IsInGame()` | `bool` | State == InGame |
+| `IsForeground()` | `bool` | ゲームウィンドウにフォーカス |
+| `IsMenuVisible()` | `bool` | ESCメニュー / 設定オープン |
+| `IsOverlayMode()` | `bool` | ホストがオーバーレイ (クリックスルー) |
+| `GetProcessId()` | `DWORD` | ゲームPID |
+| `GetGameWindow()` | `HWND` | ゲームウィンドウハンドル |
+| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` floats |
+
+### EntitiesService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `Enumerate(cb)` | — | 近傍エンティティをすべて訪問 (停止するには`false`を返す) |
+| `GetPlayer()` | `Entity` | ローカルプレイヤーエンティティ |
+| `FindById(id)` | `std::optional<Entity>` | エンティティIDで検索 |
+| `Watch(id)` | — | エンティティをピン留めしてコンポーネントを読み取り可能に保つ |
+| `Unwatch(id)` | — | watchを解除 |
+| `IsWatched(id)` | `bool` | watch状態 |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | ピン留めされたコンポーネントを読み取り |
+
+### ComponentsService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21個のReader、コンポーネントタイプごとに1つ |
+| `EnumerateBuffs(addr)` | `std::vector<Buff>` | エンティティ上のアクティブなバフ |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor`コンポーネントからのスキル |
+| `EnumerateStats(addr)` | `std::vector<StatEntry>` | アイテムとバフから取得したstats |
+| `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods`コンポーネントから到達できるmod |
+| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | 便利な%ヘルパー |
+| `IsAlive(addr)` | `bool` | Health > 0 |
+| `GetItemRarity(addr)` | `int` | `Mods`コンポーネントからのレアリティ |
+| `IsItemIdentified(addr)` | `bool` | 識別済みフラグ |
+| `GetStackCount(addr)` | `int` | 現在のスタック数 |
+| `IsChestOpened(addr)` | `bool` | 宝箱の開封フラグ |
+| `GetPlayerName(addr)` | `std::string` | `Player`コンポーネントからのプレイヤー名 |
+| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | ワールド座標の便利アクセサ |
+
+### InventoryService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `Scan(inventoryId)` | — | ホスト側の再スキャンをトリガ (`-1` = 全部) |
+| `Get(inventoryId)` | `Inventory` | 1つのインベントリ、アイテム構築済み |
+| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | アイテムのみ |
+| `GetAll()` | `std::vector<Inventory>` | スキャン済み全インベントリ |
+| `GetName(inventoryId)` | `const char*` | 表示名 (`"Backpack"`, `"Stash"`, …) |
+| `ReadItemRarity(addr)` | `int` | エンティティごとのレアリティ |
+| `ReadItemStackCount(addr)` | `int` | エンティティごとのスタック |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type ("Gemcutter's Prism"など) |
+| `ReadItemUniqueName(addr)` | `std::string` | Unique名 (該当する場合) |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...`パス |
+| `ReadItemMods(addr)` | `ItemMods` | 要約フラグ + 種類別modベクタ5つ |
+
+### UiService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `Read(addr)` | `UiElement` | 要素のフィールド (rect, flags, 子の数) |
+| `GetChildren(addr)` | `std::vector<uintptr_t>` | 子要素のアドレス |
+| `GetChildAt(addr, index)` | `uintptr_t` | インデックスによる単一の子 |
+| `FollowPath(root, indices, count)` | `uintptr_t` | 既知のインデックスパスをたどる |
+| `IsVisible(addr)` | `bool` | 要素が画面上にある |
+| `GetStringId(addr)` | `std::string` | ゲーム側の安定した識別子 |
+| `GetText(addr)` | `std::string` | レンダリングされたテキスト |
+| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | 最終的なスクリーン空間rect |
+| `GetGameUiRoot()` | `uintptr_t` | ゲーム内UIのルート |
+| `GetUiRoot()` | `uintptr_t` | トップレベルUIルート |
+| `GetCullValue()` | `int` | ホストのUI cullしきい値 |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 対象指定された子孫検索 |
+
+### RenderService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | 透視投影 |
+| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | 大マップオーバーレイへの投影 |
+| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | ミニマップへの投影 |
+| `GetLargeMapTransform()` | `MapTransform` | バッチ算術用の事前計算済み変換 |
+| `GetMiniMapTransform()` | `MapTransform` | 同上、ミニマップ用 |
+
+### TerrainService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `GetWalkableGrid()` | `WalkableGridHandle` | タイルあたり4ビット歩行可能ビットマップへのRAIIハンドル |
+| `GetHeightGrid()` | `HeightGridHandle` | タイルごとの地形高さへのRAIIハンドル |
+| `IsWalkable(gx, gy)` | `bool` | 単一タイル述語 |
+| `GetTerrainHeight(gx, gy)` | `float` | ワールド空間Z |
+| `GetWorldToGridConvertor()` | `float` | ワールド → グリッド変換係数 |
+| `EnumerateTgtLocations(cb)` | — | 現在のエリア内のすべてのTGTインスタンスを訪問 |
+
+### MemoryService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `Read(addr, buf, size)` | `bool` | 生のRPM |
+| `ReadString(addr)` | `std::string` | null終端ナロー文字列 |
+| `ReadWString(addr)` | `std::wstring` | null終端ワイド文字列 |
+| `ReadStdWString(addr)` | `std::wstring` | ゲーム側`std::wstring`コンテナを読む (SSO対応) |
+| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | 生バイト。自分の型として再解釈 |
+| `GetBaseAddress()` | `uintptr_t` | ゲームモジュールのベース |
+| `GetModuleSize()` | `uintptr_t` | ゲームモジュールのサイズ |
+| `GetPatternAddress(name)` | `uintptr_t` | 名前付きパターン検索 |
+
+### LogService
+| メソッド | 用途 |
+|---|---|
+| `Debug / Info / Warn / Error(msg)` | 対応するレベルで出力 |
+| `Log(level, msg)` | カスタムレベル文字列 |
+
+### EventsService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `Subscribe(kind, cb)` | `Token` | 汎用ディスパッチ |
+| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 1行で書ける購読ヘルパー |
+| `Unsubscribe(token)` | — | 手動解放 (デストラクタが自動解放) |
+
+---
+
+## 19. バージョニング
+
+`PluginAbi.h`は以下を定義します。
+
 ```cpp
-uintptr_t uiRoot = m_Context->GetGameUiRootAddress();
-if (uiRoot) {
-    PluginSDK::MemoryReader mem(m_Context);
-    // Read children vector at offset 0x010
-    auto children = mem.ReadStdVector<uintptr_t>(uiRoot + 0x010);
-    for (auto childAddr : children) {
-        // Read StringId at offset 0x448
-        uintptr_t strPtr = mem.Read<uintptr_t>(childAddr + 0x448);
-        if (strPtr) {
-            std::string name = m_Context->ReadString(strPtr);
-            ImGui::Text("Child: %s (0x%llX)", name.c_str(), childAddr);
-        }
-    }
-}
+constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-### 表示ヘルパー付きアイテムmodの読み取り *(SDK v3)*
+ロード時にホストは`plugin->GetSDKVersion()`を呼び出し、自身の`PLUGIN_SDK_VERSION`と比較します。不一致 → ホストは警告をログに出力し、プラグインのロードを拒否します。
+
+ホストはまた`PluginSDK_AttachHost`内 (`PLUGIN_EXPORTS`が設定されているとき`PluginSDK.h`によりインラインで定義) で`HostAbi::version`と`HostAbi::size_bytes`もチェックします。どちらかのフィールドがプラグインがビルドされたものと一致しない場合、`ctx()`は機能しません。基底クラスアクセサの`HostCompatible()`はその場合falseを返し、行儀よくしたいプラグインは動作を拒否すべきです。
+
 ```cpp
-auto mods = m_Context->ReadExtendedItemMods(item.Address);
-ImGui::TextColored(
-    PluginSDK::GetRarityColor(mods.Rarity),
-    "Rarity: %s", PluginSDK::GetRarityName(mods.Rarity));
-for (auto& mod : mods.ExplicitMods) {
-    ImGui::BulletText("%s", mod.Key.c_str());
+void OnEnable(bool) override {
+    if (!HostCompatible()) {
+        ctx()->Log.Error("Host ABI mismatch — disable plugin");
+        return;
+    }
+    // ...
 }
 ```
 
 ---
 
-## 9. ビルドとデプロイ
+## 20. サンプルプラグイン
 
-### ビルド設定
-| 設定 | 値 |
-|------|-----|
-| Configuration | Release |
-| Platform | x64 |
-| C++ Standard | `/std:c++20` |
-| Runtime Library | `/MD` (Multi-threaded DLL) |
-| Configuration Type | DLL |
+リポジトリの4つのプラグインはドキュメントとして読むことを想定しています。
 
-### プラグインプロジェクトの必須ファイル
-- プラグインの `.cpp` ファイル
-- ImGuiソースファイル: `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp`
-- POEFixerルートへのインクルードパス（SDKおよびImGuiヘッダー用）
-- オプション: `MemoryReader` ラッパーとユーティリティ関数用に `Plugins/ExamplePlugin/sdk/PluginHelpers.h` をコピー
+- **`Plugins/ExamplePlugin/`** — 広範囲なショーケース。ほぼすべてのサービスに触れる1つのプラグインで、11個の`examples/Example*.h`サブファイル (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) とカバレッジサマリーバナーで構成されます。サービスがコンテキストの中でどのように*使われる*かを見たいときに読んでください。
 
-### インクルードパス
-`.vcxproj` にこれらの追加インクルードディレクトリが必要です:
-```xml
-<AdditionalIncludeDirectories>$(SolutionDir)POEFixer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-```
-ローカルのサードパーティライブラリ（例: `lib/` サブフォルダのSQLite3）を使用する場合、ソリューションパスの前に `$(ProjectDir)lib` を追加してローカルヘッダーが優先されるようにしてください:
-```xml
-<AdditionalIncludeDirectories>$(ProjectDir)lib;$(SolutionDir)POEFixer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-```
+- **`Plugins/Radar/`** — 焦点を絞った実世界の例。約200行。公開SDKのみで構築されたレーダーオーバーレイ — オフセットなし、生のメモリ読み取りなし。`Render.GridToLargeMap`を介して歩行可能マップとエンティティごとのドットを描画します。特定の成果のための*最小*コードを見たいときに読んでください。
 
-### サードパーティライブラリ
+- **`Plugins/KillCount/`** — kill/chest/death トラッカー。SQLite + スプライトアトラス + エリアごとの状態。永続化、ベンダー化されたデータファイル、オーバーレイをすべて1つのDLLに同梱する方法を示します。
 
-#### SQLite3（静的リンク）
-プラグインでSQLite3を使用するには、アマルガメーションソースをDLLに直接コンパイルする必要があります — Windows `LoadLibrary` はDLL自体のディレクトリで依存関係を検索しないため、`sqlite3.dll` の動的リンクはエラー126で失敗します。
-
-手順:
-1. `sqlite3.c` と `sqlite3.h` をプラグインの `lib/` ディレクトリにコピーします
-2. `SQLITE_API` をオーバーライドする `lib/sqlite3-vcpkg-config.h` を作成します（`__declspec(dllimport)` エラーを防止）:
-   ```c
-   #ifndef SQLITE_API
-   #define SQLITE_API
-   #endif
-   #define SQLITE_ENABLE_UNLOCK_NOTIFY 1
-   #define SQLITE_OS_WIN 1
-   #define SQLITE_ENABLE_COLUMN_METADATA 1
-   ```
-3. `sqlite3.c` を `.vcxproj` にCファイルとして追加し、警告を無効にします:
-   ```xml
-   <ClCompile Include="lib\sqlite3.c">
-     <CompileAs>CompileAsC</CompileAs>
-     <WarningLevel>TurnOffAllWarnings</WarningLevel>
-     <SDLCheck>false</SDLCheck>
-     <PreprocessorDefinitions>SQLITE_THREADSAFE=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-   </ClCompile>
-   ```
-
-#### stb_image（テクスチャ読み込み）
-画像ファイル（PNG、JPG）からテクスチャを読み込むには、1つの `.cpp` ファイルにstb_imageをインクルードします:
-```cpp
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
-```
-その後、`m_Context->D3DDevice` のD3D11デバイスを使用してGPUテクスチャを作成します。
-
-### 出力
-出力ディレクトリを設定します:
-```
-$(SolutionDir)x64\Release\Plugins\YourPlugin\
-```
-
-### デプロイ
-ビルドしたDLLをメイン実行ファイルの隣の `Plugins/YourPlugin/YourPlugin.dll` にコピーします。
-
-### デバッグ
-1. プラグインDLLをDebugモードでビルドします
-2. ホストアプリケーションを起動します
-3. Visual Studio: Debug → Attach to Process → ホスト .exe を選択
-4. プラグインソースにブレークポイントを設定します
-5. コードが呼び出された時にデバッガが停止します
-
----
-
-## 10. トラブルシューティング
-
-| 問題 | 解決策 |
-|------|--------|
-| プラグインが読み込まれない | DLL名がフォルダ名と正確に一致しているか確認 |
-| "SDK version mismatch" | 最新のSDKヘッダーでプラグインを再ビルド（現在のバージョン: 5） |
-| LoadLibraryエラー126 | DLLに未解決の依存関係があります。SQLite3などのサードパーティライブラリは静的にDLLにコンパイルしてください（セクション9参照）。`dumpbin /dependents YourPlugin.dll` で確認してください。 |
-| ロード時にクラッシュ | CRTの不一致を確認 — 両方とも `/MD` を使用する必要があります |
-| ImGuiが表示されない | `SetContext()` で `ImGui::SetCurrentContext()` が呼び出されていることを確認 |
-| データが空/ゼロ | データを読み取る前に `IsAttached()` と `IsInGame()` を確認 |
-| インベントリが空 | `RequestInventoryScan(-1)` を呼び出してください — インベントリデータはオンデマンドです |
-| "Missing exports"エラー | `CreatePlugin` と `DestroyPlugin` が `extern "C"` でエクスポートされていることを確認 |
-| プラグインがホストをクラッシュさせる | これは起こるべきではありません — すべてのプラグイン呼び出しはSEH保護されています。ログを確認してください。 |
-| データが古い | `GetSnapshot()` は最新フレームのデータを返します。ポインタをキャッシュしないでください。 |
-| メモリ読み取りが0を返す | `IsAttached()` がtrueでアドレスが有効であることを確認 |
-| WorldToScreenがfalseを返す | 位置がカメラの後ろまたは画面外の可能性があります |
-| オーバーレイウィンドウがクリックできない | メニュー非表示時、ホストは `WS_EX_TRANSPARENT` を使用します。`IsMenuVisible()` を使用してメニューがアクティブな時のみインタラクティブコントロールを表示してください。セクション6のドラッグ可能オーバーレイパターンを参照。 |
-| キル/デス検出が動作しない | 死亡エンティティはスナップショットから除去されます。HP遷移の代わりに消失ベースの検出を使用してください。セクション8を参照。 |
-| C2491 "dllimport function"エラー | サードパーティライブラリのヘッダーが `__declspec(dllimport)` を定義しています。APIマクロを空に設定するローカルオーバーライドヘッダーを作成してください（セクション9のSQLite3の例を参照）。 |
+- **`Plugins/NinjaPricer/`** — poe.ninja価格オーバーレイ。HTTP fetch (Exchange API) + インベントリスキャン + アイテムごとの価格設定。実際のワークフローでのネットワークコード、サードパーティのデータ取り込み、インベントリ反復を示します。
 
 
 ---

@@ -4,1388 +4,847 @@
 
 # คู่มือการพัฒนาปลั๊กอิน
 
-## 1. เริ่มต้นใช้งาน
-
-### ข้อกำหนดเบื้องต้น
-- **MSVC v143** (Visual Studio 2022)
-- **C++20** (`/std:c++20`)
-- บิลด์ **x64 Release**
-- **Runtime Library**: `/MD` (Multi-threaded DLL) -- ต้องตรงกับ host
-
-### การตั้งค่าโปรเจกต์
-1. สร้างโปรเจกต์ **C++ DLL** ใหม่ใน Visual Studio
-2. ตั้งค่า include path ให้ชี้ไปยังไดเรกทอรีซอร์สของ POEFixer (สำหรับ SDK header และ ImGui header)
-3. เพิ่มไฟล์ซอร์ส ImGui เข้าในโปรเจกต์ของคุณ: `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp`
-4. รวม Plugin SDK header ในซอร์สของปลั๊กอิน:
-   ```cpp
-   #include "plugin_sdk/PluginAPI.h"
-   #include "plugin_sdk/PluginContext.h"
-   #include "imgui/imgui.h"
-   ```
-   หรือใช้ header สะดวกจาก ExamplePlugin:
-   ```cpp
-   #include "sdk/PluginHelpers.h"  // Includes all SDK headers + MemoryReader + utilities
-   ```
-5. กำหนด `PLUGIN_EXPORTS` และ `_CRT_SECURE_NO_WARNINGS` ใน Preprocessor Definitions ของโปรเจกต์
-
-### โครงสร้างโฟลเดอร์
-```
-Plugins/
-  YourPlugin/
-    YourPlugin.dll      <-- ชื่อ DLL ต้องตรงกับชื่อโฟลเดอร์
-    config/
-      settings.txt      <-- ไฟล์การตั้งค่าเสริม
-    data/
-      ...               <-- ไดเรกทอรีข้อมูลเสริม (ฐานข้อมูล, แคช, ฯลฯ)
-```
-
-### โครงสร้างโปรเจกต์ ExamplePlugin
-ExamplePlugin แสดงเลย์เอาต์โปรเจกต์ที่แนะนำ:
-```
-Plugins/ExamplePlugin/
-  ExamplePlugin.cpp        <-- จุดเข้าหลักของปลั๊กอิน + ฟังก์ชัน factory ที่ export
-  sdk/
-    PluginHelpers.h        <-- MemoryReader, WideToNarrow, ตัวช่วย entity/rarity
-  examples/
-    ExampleBuffs.h         <-- รายการ buff พร้อมการกรองและแถบความคืบหน้า
-    ExampleEntities.h      <-- รายการ debug ของ entity พร้อมกลไกการเฝ้าดู, ต้นไม้คอมโพเนนต์, JSON dump
-    ExampleInventory.h     <-- ServerData, ตัวเลือกคลัง, ตารางช่อง, mod ของไอเท็มพร้อมระดับความหายาก
-    ExampleMemory.h        <-- ตัวแสดงฐานสิบหก, สาธิต Read<T>, สแกนเนอร์แพตเทิร์น
-    ExampleUiExplorer.h    <-- ตัวสำรวจ UI element แบบเต็มรูปแบบพร้อมการค้นหา, การนำทาง, การเน้น
-```
-
-### โครงสร้างปลั๊กอิน KillCount
-ตัวอย่างปลั๊กอินที่สมบูรณ์กว่าพร้อม SQLite3, atlas ไอคอน และการเรนเดอร์ overlay:
-```
-Plugins/KillCount/
-  KillCount.cpp            <-- จุดเข้าหลักของปลั๊กอิน, วงจรชีวิต IPlugin, UI การตั้งค่า
-  KillCount.h              <-- การประกาศคลาสของปลั๊กอิน
-  KillTracker.cpp/h        <-- เอ็นจิ้นนับ kill/หีบ/การตาย
-  OverlayRenderer.cpp/h    <-- ImGui overlay พร้อมรูปแบบลากเพื่อจัดตำแหน่ง
-  IconAtlas.cpp/h           <-- โหลด sprite sheet เท็กซ์เจอร์ (D3D11 + stb_image)
-  Database.cpp/h           <-- Wrapper SQLite3 สำหรับสถิติถาวร
-  DisplaySettings.h        <-- โครงสร้างการตั้งค่า
-  sdk/
-    PluginHelpers.h        <-- คัดลอกจาก ExamplePlugin
-  lib/
-    sqlite3.c/h            <-- SQLite3 amalgamation (คอมไพล์เป็น C)
-    sqlite3-vcpkg-config.h <-- override ท้องถิ่นสำหรับ static linking
-```
-
-### หลักการตั้งชื่อ
-ชื่อไฟล์ DLL **ต้อง**ตรงกับชื่อโฟลเดอร์อย่างแน่นอน:
-- โฟลเดอร์: `Plugins/MyPlugin/` -> DLL: `MyPlugin.dll`
-- Host จะสแกนแต่ละโฟลเดอร์ย่อยใน `Plugins/` และค้นหา `<ชื่อโฟลเดอร์>.dll`
+ปลั๊กอินของ POEFixer คือ DLL C++ แบบเนทีฟที่โหลดในขณะรันไทม์จาก `Plugins/<PluginName>/<PluginName>.dll` ปลั๊กอินสามารถอ่านสถานะเกมแบบเรียลไทม์ วาด ImGui overlay บันทึกการตั้งค่าของตัวเอง และสมัครรับเหตุการณ์จากโฮสต์
 
 ---
 
-## 2. วงจรชีวิตของปลั๊กอิน
+## 1. ภาพรวม
+
+SDK ของปลั๊กอินมีสถาปัตยกรรมสามชั้น:
 
 ```
-Load DLL (LoadLibrary)
-  -> CreatePlugin()           -- Factory: สร้างอินสแตนซ์ IPlugin ของคุณ
-  -> SetContext(ctx)           -- รับบริการจาก host
-  -> SetPluginDirectory(dir)   -- รับพาธโฟลเดอร์ของคุณ
-  -> GetSDKVersion()           -- ตรวจสอบความเข้ากันได้
-  -> GetName()                 -- ชื่อแสดงผลสำหรับ UI
-  -> [if enabled] OnEnable()  -- เริ่มต้นทรัพยากร
-  |
-  ลูปหลัก (ทุกเฟรม):
-    -> DrawUI()                -- เรนเดอร์ overlay ของคุณ (เมื่อเปิดใช้งานเท่านั้น)
-    -> DrawSettings()          -- เรนเดอร์การตั้งค่าในแท็บ Plugins
-    -> WantsOverlay()          -- Host ตรวจสอบว่าปลั๊กอินต้องการโหมด overlay หรือไม่
-  |
-  เป็นระยะ / เมื่อปิด:
-    -> SaveSettings()          -- บันทึกการตั้งค่าของคุณ
-  |
-  -> OnDisable()               -- ทำความสะอาดทรัพยากร
-  -> DestroyPlugin(plugin)     -- Factory: ลบ IPlugin ของคุณ
-  -> FreeLibrary               -- ยกเลิกการโหลด DLL
+Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::string/vector/function)
+                         │
+                         ▼  inline function-pointer calls only
+                  HostAbi  (pure-C ABI, POD structs only)
+                         │
+                         ▼  SEH-wrapped on the host side
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+                         │
+                         ▼
+                   GameClient + GameLibrary
 ```
 
-### เธรด
-- เมธอด `Draw*` ทั้งหมดถูกเรียกบน**เธรดหลัก/เรนเดอร์**
-- `GetSnapshot()` และฟังก์ชัน PluginContext อื่น ๆ เป็น **thread-safe**
-- อย่าสร้างเธรดที่เรียก ImGui -- ImGui ไม่ใช่ thread-safe
+- ผู้พัฒนาปลั๊กอินจะ include เฮดเดอร์เพียงไฟล์เดียว: `POEFixer/plugin_sdk/PluginSDK.h`
+- เฮดเดอร์นั้นประกาศทุกอย่างใน namespace `PluginSDK::` และดึง C ABI จาก `PluginAbi.h` มาให้ภายใน คุณสามารถพูดถึงการมีอยู่ของไฟล์หลังได้ แต่แทบไม่จำเป็นต้องเปิดดู
+- คอนเทนเนอร์ `std::*` ทั้งหมดอยู่ภายในปลั๊กอิน DLL เท่านั้น มีเพียง POD เท่านั้นที่ข้ามขอบเขตโฮสต์ ซึ่งหมายความว่าปลั๊กอินที่สร้างด้วย toolchain คนละเวอร์ชันจะไม่ปะปนกับ STL ของโฮสต์ — มีเพียง integer, float, pointer และ struct ขนาดเล็กเท่านั้นที่ใช้ร่วมกัน
+
+เฮดเดอร์ของ SDK อยู่ที่:
+
+- `POEFixer/plugin_sdk/PluginSDK.h` — wrapper C++ ที่ผู้เขียนปลั๊กอินใช้
+- `POEFixer/plugin_sdk/PluginAbi.h` — C ABI ล้วน ๆ ที่อยู่ด้านล่าง
+
+ปลั๊กอินอ้างอิงที่มาพร้อมกับ repo (อ่านได้ในฐานะเอกสารประกอบ): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/KillCount/`, `Plugins/NinjaPricer/`
 
 ---
 
-## 3. ข้อมูลอ้างอิง IPlugin Interface
+## 2. ปลั๊กอิน Hello-world
 
-ปลั๊กอินทุกตัวต้อง implement interface `IPlugin` (กำหนดใน `plugin_sdk/PluginAPI.h`):
-
-### `void SetPluginDirectory(const char* dir)`
-- **เมื่อถูกเรียก**: ครั้งเดียว ทันทีหลังการสร้าง
-- **พารามิเตอร์**: พาธสัมพัทธ์เช่น `"Plugins/YourPlugin"`
-- **วัตถุประสงค์**: เก็บพาธนี้สำหรับโหลดการตั้งค่า/ทรัพยากร
-
-### `void SetContext(PluginContext* context)`
-- **เมื่อถูกเรียก**: ครั้งเดียว หลังจาก `SetPluginDirectory`
-- **พารามิเตอร์**: ตัวชี้ไปยัง `PluginContext` ของ host (ใช้ได้ตลอดอายุปลั๊กอิน)
-- **วัตถุประสงค์**: เก็บตัวชี้นี้ -- มันเป็นประตูสู่ข้อมูลเกมทั้งหมดของคุณ
-- **สำคัญ**: เรียก `ImGui::SetCurrentContext(ctx->ImGuiContext)` ที่นี่
-
-### `void OnEnable(bool isGameOpened)`
-- **เมื่อถูกเรียก**: เมื่อผู้ใช้เปิดใช้งานปลั๊กอิน หรือเมื่อเริ่มต้นถ้าเปิดใช้งานก่อนหน้านี้
-- **พารามิเตอร์**: `true` ถ้าโปรเซสเกมเชื่อมต่ออยู่ในขณะนี้
-- **วัตถุประสงค์**: โหลดการตั้งค่า, จัดสรรทรัพยากร, เริ่มต้นสถานะ
-
-### `void OnDisable()`
-- **เมื่อถูกเรียก**: เมื่อผู้ใช้ปิดใช้งานปลั๊กอิน
-- **วัตถุประสงค์**: ปล่อยทรัพยากร, หยุดงานพื้นหลัง
-
-### `void DrawUI()`
-- **เมื่อถูกเรียก**: ทุกเฟรม เมื่อปลั๊กอินเปิดใช้งานเท่านั้น
-- **วัตถุประสงค์**: เรนเดอร์ overlay ของคุณโดยใช้ ImGui
-- **หมายเหตุ**: ใช้ ID หน้าต่างที่ไม่ซ้ำกันเช่น `"MyWindow##MyPlugin"` เพื่อหลีกเลี่ยงการชน
-
-### `void DrawSettings()`
-- **เมื่อถูกเรียก**: ทุกเฟรม ในแท็บการตั้งค่า Plugins (เมื่อเปิดใช้งานเท่านั้น)
-- **วัตถุประสงค์**: เรนเดอร์การกำหนดค่าปลั๊กอินโดยใช้ ImGui
-
-### `void SaveSettings()`
-- **เมื่อถูกเรียก**: เป็นระยะและเมื่อปิดแอปพลิเคชัน
-- **วัตถุประสงค์**: บันทึกการตั้งค่าลงดิสก์ (เช่น `Plugins/YourPlugin/config/settings.txt`)
-
-### `const char* GetName()`
-- **คืนค่า**: ชื่อที่แสดงในแท็บ Plugins (เช่น `"My Plugin"`)
-
-### `int GetSDKVersion()`
-- **คืนค่า**: `PLUGIN_SDK_VERSION` (ปัจจุบันคือ 5)
-- **วัตถุประสงค์**: Host ตรวจสอบค่านี้สำหรับความเข้ากันได้ -- ต้องตรงกัน
-
-### `bool WantsOverlay()` *(SDK v2)*
-- **คืนค่า**: `true` ถ้าปลั๊กอินต้องการเรนเดอร์ในโหมด overlay (overlay โปร่งใสทับเกม)
-- **ค่าเริ่มต้น**: `false` -- ปลั๊กอินเรนเดอร์เฉพาะในหน้าต่างการตั้งค่าปกติ
-- **วัตถุประสงค์**: เมื่อปลั๊กอินใดคืนค่า `true` host จะเข้าโหมด overlay แม้ว่าจะไม่มีฟีเจอร์ในตัวที่ต้องการ
-
-### การ export ของ Factory
-DLL ของคุณต้อง export ฟังก์ชัน C สองตัวนี้:
-```cpp
-extern "C" PLUGIN_API IPlugin* CreatePlugin() {
-    return new MyPlugin();
-}
-
-extern "C" PLUGIN_API void DestroyPlugin(IPlugin* plugin) {
-    delete plugin;
-}
-```
-
----
-
-## 4. ข้อมูลอ้างอิง API PluginContext
-
-struct `PluginContext` (กำหนดใน `plugin_sdk/PluginContext.h`) ให้ function pointer สำหรับเข้าถึงข้อมูลเกม ทุกประเภทอยู่ใน namespace `PluginSDK`
-
-### การเข้าถึงข้อมูลเกม
-
-#### `GetSnapshot()` -> `shared_ptr<const PluginGameSnapshot>`
-คืนค่า snapshot สมบูรณ์ของสถานะเกม อัปเดตหนึ่งครั้งต่อเฟรม ประกอบด้วย:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `CurrentState` | `GameStateTypes` | สถานะปัจจุบันของเกม |
-| `CurrentAreaName` | `string` | ชื่อพื้นที่ (เช่น "The Riverways") |
-| `CurrentAreaHash` | `string` | แฮชเฉพาะของอินสแตนซ์พื้นที่ |
-| `CurrentAreaLevel` | `uint8_t` | ระดับมอนสเตอร์ของพื้นที่ปัจจุบัน |
-| `IsTown` | `bool` | จริงถ้าอยู่ในเมือง |
-| `IsHideout` | `bool` | จริงถ้าอยู่ในที่ซ่อน |
-| `IsPaused` | `bool` | จริงถ้าเกมหยุดชั่วคราว |
-| `IsSkillTreeVisible` | `bool` | จริงถ้าแผงต้นไม้ทักษะเปิดอยู่ |
-| `WorldToGridConvertor` | `float` | ตัวแปลงค่าโลก->กริด |
-| `Player` | `RadarEntity` | ข้อมูล entity ของผู้เล่นท้องถิ่น |
-| `Entities` | `vector<RadarEntity>` | entity ใกล้เคียงทั้งหมด |
-| `LargeMap` / `MiniMap` | `MapData` | ข้อมูล overlay ของแผนที่ |
-| `Vitals` | `PlayerVitals` | HP/ES/MP ของผู้เล่น + buff |
-| `ScreenWidth` / `ScreenHeight` | `int` | ขนาดหน้าต่างเกม |
-| `ProcessId` | `DWORD` | ID โปรเซสเกม |
-| `GameWindow` | `HWND` | handle หน้าต่างเกม |
-| `GameWindowForeground` | `bool` | จริงถ้าเกมอยู่เบื้องหน้า |
-| `IsAttached` | `bool` | จริงถ้าเชื่อมต่อกับโปรเซสเกมแล้ว |
-| `IsWindowValid` | `bool` | จริงถ้าหน้าต่างเกมถูกต้อง |
-| `LastUpdateTime` | `uint64_t` | timestamp ของการอัปเดตล่าสุด |
-| `AreaChangeCounter` | `uint64_t` | เพิ่มขึ้นเมื่อเปลี่ยนพื้นที่ |
-| `Inventories` | `vector<InventoryInfo>` | เนื้อหาคลังของผู้เล่น |
-| `CurrencyTotals` | `map<string,int>` | จำนวนเงินตราตาม path |
-| `InventoryGrid` | `InventoryGridInfo` | ข้อมูลกริดคลัง |
-| `WorldToScreenMatrix` | `XMFLOAT4X4` | เมทริกซ์ฉาย 3D->2D |
-
-> **สำคัญ: การกรอง Entity**
-> Entity ที่ตายแล้ว (ที่มี `EntityState == Useless`) ถูกกรอง ออก จาก snapshot ก่อนที่ปลั๊กอินจะรับ ซึ่งหมายความว่าคุณจะ**ไม่มีทาง**สังเกตเห็นการเปลี่ยนแปลง HP จากมีชีวิตเป็นตาย หากคุณต้องการตรวจจับการ kill ให้ใช้**การตรวจจับแบบหายไป**แทน -- ติดตาม ID entity ตามโซนและนับว่าถูกฆ่าเมื่อหายไปจากรายการ entity ขณะอยู่ในระยะ `InnerCircle` หรือ `OuterCircle` ดู [ส่วนที่ 8: สูตรทั่วไป](#ตรวจจับการ-kill-มอนสเตอร์-แบบหายไป) สำหรับรายละเอียด
-
-#### `GetPlayerVitals()` -> `PlayerVitals`
-ทางลัดสะดวกสำหรับสัญญาณชีพของผู้เล่น
-
-#### `GetCurrentState()` -> `GameStateTypes`
-คืนค่า enum สถานะปัจจุบันของเกม
-
-#### `IsAttached()` -> `bool`
-จริงถ้าโปรเซสเกมเชื่อมต่อแล้วและอ่านได้
-
-#### `IsInGame()` -> `bool`
-จริงถ้าอยู่ในเกมปัจจุบัน (ไม่โหลด, ไม่อยู่หน้าจอเข้าสู่ระบบ)
-
-#### `IsGameForeground()` -> `bool`
-จริงถ้าหน้าต่างเกมเป็นหน้าต่างเบื้องหน้า
-
-#### `GetProcessId()` -> `DWORD`
-คืนค่า ID โปรเซสเกม
-
-### การเข้าถึงข้อมูลไอเท็ม
-
-#### `ReadExtendedItemMods(entityAddress)` -> `ExtendedItemModInfo`
-อ่าน mod ทั้งหมดจาก entity ไอเท็ม
-
-#### `ReadItemRarity(entityAddress)` -> `int`
-คืนค่า: 0=ปกติ, 1=เวทมนตร์, 2=หายาก, 3=ไม่ซ้ำ
-
-#### `ReadItemStackCount(entityAddress)` -> `int`
-คืนค่าจำนวนกองสำหรับไอเท็มเงินตรา/ซ้อนได้
-
-#### `ReadItemName(entityAddress)` -> `string`
-คืนค่าชื่อประเภทฐานของไอเท็ม
-
-#### `ReadItemPath(entityAddress)` -> `string`
-คืนค่า path เมตาดาต้าของไอเท็ม
-
-#### `ReadItemBaseTypeName(entityAddress)` -> `string`
-คืนค่าชื่อประเภทพื้นฐานของไอเท็ม (เช่น `"Divine Orb"`, `"Chaos Orb"`) ต่างจาก `ReadItemName` ที่คืนค่า path เมตาดาต้า ฟังก์ชันนี้อ่านชื่อประเภทพื้นฐานจริงจาก `BaseItemTypeData.BaseTypeName`
-
-#### `ReadItemUniqueName(entityAddress)` -> `string`
-คืนค่าชื่อไอเท็มไม่ซ้ำจาก Words.dat (เช่น `"Headhunter"`, `"Brimstone Call"`) คืนค่าสตริงว่างสำหรับไอเท็มที่ไม่ใช่ไม่ซ้ำ
-
-### โหมด overlay *(SDK v2)*
-
-#### `IsOverlayMode()` -> `bool`
-คืนค่าจริงถ้า host อยู่ในโหมด overlay ปัจจุบัน (overlay โปร่งใสทับหน้าต่างเกม) ใช้สิ่งนี้เพื่อปรับการเรนเดอร์ -- เช่น วาดบน game overlay เทียบกับวาดในหน้าต่างการตั้งค่า
-
-### สถานะ UI *(SDK v4)*
-
-#### `IsMenuVisible()` -> `bool`
-คืนค่าจริงเมื่อเมนูการตั้งค่าของ host มองเห็นได้ (overlay เป็นแบบโต้ตอบ) เมื่อเมนูซ่อนอยู่ หน้าต่าง overlay จะโปร่งใสต่อการคลิก (`WS_EX_TRANSPARENT`) ดังนั้นหน้าต่าง ImGui ไม่สามารถรับ input จากเมาส์ได้
-
-ใช้สิ่งนี้เพื่อ implement **รูปแบบ overlay ลากได้**:
-- **เมนูมองเห็นได้**: แสดงตัวจับลาก, อนุญาตการโต้ตอบ (แท็บ, ปุ่ม)
-- **เมนูซ่อน**: ลบตัวจับลาก, เพิ่ม `ImGuiWindowFlags_NoInputs` เพื่อทำให้หน้าต่างไม่โต้ตอบ
-
-ดู [ส่วนที่ 6: รูปแบบ overlay ลากได้](#รูปแบบ-overlay-ลากได้-sdk-v4) สำหรับการ implement เต็มรูปแบบ
-
-### การอ่านหน่วยความจำ *(SDK v2)*
-
-เข้าถึงหน่วยความจำโปรเซสเกมโดยตรง การอ่านทั้งหมดปลอดภัย (คืนค่า 0/ว่างเมื่อล้มเหลว)
-
-#### `GetBaseAddress()` -> `uintptr_t`
-คืนค่าที่อยู่ฐานของโมดูลเกม คืนค่า 0 ถ้าไม่ได้เชื่อมต่อ
-
-#### `GetModuleSize()` -> `uintptr_t`
-คืนค่าขนาดโมดูลเกมเป็นไบต์ คืนค่า 0 ถ้าไม่ได้เชื่อมต่อ
-
-#### `ReadProcessMemory(address, buffer, size)` -> `bool`
-อ่านบล็อกไบต์ดิบจากโปรเซสเกม `buffer` ต้องมีอย่างน้อย `size` ไบต์ที่จัดสรรไว้ คืนค่าจริงเมื่อสำเร็จ
+ปลั๊กอินขั้นต่ำที่สามารถโหลดและพิมพ์ข้อความลงในล็อกของโฮสต์:
 
 ```cpp
-// Example: Read a 4-byte integer from game memory
-uint32_t value = 0;
-m_Context->ReadProcessMemory(address, &value, sizeof(value));
-
-// Example: Read a struct
-MyStruct data{};
-m_Context->ReadProcessMemory(structAddress, &data, sizeof(data));
-```
-
-#### `ReadString(address)` -> `string`
-อ่านสตริง ASCII ที่จบด้วย null จากหน่วยความจำเกม (สูงสุด 128 ตัวอักษร)
-
-#### `ReadUnicodeString(address)` -> `wstring`
-อ่านสตริง Unicode (wide) ที่จบด้วย null จากหน่วยความจำเกม (สูงสุด 128 wchar)
-
-#### `GetPatternAddress(patternName)` -> `uintptr_t`
-รับที่อยู่ที่แก้ไขแล้วจากการสแกนแพตเทิร์นตามชื่อ คืนค่า 0 ถ้าไม่พบ
-
-แพตเทิร์นมาตรฐาน:
-| ชื่อ | คำอธิบาย |
-|------|---------|
-| `"Game States"` | รากเวกเตอร์ GameStates |
-| `"File Root"` | รีจิสทรีไฟล์ |
-| `"AreaChangeCounter"` | ตัวนับการเปลี่ยนพื้นที่ |
-| `"Terrain Rotator Helper"` | ข้อมูลการหมุน |
-| `"Terrain Rotation Selector"` | ตัวเลือกการหมุน |
-| `"GameCullSize"` | ค่าการตัดหน้าจอ |
-
-### การฉายโลก-ไป-หน้าจอ *(SDK v2)*
-
-#### `WorldToScreen(worldX, worldY, worldZ, outX, outY)` -> `bool`
-แปลงตำแหน่งในพื้นที่โลกเป็นพิกัดหน้าจอ คืนค่าจริงถ้าตำแหน่งมองเห็นได้บนหน้าจอ
-
-```cpp
-float screenX, screenY;
-if (m_Context->WorldToScreen(entity.WorldX, entity.WorldY, entity.WorldZ, &screenX, &screenY)) {
-    ImGui::GetBackgroundDrawList()->AddText(ImVec2(screenX, screenY), IM_COL32_WHITE, "Label");
-}
-```
-
-### คลัง *(SDK v2)*
-
-#### `RequestInventoryScan(inventoryId)`
-ขอให้ host สแกนคลัง ส่ง `-1` เพื่อสแกนคลังทั้งหมด หรือ ID คลังเฉพาะ ข้อมูลคลังใน snapshot จะถูกเติมหลังจากสแกนเสร็จ (เฟรมถัดไป)
-
-**หมายเหตุ**: ข้อมูลคลังไม่ได้รีเฟรชอัตโนมัติ -- คุณต้องเรียกฟังก์ชันนี้เพื่อเริ่มสแกน เรียกเป็นระยะ (เช่น ทุก 2 วินาที) ถ้าคุณต้องการข้อมูลคลังต่อเนื่อง
-
-### ข้อมูลภูมิประเทศ *(SDK v2)*
-
-#### `GetWalkableGrid(outWidth, outHeight)` -> `const uint8_t*`
-คืนค่าตัวชี้ไปยังข้อมูลกริดที่เดินได้ กริดเป็นอาร์เรย์ 2 มิติที่ 0 = เดินไม่ได้, ไม่ใช่ศูนย์ = เดินได้ คืนค่า nullptr ถ้าข้อมูลไม่พร้อมใช้งาน
-
-#### `GetTerrainHeight(gridX, gridY)` -> `float`
-คืนค่าความสูงภูมิประเทศที่ตำแหน่งกริด คืนค่า 0 ถ้าอยู่นอกขอบเขตหรือข้อมูลไม่พร้อม
-
-### การอ่านคอนเทนเนอร์เนทีฟ *(SDK v3)*
-
-ฟังก์ชันเหล่านี้อ่านคอนเทนเนอร์ของไลบรารีมาตรฐาน C++ โดยตรงจากหน่วยความจำเกม สะท้อนเมธอด `Core::Process` ของ host
-
-#### `ReadStdVector(containerAddress, elementSize, outCount)` -> `void*`
-อ่าน `StdVector` (struct 24 ไบต์: `{First, Last, End}`) จากหน่วยความจำเกม คืนค่าบัฟเฟอร์ที่จัดสรรด้วย `malloc` ของอิลิเมนต์ ผู้เรียกต้อง `free()` ตัวชี้ที่คืนค่า คืนค่า `nullptr` เมื่อล้มเหลว
-
-```cpp
-// Example: Read a vector of uint32_t
-int count = 0;
-void* data = m_Context->ReadStdVector(vectorAddr, sizeof(uint32_t), &count);
-if (data && count > 0) {
-    uint32_t* values = static_cast<uint32_t*>(data);
-    for (int i = 0; i < count; i++) { /* values[i] */ }
-    free(data);
-}
-```
-
-#### `ReadStdList(containerAddress, elementSize, outCount)` -> `void*`
-อ่าน `StdList` (struct 16 ไบต์: `{Head, Size}`) จากหน่วยความจำเกม สำรวจ linked list และคืนค่าบัฟเฟอร์ต่อเนื่อง ผู้เรียกต้อง `free()`
-
-#### `ReadStdBucket(containerAddress, elementSize, outCount)` -> `void*`
-อ่าน `StdBucket` จากหน่วยความจำเกม (อ่าน `StdVector` ที่ฝังอยู่) ผู้เรียกต้อง `free()`
-
-#### `ReadStdMap(containerAddress, keySize, valueSize, callback, userData)` -> `int`
-สำรวจ `StdMap` (struct 16 ไบต์: `{Head, Size}`) และเรียก `callback` สำหรับแต่ละคู่คีย์-ค่า คืนค่าจำนวนโหนดที่เยี่ยมชม
-
-```cpp
-// Example: Read a map<uint32_t, float>
-struct MapResult { std::vector<std::pair<uint32_t, float>> entries; };
-MapResult result;
-m_Context->ReadStdMap(mapAddr, sizeof(uint32_t), sizeof(float),
-    [](const void* key, const void* value, void* userData) {
-        auto* r = static_cast<MapResult*>(userData);
-        uint32_t k; float v;
-        memcpy(&k, key, sizeof(k));
-        memcpy(&v, value, sizeof(v));
-        r->entries.push_back({k, v});
-    }, &result);
-```
-
-#### `ReadStdWString(containerAddress)` -> `wstring`
-อ่าน `StdWString` (struct 32 ไบต์พร้อมบัฟเฟอร์ inline/heap) จากหน่วยความจำเกม
-
-#### `GetInventoryName(inventoryId)` -> `const char*`
-คืนค่าชื่อที่อ่านได้สำหรับ ID คลัง (เช่น 1 -> `"MainInventory1"`, 3 -> `"Weapon1"`, 64 -> `"Currency1"`)
-
-### การเข้าถึงข้อมูลดีบัก *(SDK v4)*
-
-SDK v4 ให้การเข้าถึงโดยตรงไปยังข้อมูลดีบักของ host -- คอมโพเนนต์ entity, รายละเอียดคลัง และต้นไม้ element UI -- ตรงกับแท็บดีบักในตัว
-
-#### รายการดีบัก Entity
-
-#### `GetEntityDebugList()` -> `vector<DebugEntityInfo>`
-คืนค่ารายการ entity ทั้งหมดพร้อมเมตาดาต้าดีบัก (Id, Address, Path, Type, SubType, State, Rarity, Zone) สิ่งนี้สะท้อนแท็บ Debug->Entity List
-
-#### `WatchEntity(entityId)`
-เริ่มเฝ้าดูคอมโพเนนต์ของ entity เธรดทำงานของ host จะอ่านข้อมูลคอมโพเนนต์เต็มรูปแบบสำหรับ entity นี้ทุกเฟรม
-
-#### `UnwatchEntity(entityId)`
-หยุดเฝ้าดูคอมโพเนนต์ของ entity เรียกสิ่งนี้เมื่อผู้ใช้ยุบโหนดต้นไม้ entity เพื่อปล่อยทรัพยากร
-
-#### `GetWatchedEntityData(entityId)` -> `DebugEntityComponents`
-คืนค่าข้อมูลคอมโพเนนต์เต็มรูปแบบสำหรับ entity ที่เฝ้าดู ประกอบด้วย sub-struct สำหรับคอมโพเนนต์ที่รู้จัก 8 ตัว (Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs) รวมถึงรายการที่อยู่คอมโพเนนต์ทั้งหมด
-
-```cpp
-// Example: Watch entity on expand, read components
-auto entities = m_Context->GetEntityDebugList();
-for (auto& e : entities) {
-    if (ImGui::TreeNode(e.Path.c_str())) {
-        m_Context->WatchEntity(e.Id);
-        auto data = m_Context->GetWatchedEntityData(e.Id);
-        if (data.HasLife) {
-            ImGui::Text("HP: %d / %d  ES: %d / %d",
-                data.Life.Health.Current, data.Life.Health.Total,
-                data.Life.EnergyShield.Current, data.Life.EnergyShield.Total);
-        }
-        ImGui::TreePop();
-    } else {
-        m_Context->UnwatchEntity(e.Id);
-    }
-}
-```
-
-#### ดีบักคลัง
-
-#### `GetServerDataAddress()` -> `uintptr_t`
-คืนค่าที่อยู่ฐานของคอมโพเนนต์ ServerData
-
-#### `GetPlayerInventoryList()` -> `vector<pair<int, uintptr_t>>`
-คืนค่า ID คลังของผู้เล่นทั้งหมดและที่อยู่ (จาก ServerData)
-
-#### `WatchInventory(inventoryId)`
-เริ่มเฝ้าดูคลังสำหรับการตรวจสอบดีบักโดยละเอียด Host อ่านการครอบครองช่อง, รายละเอียดไอเท็ม และ mod
-
-#### `GetWatchedInventoryData()` -> `DebugInventoryData`
-คืนค่าข้อมูลเต็มรูปแบบสำหรับคลังที่เฝ้าดูปัจจุบัน: ขนาดกริด, การครอบครองช่อง, ไอเท็มพร้อมระดับความหายากและ mod
-
-```cpp
-// Example: Inventory inspector
-auto invList = m_Context->GetPlayerInventoryList();
-m_Context->WatchInventory(invList[0].first);
-auto inv = m_Context->GetWatchedInventoryData();
-for (auto& item : inv.Items) {
-    ImGui::Text("[%s] Rarity=%d Mods=%d", item.Path.c_str(), item.Rarity,
-        (int)(item.ImplicitMods.size() + item.ExplicitMods.size()));
-}
-```
-
-#### ต้นไม้ UI Element
-
-#### `GetGameUiRootAddress()` -> `uintptr_t`
-คืนค่าที่อยู่ root UI element ของเกม (สำหรับการนำทางต้นไม้ UI ในเกม)
-
-#### `GetUiRootAddress()` -> `uintptr_t`
-คืนค่าที่อยู่ root UI ระดับบนสุด
-
-#### `GetGameCullValue()` -> `int`
-คืนค่า GameCullSize ปัจจุบัน ใช้สำหรับคำนวณสเกล UI เมื่อรวมกับขนาดหน้าจอ จะช่วยให้คำนวณตำแหน่ง/ขนาดของ UI element ได้แม่นยำ
-
-```cpp
-// Example: UI scale calculation (matching host logic)
-int cullValue = m_Context->GetGameCullValue();
-auto snapshot = m_Context->GetSnapshot();
-// Scale for index 1 (width): screenWidth / (cullValue / baseWidth)
-// Scale for index 2 (height): screenHeight / (cullValue / baseHeight)
-```
-
-### UI Element API *(SDK v5)*
-
-> *(Translation pending)*
-
-SDK v5 adds direct UI element reading without the debug watch mechanism. Navigate the UI tree, check visibility, read text, and compute screen rectangles.
-
-| Function | Return | Purpose |
-|----------|--------|---------|
-| `ReadUiElement(addr)` | `UiElementData` | Read core UI element properties |
-| `GetUiChildren(addr)` | `vector<uintptr_t>` | Get all child element addresses |
-| `GetUiChildAt(addr, index)` | `uintptr_t` | Get single child by index |
-| `ReadUiChildChain(root, indices, count)` | `uintptr_t` | Navigate child index path from root |
-| `IsUiElementVisible(addr)` | `bool` | Check visibility (including ancestors) |
-| `GetUiStringId(addr)` | `string` | Get element's string identifier |
-| `ComputeUiScreenRect(addr, outX, outY, outW, outH)` | `bool` | Compute screen rectangle with recursive scaling |
-| `GetUiText(addr)` | `string` | Get element's display text |
-
-### Component Reader API *(SDK v5)*
-
-21 typed component reader functions. Each takes a component address from `EntityComponentCache` and returns a struct with `Valid` flag.
-
-| Function | Return Struct | Component |
-|----------|---------------|-----------|
-| `ReadLifeComponent(addr)` | `PluginLifeData` | Life (HP/ES/Mana) |
-| `ReadRenderComponent(addr)` | `PluginRenderData` | Render (position, bounds) |
-| `ReadPositionedComponent(addr)` | `PluginPositionedData` | Positioned (reaction) |
-| `ReadTargetableComponent(addr)` | `PluginTargetableData` | Targetable (flags) |
-| `ReadChestComponent(addr)` | `PluginChestData` | Chest (opened, quality) |
-| `ReadShrineComponent(addr)` | `PluginShrineData` | Shrine (available) |
-| `ReadStackComponent(addr)` | `PluginStackData` | Stack (size) |
-| `ReadChargesComponent(addr)` | `PluginChargesData` | Charges |
-| `ReadPlayerComponent(addr)` | `PluginPlayerData` | Player (name, level) |
-| `ReadAnimatedComponent(addr)` | `PluginAnimatedData` | Animated (animation) |
-| `ReadTransitionableComponent(addr)` | `PluginTransitionableData` | Transitionable |
-| `ReadTriggerableBlockageComponent(addr)` | `PluginTriggerableBlockageData` | TriggerableBlockage |
-| `ReadMinimapIconComponent(addr)` | `PluginMinimapIconData` | MinimapIcon |
-| `ReadStateMachineComponent(addr)` | `PluginStateMachineData` | StateMachine |
-| `ReadBaseComponent(addr)` | `PluginBaseData` | Base (cell size, influence) |
-| `ReadModsComponent(addr)` | `PluginModsData` | Mods (rarity, mod lists) |
-| `ReadStatsComponent(addr)` | `PluginStatsData` | Stats (key-value pairs) |
-| `ReadBuffsComponent(addr)` | `PluginBuffsData` | Buffs (active buffs) |
-| `ReadActorComponent(addr)` | `PluginActorData` | Actor (skills, deploy) |
-| `ReadNpcComponent(addr)` | `PluginNpcData` | NPC (hidden, icon) |
-| `ReadDiesAfterTimeComponent(addr)` | `PluginDiesAfterTimeData` | DiesAfterTime |
-
-### Convenience Helpers *(SDK v5)*
-
-| Helper | Signature | Description |
-|--------|-----------|-------------|
-| `GetHealthPercent` | `float (uintptr_t lifeAddr)` | HP percentage (0-100) |
-| `GetEsPercent` | `float (uintptr_t lifeAddr)` | Energy Shield percentage |
-| `GetManaPercent` | `float (uintptr_t lifeAddr)` | Mana percentage |
-| `IsAlive` | `bool (uintptr_t lifeAddr)` | True if HP > 0 |
-| `IsChestOpenedHelper` | `bool (uintptr_t chestAddr)` | True if chest opened |
-| `GetWorldPosition` | `bool (uintptr_t renderAddr, float*, float*, float*)` | Extract world position |
-| `GetItemRarityFromMods` | `int (uintptr_t modsAddr)` | Item rarity from Mods |
-| `IsItemIdentifiedHelper` | `bool (uintptr_t modsAddr)` | True if identified |
-| `GetStackCountHelper` | `int (uintptr_t stackAddr)` | Stack count |
-| `GetPlayerNameHelper` | `string (uintptr_t playerAddr)` | Player name |
-
-#### SDK v5 Usage Example
-
-```cpp
-// Read entity health via component reader
-auto snapshot = m_Context->GetSnapshot();
-for (auto& entity : snapshot->Entities) {
-    if (entity.ComponentCache.HasLife()) {
-        auto life = m_Context->ReadLifeComponent(entity.ComponentCache.LifeAddr);
-        if (life.Valid) {
-            float hpPct = m_Context->GetHealthPercent(entity.ComponentCache.LifeAddr);
-        }
-    }
-}
-
-// Navigate UI tree
-uintptr_t gameUi = m_Context->GetGameUiRootAddress();
-const int path[] = {5, 1, 2};
-uintptr_t btn = m_Context->ReadUiChildChain(gameUi, path, 3);
-if (m_Context->IsUiElementVisible(btn)) {
-    float x, y, w, h;
-    m_Context->ComputeUiScreenRect(btn, &x, &y, &w, &h);
-}
-```
-
-### PluginHelpers.h -- Wrapper สะดวก *(SDK v3)*
-
-header `sdk/PluginHelpers.h` (รวมมากับ ExamplePlugin) ให้คลาส `MemoryReader` ที่ type-safe ซึ่งห่อหุ้มฟังก์ชันดิบของ PluginContext:
-
-```cpp
-PluginSDK::MemoryReader mem(m_Context);
-
-// Read a single struct
-auto data = mem.Read<MyStruct>(address);
-
-// Read an array
-auto arr = mem.ReadArray<uint32_t>(address, count);
-
-// Read native containers — returns std::vector<T>
-auto vec = mem.ReadStdVector<uint32_t>(vectorAddr);
-auto list = mem.ReadStdList<MyNode>(listAddr);
-auto bucket = mem.ReadStdBucket<MyEntry>(bucketAddr);
-auto map = mem.ReadStdMap<uint32_t, float>(mapAddr);
-auto wstr = mem.ReadStdWString(wstringAddr);
-```
-
-`MemoryReader` ยังให้ wrapper สะดวกสำหรับ `ReadString()`, `ReadUnicodeString()`, `GetBaseAddress()`, `GetModuleSize()` และ `GetPatternAddress()`
-
-ยูทิลิตี้เพิ่มเติมใน `PluginHelpers.h`:
-- `WideToNarrow(wstring)` -- แปลง wstring เป็น string อย่างปลอดภัย (สูญเสีย ASCII)
-- `GetEntityTypeName(type)` -- enum เป็นชื่อแสดงผล (รวม ExpeditionMarker/ExpeditionRemnant)
-- `GetNearbyZoneName(zone)` -- โซนเป็นชื่อแสดงผล
-- `GetRarityName(rarity)` / `GetRarityColor(rarity)` -- ตัวช่วยแสดงผลระดับความหายาก
-
-### บริการ Host
-
-#### `Log(level, message)`
-เขียนไปยังระบบบันทึกของ host ระดับ: `"Debug"`, `"Info"`, `"Warning"`, `"Error"`
-
-#### `ImGuiContext` (void*)
-บริบท ImGui ของ host เรียก `ImGui::SetCurrentContext()` ด้วยค่านี้ใน `SetContext()`
-
-#### `D3DDevice` (void*)
-`ID3D11Device*` ของ host แคสต์และใช้สำหรับโหลดเท็กซ์เจอร์
-
----
-
-## 5. ข้อมูลอ้างอิงโครงสร้างข้อมูล
-
-ทุกประเภทอยู่ใน namespace `PluginSDK` ปลั๊กอินมักเพิ่ม `using namespace PluginSDK;`
-
-### `RadarEntity`
-ข้อมูลต่อ entity ที่มีอยู่ใน `snapshot->Entities`:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Id` | `uint32_t` | ID เฉพาะของ entity |
-| `Address` | `uintptr_t` | ที่อยู่หน่วยความจำ (สำหรับเรียก API ไอเท็ม) |
-| `EntityDetailsAddress` | `uintptr_t` | ที่อยู่ struct รายละเอียด entity |
-| `RenderComponentAddress` | `uintptr_t` | ที่อยู่คอมโพเนนต์ Render (ทางลัด) |
-| `IsValid` | `bool` | แฟล็กความถูกต้องของ entity |
-| `entityType` | `EntityTypes` | หมวดหมู่ entity |
-| `entitySubtype` | `EntitySubtypes` | หมวดหมู่ย่อยของ entity |
-| `entityState` | `EntityStates` | สถานะ entity |
-| `Rarity` | `int` | 0=ปกติ, 1=เวทมนตร์, 2=หายาก, 3=ไม่ซ้ำ |
-| `Reaction` | `uint8_t` | 0=เป็นศัตรู, 1=เป็นกลาง, 2=เป็นมิตร |
-| `GridPositionX/Y` | `float` | ตำแหน่งบนกริดภูมิประเทศ |
-| `TerrainHeight` | `float` | ความสูงภูมิประเทศที่ตำแหน่ง entity |
-| `WorldX/Y/Z` | `float` | ตำแหน่งในพื้นที่โลก |
-| `ModelBoundsZ` | `float` | ความสูงของโมเดล |
-| `Path` | `wstring` | path เมตาดาต้าของ entity |
-| `PlayerName` | `wstring` | ชื่อผู้เล่น (ถ้าเป็น entity ผู้เล่น) |
-| `TgtPath` | `string` | path เป้าหมาย (สตริงแคบ) |
-| `CurrentHP/MaxHP` | `int` | สุขภาพของ entity |
-| `CurrentES/MaxES` | `int` | โล่พลังงานของ entity |
-| `IsSleeping` | `bool` | แฟล็ก entity ที่อยู่ไกล |
-| `IsChestOpened` | `bool` | สถานะหีบเปิด |
-| `Zone` | `NearbyZone` | ความใกล้เคียงกับผู้เล่น |
-| `ComponentCache` | `EntityComponentCache` | ที่อยู่คอมโพเนนต์ |
-
-> **สำคัญ**: Entity ที่ตายแล้ว (`EntityState::Useless`) ถูกลบออกจาก snapshot ก่อนถึงปลั๊กอิน คุณจะไม่เห็น HP ของมอนสเตอร์ลดเหลือศูนย์ -- มันเพียงหายไปจากรายการ ใช้ฟิลด์ `Zone` เพื่อแยกแยะ kill (entity หายไปจาก InnerCircle/OuterCircle) จาก entity ที่ออกนอกระยะ (entity อยู่ในโซน Far)
-
-### `Buff`
-Buff/debuff ที่ใช้งานอยู่:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Name` | `string` | ชื่อภายในของ buff (เช่น `"flask_effect_life"`) |
-| `TimeLeft` | `float` | วินาทีที่เหลือ |
-| `Charges` | `short` | จำนวนชาร์จ |
-| `TotalTime` | `float` | ระยะเวลาทั้งหมด |
-
-### `MapData`
-สถานะแผนที่ขนาดเล็ก/แผนที่ขนาดใหญ่:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `CenterX/Y` | `float` | ศูนย์กลางแผนที่ |
-| `SizeX/Y` | `float` | ขนาดแผนที่ |
-| `ShiftX/Y` | `float` | ออฟเซ็ตการเลื่อนปัจจุบัน |
-| `DefaultShiftX/Y` | `float` | ค่าเลื่อนเริ่มต้น |
-| `Zoom` | `float` | ระดับซูม |
-| `Scale` | `float` | ตัวคูณสเกลแผนที่ |
-| `IsVisible` | `bool` | แผนที่กำลังแสดงอยู่ |
-
-### `InventoryInfo` / `InventoryItemInfo`
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Id` | `int` | ID คลัง |
-| `TotalBoxesX/Y` | `int` | ขนาดกริด |
-| `Ptr` | `uintptr_t` | ที่อยู่หน่วยความจำคลัง |
-| `Items` | `vector<InventoryItemInfo>` | ไอเท็มในคลัง |
-
-ฟิลด์ไอเท็ม: `Address`, `Name` (path เมตาดาต้า), `Path` (เหมือน Name), `BaseTypeName` (ชื่อประเภทพื้นฐาน, เช่น "Divine Orb"), `UniqueName` (ชื่อไอเท็มไม่ซ้ำจาก Words.dat, เช่น "Headhunter", ว่างสำหรับไอเท็มที่ไม่ใช่ไม่ซ้ำ), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
-
-### `ExtendedItemModInfo`
-คืนค่าโดย `ReadExtendedItemMods()`:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `ImplicitMods` | `vector<ItemModData>` | mod โดยปริยาย |
-| `ExplicitMods` | `vector<ItemModData>` | mod โดยชัดเจน |
-| `EnchantMods` | `vector<ItemModData>` | mod เสน่ห์ |
-| `HellscapeMods` | `vector<ItemModData>` | mod Hellscape |
-| `CrucibleMods` | `vector<ItemModData>` | mod Crucible |
-| `Rarity` | `int` | 0=ปกติ, 1=เวทมนตร์, 2=หายาก, 3=ไม่ซ้ำ |
-
-### `ItemModData`
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Key` | `string` | คีย์ stat ของ mod |
-| `Values` | `vector<float>` | ค่า mod |
-
-### `EntityComponentCache`
-ที่อยู่คอมโพเนนต์ที่แคชไว้ต่อ entity (พร้อมใช้งานผ่าน `RadarEntity.ComponentCache`):
-
-| ฟิลด์ | ประเภท | เมธอด-Has |
-|-------|--------|----------|
-| `RenderAddr` | `uintptr_t` | `HasRender()` |
-| `PositionedAddr` | `uintptr_t` | `HasPositioned()` |
-| `ChestAddr` | `uintptr_t` | `HasChest()` |
-| `PlayerAddr` | `uintptr_t` | `HasPlayer()` |
-| `ShrineAddr` | `uintptr_t` | `HasShrine()` |
-| `LifeAddr` | `uintptr_t` | `HasLife()` |
-| `TargetableAddr` | `uintptr_t` | `HasTargetable()` |
-| `OMPAddr` | `uintptr_t` | `HasOMP()` |
-| `NPCAddr` | `uintptr_t` | `HasNPC()` |
-| `TriggerableBlockageAddr` | `uintptr_t` | `HasTriggerableBlockage()` |
-| `DiesAfterTimeAddr` | `uintptr_t` | `HasDiesAfterTime()` |
-| `BuffsAddr` | `uintptr_t` | `HasBuffs()` |
-| `WorldItemAddr` | `uintptr_t` | `HasWorldItem()` |
-| `AreaTransitionAddr` | `uintptr_t` | `HasAreaTransition()` |
-| `MinimapIconAddr` | `uintptr_t` | `HasMinimapIcon()` |
-| `StatsAddr` | `uintptr_t` | `HasStats()` |
-| `ActorAddr` | `uintptr_t` | `HasActor()` |
-| `AnimatedAddr` | `uintptr_t` | `HasAnimated()` |
-| `BaseAddr` | `uintptr_t` | `HasBase()` |
-| `ChargesAddr` | `uintptr_t` | `HasCharges()` |
-| `ModsAddr` | `uintptr_t` | `HasMods()` |
-| `StackAddr` | `uintptr_t` | `HasStack()` |
-| `TransitionableAddr` | `uintptr_t` | `HasTransitionable()` |
-| `StateMachineAddr` | `uintptr_t` | `HasStateMachine()` |
-
-### `DebugEntityInfo` *(SDK v4)*
-เมตาดาต้า entity จาก `GetEntityDebugList()`:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Id` | `uint32_t` | ID entity |
-| `Address` | `uintptr_t` | ที่อยู่หน่วยความจำ |
-| `Path` | `string` | path เมตาดาต้า |
-| `EntityType` | `int` | ประเภท entity (แคสต์เป็น `EntityTypes`) |
-| `EntitySubType` | `int` | ประเภทย่อยของ entity (แคสต์เป็น `EntitySubtypes`) |
-| `EntityState` | `int` | สถานะ entity (แคสต์เป็น `EntityStates`) |
-| `Rarity` | `int` | 0=ปกติ, 1=เวทมนตร์, 2=หายาก, 3=ไม่ซ้ำ |
-| `Zone` | `NearbyZone` | ความใกล้เคียงกับผู้เล่น |
-| `ComponentAddresses` | `vector<pair<string,uintptr_t>>` | คู่ชื่อ->ที่อยู่ของคอมโพเนนต์ทั้งหมด |
-
-### `DebugEntityComponents` *(SDK v4)*
-ข้อมูลคอมโพเนนต์เต็มรูปแบบจาก `GetWatchedEntityData()`:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `EntityId` | `uint32_t` | ข้อมูลนี้เป็นของ entity ตัวไหน |
-| `Valid` | `bool` | ข้อมูลถูกอ่านสำเร็จหรือไม่ |
-| `HasLife` / `Life` | `bool` / `DebugLifeComp` | คอมโพเนนต์ Life -- `Life.Health`, `Life.EnergyShield`, `Life.Mana` (แต่ละตัวเป็น `DebugVital` ที่มี `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`) |
-| `HasRender` / `Render` | `bool` / `DebugRenderComp` | ตำแหน่ง (WorldX/Y/Z, GridX/Y), TerrainHeight, ModelBounds (X/Y/Z) |
-| `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | ค่า Reaction, แฟล็ก IsFriendly |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState, MeetsItemRequirements |
-| `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Path แอนิเมชัน (string), Id (uint32) |
-| `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex, IsShapeshifted, StatsItems/StatsBuff (เวกเตอร์ของคู่ stat ID->ค่า) |
-| `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId, AnimationName, ActiveSkills (เวกเตอร์ของ `DebugActiveSkill`), DeployedCounts[256] |
-| `HasBuffs` / `Buffs` | `bool` / `vector<DebugBuff>` | Buff ที่ใช้งาน: Name, TotalTime, TimeLeft, Charges, FlaskSlot, Effectiveness, SourceEntityId |
-
-### `DebugInventoryData` *(SDK v4)*
-รายละเอียดคลังจาก `GetWatchedInventoryData()`:
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `InventoryId` | `int` | ID คลัง (-1 ถ้าไม่มี) |
-| `Address` | `uintptr_t` | ที่อยู่คลัง |
-| `TotalBoxesX/Y` | `int` | ขนาดกริด |
-| `ServerRequestCounter` | `int` | ตัวนับซิงค์เซิร์ฟเวอร์ |
-| `GridScreenX` / `GridScreenY` | `float` | ตำแหน่งหน้าจอ UI กริด |
-| `CellSize` | `float` | ขนาดเซลล์กริดเป็นพิกเซล |
-| `GridValid` | `bool` | ข้อมูล UI กริดถูกต้องหรือไม่ |
-| `SlotOccupied` | `vector<bool>` | การครอบครองต่อช่อง |
-| `Items` | `vector<DebugInventoryItem>` | ไอเท็มพร้อม path, ระดับความหายากและ mod |
-
-### `DebugInventoryItem` *(SDK v4)*
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Address` | `uintptr_t` | ที่อยู่ entity ไอเท็ม |
-| `Path` | `string` | path เมตาดาต้าไอเท็ม |
-| `BaseTypeName` | `string` | ชื่อประเภทพื้นฐาน (เช่น "Divine Orb") |
-| `UniqueName` | `string` | ชื่อไอเท็มไม่ซ้ำจาก Words.dat (ว่างสำหรับไอเท็มที่ไม่ใช่ไม่ซ้ำ) |
-| `SlotX` / `SlotY` | `int` | ตำแหน่งในกริดคลัง |
-| `Rarity` | `int` | 0=ปกติ, 1=เวทมนตร์, 2=หายาก, 3=ไม่ซ้ำ |
-| `ItemLevel` | `int` | ระดับไอเท็ม |
-| `RequiredLevel` | `int` | ระดับตัวละครที่ต้องการ |
-| `IsIdentified` | `bool` | ไอเท็มถูกระบุแล้วหรือไม่ |
-| `IsCorrupted` | `bool` | ไอเท็มเสียหายหรือไม่ |
-| `CraftedModCount` | `int` | จำนวน mod ที่คราฟท์ |
-| `ImplicitMods` | `vector<DebugModInfo>` | mod โดยปริยาย |
-| `ExplicitMods` | `vector<DebugModInfo>` | mod โดยชัดเจน |
-| `EnchantMods` | `vector<DebugModInfo>` | mod เสน่ห์ |
-| `HellscapeMods` | `vector<DebugModInfo>` | mod Hellscape |
-
-### `DebugActiveSkill` *(SDK v4)*
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Name` | `string` | ชื่อทักษะ |
-| `UseStage` | `int` | ขั้นตอนการใช้ปัจจุบัน |
-| `CastType` | `int` | ประเภทการร่าย |
-| `TotalUses` | `int` | จำนวนการใช้ทั้งหมด |
-| `TotalCooldownTimeInMs` | `int` | คูลดาวน์เป็นมิลลิวินาที |
-| `CanBeUsed` | `bool` | ทักษะสามารถใช้ได้ในขณะนี้หรือไม่ |
-
-### `DebugBuff` *(SDK v4)*
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Name` | `string` | ชื่อภายในของ buff |
-| `TotalTime` | `float` | ระยะเวลาทั้งหมด |
-| `TimeLeft` | `float` | วินาทีที่เหลือ |
-| `Charges` | `short` | จำนวนชาร์จ |
-| `FlaskSlot` | `short` | ดัชนีช่อง flask |
-| `Effectiveness` | `short` | ประสิทธิผลของ buff |
-| `SourceEntityId` | `uint32_t` | Entity ที่ใช้ buff นี้ |
-
-### `DebugModInfo` *(SDK v4)*
-
-| ฟิลด์ | ประเภท | คำอธิบาย |
-|-------|--------|---------|
-| `Name` | `string` | ชื่อแสดงผลของ mod |
-| `StatKey` | `string` | ตัวระบุคีย์ stat |
-| `AffixName` | `string` | ชื่อ affix |
-| `GenerationType` | `int` | 1=Prefix, 2=Suffix, 3=Implicit |
-| `Value0` | `float` | ค่าแรก (NaN ถ้าไม่มี) |
-| `Value1` | `float` | ค่าที่สอง (NaN ถ้าไม่มี) |
-
-### `UiElementData` *(SDK v5)*
-
-> *(Translation pending)*
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Valid` | `bool` | Whether the read succeeded |
-| `X` / `Y` | `float` | Element position |
-| `Width` / `Height` | `float` | Element size |
-| `ScaleX` / `ScaleY` | `float` | Scale factors |
-| `IsVisible` | `bool` | Visibility flag |
-| `IsEnabled` | `bool` | Enabled flag |
-| `ChildCount` | `int` | Number of children |
-| `ParentAddr` | `uintptr_t` | Parent element address |
-| `SelfAddr` | `uintptr_t` | Self pointer |
-
-### Component Data Structs *(SDK v5)*
-
-All component reader functions return structs with a `Valid` field. See the English guide for full field listings of all 22 structs (`PluginLifeData`, `PluginRenderData`, `PluginPositionedData`, `PluginTargetableData`, `PluginChestData`, `PluginShrineData`, `PluginStackData`, `PluginChargesData`, `PluginPlayerData`, `PluginAnimatedData`, `PluginTransitionableData`, `PluginTriggerableBlockageData`, `PluginMinimapIconData`, `PluginStateMachineData`, `PluginBaseData`, `PluginModsData`, `PluginStatsData`, `PluginBuffsData`, `PluginActorData`, `PluginNpcData`, `PluginDiesAfterTimeData`).
-
-### Enum
-
-**`EntityTypes`**: Unidentified(0), Chest(1), NPC(2), Player(3), Shrine(4), Monster(5), DeliriumBomb(6), DeliriumSpawner(7), OtherImportantObjects(8), Item(9), Renderable(10), AreaTransition(11), ExpeditionMarker(12), ExpeditionRemnant(13)
-
-**`EntitySubtypes`**: _Unidentified(0), _None(1), PlayerSelf(2), PlayerOther(3), ChestWithMagicRarity(4), ChestWithRareRarity(5), ExpeditionChest(6), BreachChest(7), Strongbox(8), SpecialNPC(9), POIMonster(10), PinnacleBoss(11), WorldItem(12), InventoryItem(13)
-
-**`EntityStates`**: None(0), Useless(1), PlayerLeader(2), MonsterFriendly(3), PinnacleBossHidden(4)
-
-**`NearbyZone`**: None(0), InnerCircle(1, ~60 หน่วยกริด), OuterCircle(2, ~120 หน่วยกริด), Far(3)
-
-**`GameStateTypes`**: AreaLoadingState(0), ChangePasswordState(1), CreditsState(2), EscapeState(3), InGameState(4), PreGameState(5), LoginState(6), WaitingState(7), CreateCharacterState(8), SelectCharacterState(9), DeleteCharacterState(10), LoadingState(11), GameNotLoaded(12)
-
----
-
-## 6. การใช้ ImGui ในปลั๊กอิน
-
-### บริบทร่วม
-Host และปลั๊กอินใช้บริบท ImGui เดียวกัน คุณ**ต้อง**เรียก:
-```cpp
-ImGui::SetCurrentContext(static_cast<ImGuiContext*>(m_Context->ImGuiContext));
-```
-ในเมธอด `SetContext()` ของคุณ
-
-### ID หน้าต่าง
-ใช้ ID หน้าต่างที่ไม่ซ้ำกันเสมอเพื่อหลีกเลี่ยงการชนกับ host หรือปลั๊กอินอื่น:
-```cpp
-ImGui::Begin("My Window##MyPluginName", &showWindow);
-```
-
-### ฟีเจอร์ที่มี
-- หน้าต่าง, แท็บ, ต้นไม้, ตาราง, รายการวาด
-- โหลดเท็กซ์เจอร์ผ่านอุปกรณ์ D3D11
-- เรนเดอร์ overlay ผ่าน `ImGui::GetBackgroundDrawList()`
-- ไอคอน FontAwesome 6 ผ่าน `#include "imgui/IconsFontAwesome6.h"` (เช่น `ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT`)
-
-### การเรนเดอร์ overlay *(SDK v2)*
-ใช้ `WorldToScreen()` เพื่อวาดป้ายกำกับ/รูปทรงที่ตำแหน่ง entity:
-```cpp
-float sx, sy;
-if (m_Context->WorldToScreen(entity.WorldX, entity.WorldY, entity.WorldZ, &sx, &sy)) {
-    auto* drawList = ImGui::GetBackgroundDrawList();
-    drawList->AddText(ImVec2(sx, sy - 20), IM_COL32(255, 255, 0, 255), "Monster");
-    drawList->AddCircleFilled(ImVec2(sx, sy), 4.0f, IM_COL32(255, 0, 0, 255));
-}
-```
-
-### โหมด overlay
-override `WantsOverlay()` ให้คืนค่า `true` เพื่อขอให้ host เข้าโหมด overlay:
-```cpp
-bool WantsOverlay() override { return m_OverlayEnabled; }
-```
-เมื่ออยู่ในโหมด overlay หน้าต่าง host จะโปร่งใสและวางตำแหน่งทับเกม การเรียก `DrawUI()` ของคุณเรนเดอร์ตรงบนหน้าจอเกม
-
-### รูปแบบ overlay ลากได้ *(SDK v4)*
-
-Host overlay ใช้ `WS_EX_TRANSPARENT` เพื่อทำให้หน้าต่างโปร่งใสต่อการคลิกเมื่อเมนูซ่อน ซึ่งหมายความว่าหน้าต่าง ImGui **ไม่สามารถรับ input จากเมาส์**ได้เว้นแต่เมนูจะมองเห็นได้ เพื่อสร้างหน้าต่าง overlay ลากได้ (เช่น Vitals Overlay ในตัว) ใช้รูปแบบโหมดคู่นี้:
-
-```cpp
-#include "imgui/IconsFontAwesome6.h"
-
-void MyPlugin::RenderOverlay() {
-    bool menuVisible = m_Context->IsMenuVisible ? m_Context->IsMenuVisible() : false;
-
-    if (menuVisible) {
-        // === โหมดลากได้ ===
-        // หน้าต่างพร้อมพื้นหลัง, ตัวบอกลาก, ตัวควบคุมแบบโต้ตอบ
-        ImGui::SetNextWindowPos(ImVec2(m_PosX, m_PosY), ImGuiCond_Appearing);
-        ImGui::SetNextWindowBgAlpha(m_Alpha);
-
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar |
-            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoFocusOnAppearing;
-
-        ImGui::Begin("##MyOverlay", nullptr, flags);
-
-        // Drag hint (the entire window is draggable since there's no title bar)
-        ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f),
-            ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT " Drag to reposition");
-        ImGui::Spacing();
-
-        // ... your content here (tabs, text, icons, buttons — all interactive) ...
-
-        // Persist position when user drags the window
-        ImVec2 pos = ImGui::GetWindowPos();
-        if (pos.x != m_PosX || pos.y != m_PosY) {
-            m_PosX = pos.x;
-            m_PosY = pos.y;
-            // Save to settings on next SaveSettings() call
-        }
-
-        ImGui::End();
-    }
-    else {
-        // === โหมดไม่โต้ตอบ ===
-        // Overlay คงที่ — ไม่ลาก, ไม่โต้ตอบเมาส์
-        ImGui::SetNextWindowPos(ImVec2(m_PosX, m_PosY));
-        ImGui::SetNextWindowBgAlpha(m_Alpha);
-
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar |
-            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoFocusOnAppearing |
-            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-            ImGuiWindowFlags_NoInputs;
-
-        ImGui::Begin("##MyOverlay", nullptr, flags);
-        // ... your content here (display-only, no interactive controls) ...
-        ImGui::End();
-    }
-}
-```
-
-**จุดสำคัญ:**
-- `ImGuiCond_Appearing` ตั้งตำแหน่งเฉพาะเมื่อแสดงครั้งแรก; ImGui จากนั้นติดตามตำแหน่งลาก
-- `NoTitleBar` + ไม่มี `NoMove` = หน้าต่างลากได้จากพื้นที่ว่าง (พฤติกรรมเริ่มต้นของ ImGui)
-- `NoInputs` ในโหมดไม่โต้ตอบป้องกัน overlay จากการขโมยโฟกัสผ่าน `WS_EX_TRANSPARENT`
-- ตรวจสอบ null ของตัวชี้ `IsMenuVisible` เสมอเพื่อความเข้ากันได้ย้อนหลัง: `m_Context->IsMenuVisible ? m_Context->IsMenuVisible() : false`
-- บันทึกตำแหน่งไปยังไฟล์การตั้งค่าเพื่อให้คงอยู่ข้ามเซสชัน
-
----
-
-## 7. การคงอยู่ของการตั้งค่า
-
-### รูปแบบที่แนะนำ
-```cpp
-void OnEnable(bool isGameOpened) override {
-    LoadSettings();  // Load from Plugins/YourPlugin/config/settings.txt
-}
-
-void SaveSettings() override {
-    // Write to Plugins/YourPlugin/config/settings.txt
-    // The host calls this periodically and on shutdown
-}
-```
-
-### ตำแหน่งไฟล์
-เก็บการตั้งค่าใน `<PluginDirectory>/config/`:
-```cpp
-std::filesystem::path settingsPath =
-    std::filesystem::path(m_Directory) / "config" / "settings.txt";
-```
-
-### รูปแบบ key-value อย่างง่าย
-สำหรับปลั๊กอินที่มีการตั้งค่าจำนวนมาก รูปแบบข้อความ key=value อย่างง่ายใช้ได้ดี:
-```cpp
-// Save
-std::ofstream file(configDir / "settings.txt");
-file << "ShowOverlay=" << (m_Settings.ShowOverlay ? 1 : 0) << "\n";
-file << "WindowAlpha=" << m_Settings.WindowAlpha << "\n";
-file << "PosX=" << m_Settings.PosX << "\n";
-file << "PosY=" << m_Settings.PosY << "\n";
-
-// Load
-std::ifstream file(settingsPath);
-std::string line;
-while (std::getline(file, line)) {
-    auto eq = line.find('=');
-    if (eq == std::string::npos) continue;
-    std::string key = line.substr(0, eq);
-    std::string val = line.substr(eq + 1);
-    if (key == "ShowOverlay") m_Settings.ShowOverlay = (val == "1");
-    else if (key == "WindowAlpha") m_Settings.WindowAlpha = std::stof(val);
-    else if (key == "PosX") m_Settings.PosX = std::stof(val);
-    else if (key == "PosY") m_Settings.PosY = std::stof(val);
-}
-```
-
----
-
-## 8. สูตรทั่วไป
-
-### รับเปอร์เซ็นต์ HP ของผู้เล่น
-```cpp
-auto vitals = m_Context->GetPlayerVitals();
-int hpPercent = vitals.HPPercent; // 0-100
-```
-
-### แสดงรายการมอนสเตอร์ทั้งหมดภายในวงกลมใน
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-for (auto& e : snapshot->Entities) {
-    if (e.entityType == EntityTypes::Monster &&
-        e.Zone == NearbyZone::InnerCircle) {
-        // e.CurrentHP, e.Path, e.WorldX/Y/Z...
-    }
-}
-```
-
-### ตรวจสอบว่าผู้เล่นมี buff เฉพาะหรือไม่
-```cpp
-auto vitals = m_Context->GetPlayerVitals();
-for (auto& buff : vitals.Buffs) {
-    if (buff.Name == "flask_effect_life") {
-        // buff.TimeLeft, buff.Charges...
-    }
-}
-```
-
-### รับข้อมูลพื้นที่ปัจจุบัน
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-std::string area = snapshot->CurrentAreaName;
-bool isTown = snapshot->IsTown;
-int level = snapshot->CurrentAreaLevel;
-```
-
-### วาดข้อความที่ตำแหน่งโลกของ entity *(SDK v2)*
-```cpp
-for (auto& e : snapshot->Entities) {
-    if (e.entityType != EntityTypes::Monster) continue;
-    float sx, sy;
-    if (m_Context->WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, &sx, &sy)) {
-        auto* dl = ImGui::GetBackgroundDrawList();
-        dl->AddText(ImVec2(sx, sy - 15), IM_COL32(255, 255, 0, 255), "Monster");
-    }
-}
-```
-
-### อ่าน mod ไอเท็มจากคลัง
-```cpp
-// First, request an inventory scan (call periodically, e.g. every 2s)
-m_Context->RequestInventoryScan(-1);
-
-// Then read from snapshot (next frame)
-auto snapshot = m_Context->GetSnapshot();
-for (auto& inv : snapshot->Inventories) {
-    for (auto& item : inv.Items) {
-        auto mods = m_Context->ReadExtendedItemMods(item.Address);
-        // mods.ExplicitMods, mods.ImplicitMods...
-    }
-}
-```
-
-### นับ entity ตามประเภท
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-int monsters = 0, items = 0;
-for (auto& e : snapshot->Entities) {
-    if (e.entityType == EntityTypes::Monster) monsters++;
-    if (e.entityType == EntityTypes::Item) items++;
-}
-```
-
-### ตรวจจับการเปลี่ยนพื้นที่
-```cpp
-static uint64_t lastAreaChange = 0;
-auto snapshot = m_Context->GetSnapshot();
-if (snapshot->AreaChangeCounter != lastAreaChange) {
-    lastAreaChange = snapshot->AreaChangeCounter;
-    // Area changed! Reset state...
-}
-```
-
-### ตรวจสอบว่าอยู่ในหน้าจอโหลดหรือไม่
-```cpp
-if (m_Context->GetCurrentState() == GameStateTypes::AreaLoadingState) {
-    // Currently loading...
-}
-```
-
-### ตรวจจับการ kill มอนสเตอร์ (แบบหายไป)
-Entity ที่ตายแล้วถูกกรองออกจาก snapshot (`EntityState::Useless`) ดังนั้นคุณไม่สามารถตรวจจับ HP ที่ลดเป็น 0 แทนที่จะทำเช่นนั้น ให้ติดตาม entity ตาม ID และตรวจจับเมื่อหายไปจากโซนใกล้เคียง:
-
-```cpp
-// In your tracker class:
-struct TrackedEntity {
-    uint32_t Id;
-    int Rarity;
-    PluginSDK::NearbyZone Zone;
+#define PLUGIN_EXPORTS
+#include "POEFixer/plugin_sdk/PluginSDK.h"
+
+class HelloPlugin : public PluginSDK::Plugin {
+public:
+    const char* GetName() const override { return "Hello"; }
+    void OnEnable(bool) override { ctx()->Log.Info("Hello, world"); }
 };
 
-std::unordered_map<uint32_t, TrackedEntity> m_PrevEntities;
+extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
+extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+```
 
-void DetectKills(const std::vector<PluginSDK::RadarEntity>& entities) {
-    std::unordered_set<uint32_t> currentIds;
+สร้างเป็น `Plugins/Hello/Hello.dll` รีสตาร์ทโฮสต์ และเปิดใช้จากแท็บ **Plugins**
 
-    // Update tracking map with current monsters
-    for (const auto& e : entities) {
-        if (e.entityType != EntityTypes::Monster) continue;
-        if (e.entityState == EntityStates::MonsterFriendly) continue;
-        currentIds.insert(e.Id);
-        m_PrevEntities[e.Id] = { e.Id, e.Rarity, e.Zone };
+---
+
+## 3. การตั้งค่าโปรเจ็กต์
+
+ใช้ `Plugins/ExamplePlugin/ExamplePlugin.vcxproj` เป็นเทมเพลตหลัก การตั้งค่าที่จำเป็น:
+
+- **Configuration type:** DynamicLibrary
+- **Platform toolset:** v143 (Visual Studio 2022)
+- **Character set:** Unicode
+- **Language standard:** `stdcpp20`
+- **Runtime library:** `MultiThreadedDLL` (Release) / `MultiThreadedDebugDLL` (Debug) ต้องตรงกับโฮสต์
+- **Preprocessor definitions:** `PLUGIN_EXPORTS;NDEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS`
+- **Additional include directories:** `$(SolutionDir)POEFixer`
+- **Output directory:** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
+- **Target name:** ต้องตรงกับชื่อโฟลเดอร์ (`Plugins/MyPlugin/` → `MyPlugin.dll`)
+
+โฮสต์จะสแกนแต่ละโฟลเดอร์ย่อยใน `Plugins/` และมองหา `<FolderName>.dll` โดย DLL ต้อง export สัญลักษณ์สามรายการ:
+
+- `CreatePlugin` — โรงงานสร้าง คืนค่าเป็น `PluginSDK::Plugin*`
+- `DestroyPlugin` — destructor รับ `PluginSDK::Plugin*`
+- `PluginSDK_AttachHost` — เชื่อม `Context` เข้ากับปลั๊กอิน ถูกประกาศไว้ใน `PluginSDK.h` และ emit ให้อัตโนมัติเมื่อกำหนด `PLUGIN_EXPORTS`
+
+โครงสร้างซอร์สที่แนะนำ:
+
+```
+Plugins/YourPlugin/
+  YourPlugin.vcxproj
+  YourPlugin.vcxproj.filters
+  src/
+    YourPlugin.cpp        // class YourPlugin : public PluginSDK::Plugin
+    YourPluginSettings.h  // Save()/Load() POCO
+  config/                 // runtime-created by SaveSettings()
+    settings.json
+```
+
+`Directory()` คืนค่า path แบบ absolute เข้ารหัส UTF-8 ที่ชี้ไปยังไดเรกทอรีของ EXE โฮสต์ — ไม่ต้อง prepend path ของ EXE เอง สตริงไดเรกทอรีถูกเก็บแบบ by-value ภายใน `PluginSDK::Plugin` จึงคงอยู่ผ่านการ realloc คอนเทนเนอร์ของโฮสต์และวงจรการ reload ได้โดยไม่ต้องกังวลเรื่อง lifetime
+
+หากต้องการวาด ImGui ต้องเพิ่มไฟล์เหล่านี้ใน `<ClCompile>` ด้วย (โฮสต์เชื่อมโยงไฟล์เหล่านี้ไว้แล้ว แต่ ImGui ฝั่งปลั๊กอินเป็นต่อ DLL):
+
+```
+..\..\POEFixer\imgui\imgui.cpp
+..\..\POEFixer\imgui\imgui_draw.cpp
+..\..\POEFixer\imgui\imgui_tables.cpp
+..\..\POEFixer\imgui\imgui_widgets.cpp
+```
+
+ใน `OnEnable` ให้เชื่อมต่อกับ ImGui context ของโฮสต์:
+
+```cpp
+if (ctx()->ImGuiContext)
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+```
+
+---
+
+## 4. Hook สำหรับวงจรชีวิต
+
+`PluginSDK::Plugin` เป็น virtual base class ให้ override เมธอดเหล่านี้ในปลั๊กอินของคุณ (ตามลำดับการเรียกโดยประมาณ):
+
+| Method | Called when | Typical use |
+|---|---|---|
+| `const char* GetName() const` | ครั้งเดียวหลังการสร้างวัตถุ | คืนชื่อแสดงของปลั๊กอิน |
+| `void OnEnable(bool isGameAttached)` | เมื่อผู้ใช้เปิดใช้งานปลั๊กอิน (หรือตอนเริ่มต้นหากบันทึกไว้) | โหลดการตั้งค่า สมัครรับ event เชื่อมต่อ ImGui context |
+| `void DrawSettings()` | ทุกเฟรมที่แผงการตั้งค่าของปลั๊กอินเปิดอยู่ | ตัวควบคุม ImGui สำหรับการกำหนดค่า |
+| `void DrawUI()` | ทุกเฟรมที่ปลั๊กอินเปิดใช้งาน | วาด overlay ImGui (ใช้ `ImGui::GetBackgroundDrawList()` สำหรับ overlay ในเกม) |
+| `bool WantsOverlay() const` | สำรวจทุกเฟรม | คืน `true` ถ้าต้องการให้โฮสต์อยู่ในโหมด overlay (click-through) |
+| `void SaveSettings()` | เป็นระยะ (~5 วินาที) และตอนปิดใช้งาน | บันทึกการกำหนดค่าลงดิสก์ |
+| `void OnDisable()` | เมื่อผู้ใช้ปิดใช้งาน หรือตอนโฮสต์ shutdown | ปล่อยทรัพยากร ยกเลิกการรับ event |
+
+มีเพียง `GetName` เท่านั้นที่จำเป็น ส่วนที่เหลือมีค่า default ที่ปลอดภัย
+
+โฮสต์ยังเรียก `GetSDKVersion()` (ประกาศไว้ใน base class อย่า override) ทันทีหลัง `CreatePlugin` เพื่อตรวจสอบว่าปลั๊กอินและโฮสต์เข้ากันได้ หากไม่ตรงกัน → ปลั๊กอินจะถูกปฏิเสธ
+
+---
+
+## 5. Context
+
+`ctx()` คืนค่า `const PluginSDK::Context*` ซึ่งเป็นการรวมของบริการทั้ง 10:
+
+```cpp
+struct Context {
+    GameService       Game;        // snapshot, state flags, screen size
+    EntitiesService   Entities;    // enumerate, find-by-id, watch
+    ComponentsService Components;  // 21 component readers + collection enumerators
+    InventoryService  Inventory;   // scan + iterate + per-item helpers
+    UiService         Ui;          // tree walk, FindPanelByStringId, screen-rect
+    RenderService     Render;      // WorldToScreen + isometric map projection
+    TerrainService    Terrain;     // walkable grid (RAII), height, TGT locations
+    MemoryService     Memory;      // direct memory primitives (last resort)
+    LogService        Log;         // Debug/Info/Warn/Error
+    EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    void* ImGuiContext;            // pass to ImGui::SetCurrentContext
+    void* D3DDevice;               // ID3D11Device* for texture loading
+};
+```
+
+ภาพรวมแบบเร็ว ๆ — แต่ละบริการมีไว้ทำอะไร:
+
+| Service | What you reach for it |
+|---|---|
+| `GameService`       | Snapshot, state flags, screen + window info |
+| `EntitiesService`   | Enumerate, find-by-id, watch lifecycle |
+| `ComponentsService` | 21 readers + 4 enumerators + ~10 convenience helpers |
+| `InventoryService`  | Scan, enumerate, per-item mod reads |
+| `UiService`         | Tree walk, `FindPanelByStringId`, `ComputeScreenRect` |
+| `RenderService`     | `WorldToScreen`, `GridTo{Large,Mini}Map`, transforms |
+| `TerrainService`    | Walkable + height grids (RAII), TGT locations |
+| `MemoryService`     | RPM primitives — only when no higher-level call fits |
+| `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
+| `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+
+`ctx()` ใช้งานได้ตั้งแต่วินาทีที่โฮสต์เรียก `OnEnable` จนกระทั่ง `OnDisable` คืนค่ากลับ ห้าม cache `ctx()` ข้ามการ hot-reload หรือขอบเขตการ unload DLL
+
+---
+
+## 6. การอ่านสถานะของเกม
+
+`ctx()->Game.GetSnapshot()` คืนค่า `Snapshot` แบบ value type — มุมมองที่สมบูรณ์และไม่เปลี่ยนแปลงของเฟรมปัจจุบัน `GetSnapshot()` จะเรียก `abi->entities.enumerate` และเติม `snap.Entities` ก่อนคืนค่า ดังนั้นต้นทุนจึงปรับตามจำนวนเอนทิตีที่อยู่ใกล้ ๆ ควรเรียกเพียงครั้งเดียวต่อเฟรมและนำกลับมาใช้ใหม่
+
+```cpp
+PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
+if (snap.State != PluginSDK::GameState::InGame) return;
+
+ctx()->Log.Info(snap.CurrentAreaName.c_str());
+if (snap.IsTown || snap.IsHideout) return;  // safe area
+
+// snap.Vitals.HPPercent, snap.Vitals.MaxES, snap.Vitals.IsPaused
+// snap.Player.GridPositionX, snap.Player.Path (wstring), snap.Player.Components
+// snap.Entities is a std::vector<Entity> — every nearby entity, fully populated
+// snap.LargeMap / snap.MiniMap — visibility + projection inputs
+// snap.AreaChangeCounter — increments each portal transition
+```
+
+ข้อมูลที่ snapshot นำมาด้วยโดยตรง (ไม่ต้องเรียกบริการเพิ่ม):
+- State + flags: `State`, `IsAttached`, `IsWindowValid`, `GameWindowForeground`, `IsTown`, `IsHideout`, `IsPaused`, `IsSkillTreeVisible`
+- Area: `CurrentAreaName`, `CurrentAreaHash`, `CurrentAreaLevel`, `AreaChangeCounter`
+- World: `Player` (`Entity` แบบเต็ม), `Entities` (`std::vector<Entity>` แบบเต็ม), `Vitals`, `LargeMap`, `MiniMap`, `WorldToScreenMatrix[16]`
+- Window: `ScreenWidth`, `ScreenHeight`, `ProcessId`, `GameWindow`, `LastUpdateTime`, `WorldToGridConvertor`
+
+สิ่งที่ **ไม่ได้** อยู่ใน snapshot — ต้องดึงผ่านบริการ: เนื้อหา inventory (`InventoryService`), buff (`ComponentsService::EnumerateBuffs`), รายการ mod ต่อไอเทม (`InventoryService::ReadItemMods`), แผง UI (`UiService`)
+
+ตัวช่วยราคาถูกเมื่อคุณไม่ต้องการ snapshot แบบเต็ม:
+
+```cpp
+if (ctx()->Game.IsInGame())       { ... }
+if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
+if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
+HWND hw = ctx()->Game.GetGameWindow();
+DWORD pid = ctx()->Game.GetProcessId();
+PluginSDK::GameState st = ctx()->Game.GetState();
+```
+
+---
+
+## 7. การอ่าน Component
+
+เอนทิตีเปิดเผย component ของตนผ่าน `entity.Components` ซึ่งเป็น struct `ComponentAddresses` ที่บรรจุ address แบบ `uintptr_t` ส่งแต่ละ address ให้ `ComponentsService::Read*` ที่สอดคล้องเพื่อรับ snapshot แบบ value type
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (!e.Components.HasLife()) continue;
+    PluginSDK::Life life = ctx()->Components.ReadLife(e.Components.Life);
+    if (life.Valid && life.Health.Current > 0) {
+        ctx()->Log.Info("alive monster");
+    }
+}
+```
+
+มีตัวอ่าน component ทั้งหมด **21 ตัว**: `ReadLife`, `ReadRender`, `ReadPositioned`, `ReadTargetable`, `ReadChest`, `ReadShrine`, `ReadStack`, `ReadCharges`, `ReadPlayer`, `ReadAnimated`, `ReadTransitionable`, `ReadTriggerableBlockage`, `ReadMinimapIcon`, `ReadStateMachine`, `ReadBase`, `ReadMods`, `ReadStats`, `ReadBuffs`, `ReadActor`, `ReadNpc`, `ReadDiesAfterTime`
+
+ตัว `ComponentAddresses` มี 24 ช่อง: 21 ตัวข้างต้นบวกกับตัวบ่งชี้สามตัว (`Buffs`, `WorldItem`, `AreaTransition`) และ `OMP` (สำหรับโฮสต์ภายใน) `Buffs` เป็นตัวบ่งชี้การมีอยู่ — รายการ buff จริง ๆ มาจาก `EnumerateBuffs` ส่วน `WorldItem` / `AreaTransition` เป็นตัวบ่งชี้ประเภทเอนทิตีมากกว่าเป็น component จริง ทุกช่องมี predicate `HasX()` ที่ตรงกันใน `ComponentAddresses`
+
+ตัวอ่านแบบ collection สำหรับ component ที่มีข้อมูลขนาดผันแปร:
+
+```cpp
+auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            // std::vector<Buff>
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
+auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
+auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+```
+
+ตัวช่วยอำนวยความสะดวก (one-shot — เรียก `Read*` ภายในให้คุณ):
+
+```cpp
+float hpPct  = ctx()->Components.GetHealthPercent(e.Components.Life);
+bool  alive  = ctx()->Components.IsAlive(e.Components.Life);
+float esPct  = ctx()->Components.GetEsPercent(e.Components.Life);
+float mpPct  = ctx()->Components.GetManaPercent(e.Components.Life);
+int   rarity = ctx()->Components.GetItemRarity(e.Components.Mods);
+bool  ident  = ctx()->Components.IsItemIdentified(e.Components.Mods);
+int   stack  = ctx()->Components.GetStackCount(e.Components.Stack);
+bool  open   = ctx()->Components.IsChestOpened(e.Components.Chest);
+std::string name = ctx()->Components.GetPlayerName(e.Components.Player);
+float wx, wy, wz;
+if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
+```
+
+ทุก struct ที่คืนค่ามี flag `Valid` ช่วยให้คุณจัดการกรณี "address ของ component เป็น 0 / อ่านล้มเหลว" ได้โดยไม่ต้องใช้ exception หากคุณมี struct หลักอยู่แล้ว (`Life`, `Mods`, ...) ให้เข้าถึง field โดยตรงแทนการเรียกตัวช่วยซ้ำ — ตัวช่วยจะอ่าน component ใหม่ทุกครั้ง
+
+### Field ของ Entity
+
+ทุก `Entity` (รวมถึง `snap.Player` และสมาชิกของ `snap.Entities`) มี field ชุดเดียวกัน:
+
+| Group | Fields |
+|---|---|
+| Identity | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
+| Classification | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
+| Position | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
+| Quick vitals | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (avoids a `ReadLife` if you only need the totals) |
+| Strings | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, asset path) |
+| State | `IsSleeping`, `IsChestOpened` |
+| Components | `Components` (`ComponentAddresses` sub-struct) |
+
+### การเฝ้าดูเอนทิตีที่เจาะจง
+
+หากต้องการติดตามเอนทิตีเดียวข้ามเฟรม (เช่น หีบที่ผู้เล่นกำลังเปิด) และไม่ต้องการสแกนรายการเอนทิตีทั้งหมดทุกเฟรม ให้ลงทะเบียน watch:
+
+```cpp
+ctx()->Entities.Watch(entityId);
+// ...later:
+if (auto opt = ctx()->Entities.GetWatchedComponents(entityId)) {
+    PluginSDK::ComponentAddresses comps = *opt;
+    PluginSDK::Life l = ctx()->Components.ReadLife(comps.Life);
+}
+bool active = ctx()->Entities.IsWatched(entityId);
+ctx()->Entities.Unwatch(entityId);
+```
+
+`FindById(id)` คืน `std::optional<Entity>` สำหรับการค้นหาแบบ one-shot และ `GetPlayer()` คืนผู้เล่นโลคัลเสมอ
+
+---
+
+## 8. Inventory
+
+`ctx()->Inventory.Scan(inventoryId)` ทริกเกอร์การสแกนใหม่ฝั่งโฮสต์ ใช้ `-1` เพื่อสแกน inventory ทั้งหมด
+
+```cpp
+ctx()->Inventory.Scan(-1);
+std::vector<PluginSDK::Inventory> all = ctx()->Inventory.GetAll();
+
+for (const auto& inv : all) {
+    const char* name = ctx()->Inventory.GetName(inv.InventoryId);
+    ctx()->Log.Info(name);
+    for (const auto& item : inv.Items) {
+        ctx()->Log.Info(item.BaseTypeName.c_str());
+        // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
+        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
+        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
+        // item.Address — entity address for direct lookups below
+    }
+}
+```
+
+แต่ละ `Inventory` ยังเปิดเผย struct `Grid` ซึ่งอธิบายตำแหน่งที่ inventory ถูกวาดบนหน้าจอ:
+
+```cpp
+if (inv.Grid.Valid) {
+    float originX = inv.Grid.GridScreenX;
+    float originY = inv.Grid.GridScreenY;
+    float cell    = inv.Grid.CellSize;
+    // Slot (x, y) screen-space top-left = (originX + x*cell, originY + y*cell)
+}
+```
+
+หากต้องการดึง inventory เดี่ยวด้วย id (คืน struct เดิมที่ `Items` ถูกเติมไว้แล้ว):
+
+```cpp
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+```
+
+หรือถ้าต้องการเพียง vector ของไอเทมโดยไม่ต้องการ struct ครอบ:
+
+```cpp
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+```
+
+### Mod ของไอเทม: สอง API สองขอบเขต
+
+`ComponentsService::ReadMods(addr)` คืนเฉพาะ flag สรุป (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`) **ไม่ได้** บรรจุรายการ mod ต่อประเภท
+
+สำหรับภาพรวมทั้งหมด (สรุป + รายการ mod) ให้ใช้ `InventoryService::ReadItemMods(entityAddr)`:
+
+```cpp
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(item.Address);
+if (!im.Valid) return;
+// Same summary fields as the Mods component, plus:
+for (const auto& m : im.ImplicitMods)  { ... }   // std::vector<Mod>
+for (const auto& m : im.ExplicitMods)  { ... }
+for (const auto& m : im.EnchantMods)   { ... }
+for (const auto& m : im.HellscapeMods) { ... }
+for (const auto& m : im.CrucibleMods)  { ... }
+```
+
+การอ่านโดยตรงต่อเอนทิตีอื่น ๆ (ถูกกว่าการสแกนใหม่เมื่อคุณมี address ของไอเทมอยู่แล้ว):
+
+```cpp
+int          rarity = ctx()->Inventory.ReadItemRarity(item.Address);
+int          stack  = ctx()->Inventory.ReadItemStackCount(item.Address);
+std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
+std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
+std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
+```
+
+---
+
+## 9. UI Tree
+
+ต้นไม้ UI ของเกมถูกเปิดเผยเป็น address ของ element แบบ `uintptr_t` เริ่มจาก root เดิน child ไป และอ่าน field ของ element
+
+วิธีที่สะอาดในการค้นหาแผงที่รู้จักจาก `StringId`:
+
+```cpp
+uintptr_t gameUiRoot = ctx()->Ui.GetGameUiRoot();
+uintptr_t invPanel   = ctx()->Ui.FindPanelByStringId(gameUiRoot, "Inventory");
+if (invPanel && ctx()->Ui.IsVisible(invPanel)) {
+    // panel is on-screen
+}
+```
+
+การเดินต้นไม้ด้วยมือเมื่อคุณไม่รู้ StringId:
+
+```cpp
+uintptr_t root = ctx()->Ui.GetUiRoot();
+PluginSDK::UiElement e = ctx()->Ui.Read(root);
+ctx()->Log.Info(("children=" + std::to_string(e.ChildCount)).c_str());
+
+for (uintptr_t child : ctx()->Ui.GetChildren(root)) {
+    std::string sid = ctx()->Ui.GetStringId(child);
+    if (sid == "InventoriesPanel") { /* found it */ }
+}
+
+// Or use a known index path:
+int path[] = { 5, 1, 2, 0 };
+uintptr_t logInButton = ctx()->Ui.FollowPath(root, path, 4);
+
+// Compute screen-space rect (post-scale, post-transform):
+float x, y, w, h;
+if (ctx()->Ui.ComputeScreenRect(invPanel, x, y, w, h)) {
+    // draw an overlay box at (x,y,w,h)
+}
+
+// Get displayed text:
+std::string label = ctx()->Ui.GetText(child);
+
+int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
+```
+
+ค่า `StringId` เป็นตัวระบุที่เสถียรฝั่งเกม ควรใช้แทน path แบบ hardcode เมื่อมีให้ใช้
+
+---
+
+## 10. Render และการฉาย
+
+มีตัวช่วยการฉายสามตัว ระบบพิกัดสองระบบ
+
+**Perspective (โลก 3D → หน้าจอ)** — เป็น projection แบบเดียวกับที่เกมใช้วาดสิ่งของในโลก เหมาะสำหรับ nameplate, debug marker, ตัวบ่งชี้เป้าหมาย:
+
+```cpp
+float sx, sy;
+if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
+    ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, IM_COL32(255,0,0,255));
+}
+```
+
+**Isometric (grid → minimap)** — สำหรับ overlay แบบเรดาร์ที่วาดบนแผนที่ใหญ่หรือ minimap ตัวเหล่านี้เคารพการซูม การ pan และการหมุนของแผนที่ที่มองเห็น:
+
+```cpp
+if (!snap.LargeMap.IsVisible) return;
+for (const auto& e : snap.Entities) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+        ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
+    }
+}
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+```
+
+สำหรับการคำนวณแบบ batched (ข้ามการเรียกฟังก์ชันต่อเอนทิตี) ให้คว้า transform ครั้งเดียวและทำ projection แบบ inline:
+
+```cpp
+PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
+if (t.IsVisible) {
+    // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
+    // sx = t.CenterX + (dx - dy) * t.ScaleX;
+    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+}
+// And ctx()->Render.GetMiniMapTransform() for the minimap.
+```
+
+ดู `Plugins/Radar/src/Radar.cpp` สำหรับเรดาร์ที่ใช้งานได้ซึ่งสร้างขึ้นบนการเรียกเหล่านี้ทั้งหมด
+
+---
+
+## 11. ภูมิประเทศและตาราง Walkable
+
+ตาราง walkable คือ bitmap แบบ 4-bit ต่อ tile ที่ระบุว่าผู้เล่นสามารถเหยียบเซลล์ภูมิประเทศใดได้บ้าง โฮสต์จะอัปเดตทุกครั้งที่มีการเปลี่ยนพื้นที่ ปลั๊กอินจะได้รับ handle ที่เสถียรซึ่งคงอยู่จนกว่าปลั๊กอินจะปล่อยมัน (ผ่าน RAII)
+
+```cpp
+PluginSDK::WalkableGridHandle h = ctx()->Terrain.GetWalkableGrid();
+if (h.Valid()) {
+    const uint8_t* data       = h.Data();
+    const int      w          = h.Width();
+    const int      height     = h.Height();
+    const size_t   sizeBytes  = h.SizeBytes();   // (w * height) / 2
+    // POE2 packs two cells per byte:
+    //   gx & 1 == 0  →  low nibble  (data[gy * (w/2) + gx/2] & 0x0F)
+    //   gx & 1 == 1  →  high nibble ((data[gy * (w/2) + gx/2] >> 4) & 0x0F)
+    // Non-zero nibble = walkable.
+    //
+    // Always bound your byte index against sizeBytes — the host enforces an
+    // atomic snapshot, but defense-in-depth has caught at least one real bug.
+}
+// h is RAII — destructor releases the host reference automatically.
+```
+
+`HeightGridHandle` มีรูปแบบเดียวกันแต่เก็บ `float` หนึ่งค่าต่อ tile (`Data()` เป็น `const float*` พร้อม `ElementCount()` และ `SizeBytes()`)
+
+**อย่าสมัครรับ `OnAreaChange` เพื่อรีเฟรช handle** event จะถูก fire เมื่อ worker ของโฮสต์ตรวจพบการเปลี่ยนพื้นที่ แต่ตาราง walkable ใหม่อาจยังไม่ถูก parse — คุณจะถือ pointer เก่าค้างไว้หนึ่งหรือสองเฟรม แทนที่จะเป็นเช่นนั้น ให้สำรวจทุกเฟรมใน `DrawUI`:
+
+```cpp
+auto current = ctx()->Terrain.GetWalkableGrid();
+if (current.Data() != m_walkable.Data()) {
+    m_walkable = std::move(current);   // swap when the host re-parses
+}
+```
+
+วิธีนี้ราคาถูก (เรียก ABI หนึ่งครั้ง + เปรียบเทียบ pointer หนึ่งครั้ง) ดูเวอร์ชันโปรดักชันใน `Plugins/Radar/src/Radar.cpp`
+
+ตัวเข้าถึงภูมิประเทศอื่น ๆ:
+
+```cpp
+bool  ok        = ctx()->Terrain.IsWalkable(gx, gy);
+float worldZ    = ctx()->Terrain.GetTerrainHeight(gx, gy);
+float worldToG  = ctx()->Terrain.GetWorldToGridConvertor();
+
+ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
+    // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
+    return true;  // continue
+});
+```
+
+---
+
+## 12. Event
+
+สมัครรับ event ที่ปล่อยมาจากโฮสต์ แต่ละ `Subscribe` จะคืน `Token` ที่คุณสามารถนำไปส่งให้ `Unsubscribe` ในภายหลัง destructor ของ `EventsService` (ทำงานเมื่อปลั๊กอินถูกปิดใช้งานหรือ unload) จะปล่อย token ที่ค้างอยู่ทั้งหมดอัตโนมัติ ดังนั้นจึงไม่ *จำเป็น* ต้อง unsubscribe ด้วยมือ แต่เป็นการปฏิบัติที่ดี
+
+```cpp
+class MyPlugin : public PluginSDK::Plugin {
+    PluginSDK::EventsService::Token m_areaTok{};
+    PluginSDK::EventsService::Token m_frameTok{};
+
+public:
+    void OnEnable(bool) override {
+        auto& ev = const_cast<PluginSDK::EventsService&>(ctx()->Events);
+
+        m_areaTok = ev.OnAreaChange([this]{
+            ctx()->Log.Info("area changed");
+        });
+
+        m_frameTok = ev.OnFrame([this]{
+            // called every frame; keep work cheap
+        });
+
+        ev.OnGameAttached([this]{ ctx()->Log.Info("game attached"); });
+        ev.OnGameDetached([this]{ ctx()->Log.Info("game detached"); });
     }
 
-    // Disappeared from InnerCircle/OuterCircle = killed
-    for (auto it = m_PrevEntities.begin(); it != m_PrevEntities.end(); ) {
-        if (currentIds.count(it->first) == 0) {
-            if (it->second.Zone == NearbyZone::InnerCircle ||
-                it->second.Zone == NearbyZone::OuterCircle) {
-                OnMonsterKilled(it->second.Rarity);
-            }
-            it = m_PrevEntities.erase(it);
-        } else {
-            ++it;
-        }
+    void OnDisable() override {
+        auto& ev = const_cast<PluginSDK::EventsService&>(ctx()->Events);
+        ev.Unsubscribe(m_areaTok);
+        ev.Unsubscribe(m_frameTok);
     }
+};
+```
+
+ประเภทของ event มีสี่ชนิดคือ `AreaChange`, `Frame`, `GameAttached`, `GameDetached` นอกจากนี้ยังมี `Subscribe(EventKind, callback)` ทั่วไปหากคุณต้องการสร้างตาราง dispatch เอง
+
+`const_cast` จำเป็นเพราะ `Events` มีการเปลี่ยนแปลงตาราง token ภายใน base class คืน `const Context*` เพื่อป้องกันการแก้ไขบริการอื่น ๆ โดยไม่ได้ตั้งใจ
+
+### การจัดกลุ่ม subscription
+
+หากปลั๊กอินของคุณเป็นเจ้าของ subscription หลายตัว รูปแบบของ `ExamplePlugin` เป็นวิธีที่สะอาดในการให้การเปิด/ปิดสมมาตรกัน — รวม token และตัวนับเข้าไว้ใน state struct เดียวและส่งผ่านทุกอย่างผ่านคู่ `SubscribeAll/UnsubscribeAll`:
+
+```cpp
+struct EventsDemoState {
+    std::atomic<int> frameCount{0}, areaChangeCount{0};
+    PluginSDK::EventsService::Token frameTok{}, areaTok{};
+    bool subscribed = false;
+};
+
+void SubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
+    auto& ev = const_cast<PluginSDK::EventsService&>(ctx->Events);
+    s.frameTok = ev.OnFrame      ([&s]{ s.frameCount.fetch_add(1); });
+    s.areaTok  = ev.OnAreaChange ([&s]{ s.areaChangeCount.fetch_add(1); });
+    s.subscribed = true;
+}
+
+void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
+    auto& ev = const_cast<PluginSDK::EventsService&>(ctx->Events);
+    ev.Unsubscribe(s.frameTok);
+    ev.Unsubscribe(s.areaTok);
+    s.frameTok = {}; s.areaTok = {};
+    s.subscribed = false;
 }
 ```
 
-**ทำไมจึงทำงาน**: Entity ภายใน ~120 หน่วยกริดที่หายไปอย่างกะทันหันเกือบจะแน่นอนว่าถูกฆ่า (ไม่ใช่แค่เดินออกนอกระยะ) Entity ในโซน `Far` จะปรากฏและหายไปจากรายการ entity ตามธรรมชาติ -- อย่านับพวกนั้น
+ดู `Plugins/ExamplePlugin/examples/ExampleEvents.h` สำหรับรูปแบบเต็ม
 
-**สำคัญ**: ล้าง `m_PrevEntities` เมื่อเปลี่ยนพื้นที่ (`AreaChangeCounter` เปลี่ยน) เพื่อหลีกเลี่ยงผลบวกปลอม
+---
 
-### อ่านหน่วยความจำเกมดิบ *(SDK v2)*
+## 13. การเก็บการตั้งค่า
+
+หลักการ: `<plugin directory>/config/settings.json` `Directory()` คืน path แบบ absolute UTF-8 ไปยังโฟลเดอร์ปลั๊กอินของคุณ
+
+สำหรับการตั้งค่าง่าย ๆ JSON writer ที่เขียนเองทำงานได้ดีและช่วยให้ DLL พึ่งพาตัวเองได้ ดู `Plugins/Radar/src/RadarSettings.h` เป็นตัวอย่างที่ใช้งานได้ โครงสร้าง:
+
 ```cpp
-// Read a struct from a known address
-struct MyGameStruct { int field1; float field2; };
-MyGameStruct data{};
-if (m_Context->ReadProcessMemory(someAddress, &data, sizeof(data))) {
-    // data.field1, data.field2 are now populated
-}
+struct MySettings {
+    bool  DrawEnabled = true;
+    float Opacity     = 0.9f;
 
-// Read a string from memory
-std::string str = m_Context->ReadString(stringAddress);
-```
-
-### ใช้ผลลัพธ์สแกนแพตเทิร์น *(SDK v2)*
-```cpp
-uintptr_t gameStatesAddr = m_Context->GetPatternAddress("Game States");
-if (gameStatesAddr != 0) {
-    // Read data at the resolved pattern address
-    uint64_t value = 0;
-    m_Context->ReadProcessMemory(gameStatesAddr, &value, sizeof(value));
-}
-```
-
-### ตรวจสอบภูมิประเทศที่เดินได้ *(SDK v2)*
-```cpp
-int gridW = 0, gridH = 0;
-const uint8_t* grid = m_Context->GetWalkableGrid(&gridW, &gridH);
-if (grid && gridW > 0 && gridH > 0) {
-    int x = (int)snapshot->Player.GridPositionX;
-    int y = (int)snapshot->Player.GridPositionY;
-    if (x >= 0 && x < gridW && y >= 0 && y < gridH) {
-        bool walkable = grid[y * gridW + x] != 0;
+    void Save(const std::string& directory) const {
+        std::filesystem::path p =
+            std::filesystem::path(directory) / "config" / "settings.json";
+        std::error_code ec;
+        std::filesystem::create_directories(p.parent_path(), ec);
+        std::ofstream out(p);
+        if (!out.is_open()) return;
+        out << "{\n";
+        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
+        out << "  \"Opacity\":"     << Opacity << "\n";
+        out << "}\n";
     }
-}
-```
 
-### อ่านหน่วยความจำแบบมีประเภทด้วย MemoryReader *(SDK v3)*
-```cpp
-PluginSDK::MemoryReader mem(m_Context);
-
-// Read a struct from a known address
-struct GameData { int level; float health; };
-auto data = mem.Read<GameData>(address);
-
-// Read a StdVector of pointers
-auto ptrs = mem.ReadStdVector<uintptr_t>(vectorAddr);
-for (auto ptr : ptrs) { /* process each pointer */ }
-
-// Read a StdMap<int, float>
-auto entries = mem.ReadStdMap<int, float>(mapAddr);
-for (auto& [key, value] : entries) { /* key, value */ }
-```
-
-### รับชื่อคลัง *(SDK v3)*
-```cpp
-for (auto& inv : snapshot->Inventories) {
-    const char* name = m_Context->GetInventoryName(inv.Id);
-    // name is e.g. "MainInventory1", "Weapon1", "Currency1"
-}
-```
-
-### อ่านที่อยู่คอมโพเนนต์ของ entity
-```cpp
-for (auto& e : snapshot->Entities) {
-    auto& cc = e.ComponentCache;
-    if (cc.HasLife()) {
-        // cc.LifeAddr contains the Life component address
-        // Use MemoryReader to read component structs
+    void Load(const std::string& directory) {
+        std::filesystem::path p =
+            std::filesystem::path(directory) / "config" / "settings.json";
+        if (!std::filesystem::exists(p)) return;
+        // ... parse ...
     }
-    if (cc.HasRender()) {
-        // cc.RenderAddr has the Render component address
-    }
-}
+};
+
+// In your plugin:
+void OnEnable(bool) override   { m_settings.Load(Directory()); }
+void SaveSettings() override   { m_settings.Save(Directory()); }
 ```
 
-### ตรวจสอบคอมโพเนนต์ entity ผ่านการเฝ้าดูดีบัก *(SDK v4)*
+สำหรับข้อมูลที่มีโครงสร้าง (object ที่ซ้อนกัน, array) ให้นำ JSON library จริงมาใส่ในโฟลเดอร์ปลั๊กอินของคุณ โฮสต์ไม่ได้บังคับให้เลือก
+
+`SaveSettings` ถูกเรียกเป็นระยะ (~5 วินาที) และตอนปิดใช้งาน คุณไม่จำเป็นต้องเรียกเอง
+
+---
+
+## 14. การ Log
+
 ```cpp
-// Get all entities with debug info
-auto entities = m_Context->GetEntityDebugList();
-for (auto& e : entities) {
-    bool open = ImGui::TreeNode(e.Path.c_str());
-    if (open) {
-        m_Context->WatchEntity(e.Id);
-        auto comp = m_Context->GetWatchedEntityData(e.Id);
-        if (comp.HasLife) {
-            ImGui::Text("HP: %d/%d  ES: %d/%d  MP: %d/%d",
-                comp.Life.Health.Current, comp.Life.Health.Total,
-                comp.Life.EnergyShield.Current, comp.Life.EnergyShield.Total,
-                comp.Life.Mana.Current, comp.Life.Mana.Total);
-        }
-        if (comp.HasActor) {
-            ImGui::Text("Animation: %s (%d)  Skills: %d",
-                comp.Actor.AnimationName.c_str(), comp.Actor.AnimationId,
-                (int)comp.Actor.ActiveSkills.size());
-        }
-        ImGui::TreePop();
-    } else {
-        m_Context->UnwatchEntity(e.Id);
-    }
-}
+ctx()->Log.Debug("verbose detail");
+ctx()->Log.Info ("normal status");
+ctx()->Log.Warn ("something unexpected");
+ctx()->Log.Error("operation failed");
+ctx()->Log.Log  ("custom-level", "message");
 ```
 
-### ตรวจสอบคลังพร้อมตารางช่อง *(SDK v4)*
+ทั้งสี่ระดับจะถูกส่งต่อไปยัง logger หลักของโฮสต์ ข้อความจะปรากฏในแท็บ Logs ของโฮสต์และในไฟล์ log บนดิสก์ จัดรูปแบบข้อความเองก่อนเรียก โฮสต์ไม่รับ printf-style varargs
+
+ภายในเมธอดอำนวยความสะดวกจะปล่อยสตริง `"Debug"`, `"Info"`, `"Warning"` และ `"Error"` (`Warn` map ไปยัง `"Warning"`) bridge ของโฮสต์ทำการเทียบแบบ case-insensitive ดังนั้นปลั๊กอินที่เรียก `Log("warn", "msg")` ก็ยัง route ถูกต้อง — แต่เมธอดอำนวยความสะดวกชัดเจนกว่า
+
+---
+
+## 15. Memory (สำหรับผู้ใช้ขั้นสูง)
+
+Memory primitive โดยตรง **ควรใช้บริการระดับสูงก่อน** หากเป็นไปได้ — บริการเหล่านั้นเข้าใจ offset จัดการการเปลี่ยนแปลง ABI และปลอดภัยจาก SEH การอ่าน memory โดยตรงเหมาะสมเฉพาะเมื่อไม่มีการเรียกระดับสูงสำหรับสิ่งที่คุณต้องการ
+
 ```cpp
-auto invList = m_Context->GetPlayerInventoryList();
-if (!invList.empty()) {
-    m_Context->WatchInventory(invList[0].first);
-    auto inv = m_Context->GetWatchedInventoryData();
-    if (inv.InventoryId >= 0) {
-        ImGui::Text("Grid: %dx%d  Items: %d",
-            inv.TotalBoxesX, inv.TotalBoxesY, (int)inv.Items.size());
-        for (auto& item : inv.Items) {
-            ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
-                item.Rarity, item.ItemLevel,
-                item.BaseTypeName.c_str(), item.Path.c_str(),
-                (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
-                (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
-        }
-    }
-}
+// Read a fixed-size value:
+uint64_t value = 0;
+ctx()->Memory.Read(addr, &value, sizeof(value));
+
+// Read game strings (null-terminated, narrow or wide):
+std::string  s  = ctx()->Memory.ReadString (strAddr);
+std::wstring ws = ctx()->Memory.ReadWString(wstrAddr);
+
+// Read a std::wstring container in the game's memory (handles SSO):
+std::wstring inner = ctx()->Memory.ReadStdWString(containerAddr);
+
+// Read a std::vector<T>; returns raw bytes you reinterpret_cast:
+std::vector<uint8_t> raw = ctx()->Memory.ReadStdVector(vecAddr, sizeof(MyT), /*maxElems=*/1024);
+const MyT* items = reinterpret_cast<const MyT*>(raw.data());
+size_t count = raw.size() / sizeof(MyT);
+
+// Module info:
+uintptr_t base = ctx()->Memory.GetBaseAddress();
+uintptr_t sz   = ctx()->Memory.GetModuleSize();
+uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a named pattern
 ```
 
-### นำทางต้นไม้ UI element *(SDK v4)*
+หากคุณพบว่าตัวเองเรียกใช้สิ่งเหล่านี้บ่อย ๆ ให้ถามว่าข้อมูลที่คุณต้องการควรอยู่ในบริการระดับสูงกว่าหรือไม่
+
+---
+
+## 16. ความปลอดภัยของ Bridge / SEH
+
+การเรียกข้าม DLL ทุกครั้งระหว่างโฮสต์และปลั๊กอินจะทำงานภายในบล็อก `__try / __except` ฝั่งโฮสต์ ปลั๊กอินที่มีปัญหาซึ่ง dereference pointer เก่า, หารด้วยศูนย์ หรือเกิด fault ภายใน SDK call จะได้รับ error ที่ถูก log — กระบวนการโฮสต์ **ไม่** crash, เกมยังคงทำงาน และผู้ใช้ยังคงใช้ปลั๊กอินอื่นได้
+
+นั่นไม่ได้แปลว่าปลั๊กอินสามารถเขียนแบบสะเพร่า SEH จับอาการ ไม่ได้จับสาเหตุ หากปลั๊กอินของคุณเกิด fault ทุกเฟรม ผู้ใช้จะเห็น error log จำนวนมหาศาลและข้อมูลของคุณจะใช้งานไม่ได้จริง ๆ ให้จัดการ null return จาก SDK call ตรวจสอบ flag `Valid` ในข้อมูล component และอย่า dereference address แบบ `uintptr_t` โดยตรง — ส่งผ่าน `ComponentsService` / `Ui` / `Memory` call ที่ wrap RPM ไว้ให้แล้ว
+
+โฮสต์รับมือกับปลั๊กอินที่มีบั๊กได้ แต่รับมือกับปลั๊กอิน DLL ที่ค้างไม่ได้ — `DrawSettings` ที่ใช้เวลา 100ms จะ block UI thread ทั้งหมด ทำงานต่อเฟรมให้ราคาถูก
+
+---
+
+## 17. ปัญหาที่พบบ่อย
+
+รายการสั้น ๆ ของสิ่งที่ผู้เขียนปลั๊กอินมักพบเมื่อเริ่ม integrate ส่วนใหญ่ได้รับการบันทึก inline ด้านบนแล้ว รวบรวมที่นี่เป็น checklist
+
+1. **`OnAreaChange` ถูก fire ก่อนที่ตาราง walkable จะถูก re-parse** อย่ารีเฟรช `WalkableGridHandle` จาก event — ให้สำรวจทุกเฟรมใน `DrawUI` และสลับเมื่อ `Data()` เปลี่ยน (§11)
+2. **`Entity::Zone` เป็น `None` เสมอสำหรับผู้เล่นโลคัล** เป็นการจำแนกตามระยะห่างจากผู้เล่น ดังนั้นโดยนิยามผู้เล่นอยู่ที่ระยะศูนย์ อย่าแสดงในจอแสดงข้อมูลผู้เล่น
+3. **`Components.ReadMods()` คืนเฉพาะ flag สรุป — ไม่มีรายการ mod** สำหรับรายการ mod ต่อประเภท ให้เรียก `Inventory.ReadItemMods(entityAddr)` (§8)
+4. **ไอเทมที่ตกบนพื้นอาจไม่มี `EntitySubtype`** หากคุณกรองไอเทมในโลก ให้ใช้ `EntityType == Item || EntityType == Chest` แทนการเช็ค subtype ที่แคบกว่า
+5. **`Directory()` คืน path แบบ absolute** อย่า prepend ไดเรกทอรี EXE เอง — คุณจะได้ `EXEDIR\EXEDIR\Plugins\X` และการเขียน config จะตกลงนอกโฟลเดอร์ปลั๊กอิน
+6. **`ctx()` คืน `const Context*`** เมธอดที่เปลี่ยนแปลงเช่น `EventsService::Subscribe` ต้องใช้ `const_cast` นี่เป็นความตั้งใจ — บริการที่ไม่เปลี่ยนแปลงควรเป็นไปไม่ได้ที่จะเปลี่ยนโดยอุบัติเหตุ
+7. **`ImGui::SetCurrentContext` เป็นต่อ DLL** เรียกที่จุดเข้าทุกจุดที่วาด (`OnEnable`, `DrawUI`, `DrawSettings`) เพราะปลั๊กอิน DLL มี state ของ ImGui ของตัวเองโดย default
+8. **ตัวช่วยอำนวยความสะดวกจะอ่าน component ใหม่ทุกครั้ง** `GetHealthPercent(addr)` จะทำ `ReadLife(addr)` ใหม่ภายใน หากคุณมี struct `Life` จากการเรียกก่อนหน้านี้แล้ว ให้เข้าถึง field โดยตรงแทน
+
+---
+
+## 18. อ้างอิงด่วนสำหรับบริการ
+
+สรุปบรรทัดเดียวของทุก public method ในทุกบริการ ใช้ส่วน prose ด้านบนสำหรับ type signature เต็มและหมายเหตุการใช้งาน
+
+### GameService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetSnapshot()` | `Snapshot` | Full per-frame view, including `Entities` |
+| `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
+| `IsAttached()` | `bool` | Game process attached |
+| `IsInGame()` | `bool` | State == InGame |
+| `IsForeground()` | `bool` | Game window has focus |
+| `IsMenuVisible()` | `bool` | ESC menu / settings open |
+| `IsOverlayMode()` | `bool` | Host is in overlay (click-through) |
+| `GetProcessId()` | `DWORD` | Game PID |
+| `GetGameWindow()` | `HWND` | Game window handle |
+| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` floats |
+
+### EntitiesService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Enumerate(cb)` | — | Visit every nearby entity (return `false` to stop) |
+| `GetPlayer()` | `Entity` | The local player entity |
+| `FindById(id)` | `std::optional<Entity>` | Lookup by entity id |
+| `Watch(id)` | — | Pin an entity so its components stay readable |
+| `Unwatch(id)` | — | Release a watch |
+| `IsWatched(id)` | `bool` | Watch state |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | Read pinned components |
+
+### ComponentsService
+| Method | Returns | Purpose |
+|---|---|---|
+| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
+| `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
+| `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
+| `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
+| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
+| `IsAlive(addr)` | `bool` | Health > 0 |
+| `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |
+| `IsItemIdentified(addr)` | `bool` | Identified flag |
+| `GetStackCount(addr)` | `int` | Current stack count |
+| `IsChestOpened(addr)` | `bool` | Chest open flag |
+| `GetPlayerName(addr)` | `std::string` | Player name from a `Player` component |
+| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | Convenience accessor for world coords |
+
+### InventoryService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Scan(inventoryId)` | — | Trigger a host-side rescan (`-1` = all) |
+| `Get(inventoryId)` | `Inventory` | One inventory, items already populated |
+| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | Items only |
+| `GetAll()` | `std::vector<Inventory>` | All scanned inventories |
+| `GetName(inventoryId)` | `const char*` | Display name (`"Backpack"`, `"Stash"`, …) |
+| `ReadItemRarity(addr)` | `int` | Per-entity rarity |
+| `ReadItemStackCount(addr)` | `int` | Per-entity stack |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type ("Gemcutter's Prism", …) |
+| `ReadItemUniqueName(addr)` | `std::string` | Unique name (if applicable) |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path |
+| `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors |
+
+### UiService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Read(addr)` | `UiElement` | Element fields (rect, flags, children count) |
+| `GetChildren(addr)` | `std::vector<uintptr_t>` | Child element addresses |
+| `GetChildAt(addr, index)` | `uintptr_t` | Single child by index |
+| `FollowPath(root, indices, count)` | `uintptr_t` | Walk a known index path |
+| `IsVisible(addr)` | `bool` | Element is on-screen |
+| `GetStringId(addr)` | `std::string` | Game-side stable identifier |
+| `GetText(addr)` | `std::string` | Rendered text |
+| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | Final screen-space rect |
+| `GetGameUiRoot()` | `uintptr_t` | Root of the in-game UI |
+| `GetUiRoot()` | `uintptr_t` | Top-level UI root |
+| `GetCullValue()` | `int` | Host's UI cull threshold |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | Targeted descendant lookup |
+
+### RenderService
+| Method | Returns | Purpose |
+|---|---|---|
+| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | Perspective projection |
+| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the large map overlay |
+| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the minimap |
+| `GetLargeMapTransform()` | `MapTransform` | Pre-multiplied transform for batched math |
+| `GetMiniMapTransform()` | `MapTransform` | Same, for the minimap |
+
+### TerrainService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetWalkableGrid()` | `WalkableGridHandle` | RAII handle to the 4-bit-per-tile walkable bitmap |
+| `GetHeightGrid()` | `HeightGridHandle` | RAII handle to the per-tile terrain heights |
+| `IsWalkable(gx, gy)` | `bool` | Single-tile predicate |
+| `GetTerrainHeight(gx, gy)` | `float` | World-space Z |
+| `GetWorldToGridConvertor()` | `float` | World → grid conversion factor |
+| `EnumerateTgtLocations(cb)` | — | Visit every TGT instance in the current area |
+
+### MemoryService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Read(addr, buf, size)` | `bool` | Raw RPM |
+| `ReadString(addr)` | `std::string` | Null-terminated narrow string |
+| `ReadWString(addr)` | `std::wstring` | Null-terminated wide string |
+| `ReadStdWString(addr)` | `std::wstring` | Reads a game-side `std::wstring` container (handles SSO) |
+| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | Raw bytes; reinterpret as your type |
+| `GetBaseAddress()` | `uintptr_t` | Game module base |
+| `GetModuleSize()` | `uintptr_t` | Game module size |
+| `GetPatternAddress(name)` | `uintptr_t` | Named pattern lookup |
+
+### LogService
+| Method | Purpose |
+|---|---|
+| `Debug / Info / Warn / Error(msg)` | Emit at the corresponding level |
+| `Log(level, msg)` | Custom level string |
+
+### EventsService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Subscribe(kind, cb)` | `Token` | Generic dispatch |
+| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | One-line subscribe helpers |
+| `Unsubscribe(token)` | — | Manual release (destructor auto-releases anyway) |
+
+---
+
+## 19. การกำหนดเวอร์ชัน
+
+`PluginAbi.h` กำหนด:
+
 ```cpp
-uintptr_t uiRoot = m_Context->GetGameUiRootAddress();
-if (uiRoot) {
-    PluginSDK::MemoryReader mem(m_Context);
-    // Read children vector at offset 0x010
-    auto children = mem.ReadStdVector<uintptr_t>(uiRoot + 0x010);
-    for (auto childAddr : children) {
-        // Read StringId at offset 0x448
-        uintptr_t strPtr = mem.Read<uintptr_t>(childAddr + 0x448);
-        if (strPtr) {
-            std::string name = m_Context->ReadString(strPtr);
-            ImGui::Text("Child: %s (0x%llX)", name.c_str(), childAddr);
-        }
-    }
-}
+constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-### อ่าน mod ไอเท็มพร้อมตัวช่วยแสดงผล *(SDK v3)*
+ในเวลาโหลด โฮสต์จะเรียก `plugin->GetSDKVersion()` และเปรียบเทียบกับ `PLUGIN_SDK_VERSION` ของตัวเอง หากไม่ตรงกัน → โฮสต์จะ log คำเตือนและปฏิเสธการโหลดปลั๊กอิน
+
+โฮสต์ยังตรวจสอบ `HostAbi::version` และ `HostAbi::size_bytes` ภายใน `PluginSDK_AttachHost` (ประกาศแบบ inline ใน `PluginSDK.h` เมื่อกำหนด `PLUGIN_EXPORTS`) หาก field ใดไม่ตรงกับสิ่งที่ปลั๊กอินถูกสร้างด้วย `ctx()` จะใช้งานไม่ได้ accessor ของ base class `HostCompatible()` จะรายงานเป็นเท็จในกรณีนั้น และปลั๊กอินที่สุภาพควรปฏิเสธที่จะทำงาน:
+
 ```cpp
-auto mods = m_Context->ReadExtendedItemMods(item.Address);
-ImGui::TextColored(
-    PluginSDK::GetRarityColor(mods.Rarity),
-    "Rarity: %s", PluginSDK::GetRarityName(mods.Rarity));
-for (auto& mod : mods.ExplicitMods) {
-    ImGui::BulletText("%s", mod.Key.c_str());
+void OnEnable(bool) override {
+    if (!HostCompatible()) {
+        ctx()->Log.Error("Host ABI mismatch — disable plugin");
+        return;
+    }
+    // ...
 }
 ```
 
 ---
 
-## 9. การบิลด์และการติดตั้ง
+## 20. ปลั๊กอินตัวอย่าง
 
-### การตั้งค่าบิลด์
-| การตั้งค่า | ค่า |
-|-----------|-----|
-| Configuration | Release |
-| Platform | x64 |
-| C++ Standard | `/std:c++20` |
-| Runtime Library | `/MD` (Multi-threaded DLL) |
-| Configuration Type | DLL |
+ปลั๊กอินสี่ตัวใน repo ถูกออกแบบให้อ่านเป็นเอกสารประกอบ:
 
-### ไฟล์ที่จำเป็นในโปรเจกต์ปลั๊กอิน
-- ไฟล์ `.cpp` ของปลั๊กอิน
-- ไฟล์ซอร์ส ImGui: `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp`
-- Include path ไปยังไดเรกทอรีรากของ POEFixer (สำหรับ SDK header และ ImGui header)
-- เสริม: คัดลอก `Plugins/ExamplePlugin/sdk/PluginHelpers.h` สำหรับ wrapper `MemoryReader` และฟังก์ชันยูทิลิตี้
+- **`Plugins/ExamplePlugin/`** — การแสดงตัวอย่างที่ครอบคลุมกว้าง ปลั๊กอินเดียวที่สัมผัสเกือบทุกบริการ จัดระเบียบเป็นไฟล์ย่อย `examples/Example*.h` 11 ไฟล์ (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) บวกกับแบนเนอร์สรุปความครอบคลุม อ่านเมื่อต้องการเห็นการ *ใช้* บริการในบริบท
 
-### Include Path
-`.vcxproj` ของคุณควรมีไดเรกทอรี include เพิ่มเติมเหล่านี้:
-```xml
-<AdditionalIncludeDirectories>$(SolutionDir)POEFixer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-```
-หากใช้ไลบรารีของบุคคลที่สามภายในเครื่อง (เช่น SQLite3 ในโฟลเดอร์ย่อย `lib/`) ให้เพิ่ม `$(ProjectDir)lib` ก่อน path ของ solution เพื่อให้ header ท้องถิ่นมีลำดับความสำคัญก่อน:
-```xml
-<AdditionalIncludeDirectories>$(ProjectDir)lib;$(SolutionDir)POEFixer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-```
+- **`Plugins/Radar/`** — ตัวอย่างที่เน้นการใช้งานจริง ~200 บรรทัด overlay แบบเรดาร์ที่สร้างขึ้นบน public SDK ทั้งหมด — ไม่มี offset ไม่มีการอ่าน memory ดิบ render แผนที่ walkable พร้อมจุดต่อเอนทิตีผ่าน `Render.GridToLargeMap` อ่านเมื่อต้องการดูโค้ด *ขั้นต่ำ* สำหรับผลลัพธ์เฉพาะ
 
-### ไลบรารีของบุคคลที่สาม
+- **`Plugins/KillCount/`** — ตัวติดตามการสังหาร/หีบ/ความตาย SQLite + sprite atlas + state ต่อพื้นที่ แสดงวิธีการจัดส่งการ persist, ไฟล์ข้อมูลแบบ vendored และ overlay ทั้งหมดใน DLL เดียว
 
-#### SQLite3 (static linking)
-เพื่อใช้ SQLite3 ในปลั๊กอิน คุณต้องคอมไพล์ซอร์ส amalgamation โดยตรงเข้าใน DLL -- Windows `LoadLibrary` ไม่ค้นหาไดเรกทอรีของ DLL เองสำหรับ dependency ดังนั้นการลิงก์แบบ dynamic กับ `sqlite3.dll` จะล้มเหลวด้วยข้อผิดพลาด 126
-
-ขั้นตอน:
-1. คัดลอก `sqlite3.c` และ `sqlite3.h` ไปยังไดเรกทอรี `lib/` ของปลั๊กอิน
-2. สร้าง `lib/sqlite3-vcpkg-config.h` เพื่อ override `SQLITE_API` (ป้องกันข้อผิดพลาด `__declspec(dllimport)`):
-   ```c
-   #ifndef SQLITE_API
-   #define SQLITE_API
-   #endif
-   #define SQLITE_ENABLE_UNLOCK_NOTIFY 1
-   #define SQLITE_OS_WIN 1
-   #define SQLITE_ENABLE_COLUMN_METADATA 1
-   ```
-3. เพิ่ม `sqlite3.c` ใน `.vcxproj` ของคุณเป็นไฟล์ C พร้อมปิดคำเตือน:
-   ```xml
-   <ClCompile Include="lib\sqlite3.c">
-     <CompileAs>CompileAsC</CompileAs>
-     <WarningLevel>TurnOffAllWarnings</WarningLevel>
-     <SDLCheck>false</SDLCheck>
-     <PreprocessorDefinitions>SQLITE_THREADSAFE=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-   </ClCompile>
-   ```
-
-#### stb_image (โหลดเท็กซ์เจอร์)
-สำหรับโหลดเท็กซ์เจอร์จากไฟล์ภาพ (PNG, JPG) ให้รวม stb_image ในไฟล์ `.cpp` หนึ่งไฟล์:
-```cpp
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
-```
-จากนั้นใช้อุปกรณ์ D3D11 จาก `m_Context->D3DDevice` เพื่อสร้างเท็กซ์เจอร์ GPU
-
-### เอาต์พุต
-ตั้งค่าไดเรกทอรีเอาต์พุตเป็น:
-```
-$(SolutionDir)x64\Release\Plugins\YourPlugin\
-```
-
-### การติดตั้ง
-คัดลอก DLL ที่บิลด์แล้วไปยัง `Plugins/YourPlugin/YourPlugin.dll` ข้างไฟล์ executable หลัก
-
-### การดีบัก
-1. บิลด์ DLL ปลั๊กอินในโหมด Debug
-2. เริ่มแอปพลิเคชัน host
-3. ใน Visual Studio: Debug -> Attach to Process -> เลือก .exe ของ host
-4. ตั้ง breakpoint ในซอร์สของปลั๊กอิน
-5. ดีบักเกอร์จะหยุดเมื่อโค้ดของคุณถูกเรียก
-
----
-
-## 10. การแก้ไขปัญหา
-
-| ปัญหา | วิธีแก้ |
-|-------|--------|
-| ปลั๊กอินไม่โหลด | ตรวจสอบว่าชื่อ DLL ตรงกับชื่อโฟลเดอร์อย่างแน่นอน |
-| "SDK version mismatch" | คอมไพล์ปลั๊กอินใหม่ด้วย SDK header ล่าสุด (เวอร์ชันปัจจุบัน: 5) |
-| ข้อผิดพลาด LoadLibrary 126 | DLL มี dependency ที่ยังไม่ได้แก้ไข สำหรับไลบรารีของบุคคลที่สามเช่น SQLite3 ให้คอมไพล์แบบ static เข้าใน DLL (ดูส่วนที่ 9) ใช้ `dumpbin /dependents YourPlugin.dll` เพื่อตรวจสอบ |
-| Crash เมื่อโหลด | ตรวจสอบ CRT ไม่ตรงกัน -- ทั้งสองต้องใช้ `/MD` |
-| ImGui ไม่เรนเดอร์ | ตรวจสอบว่า `ImGui::SetCurrentContext()` ถูกเรียกใน `SetContext()` |
-| ข้อมูลว่าง/เป็นศูนย์ | ตรวจสอบ `IsAttached()` และ `IsInGame()` ก่อนอ่านข้อมูล |
-| คลังว่าง | เรียก `RequestInventoryScan(-1)` -- ข้อมูลคลังเป็นแบบตามคำขอ |
-| ข้อผิดพลาด "Missing exports" | ตรวจสอบว่า `CreatePlugin` และ `DestroyPlugin` ถูก export ด้วย `extern "C"` |
-| ปลั๊กอินทำให้ host crash | สิ่งนี้ไม่ควรเกิดขึ้น -- การเรียกปลั๊กอินทั้งหมดได้รับการปกป้องด้วย SEH ตรวจสอบ log |
-| ข้อมูลเก่า | `GetSnapshot()` คืนค่าข้อมูลของเฟรมล่าสุด อย่าแคชตัวชี้ |
-| การอ่านหน่วยความจำคืนค่า 0 | ตรวจสอบว่า `IsAttached()` เป็นจริงและที่อยู่ถูกต้อง |
-| WorldToScreen คืนค่าเท็จ | ตำแหน่งอาจอยู่ด้านหลังกล้องหรือนอกหน้าจอ |
-| หน้าต่าง overlay คลิกไม่ได้ | Host ใช้ `WS_EX_TRANSPARENT` เมื่อเมนูซ่อน ใช้ `IsMenuVisible()` เพื่อแสดงตัวควบคุมแบบโต้ตอบเมื่อเมนูใช้งานอยู่เท่านั้น ดูรูปแบบ Overlay ลากได้ในส่วนที่ 6 |
-| การตรวจจับ kill/death ไม่ทำงาน | Entity ที่ตายแล้วถูกลบออกจาก snapshot ใช้การตรวจจับแบบหายไปแทนการเปลี่ยนแปลง HP ดูส่วนที่ 8 |
-| ข้อผิดพลาด C2491 "dllimport function" | header ของไลบรารีบุคคลที่สามกำหนด `__declspec(dllimport)` สร้าง header override ท้องถิ่นที่ตั้งค่า macro API เป็นว่าง (ดูตัวอย่าง SQLite3 ในส่วนที่ 9) |
+- **`Plugins/NinjaPricer/`** — overlay ราคาของ poe.ninja HTTP fetch (Exchange API) + inventory scan + การตั้งราคาต่อไอเทม แสดงโค้ดเครือข่าย การรับข้อมูลจากบุคคลที่สาม และการ iterate inventory ใน workflow จริง
 
 
 ---

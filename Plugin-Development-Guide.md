@@ -4,1442 +4,847 @@
 
 # Plugin Development Guide
 
-## 1. Getting Started
-
-### Prerequisites
-- **MSVC v143** (Visual Studio 2022)
-- **C++20** (`/std:c++20`)
-- **x64 Release** build
-- **Runtime Library**: `/MD` (Multi-threaded DLL) — must match the host
-
-### Project Setup
-1. Create a new **C++ DLL** project in Visual Studio
-2. Set the include path to point to the POEFixer source directory (for SDK and ImGui headers)
-3. Add ImGui source files to your project: `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp`
-4. Include the Plugin SDK headers in your plugin source:
-   ```cpp
-   #include "plugin_sdk/PluginAPI.h"
-   #include "plugin_sdk/PluginContext.h"
-   #include "imgui/imgui.h"
-   ```
-   Or use the convenience header from ExamplePlugin:
-   ```cpp
-   #include "sdk/PluginHelpers.h"  // Includes all SDK headers + MemoryReader + utilities
-   ```
-5. Define `PLUGIN_EXPORTS` and `_CRT_SECURE_NO_WARNINGS` in your project's Preprocessor Definitions
-
-### Folder Structure
-```
-Plugins/
-  YourPlugin/
-    YourPlugin.dll      <-- DLL name MUST match folder name
-    config/
-      settings.txt      <-- Optional settings file
-    data/
-      ...               <-- Optional data directory (databases, caches, etc.)
-```
-
-### ExamplePlugin Project Structure
-The ExamplePlugin demonstrates the recommended project layout:
-```
-Plugins/ExamplePlugin/
-  ExamplePlugin.cpp        <-- Main plugin entry point + factory exports
-  sdk/
-    PluginHelpers.h        <-- MemoryReader, WideToNarrow, entity/rarity helpers
-  examples/
-    ExampleBuffs.h         <-- Buff list with filtering and progress bars
-    ExampleEntities.h      <-- Entity debug list with watch mechanism, component trees, JSON dump
-    ExampleInventory.h     <-- ServerData, inventory selector, slot grid, item mods with rarity
-    ExampleMemory.h        <-- Hex viewer, Read<T> demo, pattern scanner
-    ExampleUiExplorer.h    <-- Full UI element explorer with search, navigation, highlighting
-```
-
-### KillCount Plugin Structure
-A more complete plugin example with SQLite3, icon atlas, and overlay rendering:
-```
-Plugins/KillCount/
-  KillCount.cpp            <-- Main plugin entry point, IPlugin lifecycle, settings UI
-  KillCount.h              <-- Plugin class declaration
-  KillTracker.cpp/h        <-- Kill/chest/death counting engine
-  OverlayRenderer.cpp/h    <-- ImGui overlay with drag-to-reposition pattern
-  IconAtlas.cpp/h           <-- Sprite sheet texture loading (D3D11 + stb_image)
-  Database.cpp/h           <-- SQLite3 wrapper for persistent stats
-  DisplaySettings.h        <-- Settings struct
-  sdk/
-    PluginHelpers.h        <-- Copied from ExamplePlugin
-  lib/
-    sqlite3.c/h            <-- SQLite3 amalgamation (compiled as C)
-    sqlite3-vcpkg-config.h <-- Local override for static linking
-```
-
-### Naming Convention
-The DLL file name **must** match the folder name exactly:
-- Folder: `Plugins/MyPlugin/` → DLL: `MyPlugin.dll`
-- The host scans each subfolder in `Plugins/` and looks for `<FolderName>.dll`
+POEFixer plugins are native C++ DLLs loaded at runtime from `Plugins/<PluginName>/<PluginName>.dll`. They read live game state, draw ImGui overlays, persist their own settings, and subscribe to host events.
 
 ---
 
-## 2. Plugin Lifecycle
+## 1. Overview
+
+The plugin SDK has a three-layer architecture:
 
 ```
-Load DLL (LoadLibrary)
-  → CreatePlugin()           -- Factory: instantiate your IPlugin
-  → SetContext(ctx)           -- Receive host services
-  → SetPluginDirectory(dir)   -- Receive your folder path
-  → GetSDKVersion()           -- Compatibility check
-  → GetName()                 -- Display name for UI
-  → [if enabled] OnEnable()  -- Initialize resources
-  ↓
-  Main Loop (every frame):
-    → DrawUI()                -- Render your overlay (only if enabled)
-    → DrawSettings()          -- Render settings in Plugins tab
-    → WantsOverlay()          -- Host checks if plugin wants overlay mode
-  ↓
-  Periodically / on shutdown:
-    → SaveSettings()          -- Persist your settings
-  ↓
-  → OnDisable()               -- Cleanup resources
-  → DestroyPlugin(plugin)     -- Factory: delete your IPlugin
-  → FreeLibrary               -- Unload DLL
+Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::string/vector/function)
+                         │
+                         ▼  inline function-pointer calls only
+                  HostAbi  (pure-C ABI, POD structs only)
+                         │
+                         ▼  SEH-wrapped on the host side
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+                         │
+                         ▼
+                   GameClient + GameLibrary
 ```
 
-### Threading
-- All `Draw*` methods are called on the **main/render thread**
-- `GetSnapshot()` and other PluginContext functions are **thread-safe**
-- Do NOT spawn threads that call ImGui — ImGui is not thread-safe
+- Plugin authors include exactly one header: `POEFixer/plugin_sdk/PluginSDK.h`.
+- That header declares everything in the `PluginSDK::` namespace and pulls in the C ABI from `PluginAbi.h` underneath. You can mention the latter exists; you almost never look at it.
+- All `std::*` containers live inside the plugin DLL. Only POD crosses the host boundary. This means a plugin built with one toolchain version can't get tangled up with the host's STL — the only shared types are integers, floats, pointers, and small structs.
+
+Find the SDK headers at:
+
+- `POEFixer/plugin_sdk/PluginSDK.h` — the C++ wrapper plugin authors use.
+- `POEFixer/plugin_sdk/PluginAbi.h` — the pure-C ABI underneath.
+
+Reference plugins shipped with the repo (read these as documentation): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/KillCount/`, `Plugins/NinjaPricer/`.
 
 ---
 
-## 3. IPlugin Interface Reference
+## 2. Hello-world plugin
 
-Every plugin must implement the `IPlugin` interface (defined in `plugin_sdk/PluginAPI.h`):
-
-### `void SetPluginDirectory(const char* dir)`
-- **When called**: Once, immediately after creation
-- **Parameter**: Relative path like `"Plugins/YourPlugin"`
-- **Purpose**: Store this path for loading settings/resources
-
-### `void SetContext(PluginContext* context)`
-- **When called**: Once, after `SetPluginDirectory`
-- **Parameter**: Pointer to the host's `PluginContext` (valid for plugin lifetime)
-- **Purpose**: Store this pointer — it's your gateway to all game data
-- **Important**: Call `ImGui::SetCurrentContext(ctx->ImGuiContext)` here
-
-### `void OnEnable(bool isGameOpened)`
-- **When called**: When user enables the plugin, or on startup if previously enabled
-- **Parameter**: `true` if the game process is currently attached
-- **Purpose**: Load settings, allocate resources, initialize state
-
-### `void OnDisable()`
-- **When called**: When user disables the plugin
-- **Purpose**: Release resources, stop background work
-
-### `void DrawUI()`
-- **When called**: Every frame, only when plugin is enabled
-- **Purpose**: Render your overlay using ImGui
-- **Note**: Use unique window IDs like `"MyWindow##MyPlugin"` to avoid conflicts
-
-### `void DrawSettings()`
-- **When called**: Every frame, in the Plugins settings tab (only when enabled)
-- **Purpose**: Render plugin configuration using ImGui
-
-### `void SaveSettings()`
-- **When called**: Periodically and on application shutdown
-- **Purpose**: Save your settings to disk (e.g., `Plugins/YourPlugin/config/settings.txt`)
-
-### `const char* GetName()`
-- **Returns**: Display name shown in the Plugins tab (e.g., `"My Plugin"`)
-
-### `int GetSDKVersion()`
-- **Returns**: `PLUGIN_SDK_VERSION` (currently 5)
-- **Purpose**: Host checks this for compatibility — must match
-
-### `bool WantsOverlay()` *(SDK v2)*
-- **Returns**: `true` if the plugin wants to render in overlay mode (transparent overlay on top of game)
-- **Default**: `false` — plugin only renders in normal settings window
-- **Purpose**: When any plugin returns `true`, the host enters overlay mode even if no built-in features require it
-
-### Factory Exports
-Your DLL must export these two C functions:
-```cpp
-extern "C" PLUGIN_API IPlugin* CreatePlugin() {
-    return new MyPlugin();
-}
-
-extern "C" PLUGIN_API void DestroyPlugin(IPlugin* plugin) {
-    delete plugin;
-}
-```
-
----
-
-## 4. PluginContext API Reference
-
-The `PluginContext` struct (defined in `plugin_sdk/PluginContext.h`) provides function pointers for accessing game data. All types are in the `PluginSDK` namespace.
-
-### Game Data Access
-
-#### `GetSnapshot()` → `shared_ptr<const PluginGameSnapshot>`
-Returns a complete snapshot of the game state. Updated once per frame. Contains:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `CurrentState` | `GameStateTypes` | Current game state |
-| `CurrentAreaName` | `string` | Area name (e.g., "The Riverways") |
-| `CurrentAreaHash` | `string` | Unique area instance hash |
-| `CurrentAreaLevel` | `uint8_t` | Monster level of current area |
-| `IsTown` | `bool` | True if in town |
-| `IsHideout` | `bool` | True if in hideout |
-| `IsPaused` | `bool` | True if game is paused |
-| `IsSkillTreeVisible` | `bool` | True if skill tree panel is open |
-| `WorldToGridConvertor` | `float` | Conversion factor for world→grid |
-| `Player` | `RadarEntity` | Local player entity data |
-| `Entities` | `vector<RadarEntity>` | All nearby entities |
-| `LargeMap` / `MiniMap` | `MapData` | Map overlay data |
-| `Vitals` | `PlayerVitals` | Player HP/ES/MP + buffs |
-| `ScreenWidth` / `ScreenHeight` | `int` | Game window dimensions |
-| `ProcessId` | `DWORD` | Game process ID |
-| `GameWindow` | `HWND` | Game window handle |
-| `GameWindowForeground` | `bool` | True if game is foreground |
-| `IsAttached` | `bool` | True if attached to game process |
-| `IsWindowValid` | `bool` | True if game window is valid |
-| `LastUpdateTime` | `uint64_t` | Timestamp of last data update |
-| `AreaChangeCounter` | `uint64_t` | Increments on area change |
-| `Inventories` | `vector<InventoryInfo>` | Player inventory contents |
-| `CurrencyTotals` | `map<string,int>` | Currency counts by path |
-| `InventoryGrid` | `InventoryGridInfo` | Inventory UI grid info |
-| `WorldToScreenMatrix` | `XMFLOAT4X4` | 3D→2D projection matrix |
-
-> **Important: Entity Filtering**
-> Dead entities (those with `EntityState == Useless`) are filtered OUT of the snapshot before plugins receive it. This means you will **never** observe an HP transition from alive to dead. If you need to detect kills, use **disappearance-based detection** instead — track entity IDs by zone and count them as killed when they disappear from the entity list while in `InnerCircle` or `OuterCircle` proximity. See [Section 8: Common Recipes](#detect-monster-kills-disappearance-based) for details.
-
-#### `GetPlayerVitals()` → `PlayerVitals`
-Convenience shortcut for player vitals.
-
-#### `GetCurrentState()` → `GameStateTypes`
-Returns the current game state enum.
-
-#### `IsAttached()` → `bool`
-True if the game process is attached and readable.
-
-#### `IsInGame()` → `bool`
-True if currently in game (not loading, not on login screen).
-
-#### `IsGameForeground()` → `bool`
-True if the game window is the foreground window.
-
-#### `GetProcessId()` → `DWORD`
-Returns the game process ID.
-
-### Item Data Access
-
-#### `ReadExtendedItemMods(entityAddress)` → `ExtendedItemModInfo`
-Read all mods from an item entity.
-
-#### `ReadItemRarity(entityAddress)` → `int`
-Returns: 0=Normal, 1=Magic, 2=Rare, 3=Unique
-
-#### `ReadItemStackCount(entityAddress)` → `int`
-Returns stack count for currency/stackable items.
-
-#### `ReadItemName(entityAddress)` → `string`
-Returns the item's base type name.
-
-#### `ReadItemPath(entityAddress)` → `string`
-Returns the item's metadata path.
-
-#### `ReadItemBaseTypeName(entityAddress)` → `string`
-Returns the item's base type name (e.g., `"Divine Orb"`, `"Chaos Orb"`). Unlike `ReadItemName` which returns the metadata path, this reads the actual base type name from `BaseItemTypeData.BaseTypeName`.
-
-#### `ReadItemUniqueName(entityAddress)` → `string`
-Returns the unique item name from Words.dat (e.g., `"Headhunter"`, `"Brimstone Call"`). Returns empty string for non-unique items.
-
-### Overlay Mode *(SDK v2)*
-
-#### `IsOverlayMode()` → `bool`
-Returns true if the host is currently in overlay mode (transparent overlay on top of the game window). Use this to adjust your rendering — e.g., draw on game overlay vs. draw in a settings window.
-
-### UI State *(SDK v4)*
-
-#### `IsMenuVisible()` → `bool`
-Returns true when the host's settings menu is visible (overlay is interactive). When the menu is hidden, the overlay window is click-through (`WS_EX_TRANSPARENT`), so ImGui windows cannot receive mouse input.
-
-Use this to implement the **draggable overlay pattern**:
-- **Menu visible**: Show a drag handle, allow interaction (tabs, buttons)
-- **Menu hidden**: Remove drag handle, add `ImGuiWindowFlags_NoInputs` to make the window non-interactive
-
-See [Section 6: Draggable Overlay Pattern](#draggable-overlay-pattern-sdk-v4) for the full implementation.
-
-### Memory Reading *(SDK v2)*
-
-Direct access to game process memory. All reads are safe (return 0/empty on failure).
-
-#### `GetBaseAddress()` → `uintptr_t`
-Returns the game executable module base address. Returns 0 if not attached.
-
-#### `GetModuleSize()` → `uintptr_t`
-Returns the game module size in bytes. Returns 0 if not attached.
-
-#### `ReadProcessMemory(address, buffer, size)` → `bool`
-Read a block of raw bytes from the game process. The `buffer` must have at least `size` bytes allocated. Returns true on success.
+Minimal plugin that loads and prints a message in the host log:
 
 ```cpp
-// Example: Read a 4-byte integer from game memory
-uint32_t value = 0;
-m_Context->ReadProcessMemory(address, &value, sizeof(value));
-
-// Example: Read a struct
-MyStruct data{};
-m_Context->ReadProcessMemory(structAddress, &data, sizeof(data));
-```
-
-#### `ReadString(address)` → `string`
-Read a null-terminated ASCII string from game memory (max 128 chars).
-
-#### `ReadUnicodeString(address)` → `wstring`
-Read a null-terminated Unicode (wide) string from game memory (max 128 wchars).
-
-#### `GetPatternAddress(patternName)` → `uintptr_t`
-Get a resolved pattern scan address by name. Returns 0 if not found.
-
-Standard patterns:
-| Name | Description |
-|------|-------------|
-| `"Game States"` | GameStates vector root |
-| `"File Root"` | File registry |
-| `"AreaChangeCounter"` | Area transition counter |
-| `"Terrain Rotator Helper"` | Rotation data |
-| `"Terrain Rotation Selector"` | Rotation selector |
-| `"GameCullSize"` | Screen cull value |
-
-### World-to-Screen Projection *(SDK v2)*
-
-#### `WorldToScreen(worldX, worldY, worldZ, outX, outY)` → `bool`
-Convert a world-space position to screen coordinates. Returns true if the position is visible on screen.
-
-```cpp
-float screenX, screenY;
-if (m_Context->WorldToScreen(entity.WorldX, entity.WorldY, entity.WorldZ, &screenX, &screenY)) {
-    ImGui::GetBackgroundDrawList()->AddText(ImVec2(screenX, screenY), IM_COL32_WHITE, "Label");
-}
-```
-
-### Inventory *(SDK v2)*
-
-#### `RequestInventoryScan(inventoryId)`
-Request the host to scan inventories. Pass `-1` to scan all inventories, or a specific inventory ID. Inventory data in the snapshot is populated after the scan completes (next frame).
-
-**Note**: Inventory data is not automatically refreshed — you must call this function to trigger a scan. Call it periodically (e.g., every 2 seconds) if you need continuous inventory data.
-
-### Terrain Data *(SDK v2)*
-
-#### `GetWalkableGrid(outWidth, outHeight)` → `const uint8_t*`
-Returns a pointer to the walkable grid data. The grid is a 2D array where 0 = not walkable, non-zero = walkable. Returns nullptr if data is not available.
-
-#### `GetTerrainHeight(gridX, gridY)` → `float`
-Returns the terrain height at a grid position. Returns 0 if out of bounds or data unavailable.
-
-### Native Container Reading *(SDK v3)*
-
-These functions read C++ standard library containers directly from game memory, mirroring the host's `Core::Process` methods.
-
-#### `ReadStdVector(containerAddress, elementSize, outCount)` → `void*`
-Read a `StdVector` (24-byte struct: `{First, Last, End}`) from game memory. Returns a `malloc`'d buffer of elements. Caller must `free()` the returned pointer. Returns `nullptr` on failure.
-
-```cpp
-// Example: Read a vector of uint32_t
-int count = 0;
-void* data = m_Context->ReadStdVector(vectorAddr, sizeof(uint32_t), &count);
-if (data && count > 0) {
-    uint32_t* values = static_cast<uint32_t*>(data);
-    for (int i = 0; i < count; i++) { /* values[i] */ }
-    free(data);
-}
-```
-
-#### `ReadStdList(containerAddress, elementSize, outCount)` → `void*`
-Read a `StdList` (16-byte struct: `{Head, Size}`) from game memory. Traverses the linked list and returns a contiguous buffer. Caller must `free()`.
-
-#### `ReadStdBucket(containerAddress, elementSize, outCount)` → `void*`
-Read a `StdBucket` from game memory (reads the embedded `StdVector`). Caller must `free()`.
-
-#### `ReadStdMap(containerAddress, keySize, valueSize, callback, userData)` → `int`
-Traverse a `StdMap` (16-byte struct: `{Head, Size}`) and call `callback` for each key-value pair. Returns the number of nodes visited.
-
-```cpp
-// Example: Read a map<uint32_t, float>
-struct MapResult { std::vector<std::pair<uint32_t, float>> entries; };
-MapResult result;
-m_Context->ReadStdMap(mapAddr, sizeof(uint32_t), sizeof(float),
-    [](const void* key, const void* value, void* userData) {
-        auto* r = static_cast<MapResult*>(userData);
-        uint32_t k; float v;
-        memcpy(&k, key, sizeof(k));
-        memcpy(&v, value, sizeof(v));
-        r->entries.push_back({k, v});
-    }, &result);
-```
-
-#### `ReadStdWString(containerAddress)` → `wstring`
-Read a `StdWString` (32-byte struct with inline/heap buffer) from game memory.
-
-#### `GetInventoryName(inventoryId)` → `const char*`
-Returns the human-readable name for an inventory ID (e.g., 1 → `"MainInventory1"`, 3 → `"Weapon1"`, 64 → `"Currency1"`).
-
-### Debug Data Access *(SDK v4)*
-
-SDK v4 provides direct access to the host's debug data — entity components, inventory details, and UI element tree — matching the built-in Debug tabs.
-
-#### Entity Debug List
-
-#### `GetEntityDebugList()` → `vector<DebugEntityInfo>`
-Returns a list of all entities with debug metadata (Id, Address, Path, Type, SubType, State, Rarity, Zone). This mirrors the Debug→Entity List tab.
-
-#### `WatchEntity(entityId)`
-Start watching an entity's components. The host's worker thread will read full component data for this entity each frame.
-
-#### `UnwatchEntity(entityId)`
-Stop watching an entity's components. Call this when the user collapses the entity tree node to free resources.
-
-#### `GetWatchedEntityData(entityId)` → `DebugEntityComponents`
-Returns the full component data for a watched entity. Contains sub-structs for all 8 recognized components (Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs) plus the list of all component addresses.
-
-```cpp
-// Example: Watch entity on expand, read components
-auto entities = m_Context->GetEntityDebugList();
-for (auto& e : entities) {
-    if (ImGui::TreeNode(e.Path.c_str())) {
-        m_Context->WatchEntity(e.Id);
-        auto data = m_Context->GetWatchedEntityData(e.Id);
-        if (data.HasLife) {
-            ImGui::Text("HP: %d / %d  ES: %d / %d",
-                data.Life.Health.Current, data.Life.Health.Total,
-                data.Life.EnergyShield.Current, data.Life.EnergyShield.Total);
-        }
-        ImGui::TreePop();
-    } else {
-        m_Context->UnwatchEntity(e.Id);
-    }
-}
-```
-
-#### Inventory Debug
-
-#### `GetServerDataAddress()` → `uintptr_t`
-Returns the ServerData component base address.
-
-#### `GetPlayerInventoryList()` → `vector<pair<int, uintptr_t>>`
-Returns all player inventory IDs and their addresses (from ServerData).
-
-#### `WatchInventory(inventoryId)`
-Start watching an inventory for detailed debug inspection. The host reads slot occupancy, item details, and mods.
-
-#### `GetWatchedInventoryData()` → `DebugInventoryData`
-Returns full data for the currently watched inventory: grid dimensions, slot occupancy, items with rarity and mods.
-
-```cpp
-// Example: Inventory inspector
-auto invList = m_Context->GetPlayerInventoryList();
-m_Context->WatchInventory(invList[0].first);
-auto inv = m_Context->GetWatchedInventoryData();
-for (auto& item : inv.Items) {
-    ImGui::Text("[%s] Rarity=%d Mods=%d", item.Path.c_str(), item.Rarity,
-        (int)(item.ImplicitMods.size() + item.ExplicitMods.size()));
-}
-```
-
-#### UI Element Tree
-
-#### `GetGameUiRootAddress()` → `uintptr_t`
-Returns the root game UI element address (for in-game UI tree navigation).
-
-#### `GetUiRootAddress()` → `uintptr_t`
-Returns the top-level UI root address.
-
-#### `GetGameCullValue()` → `int`
-Returns the current GameCullSize value, used for UI scale calculations. Combined with screen dimensions, this enables accurate UI element position/size computation.
-
-```cpp
-// Example: UI scale calculation (matching host logic)
-int cullValue = m_Context->GetGameCullValue();
-auto snapshot = m_Context->GetSnapshot();
-// Scale for index 1 (width): screenWidth / (cullValue / baseWidth)
-// Scale for index 2 (height): screenHeight / (cullValue / baseHeight)
-```
-
-### UI Element API *(SDK v5)*
-
-SDK v5 adds direct UI element reading without the debug watch mechanism. Navigate the UI tree, check visibility, read text, and compute screen rectangles.
-
-#### `ReadUiElement(addr)` -> `UiElementData`
-Read a UI element's core properties (position, scale, visibility flags, child count, parent address).
-
-#### `GetUiChildren(addr)` -> `vector<uintptr_t>`
-Returns all child element addresses.
-
-#### `GetUiChildAt(addr, index)` -> `uintptr_t`
-Returns a single child address by index. Returns 0 if out of range.
-
-#### `ReadUiChildChain(root, indices, count)` -> `uintptr_t`
-Navigate a child index path from a root element. For example, `{5, 1, 2}` walks `root -> child[5] -> child[1] -> child[2]`. Returns 0 if any step fails.
-
-#### `IsUiElementVisible(addr)` -> `bool`
-Returns true if the element and all its ancestors are visible.
-
-#### `GetUiStringId(addr)` -> `string`
-Returns the element's string identifier (e.g., `"Stash"`, `"Log In"`).
-
-#### `ComputeUiScreenRect(addr, outX, outY, outW, outH)` -> `bool`
-Computes the element's screen-space rectangle with full recursive scaling. Returns false if the element address is invalid.
-
-#### `GetUiText(addr)` -> `string`
-Returns the element's display text content.
-
-### Component Reader API *(SDK v5)*
-
-SDK v5 provides 21 typed component reader functions. Each takes a component address (from `EntityComponentCache`) and returns a data struct with a `Valid` flag.
-
-| Function | Return Struct | Component |
-|----------|---------------|-----------|
-| `ReadLifeComponent(addr)` | `PluginLifeData` | Life (HP/ES/Mana vitals) |
-| `ReadRenderComponent(addr)` | `PluginRenderData` | Render (world position, model bounds) |
-| `ReadPositionedComponent(addr)` | `PluginPositionedData` | Positioned (reaction, friendly flag) |
-| `ReadTargetableComponent(addr)` | `PluginTargetableData` | Targetable (targetable, highlightable flags) |
-| `ReadChestComponent(addr)` | `PluginChestData` | Chest (opened state, quality) |
-| `ReadShrineComponent(addr)` | `PluginShrineData` | Shrine (available flag) |
-| `ReadStackComponent(addr)` | `PluginStackData` | Stack (current size, max size) |
-| `ReadChargesComponent(addr)` | `PluginChargesData` | Charges (current, max, per use) |
-| `ReadPlayerComponent(addr)` | `PluginPlayerData` | Player (name, XP, level, class) |
-| `ReadAnimatedComponent(addr)` | `PluginAnimatedData` | Animated (animation path, ID) |
-| `ReadTransitionableComponent(addr)` | `PluginTransitionableData` | Transitionable (flag) |
-| `ReadTriggerableBlockageComponent(addr)` | `PluginTriggerableBlockageData` | TriggerableBlockage (blocked, min/max) |
-| `ReadMinimapIconComponent(addr)` | `PluginMinimapIconData` | MinimapIcon (icon flag) |
-| `ReadStateMachineComponent(addr)` | `PluginStateMachineData` | StateMachine (current state values) |
-| `ReadBaseComponent(addr)` | `PluginBaseData` | Base (item cell size, influence flags) |
-| `ReadModsComponent(addr)` | `PluginModsData` | Mods (rarity, identified, mod lists) |
-| `ReadStatsComponent(addr)` | `PluginStatsData` | Stats (stat key-value pairs) |
-| `ReadBuffsComponent(addr)` | `PluginBuffsData` | Buffs (active buff list) |
-| `ReadActorComponent(addr)` | `PluginActorData` | Actor (animation, skills, deploy counts) |
-| `ReadNpcComponent(addr)` | `PluginNpcData` | NPC (hidden flag, icon path) |
-| `ReadDiesAfterTimeComponent(addr)` | `PluginDiesAfterTimeData` | DiesAfterTime (total time) |
-
-### Convenience Helpers *(SDK v5)*
-
-Inline helper methods on `PluginContext` that wrap component readers for common operations:
-
-| Helper | Signature | Description |
-|--------|-----------|-------------|
-| `GetHealthPercent` | `float (uintptr_t lifeAddr)` | HP percentage (0-100) |
-| `GetEsPercent` | `float (uintptr_t lifeAddr)` | Energy Shield percentage (0-100) |
-| `GetManaPercent` | `float (uintptr_t lifeAddr)` | Mana percentage (0-100) |
-| `IsAlive` | `bool (uintptr_t lifeAddr)` | True if HP > 0 |
-| `IsChestOpenedHelper` | `bool (uintptr_t chestAddr)` | True if chest is opened |
-| `GetWorldPosition` | `bool (uintptr_t renderAddr, float* x, float* y, float* z)` | Extract world position from Render |
-| `GetItemRarityFromMods` | `int (uintptr_t modsAddr)` | Item rarity from Mods component |
-| `IsItemIdentifiedHelper` | `bool (uintptr_t modsAddr)` | True if item is identified |
-| `GetStackCountHelper` | `int (uintptr_t stackAddr)` | Current stack count |
-| `GetPlayerNameHelper` | `string (uintptr_t playerAddr)` | Player character name |
-
-#### SDK v5 Usage Example
-
-```cpp
-// Read entity health via component reader
-auto snapshot = m_Context->GetSnapshot();
-for (auto& entity : snapshot->Entities) {
-    if (entity.ComponentCache.HasLife()) {
-        auto life = m_Context->ReadLifeComponent(entity.ComponentCache.LifeAddr);
-        if (life.Valid) {
-            float hpPct = m_Context->GetHealthPercent(entity.ComponentCache.LifeAddr);
-        }
-    }
-}
-
-// Navigate UI tree
-uintptr_t gameUi = m_Context->GetGameUiRootAddress();
-const int path[] = {5, 1, 2};
-uintptr_t btn = m_Context->ReadUiChildChain(gameUi, path, 3);
-if (m_Context->IsUiElementVisible(btn)) {
-    float x, y, w, h;
-    m_Context->ComputeUiScreenRect(btn, &x, &y, &w, &h);
-}
-```
-
-### PluginHelpers.h — Convenience Wrapper *(SDK v3)*
-
-The `sdk/PluginHelpers.h` header (included with ExamplePlugin) provides a type-safe `MemoryReader` class that wraps the raw PluginContext functions:
-
-```cpp
-PluginSDK::MemoryReader mem(m_Context);
-
-// Read a single struct
-auto data = mem.Read<MyStruct>(address);
-
-// Read an array
-auto arr = mem.ReadArray<uint32_t>(address, count);
-
-// Read native containers — returns std::vector<T>
-auto vec = mem.ReadStdVector<uint32_t>(vectorAddr);
-auto list = mem.ReadStdList<MyNode>(listAddr);
-auto bucket = mem.ReadStdBucket<MyEntry>(bucketAddr);
-auto map = mem.ReadStdMap<uint32_t, float>(mapAddr);
-auto wstr = mem.ReadStdWString(wstringAddr);
-```
-
-The `MemoryReader` also provides convenience wrappers for `ReadString()`, `ReadUnicodeString()`, `GetBaseAddress()`, `GetModuleSize()`, and `GetPatternAddress()`.
-
-Additional utilities in `PluginHelpers.h`:
-- `WideToNarrow(wstring)` — safe wstring→string conversion (ASCII lossy)
-- `GetEntityTypeName(type)` — enum to display name (including ExpeditionMarker/ExpeditionRemnant)
-- `GetNearbyZoneName(zone)` — zone to display name
-- `GetRarityName(rarity)` / `GetRarityColor(rarity)` — rarity display helpers
-
-### Host Services
-
-#### `Log(level, message)`
-Write to the host's log system. Levels: `"Debug"`, `"Info"`, `"Warning"`, `"Error"`
-
-#### `ImGuiContext` (void*)
-The host's ImGui context. Call `ImGui::SetCurrentContext()` with this in `SetContext()`.
-
-#### `D3DDevice` (void*)
-The host's `ID3D11Device*`. Cast and use for loading textures.
-
----
-
-## 5. Data Structures Reference
-
-All types are in the `PluginSDK` namespace. Plugins typically add `using namespace PluginSDK;`.
-
-### `RadarEntity`
-Per-entity data available in `snapshot->Entities`:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Id` | `uint32_t` | Unique entity ID |
-| `Address` | `uintptr_t` | Memory address (for item API calls) |
-| `EntityDetailsAddress` | `uintptr_t` | Entity details struct address |
-| `RenderComponentAddress` | `uintptr_t` | Render component address (shortcut) |
-| `IsValid` | `bool` | Entity validity flag |
-| `entityType` | `EntityTypes` | Entity category |
-| `entitySubtype` | `EntitySubtypes` | Entity subcategory |
-| `entityState` | `EntityStates` | Entity state |
-| `Rarity` | `int` | 0=Normal, 1=Magic, 2=Rare, 3=Unique |
-| `Reaction` | `uint8_t` | 0=Hostile, 1=Neutral, 2=Friendly |
-| `GridPositionX/Y` | `float` | Position on terrain grid |
-| `TerrainHeight` | `float` | Terrain height at entity position |
-| `WorldX/Y/Z` | `float` | World-space position |
-| `ModelBoundsZ` | `float` | Model height |
-| `Path` | `wstring` | Entity metadata path |
-| `PlayerName` | `wstring` | Player name (if player entity) |
-| `TgtPath` | `string` | Target path (narrow string) |
-| `CurrentHP/MaxHP` | `int` | Entity health |
-| `CurrentES/MaxES` | `int` | Entity energy shield |
-| `IsSleeping` | `bool` | Far-away entity flag |
-| `IsChestOpened` | `bool` | Chest opened state |
-| `Zone` | `NearbyZone` | Proximity to player |
-| `ComponentCache` | `EntityComponentCache` | Component addresses |
-
-> **Important**: Dead entities (`EntityState::Useless`) are removed from the snapshot before it reaches plugins. You will never see a monster's HP drop to zero — it simply disappears from the list. Use the `Zone` field to distinguish kills (entity disappeared from InnerCircle/OuterCircle) from entities going out of range (entity was in Far zone).
-
-### `Buff`
-Active buff/debuff:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Name` | `string` | Internal buff name (e.g., `"flask_effect_life"`) |
-| `TimeLeft` | `float` | Seconds remaining |
-| `Charges` | `short` | Stack count |
-| `TotalTime` | `float` | Total duration |
-
-### `MapData`
-Minimap/largemap state:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `CenterX/Y` | `float` | Map center |
-| `SizeX/Y` | `float` | Map dimensions |
-| `ShiftX/Y` | `float` | Current pan offset |
-| `DefaultShiftX/Y` | `float` | Default shift values |
-| `Zoom` | `float` | Zoom level |
-| `Scale` | `float` | Map scale factor |
-| `IsVisible` | `bool` | Map is currently shown |
-
-### `InventoryInfo` / `InventoryItemInfo`
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Id` | `int` | Inventory ID |
-| `TotalBoxesX/Y` | `int` | Grid dimensions |
-| `Ptr` | `uintptr_t` | Inventory memory address |
-| `Items` | `vector<InventoryItemInfo>` | Items in inventory |
-
-Item fields: `Address`, `Name` (metadata path), `Path` (same as Name), `BaseTypeName` (base type name, e.g. "Divine Orb"), `UniqueName` (unique item name from Words.dat, e.g. "Headhunter", empty for non-uniques), `SlotX/Y`, `Width/Height`, `StackCount`, `IsCurrency`
-
-### `ExtendedItemModInfo`
-Returned by `ReadExtendedItemMods()`:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `ImplicitMods` | `vector<ItemModData>` | Implicit modifiers |
-| `ExplicitMods` | `vector<ItemModData>` | Explicit modifiers |
-| `EnchantMods` | `vector<ItemModData>` | Enchant modifiers |
-| `HellscapeMods` | `vector<ItemModData>` | Hellscape modifiers |
-| `CrucibleMods` | `vector<ItemModData>` | Crucible modifiers |
-| `Rarity` | `int` | 0=Normal, 1=Magic, 2=Rare, 3=Unique |
-
-### `ItemModData`
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Key` | `string` | Mod stat key |
-| `Values` | `vector<float>` | Mod roll values |
-
-### `EntityComponentCache`
-Component addresses cached per entity (available via `RadarEntity.ComponentCache`):
-
-| Field | Type | Has-method |
-|-------|------|-----------|
-| `RenderAddr` | `uintptr_t` | `HasRender()` |
-| `PositionedAddr` | `uintptr_t` | `HasPositioned()` |
-| `ChestAddr` | `uintptr_t` | `HasChest()` |
-| `PlayerAddr` | `uintptr_t` | `HasPlayer()` |
-| `ShrineAddr` | `uintptr_t` | `HasShrine()` |
-| `LifeAddr` | `uintptr_t` | `HasLife()` |
-| `TargetableAddr` | `uintptr_t` | `HasTargetable()` |
-| `OMPAddr` | `uintptr_t` | `HasOMP()` |
-| `NPCAddr` | `uintptr_t` | `HasNPC()` |
-| `TriggerableBlockageAddr` | `uintptr_t` | `HasTriggerableBlockage()` |
-| `DiesAfterTimeAddr` | `uintptr_t` | `HasDiesAfterTime()` |
-| `BuffsAddr` | `uintptr_t` | `HasBuffs()` |
-| `WorldItemAddr` | `uintptr_t` | `HasWorldItem()` |
-| `AreaTransitionAddr` | `uintptr_t` | `HasAreaTransition()` |
-| `MinimapIconAddr` | `uintptr_t` | `HasMinimapIcon()` |
-| `StatsAddr` | `uintptr_t` | `HasStats()` |
-| `ActorAddr` | `uintptr_t` | `HasActor()` |
-| `AnimatedAddr` | `uintptr_t` | `HasAnimated()` |
-| `BaseAddr` | `uintptr_t` | `HasBase()` |
-| `ChargesAddr` | `uintptr_t` | `HasCharges()` |
-| `ModsAddr` | `uintptr_t` | `HasMods()` |
-| `StackAddr` | `uintptr_t` | `HasStack()` |
-| `TransitionableAddr` | `uintptr_t` | `HasTransitionable()` |
-| `StateMachineAddr` | `uintptr_t` | `HasStateMachine()` |
-
-### `DebugEntityInfo` *(SDK v4)*
-Entity metadata from `GetEntityDebugList()`:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Id` | `uint32_t` | Entity ID |
-| `Address` | `uintptr_t` | Memory address |
-| `Path` | `string` | Metadata path |
-| `EntityType` | `int` | Entity type (cast to `EntityTypes`) |
-| `EntitySubType` | `int` | Entity subtype (cast to `EntitySubtypes`) |
-| `EntityState` | `int` | Entity state (cast to `EntityStates`) |
-| `Rarity` | `int` | 0=Normal, 1=Magic, 2=Rare, 3=Unique |
-| `Zone` | `NearbyZone` | Proximity to player |
-| `ComponentAddresses` | `vector<pair<string,uintptr_t>>` | All component name→address pairs |
-
-### `DebugEntityComponents` *(SDK v4)*
-Full component data from `GetWatchedEntityData()`:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `EntityId` | `uint32_t` | Which entity this data is for |
-| `Valid` | `bool` | Whether data was successfully read |
-| `HasLife` / `Life` | `bool` / `DebugLifeComp` | Life component — `Life.Health`, `Life.EnergyShield`, `Life.Mana` (each a `DebugVital` with `.Current`, `.Total`, `.Regeneration`, `.ReservedFlat`, `.ReservedPercent`) |
-| `HasRender` / `Render` | `bool` / `DebugRenderComp` | Position (WorldX/Y/Z, GridX/Y), TerrainHeight, ModelBounds (X/Y/Z) |
-| `HasPositioned` / `Positioned` | `bool` / `DebugPositionedComp` | Reaction value, IsFriendly flag |
-| `HasTargetable` / `Targetable` | `bool` / `DebugTargetableComp` | IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState, MeetsItemRequirements |
-| `HasAnimated` / `Animated` | `bool` / `DebugAnimatedComp` | Animation Path (string), Id (uint32) |
-| `HasStats` / `Stats` | `bool` / `DebugStatsComp` | CurrentWeaponIndex, IsShapeshifted, StatsItems/StatsBuff (vectors of stat ID→value pairs) |
-| `HasActor` / `Actor` | `bool` / `DebugActorComp` | AnimationId, AnimationName, ActiveSkills (vector of `DebugActiveSkill`), DeployedCounts[256] |
-| `HasBuffs` / `Buffs` | `bool` / `vector<DebugBuff>` | Active buffs: Name, TotalTime, TimeLeft, Charges, FlaskSlot, Effectiveness, SourceEntityId |
-
-### `DebugInventoryData` *(SDK v4)*
-Inventory details from `GetWatchedInventoryData()`:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `InventoryId` | `int` | Inventory ID (-1 if none) |
-| `Address` | `uintptr_t` | Inventory address |
-| `TotalBoxesX/Y` | `int` | Grid dimensions |
-| `ServerRequestCounter` | `int` | Server sync counter |
-| `GridScreenX` / `GridScreenY` | `float` | Grid UI screen position |
-| `CellSize` | `float` | Grid cell size in pixels |
-| `GridValid` | `bool` | Whether grid UI data is valid |
-| `SlotOccupied` | `vector<bool>` | Per-slot occupancy |
-| `Items` | `vector<DebugInventoryItem>` | Items with path, rarity, and mods |
-
-### `DebugInventoryItem` *(SDK v4)*
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Address` | `uintptr_t` | Item entity address |
-| `Path` | `string` | Item metadata path |
-| `BaseTypeName` | `string` | Base type name (e.g. "Divine Orb") |
-| `UniqueName` | `string` | Unique item name from Words.dat (empty for non-uniques) |
-| `SlotX` / `SlotY` | `int` | Grid position in inventory |
-| `Rarity` | `int` | 0=Normal, 1=Magic, 2=Rare, 3=Unique |
-| `ItemLevel` | `int` | Item level |
-| `RequiredLevel` | `int` | Required character level |
-| `IsIdentified` | `bool` | Whether item is identified |
-| `IsCorrupted` | `bool` | Whether item is corrupted |
-| `CraftedModCount` | `int` | Number of crafted mods |
-| `ImplicitMods` | `vector<DebugModInfo>` | Implicit modifiers |
-| `ExplicitMods` | `vector<DebugModInfo>` | Explicit modifiers |
-| `EnchantMods` | `vector<DebugModInfo>` | Enchant modifiers |
-| `HellscapeMods` | `vector<DebugModInfo>` | Hellscape modifiers |
-
-### `DebugActiveSkill` *(SDK v4)*
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Name` | `string` | Skill name |
-| `UseStage` | `int` | Current use stage |
-| `CastType` | `int` | Cast type |
-| `TotalUses` | `int` | Total uses count |
-| `TotalCooldownTimeInMs` | `int` | Cooldown in milliseconds |
-| `CanBeUsed` | `bool` | Whether skill can currently be used |
-
-### `DebugBuff` *(SDK v4)*
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Name` | `string` | Internal buff name |
-| `TotalTime` | `float` | Total duration |
-| `TimeLeft` | `float` | Seconds remaining |
-| `Charges` | `short` | Stack count |
-| `FlaskSlot` | `short` | Flask slot index |
-| `Effectiveness` | `short` | Buff effectiveness |
-| `SourceEntityId` | `uint32_t` | Entity that applied this buff |
-
-### `DebugModInfo` *(SDK v4)*
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Name` | `string` | Mod display name |
-| `StatKey` | `string` | Stat key identifier |
-| `AffixName` | `string` | Affix name |
-| `GenerationType` | `int` | 1=Prefix, 2=Suffix, 3=Implicit |
-| `Value0` | `float` | First value (NaN if none) |
-| `Value1` | `float` | Second value (NaN if none) |
-
-### `UiElementData` *(SDK v5)*
-UI element properties from `ReadUiElement()`:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `Valid` | `bool` | Whether the read succeeded |
-| `X` / `Y` | `float` | Element position |
-| `Width` / `Height` | `float` | Element size |
-| `ScaleX` / `ScaleY` | `float` | Scale factors |
-| `IsVisible` | `bool` | Visibility flag |
-| `IsEnabled` | `bool` | Enabled flag |
-| `ChildCount` | `int` | Number of children |
-| `ParentAddr` | `uintptr_t` | Parent element address |
-| `SelfAddr` | `uintptr_t` | Self pointer |
-
-### Component Data Structs *(SDK v5)*
-
-All component reader functions return structs with a `Valid` field. Key structs:
-
-**`PluginLifeData`** — `Health`, `EnergyShield`, `Mana` (each a `PluginVitalData` with `Current`, `Total`, `Regeneration`, `ReservedFlat`, `ReservedPercent`)
-
-**`PluginRenderData`** — `WorldX/Y/Z`, `GridX/Y`, `TerrainHeight`, `ModelBoundsX/Y/Z`
-
-**`PluginPositionedData`** — `Reaction`, `IsFriendly`, `GridX/Y`
-
-**`PluginTargetableData`** — `IsTargetable`, `IsHighlightable`, `IsTargettedByPlayer`, `HiddenFromPlayer`, `MeetsQuestState`, `MeetsItemRequirements`
-
-**`PluginChestData`** — `IsOpened`, `IsLocked`, `Quality`
-
-**`PluginShrineData`** — `IsAvailable`
-
-**`PluginStackData`** — `CurrentSize`, `MaxSize`
-
-**`PluginChargesData`** — `CurrentCharges`, `MaxCharges`, `ChargesPerUse`
-
-**`PluginPlayerData`** — `Name`, `XP`, `Level`, `ClassId`, `ClassNameHash`
-
-**`PluginAnimatedData`** — `AnimationPath`, `AnimationId`, `IsAnimating`
-
-**`PluginTransitionableData`** — `Flag`
-
-**`PluginTriggerableBlockageData`** — `IsBlocked`, `MinValue`, `MaxValue`
-
-**`PluginMinimapIconData`** — `IsIcon`
-
-**`PluginStateMachineData`** — `CurrentState1`, `CurrentState2`, `CurrentState3`
-
-**`PluginBaseData`** — `CellSizeX`, `CellSizeY`, `IsElder`, `IsShaper`, `IsHunter`, `IsCrusader`, `IsRedeemer`, `IsWarlord`
-
-**`PluginModsData`** — `Rarity`, `IsIdentified`, `ItemLevel`, `RequiredLevel`, `IsMirrored`, `IsSplit`, `IsCorrupted`, `ImplicitMods`, `ExplicitMods`, `EnchantMods`, `HellscapeMods`, `CrucibleMods` (each `vector<PluginModData>` with `Key` and `Values`)
-
-**`PluginStatsData`** — `Stats` (`vector<pair<int,int>>` of stat ID to value)
-
-**`PluginBuffsData`** — `Buffs` (`vector<PluginBuffData>` with `Name`, `TotalTime`, `TimeLeft`, `Charges`, `FlaskSlot`, `Effectiveness`, `SourceEntityId`)
-
-**`PluginActorData`** — `AnimationId`, `AnimationName`, `ActiveSkills` (`vector<PluginActiveSkillData>`), `DeployedCounts[256]`
-
-**`PluginNpcData`** — `IsHidden`, `IconPath`
-
-**`PluginDiesAfterTimeData`** — `TotalTime`
-
-### Enums
-
-**`EntityTypes`**: Unidentified(0), Chest(1), NPC(2), Player(3), Shrine(4), Monster(5), DeliriumBomb(6), DeliriumSpawner(7), OtherImportantObjects(8), Item(9), Renderable(10), AreaTransition(11), ExpeditionMarker(12), ExpeditionRemnant(13)
-
-**`EntitySubtypes`**: _Unidentified(0), _None(1), PlayerSelf(2), PlayerOther(3), ChestWithMagicRarity(4), ChestWithRareRarity(5), ExpeditionChest(6), BreachChest(7), Strongbox(8), SpecialNPC(9), POIMonster(10), PinnacleBoss(11), WorldItem(12), InventoryItem(13)
-
-**`EntityStates`**: None(0), Useless(1), PlayerLeader(2), MonsterFriendly(3), PinnacleBossHidden(4)
-
-**`NearbyZone`**: None(0), InnerCircle(1, ~60 grid units), OuterCircle(2, ~120 grid units), Far(3)
-
-**`GameStateTypes`**: AreaLoadingState(0), ChangePasswordState(1), CreditsState(2), EscapeState(3), InGameState(4), PreGameState(5), LoginState(6), WaitingState(7), CreateCharacterState(8), SelectCharacterState(9), DeleteCharacterState(10), LoadingState(11), GameNotLoaded(12)
-
----
-
-## 6. ImGui Usage in Plugins
-
-### Shared Context
-The host and plugin share the same ImGui context. You **must** call:
-```cpp
-ImGui::SetCurrentContext(static_cast<ImGuiContext*>(m_Context->ImGuiContext));
-```
-in your `SetContext()` method.
-
-### Window IDs
-Always use unique window IDs to avoid conflicts with host or other plugins:
-```cpp
-ImGui::Begin("My Window##MyPluginName", &showWindow);
-```
-
-### Available Features
-- Windows, tabs, trees, tables, draw lists
-- Texture loading via D3D11 device
-- Overlay rendering via `ImGui::GetBackgroundDrawList()`
-- FontAwesome 6 icons via `#include "imgui/IconsFontAwesome6.h"` (e.g., `ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT`)
-
-### Overlay Rendering *(SDK v2)*
-Use `WorldToScreen()` to draw labels/shapes at entity positions:
-```cpp
-float sx, sy;
-if (m_Context->WorldToScreen(entity.WorldX, entity.WorldY, entity.WorldZ, &sx, &sy)) {
-    auto* drawList = ImGui::GetBackgroundDrawList();
-    drawList->AddText(ImVec2(sx, sy - 20), IM_COL32(255, 255, 0, 255), "Monster");
-    drawList->AddCircleFilled(ImVec2(sx, sy), 4.0f, IM_COL32(255, 0, 0, 255));
-}
-```
-
-### Overlay Mode
-Override `WantsOverlay()` to return `true` to request the host to enter overlay mode:
-```cpp
-bool WantsOverlay() override { return m_OverlayEnabled; }
-```
-When in overlay mode, the host window is transparent and positioned over the game. Your `DrawUI()` calls render directly onto the game screen.
-
-### Draggable Overlay Pattern *(SDK v4)*
-
-The host overlay uses `WS_EX_TRANSPARENT` to make the window click-through when the menu is hidden. This means ImGui windows **cannot receive mouse input** unless the menu is visible. To create a draggable overlay window (like the built-in Vitals Overlay), use this dual-mode pattern:
-
-```cpp
-#include "imgui/IconsFontAwesome6.h"
-
-void MyPlugin::RenderOverlay() {
-    bool menuVisible = m_Context->IsMenuVisible ? m_Context->IsMenuVisible() : false;
-
-    if (menuVisible) {
-        // === DRAGGABLE MODE ===
-        // Window with background, drag hint, interactive controls
-        ImGui::SetNextWindowPos(ImVec2(m_PosX, m_PosY), ImGuiCond_Appearing);
-        ImGui::SetNextWindowBgAlpha(m_Alpha);
-
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar |
-            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoFocusOnAppearing;
-
-        ImGui::Begin("##MyOverlay", nullptr, flags);
-
-        // Drag hint (the entire window is draggable since there's no title bar)
-        ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 1.0f),
-            ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT " Drag to reposition");
-        ImGui::Spacing();
-
-        // ... your content here (tabs, text, icons, buttons — all interactive) ...
-
-        // Persist position when user drags the window
-        ImVec2 pos = ImGui::GetWindowPos();
-        if (pos.x != m_PosX || pos.y != m_PosY) {
-            m_PosX = pos.x;
-            m_PosY = pos.y;
-            // Save to settings on next SaveSettings() call
-        }
-
-        ImGui::End();
-    }
-    else {
-        // === NON-INTERACTIVE MODE ===
-        // Static overlay — no drag, no mouse interaction
-        ImGui::SetNextWindowPos(ImVec2(m_PosX, m_PosY));
-        ImGui::SetNextWindowBgAlpha(m_Alpha);
-
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar |
-            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoFocusOnAppearing |
-            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-            ImGuiWindowFlags_NoInputs;
-
-        ImGui::Begin("##MyOverlay", nullptr, flags);
-        // ... your content here (display-only, no interactive controls) ...
-        ImGui::End();
-    }
-}
-```
-
-**Key points:**
-- `ImGuiCond_Appearing` sets position only on first show; ImGui then tracks drag position
-- `NoTitleBar` + no `NoMove` = window is draggable from any empty area (ImGui default behavior)
-- `NoInputs` in non-interactive mode prevents the overlay from stealing focus through `WS_EX_TRANSPARENT`
-- Always null-check `IsMenuVisible` pointer for backward compatibility: `m_Context->IsMenuVisible ? m_Context->IsMenuVisible() : false`
-- Save position to your settings file so it persists across sessions
-
----
-
-## 7. Settings Persistence
-
-### Recommended Pattern
-```cpp
-void OnEnable(bool isGameOpened) override {
-    LoadSettings();  // Load from Plugins/YourPlugin/config/settings.txt
-}
-
-void SaveSettings() override {
-    // Write to Plugins/YourPlugin/config/settings.txt
-    // The host calls this periodically and on shutdown
-}
-```
-
-### File Location
-Store settings in `<PluginDirectory>/config/`:
-```cpp
-std::filesystem::path settingsPath =
-    std::filesystem::path(m_Directory) / "config" / "settings.txt";
-```
-
-### Simple Key-Value Format
-For plugins with many settings, a simple key=value text format works well:
-```cpp
-// Save
-std::ofstream file(configDir / "settings.txt");
-file << "ShowOverlay=" << (m_Settings.ShowOverlay ? 1 : 0) << "\n";
-file << "WindowAlpha=" << m_Settings.WindowAlpha << "\n";
-file << "PosX=" << m_Settings.PosX << "\n";
-file << "PosY=" << m_Settings.PosY << "\n";
-
-// Load
-std::ifstream file(settingsPath);
-std::string line;
-while (std::getline(file, line)) {
-    auto eq = line.find('=');
-    if (eq == std::string::npos) continue;
-    std::string key = line.substr(0, eq);
-    std::string val = line.substr(eq + 1);
-    if (key == "ShowOverlay") m_Settings.ShowOverlay = (val == "1");
-    else if (key == "WindowAlpha") m_Settings.WindowAlpha = std::stof(val);
-    else if (key == "PosX") m_Settings.PosX = std::stof(val);
-    else if (key == "PosY") m_Settings.PosY = std::stof(val);
-}
-```
-
----
-
-## 8. Common Recipes
-
-### Get player HP percentage
-```cpp
-auto vitals = m_Context->GetPlayerVitals();
-int hpPercent = vitals.HPPercent; // 0-100
-```
-
-### List all monsters within inner circle
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-for (auto& e : snapshot->Entities) {
-    if (e.entityType == EntityTypes::Monster &&
-        e.Zone == NearbyZone::InnerCircle) {
-        // e.CurrentHP, e.Path, e.WorldX/Y/Z...
-    }
-}
-```
-
-### Check if player has a specific buff
-```cpp
-auto vitals = m_Context->GetPlayerVitals();
-for (auto& buff : vitals.Buffs) {
-    if (buff.Name == "flask_effect_life") {
-        // buff.TimeLeft, buff.Charges...
-    }
-}
-```
-
-### Get current area info
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-std::string area = snapshot->CurrentAreaName;
-bool isTown = snapshot->IsTown;
-int level = snapshot->CurrentAreaLevel;
-```
-
-### Draw text at entity world position *(SDK v2)*
-```cpp
-for (auto& e : snapshot->Entities) {
-    if (e.entityType != EntityTypes::Monster) continue;
-    float sx, sy;
-    if (m_Context->WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, &sx, &sy)) {
-        auto* dl = ImGui::GetBackgroundDrawList();
-        dl->AddText(ImVec2(sx, sy - 15), IM_COL32(255, 255, 0, 255), "Monster");
-    }
-}
-```
-
-### Read item mods from inventory
-```cpp
-// First, request an inventory scan (call periodically, e.g. every 2s)
-m_Context->RequestInventoryScan(-1);
-
-// Then read from snapshot (next frame)
-auto snapshot = m_Context->GetSnapshot();
-for (auto& inv : snapshot->Inventories) {
-    for (auto& item : inv.Items) {
-        auto mods = m_Context->ReadExtendedItemMods(item.Address);
-        // mods.ExplicitMods, mods.ImplicitMods...
-    }
-}
-```
-
-### Count entities by type
-```cpp
-auto snapshot = m_Context->GetSnapshot();
-int monsters = 0, items = 0;
-for (auto& e : snapshot->Entities) {
-    if (e.entityType == EntityTypes::Monster) monsters++;
-    if (e.entityType == EntityTypes::Item) items++;
-}
-```
-
-### Detect area change
-```cpp
-static uint64_t lastAreaChange = 0;
-auto snapshot = m_Context->GetSnapshot();
-if (snapshot->AreaChangeCounter != lastAreaChange) {
-    lastAreaChange = snapshot->AreaChangeCounter;
-    // Area changed! Reset state...
-}
-```
-
-### Check if in loading screen
-```cpp
-if (m_Context->GetCurrentState() == GameStateTypes::AreaLoadingState) {
-    // Currently loading...
-}
-```
-
-### Detect monster kills (disappearance-based)
-Dead entities are filtered out of the snapshot (`EntityState::Useless`), so you cannot detect HP dropping to 0. Instead, track entities by ID and detect when they disappear from nearby zones:
-
-```cpp
-// In your tracker class:
-struct TrackedEntity {
-    uint32_t Id;
-    int Rarity;
-    PluginSDK::NearbyZone Zone;
+#define PLUGIN_EXPORTS
+#include "POEFixer/plugin_sdk/PluginSDK.h"
+
+class HelloPlugin : public PluginSDK::Plugin {
+public:
+    const char* GetName() const override { return "Hello"; }
+    void OnEnable(bool) override { ctx()->Log.Info("Hello, world"); }
 };
 
-std::unordered_map<uint32_t, TrackedEntity> m_PrevEntities;
+extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
+extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+```
 
-void DetectKills(const std::vector<PluginSDK::RadarEntity>& entities) {
-    std::unordered_set<uint32_t> currentIds;
+Build as `Plugins/Hello/Hello.dll`, restart the host, enable from the **Plugins** tab.
 
-    // Update tracking map with current monsters
-    for (const auto& e : entities) {
-        if (e.entityType != EntityTypes::Monster) continue;
-        if (e.entityState == EntityStates::MonsterFriendly) continue;
-        currentIds.insert(e.Id);
-        m_PrevEntities[e.Id] = { e.Id, e.Rarity, e.Zone };
+---
+
+## 3. Project setup
+
+Use `Plugins/ExamplePlugin/ExamplePlugin.vcxproj` as the canonical template. The essential settings:
+
+- **Configuration type:** DynamicLibrary
+- **Platform toolset:** v143 (Visual Studio 2022)
+- **Character set:** Unicode
+- **Language standard:** `stdcpp20`
+- **Runtime library:** `MultiThreadedDLL` (Release) / `MultiThreadedDebugDLL` (Debug). MUST match the host.
+- **Preprocessor definitions:** `PLUGIN_EXPORTS;NDEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS`
+- **Additional include directories:** `$(SolutionDir)POEFixer`
+- **Output directory:** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
+- **Target name:** must match the folder name (`Plugins/MyPlugin/` → `MyPlugin.dll`)
+
+The host scans each subfolder in `Plugins/` and looks for `<FolderName>.dll`. The DLL must export three symbols:
+
+- `CreatePlugin` — factory; returns `PluginSDK::Plugin*`.
+- `DestroyPlugin` — destructor; takes `PluginSDK::Plugin*`.
+- `PluginSDK_AttachHost` — wires up the `Context`. Defined for you inside `PluginSDK.h` and emitted automatically when `PLUGIN_EXPORTS` is set.
+
+Recommended source layout:
+
+```
+Plugins/YourPlugin/
+  YourPlugin.vcxproj
+  YourPlugin.vcxproj.filters
+  src/
+    YourPlugin.cpp        // class YourPlugin : public PluginSDK::Plugin
+    YourPluginSettings.h  // Save()/Load() POCO
+  config/                 // runtime-created by SaveSettings()
+    settings.json
+```
+
+`Directory()` returns an absolute, UTF-8 path rooted at the host EXE directory — don't prepend the EXE path yourself. The directory string is owned by value inside `PluginSDK::Plugin`, so it survives the host's container reallocations and reload cycles without lifetime concerns.
+
+If you want to draw ImGui, also add these to `<ClCompile>` (the host links them too, but plugin-side ImGui is per-DLL):
+
+```
+..\..\POEFixer\imgui\imgui.cpp
+..\..\POEFixer\imgui\imgui_draw.cpp
+..\..\POEFixer\imgui\imgui_tables.cpp
+..\..\POEFixer\imgui\imgui_widgets.cpp
+```
+
+In `OnEnable`, attach to the host's ImGui context:
+
+```cpp
+if (ctx()->ImGuiContext)
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+```
+
+---
+
+## 4. Lifecycle hooks
+
+`PluginSDK::Plugin` is a virtual base class. Override these in your plugin (in approximate call order):
+
+| Method | Called when | Typical use |
+|---|---|---|
+| `const char* GetName() const` | Once, right after construction | Return your plugin's display name |
+| `void OnEnable(bool isGameAttached)` | When the user enables the plugin (or at startup if persisted) | Load settings, subscribe to events, attach ImGui context |
+| `void DrawSettings()` | Every frame while the plugin's settings panel is open | ImGui controls for your config |
+| `void DrawUI()` | Every frame while the plugin is enabled | ImGui overlay drawing (use `ImGui::GetBackgroundDrawList()` for game overlay) |
+| `bool WantsOverlay() const` | Polled every frame | Return `true` if you want the host in overlay (click-through) mode |
+| `void SaveSettings()` | Periodically (~5s) and on disable | Persist config to disk |
+| `void OnDisable()` | When the user disables, or on host shutdown | Free resources, unsubscribe events |
+
+Only `GetName` is mandatory; the rest have safe defaults.
+
+The host also calls `GetSDKVersion()` (defined on the base, do NOT override) immediately after `CreatePlugin` to verify the plugin and host agree. Mismatch → plugin refused.
+
+---
+
+## 5. The Context
+
+`ctx()` returns `const PluginSDK::Context*`, an aggregate of 10 services:
+
+```cpp
+struct Context {
+    GameService       Game;        // snapshot, state flags, screen size
+    EntitiesService   Entities;    // enumerate, find-by-id, watch
+    ComponentsService Components;  // 21 component readers + collection enumerators
+    InventoryService  Inventory;   // scan + iterate + per-item helpers
+    UiService         Ui;          // tree walk, FindPanelByStringId, screen-rect
+    RenderService     Render;      // WorldToScreen + isometric map projection
+    TerrainService    Terrain;     // walkable grid (RAII), height, TGT locations
+    MemoryService     Memory;      // direct memory primitives (last resort)
+    LogService        Log;         // Debug/Info/Warn/Error
+    EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    void* ImGuiContext;            // pass to ImGui::SetCurrentContext
+    void* D3DDevice;               // ID3D11Device* for texture loading
+};
+```
+
+At a glance — what each service is for:
+
+| Service | What you reach for it |
+|---|---|
+| `GameService`       | Snapshot, state flags, screen + window info |
+| `EntitiesService`   | Enumerate, find-by-id, watch lifecycle |
+| `ComponentsService` | 21 readers + 4 enumerators + ~10 convenience helpers |
+| `InventoryService`  | Scan, enumerate, per-item mod reads |
+| `UiService`         | Tree walk, `FindPanelByStringId`, `ComputeScreenRect` |
+| `RenderService`     | `WorldToScreen`, `GridTo{Large,Mini}Map`, transforms |
+| `TerrainService`    | Walkable + height grids (RAII), TGT locations |
+| `MemoryService`     | RPM primitives — only when no higher-level call fits |
+| `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
+| `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+
+`ctx()` is valid from the moment the host calls `OnEnable` until `OnDisable` returns. Do not cache `ctx()` across hot-reloads or DLL unload boundaries.
+
+---
+
+## 6. Reading game state
+
+`ctx()->Game.GetSnapshot()` returns a value-typed `Snapshot` — a full immutable view of the current frame. `GetSnapshot()` walks `abi->entities.enumerate` and populates `snap.Entities` before returning, so the cost scales with nearby-entity count. Call it once per frame and reuse.
+
+```cpp
+PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
+if (snap.State != PluginSDK::GameState::InGame) return;
+
+ctx()->Log.Info(snap.CurrentAreaName.c_str());
+if (snap.IsTown || snap.IsHideout) return;  // safe area
+
+// snap.Vitals.HPPercent, snap.Vitals.MaxES, snap.Vitals.IsPaused
+// snap.Player.GridPositionX, snap.Player.Path (wstring), snap.Player.Components
+// snap.Entities is a std::vector<Entity> — every nearby entity, fully populated
+// snap.LargeMap / snap.MiniMap — visibility + projection inputs
+// snap.AreaChangeCounter — increments each portal transition
+```
+
+What the snapshot carries directly (no further service calls needed):
+- State + flags: `State`, `IsAttached`, `IsWindowValid`, `GameWindowForeground`, `IsTown`, `IsHideout`, `IsPaused`, `IsSkillTreeVisible`.
+- Area: `CurrentAreaName`, `CurrentAreaHash`, `CurrentAreaLevel`, `AreaChangeCounter`.
+- World: `Player` (full `Entity`), `Entities` (full `std::vector<Entity>`), `Vitals`, `LargeMap`, `MiniMap`, `WorldToScreenMatrix[16]`.
+- Window: `ScreenWidth`, `ScreenHeight`, `ProcessId`, `GameWindow`, `LastUpdateTime`, `WorldToGridConvertor`.
+
+What's **not** on the snapshot — fetch via services: inventory contents (`InventoryService`), buffs (`ComponentsService::EnumerateBuffs`), per-item mod lists (`InventoryService::ReadItemMods`), UI panels (`UiService`).
+
+Cheap helpers when you don't need a full snapshot:
+
+```cpp
+if (ctx()->Game.IsInGame())       { ... }
+if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
+if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
+HWND hw = ctx()->Game.GetGameWindow();
+DWORD pid = ctx()->Game.GetProcessId();
+PluginSDK::GameState st = ctx()->Game.GetState();
+```
+
+---
+
+## 7. Reading components
+
+Entities expose their components via `entity.Components` — a `ComponentAddresses` struct of `uintptr_t` addresses. Pass each address to the matching `ComponentsService::Read*` to get a value-typed snapshot.
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (!e.Components.HasLife()) continue;
+    PluginSDK::Life life = ctx()->Components.ReadLife(e.Components.Life);
+    if (life.Valid && life.Health.Current > 0) {
+        ctx()->Log.Info("alive monster");
+    }
+}
+```
+
+There are **21 component readers**: `ReadLife`, `ReadRender`, `ReadPositioned`, `ReadTargetable`, `ReadChest`, `ReadShrine`, `ReadStack`, `ReadCharges`, `ReadPlayer`, `ReadAnimated`, `ReadTransitionable`, `ReadTriggerableBlockage`, `ReadMinimapIcon`, `ReadStateMachine`, `ReadBase`, `ReadMods`, `ReadStats`, `ReadBuffs`, `ReadActor`, `ReadNpc`, `ReadDiesAfterTime`.
+
+`ComponentAddresses` itself holds 24 slots: the 21 above plus three markers (`Buffs`, `WorldItem`, `AreaTransition`) and `OMP` (host-internal). `Buffs` is a presence marker — the actual buff list comes from `EnumerateBuffs`. `WorldItem` / `AreaTransition` are entity-type markers rather than real components. All slots have matching `HasX()` predicates on `ComponentAddresses`.
+
+Collection-style readers for components with variable-size data:
+
+```cpp
+auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            // std::vector<Buff>
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
+auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
+auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+```
+
+Convenience helpers (one-shot — they internally call `Read*` for you):
+
+```cpp
+float hpPct  = ctx()->Components.GetHealthPercent(e.Components.Life);
+bool  alive  = ctx()->Components.IsAlive(e.Components.Life);
+float esPct  = ctx()->Components.GetEsPercent(e.Components.Life);
+float mpPct  = ctx()->Components.GetManaPercent(e.Components.Life);
+int   rarity = ctx()->Components.GetItemRarity(e.Components.Mods);
+bool  ident  = ctx()->Components.IsItemIdentified(e.Components.Mods);
+int   stack  = ctx()->Components.GetStackCount(e.Components.Stack);
+bool  open   = ctx()->Components.IsChestOpened(e.Components.Chest);
+std::string name = ctx()->Components.GetPlayerName(e.Components.Player);
+float wx, wy, wz;
+if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
+```
+
+A `Valid` flag on every returned struct lets you handle "component address was 0 / read failed" without exceptions. If you already have the parent struct (`Life`, `Mods`, …), access its fields directly rather than calling the helper again — the helper re-reads the component each time.
+
+### Entity fields
+
+Every `Entity` (including `snap.Player` and members of `snap.Entities`) carries the same set of fields:
+
+| Group | Fields |
+|---|---|
+| Identity | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
+| Classification | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
+| Position | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
+| Quick vitals | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (avoids a `ReadLife` if you only need the totals) |
+| Strings | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, asset path) |
+| State | `IsSleeping`, `IsChestOpened` |
+| Components | `Components` (`ComponentAddresses` sub-struct) |
+
+### Watching a specific entity
+
+If you need to track one entity across frames (e.g. a chest the player is opening) and don't want to scan the full entity list each frame, register a watch:
+
+```cpp
+ctx()->Entities.Watch(entityId);
+// ...later:
+if (auto opt = ctx()->Entities.GetWatchedComponents(entityId)) {
+    PluginSDK::ComponentAddresses comps = *opt;
+    PluginSDK::Life l = ctx()->Components.ReadLife(comps.Life);
+}
+bool active = ctx()->Entities.IsWatched(entityId);
+ctx()->Entities.Unwatch(entityId);
+```
+
+`FindById(id)` returns `std::optional<Entity>` for one-shot lookups, and `GetPlayer()` always returns the local player.
+
+---
+
+## 8. Inventory
+
+`ctx()->Inventory.Scan(inventoryId)` triggers a host-side rescan. Use `-1` to scan all inventories.
+
+```cpp
+ctx()->Inventory.Scan(-1);
+std::vector<PluginSDK::Inventory> all = ctx()->Inventory.GetAll();
+
+for (const auto& inv : all) {
+    const char* name = ctx()->Inventory.GetName(inv.InventoryId);
+    ctx()->Log.Info(name);
+    for (const auto& item : inv.Items) {
+        ctx()->Log.Info(item.BaseTypeName.c_str());
+        // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
+        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
+        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
+        // item.Address — entity address for direct lookups below
+    }
+}
+```
+
+Each `Inventory` also exposes a `Grid` struct describing where the inventory is drawn on screen:
+
+```cpp
+if (inv.Grid.Valid) {
+    float originX = inv.Grid.GridScreenX;
+    float originY = inv.Grid.GridScreenY;
+    float cell    = inv.Grid.CellSize;
+    // Slot (x, y) screen-space top-left = (originX + x*cell, originY + y*cell)
+}
+```
+
+To grab a single inventory by id (returns the same struct with `Items` already populated):
+
+```cpp
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+```
+
+Or if you only want the item vector without the wrapping struct:
+
+```cpp
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+```
+
+### Item mods: two APIs, two scopes
+
+`ComponentsService::ReadMods(addr)` returns only summary flags (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`). It does **not** carry the per-kind mod lists.
+
+For the full picture (summary + mod lists), use `InventoryService::ReadItemMods(entityAddr)`:
+
+```cpp
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(item.Address);
+if (!im.Valid) return;
+// Same summary fields as the Mods component, plus:
+for (const auto& m : im.ImplicitMods)  { ... }   // std::vector<Mod>
+for (const auto& m : im.ExplicitMods)  { ... }
+for (const auto& m : im.EnchantMods)   { ... }
+for (const auto& m : im.HellscapeMods) { ... }
+for (const auto& m : im.CrucibleMods)  { ... }
+```
+
+Other direct per-entity reads (cheaper than rescanning when you already hold an item address):
+
+```cpp
+int          rarity = ctx()->Inventory.ReadItemRarity(item.Address);
+int          stack  = ctx()->Inventory.ReadItemStackCount(item.Address);
+std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
+std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
+std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
+```
+
+---
+
+## 9. UI tree
+
+The game's UI tree is exposed as `uintptr_t` element addresses. Start from a root, walk children, read element fields.
+
+The clean way to find a known panel by its `StringId`:
+
+```cpp
+uintptr_t gameUiRoot = ctx()->Ui.GetGameUiRoot();
+uintptr_t invPanel   = ctx()->Ui.FindPanelByStringId(gameUiRoot, "Inventory");
+if (invPanel && ctx()->Ui.IsVisible(invPanel)) {
+    // panel is on-screen
+}
+```
+
+Manual tree walking when you don't know the StringId:
+
+```cpp
+uintptr_t root = ctx()->Ui.GetUiRoot();
+PluginSDK::UiElement e = ctx()->Ui.Read(root);
+ctx()->Log.Info(("children=" + std::to_string(e.ChildCount)).c_str());
+
+for (uintptr_t child : ctx()->Ui.GetChildren(root)) {
+    std::string sid = ctx()->Ui.GetStringId(child);
+    if (sid == "InventoriesPanel") { /* found it */ }
+}
+
+// Or use a known index path:
+int path[] = { 5, 1, 2, 0 };
+uintptr_t logInButton = ctx()->Ui.FollowPath(root, path, 4);
+
+// Compute screen-space rect (post-scale, post-transform):
+float x, y, w, h;
+if (ctx()->Ui.ComputeScreenRect(invPanel, x, y, w, h)) {
+    // draw an overlay box at (x,y,w,h)
+}
+
+// Get displayed text:
+std::string label = ctx()->Ui.GetText(child);
+
+int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
+```
+
+`StringId` values are stable game-side identifiers; prefer them over hardcoded paths when they exist.
+
+---
+
+## 10. Render & projection
+
+Three projection helpers, two coordinate systems.
+
+**Perspective (3D world → screen)** — same projection the game uses to draw things in the world. Good for nameplates, debug markers, target indicators:
+
+```cpp
+float sx, sy;
+if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
+    ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, IM_COL32(255,0,0,255));
+}
+```
+
+**Isometric (grid → minimap)** — for radar-style overlays drawn on the large or mini map. These respect the visible map's zoom, pan, and rotation:
+
+```cpp
+if (!snap.LargeMap.IsVisible) return;
+for (const auto& e : snap.Entities) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+        ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
+    }
+}
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+```
+
+For batched math (skip per-entity function calls), grab the transform once and do the projection inline:
+
+```cpp
+PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
+if (t.IsVisible) {
+    // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
+    // sx = t.CenterX + (dx - dy) * t.ScaleX;
+    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+}
+// And ctx()->Render.GetMiniMapTransform() for the minimap.
+```
+
+See `Plugins/Radar/src/Radar.cpp` for a working radar built entirely on these calls.
+
+---
+
+## 11. Terrain & walkable grid
+
+The walkable grid is a 4-bit-per-tile bitmap of which terrain cells the player can step on. The host updates it on each area change; plugins receive a stable handle that survives until the plugin releases it (via RAII).
+
+```cpp
+PluginSDK::WalkableGridHandle h = ctx()->Terrain.GetWalkableGrid();
+if (h.Valid()) {
+    const uint8_t* data       = h.Data();
+    const int      w          = h.Width();
+    const int      height     = h.Height();
+    const size_t   sizeBytes  = h.SizeBytes();   // (w * height) / 2
+    // POE2 packs two cells per byte:
+    //   gx & 1 == 0  →  low nibble  (data[gy * (w/2) + gx/2] & 0x0F)
+    //   gx & 1 == 1  →  high nibble ((data[gy * (w/2) + gx/2] >> 4) & 0x0F)
+    // Non-zero nibble = walkable.
+    //
+    // Always bound your byte index against sizeBytes — the host enforces an
+    // atomic snapshot, but defense-in-depth has caught at least one real bug.
+}
+// h is RAII — destructor releases the host reference automatically.
+```
+
+`HeightGridHandle` mirrors the same shape but holds one `float` per tile (`Data()` is `const float*`, plus `ElementCount()` and `SizeBytes()`).
+
+**Don't subscribe to `OnAreaChange` to refresh the handle.** The event fires when the host worker detects an area change, but the new walkable grid may not have been parsed yet — you'd hold a stale pointer for one or two frames. Instead, poll per frame in `DrawUI`:
+
+```cpp
+auto current = ctx()->Terrain.GetWalkableGrid();
+if (current.Data() != m_walkable.Data()) {
+    m_walkable = std::move(current);   // swap when the host re-parses
+}
+```
+
+This is cheap (one ABI call + one pointer compare). See `Plugins/Radar/src/Radar.cpp` for the production version.
+
+Other terrain accessors:
+
+```cpp
+bool  ok        = ctx()->Terrain.IsWalkable(gx, gy);
+float worldZ    = ctx()->Terrain.GetTerrainHeight(gx, gy);
+float worldToG  = ctx()->Terrain.GetWorldToGridConvertor();
+
+ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
+    // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
+    return true;  // continue
+});
+```
+
+---
+
+## 12. Events
+
+Subscribe to host-emitted events. Each `Subscribe` returns a `Token` you can later pass to `Unsubscribe`. The `EventsService` destructor (fired when the plugin disables or unloads) auto-releases anything still outstanding — so you don't strictly *need* to unsubscribe manually, but it's polite.
+
+```cpp
+class MyPlugin : public PluginSDK::Plugin {
+    PluginSDK::EventsService::Token m_areaTok{};
+    PluginSDK::EventsService::Token m_frameTok{};
+
+public:
+    void OnEnable(bool) override {
+        auto& ev = const_cast<PluginSDK::EventsService&>(ctx()->Events);
+
+        m_areaTok = ev.OnAreaChange([this]{
+            ctx()->Log.Info("area changed");
+        });
+
+        m_frameTok = ev.OnFrame([this]{
+            // called every frame; keep work cheap
+        });
+
+        ev.OnGameAttached([this]{ ctx()->Log.Info("game attached"); });
+        ev.OnGameDetached([this]{ ctx()->Log.Info("game detached"); });
     }
 
-    // Disappeared from InnerCircle/OuterCircle = killed
-    for (auto it = m_PrevEntities.begin(); it != m_PrevEntities.end(); ) {
-        if (currentIds.count(it->first) == 0) {
-            if (it->second.Zone == NearbyZone::InnerCircle ||
-                it->second.Zone == NearbyZone::OuterCircle) {
-                OnMonsterKilled(it->second.Rarity);
-            }
-            it = m_PrevEntities.erase(it);
-        } else {
-            ++it;
-        }
+    void OnDisable() override {
+        auto& ev = const_cast<PluginSDK::EventsService&>(ctx()->Events);
+        ev.Unsubscribe(m_areaTok);
+        ev.Unsubscribe(m_frameTok);
     }
+};
+```
+
+The four event kinds are `AreaChange`, `Frame`, `GameAttached`, `GameDetached`. There's also a generic `Subscribe(EventKind, callback)` if you'd rather build a dispatch table.
+
+The `const_cast` is required because `Events` mutates its internal token map. The base class returns `const Context*` to discourage mutating other services accidentally.
+
+### Grouping subscriptions
+
+If your plugin owns several subscriptions, the `ExamplePlugin` pattern is a clean way to keep enable/disable symmetric — bundle tokens and counters into a single state struct and route everything through one `SubscribeAll/UnsubscribeAll` pair:
+
+```cpp
+struct EventsDemoState {
+    std::atomic<int> frameCount{0}, areaChangeCount{0};
+    PluginSDK::EventsService::Token frameTok{}, areaTok{};
+    bool subscribed = false;
+};
+
+void SubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
+    auto& ev = const_cast<PluginSDK::EventsService&>(ctx->Events);
+    s.frameTok = ev.OnFrame      ([&s]{ s.frameCount.fetch_add(1); });
+    s.areaTok  = ev.OnAreaChange ([&s]{ s.areaChangeCount.fetch_add(1); });
+    s.subscribed = true;
+}
+
+void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
+    auto& ev = const_cast<PluginSDK::EventsService&>(ctx->Events);
+    ev.Unsubscribe(s.frameTok);
+    ev.Unsubscribe(s.areaTok);
+    s.frameTok = {}; s.areaTok = {};
+    s.subscribed = false;
 }
 ```
 
-**Why this works**: Entities within ~120 grid units that suddenly vanish were almost certainly killed (not just walked out of range). Entities in the `Far` zone naturally pop in and out of the entity list — don't count those.
+See `Plugins/ExamplePlugin/examples/ExampleEvents.h` for the full pattern.
 
-**Important**: Clear `m_PrevEntities` on area change (`AreaChangeCounter` changed) to avoid false positives.
+---
 
-### Read raw game memory *(SDK v2)*
+## 13. Settings persistence
+
+Convention: `<plugin directory>/config/settings.json`. `Directory()` returns the absolute UTF-8 path to your plugin folder.
+
+For trivial settings, a hand-rolled JSON writer works fine and keeps the DLL self-contained. See `Plugins/Radar/src/RadarSettings.h` for a working example. The skeleton:
+
 ```cpp
-// Read a struct from a known address
-struct MyGameStruct { int field1; float field2; };
-MyGameStruct data{};
-if (m_Context->ReadProcessMemory(someAddress, &data, sizeof(data))) {
-    // data.field1, data.field2 are now populated
-}
+struct MySettings {
+    bool  DrawEnabled = true;
+    float Opacity     = 0.9f;
 
-// Read a string from memory
-std::string str = m_Context->ReadString(stringAddress);
-```
-
-### Use pattern scan results *(SDK v2)*
-```cpp
-uintptr_t gameStatesAddr = m_Context->GetPatternAddress("Game States");
-if (gameStatesAddr != 0) {
-    // Read data at the resolved pattern address
-    uint64_t value = 0;
-    m_Context->ReadProcessMemory(gameStatesAddr, &value, sizeof(value));
-}
-```
-
-### Check walkable terrain *(SDK v2)*
-```cpp
-int gridW = 0, gridH = 0;
-const uint8_t* grid = m_Context->GetWalkableGrid(&gridW, &gridH);
-if (grid && gridW > 0 && gridH > 0) {
-    int x = (int)snapshot->Player.GridPositionX;
-    int y = (int)snapshot->Player.GridPositionY;
-    if (x >= 0 && x < gridW && y >= 0 && y < gridH) {
-        bool walkable = grid[y * gridW + x] != 0;
+    void Save(const std::string& directory) const {
+        std::filesystem::path p =
+            std::filesystem::path(directory) / "config" / "settings.json";
+        std::error_code ec;
+        std::filesystem::create_directories(p.parent_path(), ec);
+        std::ofstream out(p);
+        if (!out.is_open()) return;
+        out << "{\n";
+        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
+        out << "  \"Opacity\":"     << Opacity << "\n";
+        out << "}\n";
     }
-}
-```
 
-### Read typed memory with MemoryReader *(SDK v3)*
-```cpp
-PluginSDK::MemoryReader mem(m_Context);
-
-// Read a struct from a known address
-struct GameData { int level; float health; };
-auto data = mem.Read<GameData>(address);
-
-// Read a StdVector of pointers
-auto ptrs = mem.ReadStdVector<uintptr_t>(vectorAddr);
-for (auto ptr : ptrs) { /* process each pointer */ }
-
-// Read a StdMap<int, float>
-auto entries = mem.ReadStdMap<int, float>(mapAddr);
-for (auto& [key, value] : entries) { /* key, value */ }
-```
-
-### Get inventory name *(SDK v3)*
-```cpp
-for (auto& inv : snapshot->Inventories) {
-    const char* name = m_Context->GetInventoryName(inv.Id);
-    // name is e.g. "MainInventory1", "Weapon1", "Currency1"
-}
-```
-
-### Read entity component addresses
-```cpp
-for (auto& e : snapshot->Entities) {
-    auto& cc = e.ComponentCache;
-    if (cc.HasLife()) {
-        // cc.LifeAddr contains the Life component address
-        // Use MemoryReader to read component structs
+    void Load(const std::string& directory) {
+        std::filesystem::path p =
+            std::filesystem::path(directory) / "config" / "settings.json";
+        if (!std::filesystem::exists(p)) return;
+        // ... parse ...
     }
-    if (cc.HasRender()) {
-        // cc.RenderAddr has the Render component address
-    }
-}
+};
+
+// In your plugin:
+void OnEnable(bool) override   { m_settings.Load(Directory()); }
+void SaveSettings() override   { m_settings.Save(Directory()); }
 ```
 
-### Inspect entity components via debug watch *(SDK v4)*
+For structured data (nested objects, arrays), vendor a real JSON library in your plugin folder. The host doesn't impose a choice.
+
+`SaveSettings` is called periodically (~5s) and on disable; you don't need to call it yourself.
+
+---
+
+## 14. Logging
+
 ```cpp
-// Get all entities with debug info
-auto entities = m_Context->GetEntityDebugList();
-for (auto& e : entities) {
-    bool open = ImGui::TreeNode(e.Path.c_str());
-    if (open) {
-        m_Context->WatchEntity(e.Id);
-        auto comp = m_Context->GetWatchedEntityData(e.Id);
-        if (comp.HasLife) {
-            ImGui::Text("HP: %d/%d  ES: %d/%d  MP: %d/%d",
-                comp.Life.Health.Current, comp.Life.Health.Total,
-                comp.Life.EnergyShield.Current, comp.Life.EnergyShield.Total,
-                comp.Life.Mana.Current, comp.Life.Mana.Total);
-        }
-        if (comp.HasActor) {
-            ImGui::Text("Animation: %s (%d)  Skills: %d",
-                comp.Actor.AnimationName.c_str(), comp.Actor.AnimationId,
-                (int)comp.Actor.ActiveSkills.size());
-        }
-        ImGui::TreePop();
-    } else {
-        m_Context->UnwatchEntity(e.Id);
-    }
-}
+ctx()->Log.Debug("verbose detail");
+ctx()->Log.Info ("normal status");
+ctx()->Log.Warn ("something unexpected");
+ctx()->Log.Error("operation failed");
+ctx()->Log.Log  ("custom-level", "message");
 ```
 
-### Inspect inventory with slot grid *(SDK v4)*
+All four levels route to the host's central logger. Messages appear in the host's Logs tab and in the on-disk log file. Format yourself before calling; the host doesn't accept printf-style varargs.
+
+Internally the convenience methods emit the strings `"Debug"`, `"Info"`, `"Warning"`, and `"Error"` (`Warn` maps to `"Warning"`). The host bridge does a case-insensitive match, so a plugin calling `Log("warn", "msg")` still routes correctly — but the convenience methods are clearer.
+
+---
+
+## 15. Memory (power user)
+
+Direct memory primitives. **Prefer the high-level services** wherever possible — they understand offsets, handle ABI changes, and are SEH-safe. Direct memory reads are appropriate only when no higher-level call exists for what you need.
+
 ```cpp
-auto invList = m_Context->GetPlayerInventoryList();
-if (!invList.empty()) {
-    m_Context->WatchInventory(invList[0].first);
-    auto inv = m_Context->GetWatchedInventoryData();
-    if (inv.InventoryId >= 0) {
-        ImGui::Text("Grid: %dx%d  Items: %d",
-            inv.TotalBoxesX, inv.TotalBoxesY, (int)inv.Items.size());
-        for (auto& item : inv.Items) {
-            ImGui::Text("[R%d iLvl%d] %s (%s)  Mods: %d/%d/%d/%d",
-                item.Rarity, item.ItemLevel,
-                item.BaseTypeName.c_str(), item.Path.c_str(),
-                (int)item.ImplicitMods.size(), (int)item.ExplicitMods.size(),
-                (int)item.EnchantMods.size(), (int)item.HellscapeMods.size());
-        }
-    }
-}
+// Read a fixed-size value:
+uint64_t value = 0;
+ctx()->Memory.Read(addr, &value, sizeof(value));
+
+// Read game strings (null-terminated, narrow or wide):
+std::string  s  = ctx()->Memory.ReadString (strAddr);
+std::wstring ws = ctx()->Memory.ReadWString(wstrAddr);
+
+// Read a std::wstring container in the game's memory (handles SSO):
+std::wstring inner = ctx()->Memory.ReadStdWString(containerAddr);
+
+// Read a std::vector<T>; returns raw bytes you reinterpret_cast:
+std::vector<uint8_t> raw = ctx()->Memory.ReadStdVector(vecAddr, sizeof(MyT), /*maxElems=*/1024);
+const MyT* items = reinterpret_cast<const MyT*>(raw.data());
+size_t count = raw.size() / sizeof(MyT);
+
+// Module info:
+uintptr_t base = ctx()->Memory.GetBaseAddress();
+uintptr_t sz   = ctx()->Memory.GetModuleSize();
+uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a named pattern
 ```
 
-### Navigate UI element tree *(SDK v4)*
+If you find yourself reaching for these often, ask whether the data you need belongs in the higher-level services.
+
+---
+
+## 16. Bridge / SEH safety
+
+Every cross-DLL call between the host and a plugin runs inside an `__try / __except` block on the host side. A misbehaving plugin that dereferences a stale pointer, divides by zero, or otherwise faults inside an SDK call gets a logged error — the host process does **not** crash, the game keeps running, and the user can keep using other plugins.
+
+That doesn't mean plugins can be sloppy. SEH catches the symptom, not the cause. If your plugin throws faults on every frame the user sees a flood of error logs and your data is effectively unavailable. Handle null returns from SDK calls, check `Valid` flags on component data, and don't dereference `uintptr_t` addresses directly — pass them through the `ComponentsService` / `Ui` / `Memory` calls that already wrap RPM properly.
+
+The host can deal with a buggy plugin. It can't deal with a hung plugin DLL — a `DrawSettings` that takes 100ms blocks the entire UI thread. Keep per-frame work cheap.
+
+---
+
+## 17. Common pitfalls
+
+A short list of things plugin authors hit when first integrating. Most of these are documented inline above; collected here as a checklist.
+
+1. **`OnAreaChange` fires before the walkable grid is re-parsed.** Don't refresh `WalkableGridHandle` from the event — poll per frame in `DrawUI` and swap when `Data()` changes. (§11)
+2. **`Entity::Zone` is always `None` for the local player.** It's a distance-from-player classification, so the player is by definition at distance zero. Don't show it in player-info displays.
+3. **`Components.ReadMods()` returns only summary flags — no mod lists.** For per-kind mod lists, call `Inventory.ReadItemMods(entityAddr)`. (§8)
+4. **Items dropped on the ground can lack `EntitySubtype`.** If you're filtering for items in the world, prefer `EntityType == Item || EntityType == Chest` over a narrower subtype check.
+5. **`Directory()` returns an absolute path.** Don't prepend the EXE directory yourself — you'll get `EXEDIR\EXEDIR\Plugins\X` and your config writes will land outside the plugin folder.
+6. **`ctx()` returns `const Context*`.** Mutating methods like `EventsService::Subscribe` require `const_cast`. This is intentional — services that don't mutate should be impossible to mutate by accident.
+7. **`ImGui::SetCurrentContext` is per-DLL.** Call it at every entry point that draws (`OnEnable`, `DrawUI`, `DrawSettings`) because the plugin DLL has its own ImGui state by default.
+8. **The convenience helpers re-read the component each call.** `GetHealthPercent(addr)` does a fresh `ReadLife(addr)` internally. If you already have the `Life` struct from a prior call, access its fields directly instead.
+
+---
+
+## 18. Service quick reference
+
+One-line summary of every public method on every service. Use the prose sections above for the full type signatures and usage notes.
+
+### GameService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetSnapshot()` | `Snapshot` | Full per-frame view, including `Entities` |
+| `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
+| `IsAttached()` | `bool` | Game process attached |
+| `IsInGame()` | `bool` | State == InGame |
+| `IsForeground()` | `bool` | Game window has focus |
+| `IsMenuVisible()` | `bool` | ESC menu / settings open |
+| `IsOverlayMode()` | `bool` | Host is in overlay (click-through) |
+| `GetProcessId()` | `DWORD` | Game PID |
+| `GetGameWindow()` | `HWND` | Game window handle |
+| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` floats |
+
+### EntitiesService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Enumerate(cb)` | — | Visit every nearby entity (return `false` to stop) |
+| `GetPlayer()` | `Entity` | The local player entity |
+| `FindById(id)` | `std::optional<Entity>` | Lookup by entity id |
+| `Watch(id)` | — | Pin an entity so its components stay readable |
+| `Unwatch(id)` | — | Release a watch |
+| `IsWatched(id)` | `bool` | Watch state |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | Read pinned components |
+
+### ComponentsService
+| Method | Returns | Purpose |
+|---|---|---|
+| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
+| `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
+| `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
+| `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
+| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
+| `IsAlive(addr)` | `bool` | Health > 0 |
+| `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |
+| `IsItemIdentified(addr)` | `bool` | Identified flag |
+| `GetStackCount(addr)` | `int` | Current stack count |
+| `IsChestOpened(addr)` | `bool` | Chest open flag |
+| `GetPlayerName(addr)` | `std::string` | Player name from a `Player` component |
+| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | Convenience accessor for world coords |
+
+### InventoryService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Scan(inventoryId)` | — | Trigger a host-side rescan (`-1` = all) |
+| `Get(inventoryId)` | `Inventory` | One inventory, items already populated |
+| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | Items only |
+| `GetAll()` | `std::vector<Inventory>` | All scanned inventories |
+| `GetName(inventoryId)` | `const char*` | Display name (`"Backpack"`, `"Stash"`, …) |
+| `ReadItemRarity(addr)` | `int` | Per-entity rarity |
+| `ReadItemStackCount(addr)` | `int` | Per-entity stack |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type ("Gemcutter's Prism", …) |
+| `ReadItemUniqueName(addr)` | `std::string` | Unique name (if applicable) |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path |
+| `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors |
+
+### UiService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Read(addr)` | `UiElement` | Element fields (rect, flags, children count) |
+| `GetChildren(addr)` | `std::vector<uintptr_t>` | Child element addresses |
+| `GetChildAt(addr, index)` | `uintptr_t` | Single child by index |
+| `FollowPath(root, indices, count)` | `uintptr_t` | Walk a known index path |
+| `IsVisible(addr)` | `bool` | Element is on-screen |
+| `GetStringId(addr)` | `std::string` | Game-side stable identifier |
+| `GetText(addr)` | `std::string` | Rendered text |
+| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | Final screen-space rect |
+| `GetGameUiRoot()` | `uintptr_t` | Root of the in-game UI |
+| `GetUiRoot()` | `uintptr_t` | Top-level UI root |
+| `GetCullValue()` | `int` | Host's UI cull threshold |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | Targeted descendant lookup |
+
+### RenderService
+| Method | Returns | Purpose |
+|---|---|---|
+| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | Perspective projection |
+| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the large map overlay |
+| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the minimap |
+| `GetLargeMapTransform()` | `MapTransform` | Pre-multiplied transform for batched math |
+| `GetMiniMapTransform()` | `MapTransform` | Same, for the minimap |
+
+### TerrainService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetWalkableGrid()` | `WalkableGridHandle` | RAII handle to the 4-bit-per-tile walkable bitmap |
+| `GetHeightGrid()` | `HeightGridHandle` | RAII handle to the per-tile terrain heights |
+| `IsWalkable(gx, gy)` | `bool` | Single-tile predicate |
+| `GetTerrainHeight(gx, gy)` | `float` | World-space Z |
+| `GetWorldToGridConvertor()` | `float` | World → grid conversion factor |
+| `EnumerateTgtLocations(cb)` | — | Visit every TGT instance in the current area |
+
+### MemoryService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Read(addr, buf, size)` | `bool` | Raw RPM |
+| `ReadString(addr)` | `std::string` | Null-terminated narrow string |
+| `ReadWString(addr)` | `std::wstring` | Null-terminated wide string |
+| `ReadStdWString(addr)` | `std::wstring` | Reads a game-side `std::wstring` container (handles SSO) |
+| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | Raw bytes; reinterpret as your type |
+| `GetBaseAddress()` | `uintptr_t` | Game module base |
+| `GetModuleSize()` | `uintptr_t` | Game module size |
+| `GetPatternAddress(name)` | `uintptr_t` | Named pattern lookup |
+
+### LogService
+| Method | Purpose |
+|---|---|
+| `Debug / Info / Warn / Error(msg)` | Emit at the corresponding level |
+| `Log(level, msg)` | Custom level string |
+
+### EventsService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Subscribe(kind, cb)` | `Token` | Generic dispatch |
+| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | One-line subscribe helpers |
+| `Unsubscribe(token)` | — | Manual release (destructor auto-releases anyway) |
+
+---
+
+## 19. Versioning
+
+`PluginAbi.h` defines:
+
 ```cpp
-uintptr_t uiRoot = m_Context->GetGameUiRootAddress();
-if (uiRoot) {
-    PluginSDK::MemoryReader mem(m_Context);
-    // Read children vector at offset 0x010
-    auto children = mem.ReadStdVector<uintptr_t>(uiRoot + 0x010);
-    for (auto childAddr : children) {
-        // Read StringId at offset 0x448
-        uintptr_t strPtr = mem.Read<uintptr_t>(childAddr + 0x448);
-        if (strPtr) {
-            std::string name = m_Context->ReadString(strPtr);
-            ImGui::Text("Child: %s (0x%llX)", name.c_str(), childAddr);
-        }
-    }
-}
+constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-### Read item mods with display helpers *(SDK v3)*
+At load time the host calls `plugin->GetSDKVersion()` and compares against its own `PLUGIN_SDK_VERSION`. Mismatch → the host logs a warning and refuses to load the plugin.
+
+The host also checks `HostAbi::version` and `HostAbi::size_bytes` inside `PluginSDK_AttachHost` (defined inline by `PluginSDK.h` when `PLUGIN_EXPORTS` is set). If either field disagrees with what the plugin was built against, `ctx()` is non-functional. The base class accessor `HostCompatible()` reports false in that case, and any plugin that wants to be polite should refuse to act:
+
 ```cpp
-auto mods = m_Context->ReadExtendedItemMods(item.Address);
-ImGui::TextColored(
-    PluginSDK::GetRarityColor(mods.Rarity),
-    "Rarity: %s", PluginSDK::GetRarityName(mods.Rarity));
-for (auto& mod : mods.ExplicitMods) {
-    ImGui::BulletText("%s", mod.Key.c_str());
+void OnEnable(bool) override {
+    if (!HostCompatible()) {
+        ctx()->Log.Error("Host ABI mismatch — disable plugin");
+        return;
+    }
+    // ...
 }
 ```
 
 ---
 
-## 9. Building and Deploying
+## 20. Sample plugins
 
-### Build Settings
-| Setting | Value |
-|---------|-------|
-| Configuration | Release |
-| Platform | x64 |
-| C++ Standard | `/std:c++20` |
-| Runtime Library | `/MD` (Multi-threaded DLL) |
-| Configuration Type | DLL |
+Four plugins in the repo are designed to be read as documentation:
 
-### Required Files in Plugin Project
-- Your plugin `.cpp` file(s)
-- ImGui source files: `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp`
-- Include path to POEFixer root (for SDK headers and ImGui headers)
-- Optional: Copy `Plugins/ExamplePlugin/sdk/PluginHelpers.h` for the `MemoryReader` wrapper and utility functions
+- **`Plugins/ExamplePlugin/`** — broad-surface showcase. One plugin that touches almost every service, organized as 11 `examples/Example*.h` sub-files (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) plus a coverage summary banner. Read this when you want to see how a service is *used*, in context.
 
-### Include Paths
-Your `.vcxproj` should have these additional include directories:
-```xml
-<AdditionalIncludeDirectories>$(SolutionDir)POEFixer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-```
-If using local third-party libraries (e.g., SQLite3 in a `lib/` subfolder), add `$(ProjectDir)lib` before the solution path so local headers take priority:
-```xml
-<AdditionalIncludeDirectories>$(ProjectDir)lib;$(SolutionDir)POEFixer;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-```
+- **`Plugins/Radar/`** — focused real-world example. ~200 lines. A radar overlay built entirely on the public SDK — no offsets, no raw memory reads. Renders the walkable map plus per-entity dots via `Render.GridToLargeMap`. Read this when you want to see the *minimum* code for a particular outcome.
 
-### Third-Party Libraries
+- **`Plugins/KillCount/`** — kill/chest/death tracker. SQLite + sprite atlas + per-area state. Shows how to ship persistence, vendored data files, and an overlay all in one DLL.
 
-#### SQLite3 (Static Linking)
-To use SQLite3 in a plugin, you must compile the amalgamation source directly into your DLL — Windows `LoadLibrary` does not search the DLL's own directory for dependencies, so dynamically linking `sqlite3.dll` will fail with error 126.
-
-Steps:
-1. Copy `sqlite3.c` and `sqlite3.h` into your plugin's `lib/` directory
-2. Create `lib/sqlite3-vcpkg-config.h` to override `SQLITE_API` (prevents `__declspec(dllimport)` errors):
-   ```c
-   #ifndef SQLITE_API
-   #define SQLITE_API
-   #endif
-   #define SQLITE_ENABLE_UNLOCK_NOTIFY 1
-   #define SQLITE_OS_WIN 1
-   #define SQLITE_ENABLE_COLUMN_METADATA 1
-   ```
-3. Add `sqlite3.c` to your `.vcxproj` as a C file with warnings disabled:
-   ```xml
-   <ClCompile Include="lib\sqlite3.c">
-     <CompileAs>CompileAsC</CompileAs>
-     <WarningLevel>TurnOffAllWarnings</WarningLevel>
-     <SDLCheck>false</SDLCheck>
-     <PreprocessorDefinitions>SQLITE_THREADSAFE=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-   </ClCompile>
-   ```
-
-#### stb_image (Texture Loading)
-For loading textures from image files (PNG, JPG), include stb_image in one `.cpp` file:
-```cpp
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
-```
-Then use D3D11 device from `m_Context->D3DDevice` to create GPU textures.
-
-### Output
-Set your output directory to:
-```
-$(SolutionDir)x64\Release\Plugins\YourPlugin\
-```
-
-### Deployment
-Copy your built DLL to `Plugins/YourPlugin/YourPlugin.dll` next to the main executable.
-
-### Debugging
-1. Build your plugin DLL in Debug mode
-2. Start the host application
-3. In Visual Studio: Debug → Attach to Process → select the host .exe
-4. Set breakpoints in your plugin source
-5. The debugger will break when your code is called
-
----
-
-## 10. Troubleshooting
-
-| Problem | Solution |
-|---------|----------|
-| Plugin not loading | Check DLL name matches folder name exactly |
-| "SDK version mismatch" | Rebuild plugin with latest SDK headers (current version: 5) |
-| LoadLibrary error 126 | DLL has unresolved dependencies. For third-party libs like SQLite3, compile them statically into the DLL (see Section 9). Use `dumpbin /dependents YourPlugin.dll` to check. |
-| Crash on load | Check CRT mismatch — both must use `/MD` |
-| ImGui not rendering | Ensure `ImGui::SetCurrentContext()` is called in `SetContext()` |
-| Data is empty/zero | Check `IsAttached()` and `IsInGame()` before reading data |
-| Inventory is empty | Call `RequestInventoryScan(-1)` — inventory data is on-demand |
-| "Missing exports" error | Ensure `CreatePlugin` and `DestroyPlugin` are exported with `extern "C"` |
-| Plugin crashes host | This shouldn't happen — all plugin calls are SEH-protected. Check the logs. |
-| Stale data | `GetSnapshot()` returns the latest frame's data. Don't cache the pointer. |
-| Memory read returns 0 | Verify `IsAttached()` is true and the address is valid |
-| WorldToScreen returns false | The position may be behind the camera or off-screen |
-| Overlay window not clickable | The host uses `WS_EX_TRANSPARENT` when menu is hidden. Use `IsMenuVisible()` to show interactive controls only when menu is active. See the Draggable Overlay Pattern in Section 6. |
-| Kill/death detection doesn't work | Dead entities are removed from the snapshot. Use disappearance-based detection instead of HP transition. See Section 8. |
-| C2491 "dllimport function" errors | Your third-party library headers define `__declspec(dllimport)`. Create a local override header that sets the API macro to empty (see SQLite3 example in Section 9). |
+- **`Plugins/NinjaPricer/`** — poe.ninja price overlay. HTTP fetch (Exchange API) + inventory scan + per-item pricing. Shows network code, third-party data ingestion, and inventory iteration in a real workflow.
 
 
 ---
