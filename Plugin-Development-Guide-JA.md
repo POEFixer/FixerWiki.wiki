@@ -62,7 +62,7 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 
 ## 3. プロジェクトの設定
 
-`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`を標準テンプレートとして使用してください。必須の設定:
+[`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj)を標準テンプレートとして使用してください。必須の設定:
 
 - **構成タイプ:** DynamicLibrary
 - **プラットフォームツールセット:** v143 (Visual Studio 2022)
@@ -838,13 +838,13 @@ void OnEnable(bool) override {
 
 リポジトリの4つのプラグインはドキュメントとして読むことを想定しています。
 
-- **`Plugins/ExamplePlugin/`** — 広範囲なショーケース。ほぼすべてのサービスに触れる1つのプラグインで、11個の`examples/Example*.h`サブファイル (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) とカバレッジサマリーバナーで構成されます。サービスがコンテキストの中でどのように*使われる*かを見たいときに読んでください。
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — 広範囲なショーケース。ほぼすべてのサービスに触れる1つのプラグインで、11個の`examples/Example*.h`サブファイル (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) とカバレッジサマリーバナーで構成されます。サービスがコンテキストの中でどのように*使われる*かを見たいときに読んでください。
 
-- **`Plugins/Radar/`** — 焦点を絞った実世界の例。約200行。公開SDKのみで構築されたレーダーオーバーレイ — オフセットなし、生のメモリ読み取りなし。`Render.GridToLargeMap`を介して歩行可能マップとエンティティごとのドットを描画します。特定の成果のための*最小*コードを見たいときに読んでください。
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — 焦点を絞った実世界の例。約200行。公開SDKのみで構築されたレーダーオーバーレイ — オフセットなし、生のメモリ読み取りなし。`Render.GridToLargeMap`を介して歩行可能マップとエンティティごとのドットを描画します。特定の成果のための*最小*コードを見たいときに読んでください。
 
-- **`Plugins/KillCount/`** — kill/chest/death トラッカー。SQLite + スプライトアトラス + エリアごとの状態。永続化、ベンダー化されたデータファイル、オーバーレイをすべて1つのDLLに同梱する方法を示します。
+- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — kill/chest/death トラッカー。SQLite + スプライトアトラス + エリアごとの状態。永続化、ベンダー化されたデータファイル、オーバーレイをすべて1つのDLLに同梱する方法を示します。
 
-- **`Plugins/NinjaPricer/`** — poe.ninja価格オーバーレイ。HTTP fetch (Exchange API) + インベントリスキャン + アイテムごとの価格設定。実際のワークフローでのネットワークコード、サードパーティのデータ取り込み、インベントリ反復を示します。
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe.ninja価格オーバーレイ。HTTP fetch (Exchange API) + インベントリスキャン + アイテムごとの価格設定。実際のワークフローでのネットワークコード、サードパーティのデータ取り込み、インベントリ反復を示します。
 
 
 ---

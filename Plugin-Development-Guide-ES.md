@@ -62,7 +62,7 @@ Compílalo como `Plugins/Hello/Hello.dll`, reinicia el anfitrión y habilítalo 
 
 ## 3. Configuración del proyecto
 
-Usa `Plugins/ExamplePlugin/ExamplePlugin.vcxproj` como plantilla canónica. Los ajustes esenciales:
+Usa [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj) como plantilla canónica. Los ajustes esenciales:
 
 - **Tipo de configuración:** DynamicLibrary
 - **Conjunto de herramientas de plataforma:** v143 (Visual Studio 2022)
@@ -838,13 +838,13 @@ void OnEnable(bool) override {
 
 Cuatro plugins en el repositorio están diseñados para leerse como documentación:
 
-- **`Plugins/ExamplePlugin/`** — escaparate de superficie amplia. Un plugin que toca casi todos los servicios, organizado como 11 subarchivos `examples/Example*.h` (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) más un banner de resumen de cobertura. Léelo cuando quieras ver cómo se *utiliza* un servicio, en contexto.
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — escaparate de superficie amplia. Un plugin que toca casi todos los servicios, organizado como 11 subarchivos `examples/Example*.h` (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) más un banner de resumen de cobertura. Léelo cuando quieras ver cómo se *utiliza* un servicio, en contexto.
 
-- **`Plugins/Radar/`** — ejemplo enfocado del mundo real. ~200 líneas. Una superposición de radar construida enteramente sobre el SDK público — sin offsets, sin lecturas directas de memoria. Renderiza el mapa caminable más puntos por entidad vía `Render.GridToLargeMap`. Léelo cuando quieras ver el código *mínimo* para un resultado particular.
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — ejemplo enfocado del mundo real. ~200 líneas. Una superposición de radar construida enteramente sobre el SDK público — sin offsets, sin lecturas directas de memoria. Renderiza el mapa caminable más puntos por entidad vía `Render.GridToLargeMap`. Léelo cuando quieras ver el código *mínimo* para un resultado particular.
 
-- **`Plugins/KillCount/`** — rastreador de kills/cofres/muertes. SQLite + atlas de sprites + estado por área. Muestra cómo entregar persistencia, archivos de datos incorporados y una superposición todo en una DLL.
+- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — rastreador de kills/cofres/muertes. SQLite + atlas de sprites + estado por área. Muestra cómo entregar persistencia, archivos de datos incorporados y una superposición todo en una DLL.
 
-- **`Plugins/NinjaPricer/`** — superposición de precios de poe.ninja. Fetch HTTP (Exchange API) + escaneo de inventario + valoración por ítem. Muestra código de red, ingesta de datos de terceros e iteración de inventario en un flujo de trabajo real.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — superposición de precios de poe.ninja. Fetch HTTP (Exchange API) + escaneo de inventario + valoración por ítem. Muestra código de red, ingesta de datos de terceros e iteración de inventario en un flujo de trabajo real.
 
 
 ---

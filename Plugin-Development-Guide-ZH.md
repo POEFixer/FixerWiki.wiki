@@ -62,7 +62,7 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 
 ## 3. 项目设置
 
-使用 `Plugins/ExamplePlugin/ExamplePlugin.vcxproj` 作为标准模板。关键设置如下：
+使用 [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj) 作为标准模板。关键设置如下：
 
 - **配置类型：** DynamicLibrary
 - **平台工具集：** v143（Visual Studio 2022）
@@ -838,13 +838,13 @@ void OnEnable(bool) override {
 
 仓库中有四个插件被设计为可作为文档阅读：
 
-- **`Plugins/ExamplePlugin/`** —— 广覆盖面展示。一个几乎涉及所有服务的插件，组织为 11 个 `examples/Example*.h` 子文件（Area & Vitals、Buffs、Entities、Inventory、Memory、UI Explorer、Component Reader、Render、Terrain、Events、Log），并附带一个覆盖率摘要横幅。当你想了解一个服务在上下文中*如何被使用*时，请阅读它。
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** —— 广覆盖面展示。一个几乎涉及所有服务的插件，组织为 11 个 `examples/Example*.h` 子文件（Area & Vitals、Buffs、Entities、Inventory、Memory、UI Explorer、Component Reader、Render、Terrain、Events、Log），并附带一个覆盖率摘要横幅。当你想了解一个服务在上下文中*如何被使用*时，请阅读它。
 
-- **`Plugins/Radar/`** —— 聚焦的实际示例。约 200 行。完全基于公开 SDK 构建的雷达叠加层——无偏移、无原始内存读取。通过 `Render.GridToLargeMap` 渲染可行走地图以及按实体的圆点。当你想了解某一特定结果的*最少*代码时，请阅读它。
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** —— 聚焦的实际示例。约 200 行。完全基于公开 SDK 构建的雷达叠加层——无偏移、无原始内存读取。通过 `Render.GridToLargeMap` 渲染可行走地图以及按实体的圆点。当你想了解某一特定结果的*最少*代码时，请阅读它。
 
-- **`Plugins/KillCount/`** —— 击杀 / 箱子 / 死亡追踪器。SQLite + 精灵图集 + 按区域状态。展示如何在一个 DLL 中同时交付持久化、内嵌数据文件和叠加层。
+- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** —— 击杀 / 箱子 / 死亡追踪器。SQLite + 精灵图集 + 按区域状态。展示如何在一个 DLL 中同时交付持久化、内嵌数据文件和叠加层。
 
-- **`Plugins/NinjaPricer/`** —— poe.ninja 价格叠加层。HTTP 拉取（Exchange API）+ 背包扫描 + 按物品定价。展示真实工作流中的网络代码、第三方数据接入和背包遍历。
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** —— poe.ninja 价格叠加层。HTTP 拉取（Exchange API）+ 背包扫描 + 按物品定价。展示真实工作流中的网络代码、第三方数据接入和背包遍历。
 
 
 ---

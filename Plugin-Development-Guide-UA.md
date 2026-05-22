@@ -62,7 +62,7 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 
 ## 3. Налаштування проєкту
 
-Як канонічний шаблон використайте `Plugins/ExamplePlugin/ExamplePlugin.vcxproj`. Ключові налаштування:
+Як канонічний шаблон використайте [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj). Ключові налаштування:
 
 - **Тип конфігурації:** DynamicLibrary
 - **Platform toolset:** v143 (Visual Studio 2022)
@@ -838,13 +838,13 @@ void OnEnable(bool) override {
 
 Чотири плагіни в репозиторії розраховані на читання як документація:
 
-- **`Plugins/ExamplePlugin/`** — оглядовий showcase з широкою поверхнею. Один плагін, що торкається майже кожного сервісу, організований як 11 sub-файлів `examples/Example*.h` (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) плюс підсумковий банер про покриття. Читайте його, коли хочете побачити, як сервіс *використовується* у контексті.
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — оглядовий showcase з широкою поверхнею. Один плагін, що торкається майже кожного сервісу, організований як 11 sub-файлів `examples/Example*.h` (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) плюс підсумковий банер про покриття. Читайте його, коли хочете побачити, як сервіс *використовується* у контексті.
 
-- **`Plugins/Radar/`** — сфокусований реальний приклад. ~200 рядків. Радар-оверлей, побудований виключно на публічному SDK — без оффсетів, без сирих читань пам'яті. Малює сітку прохідності плюс точки по сутностях через `Render.GridToLargeMap`. Читайте його, коли хочете побачити *мінімальний* код для конкретного результату.
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — сфокусований реальний приклад. ~200 рядків. Радар-оверлей, побудований виключно на публічному SDK — без оффсетів, без сирих читань пам'яті. Малює сітку прохідності плюс точки по сутностях через `Render.GridToLargeMap`. Читайте його, коли хочете побачити *мінімальний* код для конкретного результату.
 
-- **`Plugins/KillCount/`** — трекер вбивств/скринь/смертей. SQLite + sprite-атлас + стан по локаціях. Показує, як упакувати персистентність, постачені дані-файли й оверлей в одну DLL.
+- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — трекер вбивств/скринь/смертей. SQLite + sprite-атлас + стан по локаціях. Показує, як упакувати персистентність, постачені дані-файли й оверлей в одну DLL.
 
-- **`Plugins/NinjaPricer/`** — оверлей цін з poe.ninja. HTTP-запит (Exchange API) + сканування інвентаря + ціноутворення по предметах. Показує мережевий код, споживання сторонніх даних і ітерацію по інвентарю в реальному робочому процесі.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — оверлей цін з poe.ninja. HTTP-запит (Exchange API) + сканування інвентаря + ціноутворення по предметах. Показує мережевий код, споживання сторонніх даних і ітерацію по інвентарю в реальному робочому процесі.
 
 
 ---

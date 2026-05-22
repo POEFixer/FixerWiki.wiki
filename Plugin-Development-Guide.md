@@ -62,7 +62,7 @@ Build as `Plugins/Hello/Hello.dll`, restart the host, enable from the **Plugins*
 
 ## 3. Project setup
 
-Use `Plugins/ExamplePlugin/ExamplePlugin.vcxproj` as the canonical template. The essential settings:
+Use [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj) as the canonical template. The essential settings:
 
 - **Configuration type:** DynamicLibrary
 - **Platform toolset:** v143 (Visual Studio 2022)
@@ -838,13 +838,13 @@ void OnEnable(bool) override {
 
 Four plugins in the repo are designed to be read as documentation:
 
-- **`Plugins/ExamplePlugin/`** — broad-surface showcase. One plugin that touches almost every service, organized as 11 `examples/Example*.h` sub-files (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) plus a coverage summary banner. Read this when you want to see how a service is *used*, in context.
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — broad-surface showcase. One plugin that touches almost every service, organized as 11 `examples/Example*.h` sub-files (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) plus a coverage summary banner. Read this when you want to see how a service is *used*, in context.
 
-- **`Plugins/Radar/`** — focused real-world example. ~200 lines. A radar overlay built entirely on the public SDK — no offsets, no raw memory reads. Renders the walkable map plus per-entity dots via `Render.GridToLargeMap`. Read this when you want to see the *minimum* code for a particular outcome.
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — focused real-world example. ~200 lines. A radar overlay built entirely on the public SDK — no offsets, no raw memory reads. Renders the walkable map plus per-entity dots via `Render.GridToLargeMap`. Read this when you want to see the *minimum* code for a particular outcome.
 
-- **`Plugins/KillCount/`** — kill/chest/death tracker. SQLite + sprite atlas + per-area state. Shows how to ship persistence, vendored data files, and an overlay all in one DLL.
+- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — kill/chest/death tracker. SQLite + sprite atlas + per-area state. Shows how to ship persistence, vendored data files, and an overlay all in one DLL.
 
-- **`Plugins/NinjaPricer/`** — poe.ninja price overlay. HTTP fetch (Exchange API) + inventory scan + per-item pricing. Shows network code, third-party data ingestion, and inventory iteration in a real workflow.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe.ninja price overlay. HTTP fetch (Exchange API) + inventory scan + per-item pricing. Shows network code, third-party data ingestion, and inventory iteration in a real workflow.
 
 
 ---

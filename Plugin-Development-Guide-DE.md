@@ -62,7 +62,7 @@ Als `Plugins/Hello/Hello.dll` bauen, Host neu starten, im Tab **Plugins** aktivi
 
 ## 3. Projekt-Setup
 
-Verwenden Sie `Plugins/ExamplePlugin/ExamplePlugin.vcxproj` als kanonische Vorlage. Die wesentlichen Einstellungen:
+Verwenden Sie [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj) als kanonische Vorlage. Die wesentlichen Einstellungen:
 
 - **Konfigurationstyp:** DynamicLibrary
 - **Plattform-Toolset:** v143 (Visual Studio 2022)
@@ -838,13 +838,13 @@ void OnEnable(bool) override {
 
 Vier Plugins im Repository sind dafür gedacht, als Dokumentation gelesen zu werden:
 
-- **`Plugins/ExamplePlugin/`** – Breitenschau über die gesamte Oberfläche. Ein Plugin, das nahezu jeden Service berührt, organisiert in 11 `examples/Example*.h`-Unterdateien (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) plus ein Abdeckungs-Übersichts-Banner. Lesen Sie dies, wenn Sie sehen möchten, wie ein Service in seinem Kontext *verwendet* wird.
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** – Breitenschau über die gesamte Oberfläche. Ein Plugin, das nahezu jeden Service berührt, organisiert in 11 `examples/Example*.h`-Unterdateien (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) plus ein Abdeckungs-Übersichts-Banner. Lesen Sie dies, wenn Sie sehen möchten, wie ein Service in seinem Kontext *verwendet* wird.
 
-- **`Plugins/Radar/`** – fokussiertes Praxisbeispiel. ~200 Zeilen. Ein Radar-Overlay, das vollständig auf dem öffentlichen SDK aufbaut – keine Offsets, keine rohen Memory-Reads. Zeichnet die begehbare Karte sowie Punkte pro Entity über `Render.GridToLargeMap`. Lesen Sie dies, wenn Sie den *minimalen* Code für ein bestimmtes Ergebnis sehen möchten.
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** – fokussiertes Praxisbeispiel. ~200 Zeilen. Ein Radar-Overlay, das vollständig auf dem öffentlichen SDK aufbaut – keine Offsets, keine rohen Memory-Reads. Zeichnet die begehbare Karte sowie Punkte pro Entity über `Render.GridToLargeMap`. Lesen Sie dies, wenn Sie den *minimalen* Code für ein bestimmtes Ergebnis sehen möchten.
 
-- **`Plugins/KillCount/`** – Tracker für Kills, Truhen und Tode. SQLite + Sprite-Atlas + Zustand pro Gebiet. Zeigt, wie man Persistenz, mitgelieferte Datendateien und ein Overlay in einer einzigen DLL ausliefert.
+- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** – Tracker für Kills, Truhen und Tode. SQLite + Sprite-Atlas + Zustand pro Gebiet. Zeigt, wie man Persistenz, mitgelieferte Datendateien und ein Overlay in einer einzigen DLL ausliefert.
 
-- **`Plugins/NinjaPricer/`** – poe.ninja-Preis-Overlay. HTTP-Abruf (Exchange API) + Inventar-Scan + Preisermittlung pro Item. Zeigt Netzwerkcode, Ingestion von Drittanbieter-Daten und Inventar-Iteration in einem realen Arbeitsablauf.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** – poe.ninja-Preis-Overlay. HTTP-Abruf (Exchange API) + Inventar-Scan + Preisermittlung pro Item. Zeigt Netzwerkcode, Ingestion von Drittanbieter-Daten und Inventar-Iteration in einem realen Arbeitsablauf.
 
 
 ---

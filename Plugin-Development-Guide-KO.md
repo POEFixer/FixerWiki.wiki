@@ -62,7 +62,7 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 
 ## 3. 프로젝트 설정
 
-`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`를 표준 템플릿으로 사용하세요. 필수 설정은 다음과 같습니다.
+[`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj)를 표준 템플릿으로 사용하세요. 필수 설정은 다음과 같습니다.
 
 - **Configuration type:** DynamicLibrary
 - **Platform toolset:** v143 (Visual Studio 2022)
@@ -838,13 +838,13 @@ void OnEnable(bool) override {
 
 저장소의 네 가지 플러그인은 문서처럼 읽을 수 있도록 설계되었습니다.
 
-- **`Plugins/ExamplePlugin/`** — 광범위 표면 쇼케이스. 거의 모든 서비스를 다루는 단일 플러그인으로, 11개의 `examples/Example*.h` 하위 파일(Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log)과 커버리지 요약 배너로 구성되어 있습니다. 서비스가 문맥 속에서 *어떻게 사용되는지* 보고 싶을 때 읽어보세요.
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — 광범위 표면 쇼케이스. 거의 모든 서비스를 다루는 단일 플러그인으로, 11개의 `examples/Example*.h` 하위 파일(Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log)과 커버리지 요약 배너로 구성되어 있습니다. 서비스가 문맥 속에서 *어떻게 사용되는지* 보고 싶을 때 읽어보세요.
 
-- **`Plugins/Radar/`** — 집중된 실제 예시. ~200줄. 공개 SDK만으로 구축된 레이더 오버레이 — 오프셋 없음, 원시 메모리 읽기 없음. `Render.GridToLargeMap`을 통해 보행 가능 맵과 엔티티별 점을 렌더링합니다. 특정 결과를 위한 *최소* 코드를 보고 싶을 때 읽어보세요.
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — 집중된 실제 예시. ~200줄. 공개 SDK만으로 구축된 레이더 오버레이 — 오프셋 없음, 원시 메모리 읽기 없음. `Render.GridToLargeMap`을 통해 보행 가능 맵과 엔티티별 점을 렌더링합니다. 특정 결과를 위한 *최소* 코드를 보고 싶을 때 읽어보세요.
 
-- **`Plugins/KillCount/`** — 처치/상자/사망 추적기. SQLite + 스프라이트 아틀라스 + 영역별 상태. 영구 저장, 벤더링된 데이터 파일, 오버레이를 모두 하나의 DLL에 담는 방법을 보여줍니다.
+- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — 처치/상자/사망 추적기. SQLite + 스프라이트 아틀라스 + 영역별 상태. 영구 저장, 벤더링된 데이터 파일, 오버레이를 모두 하나의 DLL에 담는 방법을 보여줍니다.
 
-- **`Plugins/NinjaPricer/`** — poe.ninja 가격 오버레이. HTTP fetch (Exchange API) + 인벤토리 스캔 + 아이템별 가격. 실제 워크플로우에서 네트워크 코드, 서드 파티 데이터 수집, 인벤토리 순회를 보여줍니다.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe.ninja 가격 오버레이. HTTP fetch (Exchange API) + 인벤토리 스캔 + 아이템별 가격. 실제 워크플로우에서 네트워크 코드, 서드 파티 데이터 수집, 인벤토리 순회를 보여줍니다.
 
 
 ---
