@@ -290,6 +290,27 @@ ctx()->Entities.Unwatch(entityId);
 
 `FindById(id)` повертає `std::optional<Entity>` для одноразових пошуків, а `GetPlayer()` завжди повертає локального гравця.
 
+### Предмети на землі (контейнери WorldItem)
+
+Предмети, кинуті на землю, з'являються у `snap.Entities` як сутності з `EntityType::Item` за шляхом `Metadata/MiscellaneousObjects/WorldItem`. Це **сутності-контейнери** — вони не несуть напряму `Mods` / `Base` / `Stack` / `Sockets`. Справжня сутність предмета знаходиться на одну непрямість далі.
+
+Щоб отримати внутрішню сутність предмета як звичайний снапшот `Entity`, використовуйте `Entities.GetWorldItemInner`:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.EntityType != PluginSDK::EntityType::Item) continue;
+    auto inner = ctx()->Entities.GetWorldItemInner(e.Address);
+    if (!inner) continue;  // mid-spawn, retry next frame
+    // inner->Path        — "Metadata/Items/Armours/Gloves/..."
+    // inner->Components  — Mods / Base / Stack / Sockets / etc.
+    PluginSDK::Mods mods = ctx()->Components.ReadMods(inner->Components.Mods);
+    int iLvl   = mods.ItemLevel;
+    int rarity = mods.Rarity;
+}
+```
+
+`GetWorldItemInner` спрацьовує лише для справжніх контейнерів WorldItem — виклик з адресою предмета інвентаря поверне `std::nullopt`. Якщо вам потрібна та сама форма даних, що й для предметів інвентаря (без ручного обходу компонентів), сімейство `Inventory.ReadItem*` із наступного розділу прозоро автоматично розв'язує контейнери WorldItem.
+
 ---
 
 ## 8. Інвентар
@@ -363,6 +384,17 @@ std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
 std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
+
+**Предмети на землі через API інвентаря.** Усі сім читань `Inventory.ReadItem*` вище (і `ReadItemMods`) приймають ЯК адреси предметів інвентаря, ТАК і адреси контейнерів WorldItem. Адреси контейнерів автоматично розв'язуються до внутрішнього предмета перед читанням, тож один і той самий шлях коду плагіна працює і для предметів у сумках, і для предметів на землі:
+
+```cpp
+// `addr` може бути або адресою предмета інвентаря, або контейнером WorldItem.
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(addr);
+int          rarity   = ctx()->Inventory.ReadItemRarity(addr);
+std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
+```
+
+Якщо вам потрібні адреси компонентів внутрішнього предмета напряму (наприклад, щоб викликати `ctx()->Components.ReadStack(...)` або пройтися по сокетах), використовуйте натомість `Entities.GetWorldItemInner` із розділу 7.
 
 ---
 
@@ -711,6 +743,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Enumerate(cb)` | — | Відвідати кожну сусідню сутність (повернути `false`, щоб зупинити) |
 | `GetPlayer()` | `Entity` | Сутність локального гравця |
 | `FindById(id)` | `std::optional<Entity>` | Пошук за entity id |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | Внутрішня сутність предмета для контейнера WorldItem (предмети на землі) |
 | `Watch(id)` | — | Закріпити сутність, щоб її компоненти лишалися читабельними |
 | `Unwatch(id)` | — | Звільнити watch |
 | `IsWatched(id)` | `bool` | Стан watch |
@@ -741,12 +774,12 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetItems(inventoryId)` | `std::vector<InventoryItem>` | Лише предмети |
 | `GetAll()` | `std::vector<Inventory>` | Усі просканований інвентарі |
 | `GetName(inventoryId)` | `const char*` | Відображуване ім'я (`"Backpack"`, `"Stash"`, …) |
-| `ReadItemRarity(addr)` | `int` | Рарність окремої сутності |
-| `ReadItemStackCount(addr)` | `int` | Стак окремої сутності |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Базовий тип ("Gemcutter's Prism", …) |
-| `ReadItemUniqueName(addr)` | `std::string` | Унікальна назва (якщо застосовно) |
-| `ReadItemPath(addr)` | `std::string` | Шлях `Metadata/Items/...` |
-| `ReadItemMods(addr)` | `ItemMods` | Підсумкові прапорці + 5 векторів модів за категоріями |
+| `ReadItemRarity(addr)` | `int` | Рарність окремої сутності (автоматичне розв'язання контейнерів WorldItem) |
+| `ReadItemStackCount(addr)` | `int` | Стак окремої сутності (автоматичне розв'язання контейнерів WorldItem) |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Базовий тип, автоматичне розв'язання контейнерів WorldItem |
+| `ReadItemUniqueName(addr)` | `std::string` | Унікальна назва, автоматичне розв'язання контейнерів WorldItem |
+| `ReadItemPath(addr)` | `std::string` | Шлях `Metadata/Items/...`, автоматичне розв'язання контейнерів WorldItem |
+| `ReadItemMods(addr)` | `ItemMods` | Підсумкові прапорці + 5 векторів модів за категоріями, автоматичне розв'язання контейнерів WorldItem |
 
 ### UiService
 | Метод | Повертає | Призначення |

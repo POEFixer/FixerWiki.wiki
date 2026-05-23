@@ -290,6 +290,27 @@ ctx()->Entities.Unwatch(entityId);
 
 `FindById(id)` 用于一次性查找，返回 `std::optional<Entity>`；`GetPlayer()` 始终返回本地玩家。
 
+### 地面物品（WorldItem 容器）
+
+掉落在地面上的物品在 `snap.Entities` 中以路径 `Metadata/MiscellaneousObjects/WorldItem` 的 `EntityType::Item` 实体形式出现。它们是**容器实体** — 它们不直接携带 `Mods` / `Base` / `Stack` / `Sockets`。真实的物品实体位于一次间接引用之外。
+
+要将内部物品实体作为常规 `Entity` 快照获取，请使用 `Entities.GetWorldItemInner`：
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.EntityType != PluginSDK::EntityType::Item) continue;
+    auto inner = ctx()->Entities.GetWorldItemInner(e.Address);
+    if (!inner) continue;  // mid-spawn, retry next frame
+    // inner->Path        — "Metadata/Items/Armours/Gloves/..."
+    // inner->Components  — Mods / Base / Stack / Sockets / etc.
+    PluginSDK::Mods mods = ctx()->Components.ReadMods(inner->Components.Mods);
+    int iLvl   = mods.ItemLevel;
+    int rarity = mods.Rarity;
+}
+```
+
+`GetWorldItemInner` 仅对真正的 WorldItem 容器成功 — 使用背包物品地址调用会返回 `std::nullopt`。如果您希望获得与背包物品相同的数据形态（无需手动遍历组件），下一节中的 `Inventory.ReadItem*` 系列会透明地自动解析 WorldItem 容器。
+
 ---
 
 ## 8. 背包
@@ -363,6 +384,17 @@ std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
 std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
+
+**通过背包 API 读取地面物品。** 以上所有七个 `Inventory.ReadItem*` 读取（以及 `ReadItemMods`）同时接受背包物品地址和 WorldItem 容器地址。容器地址在读取前会自动解析为内部物品，因此同一份插件代码路径既适用于背包中的物品也适用于地面上的物品：
+
+```cpp
+// `addr` may be either an inventory item address or a WorldItem container.
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(addr);
+int          rarity   = ctx()->Inventory.ReadItemRarity(addr);
+std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
+```
+
+如果您需要直接获取内部物品的组件地址（例如调用 `ctx()->Components.ReadStack(...)` 或遍历插槽），请改用第 7 节中的 `Entities.GetWorldItemInner`。
 
 ---
 
@@ -711,6 +743,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Enumerate(cb)` | — | 遍历每个附近实体（返回 `false` 停止） |
 | `GetPlayer()` | `Entity` | 本地玩家实体 |
 | `FindById(id)` | `std::optional<Entity>` | 按实体 ID 查找 |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | WorldItem 容器的内部物品实体（地面物品） |
 | `Watch(id)` | — | 关注实体，使其组件保持可读 |
 | `Unwatch(id)` | — | 释放关注 |
 | `IsWatched(id)` | `bool` | 关注状态 |
@@ -741,12 +774,12 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetItems(inventoryId)` | `std::vector<InventoryItem>` | 仅物品 |
 | `GetAll()` | `std::vector<Inventory>` | 所有已扫描的背包 |
 | `GetName(inventoryId)` | `const char*` | 显示名称（`"Backpack"`、`"Stash"`、…） |
-| `ReadItemRarity(addr)` | `int` | 按实体的稀有度 |
-| `ReadItemStackCount(addr)` | `int` | 按实体的堆叠数 |
-| `ReadItemBaseTypeName(addr)` | `std::string` | 基础类型（"Gemcutter's Prism"、…） |
-| `ReadItemUniqueName(addr)` | `std::string` | 唯一名称（如适用） |
-| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 路径 |
-| `ReadItemMods(addr)` | `ItemMods` | 汇总标志 + 5 个按类别的词缀向量 |
+| `ReadItemRarity(addr)` | `int` | 按实体的稀有度（自动解析 WorldItem 容器） |
+| `ReadItemStackCount(addr)` | `int` | 按实体的堆叠数（自动解析 WorldItem 容器） |
+| `ReadItemBaseTypeName(addr)` | `std::string` | 基础类型，自动解析 WorldItem 容器 |
+| `ReadItemUniqueName(addr)` | `std::string` | 唯一名称，自动解析 WorldItem 容器 |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 路径，自动解析 WorldItem 容器 |
+| `ReadItemMods(addr)` | `ItemMods` | 汇总标志 + 5 个按类别的词缀向量，自动解析 WorldItem 容器 |
 
 ### UiService
 | 方法 | 返回值 | 用途 |

@@ -290,6 +290,27 @@ ctx()->Entities.Unwatch(entityId);
 
 `FindById(id)` คืน `std::optional<Entity>` สำหรับการค้นหาแบบ one-shot และ `GetPlayer()` คืนผู้เล่นโลคัลเสมอ
 
+### ไอเทมบนพื้น (WorldItem container)
+
+ไอเทมที่ถูกทิ้งลงบนพื้นจะปรากฏใน `snap.Entities` เป็นเอนทิตี `EntityType::Item` ที่พาธ `Metadata/MiscellaneousObjects/WorldItem` ซึ่งเป็น **เอนทิตี container** — ไม่ได้บรรจุ `Mods` / `Base` / `Stack` / `Sockets` โดยตรง เอนทิตีไอเทมจริงอยู่ห่างออกไปอีกหนึ่ง indirection
+
+เพื่อรับเอนทิตีไอเทมด้านในเป็น snapshot `Entity` ปกติ ให้ใช้ `Entities.GetWorldItemInner`:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.EntityType != PluginSDK::EntityType::Item) continue;
+    auto inner = ctx()->Entities.GetWorldItemInner(e.Address);
+    if (!inner) continue;  // mid-spawn, retry next frame
+    // inner->Path        — "Metadata/Items/Armours/Gloves/..."
+    // inner->Components  — Mods / Base / Stack / Sockets / etc.
+    PluginSDK::Mods mods = ctx()->Components.ReadMods(inner->Components.Mods);
+    int iLvl   = mods.ItemLevel;
+    int rarity = mods.Rarity;
+}
+```
+
+`GetWorldItemInner` สำเร็จเฉพาะกับ WorldItem container จริงเท่านั้น — การเรียกด้วย address ของไอเทมในอินเวนทอรี่จะคืน `std::nullopt` หากคุณต้องการรูปแบบข้อมูลแบบเดียวกับไอเทมในอินเวนทอรี่ (โดยไม่ต้องเดิน component เอง) กลุ่ม `Inventory.ReadItem*` ในหัวข้อถัดไปจะ resolve WorldItem container ให้แบบโปร่งใส
+
 ---
 
 ## 8. Inventory
@@ -363,6 +384,17 @@ std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
 std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
+
+**ไอเทมบนพื้นผ่าน inventory API** การอ่าน `Inventory.ReadItem*` ทั้งเจ็ดด้านบน (และ `ReadItemMods`) รับ ทั้ง address ของไอเทมในอินเวนทอรี่ และ address ของ WorldItem container address ของ container จะถูก resolve เป็นไอเทมด้านในก่อนอ่านโดยอัตโนมัติ ดังนั้นโค้ดปลั๊กอินชุดเดียวกันใช้ได้ทั้งกับไอเทมในกระเป๋าและไอเทมบนพื้น:
+
+```cpp
+// `addr` may be either an inventory item address or a WorldItem container.
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(addr);
+int          rarity   = ctx()->Inventory.ReadItemRarity(addr);
+std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
+```
+
+หากคุณต้องการ address ของ component ภายในไอเทมโดยตรง (เช่น เพื่อเรียก `ctx()->Components.ReadStack(...)` หรือเดิน socket) ให้ใช้ `Entities.GetWorldItemInner` จากหัวข้อ 7 แทน
 
 ---
 
@@ -711,6 +743,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Enumerate(cb)` | — | Visit every nearby entity (return `false` to stop) |
 | `GetPlayer()` | `Entity` | The local player entity |
 | `FindById(id)` | `std::optional<Entity>` | Lookup by entity id |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | Inner item entity for a WorldItem container (ground items) |
 | `Watch(id)` | — | Pin an entity so its components stay readable |
 | `Unwatch(id)` | — | Release a watch |
 | `IsWatched(id)` | `bool` | Watch state |
@@ -741,12 +774,12 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetItems(inventoryId)` | `std::vector<InventoryItem>` | Items only |
 | `GetAll()` | `std::vector<Inventory>` | All scanned inventories |
 | `GetName(inventoryId)` | `const char*` | Display name (`"Backpack"`, `"Stash"`, …) |
-| `ReadItemRarity(addr)` | `int` | Per-entity rarity |
-| `ReadItemStackCount(addr)` | `int` | Per-entity stack |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Base type ("Gemcutter's Prism", …) |
-| `ReadItemUniqueName(addr)` | `std::string` | Unique name (if applicable) |
-| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path |
-| `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors |
+| `ReadItemRarity(addr)` | `int` | Per-entity rarity (auto-resolves WorldItem containers) |
+| `ReadItemStackCount(addr)` | `int` | Per-entity stack (auto-resolves WorldItem containers) |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type, auto-resolves WorldItem containers |
+| `ReadItemUniqueName(addr)` | `std::string` | Unique name, auto-resolves WorldItem containers |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path, auto-resolves WorldItem containers |
+| `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors, auto-resolves WorldItem containers |
 
 ### UiService
 | Method | Returns | Purpose |

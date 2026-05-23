@@ -290,6 +290,27 @@ ctx()->Entities.Unwatch(entityId);
 
 `FindById(id)` renvoie `std::optional<Entity>` pour les recherches ponctuelles, et `GetPlayer()` renvoie toujours le joueur local.
 
+### Items au sol (conteneurs WorldItem)
+
+Les items jetés au sol apparaissent dans `snap.Entities` comme entités `EntityType::Item` au chemin `Metadata/MiscellaneousObjects/WorldItem`. Ce sont des **entités conteneurs** — elles ne portent pas directement `Mods` / `Base` / `Stack` / `Sockets`. La véritable entité d'item se trouve à une indirection.
+
+Pour obtenir l'entité interne de l'item sous forme de snapshot `Entity` régulier, utilisez `Entities.GetWorldItemInner` :
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.EntityType != PluginSDK::EntityType::Item) continue;
+    auto inner = ctx()->Entities.GetWorldItemInner(e.Address);
+    if (!inner) continue;  // mid-spawn, retry next frame
+    // inner->Path        — "Metadata/Items/Armours/Gloves/..."
+    // inner->Components  — Mods / Base / Stack / Sockets / etc.
+    PluginSDK::Mods mods = ctx()->Components.ReadMods(inner->Components.Mods);
+    int iLvl   = mods.ItemLevel;
+    int rarity = mods.Rarity;
+}
+```
+
+`GetWorldItemInner` ne réussit que sur les véritables conteneurs WorldItem — l'appel avec une adresse d'item d'inventaire renvoie `std::nullopt`. Si vous souhaitez la même forme de données que pour les items d'inventaire (sans parcourir manuellement les composants), la famille `Inventory.ReadItem*` de la section suivante résout les conteneurs WorldItem de manière transparente.
+
 ---
 
 ## 8. Inventaire
@@ -363,6 +384,17 @@ std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
 std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
+
+**Items au sol via l'API d'inventaire.** Les sept lectures `Inventory.ReadItem*` ci-dessus (et `ReadItemMods`) acceptent À LA FOIS les adresses d'items d'inventaire ET les adresses de conteneurs WorldItem. Les adresses de conteneurs sont automatiquement résolues vers l'item interne avant la lecture, de sorte que le même chemin de code de plugin fonctionne pour les items dans les sacs et les items au sol :
+
+```cpp
+// `addr` peut être soit une adresse d'item d'inventaire, soit un conteneur WorldItem.
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(addr);
+int          rarity   = ctx()->Inventory.ReadItemRarity(addr);
+std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
+```
+
+Si vous avez besoin directement des adresses de composants de l'item interne (par exemple, pour appeler `ctx()->Components.ReadStack(...)` ou parcourir les sockets), utilisez plutôt `Entities.GetWorldItemInner` de la section 7.
 
 ---
 
@@ -711,6 +743,7 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 | `Enumerate(cb)` | — | Visiter chaque entité proche (renvoyer `false` pour arrêter) |
 | `GetPlayer()` | `Entity` | L'entité du joueur local |
 | `FindById(id)` | `std::optional<Entity>` | Recherche par id d'entité |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | Entité interne d'item pour un conteneur WorldItem (items au sol) |
 | `Watch(id)` | — | Épingler une entité pour que ses composants restent lisibles |
 | `Unwatch(id)` | — | Libérer une surveillance |
 | `IsWatched(id)` | `bool` | État de surveillance |
@@ -741,12 +774,12 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 | `GetItems(inventoryId)` | `std::vector<InventoryItem>` | Items uniquement |
 | `GetAll()` | `std::vector<Inventory>` | Tous les inventaires scannés |
 | `GetName(inventoryId)` | `const char*` | Nom d'affichage (`"Backpack"`, `"Stash"`, …) |
-| `ReadItemRarity(addr)` | `int` | Rareté par entité |
-| `ReadItemStackCount(addr)` | `int` | Pile par entité |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Type de base ("Gemcutter's Prism", …) |
-| `ReadItemUniqueName(addr)` | `std::string` | Nom unique (le cas échéant) |
-| `ReadItemPath(addr)` | `std::string` | Chemin `Metadata/Items/...` |
-| `ReadItemMods(addr)` | `ItemMods` | Indicateurs de résumé + 5 vecteurs de mods par type |
+| `ReadItemRarity(addr)` | `int` | Rareté par entité (résout automatiquement les conteneurs WorldItem) |
+| `ReadItemStackCount(addr)` | `int` | Pile par entité (résout automatiquement les conteneurs WorldItem) |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Type de base, résout automatiquement les conteneurs WorldItem |
+| `ReadItemUniqueName(addr)` | `std::string` | Nom unique, résout automatiquement les conteneurs WorldItem |
+| `ReadItemPath(addr)` | `std::string` | Chemin `Metadata/Items/...`, résout automatiquement les conteneurs WorldItem |
+| `ReadItemMods(addr)` | `ItemMods` | Indicateurs de résumé + 5 vecteurs de mods par type, résout automatiquement les conteneurs WorldItem |
 
 ### UiService
 | Méthode | Renvoie | Objectif |

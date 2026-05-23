@@ -290,6 +290,27 @@ ctx()->Entities.Unwatch(entityId);
 
 `FindById(id)`は単発の検索用に`std::optional<Entity>`を返します。`GetPlayer()`は常にローカルプレイヤーを返します。
 
+### 地面アイテム (WorldItemコンテナ)
+
+地面に落ちているアイテムは`snap.Entities`内で、パス`Metadata/MiscellaneousObjects/WorldItem`の`EntityType::Item`エンティティとして現れます。これらは**コンテナエンティティ**です — `Mods` / `Base` / `Stack` / `Sockets`を直接保持しません。本当のアイテムエンティティは1段階の間接参照の先にあります。
+
+内側のアイテムエンティティを通常の`Entity`スナップショットとして取得するには、`Entities.GetWorldItemInner`を使ってください:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.EntityType != PluginSDK::EntityType::Item) continue;
+    auto inner = ctx()->Entities.GetWorldItemInner(e.Address);
+    if (!inner) continue;  // mid-spawn, retry next frame
+    // inner->Path        — "Metadata/Items/Armours/Gloves/..."
+    // inner->Components  — Mods / Base / Stack / Sockets / etc.
+    PluginSDK::Mods mods = ctx()->Components.ReadMods(inner->Components.Mods);
+    int iLvl   = mods.ItemLevel;
+    int rarity = mods.Rarity;
+}
+```
+
+`GetWorldItemInner`は本物のWorldItemコンテナでのみ成功します — インベントリアイテムのアドレスで呼び出すと`std::nullopt`を返します。インベントリアイテムと同じデータ形状が欲しい場合(コンポーネントを手動でたどらずに)、次のセクションの`Inventory.ReadItem*`ファミリーはWorldItemコンテナを透過的に自動解決します。
+
 ---
 
 ## 8. インベントリ
@@ -363,6 +384,17 @@ std::string  base   = ctx()->Inventory.ReadItemBaseTypeName(item.Address);
 std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
+
+**インベントリAPI経由の地面アイテム。** 上記の7つの`Inventory.ReadItem*`読み取り (および`ReadItemMods`) は、インベントリアイテムのアドレスと、WorldItemコンテナのアドレスの両方を受け付けます。コンテナのアドレスは読み取り前に自動的に内側のアイテムへ解決されるため、同じプラグインコードパスがバッグの中のアイテムにも地面のアイテムにも動作します:
+
+```cpp
+// `addr` may be either an inventory item address or a WorldItem container.
+PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(addr);
+int          rarity   = ctx()->Inventory.ReadItemRarity(addr);
+std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
+```
+
+内側のアイテムのコンポーネントアドレスが直接必要な場合 (例えば`ctx()->Components.ReadStack(...)`を呼び出したり、ソケットをたどったりする場合)、代わりにセクション7の`Entities.GetWorldItemInner`を使ってください。
 
 ---
 
@@ -711,6 +743,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Enumerate(cb)` | — | 近傍エンティティをすべて訪問 (停止するには`false`を返す) |
 | `GetPlayer()` | `Entity` | ローカルプレイヤーエンティティ |
 | `FindById(id)` | `std::optional<Entity>` | エンティティIDで検索 |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | WorldItemコンテナの内側のアイテムエンティティ (地面アイテム) |
 | `Watch(id)` | — | エンティティをピン留めしてコンポーネントを読み取り可能に保つ |
 | `Unwatch(id)` | — | watchを解除 |
 | `IsWatched(id)` | `bool` | watch状態 |
@@ -741,12 +774,12 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetItems(inventoryId)` | `std::vector<InventoryItem>` | アイテムのみ |
 | `GetAll()` | `std::vector<Inventory>` | スキャン済み全インベントリ |
 | `GetName(inventoryId)` | `const char*` | 表示名 (`"Backpack"`, `"Stash"`, …) |
-| `ReadItemRarity(addr)` | `int` | エンティティごとのレアリティ |
-| `ReadItemStackCount(addr)` | `int` | エンティティごとのスタック |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Base type ("Gemcutter's Prism"など) |
-| `ReadItemUniqueName(addr)` | `std::string` | Unique名 (該当する場合) |
-| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...`パス |
-| `ReadItemMods(addr)` | `ItemMods` | 要約フラグ + 種類別modベクタ5つ |
+| `ReadItemRarity(addr)` | `int` | エンティティごとのレアリティ (WorldItemコンテナを自動解決) |
+| `ReadItemStackCount(addr)` | `int` | エンティティごとのスタック (WorldItemコンテナを自動解決) |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type、WorldItemコンテナを自動解決 |
+| `ReadItemUniqueName(addr)` | `std::string` | Unique名、WorldItemコンテナを自動解決 |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...`パス、WorldItemコンテナを自動解決 |
+| `ReadItemMods(addr)` | `ItemMods` | 要約フラグ + 種類別modベクタ5つ、WorldItemコンテナを自動解決 |
 
 ### UiService
 | メソッド | 戻り値 | 用途 |
