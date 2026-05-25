@@ -27,10 +27,6 @@ Diese werden manuell in **Configuration → Settings → Trade Cookies** eingege
 - `POESESSID` läuft ab, wenn Sie sich auf pathofexile.com in Ihrem Browser abmelden oder nach einigen Wochen Inaktivität. Wenn der Handel mit HTTP 401 nicht mehr funktioniert, aktualisieren Sie beide Cookies.
 - `cf_clearance` läuft nach ~1 Stunde Nichtbenutzung ab oder wann immer Cloudflare beschließt, Sie erneut zu prüfen. Wenn der Handel HTTP 403 zurückgibt, aktualisieren Sie `cf_clearance`.
 
-## Warum kein eingebetteter Browser?
-
-Frühere Versionen verwendeten einen eingebetteten Microsoft Edge WebView2, um diese Cookies automatisch zu sammeln. Das fügte ~250 MB Laufzeit hinzu, hing von einer separat installierten WebView2-Runtime ab und erschwerte die Anti-Cheat-Kompatibilität. Manuelle Eingabe ist eine einmalige Einrichtung; die Werte werden verschlüsselt gespeichert und verlassen niemals Ihren Rechner.
-
 ## Sicherheit
 
 - Gespeichert als einzelner DPAPI-Blob: `Configs/general/cookies.dat`. Die Datei ist auf keiner anderen Maschine lesbar.

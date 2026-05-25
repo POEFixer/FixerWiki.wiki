@@ -27,10 +27,6 @@ These are entered manually in **Configuration → Settings → Trade Cookies**. 
 - `POESESSID` expires when you log out of pathofexile.com in your browser, or after a few weeks of inactivity. If trade stops working with HTTP 401, refresh both cookies.
 - `cf_clearance` expires after ~1 hour of being unused, or whenever Cloudflare decides to re-challenge you. If trade returns HTTP 403, refresh `cf_clearance`.
 
-## Why no embedded browser?
-
-Previous versions used an embedded Microsoft Edge WebView2 to scrape these cookies automatically. That added ~250 MB of runtime, depended on a separately-installed WebView2 Runtime, and complicated anti-cheat compatibility. Manual entry is a one-time setup; the values are stored encrypted and never leave your machine.
-
 ## Security
 
 - Stored as a single DPAPI blob: `Configs/general/cookies.dat`. The file is unreadable on any other machine.

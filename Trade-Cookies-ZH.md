@@ -27,10 +27,6 @@ POE2Fixer 需要从您的 `pathofexile.com` 浏览器会话中获取两个 cooki
 - `POESESSID` 在您从浏览器的 pathofexile.com 注销时过期,或在几周不活跃后过期。如果交易因 HTTP 401 而停止工作,请刷新两个 cookies。
 - `cf_clearance` 在未使用约 1 小时后过期,或在 Cloudflare 决定重新挑战您时过期。如果交易返回 HTTP 403,请刷新 `cf_clearance`。
 
-## 为什么没有嵌入式浏览器?
-
-以前的版本使用嵌入式 Microsoft Edge WebView2 自动抓取这些 cookies。这会增加约 250 MB 的运行时,依赖于单独安装的 WebView2 Runtime,并使反作弊兼容性复杂化。手动输入是一次性设置;值以加密形式存储,永远不会离开您的机器。
-
 ## 安全性
 
 - 存储为单个 DPAPI blob:`Configs/general/cookies.dat`。该文件在任何其他机器上都不可读。
