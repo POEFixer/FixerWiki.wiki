@@ -32,30 +32,9 @@ Quando uma nova versão estiver disponível, a aba Status notifica você com det
 O servidor pode enviar anúncios importantes (manutenção, avisos, etc.) que aparecem como uma janela modal com título, mensagem e botão para dispensar.
 ---
 
-## 2. Login (Navegador de Trade)
+## 2. Trade Cookies
 
-A aba **Login** é o ponto de partida para sua experiência de negociação. Ela integra um navegador web completo diretamente no aplicativo, permitindo que você interaja com o site oficial de Trade do Path of Exile sem sair da ferramenta.
-
-### Funcionalidades Principais
-
-#### Navegador Web Integrado
-
-Desenvolvido com **WebView2**, o navegador integrado oferece uma experiência idêntica à de usar o Chrome ou Edge.
-
-- **Gerenciamento de Sessão:** O aplicativo captura automaticamente seus cookies de sessão. Isso é essencial para que a aba **Trade** se conecte à API oficial de WebSocket e receba atualizações em tempo real.
-- **Suporte a Modos de Jogo:** Detecta e suporta automaticamente os sites de trade do Path of Exile 1 e Path of Exile 2 com base nas suas configurações.
-- **Navegação:** Inclui uma barra de endereços para entrada manual de URL e um botão **Início** para retornar rapidamente à página principal de busca de trade.
-
-#### Adicionando Filtros de Trade
-
-Depois de configurar uma busca no site oficial (por exemplo, "Headhunter" com atributos específicos), você pode adicioná-la ao sistema de monitoramento do aplicativo.
-
-1. **Configure a Busca:** Use o navegador para configurar seus filtros no site de trade.
-2. **Clique em "Adicionar":** Pressione o grande botão **Adicionar** no topo da aba.
-3. **Validação:** A ferramenta verifica se a URL é válida e corresponde ao modo de jogo atual (PoE 1 vs PoE 2).
-4. **Confirmação:** Uma janela aparecerá, permitindo que você nomeie a busca antes que ela comece a ser monitorada na aba **Trade**.
-
-> **Nota:** Se você vir um erro "WebView2 Ausente", o aplicativo fornecerá um link para baixar o runtime necessário da Microsoft.
+As requisições de trade são enviadas pela biblioteca `tls-client` usando os cookies `POESESSID` e `cf_clearance` fornecidos pelo usuário. Defina-os em **Configuration → Settings → Trade Cookies** — veja [Trade-Cookies](Trade-Cookies) para o passo a passo.
 
 ---
 
@@ -118,7 +97,7 @@ Na parte inferior da aba, você encontrará controles globais:
 
 -   **Conectar Todos:** Conecta sequencialmente a todas as buscas habilitadas. Adiciona um pequeno atraso entre conexões para evitar ativar limites de taxa da API.
 -   **Desconectar Todos:** Para imediatamente todas as buscas ativas.
--   **Adicionar Link:** Adiciona manualmente uma URL de busca de trade se você preferir não usar o navegador da aba **Login**.
+-   **Adicionar Link:** Adiciona manualmente uma URL de busca de trade.
 -   **Todos os Logs de Trade:** Abre uma janela modal mostrando o histórico de trade de todas as conexões.
 
 ### Auto-Stash (Apenas Modo Memory Scanner)
@@ -248,7 +227,7 @@ A aba **Configurações** é o centro de controle para configurar o comportament
 - **Path of Exile 2 / Path of Exile 1:** Selecione o modo de jogo que você está jogando atualmente. Isso ajusta as URLs de busca de trade, lógica de detecção de janela e compatibilidade do scanner.
 - **Liga:** Escolha sua liga atual (por exemplo, Standard, Hardcore ou ligas temporárias) no menu suspenso para garantir que as buscas de trade utilizem a economia correta.
 
-> **Nota:** As configurações de Game Client, Liga, HTTP Client e Método de Escaneamento ficam bloqueadas enquanto conexões de trade ou bots estiverem em execução. Você verá uma janela modal explicando quais conexões precisam ser desconectadas antes de alterar essas configurações. Desconecte primeiro, depois altere a configuração.
+> **Nota:** As configurações de Game Client, Liga, Trade Cookies e Método de Escaneamento ficam bloqueadas enquanto conexões de trade ou bots estiverem em execução. Você verá uma janela modal explicando quais conexões precisam ser desconectadas antes de alterar essas configurações. Desconecte primeiro, depois altere a configuração.
 
 ### Tipo de Scanner
 
@@ -262,16 +241,14 @@ Escolha como o aplicativo lê dados do cliente do jogo.
 - **Memory Scanner (Apenas PoE 2):**
   -   **Descrição:** Lê diretamente a memória do jogo para identificar itens e entidades. Geralmente é mais rápido e preciso para PoE 2, mas requer que o jogo esteja em um estado compatível.
 
-### HTTP Client
+### Trade Cookies
 
-Escolha o backend HTTP para requisições de trade:
+As requisições de trade são enviadas pela biblioteca `tls-client` usando os cookies `POESESSID` e `cf_clearance` fornecidos pelo usuário. Veja [Trade-Cookies](Trade-Cookies) para o passo a passo sobre como obtê-los e colá-los.
 
-- **WebView2 (padrão):** HTTP baseado em navegador que compartilha cookies e sessões com o navegador integrado. Funciona imediatamente sem configuração.
-- **TLS-Client DLL:** Um backend HTTP alternativo para melhor compatibilidade com conexões do site de trade. Quando habilitado, você pode configurar:
-  - **Tipo de Navegador:** Aleatório, Chrome ou Firefox — determina o perfil de fingerprint TLS.
-  - O perfil selecionado (User-Agent, cabeçalhos Sec-Ch-Ua) é mantido entre sessões.
-
-> **Dica:** Se você tiver problemas de conexão com o WebView2, tente mudar para TLS-Client.
+- **POESESSID:** Seu token de sessão autenticada do pathofexile.com. Clique em 📋 **Paste** para definir.
+- **cf_clearance:** Cookie de liberação anti-bot do Cloudflare. Clique em 📋 **Paste** para definir.
+- Ambos os valores são armazenados criptografados com DPAPI em `Configs/general/cookies.dat` (vinculados à máquina).
+- A exibição mascarada não é copiável — use o botão de revelar para verificar os valores no local.
 
 ### Configurações de Clique
 

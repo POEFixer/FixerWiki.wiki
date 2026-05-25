@@ -32,30 +32,9 @@ When a new version is available, the Status tab notifies you with version detail
 The server can send important announcements (maintenance, warnings, etc.) which appear as a modal dialog with a title, message, and dismiss button.
 ---
 
-## 2. Login (Trade Browser)
+## 2. Trade Cookies
 
-The **Login** tab is the starting point for your trading experience. It integrates a full-featured web browser directly into the application, allowing you to interact with the official Path of Exile Trade website without leaving the tool.
-
-### Key Features
-
-#### Built-in Web Browser
-
-Powered by **WebView2**, the embedded browser provides a seamless experience identical to using Chrome or Edge.
-
-- **Session Management:** The application automatically captures your session cookies. This is crucial for the **Trade** tab to connect to the official WebSocket API and receive live updates.
-- **Game Mode Support:** Automatically detects and supports both Path of Exile 1 and Path of Exile 2 trade sites based on your settings.
-- **Navigation:** Includes an address bar for manual URL entry and a **Home** button to quickly return to the main trade search page.
-
-#### Adding Trade Filters
-
-Once you have configured a search on the official site (e.g., "Headhunter" with specific stats), you can add it to the application's monitoring system.
-
-1. **Configure Search:** Use the browser to set up your filters on the trade site.
-2. **Click "Add":** Press the large **Add** button at the top of the tab.
-3. **Validation:** The tool checks if the URL is valid and matches your current game mode (PoE 1 vs PoE 2).
-4. **Confirmation:** A dialog will appear, allowing you to name the search before it starts monitoring in the **Trade** tab.
-
-> **Note:** If you see a "WebView2 Missing" error, the application will provide a link to download the necessary runtime from Microsoft.
+Trade requests go out over the `tls-client` library using the user-supplied `POESESSID` and `cf_clearance` cookies. Set them in **Configuration → Settings → Trade Cookies** — see [Trade-Cookies](Trade-Cookies) for the step-by-step.
 
 ---
 
@@ -248,7 +227,7 @@ The **Settings** tab is the control center for configuring the application's glo
 - **Path of Exile 2 / Path of Exile 1:** Select the game mode you are currently playing. This adjusts the trade search URLs, window detection logic, and scanner compatibility.
 - **League:** Choose your current league (e.g., Standard, Hardcore, or temporary leagues) from the dropdown menu to ensure trade searches target the correct economy.
 
-> **Note:** Game Client, League, HTTP Client, and Scan Method settings are locked while trade connections or bots are actively running. You will see a modal explaining which connections need to be disconnected before you can change these settings. Disconnect first, then change the setting.
+> **Note:** Game Client, League, Trade Cookies, and Scan Method settings are locked while trade connections or bots are actively running. You will see a modal explaining which connections need to be disconnected before you can change these settings. Disconnect first, then change the setting.
 
 ### Manual Process Selection
 
@@ -275,16 +254,14 @@ Choose how the application reads data from the game client.
 - **Memory Scanner (PoE 2 Only):**
   -   **Description:** Directly reads game memory to identify items and entities. This is generally faster and more accurate for PoE 2 but requires the game to be in a compatible state.
 
-### HTTP Client
+### Trade Cookies
 
-Choose the HTTP backend for trade requests:
+Trade requests go out over the `tls-client` library using the user-supplied `POESESSID` and `cf_clearance` cookies. See [Trade-Cookies](Trade-Cookies) for the step-by-step on how to obtain and paste them.
 
-- **WebView2 (default):** Browser-based HTTP that shares cookies and sessions with the built-in browser. Works out of the box.
-- **TLS-Client DLL:** An alternative HTTP backend for improved compatibility with trade site connections. When enabled, you can configure:
-  - **Browser Type:** Random, Chrome, or Firefox — determines the TLS fingerprint profile.
-  - The selected profile (User-Agent, Sec-Ch-Ua headers) is persisted between sessions.
-
-> **Tip:** If you experience connection issues with WebView2, try switching to TLS-Client.
+- **POESESSID:** Your logged-in pathofexile.com session token. Click 📋 **Paste** to set.
+- **cf_clearance:** Cloudflare anti-bot clearance cookie. Click 📋 **Paste** to set.
+- Both values are stored DPAPI-encrypted in `Configs/general/cookies.dat` (machine-bound).
+- The masked display is uncopyable — use the reveal button to verify the values in-place.
 
 ### Click Settings
 

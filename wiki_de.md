@@ -32,30 +32,9 @@ Wenn eine neue Version verfügbar ist, benachrichtigt Sie die Registerkarte Stat
 Der Server kann wichtige Ankündigungen senden (Wartungsarbeiten, Warnungen usw.), die als modaler Dialog mit Titel, Nachricht und Schließen-Schaltfläche erscheinen.
 ---
 
-## 2. Login (Handels-Browser)
+## 2. Trade Cookies
 
-Die Registerkarte **Login** ist der Ausgangspunkt für Ihr Handelserlebnis. Sie integriert einen vollwertigen Webbrowser direkt in die Anwendung, sodass Sie mit der offiziellen Path of Exile Trade-Website interagieren können, ohne das Tool zu verlassen.
-
-### Hauptfunktionen
-
-#### Integrierter Webbrowser
-
-Angetrieben von **WebView2** bietet der eingebettete Browser ein nahtloses Erlebnis, identisch mit der Verwendung von Chrome oder Edge.
-
-- **Sitzungsverwaltung:** Die Anwendung erfasst automatisch Ihre Sitzungs-Cookies. Dies ist entscheidend, damit die Registerkarte **Handel** eine Verbindung zur offiziellen WebSocket API herstellen und Live-Updates empfangen kann.
-- **Spielmodus-Unterstützung:** Erkennt und unterstützt automatisch sowohl Path of Exile 1 als auch Path of Exile 2 Trade-Seiten basierend auf Ihren Einstellungen.
-- **Navigation:** Enthält eine Adressleiste für manuelle URL-Eingabe und eine **Startseite**-Schaltfläche, um schnell zur Hauptseite der Handelssuche zurückzukehren.
-
-#### Handelsfilter hinzufügen
-
-Sobald Sie eine Suche auf der offiziellen Seite konfiguriert haben (z. B. „Headhunter" mit bestimmten Werten), können Sie diese dem Überwachungssystem der Anwendung hinzufügen.
-
-1. **Suche konfigurieren:** Verwenden Sie den Browser, um Ihre Filter auf der Handelsseite einzurichten.
-2. **Klicken Sie auf „Hinzufügen":** Drücken Sie die große **Hinzufügen**-Schaltfläche oben in der Registerkarte.
-3. **Validierung:** Das Tool prüft, ob die URL gültig ist und mit Ihrem aktuellen Spielmodus übereinstimmt (PoE 1 vs. PoE 2).
-4. **Bestätigung:** Ein Dialog erscheint, in dem Sie die Suche benennen können, bevor sie in der Registerkarte **Handel** überwacht wird.
-
-> **Hinweis:** Wenn der Fehler „WebView2 fehlt" angezeigt wird, stellt die Anwendung einen Link zum Herunterladen der erforderlichen Laufzeitumgebung von Microsoft bereit.
+Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Stellen Sie diese in **Configuration → Settings → Trade Cookies** ein — siehe [Trade-Cookies](Trade-Cookies) für die Schritt-für-Schritt-Anleitung.
 
 ---
 
@@ -118,7 +97,7 @@ Am unteren Rand der Registerkarte finden Sie globale Steuerelemente:
 
 -   **Alle verbinden:** Verbindet sich nacheinander mit allen aktivierten Suchen. Es wird eine kleine Verzögerung zwischen den Verbindungen eingefügt, um das Auslösen von API-Ratenlimits zu vermeiden.
 -   **Alle trennen:** Stoppt sofort alle aktiven Suchen.
--   **Link hinzufügen:** Fügen Sie manuell eine Handels-Such-URL hinzu, wenn Sie den Browser der Registerkarte **Login** nicht verwenden möchten.
+-   **Link hinzufügen:** Fügen Sie manuell eine Handels-Such-URL hinzu.
 -   **Alle Handelsprotokolle:** Öffnet ein Fenster mit der Handelshistorie über alle Verbindungen hinweg.
 
 ### Auto-Stash (nur Memory Scanner-Modus)
@@ -248,7 +227,7 @@ Die Registerkarte **Einstellungen** ist das Kontrollzentrum zur Konfiguration de
 - **Path of Exile 2 / Path of Exile 1:** Wählen Sie den Spielmodus, den Sie aktuell spielen. Dies passt die Handels-Such-URLs, die Fenstererkennungslogik und die Scanner-Kompatibilität an.
 - **Liga:** Wählen Sie Ihre aktuelle Liga (z. B. Standard, Hardcore oder temporäre Ligen) aus dem Dropdown-Menü, um sicherzustellen, dass die Handelssuchen die richtige Wirtschaft ansprechen.
 
-> **Hinweis:** Die Einstellungen für Spiel-Client, Liga, HTTP-Client und Scan-Methode sind gesperrt, solange Handelsverbindungen oder Bots aktiv laufen. Ein Fenster erklärt, welche Verbindungen getrennt werden müssen, bevor Sie diese Einstellungen ändern können. Trennen Sie zuerst die Verbindung und ändern Sie dann die Einstellung.
+> **Hinweis:** Die Einstellungen für Spiel-Client, Liga, Trade Cookies und Scan-Methode sind gesperrt, solange Handelsverbindungen oder Bots aktiv laufen. Ein Fenster erklärt, welche Verbindungen getrennt werden müssen, bevor Sie diese Einstellungen ändern können. Trennen Sie zuerst die Verbindung und ändern Sie dann die Einstellung.
 
 ### Scanner-Typ
 
@@ -262,16 +241,14 @@ Wählen Sie, wie die Anwendung Daten vom Spiel-Client liest.
 - **Memory Scanner (nur PoE 2):**
   -   **Beschreibung:** Liest direkt den Spielspeicher, um Artikel und Entitäten zu identifizieren. Dies ist im Allgemeinen schneller und genauer für PoE 2, erfordert aber, dass das Spiel in einem kompatiblen Zustand ist.
 
-### HTTP-Client
+### Trade Cookies
 
-Wählen Sie das HTTP-Backend für Handelsanfragen:
+Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Siehe [Trade-Cookies](Trade-Cookies) für die Schritt-für-Schritt-Anleitung zum Abrufen und Einfügen.
 
-- **WebView2 (Standard):** Browserbasiertes HTTP, das Cookies und Sitzungen mit dem integrierten Browser teilt. Funktioniert sofort.
-- **TLS-Client DLL:** Ein alternatives HTTP-Backend für verbesserte Kompatibilität mit Handelsseiten-Verbindungen. Bei Aktivierung können Sie konfigurieren:
-  - **Browser-Typ:** Zufällig, Chrome oder Firefox — bestimmt das TLS-Fingerabdruckprofil.
-  - Das gewählte Profil (User-Agent, Sec-Ch-Ua-Header) wird zwischen Sitzungen gespeichert.
-
-> **Tipp:** Wenn Sie Verbindungsprobleme mit WebView2 haben, versuchen Sie auf TLS-Client umzuschalten.
+- **POESESSID:** Ihr eingeloggter pathofexile.com-Sitzungstoken. Klicken Sie auf 📋 **Paste** zum Setzen.
+- **cf_clearance:** Cloudflare-Anti-Bot-Clearance-Cookie. Klicken Sie auf 📋 **Paste** zum Setzen.
+- Beide Werte werden DPAPI-verschlüsselt in `Configs/general/cookies.dat` gespeichert (maschinengebunden).
+- Die maskierte Anzeige ist nicht kopierbar — verwenden Sie die Anzeigen-Schaltfläche zur Überprüfung der Werte vor Ort.
 
 ### Klick-Einstellungen
 

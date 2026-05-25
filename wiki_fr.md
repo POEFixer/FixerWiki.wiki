@@ -32,30 +32,9 @@ Lorsqu'une nouvelle version est disponible, l'onglet Statut vous en informe avec
 Le serveur peut envoyer des annonces importantes (maintenance, avertissements, etc.) qui apparaissent sous forme de boite de dialogue modale avec un titre, un message et un bouton de fermeture.
 ---
 
-## 2. Connexion (Navigateur d'echange)
+## 2. Trade Cookies
 
-L'onglet **Connexion** est le point de depart de votre experience d'echange. Il integre un navigateur web complet directement dans l'application, vous permettant d'interagir avec le site officiel d'echange de Path of Exile sans quitter l'outil.
-
-### Fonctionnalites principales
-
-#### Navigateur web integre
-
-Propulse par **WebView2**, le navigateur integre offre une experience transparente identique a l'utilisation de Chrome ou Edge.
-
-- **Gestion de session :** L'application capture automatiquement vos cookies de session. Cela est essentiel pour que l'onglet **Echange** puisse se connecter a l'API WebSocket officielle et recevoir les mises a jour en direct.
-- **Support des modes de jeu :** Detecte et prend en charge automatiquement les sites d'echange de Path of Exile 1 et Path of Exile 2 en fonction de vos parametres.
-- **Navigation :** Comprend une barre d'adresse pour la saisie manuelle d'URL et un bouton **Accueil** pour revenir rapidement a la page principale de recherche d'echange.
-
-#### Ajout de filtres d'echange
-
-Une fois que vous avez configure une recherche sur le site officiel (par exemple, "Headhunter" avec des statistiques specifiques), vous pouvez l'ajouter au systeme de surveillance de l'application.
-
-1. **Configurer la recherche :** Utilisez le navigateur pour definir vos filtres sur le site d'echange.
-2. **Cliquer sur "Ajouter" :** Appuyez sur le grand bouton **Ajouter** en haut de l'onglet.
-3. **Validation :** L'outil verifie si l'URL est valide et correspond a votre mode de jeu actuel (PoE 1 vs PoE 2).
-4. **Confirmation :** Une boite de dialogue apparait, vous permettant de nommer la recherche avant qu'elle ne commence a etre surveillee dans l'onglet **Echange**.
-
-> **Remarque :** Si vous voyez une erreur "WebView2 manquant", l'application vous fournira un lien pour telecharger l'environnement d'execution necessaire aupres de Microsoft.
+Les requetes d'echange sont envoyees via la bibliotheque `tls-client` en utilisant les cookies `POESESSID` et `cf_clearance` fournis par l'utilisateur. Configurez-les dans **Configuration → Settings → Trade Cookies** — consultez [Trade-Cookies](Trade-Cookies) pour la procedure pas a pas.
 
 ---
 
@@ -118,7 +97,7 @@ En bas de l'onglet, vous trouverez les controles globaux :
 
 -   **Tout connecter :** Connecte sequentiellement toutes les recherches activees. Un petit delai est ajoute entre les connexions pour eviter de declencher les limites de debit de l'API.
 -   **Tout deconnecter :** Arrete immediatement toutes les recherches actives.
--   **Ajouter un lien :** Ajouter manuellement une URL de recherche d'echange si vous preferez ne pas utiliser le navigateur de l'onglet **Connexion**.
+-   **Ajouter un lien :** Ajouter manuellement une URL de recherche d'echange.
 -   **Tous les journaux d'echange :** Ouvre une fenetre modale affichant l'historique des echanges pour toutes les connexions.
 
 ### Rangement automatique (mode Scanner memoire uniquement)
@@ -248,7 +227,7 @@ L'onglet **Parametres** est le centre de controle pour configurer le comportemen
 - **Path of Exile 2 / Path of Exile 1 :** Selectionnez le mode de jeu auquel vous jouez actuellement. Cela ajuste les URL de recherche d'echange, la logique de detection de fenetre et la compatibilite du scanner.
 - **Ligue :** Choisissez votre ligue actuelle (par exemple, Standard, Hardcore ou les ligues temporaires) dans le menu deroulant pour vous assurer que les recherches d'echange ciblent la bonne economie.
 
-> **Remarque :** Les parametres Client de jeu, Ligue, Client HTTP et Methode de scan sont verrouilles lorsque des connexions d'echange ou des bots sont en cours d'execution. Vous verrez une fenetre modale expliquant quelles connexions doivent etre deconnectees avant de pouvoir modifier ces parametres. Deconnectez d'abord, puis modifiez le parametre.
+> **Remarque :** Les parametres Client de jeu, Ligue, Trade Cookies et Methode de scan sont verrouilles lorsque des connexions d'echange ou des bots sont en cours d'execution. Vous verrez une fenetre modale expliquant quelles connexions doivent etre deconnectees avant de pouvoir modifier ces parametres. Deconnectez d'abord, puis modifiez le parametre.
 
 ### Type de scanner
 
@@ -262,16 +241,14 @@ Choisissez comment l'application lit les donnees du client de jeu.
 - **Scanner memoire (PoE 2 uniquement) :**
   -   **Description :** Lit directement la memoire du jeu pour identifier les objets et les entites. C'est generalement plus rapide et plus precis pour PoE 2, mais necessite que le jeu soit dans un etat compatible.
 
-### Client HTTP
+### Trade Cookies
 
-Choisissez le backend HTTP pour les requetes d'echange :
+Les requetes d'echange sont envoyees via la bibliotheque `tls-client` en utilisant les cookies `POESESSID` et `cf_clearance` fournis par l'utilisateur. Consultez [Trade-Cookies](Trade-Cookies) pour la procedure pas a pas sur la maniere de les obtenir et de les coller.
 
-- **WebView2 (par defaut) :** HTTP base sur un navigateur qui partage les cookies et les sessions avec le navigateur integre. Fonctionne directement.
-- **TLS-Client DLL :** Un backend HTTP alternatif pour une meilleure compatibilite avec les connexions au site d'echange. Lorsqu'il est active, vous pouvez configurer :
-  - **Type de navigateur :** Aleatoire, Chrome ou Firefox — determine le profil d'empreinte TLS.
-  - Le profil selectionne (User-Agent, en-tetes Sec-Ch-Ua) est persiste entre les sessions.
-
-> **Conseil :** Si vous rencontrez des problemes de connexion avec WebView2, essayez de passer au TLS-Client.
+- **POESESSID :** Votre jeton de session connecte pathofexile.com. Cliquez sur 📋 **Paste** pour le definir.
+- **cf_clearance :** Cookie d'autorisation anti-bot Cloudflare. Cliquez sur 📋 **Paste** pour le definir.
+- Les deux valeurs sont stockees chiffrees par DPAPI dans `Configs/general/cookies.dat` (liees a la machine).
+- L'affichage masque est non copiable — utilisez le bouton de revelation pour verifier les valeurs sur place.
 
 ### Parametres de clic
 

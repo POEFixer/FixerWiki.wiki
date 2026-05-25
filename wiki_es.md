@@ -32,30 +32,9 @@ Cuando una nueva version esta disponible, la pestana de Estado te notifica con l
 El servidor puede enviar anuncios importantes (mantenimiento, advertencias, etc.) que aparecen como un dialogo modal con un titulo, un mensaje y un boton para cerrar.
 ---
 
-## 2. Inicio de Sesion (Navegador de Comercio)
+## 2. Trade Cookies
 
-La pestana **Inicio de Sesion** es el punto de partida para tu experiencia de comercio. Integra un navegador web completo directamente en la aplicacion, permitiendote interactuar con el sitio oficial de comercio de Path of Exile sin salir de la herramienta.
-
-### Caracteristicas Principales
-
-#### Navegador Web Integrado
-
-Impulsado por **WebView2**, el navegador integrado proporciona una experiencia fluida identica a usar Chrome o Edge.
-
-- **Gestion de Sesion:** La aplicacion captura automaticamente tus cookies de sesion. Esto es crucial para que la pestana de **Comercio** se conecte a la API oficial de WebSocket y reciba actualizaciones en tiempo real.
-- **Soporte de Modo de Juego:** Detecta automaticamente y soporta los sitios de comercio de Path of Exile 1 y Path of Exile 2 segun tu configuracion.
-- **Navegacion:** Incluye una barra de direcciones para la entrada manual de URL y un boton de **Inicio** para volver rapidamente a la pagina principal de busqueda de comercio.
-
-#### Agregar Filtros de Comercio
-
-Una vez que hayas configurado una busqueda en el sitio oficial (por ejemplo, "Headhunter" con estadisticas especificas), puedes agregarla al sistema de monitoreo de la aplicacion.
-
-1. **Configurar Busqueda:** Usa el navegador para configurar tus filtros en el sitio de comercio.
-2. **Hacer Clic en "Agregar":** Presiona el boton grande **Agregar** en la parte superior de la pestana.
-3. **Validacion:** La herramienta verifica si la URL es valida y coincide con tu modo de juego actual (PoE 1 vs PoE 2).
-4. **Confirmacion:** Aparecera un dialogo que te permite nombrar la busqueda antes de que comience el monitoreo en la pestana de **Comercio**.
-
-> **Nota:** Si ves un error "WebView2 Missing", la aplicacion proporcionara un enlace para descargar el runtime necesario de Microsoft.
+Las solicitudes de comercio se envian a traves de la biblioteca `tls-client` usando las cookies `POESESSID` y `cf_clearance` proporcionadas por el usuario. Configuralas en **Configuration → Settings → Trade Cookies** — consulta [Trade-Cookies](Trade-Cookies) para el paso a paso.
 
 ---
 
@@ -248,7 +227,7 @@ La pestana **Configuracion** es el centro de control para configurar el comporta
 - **Path of Exile 2 / Path of Exile 1:** Selecciona el modo de juego que estas jugando actualmente. Esto ajusta las URLs de busqueda de comercio, la logica de deteccion de ventana y la compatibilidad del escaner.
 - **Liga:** Elige tu liga actual (por ejemplo, Estandar, Hardcore o ligas temporales) del menu desplegable para asegurar que las busquedas de comercio apunten a la economia correcta.
 
-> **Nota:** Las configuraciones de Cliente de Juego, Liga, Cliente HTTP y Metodo de Escaneo estan bloqueadas mientras las conexiones de comercio o bots estan activamente en ejecucion. Veras un modal explicando cuales conexiones necesitan ser desconectadas antes de poder cambiar estas configuraciones. Desconecta primero, luego cambia la configuracion.
+> **Nota:** Las configuraciones de Cliente de Juego, Liga, Trade Cookies y Metodo de Escaneo estan bloqueadas mientras las conexiones de comercio o bots estan activamente en ejecucion. Veras un modal explicando cuales conexiones necesitan ser desconectadas antes de poder cambiar estas configuraciones. Desconecta primero, luego cambia la configuracion.
 
 ### Tipo de Escaner
 
@@ -262,16 +241,14 @@ Elige como la aplicacion lee los datos del cliente del juego.
 - **Memory Scanner (Solo PoE 2):**
   -   **Descripcion:** Lee directamente la memoria del juego para identificar objetos y entidades. Esto es generalmente mas rapido y preciso para PoE 2 pero requiere que el juego este en un estado compatible.
 
-### Cliente HTTP
+### Trade Cookies
 
-Elige el backend HTTP para las solicitudes de comercio:
+Las solicitudes de comercio se envian a traves de la biblioteca `tls-client` usando las cookies `POESESSID` y `cf_clearance` proporcionadas por el usuario. Consulta [Trade-Cookies](Trade-Cookies) para el paso a paso sobre como obtenerlas y pegarlas.
 
-- **WebView2 (predeterminado):** HTTP basado en navegador que comparte cookies y sesiones con el navegador integrado. Funciona de forma inmediata.
-- **TLS-Client DLL:** Un backend HTTP alternativo para mejorar la compatibilidad con las conexiones del sitio de comercio. Cuando esta habilitado, puedes configurar:
-  - **Tipo de Navegador:** Aleatorio, Chrome o Firefox — determina el perfil de huella digital TLS.
-  - El perfil seleccionado (User-Agent, encabezados Sec-Ch-Ua) se mantiene entre sesiones.
-
-> **Consejo:** Si experimentas problemas de conexion con WebView2, intenta cambiar a TLS-Client.
+- **POESESSID:** Tu token de sesion iniciada en pathofexile.com. Haz clic en 📋 **Paste** para establecer.
+- **cf_clearance:** Cookie de autorizacion anti-bot de Cloudflare. Haz clic en 📋 **Paste** para establecer.
+- Ambos valores se almacenan cifrados con DPAPI en `Configs/general/cookies.dat` (vinculados a la maquina).
+- La visualizacion enmascarada no es copiable — usa el boton de revelacion para verificar los valores en su lugar.
 
 ### Configuracion de Clic
 
