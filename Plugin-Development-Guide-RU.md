@@ -149,6 +149,7 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +169,7 @@ struct Context {
 | `MemoryService`     | Примитивы RPM — только когда не подходит ни один высокоуровневый вызов |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — для map-picker UI |
 
 `ctx()` валиден с момента вызова хостом `OnEnable` до возврата из `OnDisable`. Не кэшируйте `ctx()` между горячими перезагрузками или выгрузками DLL.
 
@@ -604,7 +606,135 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. Сохранение настроек
+## 13. OverlayService — захват ввода и спящие entity
+
+`ctx()->Overlay` экспонирует два per-plugin «request-флага», влияющих на поведение overlay. Хост хранит per-plugin состояние, ключ — указатель `this` вашего плагина, и OR-агрегирует флаги со встроенным состоянием хоста (видимость главного меню, AutoCraft lock, встроенный пикер Add-Entity-from-Map, запросы других плагинов). Авто-очистка при Disable/Unload плагина — упавший или забывший выключить флаг плагин не залипит overlay в странном состоянии навечно.
+
+### SetIncludeSleepingEntities
+
+По умолчанию `EntitiesService.Enumerate` и `Snapshot.Entities` скрывают entity с состоянием `EntityState::Useless` (хостовый «sleeping»-фильтр, отсекающий далёкие/спящие монстры, NPC, сундуки). Это ограничивает CPU на снапшот — в типичной зоне сотни Useless-entity, которые плагину не интересны.
+
+Для map-picker UI и debug-вьюверов, которым нужен полный entity-пул зоны (чтобы пользователь мог кликнуть на entity, ещё не активного), выключите фильтр:
+
+```cpp
+ctx()->Overlay.SetIncludeSleepingEntities(true);
+// Теперь ctx()->Entities.Enumerate видит и Useless-entity тоже.
+// Entity::IsSleeping помечает именно те, что пришли из отдельной хостовой
+// SleepingEntities-коллекции (ортогонально EntityState::Useless).
+```
+
+**Цена:** примерно +5–15% CPU на снапшот за кадр пока включено. Оставляйте ВЫКЛ если не нужно.
+
+### SetWantsOverlayInput
+
+Окно overlay обычно **click-through** (`WS_EX_TRANSPARENT`): каждый клик мыши проходит насквозь в игру. Это правильный дефолт для read-only оверлеев (радар, health-bars, DPS-readout) — игрок продолжает играть, не замечая overlay.
+
+Как только плагину нужно, чтобы пользователь **кликнул внутри overlay** — подтвердить popup, выбрать entity на карте, перетащить маркер — дефолт ломается. `SetWantsOverlayInput(true)` просит хост начать ловить клики там, где их перекрывают ImGui-окна плагина:
+
+```cpp
+ctx()->Overlay.SetWantsOverlayInput(true);
+// ...
+// Когда закончили (пользователь выбрал, закрыл popup, нажал Escape):
+ctx()->Overlay.SetWantsOverlayInput(false);
+```
+
+Per-frame логика хоста ловит клики ТОЛЬКО там, где курсор над видимым ImGui-окном — везде ещё click-through сохраняется, и игрок продолжает двигаться/атаковать/лутать вокруг вашего popup.
+
+**Scope (важно):**
+
+- **Кнопки мыши (LMB/RMB):** ДА — гейтятся этим флагом.
+- **Позиция мыши / hover:** ВСЕГДА работает независимо от флага. Hover-tooltip'ы не требуют этот флаг.
+- **Клавиатура:** ВСЕГДА доходит до плагина через WindowProc хоста, независимо от флага. `ImGui::IsKeyPressed(ImGuiKey_Escape)` работает в обоих режимах.
+
+### Caveat про background-draw-list — ЧИТАЙТЕ для map-picker плагинов
+
+Если рисуете кликабельные маркеры через `ImGui::GetBackgroundDrawList()` (типично для radar / large-map оверлеев), background-draw-list не имеет ImGui-окна за собой. Hit-test хоста проходит по `ctx->Windows`, ничего не находит под курсором, восстанавливает click-through — маркеры видны, но не кликабельны.
+
+Фикс: откройте настоящее ImGui-окно поверх picker-области и поместите `ImGui::InvisibleButton` внутри. Окно — это то, что видит hit-test хоста; InvisibleButton даёт `ImGui::IsItemClicked()` для детекции клика. Скетч:
+
+```cpp
+auto snap = ctx()->Game.GetSnapshot();
+ImVec2 screenSize{(float)snap.ScreenWidth, (float)snap.ScreenHeight};
+
+ImGui::SetNextWindowPos({0, 0});
+ImGui::SetNextWindowSize(screenSize);
+ImGui::Begin("##picker", nullptr,
+    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoTitleBar |
+    ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoResize    |
+    ImGuiWindowFlags_NoScrollbar);
+
+ImGui::InvisibleButton("##picker_hit", screenSize);
+bool clickedThisFrame = ImGui::IsItemClicked();
+
+// Рисуем маркеры через ImGui::GetForegroundDrawList() (или GetWindowDrawList()):
+ImDrawList* dl = ImGui::GetForegroundDrawList();
+ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(tgt.X, tgt.Y, 0.f, sx, sy)) {
+        ImVec2 mp = ImGui::GetMousePos();
+        bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
+        dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
+        if (clickedThisFrame && hovered) {
+            // пользователь выбрал этот POI
+        }
+    }
+    return true;
+});
+ImGui::End();
+```
+
+Меньшие окна, покрывающие только picker-область, работают так же — хосту неважен размер, важно лишь чтобы под курсором было какое-то ImGui-окно.
+
+### Полный пример — Add POI from Map
+
+```cpp
+class RadarPlugin : public PluginSDK::Plugin {
+    bool m_pickerMode = false;
+
+    void DrawUI() override {
+        if (!ctx()->Game.IsInGame()) return;
+        ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
+
+        // Toggle на хоткей. Клавиатура достаёт плагин независимо от
+        // состояния захвата мыши, поэтому работает даже когда overlay в
+        // click-through режиме.
+        if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
+            m_pickerMode = !m_pickerMode;
+            ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
+            ctx()->Overlay.SetWantsOverlayInput     (m_pickerMode);
+        }
+        if (m_pickerMode && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            m_pickerMode = false;
+            ctx()->Overlay.SetIncludeSleepingEntities(false);
+            ctx()->Overlay.SetWantsOverlayInput     (false);
+        }
+
+        if (!m_pickerMode) return;
+        // ... picker UI (см. Caveat про background-draw-list выше для
+        //     паттерна ImGui::Begin + InvisibleButton).
+    }
+
+    void OnDisable() override {
+        // Подстраховка. Хост и сам почистит флаги при disable, но явная
+        // очистка держит состояние согласованным если синхронный кадр
+        // выстрелит между OnDisable и bookkeeping в PluginManager.
+        ctx()->Overlay.SetIncludeSleepingEntities(false);
+        ctx()->Overlay.SetWantsOverlayInput     (false);
+    }
+};
+```
+
+### Жизненный цикл и агрегация
+
+- Оба флага **идемпотентны** — повторный `Set(true)` подряд — no-op, счётчик не двоится.
+- Оба **OR-агрегируются** со встроенным состоянием хоста и с флагами каждого другого плагина. Несколько плагинов в picker-режиме одновременно сосуществуют без проблем.
+- Хост **автоматически чистит** все флаги плагина при его отключении (через Plugins-вкладку, crash-disable, или Shutdown). Краш в середине кадра не залипит overlay в captured-режиме навечно — но плагины должны всё равно явно парить on/off-вызовы, чтобы соседние плагины и игра оставались отзывчивыми между этим.
+- **Латентность:** вызов Set обновляет флаг синхронно, но реальное изменение поведения произойдёт на следующем кадре хоста (для overlay input) или следующем тике GameClient worker (для sleeping entities). Sub-frame, незаметно.
+- Все методы **безопасны для вызова из любого потока**.
+
+---
+
+## 14. Сохранение настроек
 
 Соглашение: `<plugin directory>/config/settings.json`. `Directory()` возвращает абсолютный UTF-8 путь к папке вашего плагина.
 
@@ -647,7 +777,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 14. Логирование
+## 15. Логирование
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -663,7 +793,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 15. Память (для опытных пользователей)
+## 16. Память (для опытных пользователей)
 
 Примитивы прямой работы с памятью. **Везде, где возможно, отдавайте предпочтение высокоуровневым сервисам** — они знают смещения, переживают изменения ABI и безопасны относительно SEH. Прямые чтения памяти уместны только тогда, когда для нужной задачи нет более высокоуровневого вызова.
 
@@ -694,7 +824,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 16. Мост / безопасность SEH
+## 17. Мост / безопасность SEH
 
 Каждый кросс-DLL-вызов между хостом и плагином выполняется внутри блока `__try / __except` на стороне хоста. Криво ведущий себя плагин, который разыменовывает устаревший указатель, делит на ноль или иным образом падает внутри SDK-вызова, получает запись в лог об ошибке — процесс хоста при этом **не** падает, игра продолжает работать, и пользователь может продолжать пользоваться остальными плагинами.
 
@@ -704,7 +834,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. Типичные подводные камни
+## 18. Типичные подводные камни
 
 Короткий список того, на что натыкаются авторы плагинов при первой интеграции. Большая часть пунктов уже задокументирована выше — здесь они собраны как чек-лист.
 
@@ -719,7 +849,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. Краткий справочник по сервисам
+## 19. Краткий справочник по сервисам
 
 Однострочное описание каждого публичного метода каждого сервиса. Полные сигнатуры типов и заметки по использованию ищите в разделах выше.
 
@@ -841,9 +971,17 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | Однострочные хелперы подписки |
 | `Unsubscribe(token)` | — | Ручное освобождение (деструктор всё равно делает это автоматически) |
 
+### OverlayService
+| Метод | Возвращает | Назначение |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | Запросить включение entity со state `EntityState::Useless` в `EntitiesService.Enumerate` |
+| `SetWantsOverlayInput(enable)` | — | Попросить overlay ловить клики мыши вместо click-through |
+
+Оба идемпотентны, per-plugin, OR-агрегируются с хостом + другими плагинами, авто-чистка при Disable/Unload. См. секцию 13 для полного паттерна (включая caveat про background-draw-list для map-picker плагинов).
+
 ---
 
-## 19. Версионирование
+## 20. Версионирование
 
 `PluginAbi.h` определяет:
 
@@ -867,7 +1005,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. Примеры плагинов
+## 21. Примеры плагинов
 
 Четыре плагина в репозитории спроектированы так, чтобы их читали как документацию:
 

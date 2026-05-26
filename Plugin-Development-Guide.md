@@ -149,6 +149,7 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +169,7 @@ At a glance — what each service is for:
 | `MemoryService`     | RPM primitives — only when no higher-level call fits |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — map-picker friendly |
 
 `ctx()` is valid from the moment the host calls `OnEnable` until `OnDisable` returns. Do not cache `ctx()` across hot-reloads or DLL unload boundaries.
 
@@ -604,7 +606,134 @@ See `Plugins/ExamplePlugin/examples/ExampleEvents.h` for the full pattern.
 
 ---
 
-## 13. Settings persistence
+## 13. OverlayService — input capture and sleeping entities
+
+`ctx()->Overlay` exposes two per-plugin "request flags" that change overlay-wide behavior. The host stores per-plugin state keyed by your `this` pointer and OR-aggregates it with the host's own built-in flags (main menu visibility, AutoCraft lock, host's built-in Add-Entity-from-Map picker, every other plugin's request). Auto-cleared on plugin disable/unload — a crashed or buggy plugin cannot permanently stick the overlay in a weird state.
+
+### SetIncludeSleepingEntities
+
+By default, `EntitiesService.Enumerate` and `Snapshot.Entities` hide entities with `EntityState::Useless` (the host's "sleeping" filter that drops far-away dormant monsters / NPCs / chests). This keeps the per-frame snapshot cost bounded — typical area has hundreds of Useless entities the plugin doesn't care about.
+
+For map-picker UIs and debug viewers that need the full entity pool of the area (so the user can click on an entity that isn't yet active), turn the filter off:
+
+```cpp
+ctx()->Overlay.SetIncludeSleepingEntities(true);
+// Now ctx()->Entities.Enumerate sees Useless entities too.
+// Entity::IsSleeping marks specifically those that came from the host's
+// separate SleepingEntities collection (orthogonal to EntityState::Useless).
+```
+
+**Cost:** roughly +5–15% snapshot CPU per frame while enabled. Leave OFF unless you need it.
+
+### SetWantsOverlayInput
+
+The overlay window is normally **click-through** (`WS_EX_TRANSPARENT`): every mouse click passes straight to the game underneath. This is the right default for read-only overlays (radar, health bars, DPS readouts) — the player keeps playing without noticing the overlay.
+
+The moment your plugin wants the user to **click on something inside the overlay** — confirm a popup, pick an entity on the map, drag a marker — that default breaks. `SetWantsOverlayInput(true)` asks the host to start consuming mouse clicks where your ImGui windows cover them:
+
+```cpp
+ctx()->Overlay.SetWantsOverlayInput(true);
+// ...
+// When done (user picked, closed popup, pressed Escape):
+ctx()->Overlay.SetWantsOverlayInput(false);
+```
+
+The host's per-frame logic claims clicks ONLY where the cursor is over a visible ImGui window — anywhere else, click-through is preserved so the player can still move/attack/loot around your popup.
+
+**Scope (important):**
+
+- **Mouse buttons (LMB/RMB):** YES — gated by this flag.
+- **Mouse position / hover:** ALWAYS works regardless. Hover tooltips don't need this flag.
+- **Keyboard:** ALWAYS reaches the plugin via the host's WindowProc, independent of this flag. `ImGui::IsKeyPressed(ImGuiKey_Escape)` works either way.
+
+### Background-draw-list caveat — READ THIS for map-picker plugins
+
+If you draw clickable markers via `ImGui::GetBackgroundDrawList()` (typical for radar / large-map overlays), the background draw list has no ImGui window backing it. The host's hit-test walks `ctx->Windows`, finds nothing under the cursor, and re-enables click-through — your markers are visible but unclickable.
+
+The fix: open a real ImGui window covering your picker area and put an `ImGui::InvisibleButton` inside it. The window is what the host hit-tests; the InvisibleButton gives you `ImGui::IsItemClicked()` for click detection. Sketch:
+
+```cpp
+auto snap = ctx()->Game.GetSnapshot();
+ImVec2 screenSize{(float)snap.ScreenWidth, (float)snap.ScreenHeight};
+
+ImGui::SetNextWindowPos({0, 0});
+ImGui::SetNextWindowSize(screenSize);
+ImGui::Begin("##picker", nullptr,
+    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoTitleBar |
+    ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoResize    |
+    ImGuiWindowFlags_NoScrollbar);
+
+ImGui::InvisibleButton("##picker_hit", screenSize);
+bool clickedThisFrame = ImGui::IsItemClicked();
+
+// Draw markers via ImGui::GetForegroundDrawList() (or GetWindowDrawList()):
+ImDrawList* dl = ImGui::GetForegroundDrawList();
+ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(tgt.X, tgt.Y, 0.f, sx, sy)) {
+        ImVec2 mp = ImGui::GetMousePos();
+        bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
+        dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
+        if (clickedThisFrame && hovered) {
+            // user picked this POI
+        }
+    }
+    return true;
+});
+ImGui::End();
+```
+
+Smaller windows covering just the picker region work the same way — the host doesn't care about size, only that some window is under the cursor.
+
+### Worked example — Add POI from Map
+
+```cpp
+class RadarPlugin : public PluginSDK::Plugin {
+    bool m_pickerMode = false;
+
+    void DrawUI() override {
+        if (!ctx()->Game.IsInGame()) return;
+        ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
+
+        // Hotkey toggle. Keyboard reaches the plugin regardless of capture
+        // state, so this works even when overlay is click-through.
+        if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
+            m_pickerMode = !m_pickerMode;
+            ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
+            ctx()->Overlay.SetWantsOverlayInput     (m_pickerMode);
+        }
+        if (m_pickerMode && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            m_pickerMode = false;
+            ctx()->Overlay.SetIncludeSleepingEntities(false);
+            ctx()->Overlay.SetWantsOverlayInput     (false);
+        }
+
+        if (!m_pickerMode) return;
+        // ... picker UI (see Background-draw-list caveat above for the
+        //     ImGui::Begin + InvisibleButton pattern).
+    }
+
+    void OnDisable() override {
+        // Belt-and-braces. The host also clears flags on disable, but
+        // explicit cleanup keeps state consistent if any synchronous frame
+        // fires between OnDisable and the PluginManager bookkeeping.
+        ctx()->Overlay.SetIncludeSleepingEntities(false);
+        ctx()->Overlay.SetWantsOverlayInput     (false);
+    }
+};
+```
+
+### Lifecycle and aggregation
+
+- Both flags are **idempotent** — calling `Set(true)` twice in a row is a no-op the second time, counter not double-incremented.
+- Both are **OR-aggregated** with the host's own state and every other plugin's flag. Multiple plugins in picker mode simultaneously coexist fine.
+- The host **auto-clears** all of a plugin's flags when the plugin is disabled (via Plugins tab, crash-disable, or shutdown). A crash mid-frame won't permanently stick the overlay in capture mode — but well-behaved plugins still pair their on/off calls so other plugins and the game stay responsive in between.
+- **Latency:** a Set call updates the flag synchronously, but the effective behavior change manifests on the next host frame (overlay input) or next GameClient worker tick (sleeping entities). Sub-frame, unobservable.
+- All methods are **safe to call from any thread**.
+
+---
+
+## 14. Settings persistence
 
 Convention: `<plugin directory>/config/settings.json`. `Directory()` returns the absolute UTF-8 path to your plugin folder.
 
@@ -647,7 +776,7 @@ For structured data (nested objects, arrays), vendor a real JSON library in your
 
 ---
 
-## 14. Logging
+## 15. Logging
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -663,7 +792,7 @@ Internally the convenience methods emit the strings `"Debug"`, `"Info"`, `"Warni
 
 ---
 
-## 15. Memory (power user)
+## 16. Memory (power user)
 
 Direct memory primitives. **Prefer the high-level services** wherever possible — they understand offsets, handle ABI changes, and are SEH-safe. Direct memory reads are appropriate only when no higher-level call exists for what you need.
 
@@ -694,7 +823,7 @@ If you find yourself reaching for these often, ask whether the data you need bel
 
 ---
 
-## 16. Bridge / SEH safety
+## 17. Bridge / SEH safety
 
 Every cross-DLL call between the host and a plugin runs inside an `__try / __except` block on the host side. A misbehaving plugin that dereferences a stale pointer, divides by zero, or otherwise faults inside an SDK call gets a logged error — the host process does **not** crash, the game keeps running, and the user can keep using other plugins.
 
@@ -704,7 +833,7 @@ The host can deal with a buggy plugin. It can't deal with a hung plugin DLL — 
 
 ---
 
-## 17. Common pitfalls
+## 18. Common pitfalls
 
 A short list of things plugin authors hit when first integrating. Most of these are documented inline above; collected here as a checklist.
 
@@ -719,7 +848,7 @@ A short list of things plugin authors hit when first integrating. Most of these 
 
 ---
 
-## 18. Service quick reference
+## 19. Service quick reference
 
 One-line summary of every public method on every service. Use the prose sections above for the full type signatures and usage notes.
 
@@ -841,9 +970,17 @@ One-line summary of every public method on every service. Use the prose sections
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | One-line subscribe helpers |
 | `Unsubscribe(token)` | — | Manual release (destructor auto-releases anyway) |
 
+### OverlayService
+| Method | Returns | Purpose |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | Opt into receiving `EntityState::Useless` entities in `EntitiesService.Enumerate` |
+| `SetWantsOverlayInput(enable)` | — | Ask the overlay to capture mouse clicks instead of being click-through |
+
+Both are idempotent, per-plugin, OR-aggregated with host + other plugins, auto-cleared on Disable/Unload. See section 13 for the full pattern (including the background-draw-list caveat for map-picker plugins).
+
 ---
 
-## 19. Versioning
+## 20. Versioning
 
 `PluginAbi.h` defines:
 
@@ -867,7 +1004,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. Sample plugins
+## 21. Sample plugins
 
 Four plugins in the repo are designed to be read as documentation:
 
