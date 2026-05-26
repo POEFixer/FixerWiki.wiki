@@ -150,6 +150,7 @@ struct Context {
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // фляги жизни/маны + талисманы: заряды, usable, active
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -170,6 +171,7 @@ struct Context {
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — для map-picker UI |
+| `FlasksService`     | Фляги жизни/маны + талисманы — заряды, `Usable`, `Active`, расход за использование, число модов |
 
 `ctx()` валиден с момента вызова хостом `OnEnable` до возврата из `OnDisable`. Не кэшируйте `ctx()` между горячими перезагрузками или выгрузками DLL.
 
@@ -397,6 +399,54 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 ```
 
 Если вам нужны адреса компонентов внутреннего предмета напрямую (например, чтобы вызвать `ctx()->Components.ReadStack(...)` или обойти сокеты), используйте `Entities.GetWorldItemInner` из раздела 7.
+
+### Фляги и талисманы
+
+`ctx()->Flasks` — это удобное представление над поясом утилит (`Inventory[12]`): он собирает заряды каждой фляги/талисмана, состояние активности и расход за использование, чтобы вам не пришлось вручную сшивать компонент Charges, баффы игрока и сетку инвентаря.
+
+```cpp
+// Фляга жизни = слот 0, фляга маны = слот 1.
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    ctx()->Log.Info((f->Name + " " +
+        std::to_string(f->ChargesCurrent) + "/" +
+        std::to_string(f->PerUseEffective) +
+        (f->Usable ? " [usable]" : " [empty]") +
+        (f->Active ? " [active]" : "")).c_str());
+}
+
+// Талисманы = слоты 0..2.
+for (const auto& c : ctx()->Flasks.AllCharms()) {
+    if (!c.Valid) continue;            // пустой слот пояса
+    // c.Name, c.ChargesCurrent, c.Active, ...
+}
+```
+
+`GetFlask(slot)` / `GetCharm(slot)` возвращают `std::nullopt`, когда слот вне диапазона или вы не в игре; надетый, но пустой слот возвращает значение с `Valid == false`. `AllFlasks()` / `AllCharms()` всегда возвращают `FlaskSlotCount()` / `CharmSlotCount()` элементов (2 / 3 в POE2), включая пустые, поэтому вы можете индексировать по позиции в поясе.
+
+| Поле `Flask` | Значение |
+|---|---|
+| `ChargesCurrent`  | Текущий запас зарядов |
+| `PerUseBase`      | Сколько зарядов тратит одно использование (без учёта модов) |
+| `PerUseEffective` | `PerUseBase` с учётом собственных модов фляги «increased charges used» |
+| `Usable`          | `PerUseBase > 0 && ChargesCurrent >= PerUseEffective` |
+| `Active`          | Бафф фляги сейчас активен (берётся из баффов игрока) |
+| `IsLife` / `IsMana` | Тип фляги (оба false = будущая утилитарная фляга) |
+| `Name` / `BaseType` / `Path` | Отображаемое имя (уникальное → откат к базовому), базовый тип, путь в метаданных |
+| `EntityAddress`   | Сущность предмета — передайте в `ReadItemMods`, чтобы получить список модов |
+| `ModCount`        | Подсказка о том, сколько модов несёт предмет |
+
+`Charm` имеет те же поля за вычетом `PerUseEffective`, `Usable`, `IsLife`, `IsMana`.
+
+**Чтение списка модов.** Моды фляг/талисманов не встроены — `ModCount` лишь подсказка. За реальными аффиксами передайте `EntityAddress` в ридер модов инвентаря из предыдущего подраздела:
+
+```cpp
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    PluginSDK::ItemMods mods = ctx()->Inventory.ReadItemMods(f->EntityAddress);
+    for (const auto& m : mods.ExplicitMods) { /* m.AffixName, m.StatKey, m.Value0 */ }
+}
+```
+
+**Ограничение.** `PerUseEffective` учитывает только *собственные* моды фляги «increased charges used». Общеигровой пассивный стат `flask_charges_used_positive_percentage` пока не складывается, поэтому `PerUseEffective` может занижать значение, когда пассивка повышает расход зарядов. `ChargesCurrent`, `Active` и список модов — точные.
 
 ---
 
@@ -978,6 +1028,18 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `SetWantsOverlayInput(enable)` | — | Попросить overlay ловить клики мыши вместо click-through |
 
 Оба идемпотентны, per-plugin, OR-агрегируются с хостом + другими плагинами, авто-чистка при Disable/Unload. См. секцию 13 для полного паттерна (включая caveat про background-draw-list для map-picker плагинов).
+
+### FlasksService
+| Метод | Возвращает | Назначение |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | Фляга жизни/маны по слоту пояса (0=жизнь, 1=мана); `nullopt` вне диапазона или вне игры |
+| `GetCharm(slot)` | `std::optional<Charm>` | Талисман по слоту пояса (0..2); `nullopt` вне диапазона или вне игры |
+| `AllFlasks()` | `std::vector<Flask>` | Все слоты фляг, включая пустые (`FlaskSlotCount()` элементов) |
+| `AllCharms()` | `std::vector<Charm>` | Все слоты талисманов, включая пустые (`CharmSlotCount()` элементов) |
+| `FlaskSlotCount()` | `int32_t` | Количество слотов фляг (2 в POE2) |
+| `CharmSlotCount()` | `int32_t` | Количество слотов талисманов (3 в POE2) |
+
+Таблицы полей `Flask` / `Charm` и ограничение `PerUseEffective` см. в разделе 8 («Фляги и талисманы»).
 
 ---
 

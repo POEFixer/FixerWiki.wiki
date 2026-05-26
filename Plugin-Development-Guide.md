@@ -150,6 +150,7 @@ struct Context {
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -170,6 +171,7 @@ At a glance — what each service is for:
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — map-picker friendly |
+| `FlasksService`     | Life/mana flasks + charms — charges, `Usable`, `Active`, per-use, mod count |
 
 `ctx()` is valid from the moment the host calls `OnEnable` until `OnDisable` returns. Do not cache `ctx()` across hot-reloads or DLL unload boundaries.
 
@@ -397,6 +399,54 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 ```
 
 If you need the inner item's component addresses directly (e.g. to call `ctx()->Components.ReadStack(...)` or walk sockets), use `Entities.GetWorldItemInner` from section 7 instead.
+
+### Flasks & charms
+
+`ctx()->Flasks` is a convenience view over the utility belt (`Inventory[12]`) — it bundles each flask/charm's charges, active state, and per-use cost so you don't have to stitch together the Charges component, the player's Buffs, and the inventory grid yourself.
+
+```cpp
+// Life flask = slot 0, mana flask = slot 1.
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    ctx()->Log.Info((f->Name + " " +
+        std::to_string(f->ChargesCurrent) + "/" +
+        std::to_string(f->PerUseEffective) +
+        (f->Usable ? " [usable]" : " [empty]") +
+        (f->Active ? " [active]" : "")).c_str());
+}
+
+// Charms = slots 0..2.
+for (const auto& c : ctx()->Flasks.AllCharms()) {
+    if (!c.Valid) continue;            // empty belt slot
+    // c.Name, c.ChargesCurrent, c.Active, ...
+}
+```
+
+`GetFlask(slot)` / `GetCharm(slot)` return `std::nullopt` when out of range or not in game; an equipped-but-empty slot returns a value with `Valid == false`. `AllFlasks()` / `AllCharms()` always return `FlaskSlotCount()` / `CharmSlotCount()` entries (2 / 3 on POE2), including the empty ones, so you can index by belt position.
+
+| `Flask` field | Meaning |
+|---|---|
+| `ChargesCurrent`  | Charges currently stored |
+| `PerUseBase`      | Charges a single use costs (raw) |
+| `PerUseEffective` | `PerUseBase` after the flask's own "increased charges used" mods |
+| `Usable`          | `PerUseBase > 0 && ChargesCurrent >= PerUseEffective` |
+| `Active`          | The flask's buff is currently up (from the player's Buffs) |
+| `IsLife` / `IsMana` | Flask type (both false = a future utility flask) |
+| `Name` / `BaseType` / `Path` | Display name (unique → base fallback), base type, metadata path |
+| `EntityAddress`   | Item entity — pass to `ReadItemMods` for the mod list |
+| `ModCount`        | Hint for how many mods the item carries |
+
+`Charm` has the same fields minus `PerUseEffective`, `Usable`, `IsLife`, `IsMana`.
+
+**Reading the mod list.** Flask/charm mods are not inlined — `ModCount` is just a hint. For the actual affixes, pass `EntityAddress` to the inventory mod reader from the previous subsection:
+
+```cpp
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    PluginSDK::ItemMods mods = ctx()->Inventory.ReadItemMods(f->EntityAddress);
+    for (const auto& m : mods.ExplicitMods) { /* m.AffixName, m.StatKey, m.Value0 */ }
+}
+```
+
+**Limitation.** `PerUseEffective` applies only the flask's *own* "increased charges used" mods. The player-wide passive stat `flask_charges_used_positive_percentage` is not folded in yet, so `PerUseEffective` can under-count when a passive boosts charges used. `ChargesCurrent`, `Active`, and the mod list are exact.
 
 ---
 
@@ -977,6 +1027,18 @@ One-line summary of every public method on every service. Use the prose sections
 | `SetWantsOverlayInput(enable)` | — | Ask the overlay to capture mouse clicks instead of being click-through |
 
 Both are idempotent, per-plugin, OR-aggregated with host + other plugins, auto-cleared on Disable/Unload. See section 13 for the full pattern (including the background-draw-list caveat for map-picker plugins).
+
+### FlasksService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | Life/mana flask by belt slot (0=life, 1=mana); `nullopt` out of range or not in game |
+| `GetCharm(slot)` | `std::optional<Charm>` | Charm by belt slot (0..2); `nullopt` out of range or not in game |
+| `AllFlasks()` | `std::vector<Flask>` | Every flask slot incl. empty (`FlaskSlotCount()` entries) |
+| `AllCharms()` | `std::vector<Charm>` | Every charm slot incl. empty (`CharmSlotCount()` entries) |
+| `FlaskSlotCount()` | `int32_t` | Number of flask slots (2 on POE2) |
+| `CharmSlotCount()` | `int32_t` | Number of charm slots (3 on POE2) |
+
+See section 8 ("Flasks & charms") for the `Flask` / `Charm` field tables and the `PerUseEffective` limitation.
 
 ---
 
