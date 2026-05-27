@@ -19,7 +19,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
                   HostAbi  (pure-C ABI, POD structs only)
                          │
                          ▼  SEH-wrapped on the host side
-   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (12 files)
                          │
                          ▼
                    GameClient + GameLibrary
@@ -95,6 +95,8 @@ Plugins/YourPlugin/
 
 `Directory()` returns an absolute, UTF-8 path rooted at the host EXE directory — don't prepend the EXE path yourself. The directory string is owned by value inside `PluginSDK::Plugin`, so it survives the host's container reallocations and reload cycles without lifetime concerns.
 
+For filesystem operations, prefer **`DirectoryPath()`** over `Directory()`. `DirectoryPath()` returns a `std::filesystem::path` built through an explicit UTF-8→wide conversion. Passing the raw `Directory()` string into `std::filesystem::path` or `std::ifstream` lets the system ANSI codepage reinterpret the bytes, so a host installed under a Cyrillic/CJK user folder produces a mangled path and your config writes land outside the plugin folder. Use `Directory()` for display and logging; use `DirectoryPath()` whenever you build a path or open a file.
+
 If you want to draw ImGui, also add these to `<ClCompile>` (the host links them too, but plugin-side ImGui is per-DLL):
 
 ```
@@ -135,7 +137,7 @@ The host also calls `GetSDKVersion()` (defined on the base, do NOT override) imm
 
 ## 5. The Context
 
-`ctx()` returns `const PluginSDK::Context*`, an aggregate of 10 services:
+`ctx()` returns `const PluginSDK::Context*`, an aggregate of 12 services:
 
 ```cpp
 struct Context {
@@ -262,6 +264,44 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 ```
 
 A `Valid` flag on every returned struct lets you handle "component address was 0 / read failed" without exceptions. If you already have the parent struct (`Life`, `Mods`, …), access its fields directly rather than calling the helper again — the helper re-reads the component each time.
+
+### ActiveSkill fields
+
+`EnumerateActiveSkills(actorAddr)` returns one `ActiveSkill` per granted/socketed skill on the entity's `Actor`. Beyond `Name`, the struct carries cooldown state and a decoded gem-socket descriptor:
+
+| Field | Meaning |
+|---|---|
+| `Name` | Skill internal name |
+| `CurrentSize` / `TotalUses` / `UseStage` | Stage / use counters (raw) |
+| `CastType` | Raw cast-type id |
+| `TotalCooldownMs` | Full cooldown duration, milliseconds |
+| `CanBeUsed` | Host "usable right now" flag |
+| `MaxUses` | Cooldown charges the skill has (`0` = not cooldown-bound) |
+| `TotalActiveCooldowns` | Charges currently on cooldown. **Remaining uses = `MaxUses - TotalActiveCooldowns`** when `MaxUses > 0`. |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | Raw DAT-row addresses — pass to `ctx()->Memory.Read*` for deeper skill data. |
+| `EquipmentInfoPacked` | Raw packed gem/socket word (decoded into `Equipment`, below). |
+
+The packed word is decoded for you into `skill.Equipment`:
+
+| `Equipment` field | Meaning |
+|---|---|
+| `GemNameHash` | Upper 16 bits — gem identity hash |
+| `InventorySlot` | 1-based equipment slot the gem sits in |
+| `LinkIndex` | Link-group index within the item |
+| `SocketIndex` | Socket index within the link group |
+| `UnknownFlag` / `CanBeOnPlayerItem` | Residual flags (bit layout in `PluginSDK.h`) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — where the gem sits
+}
+```
 
 ### Entity fields
 
@@ -785,7 +825,7 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ## 14. Settings persistence
 
-Convention: `<plugin directory>/config/settings.json`. `Directory()` returns the absolute UTF-8 path to your plugin folder.
+Convention: `<plugin directory>/config/settings.json`. `Directory()` returns the absolute UTF-8 path to your plugin folder; for file operations use `DirectoryPath()` (a UTF-8-safe `std::filesystem::path` — see §3).
 
 For trivial settings, a hand-rolled JSON writer works fine and keeps the DLL self-contained. See `Plugins/Radar/src/RadarSettings.h` for a working example. The skeleton:
 
@@ -794,9 +834,8 @@ struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::string& directory) const {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Save(const std::filesystem::path& dir) const {
+        std::filesystem::path p = dir / "config" / "settings.json";
         std::error_code ec;
         std::filesystem::create_directories(p.parent_path(), ec);
         std::ofstream out(p);
@@ -807,17 +846,16 @@ struct MySettings {
         out << "}\n";
     }
 
-    void Load(const std::string& directory) {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Load(const std::filesystem::path& dir) {
+        std::filesystem::path p = dir / "config" / "settings.json";
         if (!std::filesystem::exists(p)) return;
         // ... parse ...
     }
 };
 
-// In your plugin:
-void OnEnable(bool) override   { m_settings.Load(Directory()); }
-void SaveSettings() override   { m_settings.Save(Directory()); }
+// In your plugin — pass DirectoryPath() (UTF-8-safe fs::path), NOT Directory():
+void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
+void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
 ```
 
 For structured data (nested objects, arrays), vendor a real JSON library in your plugin folder. The host doesn't impose a choice.
@@ -933,7 +971,7 @@ One-line summary of every public method on every service. Use the prose sections
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component (see §7 for the ActiveSkill field table) |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |

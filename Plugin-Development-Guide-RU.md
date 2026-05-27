@@ -19,7 +19,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
                   HostAbi  (pure-C ABI, POD structs only)
                          │
                          ▼  SEH-wrapped on the host side
-   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (12 files)
                          │
                          ▼
                    GameClient + GameLibrary
@@ -95,6 +95,8 @@ Plugins/YourPlugin/
 
 `Directory()` возвращает абсолютный UTF-8 путь, выровненный относительно директории EXE хоста — не нужно склеивать его с путём к EXE самостоятельно. Строка каталога хранится по значению внутри `PluginSDK::Plugin`, поэтому она переживает перевыделения контейнеров хоста и циклы перезагрузки без проблем со временем жизни.
 
+Для операций с файловой системой предпочитайте **`DirectoryPath()`**, а не `Directory()`. `DirectoryPath()` возвращает `std::filesystem::path`, построенный через явную конвертацию UTF-8→wide. Передача сырой строки `Directory()` в `std::filesystem::path` или `std::ifstream` приводит к тому, что системная ANSI-кодовая страница переинтерпретирует байты, — и при установке хоста в папку с кириллицей/CJK путь искажается, а запись конфига уходит мимо папки плагина. Используйте `Directory()` для отображения и логов; используйте `DirectoryPath()`, когда строите путь или открываете файл.
+
 Если вы хотите рисовать через ImGui, добавьте также в `<ClCompile>` (хост их тоже линкует, но ImGui на стороне плагина свой для каждой DLL):
 
 ```
@@ -135,7 +137,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 10 сервисов:
+`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 12 сервисов:
 
 ```cpp
 struct Context {
@@ -262,6 +264,44 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 ```
 
 Флаг `Valid` в каждой возвращаемой структуре позволяет обрабатывать ситуации «адрес компонента был 0 / чтение не удалось» без исключений. Если у вас уже есть родительская структура (`Life`, `Mods`, …), обращайтесь к её полям напрямую вместо повторного вызова хелпера — каждый хелпер заново перечитывает компонент.
+
+### Поля ActiveSkill
+
+`EnumerateActiveSkills(actorAddr)` возвращает по одному `ActiveSkill` на каждый дарованный/вставленный навык компонента `Actor` сущности. Помимо `Name`, структура несёт состояние перезарядки и декодированный дескриптор гнезда камня:
+
+| Поле | Значение |
+|---|---|
+| `Name` | Внутреннее имя навыка |
+| `CurrentSize` / `TotalUses` / `UseStage` | Счётчики стадий / использований (сырые) |
+| `CastType` | Сырой id типа применения |
+| `TotalCooldownMs` | Полная длительность перезарядки, миллисекунды |
+| `CanBeUsed` | Флаг хоста «можно применить сейчас» |
+| `MaxUses` | Сколько зарядов перезарядки у навыка (`0` = не привязан к КД) |
+| `TotalActiveCooldowns` | Зарядов сейчас на перезарядке. **Осталось применений = `MaxUses - TotalActiveCooldowns`** при `MaxUses > 0`. |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | Сырые адреса строк DAT — передавайте в `ctx()->Memory.Read*` для более глубоких данных навыка. |
+| `EquipmentInfoPacked` | Сырое упакованное слово камня/сокета (декодируется в `Equipment`, ниже). |
+
+Упакованное слово декодируется за вас в `skill.Equipment`:
+
+| Поле `Equipment` | Значение |
+|---|---|
+| `GemNameHash` | Старшие 16 бит — хеш идентичности камня |
+| `InventorySlot` | 1-based слот экипировки, где находится камень |
+| `LinkIndex` | Индекс группы линков внутри предмета |
+| `SocketIndex` | Индекс сокета внутри группы линков |
+| `UnknownFlag` / `CanBeOnPlayerItem` | Остаточные флаги (битовая раскладка в `PluginSDK.h`) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — где сидит камень
+}
+```
 
 ### Поля Entity
 
@@ -786,7 +826,7 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ## 14. Сохранение настроек
 
-Соглашение: `<plugin directory>/config/settings.json`. `Directory()` возвращает абсолютный UTF-8 путь к папке вашего плагина.
+Соглашение: `<plugin directory>/config/settings.json`. `Directory()` возвращает абсолютный UTF-8 путь к папке вашего плагина; для файловых операций используйте `DirectoryPath()` (UTF-8-safe `std::filesystem::path` — см. §3).
 
 Для тривиальных настроек подойдёт самописный JSON-писатель — это сохраняет DLL самодостаточным. Рабочий пример смотрите в `Plugins/Radar/src/RadarSettings.h`. Скелет:
 
@@ -795,9 +835,8 @@ struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::string& directory) const {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Save(const std::filesystem::path& dir) const {
+        std::filesystem::path p = dir / "config" / "settings.json";
         std::error_code ec;
         std::filesystem::create_directories(p.parent_path(), ec);
         std::ofstream out(p);
@@ -808,17 +847,16 @@ struct MySettings {
         out << "}\n";
     }
 
-    void Load(const std::string& directory) {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Load(const std::filesystem::path& dir) {
+        std::filesystem::path p = dir / "config" / "settings.json";
         if (!std::filesystem::exists(p)) return;
         // ... parse ...
     }
 };
 
-// In your plugin:
-void OnEnable(bool) override   { m_settings.Load(Directory()); }
-void SaveSettings() override   { m_settings.Save(Directory()); }
+// В вашем плагине — передавайте DirectoryPath() (UTF-8-safe fs::path), НЕ Directory():
+void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
+void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
 ```
 
 Для структурированных данных (вложенные объекты, массивы) подключите к папке плагина настоящую JSON-библиотеку. Хост не навязывает выбор.
@@ -934,7 +972,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Структура компонента | 21 ридер — по одному на каждый тип компонента |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Активные баффы на сущности |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скиллы из компонента `Actor` |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скиллы из компонента `Actor` (см. §7 — таблица полей ActiveSkill) |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Статы от предметов и баффов |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Модификаторы, доступные из компонента `Mods` |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Удобные процентные хелперы |
