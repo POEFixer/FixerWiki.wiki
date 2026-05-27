@@ -816,7 +816,7 @@ Create custom collections of maps for tracking specific strategies (e.g., "Farmi
 
 ## 12. Hotkeys (Custom Hotkeys)
 
-The **Hotkeys** tab is a powerful automation and macro system that allows you to create complex behaviors, auto-aim scripts, and reaction-based triggers. It is divided into two main sections: **Custom Hotkeys** and **System Hotkeys**.
+The **Hotkeys** tab is a powerful automation and macro system that allows you to create complex behaviors, auto-aim scripts, and reaction-based triggers. It has three subtabs: **Custom Hotkeys** (manual macros), **Skills** (per-skill action sequences), and **System Hotkeys** (built-in shortcuts).
 
 ### Custom Hotkeys
 
@@ -892,6 +892,35 @@ You can add multiple actions to a single hotkey. They execute in sequence or loo
         -   **Hold Time:** How long to track the target.
         -   **Debug Mode:** Draws a red circle (radius) and white text (entity metadata) in the overlay.
         -   **Scan All:** Ignores standard filters and targets everything (for testing).
+
+### Skills (Skill Action System)
+
+A second subtab of **Hotkeys** (alongside Custom Hotkeys) for building per-skill macros. You bind a **Global Key** to a sequence; pressing it runs a configurable tree of **Skill Actions** (key presses, delays, cooldown / cast-time waits, mouse targeting, conditional blocks, …) with in-game verification and a global **Esc** abort. Sequences are organized into groups and can be exported / imported.
+
+#### Charged Skill action
+
+Holds a channeling skill's key until a buff reaches a target charge count, then releases — useful for skills like **Snipe** that build up stages while the key is held.
+
+-   **Buff name:** the buff to watch — the **"Chg"** column in *Debug → Buffs* (e.g. `channelling_seconds_70`). A **From buffs** picker lists your current buffs with their charge counts; a partial name also matches (the game appends a per-gem suffix to gem-sourced buffs).
+-   **Charges `< > =` Value:** release the key the moment `(buff charges) <op> value` becomes true. Use `>` or `=` to build up; `<` is for buffs that *decay*.
+-   **Max hold ms:** safety timeout (default 6000). If the buff never reaches the target, the key is released anyway and the sequence continues.
+-   **While charging:**
+    -   *Block (wait)* — hold here until charged (or timeout), then continue with the next action.
+    -   *Continue (bg)* — keep running the following actions while the key stays held; it releases in the background the moment the buff charges.
+-   **Use custom key:** by default it holds the sequence's skill key; enable this to hold a different key.
+
+<!-- screenshot placeholder -->
+
+#### Targeting by monster debuff
+
+The **Mouse Move** action and the **Monster** / **Player** conditional blocks can filter targets by a buff/debuff on the *target itself*, combined with the existing Rarity / HP / distance filters:
+
+-   **Buff name** + **Has / Lacks:** match only entities that have (or do **not** have) the named buff/debuff.
+-   **Charges `< > =`:** optionally require the buff to be at a certain stack count.
+
+Example: *Mouse Move → Monster, Rarity = Rare, **Has** debuff "X", Hold-and-continue → (child) press your skill* homes the cursor only onto a Rare monster that carries that debuff and uses the skill on it.
+
+<!-- screenshot placeholder -->
 
 ### System Hotkeys
 
