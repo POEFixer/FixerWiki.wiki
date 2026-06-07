@@ -245,6 +245,7 @@ auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            /
 auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
 auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
 auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+auto mmods  = ctx()->Components.EnumerateMonsterMods(e.Components.OMP);        // std::vector<MonsterMod>
 ```
 
 Convenience helpers (one-shot — they internally call `Read*` for you):
@@ -261,6 +262,20 @@ bool  open   = ctx()->Components.IsChestOpened(e.Components.Chest);
 std::string name = ctx()->Components.GetPlayerName(e.Components.Player);
 float wx, wy, wz;
 if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
+```
+
+**Detecting a monster's modifiers at spawn** — `EnumerateMonsterMods` reads a monster's rolled mods straight from its `ObjectMagicProperties` component (`Components.OMP`), so you can identify it the instant it appears, *before* any related buff (e.g. `abyss_lightless_well_immune_XX`) is applied. Each `MonsterMod` exposes `Id` / `Name` / `Metadata` (the Mods.dat columns) plus `Hash16` / `Hash32`:
+
+```cpp
+bool HasAmanamuMod(const PluginSDK::Entity& e) {
+    if (!e.Components.HasOMP()) return false;
+    for (const auto& mod : ctx()->Components.EnumerateMonsterMods(e.Components.OMP)) {
+        if (mod.Id == "MonsterAbyssLightlessFaction1") return true;   // most stable key
+        if (mod.Hash32 == 0xBFDA2A36) return true;
+        if (mod.Metadata == "Metadata/Monsters/MonsterMods/LeagueAbyss/LightlessWells") return true;
+    }
+    return false;
+}
 ```
 
 A `Valid` flag on every returned struct lets you handle "component address was 0 / read failed" without exceptions. If you already have the parent struct (`Life`, `Mods`, …), access its fields directly rather than calling the helper again — the helper re-reads the component each time.
@@ -974,6 +989,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component (see §7 for the ActiveSkill field table) |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
+| `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Monster mods from an `ObjectMagicProperties` component (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; detect at spawn before any buff |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
 | `IsAlive(addr)` | `bool` | Health > 0 |
 | `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |
