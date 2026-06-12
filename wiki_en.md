@@ -786,8 +786,8 @@ See what every map contains at a glance — using the game's own icons.
 
 Filter what is shown to focus on your current goals.
 
-- **Hide Completed:** Hides maps you have already completed (search results and routed targets stay visible).
-- **Hide Inaccessible:** Hides maps that you cannot currently enter.
+- **Hide Completed:** Hides maps you have already completed — including their search lines and routes (completed Citadels remain visible as landmarks).
+- **Hide Inaccessible:** Hides maps that you cannot currently enter — including their search lines and routes.
 - **Biome Borders:** Draws a colored border around maps belonging to specific biomes — per-biome colors and visibility, adjustable thickness.
 - **Colors & Scaling:**
   - **Background/Font Colors:** Set global default colors for the map cards.
