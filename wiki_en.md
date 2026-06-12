@@ -757,60 +757,53 @@ The core feature is a highly customizable overlay that draws directly over the i
 
 ![Atlas Overlay](images/atlas_overlay.png)
 
-#### 2. Search & Navigation
+#### 2. Search & Routes
 
-Easily locate specific maps or plan your progression path.
+Easily locate specific maps and see exactly how to reach them.
 
-- **Search Maps:** A dedicated search bar allows you to type a map name (partial matches supported). The overlay will highlight matching maps.
-- **Visual Pathfinding (Draw Lines):**
-  - **Route Lines:** Draws connection lines between nodes to visualize paths.
-  - **Path Thickness:** Adjustable thickness for better visibility.
-  - **Search Lines:** Draws lines from your current position/start node to the maps matching your search query.
-  - **Citadel/Tower Lines:** Draws lines to important objectives like Citadels or Towers.
-  - **Range Sliders:** Configure the maximum distance for drawing these lines to avoid cluttering the screen.
+- **Search Maps:** A dedicated search bar allows you to type a map name (partial matches supported, comma-separated multi-search). The overlay shows only matching maps.
+- **Search in map properties:** A search term also matches a map's *content* (Breach, boss, essence, effect descriptions...) and its biome name — type "breach" to light up every revealed map carrying a Breach.
+- **Line mode** — how found maps are pointed at:
+  - **Straight line from center:** the classic dashed pointer from the screen center toward every match, with optional grid distance label, distance limit slider and edge-pinning of off-screen matches.
+  - **Route through maps:** the line follows the actual atlas connections from your nearest accessible map to the target, and a counter badge next to the map shows **how many maps you must complete before you can enter it** (0 = enterable right now). A green dot marks the map to start running. Unreachable phantom matches get no line at all.
+- **Route thickness / colors:** Both line styles are fully color- and thickness-customizable.
+- **Search Groups:** Save searches as named, toggleable groups. While a group is enabled its terms work exactly like text typed into the search box, and matching maps get lines/routes in the group's own color — keep one group for "Breach farm", another for unique maps, and flip them on/off as needed.
 
-#### 3. Display Customization
+<!-- screenshot placeholder -->
+
+#### 3. Map Content Icons
+
+See what every map contains at a glance — using the game's own icons.
+
+- **Content icons:** Each map's content (Breach, Delirium, Expedition, Ritual, Essence, bosses, corruption and more) is drawn as a row of in-game icons above the map name. Three modes: *Off*, *All maps*, or *Only hidden (fog) maps* — the latter avoids doubling the icons the game already draws on revealed maps.
+- **Tooltips:** Hover an icon to see the content's name and full effect description (in your client language).
+- **Per-type visibility:** Toggle individual content types on/off in the settings, with icon previews.
+- **Icon size:** Adjustable.
+
+<!-- screenshot placeholder -->
+
+#### 4. Display Customization
 
 Filter what is shown to focus on your current goals.
 
-- **Hide Completed:** Hides maps you have already completed (bonus objective fulfilled).
-- **Hide Inaccessible:** Hides maps that you cannot currently reach or run.
-- **Grid System:**
-  - **Show Grid:** Overlays a grid on the Atlas for easier coordinate estimation.
-  - **Skip Completed:** Removes grid cells for completed areas.
-  - **Custom Color:** Fully customizable grid line colors.
-
-#### 4. Visual Enhancements
-
-Customize the look and feel of the overlay to match your preference.
-
-- **Map Badges:** Displays icons or text badges on maps indicating their tier, biome, or specific properties.
-- **Biome Borders:** Draws a colored border around maps belonging to specific biomes.
-  - **Thickness:** Adjustable border thickness.
+- **Hide Completed:** Hides maps you have already completed (search results and routed targets stay visible).
+- **Hide Inaccessible:** Hides maps that you cannot currently enter.
+- **Biome Borders:** Draws a colored border around maps belonging to specific biomes — per-biome colors and visibility, adjustable thickness.
 - **Colors & Scaling:**
-  - **Background/Font Colors:** Set global default colors for the overlay elements.
-  - **Scale Multiplier:** Adjust the size of overlay elements (text, icons) relative to the game UI.
+  - **Background/Font Colors:** Set global default colors for the map cards.
+  - **Scale Multiplier:** Adjust the size of overlay elements relative to the game UI.
   - **Anchor Nudge:** Fine-tune the alignment of the overlay if it doesn't perfectly match the game window.
 
-#### 5. Biome & Content Management
+#### 5. Map Groups
 
-Detailed control over how specific game mechanics and regions are highlighted.
+Create custom collections of maps for tracking specific strategies (e.g., "Citadels", "Farming", "Boss Rushing").
 
-- **Biome Settings:** Toggle visibility and customize border colors for each specific biome.
-- **Content Settings:**
-  - **Badges:** Configure highlights for specific content types (e.g., Breach, Delirium, Expedition, Ritual) associated with maps.
-  - **Overrides:** For each content type, you can set custom background and font colors to make them stand out.
+- **Ctrl+Click on the Atlas:** Hold Ctrl and click any map card right on the atlas — a small picker pops up with two sections: *Map groups* (assign/remove the map) and *Search groups* (toggle the map as a search term). No need to type names.
+- **Route to group maps:** Each group has a *Route to group maps* checkbox — the overlay draws a route (with the maps-to-complete counter) to every uncompleted map of the group, in the group's own route color. Perfect for Citadels, Towers or any custom target list.
+- **Custom Groups:** Create named groups of maps; reorder, rename or delete them. Map entries are editable in place and can be copied to the clipboard with one click.
+- **Styling:** Assign unique background, font and route colors to each group for quick visual identification on the Atlas. The *Overall size* slider scales names, cards and content icons together.
 
-#### 6. Map Groups
-
-Create custom collections of maps for tracking specific strategies (e.g., "Farming", "Boss Rushing").
-
-- **Custom Groups:** Create named groups of maps.
-- **Organization:** Reorder groups, delete them, or rename them.
-- **Styling:** Assign unique background and font colors to each group for quick visual identification on the Atlas.
-- **Management:** Easily add or remove maps from a group by name.
-
-![Map Groups](images/atlas_map_groups.png)
+<!-- screenshot placeholder -->
 
 ---
 
