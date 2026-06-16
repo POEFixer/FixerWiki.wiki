@@ -31,3 +31,9 @@
 - [JA](Plugin-Development-Guide-JA)
 - [KO](Plugin-Development-Guide-KO)
 - [ZH](Plugin-Development-Guide-ZH)
+
+---
+
+**Reference**
+- [Client String Tags (EN)](PoE2_ClientString_Tags)
+- [Client String Tags (RU)](PoE2_ClientString_Tags_RU)

@@ -235,6 +235,16 @@ Welcome to the official POEFixer documentation hub. POEFixer is a comprehensive 
 
 ---
 
+## Reference
+
+Developer / data reference pages (not tied to a specific app tab).
+
+| Topic | EN | RU |
+|:------|:---|:---|
+| **Client String Tags** — dictionary of in-game UI text-formatting tags (colors, icons, `[links]`, gender conditionals) extracted from `clientstrings.json` | [EN](PoE2_ClientString_Tags) | [RU](PoE2_ClientString_Tags_RU) |
+
+---
+
 ## Feature Overview
 
 | Feature | Description | Game Support |
