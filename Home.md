@@ -239,9 +239,13 @@ Welcome to the official POEFixer documentation hub. POEFixer is a comprehensive 
 
 Developer / data reference pages (not tied to a specific app tab).
 
+### Client String Tags
+
+A complete dictionary of the markup tags Path of Exile 2 uses to format UI text — named colors (`<red>`, `<magic>`…), inline icons (`<<village_gold>>`), parametric tags (`<size:N>`, `<rgb(r,g,b)>`, `<font:'…'>`), semantic craft/value colors, gender conditionals (`<if:M>…<else>…`) and bracket links (`[Skill|Display]`). Each entry lists its purpose plus a real in-game example and the source string `Id`. Extracted from `clientstrings.json` / `clientstrings2.json` (~190 unique tags).
+
 | Topic | EN | RU |
 |:------|:---|:---|
-| **Client String Tags** — dictionary of in-game UI text-formatting tags (colors, icons, `[links]`, gender conditionals) extracted from `clientstrings.json` | [EN](PoE2_ClientString_Tags) | [RU](PoE2_ClientString_Tags_RU) |
+| **Client String Tags** | [English](PoE2_ClientString_Tags) | [Русский](PoE2_ClientString_Tags_RU) |
 
 ---
 
@@ -261,4 +265,5 @@ Developer / data reference pages (not tied to a specific app tab).
 | **Custom Hotkeys** | Advanced macro system with conditions, chains, and auto-aim | PoE 2 |
 | **Plugin System** | Native C++ DLL plugin SDK (v4) with full game data access | PoE 2 |
 | **Launcher** | Limited Windows user management for sandboxed game launching | PoE 1 and PoE 2 |
+| **Client String Tags** *(reference)* | Dictionary of in-game UI text-formatting tags — colors, icons, `[bracket links]`, gender conditionals — with rendering examples and each tag's `Id` ([EN](PoE2_ClientString_Tags) · [RU](PoE2_ClientString_Tags_RU)) | PoE 2 |
 
