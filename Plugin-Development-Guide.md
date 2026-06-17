@@ -1223,13 +1223,13 @@ void OnEnable(bool) override {
 
 Four plugins in the repo are designed to be read as documentation:
 
-- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — broad-surface showcase. One plugin that touches almost every service, organized as 11 `examples/Example*.h` sub-files (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) plus a coverage summary banner. Read this when you want to see how a service is *used*, in context.
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — broad-surface showcase. One plugin that touches almost every service, organized as one `examples/*.h` per SDK area (Buffs, Entities, Inventory, Flasks, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log, Skills, and Prices) plus a coverage summary banner. Read this when you want to see how a service is *used*, in context — e.g. the **Prices** tab is the canonical price-fetching demo (§14).
 
 - **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — focused real-world example. ~200 lines. A radar overlay built entirely on the public SDK — no offsets, no raw memory reads. Renders the walkable map plus per-entity dots via `Render.GridToLargeMap`. Read this when you want to see the *minimum* code for a particular outcome.
 
 - **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — kill/chest/death tracker. SQLite + sprite atlas + per-area state. Shows how to ship persistence, vendored data files, and an overlay all in one DLL.
 
-- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe.ninja price overlay. HTTP fetch (Exchange API) + inventory scan + per-item pricing. Shows network code, third-party data ingestion, and inventory iteration in a real workflow.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe2scout price overlay. Prices inventory + ground items through the shared host price service (`ctx()->Prices`, §14) — no network code of its own — plus a per-Runeshape rewards window (`ctx()->Runeshape`, §15). Shows real-world inventory iteration and pricing built on host data services.
 
 
 ---
