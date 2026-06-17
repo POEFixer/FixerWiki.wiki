@@ -137,7 +137,7 @@ The host also calls `GetSDKVersion()` (defined on the base, do NOT override) imm
 
 ## 5. The Context
 
-`ctx()` returns `const PluginSDK::Context*`, an aggregate of 12 services:
+`ctx()` returns `const PluginSDK::Context*`, an aggregate of 14 services:
 
 ```cpp
 struct Context {
@@ -153,6 +153,8 @@ struct Context {
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
+    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -174,6 +176,8 @@ At a glance — what each service is for:
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — map-picker friendly |
 | `FlasksService`     | Life/mana flasks + charms — charges, `Usable`, `Active`, per-use, mod count |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — host-loaded poe2scout prices, shared by all plugins |
+| `RuneshapeService`  | `Runeshapes` / `Rewards` — resolved Expedition2Encounter devices + per-device rewards |
 
 `ctx()` is valid from the moment the host calls `OnEnable` until `OnDisable` returns. Do not cache `ctx()` across hot-reloads or DLL unload boundaries.
 
@@ -838,7 +842,89 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ---
 
-## 14. Settings persistence
+## 14. Prices — host-loaded item pricing
+
+The host loads market prices **once per session** from [poe2scout](https://poe2scout.com) on a background thread and exposes them to every plugin through `ctx()->Prices`. Plugins do **not** fetch prices themselves — there is a single shared price database behind the built-in radar, the host overlays, and all plugins, so the API is hit once rather than once per consumer.
+
+- The price **league** is chosen by the user in **Configuration → Settings** (default *Runes of Aldur*) and persisted host-side. Plugins always read the user's selected league; they don't pick it.
+- Loading is **fire-once with per-category backoff** (retry after 1 → 5 → 10 → 20 → 30 → 60 min on failure, then give up until the app restarts). There is **no periodic refresh** — prices are stable for the whole session.
+- Every price is **Chaos-denominated**. `GetRates()` gives the Divine / Exalted conversion if you want to display in those units.
+
+### Looking up a price
+
+```cpp
+PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
+if (p.found) {
+    ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
+    // p.category — which poe2scout bucket matched (currency, fragments, runes,
+    // …, or a unique-item category). Handy to branch currency vs. unique.
+}
+```
+
+`LookupPrice` takes an item's **display name** (currency name, unique name, or base type) and does fuzzy host-side matching across every loaded category. A miss returns `found == false` with all prices zero.
+
+| `PriceResult` field | Type | Meaning |
+|---|---|---|
+| `found`    | `bool`        | A price was matched |
+| `chaos`    | `float`       | Price in Chaos Orbs (the canonical unit) |
+| `divine`   | `float`       | Same price expressed in Divine Orbs |
+| `exalt`    | `float`       | Same price expressed in Exalted Orbs |
+| `category` | `std::string` | poe2scout category that matched (currency / fragments / runes / … / a unique category) |
+
+### Rates and load status
+
+```cpp
+PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
+PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
+if (!s.loaded) {
+    // Not ready yet (still loading, or every category failed).
+    // s.catsOk / s.catsPending / s.catsFailed show how far the loader got.
+}
+```
+
+`GetStatus().loaded` is the gate to check before displaying prices — it flips true only once the conversion rates plus at least the first category have arrived. Until then, render a "loading prices…" state rather than zeros.
+
+---
+
+## 15. Runeshape devices
+
+`ctx()->Runeshape` exposes the **Expedition2Encounter** ("Runeshape") devices the host has resolved in the current area, together with the reward each recipe would grant. The host does the device-chain walk and the offline recipe match; your plugin just reads the result. This is what powers the built-in radar's reward tag and NinjaPricer's Runeshape window — a third-party plugin can render the same data.
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color gives each device a distinct color (use it to group/tint).
+    // rs.bestIndex is the index of the highest-priced reward (or -1).
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+    }
+}
+```
+
+| `Runeshape` field | Type | Meaning |
+|---|---|---|
+| `entityId`    | `uint64_t`    | Device entity id — pass to `Rewards()` |
+| `color`       | `uint32_t`    | Packed RGBA, stable per device (for grouping / tinting) |
+| `isUnique`    | `bool`        | Device offers a unique-item recipe |
+| `holeCount`   | `int`         | Number of rune holes on the anchor |
+| `anchorName`  | `std::string` | Anchor rune name |
+| `rewardCount` | `int`         | Number of reward slots |
+| `bestIndex`   | `int`         | Index of the highest-`totalChaos` reward, or `-1` |
+
+| `RuneshapeReward` field | Type | Meaning |
+|---|---|---|
+| `name`       | `std::string` | Reward item name |
+| `count`      | `int`         | Quantity granted |
+| `unitChaos`  | `float`       | Per-unit Chaos price (from the Prices service) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | A price was found for this reward |
+
+Reward prices come from the same `ctx()->Prices` database, so an unpriced reward (`priced == false`) usually just means prices haven't loaded yet, or the item isn't listed on poe2scout.
+
+---
+
+## 16. Settings persistence
 
 Convention: `<plugin directory>/config/settings.json`. `Directory()` returns the absolute UTF-8 path to your plugin folder; for file operations use `DirectoryPath()` (a UTF-8-safe `std::filesystem::path` — see §3).
 
@@ -879,7 +965,7 @@ For structured data (nested objects, arrays), vendor a real JSON library in your
 
 ---
 
-## 15. Logging
+## 17. Logging
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -895,7 +981,7 @@ Internally the convenience methods emit the strings `"Debug"`, `"Info"`, `"Warni
 
 ---
 
-## 16. Memory (power user)
+## 18. Memory (power user)
 
 Direct memory primitives. **Prefer the high-level services** wherever possible — they understand offsets, handle ABI changes, and are SEH-safe. Direct memory reads are appropriate only when no higher-level call exists for what you need.
 
@@ -926,7 +1012,7 @@ If you find yourself reaching for these often, ask whether the data you need bel
 
 ---
 
-## 17. Bridge / SEH safety
+## 19. Bridge / SEH safety
 
 Every cross-DLL call between the host and a plugin runs inside an `__try / __except` block on the host side. A misbehaving plugin that dereferences a stale pointer, divides by zero, or otherwise faults inside an SDK call gets a logged error — the host process does **not** crash, the game keeps running, and the user can keep using other plugins.
 
@@ -936,7 +1022,7 @@ The host can deal with a buggy plugin. It can't deal with a hung plugin DLL — 
 
 ---
 
-## 18. Common pitfalls
+## 20. Common pitfalls
 
 A short list of things plugin authors hit when first integrating. Most of these are documented inline above; collected here as a checklist.
 
@@ -951,7 +1037,7 @@ A short list of things plugin authors hit when first integrating. Most of these 
 
 ---
 
-## 19. Service quick reference
+## 21. Service quick reference
 
 One-line summary of every public method on every service. Use the prose sections above for the full type signatures and usage notes.
 
@@ -1094,9 +1180,22 @@ Both are idempotent, per-plugin, OR-aggregated with host + other plugins, auto-c
 
 See section 8 ("Flasks & charms") for the `Flask` / `Charm` field tables and the `PerUseEffective` limitation.
 
+### PricesService
+| Method | Returns | Purpose |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | Fuzzy host-side price lookup by display name (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `GetRates()` | `PriceRates` | Divine / Exalted → Chaos conversion rates |
+| `GetStatus()` | `PriceStatus` | `loaded` gate + per-category counts (`catsOk` / `catsPending` / `catsFailed`) |
+
+### RuneshapeService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | All resolved Expedition2Encounter devices (id, color, anchor, `bestIndex`) |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | Per-device reward slots, each priced via the Prices service |
+
 ---
 
-## 20. Versioning
+## 22. Versioning
 
 `PluginAbi.h` defines:
 
@@ -1120,7 +1219,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 21. Sample plugins
+## 23. Sample plugins
 
 Four plugins in the repo are designed to be read as documentation:
 

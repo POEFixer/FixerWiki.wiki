@@ -564,12 +564,7 @@ The crafting process is managed entirely through the in-game overlay window.
 
 The AutoCraft module has configurable settings:
 
-- **Timing:**
-  - Click Delay (1-1000ms, default: 130ms) — delay between craft clicks.
-  - Click Duration (1-200ms, default: 24ms) — how long a click is held.
-  - Pre-Click Delay (1-500ms, default: 60ms) — delay before each click.
-  - Post Right-Click Delay (1-1000ms, default: 100ms) — delay after right-clicking currency.
-  - Max No-Change Retries (1-10, default: 3) — retries if mods don't change.
+- **Speed:** a single x1–x100 slider (default: x100). The value is clicks per second: x1 = 1 click per second, x100 = maximum speed (the bot clicks again as soon as the game confirms the reroll). Lower it if crafting is unstable on a slow connection.
 - **Behavior:**
   - Default Max Currency (1-1000, default: 10) — maximum currency to use per session.
   - Stop on First Match — halt on first successful mod match.

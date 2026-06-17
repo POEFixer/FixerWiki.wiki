@@ -137,7 +137,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 12 сервисов:
+`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 14 сервисов:
 
 ```cpp
 struct Context {
@@ -153,6 +153,8 @@ struct Context {
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
     FlasksService     Flasks;       // фляги жизни/маны + талисманы: заряды, usable, active
+    PricesService     Prices;       // цены предметов с poe2scout (грузятся хостом один раз, общие)
+    RuneshapeService  Runeshape;    // устройства Expedition2Encounter + награды по каждому
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -174,6 +176,8 @@ struct Context {
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — для map-picker UI |
 | `FlasksService`     | Фляги жизни/маны + талисманы — заряды, `Usable`, `Active`, расход за использование, число модов |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — цены с poe2scout, загружаемые хостом и общие для всех плагинов |
+| `RuneshapeService`  | `Runeshapes` / `Rewards` — найденные устройства Expedition2Encounter + награды по каждому |
 
 `ctx()` валиден с момента вызова хостом `OnEnable` до возврата из `OnDisable`. Не кэшируйте `ctx()` между горячими перезагрузками или выгрузками DLL.
 
@@ -824,7 +828,89 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ---
 
-## 14. Сохранение настроек
+## 14. Цены — загрузка цен предметов хостом
+
+Хост загружает рыночные цены **один раз за сессию** с [poe2scout](https://poe2scout.com) в фоновом потоке и предоставляет их каждому плагину через `ctx()->Prices`. Плагины **не** запрашивают цены сами — за встроенным радаром, оверлеями хоста и всеми плагинами стоит единая общая база цен, поэтому API дёргается один раз, а не по разу на каждого потребителя.
+
+- **Лига** цен выбирается пользователем в **Конфигурация → Настройки** (по умолчанию *Runes of Aldur*) и сохраняется на стороне хоста. Плагины всегда читают выбранную пользователем лигу; сами они её не выбирают.
+- Загрузка — **однократная с backoff по категориям** (повтор через 1 → 5 → 10 → 20 → 30 → 60 мин при ошибке, затем отказ до перезапуска приложения). **Периодического обновления нет** — цены стабильны в течение всей сессии.
+- Все цены **выражены в Chaos**. `GetRates()` даёт курс Divine / Exalted, если хотите показывать в этих единицах.
+
+### Поиск цены
+
+```cpp
+PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
+if (p.found) {
+    ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
+    // p.category — какая категория poe2scout совпала (currency, fragments, runes,
+    // …, либо категория уникального предмета). Удобно ветвить currency vs. unique.
+}
+```
+
+`LookupPrice` принимает **отображаемое имя** предмета (имя валюты, имя уника или базовый тип) и выполняет нечёткое сопоставление на стороне хоста по всем загруженным категориям. Промах возвращает `found == false` и нулевые цены.
+
+| Поле `PriceResult` | Тип | Значение |
+|---|---|---|
+| `found`    | `bool`        | Цена найдена |
+| `chaos`    | `float`       | Цена в Chaos Orb (каноническая единица) |
+| `divine`   | `float`       | Та же цена в Divine Orb |
+| `exalt`    | `float`       | Та же цена в Exalted Orb |
+| `category` | `std::string` | Совпавшая категория poe2scout (currency / fragments / runes / … / категория уника) |
+
+### Курсы и статус загрузки
+
+```cpp
+PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
+PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
+if (!s.loaded) {
+    // Ещё не готово (грузится или все категории упали).
+    // s.catsOk / s.catsPending / s.catsFailed показывают, насколько продвинулся загрузчик.
+}
+```
+
+`GetStatus().loaded` — это признак, который надо проверять перед показом цен: он становится true только когда пришли курсы конвертации плюс хотя бы первая категория. До этого показывайте состояние «загрузка цен…», а не нули.
+
+---
+
+## 15. Устройства Runeshape
+
+`ctx()->Runeshape` предоставляет устройства **Expedition2Encounter** («Runeshape»), которые хост нашёл в текущей локации, вместе с наградой, которую дал бы каждый рецепт. Хост сам проходит цепочку устройства и делает офлайн-сопоставление рецепта; ваш плагин просто читает результат. Именно это питает тег награды встроенного радара и окно Runeshape в NinjaPricer — сторонний плагин может отрисовать те же данные.
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color даёт каждому устройству свой цвет (для группировки/подкраски).
+    // rs.bestIndex — индекс самой дорогой награды (или -1).
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+    }
+}
+```
+
+| Поле `Runeshape` | Тип | Значение |
+|---|---|---|
+| `entityId`    | `uint64_t`    | id сущности устройства — передаётся в `Rewards()` |
+| `color`       | `uint32_t`    | Упакованный RGBA, стабильный на устройство (для группировки / подкраски) |
+| `isUnique`    | `bool`        | Устройство предлагает рецепт уникального предмета |
+| `holeCount`   | `int`         | Число отверстий под руны на якоре |
+| `anchorName`  | `std::string` | Имя якорной руны |
+| `rewardCount` | `int`         | Число слотов наград |
+| `bestIndex`   | `int`         | Индекс награды с наибольшим `totalChaos`, либо `-1` |
+
+| Поле `RuneshapeReward` | Тип | Значение |
+|---|---|---|
+| `name`       | `std::string` | Имя предмета-награды |
+| `count`      | `int`         | Выдаваемое количество |
+| `unitChaos`  | `float`       | Цена за единицу в Chaos (из сервиса Prices) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | Для этой награды найдена цена |
+
+Цены наград берутся из той же базы `ctx()->Prices`, поэтому награда без цены (`priced == false`) обычно означает, что цены ещё не загрузились или предмета нет на poe2scout.
+
+---
+
+## 16. Сохранение настроек
 
 Соглашение: `<plugin directory>/config/settings.json`. `Directory()` возвращает абсолютный UTF-8 путь к папке вашего плагина; для файловых операций используйте `DirectoryPath()` (UTF-8-safe `std::filesystem::path` — см. §3).
 
@@ -865,7 +951,7 @@ void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
 
 ---
 
-## 15. Логирование
+## 17. Логирование
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -881,7 +967,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 16. Память (для опытных пользователей)
+## 18. Память (для опытных пользователей)
 
 Примитивы прямой работы с памятью. **Везде, где возможно, отдавайте предпочтение высокоуровневым сервисам** — они знают смещения, переживают изменения ABI и безопасны относительно SEH. Прямые чтения памяти уместны только тогда, когда для нужной задачи нет более высокоуровневого вызова.
 
@@ -912,7 +998,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. Мост / безопасность SEH
+## 19. Мост / безопасность SEH
 
 Каждый кросс-DLL-вызов между хостом и плагином выполняется внутри блока `__try / __except` на стороне хоста. Криво ведущий себя плагин, который разыменовывает устаревший указатель, делит на ноль или иным образом падает внутри SDK-вызова, получает запись в лог об ошибке — процесс хоста при этом **не** падает, игра продолжает работать, и пользователь может продолжать пользоваться остальными плагинами.
 
@@ -922,7 +1008,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. Типичные подводные камни
+## 20. Типичные подводные камни
 
 Короткий список того, на что натыкаются авторы плагинов при первой интеграции. Большая часть пунктов уже задокументирована выше — здесь они собраны как чек-лист.
 
@@ -937,7 +1023,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. Краткий справочник по сервисам
+## 21. Краткий справочник по сервисам
 
 Однострочное описание каждого публичного метода каждого сервиса. Полные сигнатуры типов и заметки по использованию ищите в разделах выше.
 
@@ -1079,9 +1165,22 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 Таблицы полей `Flask` / `Charm` и ограничение `PerUseEffective` см. в разделе 8 («Фляги и талисманы»).
 
+### PricesService
+| Метод | Возвращает | Назначение |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | Нечёткий поиск цены на стороне хоста по имени (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `GetRates()` | `PriceRates` | Курсы Divine / Exalted → Chaos |
+| `GetStatus()` | `PriceStatus` | Признак `loaded` + счётчики категорий (`catsOk` / `catsPending` / `catsFailed`) |
+
+### RuneshapeService
+| Метод | Возвращает | Назначение |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | Все найденные устройства Expedition2Encounter (id, цвет, якорь, `bestIndex`) |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | Слоты наград по устройству, цена каждой — через сервис Prices |
+
 ---
 
-## 20. Версионирование
+## 22. Версионирование
 
 `PluginAbi.h` определяет:
 
@@ -1105,7 +1204,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 21. Примеры плагинов
+## 23. Примеры плагинов
 
 Четыре плагина в репозитории спроектированы так, чтобы их читали как документацию:
 
