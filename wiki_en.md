@@ -283,6 +283,15 @@ Configure how the application interacts with the game mouse input, primarily for
 - **Return to Hideout:** Automatically attempts to type `/hideout` in chat after certain actions (if configured).
 - **Streamer Mode:** Hides the application's overlay and windows from streaming software (like OBS) so viewers only see the game.
 
+### Prices
+
+POEFixer keeps item prices up to date automatically — there is **no manual "Reload prices" button**. Price data is fetched in the background and refreshed periodically, so the NinjaPricer overlay and in-game price tags stay current. Item icons are downloaded once on first launch (into `Resources/images/`) and shown next to prices and on the RuneShape reward overlay. Underlying price data is sourced from poe2scout.
+
+- **Price league:** Choose which league's economy the prices reflect. **Auto (current league)** follows the current softcore league; or pick a specific league — **Runes of Aldur**, **HC Runes of Aldur**, **Standard**, or **Hardcore**. The league currently live in-game is marked **(current)**.
+- **Status line:** Shows **League: `<name>` | Loaded: `<N>` items** once prices are ready, or **Loading prices…** while they are still being fetched.
+
+<!-- screenshot placeholder -->
+
 ### Theme & Appearance
 
 - **Theme:** Choose from 8 visual themes for the entire application:
@@ -1322,7 +1331,7 @@ The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functi
 All plugin source code is available on GitHub:
 - [ExamplePlugin](https://github.com/POEFixer/ExamplePlugin) — SDK reference implementation with examples
 - [KillCount](https://github.com/POEFixer/KillCount) — Kill/chest/death tracking overlay
-- [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — poe.ninja / poe2scout price overlay
+- [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — item price overlay (prices from the core price service)
 
 Each repository is self-contained with SDK headers, ImGui, and a Visual Studio solution — clone, open, and build.
 
@@ -1350,12 +1359,8 @@ A comprehensive kill/chest/death tracking overlay with persistent statistics.
 
 #### Ninja Pricer
 
-A real-time item price overlay that fetches prices from **poe2scout** (default) and **poe.ninja**, displaying them on ground items, inventory, and stash tabs.
-- **Dual Price Sources:**
-  - **poe2scout** — Default data source with comprehensive PoE 2 coverage.
-  - **poe.ninja** — Alternative/supplementary data source.
-  - You can select your preferred source in the plugin settings.
-- **Exchange API Integration:** Fetches prices across 15 currency categories: Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys (poe2scout only), Incursion (poe2scout only). Additionally supports 7 unique item categories (poe2scout only): Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research.
+A real-time item price overlay that displays prices on ground items, inventory, and stash tabs. Prices come from POEFixer's built-in price service — choose your league in **Settings → Prices** (the plugin no longer fetches prices or leagues itself).
+- **Coverage:** Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys, Incursion, plus unique items (Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research). Item icons are shown next to prices.
 - **Three Display Locations:**
   - **Ground Items:** Shows prices on dropped items in the game world. Detects stack counts (e.g., "2x Divine Orb" -> doubled price). Position configurable: Top, Bottom, Left, Right of the item label.
   - **Inventory:** Shows prices on items in the player inventory grid. Adaptive font sizing for small cells. Position configurable: corners of each cell.
@@ -1364,13 +1369,12 @@ A real-time item price overlay that fetches prices from **poe2scout** (default) 
   - Three currency modes: Divine (D), Exalted (E), Chaos (C).
   - Color-coded: gold (>= 1 Divine), white (>= 0.1 Divine), gray (< 0.1 Divine).
   - Adjustable text size (0.5x to 2.0x).
-- **Auto-Refresh:** Background thread fetches prices every 5-60 minutes (configurable). Manual refresh button available. Local JSON cache for offline fallback.
-- **League Detection:** Fetches current league list from poe2scout.com API. Fallback leagues: Fate of the Vaal, HC Fate of the Vaal, Standard, Hardcore.
+- **Always up to date:** Prices are kept current automatically by POEFixer's core price service — there is no manual refresh and no per-plugin refresh interval to configure. A local cache provides offline fallback.
 - **Visibility Controls:**
   - Hide when game not focused.
   - Hide hotkey (hold to temporarily hide overlay).
   - Per-category toggles (enable/disable individual price categories).
-- **Settings:** League selector, data source selection, currency mode, text scale, display position per location, refresh interval, category toggles, hide hotkey.
+- **Settings:** Currency mode, text scale, display position per location, category display toggles, and hide hotkey. (League and price data are configured centrally in **Settings → Prices**.)
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)
 ![NinjaPricer Settings](images/ninjapricer_settings.png)
