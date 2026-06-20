@@ -34,7 +34,7 @@ The server can send important announcements (maintenance, warnings, etc.) which 
 
 ## 2. Trade Cookies
 
-Trade requests go out over the `tls-client` library using the user-supplied `POESESSID` and `cf_clearance` cookies. Set them in **Configuration → Settings → Trade Cookies** — see [Trade-Cookies](Trade-Cookies) for the step-by-step.
+Trade requests go out over the `tls-client` library using the user-supplied `POESESSID` and `cf_clearance` cookies. Set them in **Configuration → Settings → Trade Cookies** — see [Trade-Cookies](Trade-Cookies) for the step-by-step. Or switch to the [Trade-Bridge](Trade-Bridge): a free browser extension does all trade-site work (no cookies needed) and POEFixer only buys in-game — you can also build your own extension against its documented API.
 
 ---
 
@@ -573,7 +573,7 @@ The crafting process is managed entirely through the in-game overlay window.
 
 The AutoCraft module has configurable settings:
 
-- **Speed:** a single x1–x100 slider (default: x100). The value is clicks per second: x1 = 1 click per second, x100 = maximum speed (the bot clicks again as soon as the game confirms the reroll). Lower it if crafting is unstable on a slow connection.
+- **Speed Dial:** a `-10..+10` slider (geometric scale, default: `+7`). `0` ≈ 500 ms per click, `+10` ≈ 50 ms, `-10` ≈ 3000 ms. The numeric value shown next to the slider is the live per-click delay in milliseconds. Lower the dial if crafting is unstable on a slow connection.
 - **Behavior:**
   - Default Max Currency (1-1000, default: 10) — maximum currency to use per session.
   - Stop on First Match — halt on first successful mod match.
@@ -582,6 +582,32 @@ The AutoCraft module has configurable settings:
 - **Safety:**
   - Emergency Stop Key (default: Escape) — instantly stops the crafting process.
 - **Craft Log:** Toggle display of a scrollable crafting history log (max 50 entries by default).
+
+### Templates
+
+The overlay supports multiple named craft templates. Each template stores its own currency selection, currency limit, and target mod list independently.
+
+<!-- screenshot placeholder -->
+
+- **Switching templates:** Click any tab in the template strip to make it the active template. The active tab is highlighted. `Start Crafting` always runs the currently active (highlighted) template.
+- **Creating a template:** Click the **`+`** button at the right end of the strip to create a new template with default settings.
+- **Renaming a template:** Click the **`[Rename]`** button next to the active tab to open an inline text field. Edit the name, then press Enter or click **OK** to confirm, or **Cancel** to discard.
+- **Deleting a template:** Click the **`[Delete]`** button next to the active tab. An inline confirmation prompt appears — click **Yes** to confirm or **No** to cancel.
+
+> **Note:** Ctrl+Alt on a base item opens the craft overlay window. The template you had active last time is restored automatically.
+
+### Import / Export
+
+The Import/Export panel appears below the **Enable Auto Craft** checkbox (click to expand it).
+
+- **Quick clipboard actions (collapsed panel):**
+  - **Copy all** — copies all templates to the clipboard as JSON.
+  - **Paste** — replaces all templates with the clipboard content (prompts for confirmation if templates already exist).
+- **Expanded panel — Export:**
+  - Select one or more templates from the list, then either **Copy to clipboard** or **Save to file** (saved as a `.json` file under `Configs/auto_craft/exports/`; you choose the file name).
+- **Expanded panel — Import:**
+  - **Paste from clipboard** or **Load from file** — select a previously exported `.json` file.
+  - If an imported template name already exists, it is imported as a copy named **`Name (2)`** (or `(3)`, etc.) to avoid overwriting existing work.
 
 ### Custom Craft (Node Editor)
 
