@@ -58,15 +58,16 @@ Enterprise-policy force-install (`ExtensionInstallForcelist` / `ExtensionSetting
 
 ## 3. Use it
 
-1. Click the extension icon → confirm **Host: connected** (and **Ready: yes** once POEFixer is attached and in-game).
-2. Log in to the trade site in the same browser.
-3. Paste a **trade2 live-search URL** into the popup and click **Add**, then enable it.
-4. When a listing matches, the extension whispers the seller and POEFixer teleports, buys the item, and reports the result — shown in the popup **Activity** log and in POEFixer's Trade Logs.
+Everything is controlled from **POEFixer** — the extension popup only sets the connection **Port**.
 
-**Behavior toggles** (in the popup):
-- **Force teleport** — always send the teleport "continue" flag.
-- **Item is in demand, teleport anyway!** — retry the teleport when the seller's listing is contested.
-- **Rate limiting** — respect the trade site's rate-limit headers and back off.
+1. In POEFixer: Configuration → Trade → Data source = **Browser extension**, set the **Port**, click **Start bridge**.
+2. In the extension popup, confirm **Host: connected** and the same **Port**.
+3. Log in to the trade site in the same browser.
+4. In POEFixer's **Trade Links** (Connections tab) add your trade2 search URLs and press **Play** — the search is pushed to the extension and runs there; **Stop** removes it.
+5. Set behavior in POEFixer (Configuration → Trade): **Force teleport**, **Item is in demand → teleport anyway**, **Rate limiting** — POEFixer pushes these to the extension, which just obeys.
+6. When a listing matches, the extension whispers and POEFixer buys in-game. **All extension activity appears in POEFixer's Logs** (category *Trade*).
+
+> **Reliable live feed:** keep your trade2 search open on the site with **Live Search** enabled — the extension rides the page's own live connection. (It also attempts an autonomous background connection, but the trade site may reject a non-page origin.)
 
 ---
 
@@ -86,6 +87,14 @@ Send `hello` first; the host replies `welcome`.
 ```
 - `allowed:false` → not entitled (treat as "buy a key"); the host will reject buys with `entitlement_required`.
 - `token` is only needed if the user enabled a pairing token in POEFixer (off by default).
+
+After `welcome` (and whenever the user changes anything in POEFixer), the host pushes a **`config`** message. The program is the single control surface, so your extension must monitor exactly these searches and obey this behavior:
+```jsonc
+// host → client
+{ "type":"config",
+  "behavior":{ "forceTeleport":false, "inDemandRetry":true, "rateLimit":true },
+  "searches":[ { "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" } ] }
+```
 
 ### 4.2 Readiness — **whisper only when ready**
 The host pushes `status` periodically:
@@ -124,10 +133,15 @@ The host acks it, optionally emits progress, then a single result:
 - `hideoutToken` is carried for logging only (you already used it to whisper).
 - You **must ack** each `buy_result`: send `{"type":"ack","ackSeq":<buy_result.seq>}`.
 
-### 4.4 Whisper-stage events (optional, keeps POEFixer's logs complete)
+### 4.4 Whisper-stage events + logs (ext → host)
+Whisper-stage outcomes (keep POEFixer's logs complete):
 ```jsonc
 { "type":"trade_event", "seq":8, "stage":"whisper", "outcome":"in_demand", "itemId":"...", "detail":"" }
 // outcome ∈ in_demand | whisper_failed | fetch_error
+```
+Forward your activity to POEFixer's log (recommended — all extension logs should surface in the program):
+```jsonc
+{ "type":"log", "level":"info", "message":"…" }   // shown in POEFixer Logs (category Trade)
 ```
 
 ### 4.5 Reliability
@@ -143,15 +157,17 @@ The host acks it, optionally emits progress, then a single result:
 ### 4.7 Minimal client (JavaScript)
 ```js
 const ws = new WebSocket("ws://127.0.0.1:47362");
-let ready = false, seq = 0;
+let ready = false, seq = 0, behavior = {}, searches = [];
+const log = (message) => ws.send(JSON.stringify({ type:"log", level:"info", message }));
 ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0" }));
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.type === "welcome" && !m.allowed) console.warn("Trade entitlement required");
+  if (m.type === "config") { behavior = m.behavior; searches = m.searches; } // program controls you
   if (m.type === "status")  ready = m.ready;
   if (m.type === "buy_result") ws.send(JSON.stringify({ type:"ack", ackSeq:m.seq }));
 };
-// after YOUR whisper succeeds and ready === true:
+// monitor `searches`, obey `behavior`; after YOUR whisper succeeds and ready === true:
 function buy(items) {
   ws.send(JSON.stringify({ type:"buy_request", id:"r-"+Date.now(), seq:++seq,
     group:{ groupId:"g", isLastGroup:true, items } }));

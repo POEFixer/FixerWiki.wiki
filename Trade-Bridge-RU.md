@@ -58,15 +58,16 @@
 
 ## 3. Использование
 
-1. Нажмите иконку расширения → проверьте **Host: connected** (и **Ready: yes**, когда POEFixer прикреплён и в игре).
-2. Залогиньтесь на трейд-сайте в том же браузере.
-3. Вставьте **URL live-поиска trade2** в попап, нажмите **Add** и включите его.
-4. При совпадении расширение отправляет whisper продавцу, а POEFixer телепортируется, покупает предмет и сообщает результат — он виден в логе **Activity** попапа и в Trade Logs POEFixer.
+Всё управление — в **POEFixer**; в попапе расширения указывается только **Port**.
 
-**Тумблеры поведения** (в попапе):
-- **Force teleport** — всегда отправлять флаг «continue» для телепорта.
-- **Item is in demand, teleport anyway!** — повторять телепорт, когда листинг оспаривается.
-- **Rate limiting** — соблюдать rate-limit заголовки трейд-сайта и притормаживать.
+1. В POEFixer: Configuration → Trade → Источник данных = **Браузерное расширение**, укажите **Port**, нажмите **Запустить мост**.
+2. В попапе расширения проверьте **Host: connected** и тот же **Port**.
+3. Залогиньтесь на трейд-сайте в том же браузере.
+4. В **Trade Links** (вкладка Connections) POEFixer добавьте URL-ы поиска trade2 и нажмите **Play** — поиск передаётся в расширение и запускается там; **Stop** убирает его.
+5. Поведение задаётся в POEFixer (Configuration → Trade): **Force teleport**, **Item is in demand → teleport anyway**, **Rate limiting** — POEFixer пушит их в расширение, оно лишь подчиняется.
+6. При совпадении расширение шлёт whisper, а POEFixer покупает в игре. **Вся активность расширения попадает в Логи POEFixer** (категория *Trade*).
+
+> **Надёжный live-фид:** держите поиск trade2 открытым на сайте с включённым **Live Search** — расширение цепляется к «живому» соединению самой страницы. (Также пытается автономное фоновое соединение, но трейд-сайт может отклонить не-страничный origin.)
 
 ---
 
@@ -86,6 +87,14 @@
 ```
 - `allowed:false` → нет прав (трактуйте как «нужен ключ»); хост отклонит покупки с `entitlement_required`.
 - `token` нужен только если пользователь включил токен-пэйринг в POEFixer (по умолчанию выключен).
+
+После `welcome` (и при любом изменении в POEFixer) хост шлёт **`config`**. Программа — единая точка управления, поэтому расширение мониторит ровно эти поиски и подчиняется этому behavior:
+```jsonc
+// хост → клиент
+{ "type":"config",
+  "behavior":{ "forceTeleport":false, "inDemandRetry":true, "rateLimit":true },
+  "searches":[ { "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" } ] }
+```
 
 ### 4.2 Готовность — **whisper только когда ready**
 Хост периодически шлёт `status`:
@@ -124,10 +133,15 @@
 - `hideoutToken` передаётся только для логов (whisper вы уже сделали им).
 - Каждый `buy_result` нужно **подтвердить**: `{"type":"ack","ackSeq":<buy_result.seq>}`.
 
-### 4.4 События стадии whisper (необязательно, для полноты логов POEFixer)
+### 4.4 События стадии whisper + логи (ext → host)
+Исходы стадии whisper (для полноты логов POEFixer):
 ```jsonc
 { "type":"trade_event", "seq":8, "stage":"whisper", "outcome":"in_demand", "itemId":"...", "detail":"" }
 // outcome ∈ in_demand | whisper_failed | fetch_error
+```
+Пересылайте свою активность в лог POEFixer (рекомендуется — все логи расширения должны быть в программе):
+```jsonc
+{ "type":"log", "level":"info", "message":"…" }   // показывается в Логах POEFixer (категория Trade)
 ```
 
 ### 4.5 Надёжность
@@ -143,15 +157,17 @@
 ### 4.7 Минимальный клиент (JavaScript)
 ```js
 const ws = new WebSocket("ws://127.0.0.1:47362");
-let ready = false, seq = 0;
+let ready = false, seq = 0, behavior = {}, searches = [];
+const log = (message) => ws.send(JSON.stringify({ type:"log", level:"info", message }));
 ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0" }));
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.type === "welcome" && !m.allowed) console.warn("Нужен entitlement Trade");
+  if (m.type === "config") { behavior = m.behavior; searches = m.searches; } // программа управляет вами
   if (m.type === "status")  ready = m.ready;
   if (m.type === "buy_result") ws.send(JSON.stringify({ type:"ack", ackSeq:m.seq }));
 };
-// после успешного ВАШЕГО whisper и когда ready === true:
+// мониторьте `searches`, подчиняйтесь `behavior`; после успешного ВАШЕГО whisper и ready === true:
 function buy(items) {
   ws.send(JSON.stringify({ type:"buy_request", id:"r-"+Date.now(), seq:++seq,
     group:{ groupId:"g", isLastGroup:true, items } }));
