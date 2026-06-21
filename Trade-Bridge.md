@@ -34,7 +34,7 @@ Browser extension                         POEFixer
 
 <!-- screenshot placeholder -->
 
-First, in POEFixer: **Configuration → Trade → Trade data source → Browser extension**. Note the **Port** (default `47362`) and click **Start bridge** on the Trade tab's *Extension Link* panel.
+First, in POEFixer: **Configuration → Trade → Trade data source → Browser extension**. Note the **Port** (default `47362`) and click **Start bridge** (right next to the Port). The status beside it turns **green ("Extension connected")** once the extension handshakes.
 
 > A fully silent one-click install is not possible — browsers block programmatic extension installs by design. POEFixer's **Assisted install…** button does the parts it can (stages the extension folder, copies its path to the clipboard, opens this guide); you finish the last 2–3 clicks in the browser.
 
@@ -109,10 +109,10 @@ After your whisper succeeds (the character is teleporting), send `buy_request`:
 // client → host
 { "type":"buy_request", "id":"r-42", "seq":7,
   "group":{
-    "groupId":"g-9", "isLastGroup":true,
+    "searchId":"…", "groupId":"g-9", "isLastGroup":true,
     "items":[ {
       "itemId":"...", "stashX":3, "stashY":1, "w":1, "h":1,
-      "price":{ "currency":"chaos", "amount":50 },
+      "currency":"chaos", "amount":50,
       "seller":"AccountName", "stashName":"~price 50 chaos",
       "name":"...", "typeLine":"...", "baseType":"...", "rarity":"Rare",
       "iconUrl":"https://...", "ilvl":82, "corrupted":false, "identified":true,
@@ -129,7 +129,9 @@ The host acks it, optionally emits progress, then a single result:
   "items":[ { "itemId":"...", "ok":true, "reason":"verified" } ],
   "summary":{ "bought":1, "failed":0 } }
 ```
+- `group.searchId` is the search the listing came from; the host uses it to bind the buy to the right Trade Link (falls back to the first active search if omitted). Send it for correct multi-search behavior.
 - `stashX/stashY` are the item's coordinates in the seller's shop; `w/h` its size — these drive the in-game click.
+- Price may be sent flat (`currency`/`amount`, as above) or nested (`"price":{"currency","amount"}`) — the host accepts both.
 - `hideoutToken` is carried for logging only (you already used it to whisper).
 - You **must ack** each `buy_result`: send `{"type":"ack","ackSeq":<buy_result.seq>}`.
 
@@ -184,7 +186,7 @@ function buy(items) {
 - **Host: disconnected** — POEFixer not running, bridge not started, or wrong port. Start the bridge in Settings → Trade; match the port in the popup.
 - **`entitlement_required`** — your license lacks the Trade feature (paid on the server). 
 - **`not_in_game`** — POEFixer isn't attached/in-game; wait for `status.ready`.
-- **Live search never fires** — the trade live WebSocket may reject the extension's origin; keep a trade2 search tab open so the content-script fallback can ride the page's own connection.
+- **Live search never fires** — make sure you're logged in to the trade site in the same browser. The extension automatically opens its own pinned background tab per search and runs the live WebSocket inside that page; the Trade Link shows **Connecting…** then **Live**. If it stays on Connecting…, open the pinned tab to check you're logged in.
 - **Port in use** — change the port in Settings → Trade and in the popup, then restart the bridge.
 
 
