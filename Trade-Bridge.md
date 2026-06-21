@@ -34,25 +34,40 @@ Browser extension                         POEFixer
 
 <!-- screenshot placeholder -->
 
-First, in POEFixer: **Configuration → Trade → Trade data source → Browser extension**. Note the **Port** (default `47362`) and click **Start bridge** (right next to the Port). The status beside it turns **green ("Extension connected")** once the extension handshakes.
+The extension **ships inside POEFixer**. In your POEFixer folder open `Resources\extension\`:
 
-> A fully silent one-click install is not possible — browsers block programmatic extension installs by design. POEFixer's **Assisted install…** button does the parts it can (stages the extension folder, copies its path to the clipboard, opens this guide); you finish the last 2–3 clicks in the browser.
+```
+<POEFixer folder>\Resources\extension\
+  ├─ poefixer-extension-chrome.zip     ← Chrome / Edge
+  ├─ poefixer-extension-firefox.zip    ← Firefox
+  └─ chrome\                            ← unpacked copy used by the "Assisted install" button
+```
+
+> A fully silent one-click install is not possible — browsers block programmatic extension installs by design. You unzip the file for your browser and load it once. POEFixer's **Assisted install…** button (Configuration → Trade) does the Chrome/Edge part for you: it copies the unpacked `chrome\` folder's path to the clipboard and opens this guide, so you can skip the unzip.
 
 ### Chrome / Edge
-1. Open `chrome://extensions` (Edge: `edge://extensions`).
-2. Enable **Developer mode** (top-right).
-3. Click **Load unpacked** and select the extension folder (the path the Assisted-install button copied, or `extension/dist/chrome`).
-4. The extension icon appears in the toolbar. It stays loaded across restarts.
+1. **Unzip** `Resources\extension\poefixer-extension-chrome.zip` to any folder (so `manifest.json` is at the top of it). *Or* click **Assisted install…** in POEFixer and use the copied path — then skip to step 4.
+2. Open `chrome://extensions` (Edge: `edge://extensions`).
+3. Enable **Developer mode** (top-right).
+4. Click **Load unpacked** and select that folder (or paste the Assisted-install path).
+5. The extension icon appears in the toolbar; it stays loaded across restarts.
 
 <!-- screenshot placeholder -->
 
-### Firefox
-Release Firefox only installs Mozilla-signed extensions.
-- **Testing:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `extension/dist/firefox/manifest.json` (removed on restart).
-- **Persistent:** install the signed `.xpi` (AMO self-distributed) by opening it in Firefox and confirming the permission prompt.
+> After a POEFixer update, the bundled extension is refreshed — open `chrome://extensions` and click **Reload** on the extension card to pick up the new version (or re-unzip and Load unpacked).
 
-### Advanced (not recommended)
-Enterprise-policy force-install (`ExtensionInstallForcelist` / `ExtensionSettings`) can auto-install from a hosted package, but it shows "managed by your organization", needs admin rights, still requires store hosting/signing, and may trip antivirus. Use only if you know what you're doing.
+### Firefox
+Release Firefox only installs Mozilla-signed extensions, so use temporary loading:
+1. **Unzip** `Resources\extension\poefixer-extension-firefox.zip` to any folder.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and pick the `manifest.json` from the unzipped folder.
+4. It stays loaded until you restart Firefox (repeat after a restart).
+- **Persistent:** install a Mozilla/AMO-signed `.xpi` by opening it in Firefox and confirming the permission prompt.
+
+### Then connect
+1. In POEFixer: **Configuration → Trade → Trade data source → Browser extension**, note the **Port** (default `47362`), and click **Start bridge**.
+2. In the extension popup, set the **same Port** — it should read **Host: connected**, and the status in POEFixer turns **green ("Extension connected")**.
+3. Log in to the trade site in that browser, then add your Trade Links and press **Play** (see §3).
 
 ---
 
