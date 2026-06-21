@@ -96,10 +96,11 @@ The protocol is plain JSON over a WebSocket. Anyone can implement it. POEFixer h
 Send `hello` first; the host replies `welcome`.
 ```jsonc
 // client → host
-{ "type":"hello", "proto":1, "client":"MyExtension/1.0", "token":"<optional>" }
+{ "type":"hello", "proto":1, "client":"MyExtension/1.0", "version":"1.1.0", "token":"<optional>" }
 // host → client
 { "type":"welcome", "proto":1, "host":"POEFixer", "allowed":true, "paid":false, "ready":false }
 ```
+- `version` is the extension's manifest version (semver string, e.g. `"1.1.0"`). If your extension is older than the version POEFixer expects, it detects the mismatch, suppresses live searches, and disables buying until you reinstall the latest extension. POEFixer shows a warning in **Settings → Trade**. A buy attempted while outdated receives `{"type":"error","code":"outdated_extension"}`.
 - `allowed:false` → not entitled (treat as "buy a key"); the host will reject buys with `entitlement_required`.
 - `token` is only needed if the user enabled a pairing token in POEFixer (off by default).
 
@@ -175,7 +176,7 @@ Report each search's live-WS state so POEFixer's Trade Link shows **Connecting�
 
 ### 4.6 Errors
 ```jsonc
-{ "type":"error", "code":"entitlement_required|not_in_game|busy|duplicate|bad_request|unauthorized|proto_unsupported", "id":"r-42", "detail":"..." }
+{ "type":"error", "code":"entitlement_required|not_in_game|busy|duplicate|bad_request|unauthorized|proto_unsupported|outdated_extension", "id":"r-42", "detail":"..." }
 ```
 
 ### 4.7 Minimal client (JavaScript)
@@ -183,7 +184,7 @@ Report each search's live-WS state so POEFixer's Trade Link shows **Connecting�
 const ws = new WebSocket("ws://127.0.0.1:47362");
 let ready = false, seq = 0, behavior = {}, searches = [];
 const log = (message) => ws.send(JSON.stringify({ type:"log", level:"info", message }));
-ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0" }));
+ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0", version:"1.1.0" }));
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.type === "welcome" && !m.allowed) console.warn("Trade entitlement required");

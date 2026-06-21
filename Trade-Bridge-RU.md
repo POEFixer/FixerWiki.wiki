@@ -96,10 +96,11 @@
 Сначала шлёте `hello`; хост отвечает `welcome`.
 ```jsonc
 // клиент → хост
-{ "type":"hello", "proto":1, "client":"MyExtension/1.0", "token":"<необязательно>" }
+{ "type":"hello", "proto":1, "client":"MyExtension/1.0", "version":"1.1.0", "token":"<необязательно>" }
 // хост → клиент
 { "type":"welcome", "proto":1, "host":"POEFixer", "allowed":true, "paid":false, "ready":false }
 ```
+- `version` — версия расширения из манифеста (semver-строка, например `"1.1.0"`). Если ваше расширение старее ожидаемой версии, POEFixer обнаруживает несоответствие, подавляет live-поиски и отключает покупки до переустановки актуального расширения. POEFixer показывает предупреждение в **Settings → Trade**. Попытка покупки при устаревшем расширении возвращает `{"type":"error","code":"outdated_extension"}`.
 - `allowed:false` → нет прав (трактуйте как «нужен ключ»); хост отклонит покупки с `entitlement_required`.
 - `token` нужен только если пользователь включил токен-пэйринг в POEFixer (по умолчанию выключен).
 
@@ -175,7 +176,7 @@
 
 ### 4.6 Ошибки
 ```jsonc
-{ "type":"error", "code":"entitlement_required|not_in_game|busy|duplicate|bad_request|unauthorized|proto_unsupported", "id":"r-42", "detail":"..." }
+{ "type":"error", "code":"entitlement_required|not_in_game|busy|duplicate|bad_request|unauthorized|proto_unsupported|outdated_extension", "id":"r-42", "detail":"..." }
 ```
 
 ### 4.7 Минимальный клиент (JavaScript)
@@ -183,7 +184,7 @@
 const ws = new WebSocket("ws://127.0.0.1:47362");
 let ready = false, seq = 0, behavior = {}, searches = [];
 const log = (message) => ws.send(JSON.stringify({ type:"log", level:"info", message }));
-ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0" }));
+ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0", version:"1.1.0" }));
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.type === "welcome" && !m.allowed) console.warn("Нужен entitlement Trade");
