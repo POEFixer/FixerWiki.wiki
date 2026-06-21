@@ -91,6 +91,8 @@ User-triggered bulk purchase from a search URL. Click the **Shopping Cart** icon
 
 > **Note:** Active Live Search and Manual Buy are mutually exclusive — you cannot run both simultaneously on the same connection. If you try, a warning modal will explain the conflict.
 
+> In **Browser extension** mode the Manual Buy runs through the extension (same item count, filters, spend limits, auto-stash) — see [Trade-Bridge](Trade-Bridge).
+
 ### Global Controls
 
 At the bottom of the tab, you will find global controls:

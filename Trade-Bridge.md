@@ -66,7 +66,7 @@ Release Firefox only installs Mozilla-signed extensions, so use temporary loadin
 
 ### Then connect
 1. In POEFixer: **Configuration → Trade → Trade data source → Browser extension**, note the **Port** (default `47362`), and click **Start bridge**.
-2. In the extension popup, set the **same Port** — it should read **Host: connected**, and the status in POEFixer turns **green ("Extension connected")**.
+2. In the extension popup, set the **same Port** — it should read **Host: connected**, and the status in POEFixer turns **green** and shows the extension's name and real version, e.g. **"Extension connected (PoeFixerExt/1.1.2)"** (the version comes from the extension's manifest — an outdated extension is flagged here).
 3. Log in to the trade site in that browser, then add your Trade Links and press **Play** (see §3).
 
 ---
@@ -83,6 +83,8 @@ Everything is controlled from **POEFixer** — the extension popup only sets the
 6. When a listing matches, the extension whispers and POEFixer buys in-game. **All extension activity appears in POEFixer's Logs** (category *Trade*).
 
 > **Reliable live feed (automatic):** for each active search the extension **opens a pinned background tab** to the trade page and connects the live WebSocket *inside that page* (correct Origin + your session cookies — exactly like the site does). Just stay logged in to the trade site; you don't open Live Search manually. The Trade Link shows **Connecting…** until the live WS is up, then **Live**. Closing that pinned tab stops the search.
+
+> **Manual Buy (buy a search in bulk, now):** instead of waiting for live listings, press the **Shopping Cart** icon on any Trade Link to bulk-buy immediately. The extension fetches the cheapest matching listings for that search (up to the **item count** you set, honoring that link's **currency filters**), groups them by seller, and whispers + buys each through POEFixer — applying the same **spend limits** and **auto-stash**, with a single return to hideout at the end. Manual Buy and live search (**Play**) are mutually exclusive: stop your live searches before starting a Manual Buy, and vice-versa. The cart button is enabled only while the extension is connected.
 
 ---
 
@@ -169,17 +171,37 @@ Report each search's live-WS state so POEFixer's Trade Link shows **Connecting�
 { "type":"search_status", "searchId":"…", "state":"connected" }   // state ∈ connected | closed | error
 ```
 
-### 4.5 Reliability
+### 4.5 Manual buy (host-driven bulk buy)
+
+When the user clicks **Manual Buy** (the cart icon) on a Trade Link, the host sends `manual_buy`; your extension performs a one-shot bulk buy of that search and reports lifecycle/progress with `manual_buy_status`. The per-seller purchases use the ordinary `buy_request` flow (§4.3) with `isLastGroup:false`; the host fires the final `/hideout` once it receives `state:"done"`.
+
+```jsonc
+// host → client: start a one-shot bulk buy of one saved search
+{ "type":"manual_buy", "id":"mb-…", "seq":12,
+  "search":{ "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" },
+  "itemCount":10,                               // 0 = all results
+  "filters":{ "chaos":{ "min":0, "max":0 } } }  // currency → {min,max}; 0 = unbounded
+// host → client: cancel an in-progress bulk buy
+{ "type":"manual_buy_cancel", "id":"mb-…", "seq":13 }
+// client → host: lifecycle + progress (ack-tracked like trade_event)
+{ "type":"manual_buy_status", "id":"mb-…", "seq":4,
+  "state":"started|progress|done|cancelled|error",
+  "processed":3, "bought":2, "failed":1, "total":10, "detail":"" }
+```
+- Resolve the search, fetch the cheapest matching listings, apply `filters`, cap at `itemCount` (0 = all), group by seller, and buy each group via `buy_request` (`isLastGroup:false`).
+- Send `manual_buy_status` `started` at the top, `progress` as groups complete, and exactly one terminal `done` / `cancelled` / `error`.
+
+### 4.6 Reliability
 - `buy_request` and `trade_event` carry an incrementing `seq`; the host acks them. Keep un-acked frames and **resend them on reconnect** (sorted by `seq`).
 - `buy_request.id` is the **idempotency key** — a re-sent id returns the recorded `buy_result` (or `error: duplicate` while still in flight). Use a stable, unique id per buy.
 - `buy_result` carries a `seq` that **you** ack.
 
-### 4.6 Errors
+### 4.7 Errors
 ```jsonc
 { "type":"error", "code":"entitlement_required|not_in_game|busy|duplicate|bad_request|unauthorized|proto_unsupported|outdated_extension", "id":"r-42", "detail":"..." }
 ```
 
-### 4.7 Minimal client (JavaScript)
+### 4.8 Minimal client (JavaScript)
 ```js
 const ws = new WebSocket("ws://127.0.0.1:47362");
 let ready = false, seq = 0, behavior = {}, searches = [];
