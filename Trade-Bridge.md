@@ -67,7 +67,7 @@ Everything is controlled from **POEFixer** — the extension popup only sets the
 5. Set behavior in POEFixer (Configuration → Trade): **Force teleport**, **Item is in demand → teleport anyway**, **Rate limiting** — POEFixer pushes these to the extension, which just obeys.
 6. When a listing matches, the extension whispers and POEFixer buys in-game. **All extension activity appears in POEFixer's Logs** (category *Trade*).
 
-> **Reliable live feed:** keep your trade2 search open on the site with **Live Search** enabled — the extension rides the page's own live connection. (It also attempts an autonomous background connection, but the trade site may reject a non-page origin.)
+> **Reliable live feed (automatic):** for each active search the extension **opens a pinned background tab** to the trade page and connects the live WebSocket *inside that page* (correct Origin + your session cookies — exactly like the site does). Just stay logged in to the trade site; you don't open Live Search manually. The Trade Link shows **Connecting…** until the live WS is up, then **Live**. Closing that pinned tab stops the search.
 
 ---
 
@@ -142,6 +142,10 @@ Whisper-stage outcomes (keep POEFixer's logs complete):
 Forward your activity to POEFixer's log (recommended — all extension logs should surface in the program):
 ```jsonc
 { "type":"log", "level":"info", "message":"…" }   // shown in POEFixer Logs (category Trade)
+```
+Report each search's live-WS state so POEFixer's Trade Link shows **Connecting…/Live**:
+```jsonc
+{ "type":"search_status", "searchId":"…", "state":"connected" }   // state ∈ connected | closed | error
 ```
 
 ### 4.5 Reliability
