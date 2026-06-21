@@ -139,8 +139,11 @@ The host acks it, optionally emits progress, then a single result:
 Whisper-stage outcomes (keep POEFixer's logs complete):
 ```jsonc
 { "type":"trade_event", "seq":8, "stage":"whisper", "outcome":"in_demand", "itemId":"...", "detail":"" }
-// outcome ∈ in_demand | whisper_failed | fetch_error
+// outcome ∈ in_demand | whisper_failed | teleport_failed | fetch_error
 ```
+
+> A `trade_event` may also carry the full **`item`** object (same fields as a `buy_request` item). **`teleport_failed`** = the seller's listing was still *in demand* even after a forced re-whisper; sent with its `item`, POEFixer records it in **Trade Logs** as a *Teleport Fail*. `fetch_error` / `whisper_failed` / `in_demand` are informational and go to the general Logs (category *Trade*).
+
 Forward your activity to POEFixer's log (recommended — all extension logs should surface in the program):
 ```jsonc
 { "type":"log", "level":"info", "message":"…" }   // shown in POEFixer Logs (category Trade)

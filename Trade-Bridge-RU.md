@@ -139,8 +139,11 @@
 Исходы стадии whisper (для полноты логов POEFixer):
 ```jsonc
 { "type":"trade_event", "seq":8, "stage":"whisper", "outcome":"in_demand", "itemId":"...", "detail":"" }
-// outcome ∈ in_demand | whisper_failed | fetch_error
+// outcome ∈ in_demand | whisper_failed | teleport_failed | fetch_error
 ```
+
+> `trade_event` может также нести полный объект **`item`** (те же поля, что и у элемента `buy_request`). **`teleport_failed`** = листинг продавца остался *in demand* даже после форсированного повторного whisper; с `item` POEFixer записывает его в **Trade Logs** как *Teleport Fail*. `fetch_error` / `whisper_failed` / `in_demand` — информационные, идут в общий лог (категория *Trade*).
+
 Пересылайте свою активность в лог POEFixer (рекомендуется — все логи расширения должны быть в программе):
 ```jsonc
 { "type":"log", "level":"info", "message":"…" }   // показывается в Логах POEFixer (категория Trade)
