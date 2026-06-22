@@ -1361,6 +1361,7 @@ All plugin source code is available on GitHub:
 - [ExamplePlugin](https://github.com/POEFixer/ExamplePlugin) — SDK reference implementation with examples
 - [KillCount](https://github.com/POEFixer/KillCount) — Kill/chest/death tracking overlay
 - [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — item price overlay (prices from the core price service)
+- [Hiveblood](https://github.com/POEFixer/Hiveblood) — Hiveblood total overlay (PoE2 Breach / Genesis Tree resource)
 
 Each repository is self-contained with SDK headers, ImGui, and a Visual Studio solution — clone, open, and build.
 
@@ -1407,6 +1408,19 @@ A real-time item price overlay that displays prices on ground items, inventory, 
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)
 ![NinjaPricer Settings](images/ninjapricer_settings.png)
+
+#### Hiveblood
+
+Shows your **Hiveblood** total (the Path of Exile 2 0.5 Breach / Genesis Tree crafting resource) as an in-game overlay, read directly from memory — available anywhere without opening the Genesis Tree.
+
+<!-- screenshot placeholder -->
+
+- **Total Anywhere:** Reads the live total where Hiveblood actually changes (at the Genesis Tree on spend, on maps on Breach gain). In idle areas like a hideout it shows the last value it read, which stays correct because the total only changes at the tree or on maps.
+- **Per-Map Gains:** A `+N this map` line that resets on each area change, so you can see how much a map yielded.
+- **Cap Warning:** The text turns orange-red and blinks above a configurable threshold (default 95,000) as you approach the 100,000 cap.
+- **Settings:** Overlay position, font scale, text color, cap-warning threshold, and a per-map gain toggle.
+
+<!-- screenshot placeholder -->
 
 #### Example Plugin
 

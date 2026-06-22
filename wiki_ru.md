@@ -1361,6 +1361,7 @@ Map Clear Bot автоматически переключается между �
 - [ExamplePlugin](https://github.com/POEFixer/ExamplePlugin) — справочная реализация SDK с примерами
 - [KillCount](https://github.com/POEFixer/KillCount) — оверлей отслеживания убийств/сундуков/смертей
 - [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — оверлей цен предметов (цены из основного сервиса цен)
+- [Hiveblood](https://github.com/POEFixer/Hiveblood) — оверлей тотала Hiveblood (ресурс PoE2 Breach / Genesis Tree)
 
 Каждый репозиторий самодостаточен — содержит SDK-заголовки, ImGui и Visual Studio solution. Клонируйте, откройте и соберите.
 
@@ -1407,6 +1408,19 @@ Map Clear Bot автоматически переключается между �
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)
 ![NinjaPricer Settings](images/ninjapricer_settings.png)
+
+#### Hiveblood
+
+Показывает ваш тотал **Hiveblood** (крафтовый ресурс Path of Exile 2 0.5 — Breach / Genesis Tree) как игровой оверлей, читая значение напрямую из памяти — доступно везде, без захода к Genesis Tree.
+
+<!-- screenshot placeholder -->
+
+- **Тотал везде:** Читает живой тотал там, где Hiveblood реально меняется (у Genesis Tree при трате, на картах при добыче в Breach). В простойных зонах вроде хайдаута показывает последнее прочитанное значение — оно остаётся верным, так как тотал меняется только у дерева или на картах.
+- **Добыча за карту:** Строка `+N this map`, сбрасывается при смене зоны, — видно, сколько принесла карта.
+- **Предупреждение о капе:** Текст становится оранжево-красным и мигает выше настраиваемого порога (по умолчанию 95 000) по мере приближения к капу 100 000.
+- **Settings:** Положение оверлея, масштаб шрифта, цвет текста, порог предупреждения о капе и переключатель добычи за карту.
+
+<!-- screenshot placeholder -->
 
 #### Example Plugin
 
