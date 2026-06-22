@@ -488,6 +488,7 @@ Customize the text colors of item modifiers and stats.
 - **Presets:** Includes default presets for dangerous mods (Reflect, No Regen) or valuable drops.
 - **Export/Import:** Share your color configurations with others via JSON files.
 - **Edit Descriptions:** You can even rewrite the text description of mods for better clarity.
+- **Mod Language:** Pick the language of mod descriptions from a dropdown listing every language found in the game files, independent of the app's interface language. Players on non-English clients (for example Traditional Chinese) can search and match mods in their own language. Mod data is fetched automatically, so no manual extraction step is required.
 
 ![Color Mods](images/smoother_color_mods.png)
 
