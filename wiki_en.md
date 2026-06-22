@@ -525,7 +525,7 @@ AutoCraft works by automatically applying a selected currency to an item repeate
 
 ### Getting Started
 
-Go to the Smoother tab -> Specify the path to the .ggpk file -> Click Load Data (this is very important! as we need to get mod information from the game client)
+Mod data is downloaded automatically from the server on startup — no manual setup is required. (You do **not** need to load GGPK data in the Smoother tab for AutoCraft.)
 
 1. **Enable the Module:** Go to the **AutoCraft** tab in the main POEFixer window and check the **"Enable AutoCraft"** box.
 2. **In-Game Activation:**
