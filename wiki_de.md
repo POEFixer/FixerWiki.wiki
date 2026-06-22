@@ -34,7 +34,7 @@ Der Server kann wichtige Ankündigungen senden (Wartungsarbeiten, Warnungen usw.
 
 ## 2. Trade Cookies
 
-Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Stellen Sie diese in **Configuration → Settings → Trade Cookies** ein — siehe [Trade-Cookies](Trade-Cookies) für die Schritt-für-Schritt-Anleitung.
+Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Stellen Sie diese in **Configuration → Settings → Trade Cookies** ein — siehe [Trade-Cookies](Trade-Cookies) für die Schritt-für-Schritt-Anleitung. Oder wechseln Sie zur [Trade-Bridge](Trade-Bridge): Eine kostenlose Browser-Erweiterung erledigt die gesamte Arbeit auf der Handelsseite (keine Cookies nötig), und POEFixer kauft nur im Spiel — Sie können auch Ihre eigene Erweiterung gegen die dokumentierte API erstellen.
 
 ---
 
@@ -91,6 +91,8 @@ Benutzergesteuerter Massenkauf über eine Such-URL. Klicken Sie auf das **Einkau
 
 > **Hinweis:** Aktive Live-Suche und Manueller Kauf schließen sich gegenseitig aus — Sie können nicht beide gleichzeitig auf derselben Verbindung ausführen. Wenn Sie es versuchen, erklärt ein Warnfenster den Konflikt.
 
+> Im Modus **Browser-Erweiterung** läuft der Manuelle Kauf über die Erweiterung (gleiche Artikelanzahl, Filter, Ausgabenlimits, Auto-Stash) — siehe [Trade-Bridge](Trade-Bridge).
+
 ### Globale Steuerung
 
 Am unteren Rand der Registerkarte finden Sie globale Steuerelemente:
@@ -121,7 +123,7 @@ Wenn der **Memory Scanner** aktiviert ist, unterstützt das Handelssystem eine a
 |-------------|---------|----------|--------------|
 | Inventarschwelle für Truhe | 10-80 % | 50 % | Füllmenge in %, die die Truheneinlagerung auslöst |
 | Klickversuche für Truhe | 1-20 | 5 | Maximale Versuche, die Truhe zu öffnen |
-| Max. Artikelübertragungsklicks | 5-200 | 145 | Maximale Strg+Klick-Versuche vor Abbruch |
+| Max. Artikelübertragungsklicks | 5-160 | 145 | Maximale Strg+Klick-Versuche vor Abbruch |
 | Artikelübertragungsverzögerung | 30-1000 ms | 100 ms | Verzögerung nach jedem Strg+Klick |
 | Truhenöffnungsverzögerung | 50-2000 ms | 200 ms | Verzögerung nach dem Klicken auf die Truhe |
 | Bewegungstaste | Virtuelle Taste | T (0x54) | Taste zum Gehen zur Truhe |
@@ -229,6 +231,19 @@ Die Registerkarte **Einstellungen** ist das Kontrollzentrum zur Konfiguration de
 
 > **Hinweis:** Die Einstellungen für Spiel-Client, Liga, Trade Cookies und Scan-Methode sind gesperrt, solange Handelsverbindungen oder Bots aktiv laufen. Ein Fenster erklärt, welche Verbindungen getrennt werden müssen, bevor Sie diese Einstellungen ändern können. Trennen Sie zuerst die Verbindung und ändern Sie dann die Einstellung.
 
+### Manuelle Prozessauswahl
+
+Wenn Sie mehrere Spielinstanzen laufen haben, können Sie hier auswählen, an welche sich POE2Fixer anbindet.
+
+- **Manuelle Prozessauswahl** (Kontrollkästchen): Einschalten, um die manuelle Auswahl zu aktivieren. Die aktuelle Anbindung bleibt erhalten, bis Sie einen bestimmten Prozess auswählen.
+- **Prozess-Dropdown**: Listet laufende Spielprozesse als `<name>.exe (PID: NNNNN)` auf. Die Auswahl eines anderen Prozesses schließt alle aktiven Handelsoperationen und bindet neu an.
+- **Aktualisieren-Schaltfläche** (↻): Zählt laufende Prozesse erneut auf — klicken Sie nach dem Starten/Schließen einer Spielinstanz.
+- **Auto-Zurücksetzen**: Wenn der ausgewählte Prozess geschlossen wird, wird das Kontrollkästchen automatisch deaktiviert und POE2Fixer fällt auf sein standardmäßiges automatisches Anbindungsverhalten zurück.
+
+Die Auswahl gilt nur für die Sitzung — jeder Neustart beginnt im automatischen Modus.
+
+<!-- screenshot placeholder -->
+
 ### Scanner-Typ
 
 Wählen Sie, wie die Anwendung Daten vom Spiel-Client liest.
@@ -255,20 +270,25 @@ Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer be
 Konfigurieren Sie, wie die Anwendung mit der Spielmauseingabe interagiert, hauptsächlich für automatisierten Handel oder Inventarverwaltung.
 
 - **Auto-Klick aktivieren:** Hauptschalter, der es der Anwendung erlaubt, Mausklicks auszuführen.
-- **Klickanzahl:** Anzahl der Klicks pro Aktion (wenn keine Währung im Inventar ist, kann der Artikel beim ersten Mal möglicherweise nicht gekauft werden).
-- **Klickintervall:** Verzögerung (in Millisekunden) zwischen den Klicks.
-- **Scan-Timeout:** Maximale Zeit (in Sekunden), die der Scanner versucht, einen Artikel zu finden, bevor er aufgibt.
+- **Klickanzahl:** Anzahl der Klicks pro Aktion (1-10). Wenn keine Währung im Inventar ist, kann der Artikel beim ersten Mal möglicherweise nicht gekauft werden.
+- **Scan-Timeout:** Maximale Zeit (in Sekunden, 1-60), die der Scanner versucht, einen Artikel zu finden, bevor er aufgibt.
 - **Strg halten:** Hält automatisch die `Strg`-Taste während der Klicks (nützlich für schnelles Verschieben von Artikeln zwischen Inventar und Truhe).
-- **Cursor zurücksetzen:** Setzt den Mauszeiger nach einer Klickaktion an seine ursprüngliche Position zurück.
-- **Eingabe blockieren:** Blockiert vorübergehend die Mauseingabe des Benutzers, während die Anwendung eine automatisierte Aktion ausführt, um Störungen zu vermeiden.
 - **Ratenlimit aktivieren:** Begrenzt die Häufigkeit von Aktionen, um eine Markierung durch Spielserver zu verhindern.
-- **Schnellhandel:** Optimiert die Einstellungen für schnelle Handelsinteraktionen.
-- **Schneller Mausklick:** Reduziert die Eingabeverzögerung für Maustaste-Drücken/Loslassen-Ereignisse.
+- **Zum Versteck zurückkehren:** Versucht nach einer abgeschlossenen Aktion, `/hideout` im Chat einzugeben (auch im Abschnitt Erweitert konfigurierbar).
 
 ### Erweitert
 
 - **Zum Versteck zurückkehren:** Versucht automatisch `/hideout` im Chat einzugeben nach bestimmten Aktionen (wenn konfiguriert).
 - **Streamer-Modus:** Versteckt das Overlay und die Fenster der Anwendung vor Streaming-Software (wie OBS), damit Zuschauer nur das Spiel sehen.
+
+### Preise
+
+POEFixer hält die Artikelpreise automatisch aktuell — es gibt **keine manuelle „Preise neu laden"-Schaltfläche**. Preisdaten werden im Hintergrund abgerufen und regelmäßig aktualisiert, sodass das NinjaPricer-Overlay und die Im-Spiel-Preisschilder stets aktuell bleiben. Artikelsymbole werden einmal beim ersten Start heruntergeladen (in `Resources/images/`) und neben den Preisen sowie im RuneShape-Belohnungs-Overlay angezeigt. Die zugrunde liegenden Preisdaten stammen von poe2scout.
+
+- **Preisliga:** Wählen Sie, welche Liga-Wirtschaft die Preise widerspiegeln. Die Liste der Ligen wird vom Server abgerufen, sodass sie immer den aktuell aktiven Ligen entspricht; die aktuell im Spiel aktive Liga ist mit **(current)** markiert. Es gibt keine „Auto"-Option — wählen Sie die Liga explizit (der Standard ist **Runes of Aldur**).
+- **Statuszeile:** Zeigt **League: `<name>` | Loaded: `<N>` items**, sobald die Preise bereit sind, oder **Loading prices…**, während sie noch abgerufen werden.
+
+<!-- screenshot placeholder -->
 
 ### Design & Erscheinungsbild
 
@@ -365,63 +385,53 @@ Konfigurieren Sie, welche Tasten für jede Aktion gedrückt werden.
 
 ## 7. Radar [PoE 2]
 
-Ein fortschrittlicher visueller Assistent und Karten-Overlay-System, speziell für Path of Exile 2 entwickelt. Es hilft bei Navigation, Entitätsverfolgung und Filterung.
+Ein fortschrittlicher visueller Assistent und Karten-Overlay-System, speziell für Path of Exile 2 entwickelt. Es hilft bei Navigation, Entitätsverfolgung und Filterung. Die Registerkarte ist in drei Unterreiter unterteilt: **General Settings**, **Icon Management** und **Objects** (der vereinheitlichte Editor für Pfadfindung + Entitätsfilter).
 
 ### Hauptfunktionen
 
-#### 1. Allgemeine Einstellungen
+#### 1. Allgemeine Einstellungen (General Settings)
 
 Passen Sie das Kernverhalten des Radars an.
 
-- **Begehbare Karte zeichnen:** Schaltet die Visualisierung des Navigationsnetzes (begehbares Terrain) um. Nützlich, um gültige Pfade in dunklen Bereichen zu sehen.
+- **Terrain Overlay (Maphack):** Schaltet die Visualisierung des Navigationsnetzes des Spiels (begehbares Terrain) um. Nützlich, um gültige Pfade in dunklen Bereichen zu sehen.
   - **Farbe:** Passen Sie die Farbe des Karten-Overlays an.
-  - **Randdicke:** Passen Sie die Umrissdicke der Kartenränder an.
-- **Kartenkorrektur:** Schaltet einen Korrekturmodus für Kartenausrichtungsprobleme um.
+  - **Randdicke:** Passen Sie die Umrissdicke der Kartenränder an (0-3).
 - **Sichtbarkeitslogik:**
-  - **In Stadt/Versteck ausblenden:** Deaktiviert das Radar automatisch in sicheren Zonen, um Unordnung zu reduzieren.
-  - **Im Hintergrund ausblenden:** Versteckt das Overlay, wenn das Spielfenster nicht im Fokus ist (Alt+Tab).
+  - **In Städten/Verstecken ausblenden:** Deaktiviert das Radar automatisch in sicheren Zonen, um Unordnung zu reduzieren.
   - **Bei Pause ausblenden:** Versteckt das Overlay, wenn das Spiel pausiert ist.
-  - **Außerhalb der Netzwerkblase ausblenden:** Versteckt Entitäten, die sich außerhalb der Server-Update-Reichweite befinden, um „Geister"-Entitäten (veraltete Daten) zu verhindern.
-- **Spielernamen anzeigen:** Schaltet die Anzeige von Namen über Spielern um.
+  - **Entfernte Entitäten ausblenden:** Versteckt Entitäten, die sich außerhalb der Server-Update-Reichweite (der „Netzwerkblase") befinden, um „Geister"-Entitäten (veraltete Daten) zu verhindern.
+- **Spielernamen zeichnen:** Schaltet die Anzeige von Namen über Spielern um.
+- **In-Game Zoom:** Optionale Überschreibung des Kamera-Zooms. Aktivieren Sie das Kontrollkästchen und verwenden Sie den Schieberegler (1.0-10.0), um die Im-Spiel-Kamera über die normale Grenze hinaus zu zoomen.
 
 ![Radar Walkable Map](images/radar_walkable_map.png)
-#### 2. Symbole
+#### 2. Symbolverwaltung (Icon Management)
 
 Passen Sie die visuelle Darstellung von Entitäten auf dem Radar an.
 
-- **Gruppen:** Entitäten werden in Gruppen kategorisiert (Basis, Liga, Breach, Delirium, Expedition usw.).
+- **Gruppen:** Entitäten werden in Gruppen kategorisiert — **Base**, **Chest**, **Delirium**, **Breach**, **Expedition**, **POI Monsters** und **Other Important Objects**.
 - **Anpassung:** Für jede Gruppe können Sie spezifische Symbole zuweisen und deren Größe anpassen. So können Sie auf einen Blick zwischen einem normalen Monster, einem Boss oder einer bestimmten Liga-Mechanik unterscheiden.
 
 ![Radar Icons](images/radar_icons.png)
 
-#### 3. Pfadfinder
+#### 3. Objekte (Path Finder + Filter)
 
-Ein leistungsstarkes Navigationstool, das Linien/Pfade zu bestimmten Zielen zeichnet.
+Ein einzelner Reiter, der Pfadzeichnung und entitätsweise Filterung kombiniert (er ersetzt die früheren getrennten Reiter „Path Finder" und „Filters").
 
-- **Pfadfinder aktivieren:** Schaltet das Pfadzeichnungssystem um.
+- **PathFinder aktivieren:** Schaltet das Pfadzeichnungssystem um.
 - **Mehrfarbig:** Zufällige Pfadfarben für bessere Unterscheidung zwischen mehreren Zielen.
-- **Wichtige POI:** Schaltet die Anzeige von „Points of Interest" (wie Questziele oder Wegpunkte) mit optionalen Texthintergründen um.
-- **Zielverwaltung:**
-  - **Ziel hinzufügen:** Manuelles Hinzufügen eines Ziels nach Name.
-  - **Von Karte hinzufügen:** Interaktiver Modus zum Klicken auf ein Objekt auf dem Radar, um es als Ziel hinzuzufügen.
-  - **Zu Global/Gebiet hinzufügen:** Wählen Sie, ob das Ziel in allen Gebieten (Global) oder nur in der aktuellen Zone (Gebiet) verfolgt werden soll.
-- **Ignorierte Gebiete:** Sie können den Pfadfinder in bestimmten Zonen deaktivieren, um Unordnung zu vermeiden.
-
-![Path Finder In-Game](images/radar_pathfinder_ingame.png)
-#### 4. Filter (Entitätenverwaltung)
-
-Feinabstimmung, welche Entitäten auf dem Radar angezeigt werden und wie sie dargestellt werden.
-
-- **Nahegelegene Entitäten hinzufügen:** Eine Dropdown-Liste, die den aktuellen Speicher nach gültigen Entitäten in der Nähe des Spielers scannt (Monster, Truhen, NPCs usw.). Wählen Sie eine Entität und klicken Sie auf „Hinzufügen", um sofort einen Filter dafür zu erstellen.
-- **Manuelle Eingabe:** Für fortgeschrittene Benutzer ermöglicht das Hinzufügen von Filtern durch manuelles Eingeben des Metadatenpfads.
-- **Bearbeitungsmodus:** Klicken Sie auf die „E"-Schaltfläche neben einem Filter, um den detaillierten Editor zu öffnen:
+- **Points of Interest (POI):** Schaltet die Anzeige von „Points of Interest" (wie Questziele oder Wegpunkte) mit optionalem Texthintergrund um.
+- **Add Entity from Map:** Wechselt in einen interaktiven Modus, in dem Sie auf ein Objekt auf dem Radar klicken, um es als verfolgte Entität/Filter hinzuzufügen.
+- **Add POI from Map:** Klicken Sie auf eine Stelle auf dem Radar, um dort einen Point of Interest zu setzen.
+- **Entitätsbereiche:** Verfolgte Entitäten sind unter aufklappbaren Überschriften organisiert — **Endgame**, **Acts (Level < 65)** und **Ignore**.
+- **Bearbeitungsmodus:** Öffnen Sie den Editor neben einer Entität, um Folgendes zu konfigurieren:
   - **Name:** Legen Sie einen benutzerdefinierten Anzeigenamen fest.
   - **Farbe:** Wählen Sie eine benutzerdefinierte Textfarbe.
   - **Symbol:** Symbolanzeige umschalten, ein bestimmtes Symbol wählen und dessen Größe anpassen.
-  - **Pfad zeichnen:** Spezifischer Schalter zum Zeichnen eines Pfads zu dieser Entität (wenn der Pfadfinder aktiviert ist).
+  - **Pfad zeichnen:** Schaltet das Zeichnen eines Pfads zu dieser Entität um (wenn PathFinder aktiviert ist).
+  - **Kategorie / Gebiet:** Verfolgen Sie die Entität global (alle Gebiete) oder beschränken Sie sie auf einen bestimmten Gebietsschlüssel.
   - **Ignorieren:** Diese Entität vollständig vom Radar ausblenden.
 
-![Filters](images/radar_filters.png)
+![Path Finder In-Game](images/radar_pathfinder_ingame.png)
 ---
 
 ## 8. Smoother
@@ -442,15 +452,19 @@ Die Registerkarte **Smoother** ist ein umfassendes Tool zur Optimierung der Spie
 
 #### Leistungs-Patches
 
-Schalten Sie einzelne Patches um, um bestimmte grafische Effekte zu deaktivieren. Dies kann die FPS auf leistungsschwächeren Systemen erheblich steigern.
+Schalten Sie einzelne Patches um, um bestimmte grafische Effekte zu deaktivieren. Dies kann die FPS auf leistungsschwächeren Systemen erheblich steigern. Der genaue Satz an Patches hängt vom ausgewählten Spiel ab (Path of Exile 1 vs. Path of Exile 2).
 
 - **Nebel / Atlas-Nebel:** Entfernt Nebeleffekte von Karten und dem Atlas.
-- **Schatten & Lichter:** Deaktiviert dynamische Schatten und Beleuchtungsberechnungen.
-- **Partikel:** Entfernt Umgebungspartikel (Regen, Staub) und allgemeine Partikeleffekte.
+- **Schatten / Lichter:** Zwei separate Patches, die dynamische Schatten und Beleuchtungsberechnungen deaktivieren.
+- **Partikel:** In PoE 2 ist dies in separate Patches für **Regen**, **Wolken** und **Umgebungspartikel** aufgeteilt; in PoE 1 ist es ein einzelner Partikel-Patch.
+- **Minimap:** Entfernt/passt das Rendering der Minimap an.
 - **Leichen:** Verhindert das Rendern von Leichen (nur PoE 1).
 - **Delirium:** Entfernt den visuellen Nebel und das Overlay der Delirium-Liga.
-- **EpkRemoval:** Entfernt Effektpakete für klarere Grafik.
-- **Kamera:** Ermöglicht erweiterte Kamera-Zoom-Grenzen (konfigurierbar über einen Schieberegler).
+- **EpkRemoval:** Entfernt Effektpakete (`.epk`) für klarere Grafik.
+- **Kamera:** Ermöglicht eine erweiterte Kamera-Zoom-Grenze (konfigurierbar über einen Schieberegler, Bereich 1.2-2.4).
+- **Show HP Bar:** Erzwingt das Rendern von Monster-Gesundheitsbalken.
+
+> Die unten stehenden erweiterten Tools — **Color Mods**, **Spell Effects** und **Black Screen** — sind ebenfalls Patches, von denen jeder über ein eigenes dediziertes Konfigurationsfenster zugänglich ist.
 
 ![Patches](images/smoother_patches.png)
 
@@ -464,6 +478,7 @@ Passen Sie die Textfarben von Artikelmodifikatoren und Werten an.
 - **Voreinstellungen:** Enthält Standardvoreinstellungen für gefährliche Modifikatoren (Reflect, No Regen) oder wertvolle Beute.
 - **Export/Import:** Teilen Sie Ihre Farbkonfigurationen über JSON-Dateien mit anderen.
 - **Beschreibungen bearbeiten:** Sie können sogar den Beschreibungstext von Modifikatoren für bessere Klarheit umschreiben.
+- **Mod-Sprache:** Wählen Sie die Sprache der Mod-Beschreibungen aus einem Dropdown, das jede in den Spieldateien gefundene Sprache auflistet — unabhängig von der Oberflächensprache der Anwendung. Spieler auf nicht-englischen Clients (zum Beispiel Traditionelles Chinesisch) können Mods in ihrer eigenen Sprache suchen und abgleichen. Mod-Daten werden automatisch abgerufen, sodass kein manueller Extraktionsschritt erforderlich ist.
 
 ![Color Mods](images/smoother_color_mods.png)
 
@@ -500,7 +515,7 @@ AutoCraft funktioniert, indem automatisch eine ausgewählte Währung wiederholt 
 
 ### Erste Schritte
 
-Gehen Sie zur Registerkarte Smoother -> Geben Sie den Pfad zur .ggpk-Datei an -> Klicken Sie auf Daten laden (dies ist sehr wichtig, da wir Mod-Informationen vom Spiel-Client benötigen)
+Mod-Daten werden beim Start automatisch vom Server heruntergeladen — es ist keine manuelle Einrichtung erforderlich. (Sie müssen für AutoCraft **keine** GGPK-Daten in der Registerkarte Smoother laden.)
 
 1. **Modul aktivieren:** Gehen Sie zur Registerkarte **AutoCraft** im Hauptfenster von POEFixer und aktivieren Sie das Kontrollkästchen **„AutoCraft aktivieren"**.
 2. **Im-Spiel-Aktivierung:**
@@ -551,12 +566,7 @@ Der Herstellungsprozess wird vollständig über das Im-Spiel-Overlay-Fenster ges
 
 Das AutoCraft-Modul hat konfigurierbare Einstellungen:
 
-- **Timing:**
-  - Klickverzögerung (1-1000 ms, Standard: 130 ms) — Verzögerung zwischen Herstellungsklicks.
-  - Klickdauer (1-200 ms, Standard: 24 ms) — Wie lange ein Klick gehalten wird.
-  - Vor-Klick-Verzögerung (1-500 ms, Standard: 60 ms) — Verzögerung vor jedem Klick.
-  - Nach-Rechtsklick-Verzögerung (1-1000 ms, Standard: 100 ms) — Verzögerung nach Rechtsklick auf Währung.
-  - Max. Wiederholungsversuche ohne Änderung (1-10, Standard: 3) — Wiederholungsversuche, wenn sich Mods nicht ändern.
+- **Speed Dial:** ein `-10..+10`-Schieberegler (geometrische Skala, Standard: `+7`). `0` ≈ 500 ms pro Klick, `+10` ≈ 50 ms, `-10` ≈ 3000 ms. Der neben dem Schieberegler angezeigte numerische Wert ist die aktuelle Verzögerung pro Klick in Millisekunden. Senken Sie den Regler, wenn das Herstellen bei einer langsamen Verbindung instabil ist.
 - **Verhalten:**
   - Standard-Max-Währung (1-1000, Standard: 10) — Maximale Währung pro Sitzung.
   - Bei erster Übereinstimmung stoppen — Bei erstem erfolgreichem Mod-Treffer anhalten.
@@ -565,6 +575,32 @@ Das AutoCraft-Modul hat konfigurierbare Einstellungen:
 - **Sicherheit:**
   - Notstopp-Taste (Standard: Escape) — Stoppt den Herstellungsprozess sofort.
 - **Herstellungsprotokoll:** Anzeige eines scrollbaren Herstellungsverlaufsprotokolls umschalten (Standard max. 50 Einträge).
+
+### Vorlagen
+
+Das Overlay unterstützt mehrere benannte Craft-Vorlagen. Jede Vorlage speichert ihre eigene Währungsauswahl, ihr Währungslimit und ihre Ziel-Mod-Liste unabhängig.
+
+<!-- screenshot placeholder -->
+
+- **Vorlagen wechseln:** Klicken Sie auf einen beliebigen Reiter in der Vorlagenleiste, um ihn zur aktiven Vorlage zu machen. Der aktive Reiter ist hervorgehoben. `Start Crafting` führt immer die aktuell aktive (hervorgehobene) Vorlage aus.
+- **Vorlage erstellen:** Klicken Sie auf die Schaltfläche **`+`** am rechten Ende der Leiste, um eine neue Vorlage mit Standardeinstellungen zu erstellen.
+- **Vorlage umbenennen:** Klicken Sie auf die Schaltfläche **`[Rename]`** neben dem aktiven Reiter, um ein Inline-Textfeld zu öffnen. Bearbeiten Sie den Namen und drücken Sie dann Enter oder klicken Sie auf **OK** zur Bestätigung, oder auf **Cancel** zum Verwerfen.
+- **Vorlage löschen:** Klicken Sie auf die Schaltfläche **`[Delete]`** neben dem aktiven Reiter. Eine Inline-Bestätigungsaufforderung erscheint — klicken Sie auf **Yes** zur Bestätigung oder auf **No** zum Abbrechen.
+
+> **Hinweis:** Strg+Alt auf einem Basisgegenstand öffnet das Craft-Overlay-Fenster. Die Vorlage, die Sie zuletzt aktiv hatten, wird automatisch wiederhergestellt.
+
+### Import / Export
+
+Das Import/Export-Panel erscheint unterhalb des Kontrollkästchens **Enable Auto Craft** (klicken Sie darauf, um es aufzuklappen).
+
+- **Schnelle Zwischenablage-Aktionen (eingeklapptes Panel):**
+  - **Copy all** — kopiert alle Vorlagen als JSON in die Zwischenablage.
+  - **Paste** — ersetzt alle Vorlagen durch den Inhalt der Zwischenablage (fragt nach Bestätigung, wenn bereits Vorlagen vorhanden sind).
+- **Aufgeklapptes Panel — Export:**
+  - Wählen Sie eine oder mehrere Vorlagen aus der Liste aus und dann entweder **Copy to clipboard** oder **Save to file** (gespeichert als `.json`-Datei unter `Configs/auto_craft/exports/`; Sie wählen den Dateinamen).
+- **Aufgeklapptes Panel — Import:**
+  - **Paste from clipboard** oder **Load from file** — wählen Sie eine zuvor exportierte `.json`-Datei aus.
+  - Wenn ein importierter Vorlagenname bereits existiert, wird er als Kopie namens **`Name (2)`** (oder `(3)` usw.) importiert, um vorhandene Arbeit nicht zu überschreiben.
 
 ### Custom Craft (Node-Editor)
 
@@ -600,21 +636,55 @@ Der **Custom Craft**-Unterreiter innerhalb von AutoCraft bietet einen visuellen 
 | Inventory | Cyan | Raute | Inventarreferenzen |
 | Entity | Gelb | Raute | Entitätsreferenzen |
 
-#### Verfügbare Nodes (29 insgesamt)
+#### Verfügbare Nodes (36 insgesamt)
 
-**Ablaufsteuerung (6):** Start, Branch (If), WhileLoop, ForLoop, Delay, Log.
+**Flow Control (6):**
+- **Start** — Einstiegspunkt des Graphen.
+- **If / Branch** — Leitet die Ausführung basierend auf einer Bool-Bedingung weiter (True/False-Ausgänge).
+- **While Loop** — Wiederholt die Ausführung, solange eine Bedingung wahr ist.
+- **For Loop** — Wiederholt die Ausführung eine feste Anzahl von Malen.
+- **Delay** — Pausiert die Ausführung für eine konfigurierbare Dauer.
+- **Log** — Gibt eine Nachricht in das Ausführungsprotokoll aus.
 
-**Stash & Inventar (5):** OpenStash, SwitchStashTab, TakeItemFromStash, CloseStash, CheckCursor.
+**Crafting (5):**
+- **Find Currency** — Findet einen Währungsgegenstand nach Name im Inventar oder in der Truhe.
+- **Use Currency On Item** — Wendet Währung auf einen Gegenstand an (Rechtsklick auf Währung, Shift+Klick auf Gegenstand). Unterstützt Tab-übergreifendes Handwerk, wenn Währung und Gegenstand in verschiedenen Truhen-Tabs sind.
+- **Currency Reroll** — Wendet eine Währung wiederholt auf einen Gegenstand an, bis eine Bedingung erfüllt ist.
+- **Activate Inventory Item** — Rechtsklickt / aktiviert einen Gegenstand im Inventar.
+- **Find Item In Inventory** — Lokalisiert einen Gegenstand im Spielerinventar oder in der Truhe (mit visuellem Gegenstandswähler).
 
-**Gegenstandsprüfung (5):** GetItemMods, GetModAtIndex, HasMod (Any/Minimum/Maximum/Exact), GetItemRarity, GetItemBaseName.
+**Stash & Inventory (10):**
+- **Open Stash** — Öffnet die Truhe, indem zu ihr gegangen und geklickt wird.
+- **Switch Stash Tab** — Wechselt zu einem bestimmten Truhen-Tab nach Name.
+- **Take Item From Stash** — Hebt einen Gegenstand aus einem Truhenplatz auf.
+- **Ctrl+Click Item** — Strg+klickt einen Gegenstand (schnelles Verschieben zwischen Inventar und Truhe).
+- **Move Item Between Tabs** — Verschiebt einen Gegenstand von einem Truhen-Tab zu einem anderen.
+- **Close Stash** — Schließt die Truhen-UI.
+- **Check Inventory Visible** — Prüft, ob das Inventarpanel geöffnet ist.
+- **Check Stash Visible** — Prüft, ob das Truhenpanel geöffnet ist.
+- **Open Inventory** — Öffnet das Inventarpanel.
+- **Check Cursor** — Prüft, ob aktuell ein Gegenstand am Cursor hängt.
 
-**Handwerk (3):** FindItemInInventory (mit visuellem Gegenstandswähler), FindCurrency, UseCurrencyOnItem (unterstützt Tab-übergreifendes Handwerk).
+**Item Inspection (5):**
+- **Get Item Mods** — Liest alle Modifikatoren eines Gegenstands.
+- **Get Mod At Index** — Holt einen bestimmten Modifikator nach Index.
+- **Has Mod** — Prüft, ob ein Gegenstand einen bestimmten Modifikator hat (unterstützt Any/Minimum/Maximum/Exact-Abgleich).
+- **Get Item Rarity** — Gibt die Seltenheit eines Gegenstands zurück.
+- **Get Item Base Name** — Gibt den Basistypnamen eines Gegenstands zurück.
 
-**Vergleich & Logik (5):** CompareInt, CompareString, AND, OR, NOT.
+**Comparison & Logic (5):**
+- **Compare Int** — Vergleicht zwei Ganzzahlwerte.
+- **Compare String** — Vergleicht zwei Zeichenfolgenwerte.
+- **AND / OR / NOT** — Boolesche Logikgatter.
 
-**Variablen (2):** SetVariable, GetVariable.
+**Variables (3):**
+- **Set Variable** — Speichert einen Wert in einer benannten Variablen.
+- **Get Variable** — Ruft einen Wert aus einer benannten Variablen ab.
+- **String Constant** — Stellt einen konstanten Textwert bereit.
 
-**Hilfsmittel (2):** Comment, Reroute.
+**Utility (2):**
+- **Comment** — Eine funktionslose Notiz zur Dokumentation Ihres Graphen.
+- **Reroute** — Ein Durchleitungs-Node für sauberere Leitungsführung.
 
 #### Tab-übergreifendes Handwerk
 
@@ -707,71 +777,63 @@ Die Registerkarte **Atlas** bietet ein umfassendes Overlay für den Im-Spiel-Atl
 Die Kernfunktion ist ein hochgradig anpassbares Overlay, das direkt über den Im-Spiel-Atlas-Bildschirm zeichnet.
 
 - **Overlay aktivieren:** Schaltet das gesamte Atlas-Overlay-System ein oder aus.
-- **Ausblenden wenn nicht fokussiert:** Versteckt das Overlay automatisch, wenn das Spielfenster nicht im Fokus ist, um Ressourcen und Bildschirmplatz zu sparen.
 - **Controller-Modus:** Optimierte Navigation und Anzeigenanpassungen für Spieler, die einen Controller verwenden.
 
 ![Atlas Overlay](images/atlas_overlay.png)
 
-#### 2. Suche & Navigation
+#### 2. Suche & Routen
 
-Finden Sie einfach bestimmte Karten oder planen Sie Ihren Fortschrittspfad.
+Finden Sie bestimmte Karten leicht und sehen Sie genau, wie Sie sie erreichen.
 
-- **Karten suchen:** Eine dedizierte Suchleiste ermöglicht die Eingabe eines Kartennamens (Teilübereinstimmungen unterstützt). Das Overlay hebt übereinstimmende Karten hervor.
-- **Visuelle Pfadfindung (Linien zeichnen):**
-  - **Routenlinien:** Zeichnet Verbindungslinien zwischen Knoten, um Pfade zu visualisieren.
-  - **Pfaddicke:** Einstellbare Dicke für bessere Sichtbarkeit.
-  - **Suchlinien:** Zeichnet Linien von Ihrer aktuellen Position/Startknoten zu den Karten, die Ihrer Suchanfrage entsprechen.
-  - **Zitadellen-/Turmlinien:** Zeichnet Linien zu wichtigen Zielen wie Zitadellen oder Türmen.
-  - **Bereichsschieberegler:** Konfigurieren Sie die maximale Entfernung zum Zeichnen dieser Linien, um den Bildschirm nicht zu überladen.
+- **Karten suchen:** Eine dedizierte Suchleiste ermöglicht die Eingabe eines Kartennamens (Teilübereinstimmungen unterstützt, kommagetrennte Mehrfachsuche). Das Overlay zeigt nur übereinstimmende Karten.
+- **In Karteneigenschaften suchen:** Ein Suchbegriff stimmt auch mit dem *Inhalt* einer Karte (Breach, Boss, Essenz, Effektbeschreibungen ...) und ihrem Biom-Namen überein — geben Sie „breach" ein, um jede aufgedeckte Karte mit einem Breach hervorzuheben.
+- **Linienmodus** — wie auf gefundene Karten gezeigt wird:
+  - **Gerade Linie vom Zentrum:** der klassische gestrichelte Zeiger vom Bildschirmzentrum zu jeder Übereinstimmung, mit optionaler Rasterdistanz-Beschriftung, Distanzlimit-Schieberegler und Randanheftung von Übereinstimmungen außerhalb des Bildschirms.
+  - **Route durch Karten:** Die Linie folgt den tatsächlichen Atlas-Verbindungen von Ihrer nächsten erreichbaren Karte zum Ziel, und ein Zähler-Abzeichen neben der Karte zeigt an, **wie viele Karten Sie abschließen müssen, bevor Sie sie betreten können** (0 = sofort betretbar). Ein grüner Punkt markiert die Karte, mit der begonnen werden soll. Unerreichbare Phantom-Übereinstimmungen erhalten gar keine Linie.
+- **Routendicke / Farben:** Beide Linienstile sind vollständig farb- und dickenanpassbar.
+- **Suchgruppen:** Speichern Sie Suchen als benannte, umschaltbare Gruppen. Solange eine Gruppe aktiviert ist, funktionieren ihre Begriffe genau wie in das Suchfeld eingegebener Text, und übereinstimmende Karten erhalten Linien/Routen in der eigenen Farbe der Gruppe — behalten Sie eine Gruppe für „Breach-Farming", eine andere für einzigartige Karten und schalten Sie sie nach Bedarf ein/aus.
 
-#### 3. Anzeigeanpassung
+<!-- screenshot placeholder -->
+
+#### 3. Karteninhalt-Symbole
+
+Sehen Sie auf einen Blick, was jede Karte enthält — mit den eigenen Symbolen des Spiels.
+
+- **Inhaltssymbole:** Der Inhalt jeder Karte (Breach, Delirium, Expedition, Ritual, Essenz, Bosse, Verderbnis und mehr) wird als Reihe von Im-Spiel-Symbolen über dem Kartennamen gezeichnet. Drei Modi: *Off*, *All maps* oder *Only hidden (fog) maps* — letzterer vermeidet eine Verdopplung der Symbole, die das Spiel auf aufgedeckten Karten bereits zeichnet.
+- **Tooltips:** Bewegen Sie den Mauszeiger über ein Symbol, um den Namen des Inhalts und die vollständige Effektbeschreibung zu sehen (in Ihrer Client-Sprache).
+- **Sichtbarkeit pro Typ:** Schalten Sie einzelne Inhaltstypen in den Einstellungen ein/aus, mit Symbolvorschauen.
+- **Symbolgröße:** Einstellbar.
+
+<!-- screenshot placeholder -->
+
+#### 4. Anzeigeanpassung
 
 Filtern Sie, was angezeigt wird, um sich auf Ihre aktuellen Ziele zu konzentrieren.
 
-- **Abgeschlossene ausblenden:** Versteckt Karten, die Sie bereits abgeschlossen haben (Bonusziel erfüllt).
-- **Unzugängliche ausblenden:** Versteckt Karten, die Sie derzeit nicht erreichen oder spielen können.
-- **Rastersystem:**
-  - **Raster anzeigen:** Überlagert ein Raster auf den Atlas für einfachere Koordinatenschätzung.
-  - **Abgeschlossene überspringen:** Entfernt Rasterzellen für abgeschlossene Gebiete.
-  - **Benutzerdefinierte Farbe:** Vollständig anpassbare Rasterlinienfarben.
-
-#### 4. Visuelle Verbesserungen
-
-Passen Sie das Aussehen und Gefühl des Overlays nach Ihren Vorlieben an.
-
-- **Kartenabzeichen:** Zeigt Symbole oder Textabzeichen auf Karten an, die deren Stufe, Biom oder spezifische Eigenschaften angeben.
-- **Biom-Ränder:** Zeichnet einen farbigen Rand um Karten, die zu bestimmten Biomen gehören.
-  - **Dicke:** Einstellbare Randdicke.
+- **Abgeschlossene ausblenden:** Versteckt Karten, die Sie bereits abgeschlossen haben — einschließlich ihrer Suchlinien und Routen (abgeschlossene Zitadellen bleiben als Orientierungspunkte sichtbar).
+- **Unzugängliche ausblenden:** Versteckt Karten, die Sie derzeit nicht betreten können — einschließlich ihrer Suchlinien und Routen.
+- **Biom-Ränder:** Zeichnet einen farbigen Rand um Karten, die zu bestimmten Biomen gehören — Farben und Sichtbarkeit pro Biom, einstellbare Dicke.
 - **Farben & Skalierung:**
-  - **Hintergrund-/Schriftfarben:** Legen Sie globale Standardfarben für die Overlay-Elemente fest.
-  - **Skalierungsmultiplikator:** Passen Sie die Größe der Overlay-Elemente (Text, Symbole) relativ zur Spiel-UI an.
+  - **Hintergrund-/Schriftfarben:** Legen Sie globale Standardfarben für die Kartenkarten fest.
+  - **Skalierungsmultiplikator:** Passen Sie die Größe der Overlay-Elemente relativ zur Spiel-UI an.
   - **Anker-Feineinstellung:** Passen Sie die Ausrichtung des Overlays fein an, wenn es nicht perfekt zum Spielfenster passt.
 
-#### 5. Biom- & Inhaltsverwaltung
+#### 5. Kartengruppen
 
-Detaillierte Kontrolle darüber, wie bestimmte Spielmechaniken und Regionen hervorgehoben werden.
+Erstellen Sie benutzerdefinierte Sammlungen von Karten zur Verfolgung bestimmter Strategien (z. B. „Citadels", „Farming", „Boss-Rush").
 
-- **Biom-Einstellungen:** Sichtbarkeit umschalten und Randfarben für jedes spezifische Biom anpassen.
-- **Inhaltseinstellungen:**
-  - **Abzeichen:** Konfigurieren Sie Hervorhebungen für bestimmte Inhaltstypen (z. B. Breach, Delirium, Expedition, Ritual), die mit Karten verknüpft sind.
-  - **Überschreibungen:** Für jeden Inhaltstyp können Sie benutzerdefinierte Hintergrund- und Schriftfarben festlegen, um sie hervorzuheben.
+- **Strg+Klick auf den Atlas:** Halten Sie Strg gedrückt und klicken Sie auf eine beliebige Kartenkarte direkt auf dem Atlas — ein kleiner Auswähler erscheint mit zwei Bereichen: *Map groups* (Karte zuweisen/entfernen) und *Search groups* (Karte als Suchbegriff umschalten). Keine Namenseingabe nötig.
+- **Zu Suchgruppe hinzufügen:** Jede Kartengruppe hat eine Schaltfläche *Add to search group*, die eine Suchgruppe aus den Karten der Gruppe befüllt (oder aktualisiert). Die resultierende Suchgruppe ist es, die die Linien/Routen (mit dem Zähler der noch abzuschließenden Karten) zu jeder nicht abgeschlossenen Karte in der eigenen Farbe zeichnet — perfekt für Zitadellen, Türme oder jede benutzerdefinierte Zielliste.
+- **Benutzerdefinierte Gruppen:** Erstellen Sie benannte Kartengruppen; ordnen Sie sie neu, benennen Sie sie um oder löschen Sie sie. Karteneinträge sind direkt bearbeitbar und können mit einem Klick in die Zwischenablage kopiert werden.
+- **Gestaltung:** Weisen Sie jeder Gruppe einzigartige Hintergrund-, Schrift- und Routenfarben zur schnellen visuellen Identifikation auf dem Atlas zu. Der Schieberegler *Overall size* skaliert Namen, Karten und Inhaltssymbole gemeinsam.
 
-#### 6. Kartengruppen
-
-Erstellen Sie benutzerdefinierte Sammlungen von Karten zur Verfolgung bestimmter Strategien (z. B. „Farming", „Boss-Rush").
-
-- **Benutzerdefinierte Gruppen:** Erstellen Sie benannte Kartengruppen.
-- **Organisation:** Gruppen neu ordnen, löschen oder umbenennen.
-- **Gestaltung:** Weisen Sie jeder Gruppe einzigartige Hintergrund- und Schriftfarben zur schnellen visuellen Identifikation auf dem Atlas zu.
-- **Verwaltung:** Fügen Sie einfach Karten per Name zu einer Gruppe hinzu oder entfernen Sie sie.
-
-![Map Groups](images/atlas_map_groups.png)
+<!-- screenshot placeholder -->
 
 ---
 
 ## 12. Hotkeys (Benutzerdefinierte Hotkeys)
 
-Die Registerkarte **Hotkeys** ist ein leistungsstarkes Automatisierungs- und Makrosystem, mit dem Sie komplexe Verhaltensweisen, Auto-Aim-Skripte und reaktionsbasierte Auslöser erstellen können. Es ist in zwei Hauptbereiche unterteilt: **Benutzerdefinierte Hotkeys** und **System-Hotkeys**.
+Die Registerkarte **Hotkeys** ist ein leistungsstarkes Automatisierungs- und Makrosystem, mit dem Sie komplexe Verhaltensweisen, Auto-Aim-Skripte und reaktionsbasierte Auslöser erstellen können. Sie hat zwei Unterreiter — **Custom Hotkeys** (manuelle Makros) und **Skills** (Aktionssequenzen pro Fähigkeit); die **System-Hotkeys** (eingebaute Tastenkürzel) sind ein aufklappbarer Abschnitt innerhalb des Reiters Custom Hotkeys.
 
 ### Benutzerdefinierte Hotkeys
 
@@ -824,8 +886,8 @@ Sie können einem einzelnen Hotkey mehrere Aktionen hinzufügen. Sie werden der 
     -   Nützlich für Auto-Pot, Auto-Abmeldung oder Panik-Fähigkeiten.
 
 -   **Buffs / Ladungen:**
-    -   **Ladungen prüfen:** Auslösung basierend auf Power-/Frenzy-/Endurance-/Spirit-Ladungszählungen.
-    -   **Buff prüfen:** Auslösung, wenn ein bestimmter Buff-Name vorhanden/abwesend ist oder eine bestimmte Stapelanzahl/Restzeit hat.
+    -   **Charges:** Auslösung basierend auf Power-/Frenzy-/Endurance-/Spirit-Ladungszählungen.
+    -   **Buff/Debuff:** Auslösung, wenn ein bestimmter Buff-Name vorhanden/abwesend ist oder eine bestimmte Stapelanzahl/Restzeit hat.
     -   **Geladener Stab:** Spezifische Prüfung für „charged_staff_stack".
 
 -   **Monsteranzahl:**
@@ -841,6 +903,7 @@ Sie können einem einzelnen Hotkey mehrere Aktionen hinzufügen. Sie werden der 
         -   **Monster:** Filtern nach Seltenheit (Normal/Magisch/Selten/Einzigartig).
         -   **Truhe:** Filtern nach Typ (Strongbox, Expedition, Breach usw.).
         -   **Spieler/NPC:** Bestimmte Namen aus dem aktuellen Gebiet auswählen.
+        -   **Schrein:** Schreine anvisieren.
         -   **Benutzerdefiniert:** Jede Entität über ihren Metadatenpfad anvisieren.
     -   **Einstellungen:**
         -   **Radius:** Maximale Entfernung für die Zielsuche.
@@ -848,16 +911,48 @@ Sie können einem einzelnen Hotkey mehrere Aktionen hinzufügen. Sie werden der 
         -   **Debug-Modus:** Zeichnet einen roten Kreis (Radius) und weißen Text (Entitäts-Metadaten) im Overlay.
         -   **Alles scannen:** Ignoriert Standardfilter und visiert alles an (zum Testen).
 
+-   **Custom Craft:**
+    -   Führt eine gespeicherte Custom-Craft-Node-Graph-Konfiguration als Hotkey-Aktion aus.
+
+### Skills (Skill-Aktionssystem)
+
+Ein zweiter Unterreiter von **Hotkeys** (neben Custom Hotkeys) zum Erstellen von Makros pro Fähigkeit. Sie binden eine **Global Key** an eine Sequenz; das Drücken führt einen konfigurierbaren Baum von **Skill Actions** aus (Tastendrücke, Verzögerungen, Cooldown-/Cast-Time-Wartezeiten, Maus-Targeting, bedingte Blöcke, …) mit Im-Spiel-Verifizierung und einem globalen **Esc**-Abbruch. Sequenzen sind in Gruppen organisiert und können exportiert / importiert werden.
+
+#### Charged-Skill-Aktion
+
+Hält die Taste einer Channeling-Fähigkeit, bis ein Buff eine Zielladungszahl erreicht, und lässt dann los — nützlich für Fähigkeiten wie **Snipe**, die Stufen aufbauen, solange die Taste gehalten wird.
+
+-   **Buff name:** der zu überwachende Buff — die Spalte **„Chg"** in *Debug → Buffs* (z. B. `channelling_seconds_70`). Ein **From buffs**-Auswähler listet Ihre aktuellen Buffs mit ihren Ladungszahlen auf; ein Teilname stimmt ebenfalls überein (das Spiel hängt gem-basierten Buffs ein Suffix pro Gem an).
+-   **Charges `< > =` Value:** lässt die Taste in dem Moment los, in dem `(Buff-Ladungen) <op> Wert` wahr wird. Verwenden Sie `>` oder `=` zum Aufbauen; `<` ist für Buffs, die *abklingen*.
+-   **Max hold ms:** Sicherheits-Timeout (Standard 6000). Wenn der Buff das Ziel nie erreicht, wird die Taste trotzdem losgelassen und die Sequenz fortgesetzt.
+-   **While charging:**
+    -   *Block (wait)* — hält hier an, bis aufgeladen (oder Timeout), und fährt dann mit der nächsten Aktion fort.
+    -   *Continue (bg)* — führt die folgenden Aktionen weiter aus, während die Taste gehalten bleibt; sie wird im Hintergrund in dem Moment losgelassen, in dem der Buff auflädt.
+-   **Use custom key:** Standardmäßig wird die Fähigkeitstaste der Sequenz gehalten; aktivieren Sie dies, um eine andere Taste zu halten.
+
+<!-- screenshot placeholder -->
+
+#### Zielen nach Monster-Debuff
+
+Die Aktion **Mouse Move** und die bedingten Blöcke **Monster** / **Player** können Ziele nach einem Buff/Debuff auf dem *Ziel selbst* filtern, kombiniert mit den vorhandenen Filtern für Seltenheit / HP / Entfernung:
+
+-   **Buff name** + **Has / Lacks:** stimmt nur mit Entitäten überein, die den genannten Buff/Debuff haben (oder **nicht** haben).
+-   **Charges `< > =`:** verlangt optional, dass der Buff eine bestimmte Stapelanzahl hat.
+
+Beispiel: *Mouse Move → Monster, Rarity = Rare, **Has** Debuff „X", Hold-and-continue → (Kind) drücke deine Fähigkeit* führt den Cursor nur zu einem seltenen Monster, das diesen Debuff trägt, und verwendet die Fähigkeit darauf.
+
+<!-- screenshot placeholder -->
+
 ### System-Hotkeys
 
 Eingebaute globale Tastenkürzel zur Steuerung der Anwendung.
 
-- **Menü umschalten:** Overlay-Menü ein-/ausblenden. Unterstützt Modifikatoren (Keine, Strg, Umschalt, Alt).
-- **Handel stoppen:** Notstopp für die Handelsautomatisierung. Unterstützt Modifikatoren.
-- **Live-Suche pausieren:** Alle Live-Suchbenachrichtigungen pausieren. Unterstützt Modifikatoren.
-- **Bot-Hotkey:** Bot starten/stoppen.
-- **Radar - Von Karte hinzufügen:** Fügt die Entität unter Ihrem Cursor zur Radar-Filterliste hinzu.
-- **Radar - POI hinzufügen:** Fügt einen Point of Interest an der Cursor-Position hinzu.
+- **Show/Hide Menu:** Overlay-Menü ein-/ausblenden. Unterstützt Modifikatoren (Keine, Strg, Umschalt, Alt).
+- **Stop Trade Operations:** Notstopp für die Handelsautomatisierung. Unterstützt Modifikatoren.
+- **Pause Live Search:** Alle Live-Suchbenachrichtigungen pausieren. Unterstützt Modifikatoren.
+- **Follow Bot:** Bot starten/stoppen.
+- **Add Entity from Map:** Fügt die Entität unter Ihrem Cursor zur Radar-Objektliste hinzu. (Nur angezeigt, wenn das Radar verfügbar ist.)
+- **Add POI from Map:** Fügt einen Point of Interest an der Cursor-Position hinzu. (Nur angezeigt, wenn das Radar verfügbar ist.)
 
 ![Hotkeys](images/hotkeys_custom.png)
 ---
@@ -871,7 +966,7 @@ Die Registerkarte **Benachrichtigungen** konfiguriert, wie und wo Sie Warnungen 
 Windows-Toast-Benachrichtigungen auf Systemebene, die auf Ihrem Bildschirm erscheinen.
 
 - **Desktop-Benachrichtigungen aktivieren:** Hauptschalter.
-- **Position:** Wählen Sie, wo Benachrichtigungen erscheinen — Oben-Rechts, Oben-Links, Unten-Rechts, Unten-Links.
+- **Position:** Wählen Sie, wo Benachrichtigungen erscheinen — Oben-Rechts, Oben-Links, Unten-Links, Unten-Rechts.
 - **Anzeigedauer:** Wie lange die Benachrichtigung sichtbar bleibt (3-30 Sekunden).
 - **Ton aktivieren:** Spielt einen Soundeffekt ab, wenn eine Benachrichtigung erscheint.
 - **Anzeigeoptionen:**
@@ -952,7 +1047,6 @@ Feinabstimmung, wie sich der Bot bewegt und mit dem Spiel interagiert.
 - **Klickintervall:** Zeit (in ms) zwischen Bewegungsklicks (16-500 ms).
 - **Aktualisierungsintervall:** Wie oft die Bot-Logik läuft (8-200 ms).
 - **Pfadneuberechnungsintervall:** Wie oft der Pfadfindungsalgorithmus die Route zum Ziel neu berechnet (50-2000 ms).
-- **Cursor zurücksetzen:** Wenn aktiviert, wird der Mauszeiger nach einem Bewegungsklick an seine ursprüngliche Position zurückgesetzt.
 - **Fokus erforderlich:** Wenn aktiviert, bewegt sich der Bot nur, wenn das Spielfenster im Vordergrund ist.
 - **In Stadt deaktivieren:** Pausiert den Bot automatisch in Stadt oder Versteck.
 
@@ -1059,12 +1153,18 @@ Der Map Clear Bot durchläuft diese Zustände automatisch:
 
 | Zustand | Beschreibung |
 |---------|--------------|
+| **Stopped** | Bot ist im Leerlauf / läuft nicht |
+| **WaitingForProcess** | Wartet auf den Start des Spielprozesses |
+| **WaitingForGame** | Wartet, bis das Spiel den Im-Spiel-Zustand erreicht |
+| **Initializing** | Richtet Pfadfindung und Routendaten ein |
 | **Erkunden** | Bewegt sich zu unbesuchten Kartenbereichen |
 | **Kampf** | Kämpft gegen erkannte Monster |
 | **Truhe öffnen** | Interagiert mit einer nahegelegenen Truhe |
 | **Gegenstand aufheben** | Sammelt gefallene Beute ein |
 | **Zur Route zurückkehren** | Kehrt nach Kampf/Beute zum Erkundungspfad zurück |
 | **Feststecken** | Wiederherstellungsmodus — versucht sich zu befreien |
+| **Paused** | Vom Benutzer vorübergehend pausiert |
+| **Dead** | Der Spielercharakter ist gestorben |
 | **Abgeschlossen** | Deckungsschwellenwert erreicht |
 
 ### Debug-Overlay
@@ -1133,7 +1233,7 @@ Am oberen Rand der Registerkarte bietet diese Leiste schnellen Zugriff auf globa
 
 Wenn aufgeklappt, ermöglicht dieser Bereich eine feinkörnige Steuerung darüber, welche Module Protokolle erzeugen.
 
-- **Kategorien:** Sie können Protokolle für bestimmte Funktionen aktivieren oder deaktivieren, wie **Handel**, **Radar**, **AutoPot**, **AutoCraft**, **Hotkeys**, **Bot** usw.
+- **Kategorien:** Sie können Protokolle für bestimmte Funktionen aktivieren oder deaktivieren, wie **Handel**, **Radar**, **AutoPot**, **Craft**, **Smoother**, **Atlas**, **Hotkeys**, **Bot** usw.
 - **Handels-Untergruppen:** Die Kategorie **Handel** ist für präzises Debugging weiter in Untergruppen unterteilt:
   - *Verbindung:* Status der Handelsseiten-Verbindung.
   - *Kauf:* Kaufaktionen und Zwischenablage-Operationen.
@@ -1172,7 +1272,17 @@ Zeigt Statistiken und Wartungstools.
 
 Die Registerkarte **Debug** bietet Low-Level-Inspektionstools zur Untersuchung von Spielspeicherstrukturen in Echtzeit. Sie ist primär für Plugin-Entwickler und fortgeschrittene Benutzer konzipiert, die Entitätsdaten, Komponentenwerte und UI-Elementhierarchien verstehen müssen.
 
-### 1. Leistung
+Die Registerkarte Debug ist in neun Unterreiter gegliedert.
+
+### 1. Spiel & Gebiet
+
+Low-Level-Prozess- und Weltzustand: der angebundene Spielprozess und die Basisadresse, Gebiets-/Weltdaten (Gebietsname, Hash, Stufe, Stadt-/Versteck-Flags), GameScale- & Cull-Werte sowie Bildschirmmetriken.
+
+### 2. States
+
+Die Spielzustandshierarchie und welcher Zustand aktuell aktiv ist (LoginState, SelectCharacterState, InGameState, AreaLoadingState usw.).
+
+### 3. Leistung
 
 Echtzeit-Leistungsüberwachung:
 - **Frame-Timing:** FPS-Zähler, Gesamtmillisekunden pro Frame.
@@ -1180,7 +1290,7 @@ Echtzeit-Leistungsüberwachung:
 - **PathFinder-Status:** Initialisierungsstatus, Rasterabmessungen, Anzahl zwischengespeicherter Pfade.
 - **Plugin-Leistung:** Rendering-Zeit pro Plugin für UI/Einstellungen.
 
-### 2. Spieler
+### 4. Spieler
 
 Inspektion des aktuellen Spielerzustands:
 - **Vitalwerte:** HP, ES, MP — aktuelle, maximale und Prozentwerte.
@@ -1188,7 +1298,7 @@ Inspektion des aktuellen Spielerzustands:
 - **Position:** Rasterposition, Weltposition, Terrainhöhe.
 - **Komponentencache:** Adressen aller Spielerkomponenten.
 
-### 3. Entitätsliste
+### 5. Entitätsliste
 
 Eine filterbare Tabelle, die alle aktuell im Spiel geladenen Entitäten zeigt.
 
@@ -1196,50 +1306,34 @@ Eine filterbare Tabelle, die alle aktuell im Spiel geladenen Entitäten zeigt.
 - **Typfilter:** Schnelles Filtern nach Entitätstyp — Monster, Truhen, NPCs, Spieler, Gegenstände, Schreine, Gebietsübergänge, ExpeditionMarkers, ExpeditionRemnants usw.
 - **Entfernungsfilter:** Schieberegler zum Anzeigen nur von Entitäten innerhalb eines bestimmten Bereichs (0-5000 Rastereinheiten).
 - **Suche:** Textbasierte Suche nach Metadatenpfad.
-- **Zähleranzeige:** Zeigt die Gesamtzahl der Entitäten und die gefilterte Anzahl.
+- **Entitätsbeobachtung:** Klicken Sie auf eine Entität, um sie zu „beobachten" — der Worker-Thread liest dann in jedem Frame detaillierte Komponentendaten für sie. Geparste Komponenten umfassen Life, Render, Positioned, Targetable, Animated, Stats, Actor und Buffs, plus eine Ansicht „All Components", die jedes Komponentenname → Adresse-Paar auflistet.
 
-### 4. Entitätsbeobachtung (Komponenteninspektor)
+### 6. ServerData / Inventar
 
-Klicken Sie auf eine Entität in der Liste, um sie zu „beobachten". Der Worker-Thread der Anwendung liest dann detaillierte Komponentendaten für diese Entität in jedem Frame.
-
-**Verfügbare Komponenten:**
-- **Life:** Gesundheits-/Energieschild-/Mana-Vitalwerte (jeweils mit Aktuell, Gesamt, Regeneration, ReserviertFlat, ReserviertProzent).
-- **Render:** Weltposition (X/Y/Z), Rasterposition, Terrainhöhe, Modellgrenzen (X/Y/Z).
-- **Positioned:** Reaktionswert, IsFriendly-Flag.
-- **Targetable:** IsTargetable-, IsHighlightable-, IsTargettedByPlayer-, HiddenFromPlayer-, MeetsQuestState-Flags.
-- **Animated:** Aktueller Animationspfad, Animations-ID.
-- **Stats:** CurrentWeaponIndex, IsShapeshifted, Werteverzeichnisse für Gegenstände und Buffs (Stat-ID -> Wert).
-- **Actor:** AnimationId, AnimationName, aktive Fähigkeitsliste (mit Name, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
-- **Buffs:** Alle aktiven Buffs mit Name, Ladungen, Restzeit, Gesamtdauer, Flaschenplatz, Effektivität, Quell-Entitäts-ID.
-- **Alle Komponenten:** Zeigt eine vollständige Liste aller Komponentenname->Adress-Paare, auch für Komponenten ohne dediziertes Parsing.
-
-### 5. Komponenten-Explorer
-
-Dedizierter Unterreiter zur Inspektion von Spielobjekt-Komponenten. Das Spiel verwendet 21 Komponentenklassen, von denen 8 vollständige Datenanalyse im Debug-UI haben.
-- **Analysierte Komponenten (8):** Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs — werden mit vollständiger Feldaufschlüsselung im Entity-Watch-Panel angezeigt.
-- **Zusätzliche Komponenten (13):** Base, Charges, Chest, DiesAfterTime, MinimapIcon, Mods, NPC, Player, Shrine, Stack, StateMachine, Transitionable, TriggerableBlockage — werden mit Name und Adresse in der Ansicht 'All Components' aufgelistet.
-- **Distance Filter:** Bereichsauswahl 0-5000 Gittereinheiten.
-
-### 6. Inventar-Debug
-
-Inspektion des Inventarsystems des Spiels im Detail.
+Inspektion des Inventarsystems des Spiels im Detail (zwei verschachtelte Reiter: **Inventory** und **Stash**).
 
 - **ServerData:** Zeigt die ServerData-Komponentenadresse an.
 - **Inventarliste:** Zeigt alle Spielerinventare (ID, Adresse, Name).
-- **Inventar-Beobachtung:** Wählen Sie ein Inventar zur Inspektion:
-  - **Platzraster:** Visuelle Darstellung belegter/leerer Plätze.
-  - **Gegenstandsliste:** Alle Gegenstände mit Metadatenpfad, Seltenheit, Platzposition.
-  - **Gegenstandsmodifikatoren:** Vollständige Mod-Aufschlüsselung (Implizit, Explizit, Verzauberung, Hellscape) mit Werten.
+- **Inventar-Beobachtung:** Wählen Sie ein Inventar zur Inspektion — Platzraster (belegt/leer), Gegenstandsliste (Metadatenpfad, Seltenheit, Platzposition) und vollständige Mod-Aufschlüsselung (Implizit, Explizit, Verzauberung usw.) mit Werten.
 
-### 7. UI-Explorer
+### 7. Dateien & Fehler
+
+Die Registry der geladenen Dateien (dat-Dateien und andere Spielressourcen) sowie aktuelle Fehler-/Diagnoseinformationen.
+
+### 8. Game UI Explorer
 
 Navigieren Sie die UI-Elementbaum-Hierarchie des Spiels.
 
 - **Spiel-UI-Wurzel:** Inspizieren Sie Elemente unter der Im-Spiel-UI-Wurzel (Panels, Menüs, Schaltflächen).
-- **Top-Level-UI-Wurzel:** Zugriff auf die Top-Level-UI-Wurzel für Anmelde-/Ladebildschirme.
 - **Baumnavigation:** UI-Elemente auf- und zuklappen, um Kinder, Adressen und Eigenschaften zu sehen.
 - **Suche:** Elemente nach Name/Pfad filtern.
 - **GameCullValue:** Angezeigt für UI-Skalierungsberechnungen.
+
+### 9. Flasks & Charms
+
+Live-Ansicht der Flaschen- und Talisman-Plätze des Spielers — die aktive Flasche/der aktive Talisman in jedem Platz und sein aktueller Zustand.
+
+> **Komponenten:** Das Spiel stellt **22** Entitäts-Komponentenklassen bereit (die neueste Ergänzung ist `Pathfinding`). Alle bis auf zwei (`NPC` und `DiesAfterTime`, die Stubs sind) parsen ihren Speicher in typisierte Felder; das detaillierteste Parsing — vollständige Feldaufschlüsselungen in den Beobachtungs-Panels — umfasst Life, Render, Positioned, Targetable, Animated, Stats, Actor und Buffs.
 
 ---
 
@@ -1252,9 +1346,18 @@ Die Registerkarte **Plugins** verwaltet native C++ DLL-Plugins, die die Funktion
 - **Plugin-Liste:** Zeigt alle entdeckten Plugins aus dem `Plugins/`-Verzeichnis.
 - **Aktivieren/Deaktivieren:** Einzelne Plugins ein- oder ausschalten. Der Zustand wird zwischen Sitzungen gespeichert.
 - **Pro-Plugin-Einstellungen:** Jedes aktivierte Plugin kann seinen eigenen Einstellungsbereich direkt in der Plugins-Registerkarte rendern.
-- **SDK-Versionsprüfung:** Der Host validiert die Plugin-SDK-Versionskompatibilität beim Laden. Aktuelle SDK-Version: **4**.
+- **SDK-Versionsprüfung:** Der Host validiert die Plugin-SDK-Versionskompatibilität beim Laden. Aktuelle SDK-Version: **6**.
 
 ### Verfügbare Plugins
+
+Der gesamte Plugin-Quellcode ist auf GitHub verfügbar:
+- [ExamplePlugin](https://github.com/POEFixer/ExamplePlugin) — SDK-Referenzimplementierung mit Beispielen
+- [KillCount](https://github.com/POEFixer/KillCount) — Kill-/Truhen-/Tod-Tracking-Overlay
+- [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — Gegenstandspreis-Overlay (Preise vom zentralen Preisdienst)
+- [Hiveblood](https://github.com/POEFixer/Hiveblood) — Hiveblood-Gesamt-Overlay (PoE2 Breach / Genesis-Baum-Ressource)
+- [Radar](https://github.com/POEFixer/Radar) — minimales Radar-Overlay, vollständig auf dem v6-SDK aufgebaut (Monster, NPCs, Truhen, Übergänge, begehbares Terrain)
+
+Jedes Repository ist eigenständig mit SDK-Headern, ImGui und einer Visual-Studio-Lösung — klonen, öffnen und bauen.
 
 #### Kill Counter
 
@@ -1280,12 +1383,8 @@ Ein umfassendes Kill-/Truhen-/Tod-Tracking-Overlay mit persistenten Statistiken.
 
 #### Ninja Pricer
 
-Ein Echtzeit-Gegenstandspreis-Overlay, das Preise von **poe2scout** (Standard) und **poe.ninja** abruft und auf Bodengegenständen, Inventar und Truhenregisterkarten anzeigt.
-- **Duale Preisquellen:**
-  - **poe2scout** — Standard-Datenquelle mit umfassender PoE 2-Abdeckung.
-  - **poe.ninja** — Alternative/ergänzende Datenquelle.
-  - Sie können Ihre bevorzugte Quelle in den Plugin-Einstellungen auswählen.
-- **Exchange API-Integration:** 15 Währungskategorien: Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys (nur poe2scout), Incursion (nur poe2scout). Zusätzlich 7 Kategorien für einzigartige Gegenstände (nur poe2scout): Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research.
+Ein Echtzeit-Gegenstandspreis-Overlay, das Preise auf Bodengegenständen, Inventar und Truhenregisterkarten anzeigt. Die Preise stammen vom integrierten Preisdienst von POEFixer — wählen Sie Ihre Liga in **Settings → Prices** (das Plugin ruft Preise und Ligen nicht mehr selbst ab).
+- **Abdeckung:** Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys, Incursion, plus einzigartige Gegenstände (Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research). Artikelsymbole werden neben den Preisen angezeigt.
 - **Drei Anzeigeorte:**
   - **Bodengegenstände:** Zeigt Preise auf fallengelassenen Gegenständen in der Spielwelt. Erkennt Stapelmengen (z. B. „2x Divine Orb" -> verdoppelter Preis). Position konfigurierbar: Oben, Unten, Links, Rechts des Gegenstandslabels.
   - **Inventar:** Zeigt Preise auf Gegenständen im Spielerinventarraster. Adaptive Schriftgröße für kleine Zellen. Position konfigurierbar: Ecken jeder Zelle.
@@ -1294,16 +1393,40 @@ Ein Echtzeit-Gegenstandspreis-Overlay, das Preise von **poe2scout** (Standard) u
   - Drei Währungsmodi: Divine (D), Exalted (E), Chaos (C).
   - Farbcodiert: Gold (>= 1 Divine), Weiß (>= 0,1 Divine), Grau (< 0,1 Divine).
   - Einstellbare Textgröße (0,5x bis 2,0x).
-- **Automatische Aktualisierung:** Hintergrund-Thread ruft Preise alle 5-60 Minuten ab (konfigurierbar). Manuelle Aktualisierungsschaltfläche verfügbar. Lokaler JSON-Cache für Offline-Fallback.
-- **Liga-Erkennung:** Ruft die aktuelle Ligaliste von der poe2scout.com API ab. Fallback-Ligen: Fate of the Vaal, HC Fate of the Vaal, Standard, Hardcore.
+- **Immer aktuell:** Die Preise werden automatisch durch den zentralen Preisdienst von POEFixer aktuell gehalten — es gibt keine manuelle Aktualisierung und kein pro-Plugin konfigurierbares Aktualisierungsintervall. Ein lokaler Cache bietet Offline-Fallback.
 - **Sichtbarkeitssteuerung:**
   - Ausblenden, wenn Spiel nicht fokussiert.
   - Ausblend-Hotkey (gedrückt halten, um Overlay vorübergehend auszublenden).
   - Pro-Kategorie-Umschalter (einzelne Preiskategorien aktivieren/deaktivieren).
-- **Einstellungen:** Liga-Auswahl, Datenquellen-Auswahl, Währungsmodus, Textskalierung, Anzeigeposition pro Standort, Aktualisierungsintervall, Kategorie-Umschalter, Ausblend-Hotkey.
+- **Einstellungen:** Währungsmodus, Textskalierung, Anzeigeposition pro Standort, Kategorie-Anzeige-Umschalter und Ausblend-Hotkey. (Liga und Preisdaten werden zentral in **Settings → Prices** konfiguriert.)
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)
 ![NinjaPricer Settings](images/ninjapricer_settings.png)
+
+#### Hiveblood
+
+Zeigt Ihren **Hiveblood**-Gesamtwert (die Path of Exile 2 0.5 Breach / Genesis-Baum-Herstellungsressource) als Im-Spiel-Overlay an, direkt aus dem Speicher gelesen — überall verfügbar, ohne den Genesis-Baum zu öffnen.
+
+<!-- screenshot placeholder -->
+
+- **Gesamtwert überall:** Liest den Live-Gesamtwert dort, wo sich Hiveblood tatsächlich ändert (am Genesis-Baum beim Ausgeben, auf Karten beim Breach-Gewinn). In ruhigen Gebieten wie einem Versteck zeigt es den zuletzt gelesenen Wert, der korrekt bleibt, da sich der Gesamtwert nur am Baum oder auf Karten ändert.
+- **Gewinne pro Karte:** Eine Zeile `+N this map`, die bei jedem Gebietswechsel zurückgesetzt wird, sodass Sie sehen können, wie viel eine Karte eingebracht hat.
+- **Obergrenzen-Warnung:** Der Text wird orange-rot und blinkt oberhalb einer konfigurierbaren Schwelle (Standard 95.000), wenn Sie sich der Obergrenze von 100.000 nähern.
+- **Einstellungen:** Overlay-Position, Schriftskalierung, Textfarbe, Obergrenzen-Warnschwelle und ein Umschalter für Gewinne pro Karte.
+
+<!-- screenshot placeholder -->
+
+#### Radar
+
+Ein leichtgewichtiges Radar-Overlay, das vollständig auf dem öffentlichen v6-SDK aufgebaut ist (es dient auch als Referenz für Plugins im Radar-Stil). Es zeichnet farbige Punkte auf der großen Karte für Monster (nach Seltenheit, nur lebende), NPCs, Truhen (eine eigene Farbe, sobald geöffnet), Gebietsübergänge und den Spieler und kann optional das begehbare Terrain rendern. Alle Daten kommen über SDK-Dienste — das Plugin führt keine direkten Speicherzugriffe durch.
+
+#### Foretold Rewards
+
+Ein integrierter Helfer für die „Rite of the Nameless"-Vorhersage-Belohnungsmechanik von Path of Exile 2 auf dem Atlas. Er wird nur auf dem Rite-Belohnungsauswahlbildschirm aktiv: Bewegen Sie den Mauszeiger über eine aufgedeckte Karte und drücken Sie **Strg+Alt**, um sie als Routenstart festzulegen. Ein Hintergrund-Worker zählt jede lineare Belohnungskette auf (die Startkarte plus die Karten, zu denen sie führt) und listet sie in einem filterbaren Fenster auf; die Auswahl einer Kette zeichnet nummerierte Linien direkt auf den Live-Atlas mit den Belohnungsnamen und -preisen. Enthält eine Textsuche, einen Modus „wertvollster Pfad" und benutzerbearbeitbare Karten-/Biom-Ausschlüsse.
+
+#### GGPK Explorer
+
+Ein integrierter Dateibrowser für die gepackten Inhalte von Path of Exile (eigenständige `Content.ggpk` oder das `Bundles2`-Layout, automatisch erkannt). Er rendert vollständig innerhalb seines Einstellungspanels: ein navigierbarer Dateibaum mit einer Brotkrumenleiste, typspezifische Viewer (Hex, Bild/DDS, Audio, `.dat`-Tabellen mit Zelleneditor, Terrain, Skill-Baum, PSG), Suche, Lesezeichen und ein Extraktionsdialog. Das Archiv öffnet asynchron und verwendet Oodle zur Dekomprimierung.
 
 #### Example Plugin
 
@@ -1319,8 +1442,8 @@ Eine Referenzimplementierung, die alle Plugin SDK-Funktionen demonstriert:
 
 Detaillierte Anleitungen zum Erstellen eigener Plugins finden Sie im [Plugin Development Guide](Plugin-Development-Guide-DE), einschließlich:
 - Projekt-Setup und Build-Konfiguration
-- IPlugin-Schnittstellenimplementierung
-- PluginContext API-Referenz (v1-v4)
+- Implementierung der `PluginSDK::Plugin`-Basisklasse
+- PluginContext API-Referenz (v1-v6)
 - Datenstrukturen und Enums
 - Gängige Rezepte und Muster
 - Verschiebbares Overlay-Muster

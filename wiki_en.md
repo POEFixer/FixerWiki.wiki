@@ -123,7 +123,7 @@ When the **Memory Scanner** is enabled, the trade system supports automatic inve
 |---------|-------|---------|-------------|
 | Stash Inventory Threshold | 10-80% | 50% | Fullness % that triggers stash dump |
 | Stash Click Retries | 1-20 | 5 | Max attempts to open stash entity |
-| Item Transfer Max Clicks | 5-200 | 145 | Max Ctrl+Click attempts before aborting |
+| Item Transfer Max Clicks | 5-160 | 145 | Max Ctrl+Click attempts before aborting |
 | Item Transfer Delay | 30-1000ms | 100ms | Delay after each Ctrl+Click |
 | Stash Open Verify Delay | 50-2000ms | 200ms | Delay after clicking stash entity |
 | Movement Key | Virtual key | T (0x54) | Key used for walking to stash |
@@ -270,15 +270,11 @@ Trade requests go out over the `tls-client` library using the user-supplied `POE
 Configure how the application interacts with the game mouse input, primarily for automated trading or inventory management.
 
 - **Enable Auto Click:** Master switch to allow the application to perform mouse clicks.
-- **Click Count:** Number of clicks to perform per action (if there is no currency in the inventory, the item may not be bought the first time).
-- **Click Interval:** Delay (in milliseconds) between clicks.
-- **Scan Timeout:** Maximum time (in seconds) the scanner will attempt to find an item before giving up.
+- **Click Count:** Number of clicks to perform per action (1-10). If there is no currency in the inventory, the item may not be bought the first time.
+- **Scan Timeout:** Maximum time (in seconds, 1-60) the scanner will attempt to find an item before giving up.
 - **Hold Ctrl:** Automatically holds the `Ctrl` key during clicks (useful for fast-moving items between inventory and stash).
-- **Return Cursor:** Returns the mouse cursor to its original position after performing a click action.
-- **Block Input:** Temporarily blocks user mouse input while the application is performing an automated action to prevent interference.
 - **Enable Rate Limit:** Limits the frequency of actions to prevent flagging by game servers.
-- **Fast Trade:** Optimizes settings for rapid trading interactions.
-- **Fast Mouse Click:** Reduces the input delay for mouse down/up events.
+- **Return to Hideout:** After a completed action, attempts to type `/hideout` in chat (also configurable from the Advanced section).
 
 ### Advanced
 
@@ -289,7 +285,7 @@ Configure how the application interacts with the game mouse input, primarily for
 
 POEFixer keeps item prices up to date automatically — there is **no manual "Reload prices" button**. Price data is fetched in the background and refreshed periodically, so the NinjaPricer overlay and in-game price tags stay current. Item icons are downloaded once on first launch (into `Resources/images/`) and shown next to prices and on the RuneShape reward overlay. Underlying price data is sourced from poe2scout.
 
-- **Price league:** Choose which league's economy the prices reflect. **Auto (current league)** follows the current softcore league; or pick a specific league — **Runes of Aldur**, **HC Runes of Aldur**, **Standard**, or **Hardcore**. The league currently live in-game is marked **(current)**.
+- **Price league:** Choose which league's economy the prices reflect. The list of leagues is fetched from the server, so it always matches the leagues that are currently live; the league currently live in-game is marked **(current)**. There is no "Auto" option — pick the league explicitly (the default is **Runes of Aldur**).
 - **Status line:** Shows **League: `<name>` | Loaded: `<N>` items** once prices are ready, or **Loading prices…** while they are still being fetched.
 
 <!-- screenshot placeholder -->
@@ -389,7 +385,7 @@ Configure which keys to press for each action.
 
 ## 7. Radar [PoE 2]
 
-An advanced visual assistant and map overlay system designed specifically for Path of Exile 2. It helps with navigation, entity tracking, and filtering.
+An advanced visual assistant and map overlay system designed specifically for Path of Exile 2. It helps with navigation, entity tracking, and filtering. The tab is split into three sub-tabs: **General Settings**, **Icon Management**, and **Objects** (the unified pathfinding + entity-filter editor).
 
 ### Key Features
 
@@ -397,55 +393,45 @@ An advanced visual assistant and map overlay system designed specifically for Pa
 
 Customize the core behavior of the radar.
 
-- **Draw Walkable Map:** Toggles the visualization of the game's navigation mesh (walkable terrain). Useful for seeing valid paths in dark areas.
+- **Terrain Overlay (Maphack):** Toggles the visualization of the game's navigation mesh (walkable terrain). Useful for seeing valid paths in dark areas.
   - **Color:** Customize the color of the map overlay.
-  - **Border Thickness:** Adjust the outline thickness of the map borders.
-- **Map Fix:** Toggles a correction mode for map alignment issues.
+  - **Border Thickness:** Adjust the outline thickness of the map borders (0-3).
 - **Visibility Logic:**
-  - **Hide in Town/Hideout:** Automatically disables the radar in safe zones to reduce clutter.
-  - **Hide in Background:** Hides the overlay when the game window is not in focus (alt-tabbed).
+  - **Hide in Towns/Hideouts:** Automatically disables the radar in safe zones to reduce clutter.
   - **Hide on Pause:** Hides the overlay when the game is paused.
-  - **Hide Outside Network Bubble:** Hides entities that are outside the server's update range to prevent "ghost" entities (stale data).
-- **Show Player Names:** Toggles the display of names above players.
+  - **Hide Distant Entities:** Hides entities that are outside the server's update range (the "network bubble") to prevent "ghost" entities (stale data).
+- **Draw Player Names:** Toggles the display of names above players.
+- **In-Game Zoom:** Optional camera-zoom override. Enable the checkbox and use the slider (1.0-10.0) to zoom the in-game camera beyond the normal limit.
 
 ![Radar Walkable Map](images/radar_walkable_map.png)
-#### 2. Icons
+#### 2. Icon Management
 
 Customize the visual representation of entities on the radar.
 
-- **Groups:** Entities are categorized into groups (Base, League, Breach, Delirium, Expedition, etc.).
+- **Groups:** Entities are categorized into groups — **Base**, **Chest**, **Delirium**, **Breach**, **Expedition**, **POI Monsters**, and **Other Important Objects**.
 - **Customization:** For each group, you can assign specific icons and adjust their size. This allows you to differentiate between a normal monster, a boss, or a specific league mechanic at a glance.
 
 ![Radar Icons](images/radar_icons.png)
 
-#### 3. Path Finder
+#### 3. Objects (Path Finder + Filters)
 
-A powerful navigation tool that draws lines/paths to specific targets.
+A single tab that combines path drawing and per-entity filtering (it replaces the old separate "Path Finder" and "Filters" tabs).
 
-- **Enable Path Finder:** Toggles the path drawing system.
+- **Enable PathFinder:** Toggles the path-drawing system.
 - **Multicolor:** Randomizes path colors for better distinction between multiple targets.
-- **Important POI:** Toggles the display of "Points of Interest" (like Quest Objectives or Waypoints) with optional text backgrounds.
-- **Target Management:**
-  - **Add Target:** Manually add a target by name.
-  - **Add from Map:** Enter an interactive mode to click on an object on the radar to add it as a target.
-  - **Add to Global/Area:** Choose whether the target should be tracked in all areas (Global) or only the current zone (Area).
-- **Ignored Areas:** You can disable the Path Finder in specific zones to avoid clutter.
-
-![Path Finder In-Game](images/radar_pathfinder_ingame.png)
-#### 4. Filters (Entity Management)
-
-Fine-tune which entities are shown on the radar and how they are displayed.
-
-- **Add Nearby Entities:** A dropdown list that scans the current memory for valid entities near the player (Monsters, Chests, NPCs, etc.). Select an entity and click "Add" to instantly create a filter for it.
-- **Manual Input:** For advanced users, allows adding filters by manually typing the metadata path.
-- **Edit Mode:** Click the "E" button next to any filter to open the detailed editor:
+- **Points of Interest (POI):** Toggles the display of "Points of Interest" (like quest objectives or waypoints), with an optional text background.
+- **Add Entity from Map:** Enter an interactive mode and click an object on the radar to add it as a tracked entity/filter.
+- **Add POI from Map:** Click a location on the radar to drop a Point of Interest there.
+- **Entity sections:** Tracked entities are organized under collapsible headers — **Endgame**, **Acts (Level < 65)**, and **Ignore**.
+- **Edit Mode:** Open the editor next to any entity to configure:
   - **Name:** Set a custom display name.
   - **Color:** Choose a custom text color.
   - **Icon:** Toggle icon display, choose a specific icon, and adjust its size.
-  - **Draw Path:** Specific toggle for drawing a path to this entity (if Path Finder is enabled).
+  - **Draw Path:** Toggle drawing a path to this entity (if PathFinder is enabled).
+  - **Category / Area:** Track the entity globally (all areas) or scope it to a specific area key.
   - **Ignore:** Completely hide this entity from the radar.
 
-![Filters](images/radar_filters.png)
+![Path Finder In-Game](images/radar_pathfinder_ingame.png)
 ---
 
 ## 8. Smoother
@@ -466,15 +452,19 @@ The **Smoother** tab is a comprehensive tool designed to optimize game performan
 
 #### Performance Patches
 
-Toggle individual patches to disable specific graphical effects. This can significantly boost FPS on lower-end systems.
+Toggle individual patches to disable specific graphical effects. This can significantly boost FPS on lower-end systems. The exact set of patches depends on the selected game (Path of Exile 1 vs Path of Exile 2).
 
 - **Fog / Atlas Fog:** Removes fog effects from maps and the Atlas.
-- **Shadows & Lights:** Disables dynamic shadows and lighting calculations.
-- **Particles:** Removes environmental particles (rain, dust) and general particle effects.
+- **Shadows / Lights:** Two separate patches that disable dynamic shadows and lighting calculations.
+- **Particles:** In PoE 2 this is split into separate **Rain**, **Clouds**, and **Environmental Particles** patches; in PoE 1 it is a single Particles patch.
+- **Minimap:** Strips/adjusts minimap rendering.
 - **Corpses:** Prevents corpses from rendering (PoE 1 only).
 - **Delirium:** Removes the visual fog and overlay associated with the Delirium league.
-- **EpkRemoval:** Removes effect packages for cleaner visuals.
-- **Camera:** Enables extended camera zoom limits (configurable via a slider).
+- **EpkRemoval:** Removes effect packages (`.epk`) for cleaner visuals.
+- **Camera:** Enables an extended camera zoom limit (configurable via a slider, range 1.2-2.4).
+- **Show HP Bar:** Forces monster health bars to render.
+
+> The advanced tools below — **Color Mods**, **Spell Effects**, and **Black Screen** — are also patches, each exposed through its own dedicated configuration window.
 
 ![Patches](images/smoother_patches.png)
 
@@ -648,43 +638,51 @@ Pins are the connection points on nodes. Each pin has a type that determines wha
 | Inventory | Cyan | Diamond | Inventory references |
 | Entity | Yellow | Diamond | Entity references |
 
-#### Available Nodes (29 total)
+#### Available Nodes (36 total)
 
 **Flow Control (6):**
 - **Start** — Entry point of the graph.
-- **Branch (If)** — Routes execution based on a Bool condition (True/False outputs).
-- **WhileLoop** — Repeats execution while a condition is true.
-- **ForLoop** — Repeats execution a fixed number of times.
+- **If / Branch** — Routes execution based on a Bool condition (True/False outputs).
+- **While Loop** — Repeats execution while a condition is true.
+- **For Loop** — Repeats execution a fixed number of times.
 - **Delay** — Pauses execution for a configurable duration.
 - **Log** — Outputs a message to the execution log.
 
-**Stash & Inventory (5):**
-- **OpenStash** — Opens the stash by walking to it and clicking.
-- **SwitchStashTab** — Switches to a specific stash tab by name.
-- **TakeItemFromStash** — Picks up an item from a stash slot.
-- **CloseStash** — Closes the stash UI.
-- **CheckCursor** — Checks if an item is currently attached to the cursor.
+**Crafting (5):**
+- **Find Currency** — Finds a currency item by name in inventory or stash.
+- **Use Currency On Item** — Applies currency to an item (right-click currency, shift+click item). Supports cross-tab crafting when currency and item are in different stash tabs.
+- **Currency Reroll** — Repeatedly applies a currency to an item until a condition is met.
+- **Activate Inventory Item** — Right-clicks / activates an item in the inventory.
+- **Find Item In Inventory** — Locates an item in player inventory or stash (with visual item picker).
+
+**Stash & Inventory (10):**
+- **Open Stash** — Opens the stash by walking to it and clicking.
+- **Switch Stash Tab** — Switches to a specific stash tab by name.
+- **Take Item From Stash** — Picks up an item from a stash slot.
+- **Ctrl+Click Item** — Ctrl+clicks an item (quick-move between inventory and stash).
+- **Move Item Between Tabs** — Moves an item from one stash tab to another.
+- **Close Stash** — Closes the stash UI.
+- **Check Inventory Visible** — Checks whether the inventory panel is open.
+- **Check Stash Visible** — Checks whether the stash panel is open.
+- **Open Inventory** — Opens the inventory panel.
+- **Check Cursor** — Checks if an item is currently attached to the cursor.
 
 **Item Inspection (5):**
-- **GetItemMods** — Reads all modifiers from an item.
-- **GetModAtIndex** — Gets a specific modifier by index.
-- **HasMod** — Checks if an item has a specific modifier (supports Any/Minimum/Maximum/Exact matching).
-- **GetItemRarity** — Returns the rarity of an item.
-- **GetItemBaseName** — Returns the base type name of an item.
-
-**Crafting (3):**
-- **FindItemInInventory** — Locates an item in player inventory or stash (with visual item picker).
-- **FindCurrency** — Finds a currency item by name in inventory or stash.
-- **UseCurrencyOnItem** — Applies currency to an item (right-click currency, shift+click item). Supports cross-tab crafting when currency and item are in different stash tabs.
+- **Get Item Mods** — Reads all modifiers from an item.
+- **Get Mod At Index** — Gets a specific modifier by index.
+- **Has Mod** — Checks if an item has a specific modifier (supports Any/Minimum/Maximum/Exact matching).
+- **Get Item Rarity** — Returns the rarity of an item.
+- **Get Item Base Name** — Returns the base type name of an item.
 
 **Comparison & Logic (5):**
-- **CompareInt** — Compares two integer values.
-- **CompareString** — Compares two string values.
+- **Compare Int** — Compares two integer values.
+- **Compare String** — Compares two string values.
 - **AND / OR / NOT** — Boolean logic gates.
 
-**Variables (2):**
-- **SetVariable** — Stores a value in a named variable.
-- **GetVariable** — Retrieves a value from a named variable.
+**Variables (3):**
+- **Set Variable** — Stores a value in a named variable.
+- **Get Variable** — Retrieves a value from a named variable.
+- **String Constant** — Provides a constant text value.
 
 **Utility (2):**
 - **Comment** — A non-functional note for documenting your graph.
@@ -785,7 +783,6 @@ The **Atlas** tab provides a comprehensive overlay for the in-game Atlas, offeri
 The core feature is a highly customizable overlay that draws directly over the in-game Atlas screen.
 
 - **Enable Overlay:** Toggles the entire Atlas overlay system on or off.
-- **Hide When Not Focused:** Automatically hides the overlay when the game window is not in focus to save resources and screen space.
 - **Controller Mode:** Optimized navigation and display adjustments for players using a controller.
 
 ![Atlas Overlay](images/atlas_overlay.png)
@@ -832,7 +829,7 @@ Filter what is shown to focus on your current goals.
 Create custom collections of maps for tracking specific strategies (e.g., "Citadels", "Farming", "Boss Rushing").
 
 - **Ctrl+Click on the Atlas:** Hold Ctrl and click any map card right on the atlas — a small picker pops up with two sections: *Map groups* (assign/remove the map) and *Search groups* (toggle the map as a search term). No need to type names.
-- **Route to group maps:** Each group has a *Route to group maps* checkbox — the overlay draws a route (with the maps-to-complete counter) to every uncompleted map of the group, in the group's own route color. Perfect for Citadels, Towers or any custom target list.
+- **Add to search group:** Each map group has an *Add to search group* button that seeds (or refreshes) a Search Group from the group's maps. The resulting Search Group is what draws the lines/routes (with the maps-to-complete counter) to every uncompleted map, in its own color — perfect for Citadels, Towers or any custom target list.
 - **Custom Groups:** Create named groups of maps; reorder, rename or delete them. Map entries are editable in place and can be copied to the clipboard with one click.
 - **Styling:** Assign unique background, font and route colors to each group for quick visual identification on the Atlas. The *Overall size* slider scales names, cards and content icons together.
 
@@ -842,7 +839,7 @@ Create custom collections of maps for tracking specific strategies (e.g., "Citad
 
 ## 12. Hotkeys (Custom Hotkeys)
 
-The **Hotkeys** tab is a powerful automation and macro system that allows you to create complex behaviors, auto-aim scripts, and reaction-based triggers. It has three subtabs: **Custom Hotkeys** (manual macros), **Skills** (per-skill action sequences), and **System Hotkeys** (built-in shortcuts).
+The **Hotkeys** tab is a powerful automation and macro system that allows you to create complex behaviors, auto-aim scripts, and reaction-based triggers. It has two subtabs — **Custom Hotkeys** (manual macros) and **Skills** (per-skill action sequences); the **System Hotkeys** (built-in shortcuts) are a collapsible section inside the Custom Hotkeys tab.
 
 ### Custom Hotkeys
 
@@ -895,8 +892,8 @@ You can add multiple actions to a single hotkey. They execute in sequence or loo
     -   Useful for Auto-Pot, Auto-Logout, or panic skills.
 
 -   **Buffs / Charges:**
-    -   **Check Charges:** Triggers based on Power/Frenzy/Endurance/Spirit charge counts.
-    -   **Check Buff:** Triggers if a specific buff name is present/absent or has a certain stack count/time left.
+    -   **Charges:** Triggers based on Power/Frenzy/Endurance/Spirit charge counts.
+    -   **Buff/Debuff:** Triggers if a specific buff name is present/absent or has a certain stack count/time left.
     -   **Charged Staff:** Specific check for "charged_staff_stack".
 
 -   **Monster Count:**
@@ -912,12 +909,16 @@ You can add multiple actions to a single hotkey. They execute in sequence or loo
         -   **Monster:** Filter by Rarity (Normal/Magic/Rare/Unique).
         -   **Chest:** Filter by type (Strongbox, Expedition, Breach, etc.).
         -   **Player/NPC:** Select specific names from the current area.
+        -   **Shrine:** Target shrines.
         -   **Custom:** Target any entity by its Metadata path.
     -   **Settings:**
         -   **Radius:** Max distance to search for targets.
         -   **Hold Time:** How long to track the target.
         -   **Debug Mode:** Draws a red circle (radius) and white text (entity metadata) in the overlay.
         -   **Scan All:** Ignores standard filters and targets everything (for testing).
+
+-   **Custom Craft:**
+    -   Runs a saved Custom Craft node-graph configuration as a hotkey action.
 
 ### Skills (Skill Action System)
 
@@ -952,12 +953,12 @@ Example: *Mouse Move → Monster, Rarity = Rare, **Has** debuff "X", Hold-and-co
 
 Built-in global shortcuts for controlling the application.
 
-- **Menu Toggle:** Show/Hide the overlay menu. Supports modifiers (None, Ctrl, Shift, Alt).
-- **Stop Trade:** Emergency stop for trade automation. Supports modifiers.
+- **Show/Hide Menu:** Show/hide the overlay menu. Supports modifiers (None, Ctrl, Shift, Alt).
+- **Stop Trade Operations:** Emergency stop for trade automation. Supports modifiers.
 - **Pause Live Search:** Pause all live search notifications. Supports modifiers.
-- **Bot Hotkey:** Start/stop the bot.
-- **Radar - Add from Map:** Adds the entity under your cursor to the Radar filter list.
-- **Radar - Add POI:** Adds a Point of Interest at the cursor location.
+- **Follow Bot:** Start/stop the bot.
+- **Add Entity from Map:** Adds the entity under your cursor to the Radar object list. (Shown only when the Radar is available.)
+- **Add POI from Map:** Adds a Point of Interest at the cursor location. (Shown only when the Radar is available.)
 
 ![Hotkeys](images/hotkeys_custom.png)
 ---
@@ -971,7 +972,7 @@ The **Notifications** tab configures how and where you receive alerts about trad
 System-level Windows toast notifications that appear on your screen.
 
 - **Enable Desktop Notifications:** Master toggle.
-- **Position:** Choose where notifications appear — Top-Right, Top-Left, Bottom-Right, Bottom-Left.
+- **Position:** Choose where notifications appear — Top-Right, Top-Left, Bottom-Left, Bottom-Right.
 - **Display Time:** How long the notification stays visible (3-30 seconds).
 - **Enable Sound:** Plays a sound effect when a notification appears.
 - **Display Options:**
@@ -1052,7 +1053,6 @@ Fine-tune how the bot moves and interacts with the game.
 - **Click Interval:** Time (in ms) between movement clicks (16-500ms).
 - **Update Interval:** How often the bot logic runs (8-200ms).
 - **Path Recalc Interval:** How often the pathfinding algorithm recalculates the route to the target (50-2000ms).
-- **Return Cursor:** If enabled, returns the mouse cursor to its original position after a movement click.
 - **Require Focus:** If enabled, the bot only moves when the game window is in the foreground.
 - **Disable in Town:** Automatically pauses the bot when in town or hideout.
 
@@ -1159,12 +1159,18 @@ The Map Clear Bot cycles through these states automatically:
 
 | State | Description |
 |-------|-------------|
+| **Stopped** | Bot is idle / not running |
+| **WaitingForProcess** | Waiting for the game process to start |
+| **WaitingForGame** | Waiting for the game to reach the in-game state |
+| **Initializing** | Setting up pathfinding and route data |
 | **Exploring** | Moving to unvisited map areas |
 | **Combat** | Fighting detected monsters |
 | **OpeningChest** | Interacting with a nearby chest |
 | **PickingUpItem** | Collecting dropped loot |
 | **ReturningToRoute** | Returning to exploration path after combat/loot |
 | **Stuck** | Recovery mode — trying to get unstuck |
+| **Paused** | Temporarily paused by the user |
+| **Dead** | Player character has died |
 | **Completed** | Coverage threshold reached |
 
 ### Debug Overlay
@@ -1233,7 +1239,7 @@ Located at the top of the tab, this bar provides quick access to global filters 
 
 When expanded, this section allows fine-grained control over which modules generate logs.
 
-- **Categories:** You can enable or disable logs for specific features like **Trade**, **Radar**, **AutoPot**, **AutoCraft**, **Hotkeys**, **Bot**, etc.
+- **Categories:** You can enable or disable logs for specific features like **Trade**, **Radar**, **AutoPot**, **Craft**, **Smoother**, **Atlas**, **Hotkeys**, **Bot**, etc.
 - **Trade Subgroups:** The **Trade** category is further divided into subgroups for precise debugging:
   - *Connection:* Status of the trade site connection.
   - *Buy:* Buy actions and clipboard operations.
@@ -1272,7 +1278,17 @@ Displays statistics and maintenance tools.
 
 The **Debug** tab provides low-level inspection tools for examining game memory structures in real-time. It is primarily designed for plugin developers and advanced users who need to understand entity data, component values, and UI element hierarchy.
 
-### 1. Performance
+The Debug tab is organized into nine sub-tabs.
+
+### 1. Game & Area
+
+Low-level process and world state: the attached game process and base address, area/world data (area name, hash, level, town/hideout flags), GameScale & cull values, and screen metrics.
+
+### 2. States
+
+The game-state hierarchy and which state is currently active (LoginState, SelectCharacterState, InGameState, AreaLoadingState, etc.).
+
+### 3. Performance
 
 Real-time performance monitoring:
 - **Frame Timing:** FPS counter, total milliseconds per frame.
@@ -1280,7 +1296,7 @@ Real-time performance monitoring:
 - **PathFinder Status:** Initialized state, grid dimensions, cached paths count.
 - **Plugin Performance:** Per-plugin UI/settings rendering time.
 
-### 2. Player
+### 4. Player
 
 Current player state inspection:
 - **Vitals:** HP, ES, MP — current, max, and percentage values.
@@ -1288,7 +1304,7 @@ Current player state inspection:
 - **Position:** Grid position, world position, terrain height.
 - **Component Cache:** Addresses for all player components.
 
-### 3. Entity List
+### 5. Entity List
 
 A filterable table showing all entities currently loaded in the game.
 
@@ -1296,51 +1312,34 @@ A filterable table showing all entities currently loaded in the game.
 - **Type Filters:** Quickly filter by entity type — Monsters, Chests, NPCs, Players, Items, Shrines, AreaTransitions, ExpeditionMarkers, ExpeditionRemnants, etc.
 - **Distance Filter:** Slider to show only entities within a specific range (0-5000 grid units).
 - **Search:** Text-based search by metadata path.
-- **Count Display:** Shows total number of entities and filtered count.
+- **Entity Watch:** Click an entity to "watch" it — the worker thread then reads detailed component data for it every frame. Parsed components include Life, Render, Positioned, Targetable, Animated, Stats, Actor, and Buffs, plus an "All Components" view listing every component name → address pair.
 
-### 4. Entity Watch (Component Inspector)
+### 6. ServerData / Inventory
 
-Click on an entity in the list to "watch" it. The application's worker thread will then read detailed component data for that entity every frame.
-
-**Available Components:**
-- **Life:** Health/EnergyShield/Mana vitals (each with Current, Total, Regeneration, ReservedFlat, ReservedPercent).
-- **Render:** World position (X/Y/Z), grid position, terrain height, model bounds (X/Y/Z).
-- **Positioned:** Reaction value, IsFriendly flag.
-- **Targetable:** IsTargetable, IsHighlightable, IsTargettedByPlayer, HiddenFromPlayer, MeetsQuestState flags.
-- **Animated:** Current animation path, animation ID.
-- **Stats:** CurrentWeaponIndex, IsShapeshifted, stat dictionaries for items and buffs (stat ID -> value).
-- **Actor:** AnimationId, AnimationName, active skills list (with Name, UseStage, CastType, Cooldown, CanBeUsed), DeployedCounts.
-- **Buffs:** All active buffs with name, charges, time remaining, total duration, flask slot, effectiveness, source entity ID.
-- **All Components:** Displays a full list of all component name->address pairs, even for components without dedicated parsing.
-
-### 5. Component Explorer
-
-A dedicated sub-tab for inspecting game object components in detail. The game uses 21 component classes, of which 8 have full data parsing in the debug UI.
-
-- **Parsed Components (8):** Life, Render, Positioned, Targetable, Animated, Stats, Actor, Buffs — these are displayed with full field breakdowns in the Entity Watch panel.
-- **Additional Components (13):** Base, Charges, Chest, DiesAfterTime, MinimapIcon, Mods, NPC, Player, Shrine, Stack, StateMachine, Transitionable, TriggerableBlockage — these are listed with name and address in the "All Components" view.
-- **Distance Filter:** 0-5000 grid unit range selector.
-
-### 6. Inventory Debug
-
-Inspect the game's inventory system in detail.
+Inspect the game's inventory system in detail (two nested tabs: **Inventory** and **Stash**).
 
 - **ServerData:** Displays the ServerData component address.
 - **Inventory List:** Shows all player inventories (ID, Address, Name).
-- **Inventory Watch:** Select an inventory to inspect:
-  - **Slot Grid:** Visual representation of occupied/empty slots.
-  - **Item List:** All items with their metadata path, rarity, slot position.
-  - **Item Mods:** Full mod breakdown (Implicit, Explicit, Enchant, Hellscape) with values.
+- **Inventory Watch:** Select an inventory to inspect — slot grid (occupied/empty), item list (metadata path, rarity, slot position), and full mod breakdown (Implicit, Explicit, Enchant, etc.) with values.
 
-### 7. UI Explorer
+### 7. Files & Errors
+
+The loaded-files registry (dat files and other game resources) and recent error/diagnostic information.
+
+### 8. Game UI Explorer
 
 Navigate the game's UI element tree hierarchy.
 
 - **Game UI Root:** Inspect elements under the in-game UI root (panels, menus, buttons).
-- **Top-Level UI Root:** Access the top-level UI root for login/loading screens.
 - **Tree Navigation:** Expand/collapse UI elements to see children, addresses, and properties.
 - **Search:** Filter elements by name/path.
 - **GameCullValue:** Displayed for UI scale calculations.
+
+### 9. Flasks & Charms
+
+Live view of the player's flask and charm slots — the active flask/charm in each slot and its current state.
+
+> **Components:** The game exposes **22** entity component classes (the latest addition is `Pathfinding`). All but two (`NPC` and `DiesAfterTime`, which are stubs) parse their memory into typed fields; the most detailed parsing — full field breakdowns in the watch panels — covers Life, Render, Positioned, Targetable, Animated, Stats, Actor, and Buffs.
 
 ---
 
@@ -1353,7 +1352,7 @@ The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functi
 - **Plugin List:** Shows all discovered plugins from the `Plugins/` directory.
 - **Enable/Disable:** Toggle individual plugins on or off. State is saved between sessions.
 - **Per-Plugin Settings:** Each enabled plugin can render its own settings section directly in the Plugins tab.
-- **SDK Version Check:** The host validates plugin SDK version compatibility on load. Current SDK version: **5**.
+- **SDK Version Check:** The host validates plugin SDK version compatibility on load. Current SDK version: **6**.
 
 ### Available Plugins
 
@@ -1362,6 +1361,7 @@ All plugin source code is available on GitHub:
 - [KillCount](https://github.com/POEFixer/KillCount) — Kill/chest/death tracking overlay
 - [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — item price overlay (prices from the core price service)
 - [Hiveblood](https://github.com/POEFixer/Hiveblood) — Hiveblood total overlay (PoE2 Breach / Genesis Tree resource)
+- [Radar](https://github.com/POEFixer/Radar) — minimal radar overlay built entirely on the v6 SDK (monsters, NPCs, chests, transitions, walkable terrain)
 
 Each repository is self-contained with SDK headers, ImGui, and a Visual Studio solution — clone, open, and build.
 
@@ -1422,6 +1422,18 @@ Shows your **Hiveblood** total (the Path of Exile 2 0.5 Breach / Genesis Tree cr
 
 <!-- screenshot placeholder -->
 
+#### Radar
+
+A lightweight radar overlay built entirely on the public v6 SDK (it also serves as a reference for radar-style plugins). It draws colored dots on the large map for monsters (by rarity, alive only), NPCs, chests (a distinct color once opened), area transitions, and the player, and can optionally render the walkable terrain. All data comes through SDK services — the plugin performs no direct memory reads.
+
+#### Foretold Rewards
+
+A built-in helper for Path of Exile 2's "Rite of the Nameless" foretold-rewards mechanic on the Atlas. It activates only on the Rite reward-selection screen: hover a revealed map and press **Ctrl+Alt** to lock it as a route start. A background worker enumerates every linear reward chain (the start map plus the maps it leads to) and lists them in a filterable window; selecting a chain draws numbered lines directly on the live Atlas with the reward names and prices. Includes text search, a "most valuable path" mode, and user-editable map/biome exclusions.
+
+#### GGPK Explorer
+
+A built-in file browser for Path of Exile's packed content (standalone `Content.ggpk` or the `Bundles2` layout, auto-detected). It renders entirely inside its settings panel: a navigable file tree with a breadcrumb bar, type-specific viewers (hex, image/DDS, audio, `.dat` tables with a cell editor, terrain, skill tree, PSG), search, bookmarks, and an extract dialog. The archive opens asynchronously and uses Oodle for decompression.
+
 #### Example Plugin
 
 A reference implementation demonstrating all Plugin SDK features:
@@ -1436,8 +1448,8 @@ A reference implementation demonstrating all Plugin SDK features:
 
 See the [Plugin Development Guide](Plugin-Development-Guide) for detailed instructions on creating your own plugins, including:
 - Project setup and build configuration
-- IPlugin interface implementation
-- PluginContext API reference (v1-v5)
+- `PluginSDK::Plugin` base class implementation
+- PluginContext API reference (v1-v6)
 - Data structures and enums
 - Common recipes and patterns
 - Draggable overlay pattern
