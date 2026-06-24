@@ -396,6 +396,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 Якщо вам потрібні адреси компонентів внутрішнього предмета напряму (наприклад, щоб викликати `ctx()->Components.ReadStack(...)` або пройтися по сокетах), використовуйте натомість `Entities.GetWorldItemInner` із розділу 7.
 
+**Текст мода у стилі гри + базові / агреговані статистики (v6, 2026-06-24).** Відформатуйте будь-який ключ статистики в той самий текст, який показує внутрішньоігровий тултіп, і прочитайте базові захисні значення предмета та агреговані властивості мап/вейстонів:
+
+```cpp
+// Відрендерити мод так, як це робить гра ("19% increased Monster Damage").
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* відобразити `text` */ }
+}
+
+// Базові захисні значення предмета. EnergyShield — це внутрішньоігрове (обчислене) значення;
+// Ward/Armour/Evasion — базові значення предмета. Valid == false, якщо предмет
+// не має компонента Armour (валюта, самоцвіти, ювелірні вироби, вейстони тощо).
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// Агреговані статистики за ключем stat id — наприклад, Item Rarity вейстона (8205),
+// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
+// Waystone Drop Chance (8209).
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // відобразіть statId -> мітку самостійно; значення є знаковими відсотками
+}
+```
+
+`FormatStat` використовує набір описів статистик `.csd` хоста (завантажується при першому використанні), тому повертає порожній рядок, поки ці дані не готові — використовуйте запасний варіант з необробленими полями `Mod`. `ReadItemBaseStats` / `ReadItemAggregatedStats` обидва приймають як адреси предметів інвентаря, так і адреси контейнерів WorldItem.
+
 ---
 
 ## 9. UI-дерево
@@ -780,6 +805,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadItemUniqueName(addr)` | `std::string` | Унікальна назва, автоматичне розв'язання контейнерів WorldItem |
 | `ReadItemPath(addr)` | `std::string` | Шлях `Metadata/Items/...`, автоматичне розв'язання контейнерів WorldItem |
 | `ReadItemMods(addr)` | `ItemMods` | Підсумкові прапорці + 5 векторів модів за категоріями, автоматичне розв'язання контейнерів WorldItem |
+| `FormatStat(statKey, v0, v1)` | `std::string` | Текст у стилі гри для ключа статистики + значення через форматувальник `.csd` хоста; порожній, поки описи не завантажено |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | Базові захисні значення (обчислений Energy Shield; базові Ward/Armour/Evasion); `Valid` false без компонента Armour; автоматично розв'язує контейнери WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агреговані `{statId, value}` (Item Rarity вейстона 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); автоматично розв'язує контейнери WorldItem |
 
 ### UiService
 | Метод | Повертає | Призначення |

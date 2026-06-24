@@ -396,6 +396,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 Wenn Sie die Komponenten-Adressen des inneren Items direkt benötigen (z. B. um `ctx()->Components.ReadStack(...)` aufzurufen oder Sockets zu durchlaufen), verwenden Sie stattdessen `Entities.GetWorldItemInner` aus Abschnitt 7.
 
+**Mod-Text im Spielstil + Basis- und aggregierte Stats (v6, 2026-06-24).** Formatieren Sie einen beliebigen Stat-Schlüssel in denselben Text, den der Spieltooltip anzeigt, und lesen Sie die defensiven Basiswerte eines Items sowie aggregierte Karten-/Wegstein-Eigenschaften:
+
+```cpp
+// Einen Mod so darstellen, wie das Spiel es tut ("19% increased Monster Damage").
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* `text` zeichnen */ }
+}
+
+// Defensive Basiswerte des Items. EnergyShield ist der im Spiel angezeigte (berechnete) Wert;
+// Ward/Armour/Evasion sind die Basiswerte des Items. Valid == false, wenn das Item
+// keine Armour-Komponente hat (Währung, Gems, Schmuck, Wegsteine, ...).
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// Aggregierte Stats nach Stat-ID — z. B. Item-Seltenheit eines Wegsteins (8205),
+// Packungsgröße (8206), Monster-Seltenheit (8207), Monster-Effektivität (8208),
+// Wegstein-Dropp-Chance (8209).
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // statId selbst einer Beschriftung zuordnen; Werte sind vorzeichenbehaftete Prozentwerte
+}
+```
+
+`FormatStat` verwendet den `.csd`-Stat-Beschreibungssatz des Hosts (wird beim ersten Aufruf heruntergeladen) und gibt daher einen leeren String zurück, bis diese Daten bereit sind — greifen Sie in diesem Fall auf die rohen `Mod`-Felder zurück. `ReadItemBaseStats` / `ReadItemAggregatedStats` akzeptieren jeweils Inventar-Item- ODER WorldItem-Container-Adressen.
+
 ---
 
 ## 9. UI-Baum
@@ -780,6 +805,9 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `ReadItemUniqueName(addr)` | `std::string` | Unique-Name, löst WorldItem-Container automatisch auf |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...`-Pfad, löst WorldItem-Container automatisch auf |
 | `ReadItemMods(addr)` | `ItemMods` | Zusammenfassungs-Flags + 5 Mod-Vektoren pro Art, löst WorldItem-Container automatisch auf |
+| `FormatStat(statKey, v0, v1)` | `std::string` | Mod-Text im Spielstil für einen Stat-Schlüssel + Wert(e) via den Host-`.csd`-Formatierer; leer, bis die Beschreibungen geladen sind |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | Defensive Basiswerte (berechnetes Energy Shield; Basis-Ward/Armour/Evasion); `Valid` false ohne Armour-Komponente; löst WorldItem-Container automatisch auf |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregierte `{statId, value}`-Paare (Wegstein-Item-Seltenheit 8205 / Packungsgröße 8206 / Monster-Seltenheit 8207 / Monster-Effektivität 8208 / Wegstein-Dropp-Chance 8209); löst WorldItem-Container automatisch auf |
 
 ### UiService
 | Methode | Liefert | Zweck |

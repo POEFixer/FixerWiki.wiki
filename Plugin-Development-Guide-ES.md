@@ -396,6 +396,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 Si necesitas directamente las direcciones de componentes del ítem interno (por ejemplo, para llamar a `ctx()->Components.ReadStack(...)` o recorrer sockets), usa en su lugar `Entities.GetWorldItemInner` de la sección 7.
 
+**Texto de mod al estilo del juego + estadísticas base / agregadas (v6, 2026-06-24).** Formatea cualquier clave de estadística al mismo texto que muestra el tooltip del juego, y lee los valores defensivos base de un ítem y las propiedades agregadas de mapas/piedras guía:
+
+```cpp
+// Renderiza un mod tal como lo muestra el juego ("19% increased Monster Damage").
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* draw `text` */ }
+}
+
+// Valores defensivos base del ítem. EnergyShield es el valor calculado en el juego;
+// Ward/Armour/Evasion son los valores base del ítem. Valid == false cuando el ítem
+// no tiene componente Armour (monedas, gemas, joyería, piedras guía, ...).
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// Estadísticas agregadas indexadas por id de stat — por ejemplo, Item Rarity (8205),
+// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
+// Waystone Drop Chance (8209) de una piedra guía.
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // asigna statId -> etiqueta tú mismo; los valores son porcentajes con signo
+}
+```
+
+`FormatStat` utiliza el conjunto de descripciones de estadísticas `.csd` del anfitrión (descargado en el primer uso), por lo que devuelve una cadena vacía hasta que esos datos estén listos — recurre a los campos crudos de `Mod` como alternativa. `ReadItemBaseStats` / `ReadItemAggregatedStats` aceptan tanto direcciones de ítems de inventario COMO direcciones de contenedores WorldItem.
+
 ---
 
 ## 9. Árbol de UI
@@ -780,6 +805,9 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `ReadItemUniqueName(addr)` | `std::string` | Nombre único, resuelve automáticamente contenedores WorldItem |
 | `ReadItemPath(addr)` | `std::string` | Ruta `Metadata/Items/...`, resuelve automáticamente contenedores WorldItem |
 | `ReadItemMods(addr)` | `ItemMods` | Banderas de resumen + 5 vectores de mods por tipo, resuelve automáticamente contenedores WorldItem |
+| `FormatStat(statKey, v0, v1)` | `std::string` | Texto al estilo del juego para una clave de stat + valor(es) mediante el formateador `.csd` del anfitrión; vacío hasta que carguen las descripciones |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | Valores defensivos base (Energy Shield calculado; Ward/Armour/Evasion base); `Valid` falso sin componente Armour; resuelve automáticamente contenedores WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` agregados (piedra guía Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); resuelve automáticamente contenedores WorldItem |
 
 ### UiService
 | Método | Devuelve | Propósito |

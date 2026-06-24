@@ -396,6 +396,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 内側のアイテムのコンポーネントアドレスが直接必要な場合 (例えば`ctx()->Components.ReadStack(...)`を呼び出したり、ソケットをたどったりする場合)、代わりにセクション7の`Entities.GetWorldItemInner`を使ってください。
 
+**ゲーム内スタイルのModテキスト + ベース / 集計スタット (v6, 2026-06-24)。** 任意のstatキーをゲーム内ツールチップと同じテキストにフォーマットし、アイテムのベース防御値と集計マップ/ウェイストーンプロパティを読み取ります。
+
+```cpp
+// Modをゲームが表示する形式でレンダリングする ("19% increased Monster Damage")。
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* draw `text` */ }
+}
+
+// アイテムのベース防御値。EnergyShieldはゲーム内 (計算済み) の値。
+// Ward/Armour/Evasionはアイテムのベース値。アイテムにArmourコンポーネントが
+// ない場合 (通貨、ジェム、ジュエリー、ウェイストーンなど) はValid == false。
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// statIdをキーとした集計スタット — 例: ウェイストーンのItem Rarity (8205)、
+// Pack Size (8206)、Monster Rarity (8207)、Monster Effectiveness (8208)、
+// Waystone Drop Chance (8209)。
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // statIdを自分でラベルにマッピングする; 値は符号付きパーセント
+}
+```
+
+`FormatStat`はホストの`.csd` stat-descriptionセット (初回使用時にダウンロード) を使うため、そのデータが準備できるまでは空文字列を返します — 生の`Mod`フィールドにフォールバックしてください。`ReadItemBaseStats` / `ReadItemAggregatedStats`はどちらもインベントリアイテムのアドレスとWorldItemコンテナのアドレスの両方を受け付けます。
+
 ---
 
 ## 9. UIツリー
@@ -780,6 +805,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadItemUniqueName(addr)` | `std::string` | Unique名、WorldItemコンテナを自動解決 |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...`パス、WorldItemコンテナを自動解決 |
 | `ReadItemMods(addr)` | `ItemMods` | 要約フラグ + 種類別modベクタ5つ、WorldItemコンテナを自動解決 |
+| `FormatStat(statKey, v0, v1)` | `std::string` | ホストの`.csd`フォーマッタによるstatキー+値のゲーム内スタイルテキスト; descriptionがロードされるまでは空文字列 |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | ベース防御値 (計算済みEnergy Shield; ベースWard/Armour/Evasion); Armourコンポーネントがない場合は`Valid` false; WorldItemコンテナを自動解決 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 集計された`{statId, value}` (ウェイストーンのItem Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); WorldItemコンテナを自動解決 |
 
 ### UiService
 | メソッド | 戻り値 | 用途 |

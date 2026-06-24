@@ -396,6 +396,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 내부 아이템의 컴포넌트 주소가 직접 필요한 경우 (예: `ctx()->Components.ReadStack(...)`을 호출하거나 소켓을 탐색하는 경우), 대신 섹션 7의 `Entities.GetWorldItemInner`를 사용하세요.
 
+**게임 내 스타일 모드 텍스트 + 기본 / 집계 스탯 (v6, 2026-06-24).** 스탯 키를 게임 내 툴팁에 표시되는 것과 동일한 텍스트로 포맷하고, 아이템의 기본 방어 수치와 집계된 지도/결계석 속성을 읽습니다.
+
+```cpp
+// 게임이 표시하는 방식으로 모드를 렌더링합니다 ("19% increased Monster Damage").
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* `text`를 그립니다 */ }
+}
+
+// 아이템 기본 방어 수치. EnergyShield는 게임 내 (계산된) 수치이며;
+// Ward/Armour/Evasion은 아이템의 기본 수치입니다. Armour 컴포넌트가 없는 아이템
+// (통화, 젬, 장신구, 결계석 등)에서는 Valid == false입니다.
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// 스탯 id로 키가 지정된 집계 스탯 — 예: 결계석의 아이템 희귀도 (8205),
+// 무리 크기 (8206), 몬스터 희귀도 (8207), 몬스터 효과도 (8208),
+// 결계석 드롭 확률 (8209).
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // statId를 라벨로 직접 매핑하세요; 값은 부호 있는 백분율입니다
+}
+```
+
+`FormatStat`은 호스트의 `.csd` 스탯 설명 세트를 사용합니다(처음 사용 시 다운로드됨). 해당 데이터가 준비되기 전까지는 빈 문자열을 반환하므로 — 원시 `Mod` 필드로 폴백하세요. `ReadItemBaseStats` / `ReadItemAggregatedStats`는 모두 인벤토리 아이템 주소와 WorldItem 컨테이너 주소를 받습니다.
+
 ---
 
 ## 9. UI 트리
@@ -780,6 +805,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadItemUniqueName(addr)` | `std::string` | Unique name, auto-resolves WorldItem containers |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path, auto-resolves WorldItem containers |
 | `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors, auto-resolves WorldItem containers |
+| `FormatStat(statKey, v0, v1)` | `std::string` | 호스트 `.csd` 포매터를 통해 스탯 키 + 값(들)의 게임 내 스타일 텍스트로 변환; 설명이 로드되기 전까지는 빈 문자열 반환 |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | 기본 방어 수치 (계산된 에너지 실드; 기본 Ward/Armour/Evasion); Armour 컴포넌트 없이는 `Valid` false; WorldItem 컨테이너 자동 해결 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8205 / 무리 크기 8206 / 몬스터 희귀도 8207 / 몬스터 효과도 8208 / 결계석 드롭 확률 8209); WorldItem 컨테이너 자동 해결 |
 
 ### UiService
 | 메서드 | 반환 | 목적 |

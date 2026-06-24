@@ -311,6 +311,31 @@ for (const auto& e : snap.Entities) {
 
 `GetWorldItemInner` 仅对真正的 WorldItem 容器成功 — 使用背包物品地址调用会返回 `std::nullopt`。如果您希望获得与背包物品相同的数据形态（无需手动遍历组件），下一节中的 `Inventory.ReadItem*` 系列会透明地自动解析 WorldItem 容器。
 
+**游戏内风格的词缀文本 + 基础 / 聚合属性（v6，2026-06-24）。** 将任意属性键格式化为游戏内提示框中显示的相同文本，并读取物品的基础防御数值以及聚合的地图/路径石属性：
+
+```cpp
+// 以游戏呈现的方式渲染词缀（"19% increased Monster Damage"）。
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* draw `text` */ }
+}
+
+// 物品基础防御数值。EnergyShield 是游戏内（计算后）的数值；
+// Ward/Armour/Evasion 是物品的基础数值。当物品
+// 没有 Armour 组件时（货币、宝石、珠宝、路径石等），Valid == false。
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// 以属性 id 为键的聚合属性 —— 例如路径石的物品稀有度（8205）、
+// 怪物包大小（8206）、怪物稀有度（8207）、怪物效力（8208）、
+// 路径石掉落几率（8209）。
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // 自行将 statId 映射到标签；数值为带符号的百分比
+}
+```
+
+`FormatStat` 使用宿主的 `.csd` 属性描述集（首次使用时下载），因此在该数据准备好之前会返回空字符串——此时可回退到原始 `Mod` 字段。`ReadItemBaseStats` / `ReadItemAggregatedStats` 均接受背包物品或 WorldItem 容器地址。
+
 ---
 
 ## 8. 背包
@@ -780,6 +805,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadItemUniqueName(addr)` | `std::string` | 唯一名称，自动解析 WorldItem 容器 |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 路径，自动解析 WorldItem 容器 |
 | `ReadItemMods(addr)` | `ItemMods` | 汇总标志 + 5 个按类别的词缀向量，自动解析 WorldItem 容器 |
+| `FormatStat(statKey, v0, v1)` | `std::string` | 通过宿主 `.csd` 格式化器将属性键 + 数值格式化为游戏内风格文本；描述数据加载完成前返回空字符串 |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | 基础防御数值（计算后的能量护盾；基础护灵/护甲/闪避）；无 Armour 组件时 `Valid` 为 false；自动解析 WorldItem 容器 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路径石物品稀有度 8205 / 怪物包大小 8206 / 怪物稀有度 8207 / 怪物效力 8208 / 路径石掉落几率 8209）；自动解析 WorldItem 容器 |
 
 ### UiService
 | 方法 | 返回值 | 用途 |

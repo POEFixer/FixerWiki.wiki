@@ -396,6 +396,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 Se você precisar dos endereços de componentes do item interno diretamente (por exemplo, para chamar `ctx()->Components.ReadStack(...)` ou percorrer sockets), use `Entities.GetWorldItemInner` da seção 7 em vez disso.
 
+**Texto de mod no estilo do jogo + estatísticas base / agregadas (v6, 2026-06-24).** Formate qualquer chave de stat no mesmo texto que o tooltip do jogo exibe, e leia os valores defensivos base de um item e as propriedades agregadas de mapas/pedras do caminho:
+
+```cpp
+// Renderiza um mod da forma que o jogo faz ("19% increased Monster Damage").
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* desenha `text` */ }
+}
+
+// Valores defensivos base do item. EnergyShield é o valor calculado pelo jogo;
+// Ward/Armour/Evasion são os valores base do item. Valid == false quando o item
+// não tem componente Armour (moedas, gemas, joias, pedras do caminho, ...).
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// Estatísticas agregadas indexadas por stat id — ex.: Item Rarity de uma pedra do caminho (8205),
+// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
+// Waystone Drop Chance (8209).
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // mapeie statId -> rótulo você mesmo; os valores são percentuais com sinal
+}
+```
+
+`FormatStat` usa o conjunto de descrições de stats `.csd` do host (baixado na primeira utilização), portanto retorna uma string vazia até que esses dados estejam prontos — use os campos brutos de `Mod` como alternativa. `ReadItemBaseStats` / `ReadItemAggregatedStats` aceitam endereços de item de inventário OU de contêiner WorldItem.
+
 ---
 
 ## 9. Árvore de UI
@@ -780,6 +805,9 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 | `ReadItemUniqueName(addr)` | `std::string` | Nome único, resolve automaticamente contêineres WorldItem |
 | `ReadItemPath(addr)` | `std::string` | Caminho `Metadata/Items/...`, resolve automaticamente contêineres WorldItem |
 | `ReadItemMods(addr)` | `ItemMods` | Flags de resumo + 5 vetores de mods por categoria, resolve automaticamente contêineres WorldItem |
+| `FormatStat(statKey, v0, v1)` | `std::string` | Texto no estilo do jogo para uma chave de stat + valor(es) via formatador `.csd` do host; vazio até que as descrições sejam carregadas |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | Valores defensivos base (Energy Shield calculado; Ward/Armour/Evasion base); `Valid` falso sem componente Armour; resolve automaticamente contêineres WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, valor}` agregados (pedra do caminho: Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); resolve automaticamente contêineres WorldItem |
 
 ### UiService
 | Método | Retorna | Propósito |

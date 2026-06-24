@@ -396,6 +396,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 หากคุณต้องการ address ของ component ภายในไอเทมโดยตรง (เช่น เพื่อเรียก `ctx()->Components.ReadStack(...)` หรือเดิน socket) ให้ใช้ `Entities.GetWorldItemInner` จากหัวข้อ 7 แทน
 
+**ข้อความ mod แบบในเกม + สถิติพื้นฐาน / สถิติรวม (v6, 2026-06-24).** แปลง stat key ใด ๆ ให้เป็นข้อความเดียวกับที่ tooltip ในเกมแสดง และอ่านค่าป้องกันพื้นฐานของไอเทมรวมถึงคุณสมบัติ map/waystone แบบรวม:
+
+```cpp
+// แสดง mod ในแบบเดียวกับที่เกมแสดง เช่น "19% increased Monster Damage"
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* วาด `text` */ }
+}
+
+// ค่าป้องกันพื้นฐานของไอเทม EnergyShield คือค่าที่คำนวณแล้ว (แบบในเกม)
+// Ward/Armour/Evasion คือค่าพื้นฐานของไอเทม Valid == false เมื่อไอเทม
+// ไม่มี Armour component (สกุลเงิน, เพชร, เครื่องประดับ, waystone, ...)
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// สถิติรวมที่ใช้ stat id เป็น key — เช่น Item Rarity ของ waystone (8205),
+// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
+// Waystone Drop Chance (8209)
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // map statId -> label ด้วยตัวเอง; ค่าเป็น signed percentage
+}
+```
+
+`FormatStat` ใช้ชุดคำอธิบาย stat `.csd` ของโฮสต์ (ดาวน์โหลดในการใช้งานครั้งแรก) ดังนั้นจะคืนค่าสตริงว่างจนกว่าข้อมูลนั้นจะพร้อม — ให้ใช้ field `Mod` แบบ raw เป็น fallback แทน `ReadItemBaseStats` / `ReadItemAggregatedStats` รับทั้ง address ของไอเทมในอินเวนทอรี่ และ address ของ WorldItem container
+
 ---
 
 ## 9. UI Tree
@@ -780,6 +805,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadItemUniqueName(addr)` | `std::string` | Unique name, auto-resolves WorldItem containers |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path, auto-resolves WorldItem containers |
 | `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors, auto-resolves WorldItem containers |
+| `FormatStat(statKey, v0, v1)` | `std::string` | ข้อความแบบในเกมสำหรับ stat key + ค่า ผ่าน formatter `.csd` ของโฮสต์; คืนค่าว่างจนกว่าคำอธิบายจะโหลด |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | ค่าป้องกันพื้นฐาน (Energy Shield ที่คำนวณแล้ว; Ward/Armour/Evasion พื้นฐาน); `Valid` เป็น false เมื่อไม่มี Armour component; resolve WorldItem container อัตโนมัติ |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` รวม (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); resolve WorldItem container อัตโนมัติ |
 
 ### UiService
 | Method | Returns | Purpose |

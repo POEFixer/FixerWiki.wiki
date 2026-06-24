@@ -444,6 +444,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 Если вам нужны адреса компонентов внутреннего предмета напрямую (например, чтобы вызвать `ctx()->Components.ReadStack(...)` или обойти сокеты), используйте `Entities.GetWorldItemInner` из раздела 7.
 
+**Текст модификатора в стиле игры + базовые / агрегированные статы (v6, 2026-06-24).** Форматируйте любой ключ стата в тот же текст, который показывает внутриигровая подсказка, а также считывайте базовые защитные значения предмета и агрегированные свойства карты/вейстоуна:
+
+```cpp
+// Отрисовка модификатора так, как это делает игра ("19% increased Monster Damage").
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* draw `text` */ }
+}
+
+// Базовые защитные значения предмета. EnergyShield — внутриигровое (вычисленное) значение;
+// Ward/Armour/Evasion — базовые значения предмета. Valid == false, когда у предмета
+// нет компонента Armour (валюта, самоцветы, украшения, вейстоуны, ...).
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// Агрегированные статы с ключом по id стата — например, Item Rarity (8205) вейстоуна,
+// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
+// Waystone Drop Chance (8209).
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // сопоставьте statId → метку самостоятельно; значения — знаковые проценты
+}
+```
+
+`FormatStat` использует набор описаний статов `.csd` хоста (загружается при первом обращении), поэтому возвращает пустую строку, пока эти данные не готовы — в таком случае используйте сырые поля `Mod` как запасной вариант. `ReadItemBaseStats` / `ReadItemAggregatedStats` принимают как адреса предметов из инвентаря, так и адреса контейнеров WorldItem.
+
 ### Фляги и талисманы
 
 `ctx()->Flasks` — это удобное представление над поясом утилит (`Inventory[12]`): он собирает заряды каждой фляги/талисмана, состояние активности и расход за использование, чтобы вам не пришлось вручную сшивать компонент Charges, баффы игрока и сетку инвентаря.
@@ -1084,6 +1109,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadItemUniqueName(addr)` | `std::string` | Уникальное имя, авторазрешение контейнеров WorldItem |
 | `ReadItemPath(addr)` | `std::string` | Путь `Metadata/Items/...`, авторазрешение контейнеров WorldItem |
 | `ReadItemMods(addr)` | `ItemMods` | Сводные флаги + 5 векторов модификаторов по категориям, авторазрешение контейнеров WorldItem |
+| `FormatStat(statKey, v0, v1)` | `std::string` | Текст стата в стиле игры для ключа + значения(й) через форматтер `.csd` хоста; пустой до загрузки описаний |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | Базовые защитные значения (вычисленный Energy Shield; базовые Ward/Armour/Evasion); `Valid` false без компонента Armour; авторазрешение контейнеров WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агрегированные `{statId, value}` (Item Rarity вейстоуна 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); авторазрешение контейнеров WorldItem |
 
 ### UiService
 | Метод | Возвращает | Назначение |

@@ -700,6 +700,16 @@ Custom Craft supports crafting with currency and target items in different stash
 
 A built-in **Chaos Orb Reroll** template is included as a starting point — it demonstrates a loop that applies Chaos Orbs until a desired modifier is found.
 
+#### Batch crafting with For Each Item
+
+The **For Each Item** node walks every matching item in your inventory (filter by base-type substring or metadata path, plus a rarity filter) and runs the connected nodes once per item — useful for rolling target mods onto a stack of tablets, waystones, or any base.
+
+The ready-made **Batch Craft Mods** template uses it: Normal/Magic items get an **Orb of Alchemy** then Chaos-spam to your target mods; Rare items go straight to Chaos. Set the item base in *For Each Item*, your target mods in *Currency Reroll*, and the currency + its source (inventory or a stash tab) in the currency nodes.
+
+Currency-using nodes now **stop the craft** with an `out of currency` log when the chosen currency is missing or empty in its source, and the cursor rests on the item being crafted for visual feedback. If an item does not roll the target within the attempt limit, it is logged and skipped so the batch continues.
+
+<!-- screenshot placeholder -->
+
 #### Configuration Storage
 
 Configurations are saved as JSON files in `Configs/custom_craft/`. You can import/export configurations to share with others.

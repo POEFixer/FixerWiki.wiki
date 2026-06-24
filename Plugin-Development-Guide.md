@@ -459,6 +459,31 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 
 If you need the inner item's component addresses directly (e.g. to call `ctx()->Components.ReadStack(...)` or walk sockets), use `Entities.GetWorldItemInner` from section 7 instead.
 
+**In-game-style mod text + base / aggregated stats (v6, 2026-06-24).** Format any stat key into the same text the in-game tooltip shows, and read an item's base defensive values and aggregated map/waystone properties:
+
+```cpp
+// Render a mod the way the game does ("19% increased Monster Damage").
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* draw `text` */ }
+}
+
+// Item base defensive values. EnergyShield is the in-game (computed) value;
+// Ward/Armour/Evasion are the item's base values. Valid == false when the item
+// has no Armour component (currency, gems, jewellery, waystones, ...).
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// Aggregated stats keyed by stat id — e.g. a waystone's Item Rarity (8205),
+// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
+// Waystone Drop Chance (8209).
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // map statId -> label yourself; values are signed percentages
+}
+```
+
+`FormatStat` uses the host's `.csd` stat-description set (downloaded on first use), so it returns an empty string until that data is ready — fall back to the raw `Mod` fields. `ReadItemBaseStats` / `ReadItemAggregatedStats` both accept inventory-item OR WorldItem container addresses.
+
 ### Flasks & charms
 
 `ctx()->Flasks` is a convenience view over the utility belt (`Inventory[12]`) — it bundles each flask/charm's charges, active state, and per-use cost so you don't have to stitch together the Charges component, the player's Buffs, and the inventory grid yourself.
@@ -1099,6 +1124,9 @@ One-line summary of every public method on every service. Use the prose sections
 | `ReadItemUniqueName(addr)` | `std::string` | Unique name, auto-resolves WorldItem containers |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path, auto-resolves WorldItem containers |
 | `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors, auto-resolves WorldItem containers |
+| `FormatStat(statKey, v0, v1)` | `std::string` | In-game-style text for a stat key + value(s) via the host `.csd` formatter; empty until descriptions load |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | Base defensive values (computed Energy Shield; base Ward/Armour/Evasion); `Valid` false without an Armour component; auto-resolves WorldItem containers |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregated `{statId, value}` (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); auto-resolves WorldItem containers |
 
 ### UiService
 | Method | Returns | Purpose |
