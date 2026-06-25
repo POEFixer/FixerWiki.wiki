@@ -629,7 +629,178 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. อุปกรณ์ Runeshape
+## 13. OverlayService — การจับ input และเอนทิตีที่กำลังหลับ
+
+`ctx()->Overlay` เปิดเผย "แฟล็กการร้องขอ" ต่อปลั๊กอินสองตัวที่เปลี่ยนพฤติกรรมระดับ overlay ทั้งหมด โฮสต์จัดเก็บสถานะต่อปลั๊กอินโดยใช้ตัวชี้ `this` ของคุณเป็นคีย์ และรวมด้วย OR กับแฟล็กบิลต์อินของโฮสต์เอง (การมองเห็นเมนูหลัก, การล็อก AutoCraft, ตัวเลือก Add-Entity-from-Map บิลต์อินของโฮสต์, แฟล็กของปลั๊กอินอื่น ๆ ทุกตัว) ถูกล้างอัตโนมัติเมื่อปลั๊กอินถูกปิดใช้งาน/unload — ปลั๊กอินที่ crash หรือมีบั๊กไม่สามารถทำให้ overlay ติดค้างในสถานะแปลก ๆ อย่างถาวรได้
+
+### SetIncludeSleepingEntities
+
+โดยค่าเริ่มต้น `EntitiesService.Enumerate` และ `Snapshot.Entities` จะซ่อนเอนทิตีที่มี `EntityState::Useless` (ตัวกรอง "หลับ" ของโฮสต์ที่ตัดมอนสเตอร์/NPC/หีบที่อยู่ไกลออกไปและไม่ได้ใช้งาน) ซึ่งช่วยให้ค่าใช้จ่าย snapshot ต่อเฟรมอยู่ในขอบเขตที่กำหนด — พื้นที่ทั่วไปมีเอนทิตี Useless หลายร้อยตัวที่ปลั๊กอินไม่สนใจ
+
+สำหรับ UI ตัวเลือกแผนที่และผู้ดู debug ที่ต้องการ entity pool เต็มของพื้นที่ (เพื่อให้ผู้ใช้คลิกเอนทิตีที่ยังไม่ได้ใช้งาน) ให้ปิดตัวกรอง:
+
+```cpp
+ctx()->Overlay.SetIncludeSleepingEntities(true);
+// ตอนนี้ ctx()->Entities.Enumerate จะเห็นเอนทิตี Useless ด้วย
+// Entity::IsSleeping จะระบุโดยเฉพาะเจาะจงว่าเอนทิตีนั้นมาจาก
+// คอลเลกชัน SleepingEntities แยกต่างหากของโฮสต์ (มุมฉากกับ EntityState::Useless)
+```
+
+**Cost:** เพิ่มขึ้นประมาณ +5–15% ของ CPU snapshot ต่อเฟรมในขณะที่เปิดใช้งาน ปิดไว้ เว้นแต่จะจำเป็น
+
+### SetWantsOverlayInput
+
+หน้าต่าง overlay โดยปกติจะเป็น **click-through** (`WS_EX_TRANSPARENT`): ทุกการคลิกเมาส์จะผ่านไปถึงเกมด้านล่างโดยตรง นี่เป็นค่าเริ่มต้นที่เหมาะสมสำหรับ overlay แบบอ่านอย่างเดียว (radar, health bar, ตัวแสดง DPS) — ผู้เล่นยังคงเล่นได้โดยไม่สังเกตเห็น overlay
+
+ในขณะที่ปลั๊กอินของคุณต้องการให้ผู้ใช้ **คลิกบางอย่างภายใน overlay** — ยืนยัน popup, เลือกเอนทิตีบนแผนที่, ลาก marker — ค่าเริ่มต้นนั้นจะพังลง `SetWantsOverlayInput(true)` ขอให้โฮสต์เริ่มจับการคลิกเมาส์ตรงที่หน้าต่าง ImGui ของคุณปิดบัง:
+
+```cpp
+ctx()->Overlay.SetWantsOverlayInput(true);
+// ...
+// เมื่อเสร็จสิ้น (ผู้ใช้เลือก, ปิด popup, กด Escape):
+ctx()->Overlay.SetWantsOverlayInput(false);
+```
+
+ลอจิกต่อเฟรมของโฮสต์จะจับการคลิก **เฉพาะ** ที่เคอร์เซอร์อยู่เหนือหน้าต่าง ImGui ที่มองเห็นได้ — ที่อื่น click-through จะยังคงอยู่เพื่อให้ผู้เล่นยังคงเคลื่อนที่/โจมตี/เก็บไอเทมรอบ popup ของคุณได้
+
+**Scope (important):**
+
+- **Mouse buttons (LMB/RMB):** ใช่ — ถูกควบคุมโดยแฟล็กนี้
+- **Mouse position / hover:** ใช้งานได้เสมอโดยไม่คำนึงถึง โฮเวอร์ tooltip ไม่ต้องการแฟล็กนี้
+- **Keyboard:** ถึงปลั๊กอินเสมอผ่าน WindowProc ของโฮสต์ โดยไม่ขึ้นกับแฟล็กนี้ `ImGui::IsKeyPressed(ImGuiKey_Escape)` ทำงานได้ทั้งสองกรณี
+
+### Background-draw-list caveat — อ่านนี้สำหรับปลั๊กอิน map-picker
+
+หากคุณวาด marker ที่คลิกได้ผ่าน `ImGui::GetBackgroundDrawList()` (ทั่วไปสำหรับ overlay radar/large-map) background draw list ไม่มีหน้าต่าง ImGui รองรับ การทดสอบ hit ของโฮสต์จะเดินผ่าน `ctx->Windows` ไม่พบอะไรใต้เคอร์เซอร์ และเปิดใช้งาน click-through ใหม่ — marker ของคุณมองเห็นได้แต่คลิกไม่ได้
+
+วิธีแก้ไข: เปิดหน้าต่าง ImGui จริงที่ปิดบังพื้นที่ตัวเลือกของคุณและใส่ `ImGui::InvisibleButton` ภายใน หน้าต่างคือสิ่งที่โฮสต์ทดสอบ hit; InvisibleButton ให้ `ImGui::IsItemClicked()` สำหรับการตรวจจับการคลิก โครงร่าง:
+
+```cpp
+auto snap = ctx()->Game.GetSnapshot();
+ImVec2 screenSize{(float)snap.ScreenWidth, (float)snap.ScreenHeight};
+
+ImGui::SetNextWindowPos({0, 0});
+ImGui::SetNextWindowSize(screenSize);
+ImGui::Begin("##picker", nullptr,
+    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoTitleBar |
+    ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoResize    |
+    ImGuiWindowFlags_NoScrollbar);
+
+ImGui::InvisibleButton("##picker_hit", screenSize);
+bool clickedThisFrame = ImGui::IsItemClicked();
+
+// วาด marker ผ่าน ImGui::GetForegroundDrawList() (หรือ GetWindowDrawList()):
+ImDrawList* dl = ImGui::GetForegroundDrawList();
+ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(tgt.X, tgt.Y, 0.f, sx, sy)) {
+        ImVec2 mp = ImGui::GetMousePos();
+        bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
+        dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
+        if (clickedThisFrame && hovered) {
+            // ผู้ใช้เลือก POI นี้
+        }
+    }
+    return true;
+});
+ImGui::End();
+```
+
+หน้าต่างขนาดเล็กที่ปิดบังเพียงพื้นที่ตัวเลือกก็ทำงานในลักษณะเดียวกัน — โฮสต์ไม่สนใจขนาด มีเพียงว่ามีหน้าต่างอยู่ใต้เคอร์เซอร์
+
+### ตัวอย่างที่ใช้งานได้จริง — เพิ่ม POI จากแผนที่
+
+```cpp
+class RadarPlugin : public PluginSDK::Plugin {
+    bool m_pickerMode = false;
+
+    void DrawUI() override {
+        if (!ctx()->Game.IsInGame()) return;
+        ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
+
+        // สลับด้วย hotkey Keyboard ถึงปลั๊กอินโดยไม่คำนึงถึงสถานะการจับ
+        // ดังนั้นสิ่งนี้ทำงานได้แม้ว่า overlay จะเป็น click-through
+        if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
+            m_pickerMode = !m_pickerMode;
+            ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
+            ctx()->Overlay.SetWantsOverlayInput     (m_pickerMode);
+        }
+        if (m_pickerMode && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            m_pickerMode = false;
+            ctx()->Overlay.SetIncludeSleepingEntities(false);
+            ctx()->Overlay.SetWantsOverlayInput     (false);
+        }
+
+        if (!m_pickerMode) return;
+        // ... picker UI (ดู Background-draw-list caveat ด้านบนสำหรับรูปแบบ
+        //     ImGui::Begin + InvisibleButton)
+    }
+
+    void OnDisable() override {
+        // เพื่อความปลอดภัย โฮสต์ยังล้างแฟล็กเมื่อปิดใช้งาน แต่
+        // การล้างอย่างชัดเจนช่วยให้สถานะสอดคล้องกัน หากเฟรมซิงโครนัสใด
+        // ทำงานระหว่าง OnDisable กับการจองสมุดบัญชีของ PluginManager
+        ctx()->Overlay.SetIncludeSleepingEntities(false);
+        ctx()->Overlay.SetWantsOverlayInput     (false);
+    }
+};
+```
+
+### วงจรชีวิตและการรวม
+
+- แฟล็กทั้งสองเป็น **idempotent** — การเรียก `Set(true)` สองครั้งติดต่อกันจะไม่นับเพิ่มซ้ำซ้อน
+- ทั้งสองถูก **รวมด้วย OR** กับสถานะของโฮสต์เองและแฟล็กของปลั๊กอินอื่น ๆ ทุกตัว ปลั๊กอินหลายตัวในโหมด picker พร้อมกันอยู่ร่วมกันได้ดี
+- โฮสต์ **ล้างอัตโนมัติ** แฟล็กทั้งหมดของปลั๊กอินเมื่อปลั๊กอินถูกปิดใช้งาน (ผ่านแท็บ Plugins, crash-disable, หรือ shutdown) การ crash กลางเฟรมจะไม่ทำให้ overlay ติดค้างในโหมดจับอย่างถาวร — แต่ปลั๊กอินที่มีพฤติกรรมดียังคงจับคู่การเรียก on/off เพื่อให้ปลั๊กอินอื่น ๆ และเกมยังคงตอบสนองในระหว่างนั้น
+- **Latency:** การเรียก Set จะอัปเดทแฟล็กแบบซิงโครนัส แต่การเปลี่ยนแปลงพฤติกรรมที่มีผลจะปรากฏในเฟรมโฮสต์ถัดไป (overlay input) หรือ tick ของ GameClient worker ถัดไป (sleeping entities) ต่ำกว่าเฟรม ไม่สังเกตได้
+- ทุกเมธอดปลอดภัย **สำหรับเรียกจาก thread ใดก็ได้**
+
+---
+
+## 14. Prices — การกำหนดราคาไอเทมที่โฮสต์โหลด
+
+โฮสต์โหลดราคาตลาด **ครั้งเดียวต่อเซสชัน** จาก [poe2scout](https://poe2scout.com) บน background thread และเปิดเผยผ่าน `ctx()->Prices` ให้ทุกปลั๊กอิน ปลั๊กอิน **ไม่** ดึงราคาเอง — มีฐานข้อมูลราคาที่แชร์กันเพียงชุดเดียวที่อยู่เบื้องหลัง radar บิลต์อิน, overlay ของโฮสต์, และปลั๊กอินทั้งหมด ดังนั้น API จึงถูกเรียกครั้งเดียวแทนที่จะเป็นครั้งเดียวต่อผู้บริโภค
+
+- **ลีก** ราคาถูกเลือกโดยผู้ใช้ใน **Configuration → Settings** (ค่าเริ่มต้น *Runes of Aldur*) และถูกคงไว้ฝั่งโฮสต์ ปลั๊กอินจะอ่านลีกที่ผู้ใช้เลือกเสมอ ไม่ได้เลือกเอง
+- การโหลดเป็น **ยิงครั้งเดียวพร้อม backoff ต่อหมวดหมู่** (ลองซ้ำหลังจาก 1 → 5 → 10 → 20 → 30 → 60 นาทีเมื่อล้มเหลว จากนั้นยอมแพ้จนกว่าแอปจะรีสตาร์ท) **ไม่มีการรีเฟรชเป็นระยะ** — ราคาจะเสถียรตลอดทั้งเซสชัน
+- ราคาทุกอย่างถูก **ระบุเป็น Chaos** `GetRates()` ให้การแปลง Divine / Exalted หากคุณต้องการแสดงในหน่วยเหล่านั้น
+
+### การค้นหาราคา
+
+```cpp
+PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
+if (p.found) {
+    ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
+    // p.category — บัคเก็ต poe2scout ที่ตรงกัน (currency, fragments, runes,
+    // …, หรือหมวดหมู่ unique-item) มีประโยชน์สำหรับแยกแยะ currency กับ unique
+}
+```
+
+`LookupPrice` รับ **ชื่อที่แสดง** ของไอเทม (ชื่อ currency, ชื่อ unique, หรือ base type) และทำการจับคู่แบบ fuzzy ฝั่งโฮสต์ในทุกหมวดหมู่ที่โหลด การไม่พบจะคืน `found == false` พร้อมราคาเป็นศูนย์ทั้งหมด
+
+| `PriceResult` field | Type | Meaning |
+|---|---|---|
+| `found`    | `bool`        | พบราคาที่ตรงกัน |
+| `chaos`    | `float`       | ราคาใน Chaos Orbs (หน่วยมาตรฐาน) |
+| `divine`   | `float`       | ราคาเดียวกันในหน่วย Divine Orbs |
+| `exalt`    | `float`       | ราคาเดียวกันในหน่วย Exalted Orbs |
+| `category` | `std::string` | หมวดหมู่ poe2scout ที่ตรงกัน (currency / fragments / runes / … / หมวดหมู่ unique) |
+
+### อัตราและสถานะการโหลด
+
+```cpp
+PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
+PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
+if (!s.loaded) {
+    // ยังไม่พร้อม (กำลังโหลด หรือทุกหมวดหมู่ล้มเหลว)
+    // s.catsOk / s.catsPending / s.catsFailed แสดงว่า loader ดำเนินไปได้ไกลแค่ไหน
+}
+```
+
+`GetStatus().loaded` คือเกตที่ต้องตรวจสอบก่อนแสดงราคา — จะเป็น true เมื่อได้รับอัตราการแปลงพร้อมกับหมวดหมู่แรกอย่างน้อยแล้ว จนกว่าจะถึงจุดนั้น ให้แสดงสถานะ "กำลังโหลดราคา…" แทนที่จะเป็นศูนย์
+
+---
+
+## 15. อุปกรณ์ Runeshape
 
 `ctx()->Runeshape` เปิดเผยอุปกรณ์ **Expedition2Encounter** ("Runeshape") ที่โฮสต์ได้แก้ไขแล้วในพื้นที่ปัจจุบัน พร้อมกับรางวัลที่สูตรแต่ละสูตรจะมอบให้ โฮสต์ทำการเดินห่วงโซ่อุปกรณ์และจับคู่สูตรแบบออฟไลน์ — ปลั๊กอินของคุณเพียงแค่อ่านผลลัพธ์ นี่คือสิ่งที่ขับเคลื่อนแท็กรางวัลของ radar ในตัวและหน้าต่าง Runeshape ของ NinjaPricer — ปลั๊กอินจากบุคคลที่สามสามารถแสดงผลข้อมูลเดียวกันได้
 
@@ -675,7 +846,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 
 ---
 
-## 14. การเก็บการตั้งค่า
+## 16. การเก็บการตั้งค่า
 
 หลักการ: `<plugin directory>/config/settings.json` `Directory()` คืน path แบบ absolute UTF-8 ไปยังโฟลเดอร์ปลั๊กอินของคุณ
 
@@ -718,7 +889,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 15. การ Log
+## 17. การ Log
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -734,7 +905,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 16. Memory (สำหรับผู้ใช้ขั้นสูง)
+## 18. Memory (สำหรับผู้ใช้ขั้นสูง)
 
 Memory primitive โดยตรง **ควรใช้บริการระดับสูงก่อน** หากเป็นไปได้ — บริการเหล่านั้นเข้าใจ offset จัดการการเปลี่ยนแปลง ABI และปลอดภัยจาก SEH การอ่าน memory โดยตรงเหมาะสมเฉพาะเมื่อไม่มีการเรียกระดับสูงสำหรับสิ่งที่คุณต้องการ
 
@@ -765,7 +936,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. ความปลอดภัยของ Bridge / SEH
+## 19. ความปลอดภัยของ Bridge / SEH
 
 การเรียกข้าม DLL ทุกครั้งระหว่างโฮสต์และปลั๊กอินจะทำงานภายในบล็อก `__try / __except` ฝั่งโฮสต์ ปลั๊กอินที่มีปัญหาซึ่ง dereference pointer เก่า, หารด้วยศูนย์ หรือเกิด fault ภายใน SDK call จะได้รับ error ที่ถูก log — กระบวนการโฮสต์ **ไม่** crash, เกมยังคงทำงาน และผู้ใช้ยังคงใช้ปลั๊กอินอื่นได้
 
@@ -775,7 +946,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. ปัญหาที่พบบ่อย
+## 20. ปัญหาที่พบบ่อย
 
 รายการสั้น ๆ ของสิ่งที่ผู้เขียนปลั๊กอินมักพบเมื่อเริ่ม integrate ส่วนใหญ่ได้รับการบันทึก inline ด้านบนแล้ว รวบรวมที่นี่เป็น checklist
 
@@ -790,7 +961,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. อ้างอิงด่วนสำหรับบริการ
+## 21. อ้างอิงด่วนสำหรับบริการ
 
 สรุปบรรทัดเดียวของทุก public method ในทุกบริการ ใช้ส่วน prose ด้านบนสำหรับ type signature เต็มและหมายเหตุการใช้งาน
 
@@ -917,7 +1088,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 20. การกำหนดเวอร์ชัน
+## 22. การกำหนดเวอร์ชัน
 
 `PluginAbi.h` กำหนด:
 
@@ -941,7 +1112,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 21. ปลั๊กอินตัวอย่าง
+## 23. ปลั๊กอินตัวอย่าง
 
 ปลั๊กอินสี่ตัวใน repo ถูกออกแบบให้อ่านเป็นเอกสารประกอบ:
 

@@ -629,7 +629,178 @@ Consulta `Plugins/ExamplePlugin/examples/ExampleEvents.h` para el patrón comple
 
 ---
 
-## 13. Dispositivos Runeshape
+## 13. OverlayService — captura de entrada y entidades durmientes
+
+`ctx()->Overlay` expone dos "marcadores de solicitud" por plugin que cambian el comportamiento global de la superposición. El anfitrión almacena el estado por plugin indexado por tu puntero `this` y lo agrega con OR a los propios marcadores integrados del anfitrión (visibilidad del menú principal, bloqueo de AutoCraft, selector integrado de Añadir-Entidad-desde-el-Mapa, la solicitud de cada otro plugin). Se limpia automáticamente al deshabilitar/descargar el plugin — un plugin bloqueado o con errores no puede dejar permanentemente la superposición en un estado extraño.
+
+### SetIncludeSleepingEntities
+
+Por defecto, `EntitiesService.Enumerate` y `Snapshot.Entities` ocultan las entidades con `EntityState::Useless` (el filtro "durmiente" del anfitrión que descarta monstruos/NPCs/cofres lejanos inactivos). Esto mantiene acotado el costo de la instantánea por frame — un área típica tiene cientos de entidades Useless que el plugin no necesita.
+
+Para UIs de selector de mapa y visores de depuración que necesitan la reserva completa de entidades del área (para que el usuario pueda hacer clic en una entidad que aún no está activa), desactiva el filtro:
+
+```cpp
+ctx()->Overlay.SetIncludeSleepingEntities(true);
+// Ahora ctx()->Entities.Enumerate también ve las entidades Useless.
+// Entity::IsSleeping marca específicamente las que provienen de la colección
+// SleepingEntities separada del anfitrión (ortogonal a EntityState::Useless).
+```
+
+**Costo:** aproximadamente +5–15% de CPU de instantánea por frame mientras está habilitado. Déjalo DESACTIVADO salvo que lo necesites.
+
+### SetWantsOverlayInput
+
+La ventana de superposición es normalmente **transparente al click** (`WS_EX_TRANSPARENT`): cada clic del ratón pasa directamente al juego que está por debajo. Este es el comportamiento correcto para superposiciones de solo lectura (radar, barras de vida, lecturas de DPS) — el jugador sigue jugando sin notar la superposición.
+
+En el momento en que tu plugin quiere que el usuario **haga clic en algo dentro de la superposición** — confirmar un popup, seleccionar una entidad en el mapa, arrastrar un marcador — ese comportamiento predeterminado falla. `SetWantsOverlayInput(true)` pide al anfitrión que empiece a consumir los clics del ratón donde tus ventanas ImGui los cubren:
+
+```cpp
+ctx()->Overlay.SetWantsOverlayInput(true);
+// ...
+// Cuando termines (el usuario eligió, cerró el popup, pulsó Escape):
+ctx()->Overlay.SetWantsOverlayInput(false);
+```
+
+La lógica por frame del anfitrión reclama los clics SOLO donde el cursor está sobre una ventana ImGui visible — en cualquier otro lugar, la transparencia al click se preserva para que el jugador pueda seguir moviéndose/atacando/saqueando alrededor de tu popup.
+
+**Alcance (importante):**
+
+- **Botones del ratón (LMB/RMB):** SÍ — controlados por este marcador.
+- **Posición del ratón / hover:** SIEMPRE funciona independientemente. Los tooltips de hover no necesitan este marcador.
+- **Teclado:** SIEMPRE llega al plugin a través del WindowProc del anfitrión, independientemente de este marcador. `ImGui::IsKeyPressed(ImGuiKey_Escape)` funciona de cualquier modo.
+
+### Advertencia sobre la lista de dibujo de fondo — LEE ESTO para plugins de selector de mapa
+
+Si dibujas marcadores clicables mediante `ImGui::GetBackgroundDrawList()` (típico para superposiciones de radar / mapa grande), la lista de dibujo de fondo no tiene ninguna ventana ImGui que la respalde. La prueba de impacto del anfitrión recorre `ctx->Windows`, no encuentra nada bajo el cursor y vuelve a habilitar la transparencia al click — tus marcadores son visibles pero no se pueden clicar.
+
+La solución: abre una ventana ImGui real que cubra tu área de selección y coloca un `ImGui::InvisibleButton` dentro de ella. La ventana es lo que el anfitrión somete a la prueba de impacto; el InvisibleButton te da `ImGui::IsItemClicked()` para detectar clics. Esquema:
+
+```cpp
+auto snap = ctx()->Game.GetSnapshot();
+ImVec2 screenSize{(float)snap.ScreenWidth, (float)snap.ScreenHeight};
+
+ImGui::SetNextWindowPos({0, 0});
+ImGui::SetNextWindowSize(screenSize);
+ImGui::Begin("##picker", nullptr,
+    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoTitleBar |
+    ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoResize    |
+    ImGuiWindowFlags_NoScrollbar);
+
+ImGui::InvisibleButton("##picker_hit", screenSize);
+bool clickedThisFrame = ImGui::IsItemClicked();
+
+// Dibuja marcadores mediante ImGui::GetForegroundDrawList() (o GetWindowDrawList()):
+ImDrawList* dl = ImGui::GetForegroundDrawList();
+ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(tgt.X, tgt.Y, 0.f, sx, sy)) {
+        ImVec2 mp = ImGui::GetMousePos();
+        bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
+        dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
+        if (clickedThisFrame && hovered) {
+            // el usuario seleccionó este POI
+        }
+    }
+    return true;
+});
+ImGui::End();
+```
+
+Las ventanas más pequeñas que cubren solo la región del selector funcionan igual — al anfitrión no le importa el tamaño, solo que haya alguna ventana bajo el cursor.
+
+### Ejemplo práctico — Añadir POI desde el Mapa
+
+```cpp
+class RadarPlugin : public PluginSDK::Plugin {
+    bool m_pickerMode = false;
+
+    void DrawUI() override {
+        if (!ctx()->Game.IsInGame()) return;
+        ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
+
+        // Alternar con tecla rápida. El teclado llega al plugin independientemente del estado
+        // de captura, así que esto funciona incluso cuando la superposición es transparente al click.
+        if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
+            m_pickerMode = !m_pickerMode;
+            ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
+            ctx()->Overlay.SetWantsOverlayInput     (m_pickerMode);
+        }
+        if (m_pickerMode && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            m_pickerMode = false;
+            ctx()->Overlay.SetIncludeSleepingEntities(false);
+            ctx()->Overlay.SetWantsOverlayInput     (false);
+        }
+
+        if (!m_pickerMode) return;
+        // ... UI del selector (consulta la advertencia sobre la lista de dibujo de fondo
+        //     para el patrón ImGui::Begin + InvisibleButton).
+    }
+
+    void OnDisable() override {
+        // Por precaución. El anfitrión también limpia los marcadores al deshabilitar, pero
+        // la limpieza explícita mantiene el estado consistente si algún frame síncrono
+        // se dispara entre OnDisable y la gestión interna del PluginManager.
+        ctx()->Overlay.SetIncludeSleepingEntities(false);
+        ctx()->Overlay.SetWantsOverlayInput     (false);
+    }
+};
+```
+
+### Ciclo de vida y agregación
+
+- Ambos marcadores son **idempotentes** — llamar a `Set(true)` dos veces seguidas es una operación nula la segunda vez; el contador no se incrementa dos veces.
+- Ambos se **agregan con OR** con el propio estado del anfitrión y el marcador de cada otro plugin. Varios plugins en modo selector simultáneamente coexisten sin problemas.
+- El anfitrión **limpia automáticamente** todos los marcadores de un plugin cuando el plugin se deshabilita (mediante la pestaña Plugins, deshabilitación por fallo o apagado). Un fallo a mitad de frame no dejará permanentemente la superposición en modo de captura — pero los plugins bien comportados siguen emparejando sus llamadas on/off para que los demás plugins y el juego permanezcan reactivos en el ínterin.
+- **Latencia:** una llamada a Set actualiza el marcador de forma síncrona, pero el cambio de comportamiento efectivo se manifiesta en el próximo frame del anfitrión (entrada de superposición) o en el próximo tick del worker de GameClient (entidades durmientes). Infrafotograma, inobservable.
+- Todos los métodos son **seguros para llamar desde cualquier hilo**.
+
+---
+
+## 14. Precios — precios de ítems cargados por el anfitrión
+
+El anfitrión carga los precios de mercado **una vez por sesión** desde [poe2scout](https://poe2scout.com) en un hilo de fondo y los expone a todos los plugins a través de `ctx()->Prices`. Los plugins **no** obtienen los precios por sí mismos — hay una única base de datos de precios compartida detrás del radar integrado, las superposiciones del anfitrión y todos los plugins, por lo que la API se consulta una sola vez en lugar de una vez por consumidor.
+
+- La **liga** de precios la elige el usuario en **Configuración → Ajustes** (por defecto *Runes of Aldur*) y se persiste en el lado del anfitrión. Los plugins siempre leen la liga seleccionada por el usuario; no la eligen ellos.
+- La carga es **de disparo único con retroceso por categoría** (reintentos tras 1 → 5 → 10 → 20 → 30 → 60 min en caso de fallo, luego se detiene hasta que se reinicia la aplicación). No hay **refresco periódico** — los precios son estables durante toda la sesión.
+- Cada precio está **denominado en Chaos**. `GetRates()` da la conversión a Divine / Exalted si quieres mostrarlo en esas unidades.
+
+### Consultar un precio
+
+```cpp
+PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
+if (p.found) {
+    ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
+    // p.category — qué categoría de poe2scout coincidió (currency, fragments, runes,
+    // …, o una categoría de objeto único). Útil para ramificar entre moneda y único.
+}
+```
+
+`LookupPrice` toma el **nombre de visualización** de un ítem (nombre de moneda, nombre único o tipo base) y realiza una comparación aproximada en el lado del anfitrión en todas las categorías cargadas. Una falta de coincidencia devuelve `found == false` con todos los precios a cero.
+
+| Campo `PriceResult` | Tipo | Significado |
+|---|---|---|
+| `found`    | `bool`        | Se encontró un precio |
+| `chaos`    | `float`       | Precio en Chaos Orbs (la unidad canónica) |
+| `divine`   | `float`       | El mismo precio expresado en Divine Orbs |
+| `exalt`    | `float`       | El mismo precio expresado en Exalted Orbs |
+| `category` | `std::string` | Categoría de poe2scout que coincidió (currency / fragments / runes / … / una categoría de objeto único) |
+
+### Tasas y estado de carga
+
+```cpp
+PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
+PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
+if (!s.loaded) {
+    // Aún no está listo (todavía cargando, o todas las categorías fallaron).
+    // s.catsOk / s.catsPending / s.catsFailed muestran hasta dónde llegó el cargador.
+}
+```
+
+`GetStatus().loaded` es la comprobación que hay que hacer antes de mostrar precios — pasa a verdadero solo cuando han llegado las tasas de conversión más al menos la primera categoría. Hasta entonces, muestra un estado "cargando precios…" en lugar de ceros.
+
+---
+
+## 15. Dispositivos Runeshape
 
 `ctx()->Runeshape` expone los dispositivos **Expedition2Encounter** ("Runeshape") que el anfitrión ha resuelto en el área actual, junto con la recompensa que otorgaría cada receta. El anfitrión realiza el recorrido de la cadena de dispositivos y la comparación de recetas sin conexión; tu plugin simplemente lee el resultado. Esto es lo que impulsa la etiqueta de recompensa del radar integrado y la ventana Runeshape de NinjaPricer — un plugin de terceros puede renderizar los mismos datos.
 
@@ -675,7 +846,7 @@ Los precios de las recompensas provienen de la misma base de datos `ctx()->Price
 
 ---
 
-## 14. Persistencia de la configuración
+## 16. Persistencia de la configuración
 
 Convención: `<plugin directory>/config/settings.json`. `Directory()` devuelve la ruta absoluta UTF-8 a la carpeta de tu plugin.
 
@@ -718,7 +889,7 @@ Para datos estructurados (objetos anidados, arrays), incorpora una biblioteca JS
 
 ---
 
-## 15. Registro de logs
+## 17. Registro de logs
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -734,7 +905,7 @@ Internamente, los métodos de conveniencia emiten las cadenas `"Debug"`, `"Info"
 
 ---
 
-## 16. Memoria (usuario avanzado)
+## 18. Memoria (usuario avanzado)
 
 Primitivas de memoria directas. **Prefiere los servicios de alto nivel** siempre que sea posible — entienden los offsets, manejan cambios de ABI y son seguros frente a SEH. Las lecturas directas de memoria solo son apropiadas cuando no existe una llamada de mayor nivel para lo que necesitas.
 
@@ -765,7 +936,7 @@ Si te encuentras recurriendo a estas a menudo, pregúntate si los datos que nece
 
 ---
 
-## 17. Puente / Seguridad SEH
+## 19. Puente / Seguridad SEH
 
 Cada llamada entre DLLs entre el anfitrión y un plugin se ejecuta dentro de un bloque `__try / __except` en el lado del anfitrión. Un plugin con mal comportamiento que dereferencia un puntero obsoleto, divide por cero o falla de otra forma dentro de una llamada SDK obtiene un error registrado — el proceso del anfitrión **no** crashea, el juego sigue funcionando y el usuario puede seguir utilizando otros plugins.
 
@@ -775,7 +946,7 @@ El anfitrión puede lidiar con un plugin con errores. No puede lidiar con una DL
 
 ---
 
-## 18. Trampas comunes
+## 20. Trampas comunes
 
 Una lista corta de cosas con las que los autores de plugins se topan al integrarse por primera vez. La mayoría están documentadas en línea más arriba; recopiladas aquí como una lista de verificación.
 
@@ -790,7 +961,7 @@ Una lista corta de cosas con las que los autores de plugins se topan al integrar
 
 ---
 
-## 19. Referencia rápida de servicios
+## 21. Referencia rápida de servicios
 
 Resumen de una línea de cada método público en cada servicio. Usa las secciones en prosa de arriba para las firmas de tipo completas y notas de uso.
 
@@ -917,7 +1088,7 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 
 ---
 
-## 20. Versionado
+## 22. Versionado
 
 `PluginAbi.h` define:
 
@@ -941,7 +1112,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 21. Plugins de ejemplo
+## 23. Plugins de ejemplo
 
 Cuatro plugins en el repositorio están diseñados para leerse como documentación:
 

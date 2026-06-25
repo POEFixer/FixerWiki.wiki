@@ -629,7 +629,178 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. Runeshapeデバイス
+## 13. OverlayService — 入力キャプチャとスリーピングエンティティ
+
+`ctx()->Overlay` は、オーバーレイ全体の挙動を変更するプラグインごとの「リクエストフラグ」を2つ公開します。ホストはプラグインごとの状態を`this`ポインタをキーとして保持し、ホスト自身のビルトインフラグ (メインメニューの可視性、AutoCraftロック、ホストビルトインのマップからエンティティ追加ピッカー、他のすべてのプラグインのリクエスト) とORで集約します。プラグインの無効化/アンロード時に自動クリアされます — クラッシュしたプラグインやバグのあるプラグインが、オーバーレイを異常な状態に永続的に固定してしまうことはありません。
+
+### SetIncludeSleepingEntities
+
+デフォルトでは、`EntitiesService.Enumerate` と `Snapshot.Entities` は `EntityState::Useless` のエンティティを非表示にします (遠くにいる休眠中のモンスター/NPC/宝箱を除外するホストの「スリーピング」フィルター)。これによりフレームごとのスナップショットコストが制限されます — 典型的なエリアには、プラグインが気にしない数百のUselessエンティティが存在します。
+
+エリアの完全なエンティティプールが必要なマップピッカーUIやデバッグビューア (まだアクティブでないエンティティをユーザーがクリックできるよう) では、フィルターをオフにしてください:
+
+```cpp
+ctx()->Overlay.SetIncludeSleepingEntities(true);
+// これで ctx()->Entities.Enumerate は Useless エンティティも見えるようになります。
+// Entity::IsSleeping はホストの別の SleepingEntities コレクション由来の
+// エンティティを特定的にマークします (EntityState::Useless とは直交)。
+```
+
+**コスト:** 有効中はフレームあたり約+5〜15%のスナップショットCPU。必要でなければOFFのままにしてください。
+
+### SetWantsOverlayInput
+
+オーバーレイウィンドウは通常**クリックスルー** (`WS_EX_TRANSPARENT`) です: すべてのマウスクリックは下のゲームにそのまま通過します。これは読み取り専用オーバーレイ (レーダー、ヘルスバー、DPS表示) の正しいデフォルトです — プレイヤーはオーバーレイに気づかずプレイを続けられます。
+
+プラグインがユーザーに**オーバーレイ内の何かをクリック**させたい瞬間 — ポップアップの確認、マップ上のエンティティの選択、マーカーのドラッグ — そのデフォルトは機能しなくなります。`SetWantsOverlayInput(true)` は、ImGuiウィンドウがカバーしている場所でマウスクリックを消費するようホストに依頼します:
+
+```cpp
+ctx()->Overlay.SetWantsOverlayInput(true);
+// ...
+// 完了時 (ユーザーが選択した、ポップアップを閉じた、Escapeを押した):
+ctx()->Overlay.SetWantsOverlayInput(false);
+```
+
+ホストのフレームごとのロジックは、カーソルが可視のImGuiウィンドウ上にある場所**のみ**クリックを消費します — それ以外の場所ではクリックスルーが維持されるため、プレイヤーはポップアップの周りで移動/攻撃/ルート収集を続けられます。
+
+**スコープ (重要):**
+
+- **マウスボタン (LMB/RMB):** YES — このフラグでゲートされます。
+- **マウス位置/ホバー:** フラグに関わらず**常に**機能します。ホバーツールチップにはこのフラグは不要です。
+- **キーボード:** ホストのWindowProc経由で**常に**プラグインに届きます。このフラグとは独立しています。`ImGui::IsKeyPressed(ImGuiKey_Escape)` はどちらの場合でも機能します。
+
+### Background-draw-list の注意点 — マップピッカープラグインは必ずお読みください
+
+`ImGui::GetBackgroundDrawList()` を使ってクリッカブルなマーカーを描画する場合 (レーダー/大型マップオーバーレイでよく使われます)、バックグラウンドドローリストにはImGuiウィンドウのバッキングがありません。ホストのヒットテストは `ctx->Windows` を走査し、カーソル下に何もないと判断してクリックスルーを再有効化します — マーカーは見えていますがクリックできません。
+
+修正方法: ピッカーエリアをカバーする本物のImGuiウィンドウを開き、その中に `ImGui::InvisibleButton` を配置してください。ウィンドウがホストのヒットテスト対象となり、InvisibleButtonで `ImGui::IsItemClicked()` によるクリック検出が可能になります。スケッチ:
+
+```cpp
+auto snap = ctx()->Game.GetSnapshot();
+ImVec2 screenSize{(float)snap.ScreenWidth, (float)snap.ScreenHeight};
+
+ImGui::SetNextWindowPos({0, 0});
+ImGui::SetNextWindowSize(screenSize);
+ImGui::Begin("##picker", nullptr,
+    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoTitleBar |
+    ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoResize    |
+    ImGuiWindowFlags_NoScrollbar);
+
+ImGui::InvisibleButton("##picker_hit", screenSize);
+bool clickedThisFrame = ImGui::IsItemClicked();
+
+// ImGui::GetForegroundDrawList() (または GetWindowDrawList()) でマーカーを描画:
+ImDrawList* dl = ImGui::GetForegroundDrawList();
+ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(tgt.X, tgt.Y, 0.f, sx, sy)) {
+        ImVec2 mp = ImGui::GetMousePos();
+        bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
+        dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
+        if (clickedThisFrame && hovered) {
+            // ユーザーがこのPOIを選択した
+        }
+    }
+    return true;
+});
+ImGui::End();
+```
+
+ピッカー領域だけをカバーする小さなウィンドウでも同様に機能します — ホストはサイズを気にしません。カーソル下に何らかのウィンドウがあるかどうかだけを確認します。
+
+### 実用例 — マップからPOIを追加する
+
+```cpp
+class RadarPlugin : public PluginSDK::Plugin {
+    bool m_pickerMode = false;
+
+    void DrawUI() override {
+        if (!ctx()->Game.IsInGame()) return;
+        ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
+
+        // ホットキートグル。キーボードはキャプチャ状態に関わらずプラグインに届くので、
+        // オーバーレイがクリックスルーのときでも機能します。
+        if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
+            m_pickerMode = !m_pickerMode;
+            ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
+            ctx()->Overlay.SetWantsOverlayInput     (m_pickerMode);
+        }
+        if (m_pickerMode && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            m_pickerMode = false;
+            ctx()->Overlay.SetIncludeSleepingEntities(false);
+            ctx()->Overlay.SetWantsOverlayInput     (false);
+        }
+
+        if (!m_pickerMode) return;
+        // ... ピッカーUI (ImGui::Begin + InvisibleButton パターンについては
+        //     上記の Background-draw-list の注意点を参照)。
+    }
+
+    void OnDisable() override {
+        // 念のため。ホストも無効化時にフラグをクリアしますが、
+        // OnDisable と PluginManager の後処理の間に同期フレームが
+        // 発火した場合に備え、明示的なクリーンアップで状態を一貫させます。
+        ctx()->Overlay.SetIncludeSleepingEntities(false);
+        ctx()->Overlay.SetWantsOverlayInput     (false);
+    }
+};
+```
+
+### ライフサイクルと集約
+
+- 両フラグは**冪等**です — `Set(true)` を連続して2回呼んでも2回目はno-opで、カウンタは二重インクリメントされません。
+- 両フラグはホスト自身の状態と他のすべてのプラグインのフラグと**ORで集約**されます。複数のプラグインが同時にピッカーモードになっても問題ありません。
+- ホストはプラグインが無効化されたとき (Pluginsタブ、クラッシュ無効化、またはシャットダウン) にそのプラグインのフラグをすべて**自動クリア**します。フレーム途中のクラッシュでオーバーレイがキャプチャモードに永続的に固定されることはありません — ただし、行儀の良いプラグインはon/off呼び出しを対称にして、他のプラグインとゲームが途中でも反応できるようにします。
+- **レイテンシー:** Set呼び出しはフラグを同期的に更新しますが、実際の挙動変化は次のホストフレーム (オーバーレイ入力) または次のGameClientワーカーティック (スリーピングエンティティ) で現れます。サブフレームで、観察できません。
+- すべてのメソッドは**どのスレッドからでも安全に呼び出せます**。
+
+---
+
+## 14. Prices — ホストがロードするアイテム価格
+
+ホストはバックグラウンドスレッドで [poe2scout](https://poe2scout.com) から**セッションごとに一度**マーケット価格をロードし、`ctx()->Prices` 経由ですべてのプラグインに公開します。プラグイン自身は価格を取得**しません** — ビルトインレーダー、ホストオーバーレイ、すべてのプラグインの背後には単一の共有価格データベースがあるため、APIはコンシューマーごとではなく一度だけ叩かれます。
+
+- 価格の**リーグ**はユーザーが **Configuration → Settings** で選択し (デフォルト *Runes of Aldur*)、ホスト側で永続化されます。プラグインは常にユーザーが選択したリーグを読み取り、自分では選択しません。
+- ロードは**カテゴリーごとのバックオフ付きの一度きり**です (失敗後は1 → 5 → 10 → 20 → 30 → 60分後にリトライし、その後はアプリが再起動するまで諦めます)。**定期リフレッシュはありません** — 価格はセッション全体を通じて安定しています。
+- すべての価格は**Chaos建て**です。それらの単位で表示したい場合は `GetRates()` でDivine/Exaltedの換算レートを取得できます。
+
+### 価格の検索
+
+```cpp
+PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
+if (p.found) {
+    ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
+    // p.category — どの poe2scout バケットがマッチしたか (currency, fragments, runes,
+    // …, またはユニークアイテムカテゴリー)。通貨かユニークかで分岐するのに便利。
+}
+```
+
+`LookupPrice` はアイテムの**表示名** (通貨名、ユニーク名、またはベースタイプ) を受け取り、ロード済みのすべてのカテゴリーにわたってホスト側でファジーマッチングを行います。ミスの場合は `found == false` ですべての価格がゼロで返ります。
+
+| `PriceResult` フィールド | 型 | 意味 |
+|---|---|---|
+| `found`    | `bool`        | 価格がマッチした |
+| `chaos`    | `float`       | Chaos Orb建ての価格 (基本単位) |
+| `divine`   | `float`       | Divine Orb建ての同価格 |
+| `exalt`    | `float`       | Exalted Orb建ての同価格 |
+| `category` | `std::string` | マッチした poe2scout カテゴリー (currency / fragments / runes / … / ユニークカテゴリー) |
+
+### レートとロード状態
+
+```cpp
+PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
+PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
+if (!s.loaded) {
+    // まだ準備できていません (ロード中、またはすべてのカテゴリーが失敗)。
+    // s.catsOk / s.catsPending / s.catsFailed でローダーがどこまで進んだかを確認できます。
+}
+```
+
+`GetStatus().loaded` は価格を表示する前に確認すべきゲートです — 換算レートと少なくとも最初のカテゴリーが到着して初めてtrueに変わります。それまでは、ゼロではなく「価格ロード中…」状態をレンダリングしてください。
+
+---
+
+## 15. Runeshapeデバイス
 
 `ctx()->Runeshape` は、ホストが現在のエリアで解決した **Expedition2Encounter** ("Runeshape") デバイスと、各レシピが付与するリワードを公開します。ホストがデバイスチェーンのウォークとオフラインのレシピマッチングを行い、プラグインはその結果を読み取るだけです。これはビルトインレーダーのリワードタグと NinjaPricer の Runeshape ウィンドウを動かしているものです — サードパーティプラグインも同じデータをレンダリングできます。
 
@@ -675,7 +846,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 
 ---
 
-## 14. 設定の永続化
+## 16. 設定の永続化
 
 慣例: `<plugin directory>/config/settings.json`。`Directory()`はプラグインフォルダへの絶対UTF-8パスを返します。
 
@@ -718,7 +889,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 15. ロギング
+## 17. ロギング
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -734,7 +905,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 16. メモリ (上級者向け)
+## 18. メモリ (上級者向け)
 
 直接メモリプリミティブです。**可能な限り上位サービスを優先してください** — オフセットを理解し、ABI変更に対応し、SEH安全です。直接メモリ読み取りが適切なのは、必要なものに対応する上位呼び出しが存在しない場合だけです。
 
@@ -765,7 +936,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. ブリッジ / SEH安全性
+## 19. ブリッジ / SEH安全性
 
 ホストとプラグインの間のDLL間呼び出しはすべて、ホスト側で`__try / __except`ブロック内で実行されます。古いポインタを参照したり、ゼロ除算したり、その他SDK呼び出し内でフォルトを起こすような不行儀なプラグインがあっても、ログにエラーが残るだけで、ホストプロセスはクラッシュ**しません**。ゲームは動き続け、ユーザーは他のプラグインを使い続けられます。
 
@@ -775,7 +946,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. よくある落とし穴
+## 20. よくある落とし穴
 
 プラグイン作者が最初に統合するときに遭遇する事柄の短いリスト。これらのほとんどは上記でインラインに文書化されていますが、チェックリストとしてここにまとめています。
 
@@ -790,7 +961,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. サービスクイックリファレンス
+## 21. サービスクイックリファレンス
 
 すべてのサービスのすべての公開メソッドの1行要約。完全な型シグネチャと使い方は上記の本文セクションを参照してください。
 
@@ -917,7 +1088,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 20. バージョニング
+## 22. バージョニング
 
 `PluginAbi.h`は以下を定義します。
 
@@ -941,7 +1112,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 21. サンプルプラグイン
+## 23. サンプルプラグイン
 
 リポジトリの4つのプラグインはドキュメントとして読むことを想定しています。
 

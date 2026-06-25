@@ -629,7 +629,177 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. Runeshape 设备
+## 13. OverlayService — 输入捕获与休眠实体
+
+`ctx()->Overlay` 公开两个逐插件的"请求标志"，用于改变整个叠加层的行为。宿主以你的 `this` 指针为键存储每个插件的状态，并将其与宿主自身内置标志（主菜单可见性、AutoCraft 锁定、宿主内置的地图实体拾取器，以及所有其他插件的请求）进行 OR 聚合。这些标志在插件禁用/卸载时自动清除——崩溃或有缺陷的插件无法永久将叠加层卡在异常状态。
+
+### SetIncludeSleepingEntities
+
+默认情况下，`EntitiesService.Enumerate` 和 `Snapshot.Entities` 会隐藏具有 `EntityState::Useless` 状态的实体（宿主的"休眠"过滤器，用于丢弃远处的休眠怪物/NPC/箱子）。这可以将每帧快照的开销控制在合理范围内——通常一个区域内有数百个插件不关心的 Useless 实体。
+
+对于需要完整实体池的地图拾取 UI 和调试查看器（以便用户能够点击尚未激活的实体），可以关闭此过滤器：
+
+```cpp
+ctx()->Overlay.SetIncludeSleepingEntities(true);
+// 此时 ctx()->Entities.Enumerate 也能看到 Useless 实体。
+// Entity::IsSleeping 专门标记那些来自宿主独立 SleepingEntities 集合的实体
+// （与 EntityState::Useless 正交）。
+```
+
+**开销：** 启用期间每帧快照 CPU 约增加 5–15%。除非有需要，请保持关闭。
+
+### SetWantsOverlayInput
+
+叠加层窗口默认是**穿透点击**（`WS_EX_TRANSPARENT`）的：所有鼠标点击都直接传递给下方的游戏。对于只读叠加层（雷达、血量条、DPS 显示）来说这是正确的默认行为——玩家可以正常操作游戏，感觉不到叠加层的存在。
+
+一旦你的插件需要用户**在叠加层内点击某处**——确认弹窗、在地图上选择实体、拖动标记——默认行为就会出问题。`SetWantsOverlayInput(true)` 请求宿主开始拦截光标所在 ImGui 窗口上的鼠标点击：
+
+```cpp
+ctx()->Overlay.SetWantsOverlayInput(true);
+// ...
+// 完成后（用户已选择、关闭弹窗或按下 Escape）：
+ctx()->Overlay.SetWantsOverlayInput(false);
+```
+
+宿主每帧逻辑**仅**在光标位于可见 ImGui 窗口上时才拦截点击——其他位置仍保持穿透，玩家依然可以在你的弹窗周围移动/攻击/拾取。
+
+**作用范围（重要）：**
+
+- **鼠标按键（LMB/RMB）：** 是——受此标志控制。
+- **鼠标位置 / 悬停：** 始终有效，与此标志无关。悬停提示无需该标志。
+- **键盘：** 始终通过宿主的 WindowProc 传达给插件，与此标志无关。`ImGui::IsKeyPressed(ImGuiKey_Escape)` 在任何情况下均可工作。
+
+### 背景绘制列表注意事项——地图拾取插件请务必阅读
+
+如果你通过 `ImGui::GetBackgroundDrawList()` 绘制可点击标记（雷达/大地图叠加层的常见做法），背景绘制列表没有 ImGui 窗口作为支撑。宿主的命中测试遍历 `ctx->Windows`，在光标下方找不到任何内容，从而重新启用穿透——你的标记可见但无法被点击。
+
+解决方案：打开一个覆盖拾取区域的真实 ImGui 窗口，并在其中放置一个 `ImGui::InvisibleButton`。窗口是宿主命中测试的目标；InvisibleButton 为你提供用于检测点击的 `ImGui::IsItemClicked()`。示意代码：
+
+```cpp
+auto snap = ctx()->Game.GetSnapshot();
+ImVec2 screenSize{(float)snap.ScreenWidth, (float)snap.ScreenHeight};
+
+ImGui::SetNextWindowPos({0, 0});
+ImGui::SetNextWindowSize(screenSize);
+ImGui::Begin("##picker", nullptr,
+    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoTitleBar |
+    ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoResize    |
+    ImGuiWindowFlags_NoScrollbar);
+
+ImGui::InvisibleButton("##picker_hit", screenSize);
+bool clickedThisFrame = ImGui::IsItemClicked();
+
+// 通过 ImGui::GetForegroundDrawList()（或 GetWindowDrawList()）绘制标记：
+ImDrawList* dl = ImGui::GetForegroundDrawList();
+ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(tgt.X, tgt.Y, 0.f, sx, sy)) {
+        ImVec2 mp = ImGui::GetMousePos();
+        bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
+        dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
+        if (clickedThisFrame && hovered) {
+            // 用户选中了此 POI
+        }
+    }
+    return true;
+});
+ImGui::End();
+```
+
+仅覆盖拾取区域的较小窗口同样有效——宿主不关心窗口大小，只要光标下方有窗口即可。
+
+### 完整示例——从地图添加 POI
+
+```cpp
+class RadarPlugin : public PluginSDK::Plugin {
+    bool m_pickerMode = false;
+
+    void DrawUI() override {
+        if (!ctx()->Game.IsInGame()) return;
+        ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
+
+        // 快捷键切换。键盘无论捕获状态如何都会传达给插件，
+        // 因此即使叠加层是穿透状态，此处也能正常工作。
+        if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
+            m_pickerMode = !m_pickerMode;
+            ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
+            ctx()->Overlay.SetWantsOverlayInput     (m_pickerMode);
+        }
+        if (m_pickerMode && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            m_pickerMode = false;
+            ctx()->Overlay.SetIncludeSleepingEntities(false);
+            ctx()->Overlay.SetWantsOverlayInput     (false);
+        }
+
+        if (!m_pickerMode) return;
+        // ... 拾取 UI（有关 ImGui::Begin + InvisibleButton 模式，
+        //     请参阅上方"背景绘制列表注意事项"）
+    }
+
+    void OnDisable() override {
+        // 双保险。宿主在禁用时也会清除标志，但显式清理可确保状态一致，
+        // 即便在 OnDisable 与 PluginManager 内务处理之间有同步帧触发。
+        ctx()->Overlay.SetIncludeSleepingEntities(false);
+        ctx()->Overlay.SetWantsOverlayInput     (false);
+    }
+};
+```
+
+### 生命周期与聚合
+
+- 两个标志都是**幂等的**——连续调用 `Set(true)` 两次，第二次是空操作，计数器不会重复递增。
+- 两个标志都与宿主自身状态及所有其他插件的标志进行 **OR 聚合**。多个插件同时处于拾取模式可以正常共存。
+- 宿主在插件被禁用时（通过 Plugins 选项卡、崩溃禁用或关闭）会**自动清除**该插件的所有标志。帧中途崩溃不会永久将叠加层卡在捕获模式——但行为良好的插件仍应配对开/关调用，以在期间保持其他插件和游戏的响应性。
+- **延迟：** Set 调用会同步更新标志，但实际行为变化将在下一个宿主帧（叠加层输入）或下一个 GameClient 工作线程节拍（休眠实体）时生效。亚帧级别，不可感知。
+- 所有方法均可**从任意线程安全调用**。
+
+---
+
+## 14. Prices — 宿主加载的物品价格
+
+宿主在每次会话中**从 [poe2scout](https://poe2scout.com) 后台线程加载一次**市场价格，并通过 `ctx()->Prices` 向所有插件公开。插件**不需要**自行获取价格——内置雷达、宿主叠加层和所有插件共享同一个价格数据库，因此该 API 只被调用一次，而非每个消费者各调用一次。
+
+- 价格**联赛**由用户在**配置 → 设置**中选择（默认为 *Runes of Aldur*），并持久化在宿主端。插件始终读取用户选择的联赛，不能自行指定。
+- 加载是**触发一次，按类别回退**的（失败后依次在 1 → 5 → 10 → 20 → 30 → 60 分钟后重试，然后放弃，直到应用重启）。**没有定期刷新**——价格在整个会话期间保持稳定。
+- 所有价格均以**混沌石计价**。如果需要以其他单位显示，可通过 `GetRates()` 获取神圣石/崇高石的换算率。
+
+### 查询价格
+
+```cpp
+PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
+if (p.found) {
+    ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
+    // p.category — 匹配到的 poe2scout 分类（currency、fragments、runes……
+    // 或某个传奇物品分类）。适合用于区分货币与传奇物品的逻辑分支。
+}
+```
+
+`LookupPrice` 接受物品的**显示名称**（货币名称、传奇名称或基础类型），在所有已加载分类中进行模糊宿主端匹配。未匹配时返回 `found == false`，所有价格字段均为零。
+
+| `PriceResult` 字段 | 类型 | 含义 |
+|---|---|---|
+| `found`    | `bool`        | 是否匹配到价格 |
+| `chaos`    | `float`       | 以混沌石计的价格（规范单位） |
+| `divine`   | `float`       | 以神圣石计的同等价格 |
+| `exalt`    | `float`       | 以崇高石计的同等价格 |
+| `category` | `std::string` | 匹配到的 poe2scout 分类（currency / fragments / runes / … / 某个传奇分类） |
+
+### 汇率与加载状态
+
+```cpp
+PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
+PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
+if (!s.loaded) {
+    // 尚未就绪（仍在加载，或所有分类均失败）。
+    // s.catsOk / s.catsPending / s.catsFailed 显示加载器的进度。
+}
+```
+
+`GetStatus().loaded` 是显示价格前应检查的门控条件——仅当换算率及至少第一个分类都已到达时，才会翻转为 true。在此之前，应渲染"正在加载价格…"状态而非零值。
+
+---
+
+## 15. Runeshape 设备
 
 `ctx()->Runeshape` 公开宿主在当前区域解析到的 **Expedition2Encounter**（"Runeshape"）设备，以及每个配方可获得的奖励。宿主负责完成设备链遍历和离线配方匹配，插件只需读取结果。这正是内置雷达奖励标签和 NinjaPricer 的 Runeshape 窗口的数据来源——第三方插件也可以渲染相同的数据。
 
@@ -675,7 +845,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 
 ---
 
-## 14. 设置持久化
+## 16. 设置持久化
 
 约定：`<plugin directory>/config/settings.json`。`Directory()` 返回插件文件夹的绝对 UTF-8 路径。
 
@@ -718,7 +888,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 15. 日志
+## 17. 日志
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -734,7 +904,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 16. 内存（高级用法）
+## 18. 内存（高级用法）
 
 直接内存原语。**只要可能就优先使用高层服务**——它们了解偏移、能处理 ABI 变化，并且是 SEH 安全的。直接内存读取只在没有更高层调用能满足需求时才合适。
 
@@ -765,7 +935,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. 桥接层 / SEH 安全
+## 19. 桥接层 / SEH 安全
 
 宿主与插件之间的每一次跨 DLL 调用，在宿主侧都运行在 `__try / __except` 块中。一个行为异常的插件——解引用过期指针、除零、或在 SDK 调用内部以其他方式触发故障——会得到一条错误日志，但宿主进程**不**会崩溃，游戏继续运行，用户也可以继续使用其他插件。
 
@@ -775,7 +945,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. 常见陷阱
+## 20. 常见陷阱
 
 插件作者初次集成时容易踩到的若干问题。其中大多数已在上文中就地说明；此处汇总为一份清单。
 
@@ -790,7 +960,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. 服务速查表
+## 21. 服务速查表
 
 每个服务每个公共方法的一行摘要。完整的类型签名和使用说明请参阅上文的章节。
 
@@ -917,7 +1087,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 20. 版本管理
+## 22. 版本管理
 
 `PluginAbi.h` 中定义：
 
@@ -941,7 +1111,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 21. 示例插件
+## 23. 示例插件
 
 仓库中有四个插件被设计为可作为文档阅读：
 

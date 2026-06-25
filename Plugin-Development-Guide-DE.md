@@ -629,7 +629,178 @@ Siehe `Plugins/ExamplePlugin/examples/ExampleEvents.h` für das vollständige Mu
 
 ---
 
-## 13. Runeshape-Geräte
+## 13. OverlayService — Eingabeerfassung und schlafende Entities
+
+`ctx()->Overlay` stellt zwei pluginspezifische „Request-Flags" bereit, die das overlay-weite Verhalten ändern. Der Host speichert den Zustand pro Plugin, indiziert über Ihren `this`-Zeiger, und OR-aggregiert ihn mit den eigenen internen Flags des Hosts (Sichtbarkeit des Hauptmenüs, AutoCraft-Sperre, der eingebaute Entity-aus-Map-Picker des Hosts sowie die Anfragen aller anderen Plugins). Beim Deaktivieren oder Entladen des Plugins werden die Flags automatisch zurückgesetzt – ein abgestürztes oder fehlerhaftes Plugin kann das Overlay nicht dauerhaft in einem ungewöhnlichen Zustand feststecken.
+
+### SetIncludeSleepingEntities
+
+Standardmäßig blenden `EntitiesService.Enumerate` und `Snapshot.Entities` Entities mit `EntityState::Useless` aus (der „schlafende"-Filter des Hosts, der weit entfernte, inaktive Monster/NPCs/Truhen verwirft). Dadurch bleibt der Snapshot-Aufwand pro Frame begrenzt – ein typisches Gebiet enthält hunderte Useless-Entities, die das Plugin nicht interessieren.
+
+Für Map-Picker-UIs und Debug-Viewer, die den vollständigen Entity-Pool des Gebiets benötigen (damit der Benutzer auf eine noch inaktive Entity klicken kann), schalten Sie den Filter ab:
+
+```cpp
+ctx()->Overlay.SetIncludeSleepingEntities(true);
+// Jetzt sieht ctx()->Entities.Enumerate auch Useless-Entities.
+// Entity::IsSleeping kennzeichnet speziell jene, die aus der separaten
+// SleepingEntities-Sammlung des Hosts stammen (orthogonal zu EntityState::Useless).
+```
+
+**Kosten:** ca. +5–15 % Snapshot-CPU pro Frame während der Aktivierung. Lassen Sie es AUS, sofern Sie es nicht benötigen.
+
+### SetWantsOverlayInput
+
+Das Overlay-Fenster ist normalerweise **klickdurchlässig** (`WS_EX_TRANSPARENT`): Jeder Mausklick wird direkt an das darunterliegende Spiel weitergegeben. Dies ist der richtige Standard für rein lesende Overlays (Radar, Lebensbalken, DPS-Anzeigen) – der Spieler spielt weiter, ohne das Overlay zu bemerken.
+
+Sobald Ihr Plugin möchte, dass der Benutzer **auf etwas innerhalb des Overlays klickt** – ein Popup bestätigt, eine Entity auf der Karte auswählt, einen Marker zieht – funktioniert dieser Standard nicht mehr. `SetWantsOverlayInput(true)` weist den Host an, Mausklicks dort zu empfangen, wo Ihre ImGui-Fenster sie abdecken:
+
+```cpp
+ctx()->Overlay.SetWantsOverlayInput(true);
+// ...
+// Wenn fertig (Benutzer hat ausgewählt, Popup geschlossen, Escape gedrückt):
+ctx()->Overlay.SetWantsOverlayInput(false);
+```
+
+Die Pro-Frame-Logik des Hosts beansprucht Klicks NUR dort, wo sich der Cursor über einem sichtbaren ImGui-Fenster befindet – überall sonst bleibt die Klickdurchlässigkeit erhalten, sodass der Spieler sich weiterhin bewegen, angreifen und plündern kann.
+
+**Reichweite (wichtig):**
+
+- **Maustasten (LMB/RMB):** JA – durch dieses Flag gesteuert.
+- **Mausposition / Hover:** Funktioniert IMMER, unabhängig vom Flag. Hover-Tooltips benötigen dieses Flag nicht.
+- **Tastatur:** Erreicht das Plugin IMMER über den WindowProc des Hosts, unabhängig von diesem Flag. `ImGui::IsKeyPressed(ImGuiKey_Escape)` funktioniert in beiden Fällen.
+
+### Hintergrund-Draw-List-Hinweis — LESEN SIE DIES für Map-Picker-Plugins
+
+Wenn Sie klickbare Marker über `ImGui::GetBackgroundDrawList()` zeichnen (typisch für Radar-/Großkarten-Overlays), besitzt die Hintergrund-Draw-List kein darunterliegendes ImGui-Fenster. Der Hit-Test des Hosts durchläuft `ctx->Windows`, findet nichts unter dem Cursor und aktiviert die Klickdurchlässigkeit erneut – Ihre Marker sind sichtbar, aber nicht anklickbar.
+
+Die Lösung: Öffnen Sie ein echtes ImGui-Fenster, das Ihren Picker-Bereich abdeckt, und platzieren Sie darin einen `ImGui::InvisibleButton`. Das Fenster ist das, was der Host per Hit-Test prüft; der InvisibleButton liefert Ihnen `ImGui::IsItemClicked()` zur Klick-Erkennung. Skizze:
+
+```cpp
+auto snap = ctx()->Game.GetSnapshot();
+ImVec2 screenSize{(float)snap.ScreenWidth, (float)snap.ScreenHeight};
+
+ImGui::SetNextWindowPos({0, 0});
+ImGui::SetNextWindowSize(screenSize);
+ImGui::Begin("##picker", nullptr,
+    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoTitleBar |
+    ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoResize    |
+    ImGuiWindowFlags_NoScrollbar);
+
+ImGui::InvisibleButton("##picker_hit", screenSize);
+bool clickedThisFrame = ImGui::IsItemClicked();
+
+// Marker über ImGui::GetForegroundDrawList() (oder GetWindowDrawList()) zeichnen:
+ImDrawList* dl = ImGui::GetForegroundDrawList();
+ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
+    float sx, sy;
+    if (ctx()->Render.GridToLargeMap(tgt.X, tgt.Y, 0.f, sx, sy)) {
+        ImVec2 mp = ImGui::GetMousePos();
+        bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
+        dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
+        if (clickedThisFrame && hovered) {
+            // Benutzer hat diesen POI ausgewählt
+        }
+    }
+    return true;
+});
+ImGui::End();
+```
+
+Kleinere Fenster, die nur den Picker-Bereich abdecken, funktionieren genauso – dem Host ist die Größe egal, er prüft nur, ob irgendein Fenster unter dem Cursor liegt.
+
+### Anwendungsbeispiel — POI von der Karte hinzufügen
+
+```cpp
+class RadarPlugin : public PluginSDK::Plugin {
+    bool m_pickerMode = false;
+
+    void DrawUI() override {
+        if (!ctx()->Game.IsInGame()) return;
+        ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
+
+        // Hotkey-Umschalten. Tastatureingaben erreichen das Plugin unabhängig vom
+        // Capture-Zustand, sodass dies auch bei klickdurchlässigem Overlay funktioniert.
+        if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
+            m_pickerMode = !m_pickerMode;
+            ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
+            ctx()->Overlay.SetWantsOverlayInput     (m_pickerMode);
+        }
+        if (m_pickerMode && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            m_pickerMode = false;
+            ctx()->Overlay.SetIncludeSleepingEntities(false);
+            ctx()->Overlay.SetWantsOverlayInput     (false);
+        }
+
+        if (!m_pickerMode) return;
+        // ... Picker-UI (siehe Hintergrund-Draw-List-Hinweis oben für das
+        //     ImGui::Begin + InvisibleButton-Muster).
+    }
+
+    void OnDisable() override {
+        // Zur Sicherheit. Der Host löscht Flags auch beim Deaktivieren, aber
+        // explizites Aufräumen hält den Zustand konsistent, falls ein synchroner
+        // Frame zwischen OnDisable und dem PluginManager-Bookkeeping stattfindet.
+        ctx()->Overlay.SetIncludeSleepingEntities(false);
+        ctx()->Overlay.SetWantsOverlayInput     (false);
+    }
+};
+```
+
+### Lebenszyklus und Aggregation
+
+- Beide Flags sind **idempotent** – ein zweimaliger Aufruf von `Set(true)` hintereinander ist beim zweiten Mal ein No-op; der Zähler wird nicht doppelt inkrementiert.
+- Beide werden **OR-aggregiert** mit dem eigenen Zustand des Hosts und den Flags aller anderen Plugins. Mehrere Plugins gleichzeitig im Picker-Modus koexistieren problemlos.
+- Der Host **löscht automatisch** alle Flags eines Plugins, wenn das Plugin deaktiviert wird (über den Plugins-Tab, Crash-Deaktivierung oder Herunterfahren). Ein Absturz mitten in einem Frame steckt das Overlay nicht dauerhaft im Capture-Modus fest – gut verhaltene Plugins paaren ihre Ein-/Aus-Aufrufe jedoch trotzdem, damit andere Plugins und das Spiel dazwischen reaktionsfähig bleiben.
+- **Latenz:** Ein Set-Aufruf aktualisiert das Flag synchron, aber die tatsächliche Verhaltensänderung zeigt sich erst im nächsten Host-Frame (Overlay-Eingabe) oder nächsten GameClient-Worker-Tick (schlafende Entities). Unter einem Frame, nicht wahrnehmbar.
+- Alle Methoden sind **thread-sicher aus beliebigen Threads aufrufbar**.
+
+---
+
+## 14. Prices — vom Host geladene Item-Preise
+
+Der Host lädt Marktpreise **einmal pro Sitzung** von [poe2scout](https://poe2scout.com) in einem Hintergrund-Thread und stellt sie jedem Plugin über `ctx()->Prices` zur Verfügung. Plugins rufen Preise **nicht** selbst ab – hinter dem eingebauten Radar, den Host-Overlays und allen Plugins liegt eine einzige gemeinsame Preisdatenbank, sodass die API einmal statt einmal pro Verbraucher abgefragt wird.
+
+- Die **Liga** wird vom Benutzer unter **Konfiguration → Einstellungen** ausgewählt (Standard: *Runes of Aldur*) und host-seitig gespeichert. Plugins lesen stets die vom Benutzer gewählte Liga; sie wählen sie nicht selbst.
+- Das Laden erfolgt **einmalig mit kategoriespezifischem Backoff** (Wiederholung nach 1 → 5 → 10 → 20 → 30 → 60 Min. bei Fehler, dann Aufgabe bis zum App-Neustart). Es gibt **keine periodische Aktualisierung** – Preise sind für die gesamte Sitzung stabil.
+- Jeder Preis ist **in Chaos denominiert**. `GetRates()` liefert die Divine/Exalted-Umrechnung, wenn Sie in diesen Einheiten anzeigen möchten.
+
+### Einen Preis nachschlagen
+
+```cpp
+PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
+if (p.found) {
+    ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
+    // p.category — welcher poe2scout-Bucket übereinstimmte (currency, fragments, runes,
+    // …, oder eine Unique-Item-Kategorie). Hilfreich, um zwischen Währung und Unique zu unterscheiden.
+}
+```
+
+`LookupPrice` nimmt den **Anzeigenamen** eines Items (Währungsname, Unique-Name oder Basistyp) und führt eine unscharfe Host-seitige Suche über alle geladenen Kategorien durch. Bei keiner Übereinstimmung wird `found == false` zurückgegeben und alle Preise sind null.
+
+| `PriceResult`-Feld | Typ | Bedeutung |
+|---|---|---|
+| `found`    | `bool`        | Ein Preis wurde gefunden |
+| `chaos`    | `float`       | Preis in Chaos Orbs (die kanonische Einheit) |
+| `divine`   | `float`       | Derselbe Preis in Divine Orbs ausgedrückt |
+| `exalt`    | `float`       | Derselbe Preis in Exalted Orbs ausgedrückt |
+| `category` | `std::string` | Übereinstimmende poe2scout-Kategorie (currency / fragments / runes / … / eine Unique-Kategorie) |
+
+### Umrechnungskurse und Ladestatus
+
+```cpp
+PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
+PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
+if (!s.loaded) {
+    // Noch nicht bereit (wird noch geladen oder alle Kategorien fehlgeschlagen).
+    // s.catsOk / s.catsPending / s.catsFailed zeigen den Fortschritt des Laders.
+}
+```
+
+`GetStatus().loaded` ist der zu prüfende Schalter, bevor Preise angezeigt werden – er wechselt auf true erst, wenn die Umrechnungskurse und mindestens die erste Kategorie eingetroffen sind. Zeigen Sie bis dahin einen „Preise werden geladen…"-Zustand anstelle von Nullen.
+
+---
+
+## 15. Runeshape-Geräte
 
 `ctx()->Runeshape` stellt die **Expedition2Encounter**-Geräte ("Runeshape") bereit, die der Host im aktuellen Gebiet aufgelöst hat, zusammen mit der Belohnung, die jedes Rezept gewähren würde. Der Host führt den Geräteketten-Durchlauf und den Offline-Rezept-Abgleich durch; Ihr Plugin liest lediglich das Ergebnis. Dies ist dasselbe, was das integrierte Radar-Belohnungs-Tag und das Runeshape-Fenster von NinjaPricer antreibt — ein Drittanbieter-Plugin kann dieselben Daten rendern.
 
@@ -675,7 +846,7 @@ Belohnungspreise stammen aus derselben `ctx()->Prices`-Datenbank, daher bedeutet
 
 ---
 
-## 14. Einstellungen persistieren
+## 16. Einstellungen persistieren
 
 Konvention: `<plugin directory>/config/settings.json`. `Directory()` liefert den absoluten UTF-8-Pfad zu Ihrem Plugin-Ordner.
 
@@ -718,7 +889,7 @@ Für strukturierte Daten (verschachtelte Objekte, Arrays) binden Sie eine echte 
 
 ---
 
-## 15. Logging
+## 17. Logging
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -734,7 +905,7 @@ Intern emittieren die Komfortmethoden die Strings `"Debug"`, `"Info"`, `"Warning
 
 ---
 
-## 16. Memory (Power-User)
+## 18. Memory (Power-User)
 
 Direkte Speicher-Primitive. **Bevorzugen Sie die High-Level-Services**, wo immer möglich – sie kennen Offsets, behandeln ABI-Änderungen und sind SEH-sicher. Direkte Memory-Reads sind nur dann angemessen, wenn es keinen höheren Aufruf für das gibt, was Sie benötigen.
 
@@ -765,7 +936,7 @@ Wenn Sie sich öfter dabei ertappen, dass Sie zu diesen Aufrufen greifen, fragen
 
 ---
 
-## 17. Bridge / SEH-Sicherheit
+## 19. Bridge / SEH-Sicherheit
 
 Jeder DLL-übergreifende Aufruf zwischen Host und Plugin läuft auf der Host-Seite innerhalb eines `__try / __except`-Blocks. Ein sich fehlverhaltendes Plugin, das einen veralteten Zeiger dereferenziert, durch Null teilt oder anderweitig innerhalb eines SDK-Aufrufs faultet, bekommt einen geloggten Fehler – der Host-Prozess **stürzt nicht ab**, das Spiel läuft weiter und der Benutzer kann andere Plugins weiter benutzen.
 
@@ -775,7 +946,7 @@ Der Host kommt mit einem fehlerhaften Plugin zurecht. Mit einer hängenden Plugi
 
 ---
 
-## 18. Häufige Fallstricke
+## 20. Häufige Fallstricke
 
 Eine kurze Liste mit Dingen, auf die Plugin-Autoren bei der ersten Integration stoßen. Das meiste davon ist oben inline dokumentiert; hier als Checkliste gesammelt.
 
@@ -790,7 +961,7 @@ Eine kurze Liste mit Dingen, auf die Plugin-Autoren bei der ersten Integration s
 
 ---
 
-## 19. Service-Schnellreferenz
+## 21. Service-Schnellreferenz
 
 Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden Sie die Fließtext-Abschnitte oben für die vollständigen Typsignaturen und Verwendungshinweise.
 
@@ -917,7 +1088,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 
 ---
 
-## 20. Versionierung
+## 22. Versionierung
 
 `PluginAbi.h` definiert:
 
@@ -941,7 +1112,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 21. Beispiel-Plugins
+## 23. Beispiel-Plugins
 
 Vier Plugins im Repository sind dafür gedacht, als Dokumentation gelesen zu werden:
 
