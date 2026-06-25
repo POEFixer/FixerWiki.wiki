@@ -629,7 +629,53 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. 設定の永続化
+## 13. Runeshapeデバイス
+
+`ctx()->Runeshape` は、ホストが現在のエリアで解決した **Expedition2Encounter** ("Runeshape") デバイスと、各レシピが付与するリワードを公開します。ホストがデバイスチェーンのウォークとオフラインのレシピマッチングを行い、プラグインはその結果を読み取るだけです。これはビルトインレーダーのリワードタグと NinjaPricer の Runeshape ウィンドウを動かしているものです — サードパーティプラグインも同じデータをレンダリングできます。
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color は各デバイスを識別する色 (グループ化/着色に使用)。
+    // rs.bestIndex は最高価格のリワードのインデックス (-1の場合あり)。
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: 次の残骸に引き継がれるルーン
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| `Runeshape` フィールド | 型 | 意味 |
+|---|---|---|
+| `entityId`    | `uint64_t`    | デバイスエンティティID — `Rewards()` に渡す |
+| `color`       | `uint32_t`    | パックされたRGBA、デバイスごとに固定 (グループ化/着色に使用) |
+| `isUnique`    | `bool`        | デバイスがユニークアイテムレシピを提供している |
+| `holeCount`   | `int`         | アンカーのルーン穴の数 |
+| `anchorName`  | `std::string` | アンカールーン名 |
+| `rewardCount` | `int`         | リワードスロット数 |
+| `bestIndex`   | `int`         | 最高 `totalChaos` リワードのインデックス。なければ `-1` |
+| `propagatingSlots` | `std::vector<int>` | ルーンが次の残骸に**引き継がれる**ルーン穴スロットインデックス (0.5.4 キャリーオーバー)。通常1、まれに2 |
+
+| `RuneshapeReward` フィールド | 型 | 意味 |
+|---|---|---|
+| `name`       | `std::string` | リワードアイテム名 |
+| `count`      | `int`         | 付与数量 |
+| `unitChaos`  | `float`       | 単体Chaos価格 (Pricesサービスから) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | このリワードの価格が見つかった |
+| `propagatingRunes`   | `std::string` | このレシピの伝播スロットのルーン — レシピを完了したときに引き継がれるもの。例: `"Power"` または `"Cold, Time"`。レシピがそのスロットをカバーしない場合は空 |
+| `propagatingCount`   | `int`         | このリワードの伝播ルーン数 |
+| `propagatingHasRare` | `bool`        | 伝播ルーンのいずれかがレア ("紫"/高価値) |
+
+リワード価格は同じ `ctx()->Prices` データベースから取得されるため、未定価のリワード (`priced == false`) は通常、価格がまだロードされていないか、アイテムが poe2scout に掲載されていないことを意味します。
+
+**ルーン伝播 (0.5.4)。** 各残骸は、ルーンが次の残骸に**引き継がれる**ルーン*スロット*をランダムに選択します (ゲーム内: Runeshape Recipesリストの金色の王冠ハイライト)。`Runeshape::propagatingSlots` は生のスロットリストです。スロットの*位置*であるため、伝播するルーンはレシピごとに異なり、`RuneshapeReward::propagatingRunes` がリワードごとに解決します。これは NinjaPricer の黄色スロットドットとリワードごとのマーカーを動かしているものです。
+
+---
+
+## 14. 設定の永続化
 
 慣例: `<plugin directory>/config/settings.json`。`Directory()`はプラグインフォルダへの絶対UTF-8パスを返します。
 
@@ -672,7 +718,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 14. ロギング
+## 15. ロギング
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 15. メモリ (上級者向け)
+## 16. メモリ (上級者向け)
 
 直接メモリプリミティブです。**可能な限り上位サービスを優先してください** — オフセットを理解し、ABI変更に対応し、SEH安全です。直接メモリ読み取りが適切なのは、必要なものに対応する上位呼び出しが存在しない場合だけです。
 
@@ -719,7 +765,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 16. ブリッジ / SEH安全性
+## 17. ブリッジ / SEH安全性
 
 ホストとプラグインの間のDLL間呼び出しはすべて、ホスト側で`__try / __except`ブロック内で実行されます。古いポインタを参照したり、ゼロ除算したり、その他SDK呼び出し内でフォルトを起こすような不行儀なプラグインがあっても、ログにエラーが残るだけで、ホストプロセスはクラッシュ**しません**。ゲームは動き続け、ユーザーは他のプラグインを使い続けられます。
 
@@ -729,7 +775,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. よくある落とし穴
+## 18. よくある落とし穴
 
 プラグイン作者が最初に統合するときに遭遇する事柄の短いリスト。これらのほとんどは上記でインラインに文書化されていますが、チェックリストとしてここにまとめています。
 
@@ -744,7 +790,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. サービスクイックリファレンス
+## 19. サービスクイックリファレンス
 
 すべてのサービスのすべての公開メソッドの1行要約。完全な型シグネチャと使い方は上記の本文セクションを参照してください。
 
@@ -871,7 +917,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. バージョニング
+## 20. バージョニング
 
 `PluginAbi.h`は以下を定義します。
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. サンプルプラグイン
+## 21. サンプルプラグイン
 
 リポジトリの4つのプラグインはドキュメントとして読むことを想定しています。
 

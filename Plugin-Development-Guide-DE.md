@@ -629,7 +629,53 @@ Siehe `Plugins/ExamplePlugin/examples/ExampleEvents.h` für das vollständige Mu
 
 ---
 
-## 13. Einstellungen persistieren
+## 13. Runeshape-Geräte
+
+`ctx()->Runeshape` stellt die **Expedition2Encounter**-Geräte ("Runeshape") bereit, die der Host im aktuellen Gebiet aufgelöst hat, zusammen mit der Belohnung, die jedes Rezept gewähren würde. Der Host führt den Geräteketten-Durchlauf und den Offline-Rezept-Abgleich durch; Ihr Plugin liest lediglich das Ergebnis. Dies ist dasselbe, was das integrierte Radar-Belohnungs-Tag und das Runeshape-Fenster von NinjaPricer antreibt — ein Drittanbieter-Plugin kann dieselben Daten rendern.
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color weist jedem Gerät eine eindeutige Farbe zu (zum Gruppieren/Einfärben verwenden).
+    // rs.bestIndex ist der Index der Belohnung mit dem höchsten Preis (oder -1).
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: Rune(n), die zum nächsten Überrest weitergegeben werden
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| `Runeshape`-Feld | Typ | Bedeutung |
+|---|---|---|
+| `entityId`    | `uint64_t`    | Entity-ID des Geräts — an `Rewards()` übergeben |
+| `color`       | `uint32_t`    | Gepacktes RGBA, stabil pro Gerät (zum Gruppieren/Einfärben) |
+| `isUnique`    | `bool`        | Gerät bietet ein Unique-Item-Rezept an |
+| `holeCount`   | `int`         | Anzahl der Runen-Schlitze am Anker |
+| `anchorName`  | `std::string` | Name der Anker-Rune |
+| `rewardCount` | `int`         | Anzahl der Belohnungs-Slots |
+| `bestIndex`   | `int`         | Index der Belohnung mit dem höchsten `totalChaos`, oder `-1` |
+| `propagatingSlots` | `std::vector<int>` | Slot-Index(e) der Runen-Schlitze, deren Rune zum nächsten Überrest **weitergegeben** wird (0.5.4 Carryover); üblicherweise 1, manchmal 2 |
+
+| `RuneshapeReward`-Feld | Typ | Bedeutung |
+|---|---|---|
+| `name`       | `std::string` | Name des Belohnungs-Items |
+| `count`      | `int`         | Gewährte Menge |
+| `unitChaos`  | `float`       | Chaos-Preis pro Einheit (aus dem Prices-Service) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | Ein Preis wurde für diese Belohnung gefunden |
+| `propagatingRunes`   | `std::string` | Rune(n) an den weiterzugebenden Slot(s) dieses Rezepts — was übertragen wird, wenn Sie dieses Rezept abschließen; z. B. `"Power"` oder `"Cold, Time"`; leer, wenn das Rezept den Slot nicht abdeckt |
+| `propagatingCount`   | `int`         | Anzahl der weiterzugebenden Runen für diese Belohnung |
+| `propagatingHasRare` | `bool`        | Mindestens eine weiterzugebende Rune ist selten ("lila"/wertvoll) |
+
+Belohnungspreise stammen aus derselben `ctx()->Prices`-Datenbank, daher bedeutet eine nicht bepreiste Belohnung (`priced == false`) in der Regel, dass die Preise noch nicht geladen wurden oder das Item nicht auf poe2scout gelistet ist.
+
+**Runen-Weitergabe (0.5.4).** Jeder Überrest wählt zufällig einen Runen-*Slot*, dessen Rune zum nächsten Überrest **weitergegeben** wird (im Spiel: die goldfarbene Hervorhebung in der Runeshape Recipes-Liste). `Runeshape::propagatingSlots` ist die rohe Slot-Liste; da es sich um eine Slot-*Position* handelt, unterscheidet sich die weiterzugebende Rune je nach Rezept, sodass `RuneshapeReward::propagatingRunes` dies pro Belohnung auflöst. Dies treibt den gelben Slot-Punkt und den Pro-Belohnungs-Marker von NinjaPricer an.
+
+---
+
+## 14. Einstellungen persistieren
 
 Konvention: `<plugin directory>/config/settings.json`. `Directory()` liefert den absoluten UTF-8-Pfad zu Ihrem Plugin-Ordner.
 
@@ -672,7 +718,7 @@ Für strukturierte Daten (verschachtelte Objekte, Arrays) binden Sie eine echte 
 
 ---
 
-## 14. Logging
+## 15. Logging
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ Intern emittieren die Komfortmethoden die Strings `"Debug"`, `"Info"`, `"Warning
 
 ---
 
-## 15. Memory (Power-User)
+## 16. Memory (Power-User)
 
 Direkte Speicher-Primitive. **Bevorzugen Sie die High-Level-Services**, wo immer möglich – sie kennen Offsets, behandeln ABI-Änderungen und sind SEH-sicher. Direkte Memory-Reads sind nur dann angemessen, wenn es keinen höheren Aufruf für das gibt, was Sie benötigen.
 
@@ -719,7 +765,7 @@ Wenn Sie sich öfter dabei ertappen, dass Sie zu diesen Aufrufen greifen, fragen
 
 ---
 
-## 16. Bridge / SEH-Sicherheit
+## 17. Bridge / SEH-Sicherheit
 
 Jeder DLL-übergreifende Aufruf zwischen Host und Plugin läuft auf der Host-Seite innerhalb eines `__try / __except`-Blocks. Ein sich fehlverhaltendes Plugin, das einen veralteten Zeiger dereferenziert, durch Null teilt oder anderweitig innerhalb eines SDK-Aufrufs faultet, bekommt einen geloggten Fehler – der Host-Prozess **stürzt nicht ab**, das Spiel läuft weiter und der Benutzer kann andere Plugins weiter benutzen.
 
@@ -729,7 +775,7 @@ Der Host kommt mit einem fehlerhaften Plugin zurecht. Mit einer hängenden Plugi
 
 ---
 
-## 17. Häufige Fallstricke
+## 18. Häufige Fallstricke
 
 Eine kurze Liste mit Dingen, auf die Plugin-Autoren bei der ersten Integration stoßen. Das meiste davon ist oben inline dokumentiert; hier als Checkliste gesammelt.
 
@@ -744,7 +790,7 @@ Eine kurze Liste mit Dingen, auf die Plugin-Autoren bei der ersten Integration s
 
 ---
 
-## 18. Service-Schnellreferenz
+## 19. Service-Schnellreferenz
 
 Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden Sie die Fließtext-Abschnitte oben für die vollständigen Typsignaturen und Verwendungshinweise.
 
@@ -871,7 +917,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 
 ---
 
-## 19. Versionierung
+## 20. Versionierung
 
 `PluginAbi.h` definiert:
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. Beispiel-Plugins
+## 21. Beispiel-Plugins
 
 Vier Plugins im Repository sind dafür gedacht, als Dokumentation gelesen zu werden:
 

@@ -629,7 +629,53 @@ Veja `Plugins/ExamplePlugin/examples/ExampleEvents.h` para o padrão completo.
 
 ---
 
-## 13. Persistência de configurações
+## 13. Dispositivos Runeshape
+
+`ctx()->Runeshape` expõe os dispositivos **Expedition2Encounter** ("Runeshape") que o host resolveu na área atual, juntamente com a recompensa que cada receita concederia. O host faz a travessia da cadeia de dispositivos e a correspondência offline de receitas; seu plugin apenas lê o resultado. É isso que alimenta a tag de recompensa do radar interno e a janela Runeshape do NinjaPricer — um plugin de terceiros pode renderizar os mesmos dados.
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color dá a cada dispositivo uma cor distinta (use para agrupar/colorir).
+    // rs.bestIndex é o índice da recompensa de maior preço (ou -1).
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: runa(s) que se propagam para o próximo remnant
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| Campo `Runeshape` | Tipo | Significado |
+|---|---|---|
+| `entityId`    | `uint64_t`    | Id de entidade do dispositivo — passe para `Rewards()` |
+| `color`       | `uint32_t`    | RGBA comprimido, estável por dispositivo (para agrupamento / coloração) |
+| `isUnique`    | `bool`        | O dispositivo oferece uma receita de item único |
+| `holeCount`   | `int`         | Número de orifícios de runa no âncora |
+| `anchorName`  | `std::string` | Nome da runa âncora |
+| `rewardCount` | `int`         | Número de slots de recompensa |
+| `bestIndex`   | `int`         | Índice da recompensa de maior `totalChaos`, ou `-1` |
+| `propagatingSlots` | `std::vector<int>` | Índice(s) do(s) slot(s) de orifício de runa cuja runa **se propaga** para o próximo remnant (carryover 0.5.4); normalmente 1, às vezes 2 |
+
+| Campo `RuneshapeReward` | Tipo | Significado |
+|---|---|---|
+| `name`       | `std::string` | Nome do item de recompensa |
+| `count`      | `int`         | Quantidade concedida |
+| `unitChaos`  | `float`       | Preço de Caos por unidade (do serviço Prices) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | Um preço foi encontrado para esta recompensa |
+| `propagatingRunes`   | `std::string` | Runa(s) no(s) slot(s) propagantes desta receita — o que se propaga se você completar esta receita; ex.: `"Power"` ou `"Cold, Time"`; vazio se a receita não cobrir o slot |
+| `propagatingCount`   | `int`         | Número de runas propagantes para esta recompensa |
+| `propagatingHasRare` | `bool`        | Alguma runa propagante é rara ("roxa"/valiosa) |
+
+Os preços das recompensas vêm do mesmo banco de dados `ctx()->Prices`, portanto uma recompensa sem preço (`priced == false`) geralmente significa apenas que os preços ainda não foram carregados, ou que o item não está listado no poe2scout.
+
+**Propagação de runas (0.5.4).** Cada remnant escolhe aleatoriamente um *slot* de runa cuja runa **se propaga** para o próximo remnant (no jogo: o destaque com coroa dourada na lista Runeshape Recipes). `Runeshape::propagatingSlots` é a lista bruta de slots; como é uma *posição* de slot, a runa que se propaga difere por receita, portanto `RuneshapeReward::propagatingRunes` a resolve por recompensa. É isso que alimenta o ponto-slot amarelo do NinjaPricer e o marcador por recompensa.
+
+---
+
+## 14. Persistência de configurações
 
 Convenção: `<plugin directory>/config/settings.json`. `Directory()` retorna o caminho absoluto em UTF-8 da pasta do seu plugin.
 
@@ -672,7 +718,7 @@ Para dados estruturados (objetos aninhados, arrays), inclua uma biblioteca JSON 
 
 ---
 
-## 14. Logging
+## 15. Logging
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ Internamente, os métodos de conveniência emitem as strings `"Debug"`, `"Info"`
 
 ---
 
-## 15. Memória (usuário avançado)
+## 16. Memória (usuário avançado)
 
 Primitivas diretas de memória. **Prefira os serviços de alto nível** sempre que possível — eles entendem offsets, lidam com mudanças de ABI e são SEH-safe. Leituras diretas de memória são apropriadas apenas quando não existe nenhuma chamada de alto nível para o que você precisa.
 
@@ -719,7 +765,7 @@ Se você se encontra recorrendo a estes com frequência, pergunte-se se os dados
 
 ---
 
-## 16. Bridge / segurança SEH
+## 17. Bridge / segurança SEH
 
 Cada chamada cross-DLL entre o host e um plugin roda dentro de um bloco `__try / __except` no lado do host. Um plugin mal comportado que dereferencia um ponteiro obsoleto, divide por zero, ou de outra forma falha dentro de uma chamada do SDK recebe um erro logado — o processo do host **não** crasha, o jogo continua rodando, e o usuário pode continuar usando outros plugins.
 
@@ -729,7 +775,7 @@ O host pode lidar com um plugin bugado. Ele não pode lidar com uma DLL de plugi
 
 ---
 
-## 17. Armadilhas comuns
+## 18. Armadilhas comuns
 
 Uma lista curta de coisas que autores de plugins encontram ao integrar pela primeira vez. A maioria está documentada inline acima; coletadas aqui como checklist.
 
@@ -744,7 +790,7 @@ Uma lista curta de coisas que autores de plugins encontram ao integrar pela prim
 
 ---
 
-## 18. Referência rápida de serviços
+## 19. Referência rápida de serviços
 
 Resumo de uma linha de cada método público em cada serviço. Use as seções em prosa acima para as assinaturas de tipos completas e notas de uso.
 
@@ -871,7 +917,7 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 
 ---
 
-## 19. Versionamento
+## 20. Versionamento
 
 `PluginAbi.h` define:
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. Plugins de exemplo
+## 21. Plugins de exemplo
 
 Quatro plugins no repositório são projetados para serem lidos como documentação:
 

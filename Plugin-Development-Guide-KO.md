@@ -629,7 +629,53 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. 설정 영구 저장
+## 13. Runeshape 장치
+
+`ctx()->Runeshape`은 호스트가 현재 지역에서 해결한 **Expedition2Encounter**("Runeshape") 장치와 각 레시피가 부여할 보상을 노출합니다. 호스트가 장치 체인 탐색 및 오프라인 레시피 매칭을 수행하므로 플러그인은 결과만 읽으면 됩니다. 이것이 내장 레이더의 보상 태그와 NinjaPricer의 Runeshape 창을 구동합니다 — 서드파티 플러그인도 동일한 데이터를 렌더링할 수 있습니다.
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color는 각 장치에 고유한 색상을 부여합니다 (그룹화/색상 지정에 활용).
+    // rs.bestIndex는 가장 높은 가격의 보상 인덱스입니다 (없으면 -1).
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: 다음 remnant로 이어지는 룬(들)
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| `Runeshape` 필드 | 타입 | 의미 |
+|---|---|---|
+| `entityId`    | `uint64_t`    | 장치 엔티티 id — `Rewards()`에 전달 |
+| `color`       | `uint32_t`    | 장치별 고정 패킹 RGBA (그룹화/색상 지정용) |
+| `isUnique`    | `bool`        | 장치가 고유 아이템 레시피를 제공함 |
+| `holeCount`   | `int`         | 앵커의 룬 홀 수 |
+| `anchorName`  | `std::string` | 앵커 룬 이름 |
+| `rewardCount` | `int`         | 보상 슬롯 수 |
+| `bestIndex`   | `int`         | `totalChaos`가 가장 높은 보상의 인덱스, 없으면 `-1` |
+| `propagatingSlots` | `std::vector<int>` | 룬이 다음 remnant로 **전달**되는 룬 홀 슬롯 인덱스(들) (0.5.4 이월); 보통 1, 가끔 2 |
+
+| `RuneshapeReward` 필드 | 타입 | 의미 |
+|---|---|---|
+| `name`       | `std::string` | 보상 아이템 이름 |
+| `count`      | `int`         | 지급 수량 |
+| `unitChaos`  | `float`       | 단위당 Chaos 가격 (Prices 서비스에서) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | 이 보상의 가격을 찾음 |
+| `propagatingRunes`   | `std::string` | 이 레시피의 전달 슬롯(들)에 있는 룬(들) — 레시피 완료 시 이월되는 것; 예: `"Power"` 또는 `"Cold, Time"`; 레시피가 해당 슬롯을 포함하지 않으면 빈 값 |
+| `propagatingCount`   | `int`         | 이 보상의 전달되는 룬 수 |
+| `propagatingHasRare` | `bool`        | 전달되는 룬 중 하나 이상이 레어("보라색"/고가)임 |
+
+보상 가격은 동일한 `ctx()->Prices` 데이터베이스에서 가져오므로, 가격 미확인 보상(`priced == false`)은 보통 가격이 아직 로드되지 않았거나 poe2scout에 아이템이 등록되지 않았음을 의미합니다.
+
+**룬 전달 (0.5.4).** 각 remnant는 무작위로 하나의 룬 *슬롯*을 선택하며 해당 룬이 다음 remnant로 **이월**됩니다 (게임 내 Runeshape Combinations 목록의 금색 왕관 하이라이트). `Runeshape::propagatingSlots`는 원시 슬롯 목록입니다; 슬롯 *위치*이므로 이월되는 룬은 레시피마다 다르며, `RuneshapeReward::propagatingRunes`가 보상별로 이를 해결합니다. 이것이 NinjaPricer의 노란 슬롯 점과 보상별 마커를 구동합니다.
+
+---
+
+## 14. 설정 영구 저장
 
 규칙: `<plugin directory>/config/settings.json`. `Directory()`는 플러그인 폴더의 절대 UTF-8 경로를 반환합니다.
 
@@ -672,7 +718,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 14. 로깅
+## 15. 로깅
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 15. 메모리 (파워 유저용)
+## 16. 메모리 (파워 유저용)
 
 직접 메모리 프리미티브입니다. 가능하면 **상위 레벨 서비스를 우선 사용**하세요 — 이들은 오프셋을 이해하고, ABI 변경을 처리하며, SEH 안전합니다. 직접 메모리 읽기는 필요한 것에 대한 상위 레벨 호출이 없을 때만 적절합니다.
 
@@ -719,7 +765,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 16. 브리지 / SEH 안전성
+## 17. 브리지 / SEH 안전성
 
 호스트와 플러그인 간의 모든 DLL 간 호출은 호스트 측에서 `__try / __except` 블록 내에서 실행됩니다. SDK 호출 내에서 오래된 포인터를 역참조하거나, 0으로 나누거나, 그 외 다른 방식으로 폴트를 일으키는 잘못된 플러그인은 로그된 오류를 받습니다 — 호스트 프로세스는 **충돌하지 않으며**, 게임은 계속 실행되고, 사용자는 다른 플러그인을 계속 사용할 수 있습니다.
 
@@ -729,7 +775,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. 흔한 함정
+## 18. 흔한 함정
 
 플러그인 작성자가 처음 통합할 때 부딪히는 짧은 목록입니다. 대부분 위에서 인라인으로 문서화되어 있지만, 여기에 체크리스트로 모았습니다.
 
@@ -744,7 +790,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. 서비스 빠른 참조
+## 19. 서비스 빠른 참조
 
 모든 서비스의 모든 공개 메서드에 대한 한 줄 요약입니다. 전체 타입 시그니처와 사용 노트는 위의 산문 섹션을 참고하세요.
 
@@ -871,7 +917,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. 버전 관리
+## 20. 버전 관리
 
 `PluginAbi.h`는 다음을 정의합니다.
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. 샘플 플러그인
+## 21. 샘플 플러그인
 
 저장소의 네 가지 플러그인은 문서처럼 읽을 수 있도록 설계되었습니다.
 

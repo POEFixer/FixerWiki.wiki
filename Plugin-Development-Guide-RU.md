@@ -909,6 +909,8 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
         if (rw.priced)
             ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
                              " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: руна(ы), переносимые на следующий remnant
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
     }
 }
 ```
@@ -922,6 +924,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `anchorName`  | `std::string` | Имя якорной руны |
 | `rewardCount` | `int`         | Число слотов наград |
 | `bestIndex`   | `int`         | Индекс награды с наибольшим `totalChaos`, либо `-1` |
+| `propagatingSlots` | `std::vector<int>` | Индекс(ы) слота отверстия, чья руна **переносится** на следующий remnant (carryover 0.5.4); обычно 1, иногда 2 |
 
 | Поле `RuneshapeReward` | Тип | Значение |
 |---|---|---|
@@ -930,8 +933,13 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `unitChaos`  | `float`       | Цена за единицу в Chaos (из сервиса Prices) |
 | `totalChaos` | `float`       | `unitChaos × count` |
 | `priced`     | `bool`        | Для этой награды найдена цена |
+| `propagatingRunes`   | `std::string` | Руна(ы) в пропагируемом слоте(ах) этого рецепта — то, что переносится при выполнении рецепта; напр. `"Power"` или `"Cold, Time"`; пусто, если рецепт не покрывает слот |
+| `propagatingCount`   | `int`         | Число пропагируемых рун для этой награды |
+| `propagatingHasRare` | `bool`        | Хотя бы одна пропагируемая руна — rare («фиолетовая»/ценная) |
 
 Цены наград берутся из той же базы `ctx()->Prices`, поэтому награда без цены (`priced == false`) обычно означает, что цены ещё не загрузились или предмета нет на poe2scout.
+
+**Пропагация рун (0.5.4).** Каждый remnant случайно выбирает один *слот* руны, чья руна **переносится** на следующий remnant (в игре — золотая подсветка с короной в списке Runeshape Combinations). `Runeshape::propagatingSlots` — это сырой список слотов; поскольку это *позиция* слота, переносимая руна различается по рецептам, поэтому `RuneshapeReward::propagatingRunes` вычисляет её на каждую награду. На этом построены жёлтая точка слота и метка на награду в NinjaPricer.
 
 ---
 

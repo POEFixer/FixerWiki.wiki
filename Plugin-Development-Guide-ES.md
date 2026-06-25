@@ -629,7 +629,53 @@ Consulta `Plugins/ExamplePlugin/examples/ExampleEvents.h` para el patrón comple
 
 ---
 
-## 13. Persistencia de la configuración
+## 13. Dispositivos Runeshape
+
+`ctx()->Runeshape` expone los dispositivos **Expedition2Encounter** ("Runeshape") que el anfitrión ha resuelto en el área actual, junto con la recompensa que otorgaría cada receta. El anfitrión realiza el recorrido de la cadena de dispositivos y la comparación de recetas sin conexión; tu plugin simplemente lee el resultado. Esto es lo que impulsa la etiqueta de recompensa del radar integrado y la ventana Runeshape de NinjaPricer — un plugin de terceros puede renderizar los mismos datos.
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color da a cada dispositivo un color distinto (úsalo para agrupar/teñir).
+    // rs.bestIndex es el índice de la recompensa con mayor precio (o -1).
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: runa(s) que se transfieren al siguiente remanente
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| Campo `Runeshape` | Tipo | Significado |
+|---|---|---|
+| `entityId`    | `uint64_t`    | Id de entidad del dispositivo — pásalo a `Rewards()` |
+| `color`       | `uint32_t`    | RGBA empaquetado, estable por dispositivo (para agrupar/teñir) |
+| `isUnique`    | `bool`        | El dispositivo ofrece una receta de objeto único |
+| `holeCount`   | `int`         | Número de ranuras de runa en el ancla |
+| `anchorName`  | `std::string` | Nombre de la runa ancla |
+| `rewardCount` | `int`         | Número de ranuras de recompensa |
+| `bestIndex`   | `int`         | Índice de la recompensa con mayor `totalChaos`, o `-1` |
+| `propagatingSlots` | `std::vector<int>` | Índice(s) de ranura de runa cuya runa **se propaga** al siguiente remanente (transferencia 0.5.4); normalmente 1, a veces 2 |
+
+| Campo `RuneshapeReward` | Tipo | Significado |
+|---|---|---|
+| `name`       | `std::string` | Nombre del objeto de recompensa |
+| `count`      | `int`         | Cantidad otorgada |
+| `unitChaos`  | `float`       | Precio por unidad en Chaos (del servicio Prices) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | Se encontró un precio para esta recompensa |
+| `propagatingRunes`   | `std::string` | Runa(s) en las ranuras propagantes de esta receta — lo que se transfiere si completas esta receta; p. ej. `"Power"` o `"Cold, Time"`; vacío si la receta no cubre la ranura |
+| `propagatingCount`   | `int`         | Número de runas propagantes para esta recompensa |
+| `propagatingHasRare` | `bool`        | Alguna runa propagante es rara ("morada"/valiosa) |
+
+Los precios de las recompensas provienen de la misma base de datos `ctx()->Prices`, por lo que una recompensa sin precio (`priced == false`) normalmente significa que los precios aún no se han cargado, o que el objeto no está listado en poe2scout.
+
+**Propagación de runas (0.5.4).** Cada remanente selecciona aleatoriamente una *ranura* de runa cuya runa **se transfiere** al siguiente remanente (en el juego: el resaltado con corona dorada en la lista de Runeshape Combinations). `Runeshape::propagatingSlots` es la lista de ranuras en bruto; como es una *posición* de ranura, la runa que se propaga difiere por receta, por lo que `RuneshapeReward::propagatingRunes` la resuelve por recompensa. Esto es lo que impulsa el punto amarillo de ranura de NinjaPricer y el marcador por recompensa.
+
+---
+
+## 14. Persistencia de la configuración
 
 Convención: `<plugin directory>/config/settings.json`. `Directory()` devuelve la ruta absoluta UTF-8 a la carpeta de tu plugin.
 
@@ -672,7 +718,7 @@ Para datos estructurados (objetos anidados, arrays), incorpora una biblioteca JS
 
 ---
 
-## 14. Registro de logs
+## 15. Registro de logs
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ Internamente, los métodos de conveniencia emiten las cadenas `"Debug"`, `"Info"
 
 ---
 
-## 15. Memoria (usuario avanzado)
+## 16. Memoria (usuario avanzado)
 
 Primitivas de memoria directas. **Prefiere los servicios de alto nivel** siempre que sea posible — entienden los offsets, manejan cambios de ABI y son seguros frente a SEH. Las lecturas directas de memoria solo son apropiadas cuando no existe una llamada de mayor nivel para lo que necesitas.
 
@@ -719,7 +765,7 @@ Si te encuentras recurriendo a estas a menudo, pregúntate si los datos que nece
 
 ---
 
-## 16. Puente / Seguridad SEH
+## 17. Puente / Seguridad SEH
 
 Cada llamada entre DLLs entre el anfitrión y un plugin se ejecuta dentro de un bloque `__try / __except` en el lado del anfitrión. Un plugin con mal comportamiento que dereferencia un puntero obsoleto, divide por cero o falla de otra forma dentro de una llamada SDK obtiene un error registrado — el proceso del anfitrión **no** crashea, el juego sigue funcionando y el usuario puede seguir utilizando otros plugins.
 
@@ -729,7 +775,7 @@ El anfitrión puede lidiar con un plugin con errores. No puede lidiar con una DL
 
 ---
 
-## 17. Trampas comunes
+## 18. Trampas comunes
 
 Una lista corta de cosas con las que los autores de plugins se topan al integrarse por primera vez. La mayoría están documentadas en línea más arriba; recopiladas aquí como una lista de verificación.
 
@@ -744,7 +790,7 @@ Una lista corta de cosas con las que los autores de plugins se topan al integrar
 
 ---
 
-## 18. Referencia rápida de servicios
+## 19. Referencia rápida de servicios
 
 Resumen de una línea de cada método público en cada servicio. Usa las secciones en prosa de arriba para las firmas de tipo completas y notas de uso.
 
@@ -871,7 +917,7 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 
 ---
 
-## 19. Versionado
+## 20. Versionado
 
 `PluginAbi.h` define:
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. Plugins de ejemplo
+## 21. Plugins de ejemplo
 
 Cuatro plugins en el repositorio están diseñados para leerse como documentación:
 

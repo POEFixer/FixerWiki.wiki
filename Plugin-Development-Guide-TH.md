@@ -629,7 +629,53 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. การเก็บการตั้งค่า
+## 13. อุปกรณ์ Runeshape
+
+`ctx()->Runeshape` เปิดเผยอุปกรณ์ **Expedition2Encounter** ("Runeshape") ที่โฮสต์ได้แก้ไขแล้วในพื้นที่ปัจจุบัน พร้อมกับรางวัลที่สูตรแต่ละสูตรจะมอบให้ โฮสต์ทำการเดินห่วงโซ่อุปกรณ์และจับคู่สูตรแบบออฟไลน์ — ปลั๊กอินของคุณเพียงแค่อ่านผลลัพธ์ นี่คือสิ่งที่ขับเคลื่อนแท็กรางวัลของ radar ในตัวและหน้าต่าง Runeshape ของ NinjaPricer — ปลั๊กอินจากบุคคลที่สามสามารถแสดงผลข้อมูลเดียวกันได้
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color ให้สีที่แตกต่างกันแก่อุปกรณ์แต่ละตัว (ใช้สำหรับการจัดกลุ่ม/การแรเงา)
+    // rs.bestIndex คือ index ของรางวัลที่ราคาสูงสุด (หรือ -1)
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: หินรูนที่ส่งต่อไปยัง remnant ถัดไป
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| `Runeshape` field | Type | Meaning |
+|---|---|---|
+| `entityId`    | `uint64_t`    | id ของเอนทิตีอุปกรณ์ — ส่งให้ `Rewards()` |
+| `color`       | `uint32_t`    | Packed RGBA เสถียรต่ออุปกรณ์ (สำหรับการจัดกลุ่ม / การแรเงา) |
+| `isUnique`    | `bool`        | อุปกรณ์มีสูตรไอเทม unique |
+| `holeCount`   | `int`         | จำนวนช่องหินรูนบน anchor |
+| `anchorName`  | `std::string` | ชื่อหินรูน anchor |
+| `rewardCount` | `int`         | จำนวนช่องรางวัล |
+| `bestIndex`   | `int`         | Index ของรางวัลที่มี `totalChaos` สูงสุด หรือ `-1` |
+| `propagatingSlots` | `std::vector<int>` | index ช่องสล็อตหินรูนที่หินรูนจะ **ส่งต่อ** ไปยัง remnant ถัดไป (carryover ใน 0.5.4); ปกติ 1 ช่อง บางครั้ง 2 |
+
+| `RuneshapeReward` field | Type | Meaning |
+|---|---|---|
+| `name`       | `std::string` | ชื่อไอเทมรางวัล |
+| `count`      | `int`         | จำนวนที่ได้รับ |
+| `unitChaos`  | `float`       | ราคา Chaos ต่อหน่วย (จาก Prices service) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | พบราคาสำหรับรางวัลนี้ |
+| `propagatingRunes`   | `std::string` | หินรูนที่ช่องสล็อตที่ส่งต่อของสูตรนี้ — สิ่งที่จะ carryover หากคุณทำสูตรนี้สำเร็จ เช่น `"Power"` หรือ `"Cold, Time"`; ว่างเปล่าหากสูตรไม่ครอบคลุมช่องนั้น |
+| `propagatingCount`   | `int`         | จำนวนหินรูนที่ส่งต่อสำหรับรางวัลนี้ |
+| `propagatingHasRare` | `bool`        | มีหินรูนส่งต่อที่เป็น rare ("สีม่วง"/มีค่า) |
+
+ราคารางวัลมาจากฐานข้อมูล `ctx()->Prices` เดียวกัน ดังนั้นรางวัลที่ไม่มีราคา (`priced == false`) ส่วนใหญ่หมายความว่าราคายังโหลดไม่เสร็จ หรือไอเทมไม่ได้แสดงอยู่ใน poe2scout
+
+**Rune propagation (0.5.4).** แต่ละ remnant จะสุ่มเลือกหนึ่ง *ช่องสล็อต* ที่หินรูนจะ **ส่งต่อ** ไปยัง remnant ถัดไป (ในเกม: ไฮไลต์มงกุฎสีทองในรายการ Runeshape Combinations) `Runeshape::propagatingSlots` คือรายการช่องสล็อต raw; เนื่องจากเป็น *ตำแหน่ง* ของช่องสล็อต หินรูนที่ส่งต่อจึงแตกต่างกันในแต่ละสูตร ดังนั้น `RuneshapeReward::propagatingRunes` จึงแก้ไขให้ต่อรางวัล นี่คือสิ่งที่ขับเคลื่อนจุดสล็อตสีเหลืองและเครื่องหมายต่อรางวัลของ NinjaPricer
+
+---
+
+## 14. การเก็บการตั้งค่า
 
 หลักการ: `<plugin directory>/config/settings.json` `Directory()` คืน path แบบ absolute UTF-8 ไปยังโฟลเดอร์ปลั๊กอินของคุณ
 
@@ -672,7 +718,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 14. การ Log
+## 15. การ Log
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 15. Memory (สำหรับผู้ใช้ขั้นสูง)
+## 16. Memory (สำหรับผู้ใช้ขั้นสูง)
 
 Memory primitive โดยตรง **ควรใช้บริการระดับสูงก่อน** หากเป็นไปได้ — บริการเหล่านั้นเข้าใจ offset จัดการการเปลี่ยนแปลง ABI และปลอดภัยจาก SEH การอ่าน memory โดยตรงเหมาะสมเฉพาะเมื่อไม่มีการเรียกระดับสูงสำหรับสิ่งที่คุณต้องการ
 
@@ -719,7 +765,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 16. ความปลอดภัยของ Bridge / SEH
+## 17. ความปลอดภัยของ Bridge / SEH
 
 การเรียกข้าม DLL ทุกครั้งระหว่างโฮสต์และปลั๊กอินจะทำงานภายในบล็อก `__try / __except` ฝั่งโฮสต์ ปลั๊กอินที่มีปัญหาซึ่ง dereference pointer เก่า, หารด้วยศูนย์ หรือเกิด fault ภายใน SDK call จะได้รับ error ที่ถูก log — กระบวนการโฮสต์ **ไม่** crash, เกมยังคงทำงาน และผู้ใช้ยังคงใช้ปลั๊กอินอื่นได้
 
@@ -729,7 +775,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. ปัญหาที่พบบ่อย
+## 18. ปัญหาที่พบบ่อย
 
 รายการสั้น ๆ ของสิ่งที่ผู้เขียนปลั๊กอินมักพบเมื่อเริ่ม integrate ส่วนใหญ่ได้รับการบันทึก inline ด้านบนแล้ว รวบรวมที่นี่เป็น checklist
 
@@ -744,7 +790,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. อ้างอิงด่วนสำหรับบริการ
+## 19. อ้างอิงด่วนสำหรับบริการ
 
 สรุปบรรทัดเดียวของทุก public method ในทุกบริการ ใช้ส่วน prose ด้านบนสำหรับ type signature เต็มและหมายเหตุการใช้งาน
 
@@ -871,7 +917,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. การกำหนดเวอร์ชัน
+## 20. การกำหนดเวอร์ชัน
 
 `PluginAbi.h` กำหนด:
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. ปลั๊กอินตัวอย่าง
+## 21. ปลั๊กอินตัวอย่าง
 
 ปลั๊กอินสี่ตัวใน repo ถูกออกแบบให้อ่านเป็นเอกสารประกอบ:
 

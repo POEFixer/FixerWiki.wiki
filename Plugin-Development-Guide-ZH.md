@@ -629,7 +629,53 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. 设置持久化
+## 13. Runeshape 设备
+
+`ctx()->Runeshape` 公开宿主在当前区域解析到的 **Expedition2Encounter**（"Runeshape"）设备，以及每个配方可获得的奖励。宿主负责完成设备链遍历和离线配方匹配，插件只需读取结果。这正是内置雷达奖励标签和 NinjaPricer 的 Runeshape 窗口的数据来源——第三方插件也可以渲染相同的数据。
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color 为每个设备提供独特颜色（可用于分组/染色）。
+    // rs.bestIndex 是价格最高奖励的索引（若无则为 -1）。
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4：延续到下一个遗迹的符文
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| `Runeshape` 字段 | 类型 | 含义 |
+|---|---|---|
+| `entityId`    | `uint64_t`    | 设备实体 id——传给 `Rewards()` |
+| `color`       | `uint32_t`    | 打包 RGBA，每个设备稳定不变（用于分组/染色） |
+| `isUnique`    | `bool`        | 该设备提供稀有物品配方 |
+| `holeCount`   | `int`         | 锚点上的符文孔数 |
+| `anchorName`  | `std::string` | 锚点符文名称 |
+| `rewardCount` | `int`         | 奖励槽数量 |
+| `bestIndex`   | `int`         | `totalChaos` 最高奖励的索引，若无则为 `-1` |
+| `propagatingSlots` | `std::vector<int>` | 符文孔槽索引列表，该槽中的符文会**传递**到下一个遗迹（0.5.4 延续机制）；通常为 1 个，偶尔为 2 个 |
+
+| `RuneshapeReward` 字段 | 类型 | 含义 |
+|---|---|---|
+| `name`       | `std::string` | 奖励物品名称 |
+| `count`      | `int`         | 奖励数量 |
+| `unitChaos`  | `float`       | 单件混沌石价格（来自 Prices 服务） |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | 已找到该奖励的价格 |
+| `propagatingRunes`   | `std::string` | 此配方传递槽中的符文——完成配方后会延续的符文；例如 `"Power"` 或 `"Cold, Time"`；若配方未覆盖该槽则为空 |
+| `propagatingCount`   | `int`         | 此奖励的传递符文数量 |
+| `propagatingHasRare` | `bool`        | 任一传递符文为稀有（"紫色"/高价值） |
+
+奖励价格来自同一个 `ctx()->Prices` 数据库，因此未定价的奖励（`priced == false`）通常只是意味着价格尚未加载，或该物品未在 poe2scout 上架。
+
+**符文传递（0.5.4）。** 每个遗迹随机选择一个符文*槽*，使该槽中的符文**延续**到下一个遗迹（游戏内：Runeshape Combinations 列表中高亮显示的金冠标记）。`Runeshape::propagatingSlots` 是原始槽位列表；由于它是槽*位置*，传递的符文因配方而异，因此 `RuneshapeReward::propagatingRunes` 会为每个奖励单独解析。这正是 NinjaPricer 黄色槽位点和每奖励标记的数据来源。
+
+---
+
+## 14. 设置持久化
 
 约定：`<plugin directory>/config/settings.json`。`Directory()` 返回插件文件夹的绝对 UTF-8 路径。
 
@@ -672,7 +718,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 14. 日志
+## 15. 日志
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 15. 内存（高级用法）
+## 16. 内存（高级用法）
 
 直接内存原语。**只要可能就优先使用高层服务**——它们了解偏移、能处理 ABI 变化，并且是 SEH 安全的。直接内存读取只在没有更高层调用能满足需求时才合适。
 
@@ -719,7 +765,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 16. 桥接层 / SEH 安全
+## 17. 桥接层 / SEH 安全
 
 宿主与插件之间的每一次跨 DLL 调用，在宿主侧都运行在 `__try / __except` 块中。一个行为异常的插件——解引用过期指针、除零、或在 SDK 调用内部以其他方式触发故障——会得到一条错误日志，但宿主进程**不**会崩溃，游戏继续运行，用户也可以继续使用其他插件。
 
@@ -729,7 +775,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 17. 常见陷阱
+## 18. 常见陷阱
 
 插件作者初次集成时容易踩到的若干问题。其中大多数已在上文中就地说明；此处汇总为一份清单。
 
@@ -744,7 +790,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 18. 服务速查表
+## 19. 服务速查表
 
 每个服务每个公共方法的一行摘要。完整的类型签名和使用说明请参阅上文的章节。
 
@@ -871,7 +917,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. 版本管理
+## 20. 版本管理
 
 `PluginAbi.h` 中定义：
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. 示例插件
+## 21. 示例插件
 
 仓库中有四个插件被设计为可作为文档阅读：
 

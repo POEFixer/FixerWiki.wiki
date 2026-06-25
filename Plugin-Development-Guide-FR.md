@@ -629,7 +629,53 @@ Voir `Plugins/ExamplePlugin/examples/ExampleEvents.h` pour le pattern complet.
 
 ---
 
-## 13. Persistance des paramètres
+## 13. Appareils Runeshape
+
+`ctx()->Runeshape` expose les appareils **Expedition2Encounter** (« Runeshape ») que l'hôte a résolus dans la zone courante, ainsi que la récompense que chaque recette accorderait. L'hôte effectue le parcours de la chaîne d'appareils et la correspondance de recettes hors ligne ; votre plugin se contente de lire le résultat. C'est ce qui alimente l'étiquette de récompense du radar intégré et la fenêtre Runeshape de NinjaPricer — un plugin tiers peut afficher les mêmes données.
+
+```cpp
+for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
+    // rs.color donne à chaque appareil une couleur distincte (utiliser pour grouper/teinter).
+    // rs.bestIndex est l'index de la récompense au prix le plus élevé (ou -1).
+    for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
+        if (rw.priced)
+            ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
+                             " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4 : rune(s) se propageant au remnant suivant
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
+    }
+}
+```
+
+| Champ `Runeshape` | Type | Signification |
+|---|---|---|
+| `entityId`    | `uint64_t`    | Id d'entité de l'appareil — à passer à `Rewards()` |
+| `color`       | `uint32_t`    | RGBA groupé, stable par appareil (pour le groupement / le teintage) |
+| `isUnique`    | `bool`        | L'appareil propose une recette d'objet unique |
+| `holeCount`   | `int`         | Nombre de logements de runes sur l'ancre |
+| `anchorName`  | `std::string` | Nom de la rune ancre |
+| `rewardCount` | `int`         | Nombre d'emplacements de récompense |
+| `bestIndex`   | `int`         | Index de la récompense avec le `totalChaos` le plus élevé, ou `-1` |
+| `propagatingSlots` | `std::vector<int>` | Index(es) de logement de rune dont la rune **se propage** au remnant suivant (report 0.5.4) ; généralement 1, parfois 2 |
+
+| Champ `RuneshapeReward` | Type | Signification |
+|---|---|---|
+| `name`       | `std::string` | Nom de l'objet récompense |
+| `count`      | `int`         | Quantité accordée |
+| `unitChaos`  | `float`       | Prix par unité en Chaos (issu du service Prices) |
+| `totalChaos` | `float`       | `unitChaos × count` |
+| `priced`     | `bool`        | Un prix a été trouvé pour cette récompense |
+| `propagatingRunes`   | `std::string` | Rune(s) aux emplacements propagants de cette recette — ce qui est reporté si vous complétez cette recette ; ex. `"Power"` ou `"Cold, Time"` ; vide si la recette ne couvre pas le logement |
+| `propagatingCount`   | `int`         | Nombre de runes propagantes pour cette récompense |
+| `propagatingHasRare` | `bool`        | Au moins une rune propagante est rare (« violette » / précieuse) |
+
+Les prix des récompenses proviennent de la même base de données `ctx()->Prices`, donc une récompense non valorisée (`priced == false`) signifie généralement que les prix ne sont pas encore chargés, ou que l'objet n'est pas référencé sur poe2scout.
+
+**Propagation des runes (0.5.4).** Chaque remnant choisit aléatoirement un *logement* de rune dont la rune **est reportée** au remnant suivant (en jeu : le surlignage à couronne dorée dans la liste Runeshape Recipes). `Runeshape::propagatingSlots` contient la liste brute des logements ; comme il s'agit d'une *position* de logement, la rune qui se propage diffère par recette, donc `RuneshapeReward::propagatingRunes` la résout par récompense. C'est ce qui alimente le point jaune de logement et le marqueur par récompense de NinjaPricer.
+
+---
+
+## 14. Persistance des paramètres
 
 Convention : `<plugin directory>/config/settings.json`. `Directory()` renvoie le chemin UTF-8 absolu vers le dossier de votre plugin.
 
@@ -672,7 +718,7 @@ Pour les données structurées (objets imbriqués, tableaux), embarquez une vrai
 
 ---
 
-## 14. Journalisation
+## 15. Journalisation
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -688,7 +734,7 @@ En interne, les méthodes de commodité émettent les chaînes `"Debug"`, `"Info
 
 ---
 
-## 15. Mémoire (utilisateur avancé)
+## 16. Mémoire (utilisateur avancé)
 
 Primitives mémoire directes. **Préférez les services de haut niveau** chaque fois que possible — ils comprennent les offsets, gèrent les changements d'ABI et sont SEH-safe. Les lectures mémoire directes ne sont appropriées que lorsqu'aucun appel de plus haut niveau n'existe pour ce dont vous avez besoin.
 
@@ -719,7 +765,7 @@ Si vous vous retrouvez à les utiliser souvent, demandez-vous si les données do
 
 ---
 
-## 16. Pont / sécurité SEH
+## 17. Pont / sécurité SEH
 
 Chaque appel inter-DLL entre l'hôte et un plugin s'exécute à l'intérieur d'un bloc `__try / __except` côté hôte. Un plugin qui se comporte mal et déréférence un pointeur obsolète, divise par zéro, ou défaille autrement à l'intérieur d'un appel SDK obtient une erreur consignée — le processus hôte ne **crashe pas**, le jeu continue de tourner, et l'utilisateur peut continuer à utiliser d'autres plugins.
 
@@ -729,7 +775,7 @@ L'hôte peut gérer un plugin buggé. Il ne peut pas gérer une DLL de plugin fi
 
 ---
 
-## 17. Pièges communs
+## 18. Pièges communs
 
 Une courte liste de choses sur lesquelles les auteurs de plugins butent lors de l'intégration initiale. La plupart sont documentées en ligne plus haut ; rassemblées ici sous forme de checklist.
 
@@ -744,7 +790,7 @@ Une courte liste de choses sur lesquelles les auteurs de plugins butent lors de 
 
 ---
 
-## 18. Référence rapide des services
+## 19. Référence rapide des services
 
 Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez les sections de prose ci-dessus pour les signatures de types complètes et les notes d'utilisation.
 
@@ -871,7 +917,7 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 
 ---
 
-## 19. Versionnage
+## 20. Versionnage
 
 `PluginAbi.h` définit :
 
@@ -895,7 +941,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 20. Exemples de plugins
+## 21. Exemples de plugins
 
 Quatre plugins dans le dépôt sont conçus pour être lus comme de la documentation :
 

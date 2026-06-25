@@ -923,6 +923,8 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
         if (rw.priced)
             ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
                              " = " + std::to_string(rw.totalChaos) + "c").c_str());
+        if (rw.propagatingCount > 0)   // 0.5.4: rune(s) that carry over to the next remnant
+            ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
     }
 }
 ```
@@ -936,6 +938,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `anchorName`  | `std::string` | Anchor rune name |
 | `rewardCount` | `int`         | Number of reward slots |
 | `bestIndex`   | `int`         | Index of the highest-`totalChaos` reward, or `-1` |
+| `propagatingSlots` | `std::vector<int>` | Rune-hole slot index(es) whose rune **propagates** to the next remnant (0.5.4 carryover); usually 1, sometimes 2 |
 
 | `RuneshapeReward` field | Type | Meaning |
 |---|---|---|
@@ -944,8 +947,13 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `unitChaos`  | `float`       | Per-unit Chaos price (from the Prices service) |
 | `totalChaos` | `float`       | `unitChaos × count` |
 | `priced`     | `bool`        | A price was found for this reward |
+| `propagatingRunes`   | `std::string` | Rune(s) at this recipe's propagating slot(s) — what carries over if you complete this recipe; e.g. `"Power"` or `"Cold, Time"`; empty if the recipe doesn't cover the slot |
+| `propagatingCount`   | `int`         | Number of propagating runes for this reward |
+| `propagatingHasRare` | `bool`        | Any propagating rune is rare ("purple"/valuable) |
 
 Reward prices come from the same `ctx()->Prices` database, so an unpriced reward (`priced == false`) usually just means prices haven't loaded yet, or the item isn't listed on poe2scout.
+
+**Rune propagation (0.5.4).** Each remnant randomly picks one rune *slot* whose rune **carries over** to the next remnant (in-game: the gold-crowned highlight in the Runeshape Recipes list). `Runeshape::propagatingSlots` is the raw slot list; because it is a slot *position*, the rune that propagates differs per recipe, so `RuneshapeReward::propagatingRunes` resolves it per reward. This is what powers NinjaPricer's yellow slot-dot and per-reward marker.
 
 ---
 
