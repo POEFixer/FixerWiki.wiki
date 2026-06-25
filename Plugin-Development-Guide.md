@@ -284,6 +284,36 @@ bool HasAmanamuMod(const PluginSDK::Entity& e) {
 
 A `Valid` flag on every returned struct lets you handle "component address was 0 / read failed" without exceptions. If you already have the parent struct (`Life`, `Mods`, …), access its fields directly rather than calling the helper again — the helper re-reads the component each time.
 
+**Distinguishing ground effects** — many ground effects share the single entity path `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`, so the path alone can't tell Shocked Ground from Burning Ground. `ReadGroundEffect` resolves the entity's `GroundEffect` component and its `groundeffects.datc64` row. Pass the **entity address** (the `GroundEffect` component isn't in `Components`, so the host resolves it for you — same convention as `ReadPathfinding`), then match on `TypeId`, the stable, patch-independent key:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L"Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect") continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> "ShockedGround" / "IgnitedGround" / "CausticCloud" / "ChilledGround" / ...
+    // ge.Radius -> world units; draw a circle at (e.WorldX, e.WorldY, e.WorldZ) of this radius
+    if (ge.TypeId == "ShockedGround") {
+        // highlight per your config (color/alpha keyed by ge.TypeId)
+    }
+}
+```
+
+The `GroundEffect` struct:
+
+| Field | Meaning |
+|---|---|
+| `Valid` | `false` if the entity has no `GroundEffect` component or the read failed |
+| `TypeId` | `groundeffecttypes` Id — the stable key to match on (e.g. `ShockedGround`) |
+| `Radius` | Effect radius in world units; `0` when the variant leaves it unset |
+| `EndEffect` | End behaviour: `fadeout` / `close` / `end` |
+| `BuffVisual1` | `buffvisuals` Id (e.g. `ground_fire_burn_white`); empty if unset |
+| `BuffVisual2` | `buffdefinitions` Name (e.g. `ground_tar_gold`); empty if unset |
+| `AoFile` | First `.ao`/`.aoc` visual path; empty if none |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | Raw dat-row pointers (session-stable) for advanced cross-referencing |
+
+The effect's world position comes from the entity itself (`Entity.WorldX/Y/Z`, or the `Render`/`Positioned` components), so it isn't duplicated on the struct. `ReadGroundEffect` re-reads on each call, so cache the result per scan interval. It returns an invalid `GroundEffect` on hosts built before this API (it lives on the SDK v6 append-only tail and is null-checked).
+
 ### ActiveSkill fields
 
 `EnumerateActiveSkills(actorAddr)` returns one `ActiveSkill` per granted/socketed skill on the entity's `Actor`. Beyond `Name`, the struct carries cooldown state and a decoded gem-socket descriptor:
@@ -1109,6 +1139,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Monster mods from an `ObjectMagicProperties` component (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; detect at spawn before any buff |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | Ground-effect type + radius from a `VisibleServerGroundEffect` entity — pass the ENTITY address; match on `TypeId` (`ShockedGround`/`IgnitedGround`/…). Distinguishes effects that share one entity path |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
 | `IsAlive(addr)` | `bool` | Health > 0 |
 | `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |

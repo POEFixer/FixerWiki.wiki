@@ -267,6 +267,36 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 
 Un indicateur `Valid` sur chaque structure renvoyée vous permet de gérer « adresse de composant à 0 / lecture échouée » sans exceptions. Si vous avez déjà la structure parent (`Life`, `Mods`, …), accédez directement à ses champs plutôt que d'appeler à nouveau le helper — le helper relit le composant à chaque fois.
 
+**Distinguer les effets au sol** — de nombreux effets au sol partagent le chemin d'entité unique `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`, de sorte que le chemin seul ne permet pas de distinguer un Sol Choqué d'un Sol en Feu. `ReadGroundEffect` résout le composant `GroundEffect` de l'entité et sa ligne `groundeffects.datc64`. Passez l'**adresse de l'entité** (le composant `GroundEffect` n'est pas dans `Components`, l'hôte le résout donc pour vous — même convention que `ReadPathfinding`), puis faites correspondre sur `TypeId`, la clé stable et indépendante des mises à jour :
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L"Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect") continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> "ShockedGround" / "IgnitedGround" / "CausticCloud" / "ChilledGround" / ...
+    // ge.Radius -> unités monde ; dessinez un cercle à (e.WorldX, e.WorldY, e.WorldZ) de ce rayon
+    if (ge.TypeId == "ShockedGround") {
+        // surligner selon votre config (couleur/alpha indexés par ge.TypeId)
+    }
+}
+```
+
+La structure `GroundEffect` :
+
+| Champ | Signification |
+|---|---|
+| `Valid` | `false` si l'entité n'a pas de composant `GroundEffect` ou si la lecture a échoué |
+| `TypeId` | Id `groundeffecttypes` — la clé stable sur laquelle faire correspondre (ex. `ShockedGround`) |
+| `Radius` | Rayon de l'effet en unités monde ; `0` quand la variante ne le définit pas |
+| `EndEffect` | Comportement de fin : `fadeout` / `close` / `end` |
+| `BuffVisual1` | Id `buffvisuals` (ex. `ground_fire_burn_white`) ; vide si non défini |
+| `BuffVisual2` | Nom `buffdefinitions` (ex. `ground_tar_gold`) ; vide si non défini |
+| `AoFile` | Premier chemin visuel `.ao`/`.aoc` ; vide si aucun |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | Pointeurs bruts vers les lignes dat (stables par session) pour des références croisées avancées |
+
+La position mondiale de l'effet provient de l'entité elle-même (`Entity.WorldX/Y/Z`, ou les composants `Render`/`Positioned`), elle n'est donc pas dupliquée dans la structure. `ReadGroundEffect` relit à chaque appel, mettez donc en cache le résultat selon votre intervalle de scan. Il renvoie un `GroundEffect` invalide sur les hôtes construits avant cette API (il se trouve dans la queue append-only du SDK v6 et est vérifié null).
+
 ### Champs Entity
 
 Chaque `Entity` (y compris `snap.Player` et les membres de `snap.Entities`) porte le même ensemble de champs :
@@ -1007,6 +1037,7 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Compétences depuis un composant `Actor` |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Stats provenant d'items + buffs |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods accessibles depuis un composant `Mods` |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | Type + rayon d'un effet au sol depuis une entité `VisibleServerGroundEffect` — passez l'adresse de l'ENTITÉ ; faites correspondre sur `TypeId` (`ShockedGround`/`IgnitedGround`/…). Distingue les effets qui partagent un même chemin d'entité |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Helpers de commodité en % |
 | `IsAlive(addr)` | `bool` | Santé > 0 |
 | `GetItemRarity(addr)` | `int` | Rareté depuis un composant `Mods` |

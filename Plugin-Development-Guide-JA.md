@@ -267,6 +267,36 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 
 返される構造体すべてに`Valid`フラグがあり、「コンポーネントアドレスが0、または読み取り失敗」を例外を使わずに扱えます。すでに親構造体 (`Life`, `Mods`, …) を持っている場合は、ヘルパーを再度呼び出すのではなく、そのフィールドに直接アクセスしてください。ヘルパーは呼び出しのたびにコンポーネントを再読込します。
 
+**地面エフェクトの識別** — 多くの地面エフェクトは単一のエンティティパス `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect` を共有しているため、パスだけではShocked GroundとBurning Groundを区別できません。`ReadGroundEffect` はエンティティの `GroundEffect` コンポーネントとその `groundeffects.datc64` 行を解決します。**エンティティアドレス**を渡してください (`GroundEffect` コンポーネントは `Components` に含まれていないため、ホストが代わりに解決します — `ReadPathfinding` と同じ規約です)。その後、パッチをまたいで安定したキーである `TypeId` でマッチさせます:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L"Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect") continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> "ShockedGround" / "IgnitedGround" / "CausticCloud" / "ChilledGround" / ...
+    // ge.Radius -> ワールド単位; (e.WorldX, e.WorldY, e.WorldZ) を中心にこの半径の円を描く
+    if (ge.TypeId == "ShockedGround") {
+        // 設定に応じてハイライト (color/alpha は ge.TypeId でキー)
+    }
+}
+```
+
+`GroundEffect` 構造体:
+
+| フィールド | 意味 |
+|---|---|
+| `Valid` | エンティティに `GroundEffect` コンポーネントがないか読み取りに失敗した場合は `false` |
+| `TypeId` | `groundeffecttypes` Id — マッチに使う安定したキー (例: `ShockedGround`) |
+| `Radius` | ワールド単位でのエフェクト半径; バリアントが未設定の場合は `0` |
+| `EndEffect` | 終了時の挙動: `fadeout` / `close` / `end` |
+| `BuffVisual1` | `buffvisuals` Id (例: `ground_fire_burn_white`); 未設定の場合は空 |
+| `BuffVisual2` | `buffdefinitions` Name (例: `ground_tar_gold`); 未設定の場合は空 |
+| `AoFile` | 最初の `.ao`/`.aoc` ビジュアルパス; なければ空 |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | 高度なクロスリファレンス用のdat行ポインタ (セッション内安定) |
+
+エフェクトのワールド座標はエンティティ自身から取得します (`Entity.WorldX/Y/Z`、または `Render`/`Positioned` コンポーネント) ので、この構造体には重複して含まれません。`ReadGroundEffect` は呼び出しのたびに再読込するため、スキャンインターバルごとに結果をキャッシュしてください。このAPIより前のホストビルドでは無効な `GroundEffect` を返します (SDK v6 のappend-onlyテールに存在し、nullチェックされます)。
+
 ### Entityのフィールド
 
 すべての`Entity` (`snap.Player`や`snap.Entities`のメンバーを含む) は同じフィールドセットを持ちます。
@@ -1007,6 +1037,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor`コンポーネントからのスキル |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | アイテムとバフから取得したstats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods`コンポーネントから到達できるmod |
+| `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | `ObjectMagicProperties`コンポーネント (`Components.OMP`) からモンスターModを取得 — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; バフが適用される前のスポーン時に検出可能 |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | `VisibleServerGroundEffect` エンティティから地面エフェクトの種類と半径を取得 — ENTITYアドレスを渡す; `TypeId` でマッチ (`ShockedGround`/`IgnitedGround`/…)。単一のエンティティパスを共有するエフェクトを識別する |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | 便利な%ヘルパー |
 | `IsAlive(addr)` | `bool` | Health > 0 |
 | `GetItemRarity(addr)` | `int` | `Mods`コンポーネントからのレアリティ |

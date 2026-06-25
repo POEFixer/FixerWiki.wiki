@@ -267,6 +267,36 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 
 ทุก struct ที่คืนค่ามี flag `Valid` ช่วยให้คุณจัดการกรณี "address ของ component เป็น 0 / อ่านล้มเหลว" ได้โดยไม่ต้องใช้ exception หากคุณมี struct หลักอยู่แล้ว (`Life`, `Mods`, ...) ให้เข้าถึง field โดยตรงแทนการเรียกตัวช่วยซ้ำ — ตัวช่วยจะอ่าน component ใหม่ทุกครั้ง
 
+**การแยกแยะ ground effect** — ground effect หลายตัวใช้ path เอนทิตีเดียวกันคือ `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect` ดังนั้น path เพียงอย่างเดียวไม่สามารถแยกแยะ Shocked Ground จาก Burning Ground ได้ `ReadGroundEffect` แก้ไข component `GroundEffect` ของเอนทิตีและแถว `groundeffects.datc64` ของมัน ส่ง **address ของเอนทิตี** (component `GroundEffect` ไม่ได้อยู่ใน `Components` ดังนั้นโฮสต์จะแก้ไขให้คุณ — ตามแบบแผนเดียวกับ `ReadPathfinding`) จากนั้นจับคู่ด้วย `TypeId` ซึ่งเป็น key ที่เสถียรและไม่ขึ้นกับ patch:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L"Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect") continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> "ShockedGround" / "IgnitedGround" / "CausticCloud" / "ChilledGround" / ...
+    // ge.Radius -> หน่วยโลก; วาดวงกลมที่ (e.WorldX, e.WorldY, e.WorldZ) ด้วยรัศมีนี้
+    if (ge.TypeId == "ShockedGround") {
+        // ไฮไลต์ตามการตั้งค่าของคุณ (สี/alpha ตาม ge.TypeId)
+    }
+}
+```
+
+struct `GroundEffect`:
+
+| Field | Meaning |
+|---|---|
+| `Valid` | `false` หากเอนทิตีไม่มี component `GroundEffect` หรืออ่านล้มเหลว |
+| `TypeId` | Id ของ `groundeffecttypes` — key ที่เสถียรสำหรับจับคู่ (เช่น `ShockedGround`) |
+| `Radius` | รัศมีของ effect ในหน่วยโลก; `0` เมื่อ variant นั้นไม่ได้กำหนดค่า |
+| `EndEffect` | พฤติกรรมการสิ้นสุด: `fadeout` / `close` / `end` |
+| `BuffVisual1` | Id ของ `buffvisuals` (เช่น `ground_fire_burn_white`); ว่างเปล่าหากไม่ได้กำหนด |
+| `BuffVisual2` | Name ของ `buffdefinitions` (เช่น `ground_tar_gold`); ว่างเปล่าหากไม่ได้กำหนด |
+| `AoFile` | พาธ visual `.ao`/`.aoc` แรก; ว่างเปล่าหากไม่มี |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | ตัวชี้ dat-row แบบ raw (เสถียรตลอดเซสชัน) สำหรับการอ้างอิงข้ามขั้นสูง |
+
+ตำแหน่งโลกของ effect มาจากเอนทิตีเอง (`Entity.WorldX/Y/Z` หรือ component `Render`/`Positioned`) จึงไม่ถูกทำซ้ำใน struct `ReadGroundEffect` อ่านใหม่ทุกครั้งที่เรียก ดังนั้นควร cache ผลลัพธ์ตามช่วงเวลาการสแกน จะคืน `GroundEffect` ที่ไม่ valid บนโฮสต์ที่สร้างก่อน API นี้ (อยู่ในส่วนท้ายแบบ append-only ของ SDK v6 และถูกตรวจสอบ null)
+
 ### Field ของ Entity
 
 ทุก `Entity` (รวมถึง `snap.Player` และสมาชิกของ `snap.Entities`) มี field ชุดเดียวกัน:
@@ -1007,6 +1037,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | ประเภท ground effect + รัศมีจากเอนทิตี `VisibleServerGroundEffect` — ส่ง address ของ ENTITY; จับคู่ด้วย `TypeId` (`ShockedGround`/`IgnitedGround`/…) แยกแยะ effect ที่ใช้ path เอนทิตีเดียวกัน |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
 | `IsAlive(addr)` | `bool` | Health > 0 |
 | `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |

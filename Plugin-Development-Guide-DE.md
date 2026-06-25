@@ -265,7 +265,37 @@ float wx, wy, wz;
 if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 ```
 
-Ein `Valid`-Flag auf jedem zurückgegebenen Struct erlaubt es Ihnen, „Komponentenadresse war 0 / Lesen fehlgeschlagen“ ohne Exceptions zu behandeln. Wenn Sie das übergeordnete Struct (`Life`, `Mods`, …) bereits haben, greifen Sie direkt auf dessen Felder zu, anstatt den Helfer erneut aufzurufen – der Helfer liest die Komponente jedes Mal neu.
+Ein `Valid`-Flag auf jedem zurückgegebenen Struct erlaubt es Ihnen, „Komponentenadresse war 0 / Lesen fehlgeschlagen” ohne Exceptions zu behandeln. Wenn Sie das übergeordnete Struct (`Life`, `Mods`, …) bereits haben, greifen Sie direkt auf dessen Felder zu, anstatt den Helfer erneut aufzurufen – der Helfer liest die Komponente jedes Mal neu.
+
+**Bodeneffekte unterscheiden** — viele Bodeneffekte teilen sich den einzelnen Entity-Pfad `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`, sodass der Pfad allein nicht zwischen Shocked Ground und Burning Ground unterscheiden kann. `ReadGroundEffect` löst die `GroundEffect`-Komponente der Entity und deren `groundeffects.datc64`-Zeile auf. Übergeben Sie die **Entity-Adresse** (die `GroundEffect`-Komponente ist nicht in `Components` enthalten, daher löst der Host sie für Sie auf — gleiche Konvention wie bei `ReadPathfinding`), und prüfen Sie dann auf `TypeId`, den stabilen, patch-unabhängigen Schlüssel:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L”Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect”) continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> “ShockedGround” / “IgnitedGround” / “CausticCloud” / “ChilledGround” / ...
+    // ge.Radius -> Welteinheiten; zeichnen Sie einen Kreis bei (e.WorldX, e.WorldY, e.WorldZ) mit diesem Radius
+    if (ge.TypeId == “ShockedGround”) {
+        // Hervorhebung gemäß Ihrer Konfiguration (Farbe/Alpha nach ge.TypeId)
+    }
+}
+```
+
+Das `GroundEffect`-Struct:
+
+| Feld | Bedeutung |
+|---|---|
+| `Valid` | `false`, wenn die Entity keine `GroundEffect`-Komponente hat oder das Lesen fehlgeschlagen ist |
+| `TypeId` | `groundeffecttypes`-Id — der stabile Schlüssel zum Abgleichen (z. B. `ShockedGround`) |
+| `Radius` | Effektradius in Welteinheiten; `0`, wenn die Variante ihn nicht setzt |
+| `EndEffect` | Endverhalten: `fadeout` / `close` / `end` |
+| `BuffVisual1` | `buffvisuals`-Id (z. B. `ground_fire_burn_white`); leer, wenn nicht gesetzt |
+| `BuffVisual2` | `buffdefinitions`-Name (z. B. `ground_tar_gold`); leer, wenn nicht gesetzt |
+| `AoFile` | Erster `.ao`/`.aoc`-Visualisierungspfad; leer, wenn keiner vorhanden |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | Rohe Dat-Zeilen-Zeiger (sitzungsstabil) für erweitertes Cross-Referencing |
+
+Die Weltposition des Effekts stammt von der Entity selbst (`Entity.WorldX/Y/Z` oder den `Render`-/`Positioned`-Komponenten) und wird daher nicht auf dem Struct dupliziert. `ReadGroundEffect` liest bei jedem Aufruf neu, daher sollten Sie das Ergebnis pro Scan-Intervall cachen. Es gibt ein ungültiges `GroundEffect` zurück, wenn der Host vor dieser API gebaut wurde (es liegt auf dem append-only Tail von SDK v6 und wird auf Null geprüft).
 
 ### Entity-Felder
 
@@ -1007,6 +1037,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills aus einer `Actor`-Komponente |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Aus Items + Buffs bezogene Stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Über eine `Mods`-Komponente erreichbare Mods |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | Bodeneffekt-Typ + Radius aus einer `VisibleServerGroundEffect`-Entity — ENTITY-Adresse übergeben; auf `TypeId` abgleichen (`ShockedGround`/`IgnitedGround`/…). Unterscheidet Effekte, die sich einen Entity-Pfad teilen |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Komfort-Prozent-Helfer |
 | `IsAlive(addr)` | `bool` | Gesundheit > 0 |
 | `GetItemRarity(addr)` | `int` | Seltenheit aus einer `Mods`-Komponente |

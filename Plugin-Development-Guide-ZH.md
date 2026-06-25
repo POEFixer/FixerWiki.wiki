@@ -267,6 +267,36 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 
 每个返回结构体上的 `Valid` 标志让你无需异常即可处理"组件地址为 0 / 读取失败"的情况。如果你已经获得了父结构体（`Life`、`Mods` 等），请直接访问其字段，而不要再调用辅助函数——辅助函数每次都会重新读取组件。
 
+**区分地面效果** —— 许多地面效果共用同一个实体路径 `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`，因此仅凭路径无法区分「感电地面」和「燃烧地面」。`ReadGroundEffect` 解析该实体的 `GroundEffect` 组件及其 `groundeffects.datc64` 行。传入**实体地址**（`GroundEffect` 组件不在 `Components` 中，宿主会替你解析——与 `ReadPathfinding` 的惯例相同），然后通过 `TypeId` 进行匹配，这是稳定的、与补丁无关的键：
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L"Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect") continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> "ShockedGround" / "IgnitedGround" / "CausticCloud" / "ChilledGround" / ...
+    // ge.Radius -> world units; draw a circle at (e.WorldX, e.WorldY, e.WorldZ) of this radius
+    if (ge.TypeId == "ShockedGround") {
+        // highlight per your config (color/alpha keyed by ge.TypeId)
+    }
+}
+```
+
+`GroundEffect` 结构体：
+
+| 字段 | 含义 |
+|---|---|
+| `Valid` | 若实体没有 `GroundEffect` 组件或读取失败则为 `false` |
+| `TypeId` | `groundeffecttypes` Id —— 用于匹配的稳定键（如 `ShockedGround`） |
+| `Radius` | 效果半径（世界单位）；变体未设置时为 `0` |
+| `EndEffect` | 结束行为：`fadeout` / `close` / `end` |
+| `BuffVisual1` | `buffvisuals` Id（如 `ground_fire_burn_white`）；未设置时为空 |
+| `BuffVisual2` | `buffdefinitions` Name（如 `ground_tar_gold`）；未设置时为空 |
+| `AoFile` | 首个 `.ao`/`.aoc` 视觉路径；无时为空 |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | 原始 dat 行指针（会话内稳定），用于高级交叉引用 |
+
+效果的世界坐标来自实体本身（`Entity.WorldX/Y/Z`，或 `Render`/`Positioned` 组件），因此不在结构体中重复存储。`ReadGroundEffect` 每次调用都会重新读取，请按扫描间隔缓存结果。在此 API 加入之前构建的宿主上，该函数返回无效的 `GroundEffect`（它位于 SDK v6 只增尾部，已做空值检查）。
+
 ### 实体字段
 
 每个 `Entity`（包括 `snap.Player` 以及 `snap.Entities` 中的成员）都携带相同的字段集合：
@@ -1006,6 +1036,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | 来自 `Actor` 组件的技能 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | 物品 + 增益来源的属性 |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | 从 `Mods` 组件可达的词缀 |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | 从 `VisibleServerGroundEffect` 实体读取地面效果类型与半径——传入实体地址；通过 `TypeId`（`ShockedGround`/`IgnitedGround`/…）进行匹配。可区分共用同一实体路径的多种效果 |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | 便捷的百分比辅助函数 |
 | `IsAlive(addr)` | `bool` | Health > 0 |
 | `GetItemRarity(addr)` | `int` | 来自 `Mods` 组件的稀有度 |

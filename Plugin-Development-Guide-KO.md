@@ -267,6 +267,36 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 
 반환되는 모든 구조체에 `Valid` 플래그가 있어 예외 없이 "컴포넌트 주소가 0이었거나 / 읽기 실패" 상황을 처리할 수 있습니다. 이미 상위 구조체(`Life`, `Mods`, …)를 가지고 있다면 헬퍼를 다시 호출하지 말고 그 필드에 직접 접근하세요 — 헬퍼는 매번 컴포넌트를 다시 읽습니다.
 
+**지면 효과 구분** — 많은 지면 효과는 단일 엔티티 경로 `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`를 공유하므로, 경로만으로는 감전된 땅과 불타는 땅을 구분할 수 없습니다. `ReadGroundEffect`는 엔티티의 `GroundEffect` 컴포넌트와 `groundeffects.datc64` 행을 해결합니다. **엔티티 주소**를 전달하세요(`GroundEffect` 컴포넌트는 `Components`에 없으므로, 호스트가 대신 해결해줍니다 — `ReadPathfinding`과 동일한 규칙), 그런 다음 패치에 영향받지 않는 안정적인 키인 `TypeId`로 매칭하세요:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L"Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect") continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> "ShockedGround" / "IgnitedGround" / "CausticCloud" / "ChilledGround" / ...
+    // ge.Radius -> 월드 단위; (e.WorldX, e.WorldY, e.WorldZ)에 이 반경으로 원을 그립니다
+    if (ge.TypeId == "ShockedGround") {
+        // 설정에 따라 강조 표시 (ge.TypeId로 색상/알파 지정)
+    }
+}
+```
+
+`GroundEffect` 구조체:
+
+| 필드 | 의미 |
+|---|---|
+| `Valid` | 엔티티에 `GroundEffect` 컴포넌트가 없거나 읽기에 실패하면 `false` |
+| `TypeId` | `groundeffecttypes` Id — 매칭할 안정적인 키 (예: `ShockedGround`) |
+| `Radius` | 월드 단위 효과 반경; 변형이 미설정이면 `0` |
+| `EndEffect` | 종료 동작: `fadeout` / `close` / `end` |
+| `BuffVisual1` | `buffvisuals` Id (예: `ground_fire_burn_white`); 미설정이면 빈 값 |
+| `BuffVisual2` | `buffdefinitions` Name (예: `ground_tar_gold`); 미설정이면 빈 값 |
+| `AoFile` | 첫 번째 `.ao`/`.aoc` 비주얼 경로; 없으면 빈 값 |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | 원시 dat-행 포인터 (세션 안정적), 고급 크로스-레퍼런스용 |
+
+효과의 월드 위치는 엔티티 자체(`Entity.WorldX/Y/Z` 또는 `Render`/`Positioned` 컴포넌트)에서 가져오므로 구조체에 중복되지 않습니다. `ReadGroundEffect`는 호출할 때마다 다시 읽으므로, 스캔 간격마다 결과를 캐시하세요. 이 API가 도입되기 전에 빌드된 호스트에서는 유효하지 않은 `GroundEffect`를 반환합니다(SDK v6 추가 전용 테일에 있으며 null 체크됨).
+
 ### 엔티티 필드
 
 모든 `Entity`(`snap.Player`와 `snap.Entities`의 멤버 포함)는 동일한 필드 집합을 가집니다.
@@ -1007,6 +1037,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | `VisibleServerGroundEffect` 엔티티에서 지면 효과 유형 + 반경 — 엔티티 주소를 전달; `TypeId`로 매칭 (`ShockedGround`/`IgnitedGround`/…). 하나의 엔티티 경로를 공유하는 효과들을 구분함 |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
 | `IsAlive(addr)` | `bool` | Health > 0 |
 | `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |

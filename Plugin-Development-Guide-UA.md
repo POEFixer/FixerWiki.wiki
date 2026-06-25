@@ -267,6 +267,36 @@ if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 
 Прапорець `Valid` у кожній поверненій структурі дозволяє опрацьовувати випадок «адреса компонента була 0 / читання провалилось» без винятків. Якщо у вас уже є батьківська структура (`Life`, `Mods`, …), звертайтеся до її полів напряму замість повторного виклику хелпера — хелпер читає компонент знову кожного разу.
 
+**Розрізнення наземних ефектів** — багато наземних ефектів мають однаковий шлях сутності `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`, тому за самим шляхом неможливо відрізнити Shocked Ground від Burning Ground. `ReadGroundEffect` розв'язує компонент `GroundEffect` сутності та відповідний рядок `groundeffects.datc64`. Передайте **адресу сутності** (компонент `GroundEffect` відсутній у `Components`, тому хост розв'язує його за вас — та сама конвенція, що й `ReadPathfinding`), а потім зіставляйте за `TypeId` — стабільним, патч-незалежним ключем:
+
+```cpp
+for (const auto& e : snap.Entities) {
+    if (e.Path != L"Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect") continue;
+    PluginSDK::GroundEffect ge = ctx()->Components.ReadGroundEffect(e.Address);
+    if (!ge.Valid) continue;
+    // ge.TypeId -> "ShockedGround" / "IgnitedGround" / "CausticCloud" / "ChilledGround" / ...
+    // ge.Radius -> одиниці світу; намалюйте коло в (e.WorldX, e.WorldY, e.WorldZ) цього радіуса
+    if (ge.TypeId == "ShockedGround") {
+        // підсвітьте відповідно до вашого конфіга (колір/альфа за ge.TypeId)
+    }
+}
+```
+
+Структура `GroundEffect`:
+
+| Поле | Значення |
+|---|---|
+| `Valid` | `false`, якщо у сутності немає компонента `GroundEffect` або читання провалилося |
+| `TypeId` | Id `groundeffecttypes` — стабільний ключ для зіставлення (напр. `ShockedGround`) |
+| `Radius` | Радіус ефекту в одиницях світу; `0`, якщо варіант не задає значення |
+| `EndEffect` | Поведінка завершення: `fadeout` / `close` / `end` |
+| `BuffVisual1` | Id `buffvisuals` (напр. `ground_fire_burn_white`); порожньо, якщо не задано |
+| `BuffVisual2` | Назва `buffdefinitions` (напр. `ground_tar_gold`); порожньо, якщо не задано |
+| `AoFile` | Перший візуальний шлях `.ao`/`.aoc`; порожньо, якщо відсутній |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | Сирі вказівники dat-рядків (стабільні в межах сесії) для поглибленого перехресного зіставлення |
+
+Позиція ефекту у світовому просторі береться з самої сутності (`Entity.WorldX/Y/Z` або компоненти `Render`/`Positioned`), тому вона не дублюється у структурі. `ReadGroundEffect` перечитує дані при кожному виклику — кешуйте результат на інтервал сканування. На хостах, зібраних до цього API, повертає недійсний `GroundEffect` (метод розташований у append-only хвості SDK v6 і перевіряється на null).
+
 ### Поля Entity
 
 Кожна `Entity` (включно зі `snap.Player` і членами `snap.Entities`) несе той самий набір полів:
@@ -1007,6 +1037,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скіли з компонента `Actor` |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Стати з джерелами (предмети + баффи) |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Моди, доступні з компонента `Mods` |
+| `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Моди монстра з компонента `ObjectMagicProperties` (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; виявляйте при спавні, до накладання баффів |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | Тип наземного ефекту + радіус з сутності `VisibleServerGroundEffect` — передайте адресу СУТНОСТІ; зіставляйте за `TypeId` (`ShockedGround`/`IgnitedGround`/…). Розрізняє ефекти, що мають спільний шлях сутності |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Зручні відсоткові хелпери |
 | `IsAlive(addr)` | `bool` | Health > 0 |
 | `GetItemRarity(addr)` | `int` | Рарність з компонента `Mods` |
