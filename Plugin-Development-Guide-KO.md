@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()`는 `const PluginSDK::Context*`를 반환하며, 10개의 서비스를 집합한 것입니다.
+`ctx()`는 `const PluginSDK::Context*`를 반환하며, 14개의 서비스를 집합한 것입니다.
 
 ```cpp
 struct Context {
@@ -149,6 +149,10 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
+    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +172,10 @@ struct Context {
 | `MemoryService`     | RPM primitives — only when no higher-level call fits |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — 맵 피커 친화적 |
+| `FlasksService`     | 생명/마나 플라스크 + 장신구 — 충전, `Usable`, `Active`, 사용당, 모드 수 |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — 호스트가 로드한 poe2scout 가격, 모든 플러그인이 공유 |
+| `RuneshapeService`  | `Runeshapes` / `Rewards` — 해결된 Expedition2Encounter 장치 + 장치별 보상 |
 
 `ctx()`는 호스트가 `OnEnable`을 호출하는 순간부터 `OnDisable`이 반환될 때까지 유효합니다. 핫 리로드나 DLL 언로드 경계를 넘어 `ctx()`를 캐시하지 마세요.
 
@@ -1085,6 +1093,39 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Subscribe(kind, cb)` | `Token` | Generic dispatch |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | One-line subscribe helpers |
 | `Unsubscribe(token)` | — | Manual release (destructor auto-releases anyway) |
+
+### OverlayService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | `EntitiesService.Enumerate`에서 `EntityState::Useless` 엔티티를 수신하도록 선택 |
+| `SetWantsOverlayInput(enable)` | — | 오버레이가 클릭 통과 대신 마우스 클릭을 캡처하도록 요청 |
+
+두 메서드 모두 멱등성이 있으며, 플러그인별로 적용되고, 호스트 + 다른 플러그인과 OR 집계되며, Disable/Unload 시 자동으로 초기화됩니다. 전체 패턴(맵 피커 플러그인의 백그라운드 드로우 리스트 주의사항 포함)은 섹션 13을 참고하세요.
+
+### FlasksService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | 벨트 슬롯별 생명/마나 플라스크 (0=생명, 1=마나); 범위 초과 또는 게임 외 시 `nullopt` |
+| `GetCharm(slot)` | `std::optional<Charm>` | 벨트 슬롯별 장신구 (0..2); 범위 초과 또는 게임 외 시 `nullopt` |
+| `AllFlasks()` | `std::vector<Flask>` | 빈 슬롯 포함 모든 플라스크 슬롯 (`FlaskSlotCount()` 항목) |
+| `AllCharms()` | `std::vector<Charm>` | 빈 슬롯 포함 모든 장신구 슬롯 (`CharmSlotCount()` 항목) |
+| `FlaskSlotCount()` | `int32_t` | 플라스크 슬롯 수 (POE2에서는 2) |
+| `CharmSlotCount()` | `int32_t` | 장신구 슬롯 수 (POE2에서는 3) |
+
+`Flask` / `Charm` 필드 테이블과 `PerUseEffective` 제한에 대해서는 섹션 8("플라스크 & 장신구")을 참고하세요.
+
+### PricesService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | 표시 이름으로 호스트 측 가격 퍼지 조회 (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `GetRates()` | `PriceRates` | 신성한 / 고귀한 → 카오스 변환율 |
+| `GetStatus()` | `PriceStatus` | `loaded` 게이트 + 카테고리별 카운트 (`catsOk` / `catsPending` / `catsFailed`) |
+
+### RuneshapeService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | 모든 해결된 Expedition2Encounter 장치 (id, color, anchor, `bestIndex`) |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | 장치별 보상 슬롯, 각각 Prices 서비스를 통해 가격 책정 |
 
 ---
 

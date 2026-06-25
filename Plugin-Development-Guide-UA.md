@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` повертає `const PluginSDK::Context*`, агрегацію з 10 сервісів:
+`ctx()` повертає `const PluginSDK::Context*`, агрегацію з 14 сервісів:
 
 ```cpp
 struct Context {
@@ -149,6 +149,10 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
+    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +172,10 @@ struct Context {
 | `MemoryService`     | RPM-примітиви — лише коли немає відповідного виклику вищого рівня |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — зручно для плагінів вибору на мапі |
+| `FlasksService`     | Колби life/mana + чарми — заряди, `Usable`, `Active`, on-use, кількість модів |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ціни poe2scout, завантажені хостом, спільні для всіх плагінів |
+| `RuneshapeService`  | `Runeshapes` / `Rewards` — вирішені пристрої Expedition2Encounter + нагороди на пристрій |
 
 `ctx()` дійсний з моменту виклику хостом `OnEnable` до повернення `OnDisable`. Не кешуйте `ctx()` через межі hot-reload або вивантаження DLL.
 
@@ -1085,6 +1093,39 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Subscribe(kind, cb)` | `Token` | Загальний диспетч |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | Однорядкові хелпери підписки |
 | `Unsubscribe(token)` | — | Ручне звільнення (деструктор все одно звільняє автоматично) |
+
+### OverlayService
+| Метод | Повертає | Призначення |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | Увімкнути отримання сутностей `EntityState::Useless` у `EntitiesService.Enumerate` |
+| `SetWantsOverlayInput(enable)` | — | Запросити в оверлея захоплення кліків миші замість режиму click-through |
+
+Обидва ідемпотентні, дія на рівні плагіна, OR-агрегація з хостом і іншими плагінами, автоматично скидаються при Disable/Unload. Дивіться розділ 13 для повного патерну (включаючи застереження щодо background-draw-list для плагінів вибору на мапі).
+
+### FlasksService
+| Метод | Повертає | Призначення |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | Колба life/mana за слотом пояса (0=life, 1=mana); `nullopt` за межами або не в грі |
+| `GetCharm(slot)` | `std::optional<Charm>` | Чарм за слотом пояса (0..2); `nullopt` за межами або не в грі |
+| `AllFlasks()` | `std::vector<Flask>` | Усі слоти колб включно з порожніми (записи `FlaskSlotCount()`) |
+| `AllCharms()` | `std::vector<Charm>` | Усі слоти чармів включно з порожніми (записи `CharmSlotCount()`) |
+| `FlaskSlotCount()` | `int32_t` | Кількість слотів колб (2 у POE2) |
+| `CharmSlotCount()` | `int32_t` | Кількість слотів чармів (3 у POE2) |
+
+Дивіться розділ 8 ("Flasks & charms") для таблиць полів `Flask` / `Charm` та обмеження `PerUseEffective`.
+
+### PricesService
+| Метод | Повертає | Призначення |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | Нечіткий пошук ціни з боку хоста за відображуваним ім'ям (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `GetRates()` | `PriceRates` | Курси конвертації Divine / Exalted → Chaos |
+| `GetStatus()` | `PriceStatus` | Шлюз `loaded` + кількість за категоріями (`catsOk` / `catsPending` / `catsFailed`) |
+
+### RuneshapeService
+| Метод | Повертає | Призначення |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | Усі вирішені пристрої Expedition2Encounter (id, колір, якір, `bestIndex`) |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | Слоти нагород на пристрій, кожен оцінений через сервіс Prices |
 
 ---
 

@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` คืนค่า `const PluginSDK::Context*` ซึ่งเป็นการรวมของบริการทั้ง 10:
+`ctx()` คืนค่า `const PluginSDK::Context*` ซึ่งเป็นการรวมของบริการทั้ง 14:
 
 ```cpp
 struct Context {
@@ -149,6 +149,10 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
+    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +172,10 @@ struct Context {
 | `MemoryService`     | RPM primitives — only when no higher-level call fits |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — เป็นมิตรกับ map-picker |
+| `FlasksService`     | ขวด life/mana + charm — charges, `Usable`, `Active`, การใช้ต่อครั้ง, จำนวน mod |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ราคา poe2scout ที่โหลดโดยโฮสต์ แชร์กับทุกปลั๊กอิน |
+| `RuneshapeService`  | `Runeshapes` / `Rewards` — อุปกรณ์ Expedition2Encounter ที่แก้ไขแล้ว + รางวัลต่ออุปกรณ์ |
 
 `ctx()` ใช้งานได้ตั้งแต่วินาทีที่โฮสต์เรียก `OnEnable` จนกระทั่ง `OnDisable` คืนค่ากลับ ห้าม cache `ctx()` ข้ามการ hot-reload หรือขอบเขตการ unload DLL
 
@@ -1085,6 +1093,39 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Subscribe(kind, cb)` | `Token` | Generic dispatch |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | One-line subscribe helpers |
 | `Unsubscribe(token)` | — | Manual release (destructor auto-releases anyway) |
+
+### OverlayService
+| Method | Returns | Purpose |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | เลือกรับ entity ที่มีสถานะ `EntityState::Useless` ใน `EntitiesService.Enumerate` |
+| `SetWantsOverlayInput(enable)` | — | ขอให้ overlay รับ mouse click แทนที่จะเป็น click-through |
+
+ทั้งคู่เป็น idempotent ต่อปลั๊กอิน รวมกันด้วย OR กับโฮสต์และปลั๊กอินอื่น ๆ และล้างอัตโนมัติเมื่อ Disable/Unload ดูส่วนที่ 13 สำหรับรูปแบบเต็ม (รวมถึงข้อควรระวัง background-draw-list สำหรับปลั๊กอิน map-picker)
+
+### FlasksService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | ขวด life/mana ตาม belt slot (0=life, 1=mana); `nullopt` หากอยู่นอกช่วงหรือไม่ได้อยู่ในเกม |
+| `GetCharm(slot)` | `std::optional<Charm>` | Charm ตาม belt slot (0..2); `nullopt` หากอยู่นอกช่วงหรือไม่ได้อยู่ในเกม |
+| `AllFlasks()` | `std::vector<Flask>` | ทุก flask slot รวมถึงที่ว่าง (รายการ `FlaskSlotCount()`) |
+| `AllCharms()` | `std::vector<Charm>` | ทุก charm slot รวมถึงที่ว่าง (รายการ `CharmSlotCount()`) |
+| `FlaskSlotCount()` | `int32_t` | จำนวน flask slot (2 ใน POE2) |
+| `CharmSlotCount()` | `int32_t` | จำนวน charm slot (3 ใน POE2) |
+
+ดูส่วนที่ 8 ("Flasks & charms") สำหรับตาราง field ของ `Flask` / `Charm` และข้อจำกัดของ `PerUseEffective`
+
+### PricesService
+| Method | Returns | Purpose |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | ค้นหาราคา fuzzy ฝั่งโฮสต์ตามชื่อที่แสดง (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `GetRates()` | `PriceRates` | อัตราแปลง Divine / Exalted → Chaos |
+| `GetStatus()` | `PriceStatus` | ตัวควบคุม `loaded` + จำนวนต่อหมวดหมู่ (`catsOk` / `catsPending` / `catsFailed`) |
+
+### RuneshapeService
+| Method | Returns | Purpose |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | อุปกรณ์ Expedition2Encounter ที่แก้ไขแล้วทั้งหมด (id, color, anchor, `bestIndex`) |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | slot รางวัลต่ออุปกรณ์ โดยแต่ละ slot ถูกตีราคาผ่าน Prices service |
 
 ---
 

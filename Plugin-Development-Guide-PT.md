@@ -135,7 +135,7 @@ O host também chama `GetSDKVersion()` (definido na base, NÃO sobrescreva) imed
 
 ## 5. O Context
 
-`ctx()` retorna `const PluginSDK::Context*`, um agregado de 10 serviços:
+`ctx()` retorna `const PluginSDK::Context*`, um agregado de 14 serviços:
 
 ```cpp
 struct Context {
@@ -149,6 +149,10 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
+    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +172,10 @@ Em resumo — para que serve cada serviço:
 | `MemoryService`     | Primitivas RPM — apenas quando nenhuma chamada de alto nível serve |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — amigável para plugins de seleção de mapa |
+| `FlasksService`     | Frascos de vida/mana + amuletos — cargas, `Usable`, `Active`, por uso, contagem de mods |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — preços poe2scout carregados pelo host, compartilhados por todos os plugins |
+| `RuneshapeService`  | `Runeshapes` / `Rewards` — dispositivos Expedition2Encounter resolvidos + recompensas por dispositivo |
 
 `ctx()` é válido a partir do momento em que o host chama `OnEnable` até `OnDisable` retornar. Não armazene `ctx()` em cache através de hot-reloads ou limites de descarregamento de DLL.
 
@@ -1085,6 +1093,39 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 | `Subscribe(kind, cb)` | `Token` | Dispatch genérico |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | Helpers de inscrição em uma linha |
 | `Unsubscribe(token)` | — | Liberação manual (o destrutor libera automaticamente de qualquer forma) |
+
+### OverlayService
+| Método | Retorna | Propósito |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | Opta por receber entidades `EntityState::Useless` em `EntitiesService.Enumerate` |
+| `SetWantsOverlayInput(enable)` | — | Solicita ao overlay que capture cliques do mouse em vez de ser click-through |
+
+Ambos são idempotentes, por plugin, agregados por OR com o host + outros plugins, e limpos automaticamente no Disable/Unload. Veja a seção 13 para o padrão completo (incluindo a ressalva da background-draw-list para plugins de seleção de mapa).
+
+### FlasksService
+| Método | Retorna | Propósito |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | Frasco de vida/mana por slot do cinto (0=vida, 1=mana); `nullopt` fora do intervalo ou fora do jogo |
+| `GetCharm(slot)` | `std::optional<Charm>` | Amuleto por slot do cinto (0..2); `nullopt` fora do intervalo ou fora do jogo |
+| `AllFlasks()` | `std::vector<Flask>` | Todos os slots de frasco incluindo vazios (entradas `FlaskSlotCount()`) |
+| `AllCharms()` | `std::vector<Charm>` | Todos os slots de amuleto incluindo vazios (entradas `CharmSlotCount()`) |
+| `FlaskSlotCount()` | `int32_t` | Número de slots de frasco (2 no POE2) |
+| `CharmSlotCount()` | `int32_t` | Número de slots de amuleto (3 no POE2) |
+
+Veja a seção 8 ("Frascos & amuletos") para as tabelas de campos de `Flask` / `Charm` e a limitação do `PerUseEffective`.
+
+### PricesService
+| Método | Retorna | Propósito |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | Busca de preço fuzzy pelo lado do host por nome de exibição (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `GetRates()` | `PriceRates` | Taxas de conversão Divino / Exaltado → Caos |
+| `GetStatus()` | `PriceStatus` | Gate `loaded` + contagens por categoria (`catsOk` / `catsPending` / `catsFailed`) |
+
+### RuneshapeService
+| Método | Retorna | Propósito |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | Todos os dispositivos Expedition2Encounter resolvidos (id, cor, âncora, `bestIndex`) |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | Slots de recompensa por dispositivo, cada um com preço via o serviço Prices |
 
 ---
 

@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context 上下文
 
-`ctx()` 返回 `const PluginSDK::Context*`，这是 10 个服务的聚合体：
+`ctx()` 返回 `const PluginSDK::Context*`，这是 14 个服务的聚合体：
 
 ```cpp
 struct Context {
@@ -149,6 +149,10 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
+    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +172,10 @@ struct Context {
 | `MemoryService`     | RPM 原语——只在没有更高层调用时使用 |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput`——地图拾取器友好 |
+| `FlasksService`     | 生命/魔力药瓶 + 护符——充能数、`Usable`、`Active`、每次使用量、词缀数量 |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus`——宿主加载的 poe2scout 价格，所有插件共享 |
+| `RuneshapeService`  | `Runeshapes` / `Rewards`——已解析的 Expedition2Encounter 设备及每设备奖励 |
 
 `ctx()` 从宿主调用 `OnEnable` 起到 `OnDisable` 返回之前一直有效。不要在热重载或 DLL 卸载边界之间缓存 `ctx()`。
 
@@ -1084,6 +1092,39 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Subscribe(kind, cb)` | `Token` | 通用分发 |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 一行式订阅辅助 |
 | `Unsubscribe(token)` | — | 手动释放（析构函数也会自动释放） |
+
+### OverlayService
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | 选择接收 `EntitiesService.Enumerate` 中的 `EntityState::Useless` 实体 |
+| `SetWantsOverlayInput(enable)` | — | 请求叠加层捕获鼠标点击而非穿透 |
+
+两者均为幂等操作，按插件隔离，与宿主及其他插件进行 OR 聚合，在 Disable/Unload 时自动清除。完整模式（包括地图拾取器插件的背景绘制列表注意事项）见第 13 节。
+
+### FlasksService
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | 按腰带槽位获取生命/魔力药瓶（0=生命，1=魔力）；超出范围或不在游戏中返回 `nullopt` |
+| `GetCharm(slot)` | `std::optional<Charm>` | 按腰带槽位获取护符（0..2）；超出范围或不在游戏中返回 `nullopt` |
+| `AllFlasks()` | `std::vector<Flask>` | 所有药瓶槽位，包含空槽（`FlaskSlotCount()` 个条目） |
+| `AllCharms()` | `std::vector<Charm>` | 所有护符槽位，包含空槽（`CharmSlotCount()` 个条目） |
+| `FlaskSlotCount()` | `int32_t` | 药瓶槽位数量（POE2 为 2） |
+| `CharmSlotCount()` | `int32_t` | 护符槽位数量（POE2 为 3） |
+
+`Flask` / `Charm` 字段表及 `PerUseEffective` 限制说明见第 8 节（"Flasks & charms"）。
+
+### PricesService
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | 按显示名称进行宿主端模糊价格查找（`found`、`chaos`、`divine`、`exalt`、`category`） |
+| `GetRates()` | `PriceRates` | 神圣石 / 崇高石 → 混沌石汇率 |
+| `GetStatus()` | `PriceStatus` | `loaded` 门控 + 各分类计数（`catsOk` / `catsPending` / `catsFailed`） |
+
+### RuneshapeService
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | 所有已解析的 Expedition2Encounter 设备（id、颜色、锚点、`bestIndex`） |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | 每台设备的奖励槽位，各槽位通过 Prices 服务定价 |
 
 ---
 

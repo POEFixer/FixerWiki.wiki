@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()`は`const PluginSDK::Context*`を返し、10個のサービスの集合体です。
+`ctx()`は`const PluginSDK::Context*`を返し、14個のサービスの集合体です。
 
 ```cpp
 struct Context {
@@ -149,6 +149,10 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
+    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -168,6 +172,10 @@ struct Context {
 | `MemoryService`     | RPMプリミティブ — 上位APIが該当しない場合のみ |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — マップピッカー対応 |
+| `FlasksService`     | ライフ/マナフラスコ + チャーム — チャージ数、`Usable`、`Active`、使用あたり、Mod数 |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ホストが読み込むpoe2scoutの価格、全プラグイン共有 |
+| `RuneshapeService`  | `Runeshapes` / `Rewards` — 解決済みのExpedition2Encounterデバイス + デバイスごとの報酬 |
 
 `ctx()`はホストが`OnEnable`を呼んだ瞬間から`OnDisable`が戻るまで有効です。ホットリロードやDLLアンロード境界をまたいで`ctx()`をキャッシュしないでください。
 
@@ -1085,6 +1093,39 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Subscribe(kind, cb)` | `Token` | 汎用ディスパッチ |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 1行で書ける購読ヘルパー |
 | `Unsubscribe(token)` | — | 手動解放 (デストラクタが自動解放) |
+
+### OverlayService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `SetIncludeSleepingEntities(enable)` | — | `EntitiesService.Enumerate`で`EntityState::Useless`のエンティティも受け取るようにオプトイン |
+| `SetWantsOverlayInput(enable)` | — | クリックスルーの代わりに、オーバーレイがマウスクリックをキャプチャするよう要求 |
+
+両メソッドは冪等であり、プラグインごとに管理され、ホストおよび他プラグインとOR集約され、Disable/Unload時に自動クリアされます。セクション13でフルパターン（マップピッカープラグイン向けのバックグラウンドDrawListに関する注意事項を含む）を参照してください。
+
+### FlasksService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `GetFlask(slot)` | `std::optional<Flask>` | ベルトスロットのライフ/マナフラスコ (0=ライフ, 1=マナ)。範囲外またはゲーム外では`nullopt` |
+| `GetCharm(slot)` | `std::optional<Charm>` | ベルトスロットのチャーム (0..2)。範囲外またはゲーム外では`nullopt` |
+| `AllFlasks()` | `std::vector<Flask>` | 空スロットを含む全フラスコスロット (`FlaskSlotCount()`件) |
+| `AllCharms()` | `std::vector<Charm>` | 空スロットを含む全チャームスロット (`CharmSlotCount()`件) |
+| `FlaskSlotCount()` | `int32_t` | フラスコスロット数 (POE2では2) |
+| `CharmSlotCount()` | `int32_t` | チャームスロット数 (POE2では3) |
+
+セクション8（「フラスコとチャーム」）で`Flask` / `Charm`のフィールド表と`PerUseEffective`の制限を参照してください。
+
+### PricesService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `LookupPrice(name)` | `PriceResult` | 表示名によるファジーホスト側価格検索 (`found`、`chaos`、`divine`、`exalt`、`category`) |
+| `GetRates()` | `PriceRates` | Divine / Exalted → Chaos変換レート |
+| `GetStatus()` | `PriceStatus` | `loaded`ゲート + カテゴリごとのカウント (`catsOk` / `catsPending` / `catsFailed`) |
+
+### RuneshapeService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `Runeshapes()` | `std::vector<Runeshape>` | 解決済みの全Expedition2Encounterデバイス (id, color, anchor, `bestIndex`) |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | デバイスごとの報酬スロット。各スロットはPricesサービスで価格付け |
 
 ---
 
