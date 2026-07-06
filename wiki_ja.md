@@ -34,7 +34,7 @@ POEFixerのドキュメントへようこそ。以下では、インターフェ
 
 ## 2. Trade Cookies
 
-取引リクエストは、ユーザー提供の`POESESSID`と`cf_clearance`Cookieを使用して`tls-client`ライブラリ経由で送信されます。**Configuration → Settings → Trade Cookies**で設定してください — 手順については[Trade-Cookies](Trade-Cookies)を参照してください。または[Trade-Bridge](Trade-Bridge)に切り替えることもできます：無料のブラウザ拡張機能がトレードサイトの作業をすべて行い（Cookie不要）、POEFixerはゲーム内での購入のみを担当します — 公開されたAPIに対して独自の拡張機能を作成することも可能です。
+取引リクエストは、ユーザー提供の`POESESSID`と`cf_clearance`Cookieを使用して`tls-client`ライブラリ経由で送信されます。**Configuration → Settings → Trade Cookies**で設定してください — 手順については[Trade-Cookies](Trade-Cookies-JA)を参照してください。または[Trade-Bridge](Trade-Bridge-JA)に切り替えることもできます：無料のブラウザ拡張機能がトレードサイトの作業をすべて行い（Cookie不要）、POEFixerはゲーム内での購入のみを担当します — 公開されたAPIに対して独自の拡張機能を作成することも可能です。
 
 ---
 
@@ -91,7 +91,7 @@ POEFixerのドキュメントへようこそ。以下では、インターフェ
 
 > **注意：** アクティブライブ検索と手動購入は排他的です — 同じ接続で同時に両方を実行することはできません。試みた場合、競合を説明する警告モーダルが表示されます。
 
-> **ブラウザ拡張機能**モードでは、手動購入は拡張機能を介して実行されます（同じアイテム数、フィルター、使用限度額、Auto-Stash）— [Trade-Bridge](Trade-Bridge)を参照してください。
+> **ブラウザ拡張機能**モードでは、手動購入は拡張機能を介して実行されます（同じアイテム数、フィルター、使用限度額、Auto-Stash）— [Trade-Bridge](Trade-Bridge-JA)を参照してください。
 
 ### グローバルコントロール
 
@@ -258,7 +258,7 @@ POEFixerのドキュメントへようこそ。以下では、インターフェ
 
 ### Trade Cookies
 
-取引リクエストは、ユーザー提供の`POESESSID`と`cf_clearance`Cookieを使用して`tls-client`ライブラリ経由で送信されます。これらを取得して貼り付ける手順については、[Trade-Cookies](Trade-Cookies)を参照してください。
+取引リクエストは、ユーザー提供の`POESESSID`と`cf_clearance`Cookieを使用して`tls-client`ライブラリ経由で送信されます。これらを取得して貼り付ける手順については、[Trade-Cookies](Trade-Cookies-JA)を参照してください。
 
 - **POESESSID：** ログイン済みのpathofexile.comセッショントークン。📋 **Paste**ボタンをクリックして設定します。
 - **cf_clearance：** Cloudflareアンチボットクリアランスクッキー。📋 **Paste**ボタンをクリックして設定します。

@@ -34,7 +34,7 @@ POEFixer 문서에 오신 것을 환영합니다. 아래는 인터페이스 탭�
 
 ## 2. Trade Cookies
 
-거래 요청은 사용자가 제공한 `POESESSID` 및 `cf_clearance` 쿠키를 사용하여 `tls-client` 라이브러리를 통해 전송됩니다. **Configuration → Settings → Trade Cookies**에서 설정하세요 — 단계별 안내는 [Trade-Cookies](Trade-Cookies)를 참조하세요. 또는 [Trade-Bridge](Trade-Bridge)로 전환할 수 있습니다: 무료 브라우저 확장 프로그램이 모든 거래 사이트 작업을 처리하고(쿠키 불필요) POEFixer는 게임 내 구매만 담당합니다 — 문서화된 API를 기반으로 자체 확장 프로그램을 만들 수도 있습니다.
+거래 요청은 사용자가 제공한 `POESESSID` 및 `cf_clearance` 쿠키를 사용하여 `tls-client` 라이브러리를 통해 전송됩니다. **Configuration → Settings → Trade Cookies**에서 설정하세요 — 단계별 안내는 [Trade-Cookies](Trade-Cookies-KO)를 참조하세요. 또는 [Trade-Bridge](Trade-Bridge-KO)로 전환할 수 있습니다: 무료 브라우저 확장 프로그램이 모든 거래 사이트 작업을 처리하고(쿠키 불필요) POEFixer는 게임 내 구매만 담당합니다 — 문서화된 API를 기반으로 자체 확장 프로그램을 만들 수도 있습니다.
 
 ---
 
@@ -91,7 +91,7 @@ POEFixer 문서에 오신 것을 환영합니다. 아래는 인터페이스 탭�
 
 > **참고:** 활성 실시간 검색과 수동 구매는 상호 배타적입니다 — 같은 연결에서 동시에 실행할 수 없습니다. 시도하면 충돌을 설명하는 경고 모달이 표시됩니다.
 
-> **브라우저 확장** 모드에서는 수동 구매가 확장 프로그램을 통해 실행됩니다(동일한 아이템 수, 필터, 지출 한도, 자동 보관) — [Trade-Bridge](Trade-Bridge)를 참조하세요.
+> **브라우저 확장** 모드에서는 수동 구매가 확장 프로그램을 통해 실행됩니다(동일한 아이템 수, 필터, 지출 한도, 자동 보관) — [Trade-Bridge](Trade-Bridge-KO)를 참조하세요.
 
 ### 전역 컨트롤
 
@@ -258,7 +258,7 @@ POEFixer 문서에 오신 것을 환영합니다. 아래는 인터페이스 탭�
 
 ### Trade Cookies
 
-거래 요청은 사용자가 제공한 `POESESSID` 및 `cf_clearance` 쿠키를 사용하여 `tls-client` 라이브러리를 통해 전송됩니다. 가져오고 붙여넣는 방법에 대한 단계별 안내는 [Trade-Cookies](Trade-Cookies)를 참조하세요.
+거래 요청은 사용자가 제공한 `POESESSID` 및 `cf_clearance` 쿠키를 사용하여 `tls-client` 라이브러리를 통해 전송됩니다. 가져오고 붙여넣는 방법에 대한 단계별 안내는 [Trade-Cookies](Trade-Cookies-KO)를 참조하세요.
 
 - **POESESSID:** 로그인된 pathofexile.com 세션 토큰. 설정하려면 📋 **Paste** 버튼을 클릭하세요.
 - **cf_clearance:** Cloudflare 안티봇 클리어런스 쿠키. 설정하려면 📋 **Paste** 버튼을 클릭하세요.

@@ -34,7 +34,7 @@ Der Server kann wichtige Ankündigungen senden (Wartungsarbeiten, Warnungen usw.
 
 ## 2. Trade Cookies
 
-Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Stellen Sie diese in **Configuration → Settings → Trade Cookies** ein — siehe [Trade-Cookies](Trade-Cookies) für die Schritt-für-Schritt-Anleitung. Oder wechseln Sie zur [Trade-Bridge](Trade-Bridge): Eine kostenlose Browser-Erweiterung erledigt die gesamte Arbeit auf der Handelsseite (keine Cookies nötig), und POEFixer kauft nur im Spiel — Sie können auch Ihre eigene Erweiterung gegen die dokumentierte API erstellen.
+Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Stellen Sie diese in **Configuration → Settings → Trade Cookies** ein — siehe [Trade-Cookies](Trade-Cookies-DE) für die Schritt-für-Schritt-Anleitung. Oder wechseln Sie zur [Trade-Bridge](Trade-Bridge-DE): Eine kostenlose Browser-Erweiterung erledigt die gesamte Arbeit auf der Handelsseite (keine Cookies nötig), und POEFixer kauft nur im Spiel — Sie können auch Ihre eigene Erweiterung gegen die dokumentierte API erstellen.
 
 ---
 
@@ -91,7 +91,7 @@ Benutzergesteuerter Massenkauf über eine Such-URL. Klicken Sie auf das **Einkau
 
 > **Hinweis:** Aktive Live-Suche und Manueller Kauf schließen sich gegenseitig aus — Sie können nicht beide gleichzeitig auf derselben Verbindung ausführen. Wenn Sie es versuchen, erklärt ein Warnfenster den Konflikt.
 
-> Im Modus **Browser-Erweiterung** läuft der Manuelle Kauf über die Erweiterung (gleiche Artikelanzahl, Filter, Ausgabenlimits, Auto-Stash) — siehe [Trade-Bridge](Trade-Bridge).
+> Im Modus **Browser-Erweiterung** läuft der Manuelle Kauf über die Erweiterung (gleiche Artikelanzahl, Filter, Ausgabenlimits, Auto-Stash) — siehe [Trade-Bridge](Trade-Bridge-DE).
 
 ### Globale Steuerung
 
@@ -258,7 +258,7 @@ Wählen Sie, wie die Anwendung Daten vom Spiel-Client liest.
 
 ### Trade Cookies
 
-Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Siehe [Trade-Cookies](Trade-Cookies) für die Schritt-für-Schritt-Anleitung zum Abrufen und Einfügen.
+Handelsanfragen werden über die `tls-client`-Bibliothek mit den vom Benutzer bereitgestellten Cookies `POESESSID` und `cf_clearance` gesendet. Siehe [Trade-Cookies](Trade-Cookies-DE) für die Schritt-für-Schritt-Anleitung zum Abrufen und Einfügen.
 
 - **POESESSID:** Ihr eingeloggter pathofexile.com-Sitzungstoken. Klicken Sie auf 📋 **Paste** zum Setzen.
 - **cf_clearance:** Cloudflare-Anti-Bot-Clearance-Cookie. Klicken Sie auf 📋 **Paste** zum Setzen.

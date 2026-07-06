@@ -34,7 +34,7 @@
 
 ## 2. Trade Cookies
 
-คำขอเทรดจะส่งผ่านไลบรารี `tls-client` โดยใช้ cookies `POESESSID` และ `cf_clearance` ที่ผู้ใช้กำหนด ตั้งค่าใน **Configuration → Settings → Trade Cookies** — ดู [Trade-Cookies](Trade-Cookies) สำหรับขั้นตอนทีละขั้น หรือเปลี่ยนไปใช้ [Trade-Bridge](Trade-Bridge): ส่วนขยายเบราว์เซอร์ฟรีที่จัดการงานบนเว็บไซต์ซื้อขายทั้งหมด (ไม่ต้องใช้ cookies) และ POEFixer ทำหน้าที่เพียงซื้อในเกมเท่านั้น — คุณยังสามารถสร้างส่วนขยายของคุณเองโดยใช้ API ที่มีเอกสารประกอบของมันได้
+คำขอเทรดจะส่งผ่านไลบรารี `tls-client` โดยใช้ cookies `POESESSID` และ `cf_clearance` ที่ผู้ใช้กำหนด ตั้งค่าใน **Configuration → Settings → Trade Cookies** — ดู [Trade-Cookies](Trade-Cookies-TH) สำหรับขั้นตอนทีละขั้น หรือเปลี่ยนไปใช้ [Trade-Bridge](Trade-Bridge-TH): ส่วนขยายเบราว์เซอร์ฟรีที่จัดการงานบนเว็บไซต์ซื้อขายทั้งหมด (ไม่ต้องใช้ cookies) และ POEFixer ทำหน้าที่เพียงซื้อในเกมเท่านั้น — คุณยังสามารถสร้างส่วนขยายของคุณเองโดยใช้ API ที่มีเอกสารประกอบของมันได้
 
 ---
 
@@ -91,7 +91,7 @@
 
 > **หมายเหตุ:** การค้นหาแบบเรียลไทม์และการซื้อด้วยตนเองไม่สามารถทำงานพร้อมกันได้ — คุณไม่สามารถเรียกใช้ทั้งสองอย่างพร้อมกันบนการเชื่อมต่อเดียวกัน หากคุณลองทำ จะมีหน้าต่างเตือนอธิบายข้อขัดแย้ง
 
-> ในโหมด **Browser extension** การซื้อด้วยตนเองจะทำงานผ่านส่วนขยาย (จำนวนไอเทม ตัวกรอง วงเงินใช้จ่าย และ Auto-Stash เหมือนกัน) — ดู [Trade-Bridge](Trade-Bridge)
+> ในโหมด **Browser extension** การซื้อด้วยตนเองจะทำงานผ่านส่วนขยาย (จำนวนไอเทม ตัวกรอง วงเงินใช้จ่าย และ Auto-Stash เหมือนกัน) — ดู [Trade-Bridge](Trade-Bridge-TH)
 
 ### การควบคุมส่วนกลาง
 
@@ -258,7 +258,7 @@
 
 ### Trade Cookies
 
-คำขอเทรดจะส่งผ่านไลบรารี `tls-client` โดยใช้ cookies `POESESSID` และ `cf_clearance` ที่ผู้ใช้กำหนด ดู [Trade-Cookies](Trade-Cookies) สำหรับขั้นตอนทีละขั้นในการรับและวาง cookies
+คำขอเทรดจะส่งผ่านไลบรารี `tls-client` โดยใช้ cookies `POESESSID` และ `cf_clearance` ที่ผู้ใช้กำหนด ดู [Trade-Cookies](Trade-Cookies-TH) สำหรับขั้นตอนทีละขั้นในการรับและวาง cookies
 
 - **POESESSID:** โทเค็นเซสชันที่ล็อกอินของคุณบน pathofexile.com คลิกปุ่ม 📋 **Paste** เพื่อตั้งค่า
 - **cf_clearance:** cookie อนุญาตป้องกันบอทของ Cloudflare คลิกปุ่ม 📋 **Paste** เพื่อตั้งค่า

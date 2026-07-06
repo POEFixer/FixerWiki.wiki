@@ -78,13 +78,13 @@ Everything is controlled from **POEFixer** — the extension popup only sets the
 1. In POEFixer: Configuration → Trade → Data source = **Browser extension**, set the **Port**, click **Start bridge**.
 2. In the extension popup, confirm **Host: connected** and the same **Port**.
 3. Log in to the trade site in the same browser.
-4. In POEFixer's **Trade Links** (Connections tab) add your trade2 search URLs and press **Play** — the search is pushed to the extension and runs there; **Stop** removes it.
+4. In POEFixer's **Trade Links** (Connections tab) add your trade2 search URLs and press **Play** — the search is pushed to the extension and runs there; **Stop** removes it. If the extension is not connected yet, **Play** opens a helper dialog instead: start the bridge right from it, or jump to Configuration → Trade for install help.
 5. Set behavior in POEFixer (Configuration → Trade): **Force teleport**, **Item is in demand → teleport anyway**, **Rate limiting** — POEFixer pushes these to the extension, which just obeys.
 6. When a listing matches, the extension whispers and POEFixer buys in-game. **All extension activity appears in POEFixer's Logs** (category *Trade*).
 
 > **Reliable live feed (automatic):** for each active search the extension **opens a pinned background tab** to the trade page and connects the live WebSocket *inside that page* (correct Origin + your session cookies — exactly like the site does). Just stay logged in to the trade site; you don't open Live Search manually. The Trade Link shows **Connecting…** until the live WS is up, then **Live**. Closing that pinned tab stops the search.
 
-> **Manual Buy (buy a search in bulk, now):** instead of waiting for live listings, press the **Shopping Cart** icon on any Trade Link to bulk-buy immediately. The extension fetches the cheapest matching listings for that search (up to the **item count** you set, honoring that link's **currency filters**), groups them by seller, and whispers + buys each through POEFixer — applying the same **spend limits** and **auto-stash**, with a single return to hideout at the end. Manual Buy and live search (**Play**) are mutually exclusive: stop your live searches before starting a Manual Buy, and vice-versa. The cart button is enabled only while the extension is connected.
+> **Manual Buy (buy a search in bulk, now):** instead of waiting for live listings, press the **Shopping Cart** icon on any Trade Link to bulk-buy immediately. The extension fetches the cheapest matching listings for that search (up to the **item count** you set, honoring that link's **currency filters**), groups them by seller, and whispers + buys each through POEFixer — applying the same **spend limits** and **auto-stash**, with a single return to hideout at the end. Manual Buy and live search (**Play**) are mutually exclusive: stop your live searches before starting a Manual Buy, and vice-versa. If the extension is not connected, pressing the cart opens the same helper dialog as **Play** (start the bridge / open install settings).
 
 ---
 

@@ -34,7 +34,7 @@
 
 ## 2. Trade Cookies
 
-交易请求通过 `tls-client` 库使用用户提供的 `POESESSID` 和 `cf_clearance` cookies 发送。在 **Configuration → Settings → Trade Cookies** 中设置它们 — 请参阅 [Trade-Cookies](Trade-Cookies) 获取分步指南。或者切换到 [Trade-Bridge](Trade-Bridge)：一个免费的浏览器扩展会完成所有交易网站的工作（无需 cookies），而 POEFixer 只负责在游戏内购买 — 您也可以根据其文档化的 API 构建自己的扩展。
+交易请求通过 `tls-client` 库使用用户提供的 `POESESSID` 和 `cf_clearance` cookies 发送。在 **Configuration → Settings → Trade Cookies** 中设置它们 — 请参阅 [Trade-Cookies](Trade-Cookies-ZH) 获取分步指南。或者切换到 [Trade-Bridge](Trade-Bridge-ZH)：一个免费的浏览器扩展会完成所有交易网站的工作（无需 cookies），而 POEFixer 只负责在游戏内购买 — 您也可以根据其文档化的 API 构建自己的扩展。
 
 ---
 
@@ -91,7 +91,7 @@
 
 > **注意：** 主动实时搜索和手动购买互斥 — 您不能在同一连接上同时运行两者。如果您尝试这样做，将出现一个警告模态框解释冲突。
 
-> 在**浏览器扩展**模式下，手动购买通过扩展运行（相同的物品数量、过滤器、消费限额、自动存仓）— 请参阅 [Trade-Bridge](Trade-Bridge)。
+> 在**浏览器扩展**模式下，手动购买通过扩展运行（相同的物品数量、过滤器、消费限额、自动存仓）— 请参阅 [Trade-Bridge](Trade-Bridge-ZH)。
 
 ### 全局控制
 
@@ -258,7 +258,7 @@
 
 ### Trade Cookies
 
-交易请求通过 `tls-client` 库使用用户提供的 `POESESSID` 和 `cf_clearance` cookies 发送。请参阅 [Trade-Cookies](Trade-Cookies) 获取分步指南，了解如何获取和粘贴它们。
+交易请求通过 `tls-client` 库使用用户提供的 `POESESSID` 和 `cf_clearance` cookies 发送。请参阅 [Trade-Cookies](Trade-Cookies-ZH) 获取分步指南，了解如何获取和粘贴它们。
 
 - **POESESSID：** 您已登录的 pathofexile.com 会话令牌。点击 📋 **Paste** 按钮设置。
 - **cf_clearance：** Cloudflare 反机器人放行 cookie。点击 📋 **Paste** 按钮设置。

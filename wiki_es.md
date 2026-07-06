@@ -34,7 +34,7 @@ El servidor puede enviar anuncios importantes (mantenimiento, advertencias, etc.
 
 ## 2. Trade Cookies
 
-Las solicitudes de comercio se envian a traves de la biblioteca `tls-client` usando las cookies `POESESSID` y `cf_clearance` proporcionadas por el usuario. Configuralas en **Configuration → Settings → Trade Cookies** — consulta [Trade-Cookies](Trade-Cookies) para el paso a paso. O cambia al [Trade-Bridge](Trade-Bridge): una extension de navegador gratuita realiza todo el trabajo del sitio de comercio (sin necesidad de cookies) y POEFixer solo compra dentro del juego — tambien puedes construir tu propia extension contra su API documentada.
+Las solicitudes de comercio se envian a traves de la biblioteca `tls-client` usando las cookies `POESESSID` y `cf_clearance` proporcionadas por el usuario. Configuralas en **Configuration → Settings → Trade Cookies** — consulta [Trade-Cookies](Trade-Cookies-ES) para el paso a paso. O cambia al [Trade-Bridge](Trade-Bridge-ES): una extension de navegador gratuita realiza todo el trabajo del sitio de comercio (sin necesidad de cookies) y POEFixer solo compra dentro del juego — tambien puedes construir tu propia extension contra su API documentada.
 
 ---
 
@@ -91,7 +91,7 @@ Compra masiva activada por el usuario desde una URL de busqueda. Haz clic en el 
 
 > **Nota:** La Busqueda en Vivo Activa y la Compra Manual son mutuamente excluyentes — no puedes ejecutar ambas simultaneamente en la misma conexion. Si lo intentas, un modal de advertencia explicara el conflicto.
 
-> En modo **Extension de navegador** la Compra Manual se ejecuta a traves de la extension (mismo conteo de objetos, filtros, limites de gasto, auto-stash) — consulta [Trade-Bridge](Trade-Bridge).
+> En modo **Extension de navegador** la Compra Manual se ejecuta a traves de la extension (mismo conteo de objetos, filtros, limites de gasto, auto-stash) — consulta [Trade-Bridge](Trade-Bridge-ES).
 
 ### Controles Globales
 
@@ -258,7 +258,7 @@ Elige como la aplicacion lee los datos del cliente del juego.
 
 ### Trade Cookies
 
-Las solicitudes de comercio se envian a traves de la biblioteca `tls-client` usando las cookies `POESESSID` y `cf_clearance` proporcionadas por el usuario. Consulta [Trade-Cookies](Trade-Cookies) para el paso a paso sobre como obtenerlas y pegarlas.
+Las solicitudes de comercio se envian a traves de la biblioteca `tls-client` usando las cookies `POESESSID` y `cf_clearance` proporcionadas por el usuario. Consulta [Trade-Cookies](Trade-Cookies-ES) para el paso a paso sobre como obtenerlas y pegarlas.
 
 - **POESESSID:** Tu token de sesion iniciada en pathofexile.com. Haz clic en 📋 **Paste** para establecer.
 - **cf_clearance:** Cookie de autorizacion anti-bot de Cloudflare. Haz clic en 📋 **Paste** para establecer.

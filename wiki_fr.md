@@ -34,7 +34,7 @@ Le serveur peut envoyer des annonces importantes (maintenance, avertissements, e
 
 ## 2. Trade Cookies
 
-Les requetes d'echange sont envoyees via la bibliotheque `tls-client` en utilisant les cookies `POESESSID` et `cf_clearance` fournis par l'utilisateur. Configurez-les dans **Configuration → Settings → Trade Cookies** — consultez [Trade-Cookies](Trade-Cookies) pour la procedure pas a pas. Ou passez au [Trade-Bridge](Trade-Bridge) : une extension de navigateur gratuite effectue tout le travail sur le site d'echange (aucun cookie necessaire) et POEFixer ne fait qu'acheter en jeu — vous pouvez egalement creer votre propre extension a partir de son API documentee.
+Les requetes d'echange sont envoyees via la bibliotheque `tls-client` en utilisant les cookies `POESESSID` et `cf_clearance` fournis par l'utilisateur. Configurez-les dans **Configuration → Settings → Trade Cookies** — consultez [Trade-Cookies](Trade-Cookies-FR) pour la procedure pas a pas. Ou passez au [Trade-Bridge](Trade-Bridge-FR) : une extension de navigateur gratuite effectue tout le travail sur le site d'echange (aucun cookie necessaire) et POEFixer ne fait qu'acheter en jeu — vous pouvez egalement creer votre propre extension a partir de son API documentee.
 
 ---
 
@@ -91,7 +91,7 @@ Achat en masse declenche par l'utilisateur a partir d'une URL de recherche. Cliq
 
 > **Remarque :** La recherche en direct active et l'achat manuel sont mutuellement exclusifs — vous ne pouvez pas les executer simultanement sur la meme connexion. Si vous essayez, une fenetre modale d'avertissement expliquera le conflit.
 
-> En mode **Extension de navigateur**, l'achat manuel s'effectue via l'extension (meme nombre d'objets, filtres, limites de depenses, rangement automatique) — consultez [Trade-Bridge](Trade-Bridge).
+> En mode **Extension de navigateur**, l'achat manuel s'effectue via l'extension (meme nombre d'objets, filtres, limites de depenses, rangement automatique) — consultez [Trade-Bridge](Trade-Bridge-FR).
 
 ### Controles globaux
 
@@ -258,7 +258,7 @@ Choisissez comment l'application lit les donnees du client de jeu.
 
 ### Trade Cookies
 
-Les requetes d'echange sont envoyees via la bibliotheque `tls-client` en utilisant les cookies `POESESSID` et `cf_clearance` fournis par l'utilisateur. Consultez [Trade-Cookies](Trade-Cookies) pour la procedure pas a pas sur la maniere de les obtenir et de les coller.
+Les requetes d'echange sont envoyees via la bibliotheque `tls-client` en utilisant les cookies `POESESSID` et `cf_clearance` fournis par l'utilisateur. Consultez [Trade-Cookies](Trade-Cookies-FR) pour la procedure pas a pas sur la maniere de les obtenir et de les coller.
 
 - **POESESSID :** Votre jeton de session connecte pathofexile.com. Cliquez sur 📋 **Paste** pour le definir.
 - **cf_clearance :** Cookie d'autorisation anti-bot Cloudflare. Cliquez sur 📋 **Paste** pour le definir.
