@@ -19,7 +19,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
                   HostAbi  (pure-C ABI, POD structs only)
                          │
                          ▼  SEH-wrapped on the host side
-   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (16 files)
                          │
                          ▼
                    GameClient + GameLibrary
@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()`는 `const PluginSDK::Context*`를 반환하며, 14개의 서비스를 집합한 것입니다.
+`ctx()`는 `const PluginSDK::Context*`를 반환하며, 16개의 서비스를 집합한 것입니다.
 
 ```cpp
 struct Context {
@@ -153,6 +153,8 @@ struct Context {
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
+    AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
+    SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -176,6 +178,8 @@ struct Context {
 | `FlasksService`     | 생명/마나 플라스크 + 장신구 — 충전, `Usable`, `Active`, 사용당, 모드 수 |
 | `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — 호스트가 로드한 poe2scout 가격, 모든 플러그인이 공유 |
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — 해결된 Expedition2Encounter 장치 + 장치별 보상 |
+| `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — 엔드게임 아틀라스 패널의 라이브 데이터 |
+| `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 방 플래그 읽기 — Trial of the Sekhemas 층 맵 데이터 |
 
 `ctx()`는 호스트가 `OnEnable`을 호출하는 순간부터 `OnDisable`이 반환될 때까지 유효합니다. 핫 리로드나 DLL 언로드 경계를 넘어 `ctx()`를 캐시하지 마세요.
 
@@ -218,6 +222,17 @@ auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } flo
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
+```
+
+`GetHiveblood`는 Genesis 트리(Hiveblood) 리소스 카운터를 읽습니다 — `GameService`를 통해 라우팅되는 host-tail 읽기입니다(`GetGold` / `GetAreaId`와 같은 계열):
+
+```cpp
+int32_t hiveblood = 0;
+if (ctx()->Game.GetHiveblood(hiveblood)) {
+    // in a Genesis map: hiveblood holds the current resource count
+}
+// Returns false (leaving the out param untouched) when not in game, the chain
+// is broken, or the host predates the tail function — always gate on the return.
 ```
 
 ---
@@ -504,6 +519,8 @@ int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
 `StringId` 값은 게임 측에서 안정적인 식별자이며, 존재한다면 하드코딩된 경로보다 선호하세요.
+
+> **0.5.x 참고.** `Ui.GetStringId()`는 현행(0.5.x) 클라이언트에서 올바른 식별자를 반환합니다 — 요소의 `StringId` 필드 오프셋이 이동했고(`0x448` → `0x4C0`) 호스트 브리지도 이에 맞게 수정되었습니다. (트라이얼 HUD의 필드 리프가 값을 렌더링하는 *숫자* StringId — `GetText()`와는 다른 필드 — 는 `SekhemaHelper`가 `ctx()->Sekhema.GetUiStringId()`로 읽습니다.)
 
 ---
 
@@ -884,7 +901,61 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 
 ---
 
-## 16. 설정 영구 저장
+## 16. 아틀라스 패널 데이터
+
+`ctx()->Atlas`는 라이브 **엔드게임 아틀라스** 패널을 노출합니다 — 맵 노드, 앵커별 인접 관계, 현재 Rite 선택, 원시 적격성 가중치 — 모두 GameLibrary의 아틀라스 오프셋을 통해 호스트 측에서 읽습니다. 이것이 내장 아틀라스 오버레이와 참조 플러그인 **ForetoldRewards**를 구동합니다. 모든 것은 `GetPanel()`에서 시작합니다: `0`은 아틀라스 UI가 구성되지 않았음을 의미합니다(게임 밖 / 패널 닫힘).
+
+```cpp
+if (!ctx()->Atlas.GetPanel()) return;                     // atlas UI absent
+for (const PluginSDK::AtlasNode& n : ctx()->Atlas.Nodes()) {
+    // n.gridX / n.gridY are stable per map; n.marker / n.mapState carry UI state.
+    std::string name = ctx()->Atlas.GetNodeName(n.uiAddress);  // resolve lazily
+}
+uint32_t seed = ctx()->Atlas.GetLineSeed();               // 0 = no Rite line
+```
+
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | 아틀라스 패널 주소; `0` = 패널 없음 |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | 모든 아틀라스 노드(`gridX/Y`, `uiAddress`, `marker`, `flags`, `biome`, `mapState`); 기본 `detail`은 이름을 건너뜀 — `GetNodeName()`으로 해석 |
+| `Connections()` | `std::vector<AtlasConnection>` | 앵커별 인접 관계(`x/y` + 최대 5개의 `neighbors`); 뷰포트에 따라 달라짐 |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `which=0` 공개된 Rite 라인 맵, `which=1` 선택된 앵커(선택 순서대로) |
+| `GetLineSeed()` | `uint32_t` | Rite 보상 선택 시드; `0` = Rite 라인 없음 / 패널 없음 |
+| `Weights()` | `std::vector<AtlasWeight>` | 원시 적격성 가중치 행(`key`, `value`) |
+| `GetNodeName(uiAddress)` | `std::string` | 노드의 `uiAddress`에 대한 표시 이름(해석 안 되면 `""`) |
+
+값으로 전달되는 `AtlasServiceAbi`는 동결되었습니다(그 뒤에 다른 HostAbi 멤버가 추가되었기 때문). 따라서 향후의 아틀라스 읽기는 반드시 새로운 HostAbi tail 함수로 추가해야 하며 — 절대 새로운 `AtlasServiceAbi` 멤버로 추가해서는 안 됩니다.
+
+---
+
+## 17. Sekhema 트라이얼 데이터
+
+`ctx()->Sekhema`는 **Trial of the Sekhemas** 층 맵 데이터를 노출합니다 — 정적 방 그래프, 현재 런의 선택, 각 방의 콘텐츠 FK 행 — 그리고 트라이얼 방에 필요한 StateMachine 플래그 읽기도 제공합니다. 그래프 호출은 트라이얼 패널 UI 주소를 명시적으로 받습니다: `GetPanel()`(호스트의 직접적인 자식 인덱스 해석)에서 시작하거나, 저렴한 `ProbeFloor()`로 사전 필터링한 자체 UI 트리 BFS를 실행하세요. 이것이 참조 플러그인 **SekhemaHelper**를 구동합니다.
+
+```cpp
+uintptr_t panel = ctx()->Sekhema.GetPanel();
+if (!panel) return;                                       // not on a trial floor
+PluginSDK::SekhemaFloor floor = ctx()->Sekhema.GetFloor(panel);
+for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
+    bool chosen = r.layer < (int)floor.choices.size() && floor.choices[r.layer] == r.index;
+    // r.connections lists the room indices in the NEXT layer
+}
+```
+
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | 호스트가 해석한 트라이얼 패널; `0` = 없음 / 컨트롤러 모드 / 게임 밖 |
+| `ProbeFloor(uiAddress)` | `int` | `uiAddress`에 있는 FloorData의 레이어 수, `0` = 트라이얼 층이 아님(저렴한 BFS 사전 필터) |
+| `GetFloor(panel)` | `SekhemaFloor` | 층 헤더: `layerCount`, `roomCounts`, `choices`(레이어별 선택 인덱스, `0xFF`=없음), `counter` |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | `(layer, index)` 순서의 정적 방 그래프; 각 방은 다음 레이어로의 `connections`를 가짐 |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 방별 콘텐츠 FK 행을 `rowId` / `rowName`으로 해석한 것(`tablePath`로 디스패치) |
+| `GetRoomUsedFlag(sm)` | `int` | StateMachine 사용됨/닫힘 플래그: `1`=사용됨, `0`=활성, `-1`=읽기 불가 |
+| `GetStateMachineValue(sm, i, out)` | `bool` | shared-state 값 하나(정의 순서로 `define_shared_state` 항목당 8바이트) |
+| `GetUiStringId(uiAddress)` | `std::string` | UI 요소의 `StringId`를 UTF-8로 — 트라이얼 HUD 리프가 값을 렌더링하는 숫자 필드(`Ui.GetText` 아님) |
+
+---
+
+## 18. 설정 영구 저장
 
 규칙: `<plugin directory>/config/settings.json`. `Directory()`는 플러그인 폴더의 절대 UTF-8 경로를 반환합니다.
 
@@ -927,7 +998,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 17. 로깅
+## 19. 로깅
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -943,7 +1014,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 18. 메모리 (파워 유저용)
+## 20. 메모리 (파워 유저용)
 
 직접 메모리 프리미티브입니다. 가능하면 **상위 레벨 서비스를 우선 사용**하세요 — 이들은 오프셋을 이해하고, ABI 변경을 처리하며, SEH 안전합니다. 직접 메모리 읽기는 필요한 것에 대한 상위 레벨 호출이 없을 때만 적절합니다.
 
@@ -974,7 +1045,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. 브리지 / SEH 안전성
+## 21. 브리지 / SEH 안전성
 
 호스트와 플러그인 간의 모든 DLL 간 호출은 호스트 측에서 `__try / __except` 블록 내에서 실행됩니다. SDK 호출 내에서 오래된 포인터를 역참조하거나, 0으로 나누거나, 그 외 다른 방식으로 폴트를 일으키는 잘못된 플러그인은 로그된 오류를 받습니다 — 호스트 프로세스는 **충돌하지 않으며**, 게임은 계속 실행되고, 사용자는 다른 플러그인을 계속 사용할 수 있습니다.
 
@@ -984,7 +1055,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 20. 흔한 함정
+## 22. 흔한 함정
 
 플러그인 작성자가 처음 통합할 때 부딪히는 짧은 목록입니다. 대부분 위에서 인라인으로 문서화되어 있지만, 여기에 체크리스트로 모았습니다.
 
@@ -999,7 +1070,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 21. 서비스 빠른 참조
+## 23. 서비스 빠른 참조
 
 모든 서비스의 모든 공개 메서드에 대한 한 줄 요약입니다. 전체 타입 시그니처와 사용 노트는 위의 산문 섹션을 참고하세요.
 
@@ -1016,6 +1087,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetProcessId()` | `DWORD` | Game PID |
 | `GetGameWindow()` | `HWND` | Game window handle |
 | `GetScreenSize()` | `ScreenSize` | `{Width, Height}` floats |
+| `GetGold()` | `int` | 캐릭터 골드 카운터(게임 밖에서는 `0`) |
+| `GetAreaId()` | `std::string` | 현재 존의 원시 WorldArea id(Sekhemas 층 번호를 담고 있음) |
+| `GetHiveblood(out)` | `bool` | Genesis 트리(Hiveblood) 리소스 → `out`; 구버전 호스트 / 게임 밖에서는 `false` |
 
 ### EntitiesService
 | 메서드 | 반환 | 목적 |
@@ -1158,9 +1232,32 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Runeshapes()` | `std::vector<Runeshape>` | 모든 해결된 Expedition2Encounter 장치 (id, color, anchor, `bestIndex`) |
 | `Rewards(entityId)` | `std::vector<RuneshapeReward>` | 장치별 보상 슬롯, 각각 Prices 서비스를 통해 가격 책정 |
 
+### AtlasService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | 아틀라스 패널 주소; `0` = 없음 |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | 모든 아틀라스 노드(그리드 좌표, `marker`, `mapState`) |
+| `Connections()` | `std::vector<AtlasConnection>` | 앵커별 인접 관계(뷰포트에 따라 달라짐) |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `0` = 공개된 Rite 라인 맵, `1` = 선택된 앵커 |
+| `GetLineSeed()` | `uint32_t` | Rite 보상 선택 시드(`0` = 없음) |
+| `Weights()` | `std::vector<AtlasWeight>` | 원시 적격성 가중치 행(`key`, `value`) |
+| `GetNodeName(uiAddress)` | `std::string` | 노드 표시 이름(해석 안 되면 `""`) |
+
+### SekhemaService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | 호스트가 해석한 트라이얼 패널; `0` = 없음 |
+| `ProbeFloor(uiAddress)` | `int` | FloorData의 레이어 수(`0` = 트라이얼 층이 아님); 저렴한 사전 필터 |
+| `GetFloor(panel)` | `SekhemaFloor` | 층 헤더(`layerCount`, `roomCounts`, `choices`, `counter`) |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | `(layer, index)` 순서의 정적 방 그래프 |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 방별 콘텐츠 FK 행(`rowId` / `rowName`) |
+| `GetRoomUsedFlag(sm)` | `int` | `1`=사용됨, `0`=활성, `-1`=읽기 불가 |
+| `GetStateMachineValue(sm, i, out)` | `bool` | shared-state 값 하나(정의 순서) |
+| `GetUiStringId(uiAddress)` | `std::string` | UI 요소의 `StringId`를 UTF-8로(숫자 HUD 필드) |
+
 ---
 
-## 22. 버전 관리
+## 24. 버전 관리
 
 `PluginAbi.h`는 다음을 정의합니다.
 
@@ -1184,7 +1281,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 23. 샘플 플러그인
+## 25. 샘플 플러그인
 
 저장소의 네 가지 플러그인은 문서처럼 읽을 수 있도록 설계되었습니다.
 

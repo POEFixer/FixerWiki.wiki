@@ -19,7 +19,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
                   HostAbi  (pure-C ABI, POD structs only)
                          │
                          ▼  SEH-wrapped on the host side
-   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (16 files)
                          │
                          ▼
                    GameClient + GameLibrary
@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context 上下文
 
-`ctx()` 返回 `const PluginSDK::Context*`，这是 14 个服务的聚合体：
+`ctx()` 返回 `const PluginSDK::Context*`，这是 16 个服务的聚合体：
 
 ```cpp
 struct Context {
@@ -153,6 +153,8 @@ struct Context {
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
+    AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
+    SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -176,6 +178,8 @@ struct Context {
 | `FlasksService`     | 生命/魔力药瓶 + 护符——充能数、`Usable`、`Active`、每次使用量、词缀数量 |
 | `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus`——宿主加载的 poe2scout 价格，所有插件共享 |
 | `RuneshapeService`  | `Runeshapes` / `Rewards`——已解析的 Expedition2Encounter 设备及每设备奖励 |
+| `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights`——终局 Atlas 面板的实时数据 |
+| `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 房间标志读取——Trial of the Sekhemas 楼层地图数据 |
 
 `ctx()` 从宿主调用 `OnEnable` 起到 `OnDisable` 返回之前一直有效。不要在热重载或 DLL 卸载边界之间缓存 `ctx()`。
 
@@ -218,6 +222,17 @@ auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } flo
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
+```
+
+`GetHiveblood` 读取 Genesis 树（Hiveblood）资源计数器——这是一次经由 `GameService` 路由的 host-tail 读取（与 `GetGold` / `GetAreaId` 同族）：
+
+```cpp
+int32_t hiveblood = 0;
+if (ctx()->Game.GetHiveblood(hiveblood)) {
+    // in a Genesis map: hiveblood holds the current resource count
+}
+// Returns false (leaving the out param untouched) when not in game, the chain
+// is broken, or the host predates the tail function — always gate on the return.
 ```
 
 ---
@@ -504,6 +519,8 @@ int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
 `StringId` 值是游戏侧稳定的标识符；当它们存在时，应优先使用它们而非硬编码路径。
+
+> **0.5.x 说明。** `Ui.GetStringId()` 在当前（0.5.x）客户端上返回正确的标识符——元素的 `StringId` 字段偏移已迁移（`0x448` → `0x4C0`），宿主桥接层也已随之修正。（对于试炼 HUD 的字段叶子节点渲染其数值的那个*数字型* StringId——它与 `GetText()` 是不同的字段——`SekhemaHelper` 通过 `ctx()->Sekhema.GetUiStringId()` 读取。）
 
 ---
 
@@ -883,7 +900,61 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 
 ---
 
-## 16. 设置持久化
+## 16. Atlas 面板数据
+
+`ctx()->Atlas` 公开实时的**终局 Atlas** 面板——地图节点、每个锚点的邻接关系、当前的 Rite 选择以及原始资格权重——这些都由宿主侧通过 GameLibrary 的 Atlas 偏移读取。这正是内置 Atlas 叠加层和参考插件 **ForetoldRewards** 的数据来源。一切都以 `GetPanel()` 为起点：`0` 表示 Atlas UI 尚未构建（不在游戏中 / 面板已关闭）。
+
+```cpp
+if (!ctx()->Atlas.GetPanel()) return;                     // atlas UI absent
+for (const PluginSDK::AtlasNode& n : ctx()->Atlas.Nodes()) {
+    // n.gridX / n.gridY are stable per map; n.marker / n.mapState carry UI state.
+    std::string name = ctx()->Atlas.GetNodeName(n.uiAddress);  // resolve lazily
+}
+uint32_t seed = ctx()->Atlas.GetLineSeed();               // 0 = no Rite line
+```
+
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | Atlas 面板地址；`0` = 面板不存在 |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | 所有 Atlas 节点（`gridX/Y`、`uiAddress`、`marker`、`flags`、`biome`、`mapState`）；默认 `detail` 跳过名称——通过 `GetNodeName()` 解析 |
+| `Connections()` | `std::vector<AtlasConnection>` | 每个锚点的邻接关系（`x/y` + 最多 5 个 `neighbors`）；依赖视口 |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `which=0` 为已揭示的 Rite 线路地图，`which=1` 为已选锚点（按选择顺序） |
+| `GetLineSeed()` | `uint32_t` | Rite 奖励选择种子；`0` = 无 Rite 线路 / 面板不存在 |
+| `Weights()` | `std::vector<AtlasWeight>` | 原始资格权重行（`key`、`value`） |
+| `GetNodeName(uiAddress)` | `std::string` | 节点 `uiAddress` 对应的显示名称（未解析时为 `""`） |
+
+按值传递的 `AtlasServiceAbi` 已冻结（其后已追加了另一个 HostAbi 成员），因此未来任何新的 Atlas 读取都必须以新的 HostAbi 尾部函数形式落地——绝不能作为新的 `AtlasServiceAbi` 成员。
+
+---
+
+## 17. Sekhema 试炼数据
+
+`ctx()->Sekhema` 公开 **Trial of the Sekhemas** 的楼层地图数据——静态房间图、本次挑战的选择以及每个房间的内容 FK 行——外加试炼房间所需的 StateMachine 标志读取。图相关的调用需要显式传入试炼面板的 UI 地址：从 `GetPanel()`（宿主的直接子索引解析）开始，或使用低开销的 `ProbeFloor()` 预筛选自行运行 UI 树 BFS。这正是参考插件 **SekhemaHelper** 的数据来源。
+
+```cpp
+uintptr_t panel = ctx()->Sekhema.GetPanel();
+if (!panel) return;                                       // not on a trial floor
+PluginSDK::SekhemaFloor floor = ctx()->Sekhema.GetFloor(panel);
+for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
+    bool chosen = r.layer < (int)floor.choices.size() && floor.choices[r.layer] == r.index;
+    // r.connections lists the room indices in the NEXT layer
+}
+```
+
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | 宿主解析出的试炼面板；`0` = 不存在 / 手柄模式 / 不在游戏中 |
+| `ProbeFloor(uiAddress)` | `int` | `uiAddress` 处 FloorData 的层数，`0` = 不是试炼楼层（低开销的 BFS 预筛选） |
+| `GetFloor(panel)` | `SekhemaFloor` | 楼层头部：`layerCount`、`roomCounts`、`choices`（每层已选索引，`0xFF`=无）、`counter` |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | 按 `(layer, index)` 顺序的静态房间图；每个房间的 `connections` 指向下一层 |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每个房间的内容 FK 行，解析为 `rowId` / `rowName`（按 `tablePath` 分派） |
+| `GetRoomUsedFlag(sm)` | `int` | StateMachine 已用/已关闭标志：`1`=已用，`0`=激活中，`-1`=不可读 |
+| `GetStateMachineValue(sm, i, out)` | `bool` | 单个 shared-state 值（每条 `define_shared_state` 记录 8 字节，按定义顺序） |
+| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）——试炼 HUD 叶子节点渲染数值的那个数字字段（不是 `Ui.GetText`） |
+
+---
+
+## 18. 设置持久化
 
 约定：`<plugin directory>/config/settings.json`。`Directory()` 返回插件文件夹的绝对 UTF-8 路径。
 
@@ -926,7 +997,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 17. 日志
+## 19. 日志
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -942,7 +1013,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 18. 内存（高级用法）
+## 20. 内存（高级用法）
 
 直接内存原语。**只要可能就优先使用高层服务**——它们了解偏移、能处理 ABI 变化，并且是 SEH 安全的。直接内存读取只在没有更高层调用能满足需求时才合适。
 
@@ -973,7 +1044,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. 桥接层 / SEH 安全
+## 21. 桥接层 / SEH 安全
 
 宿主与插件之间的每一次跨 DLL 调用，在宿主侧都运行在 `__try / __except` 块中。一个行为异常的插件——解引用过期指针、除零、或在 SDK 调用内部以其他方式触发故障——会得到一条错误日志，但宿主进程**不**会崩溃，游戏继续运行，用户也可以继续使用其他插件。
 
@@ -983,7 +1054,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 20. 常见陷阱
+## 22. 常见陷阱
 
 插件作者初次集成时容易踩到的若干问题。其中大多数已在上文中就地说明；此处汇总为一份清单。
 
@@ -998,7 +1069,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 21. 服务速查表
+## 23. 服务速查表
 
 每个服务每个公共方法的一行摘要。完整的类型签名和使用说明请参阅上文的章节。
 
@@ -1015,6 +1086,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetProcessId()` | `DWORD` | 游戏 PID |
 | `GetGameWindow()` | `HWND` | 游戏窗口句柄 |
 | `GetScreenSize()` | `ScreenSize` | `{Width, Height}` 浮点数 |
+| `GetGold()` | `int` | 角色金币计数器（不在游戏中时为 `0`） |
+| `GetAreaId()` | `std::string` | 当前区域的原始 WorldArea id（携带 Sekhemas 楼层编号） |
+| `GetHiveblood(out)` | `bool` | Genesis 树（Hiveblood）资源 → `out`；旧版宿主 / 不在游戏中时为 `false` |
 
 ### EntitiesService
 | 方法 | 返回值 | 用途 |
@@ -1157,9 +1231,32 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Runeshapes()` | `std::vector<Runeshape>` | 所有已解析的 Expedition2Encounter 设备（id、颜色、锚点、`bestIndex`） |
 | `Rewards(entityId)` | `std::vector<RuneshapeReward>` | 每台设备的奖励槽位，各槽位通过 Prices 服务定价 |
 
+### AtlasService
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | Atlas 面板地址；`0` = 不存在 |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | 所有 Atlas 节点（网格坐标、`marker`、`mapState`） |
+| `Connections()` | `std::vector<AtlasConnection>` | 每个锚点的邻接关系（依赖视口） |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `0` = 已揭示的 Rite 线路地图，`1` = 已选锚点 |
+| `GetLineSeed()` | `uint32_t` | Rite 奖励选择种子（`0` = 无） |
+| `Weights()` | `std::vector<AtlasWeight>` | 原始资格权重行（`key`、`value`） |
+| `GetNodeName(uiAddress)` | `std::string` | 节点显示名称（未解析时为 `""`） |
+
+### SekhemaService
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | 宿主解析出的试炼面板；`0` = 不存在 |
+| `ProbeFloor(uiAddress)` | `int` | FloorData 的层数（`0` = 不是试炼楼层）；低开销预筛选 |
+| `GetFloor(panel)` | `SekhemaFloor` | 楼层头部（`layerCount`、`roomCounts`、`choices`、`counter`） |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | 按 `(layer, index)` 顺序的静态房间图 |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每个房间的内容 FK 行（`rowId` / `rowName`） |
+| `GetRoomUsedFlag(sm)` | `int` | `1`=已用，`0`=激活中，`-1`=不可读 |
+| `GetStateMachineValue(sm, i, out)` | `bool` | 单个 shared-state 值（按定义顺序） |
+| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）（数字 HUD 字段） |
+
 ---
 
-## 22. 版本管理
+## 24. 版本管理
 
 `PluginAbi.h` 中定义：
 
@@ -1183,7 +1280,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 23. 示例插件
+## 25. 示例插件
 
 仓库中有四个插件被设计为可作为文档阅读：
 

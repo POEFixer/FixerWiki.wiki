@@ -19,7 +19,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
                   HostAbi  (pure-C ABI, POD structs only)
                          │
                          ▼  SEH-wrapped on the host side
-   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (16 files)
                          │
                          ▼
                    GameClient + GameLibrary
@@ -135,7 +135,7 @@ Der Host ruft außerdem `GetSDKVersion()` (auf der Basisklasse definiert, NICHT 
 
 ## 5. Der Context
 
-`ctx()` liefert `const PluginSDK::Context*`, ein Aggregat aus 14 Services:
+`ctx()` liefert `const PluginSDK::Context*`, ein Aggregat aus 16 Services:
 
 ```cpp
 struct Context {
@@ -153,6 +153,8 @@ struct Context {
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
+    AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
+    SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -176,6 +178,8 @@ Auf einen Blick – wofür jeder Service zuständig ist:
 | `FlasksService`     | Lebens-/Mana-Kolben + Talismane – Ladungen, `Usable`, `Active`, Verbrauch, Mod-Anzahl |
 | `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` – vom Host geladene poe2scout-Preise, für alle Plugins geteilt |
 | `RuneshapeService`  | `Runeshapes` / `Rewards` – aufgelöste Expedition2Encounter-Geräte + geräteweise Belohnungen |
+| `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` – Live-Daten des Endgame-Atlas-Panels |
+| `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / Raum-Flag-Reads – Etagenkarten-Daten des Trial of the Sekhemas |
 
 `ctx()` ist gültig ab dem Moment, in dem der Host `OnEnable` aufruft, bis `OnDisable` zurückkehrt. Cachen Sie `ctx()` nicht über Hot-Reloads oder DLL-Entladegrenzen hinweg.
 
@@ -218,6 +222,17 @@ auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } flo
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
+```
+
+`GetHiveblood` liest den Ressourcenzähler des Genesis-Baums (Hiveblood) — ein Host-Tail-Read, der über den `GameService` geleitet wird (dieselbe Familie wie `GetGold` / `GetAreaId`):
+
+```cpp
+int32_t hiveblood = 0;
+if (ctx()->Game.GetHiveblood(hiveblood)) {
+    // in a Genesis map: hiveblood holds the current resource count
+}
+// Returns false (leaving the out param untouched) when not in game, the chain
+// is broken, or the host predates the tail function — always gate on the return.
 ```
 
 ---
@@ -504,6 +519,8 @@ int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
 `StringId`-Werte sind stabile spielseitige Identifikatoren; bevorzugen Sie sie gegenüber fest codierten Pfaden, wann immer es welche gibt.
+
+> **Hinweis zu 0.5.x.** `Ui.GetStringId()` liefert auf aktuellen (0.5.x) Clients den korrekten Identifikator — der Offset des `StringId`-Felds des Elements ist umgezogen (`0x448` → `0x4C0`), und die Host-Bridge wurde entsprechend korrigiert. (Für die *numerische* StringId, in die die Feld-Blätter des Trial-HUD ihre Werte rendern — ein anderes Feld als `GetText()` — liest `SekhemaHelper` `ctx()->Sekhema.GetUiStringId()`.)
 
 ---
 
@@ -884,7 +901,61 @@ Belohnungspreise stammen aus derselben `ctx()->Prices`-Datenbank, daher bedeutet
 
 ---
 
-## 16. Einstellungen persistieren
+## 16. Atlas-Panel-Daten
+
+`ctx()->Atlas` stellt das live **Endgame-Atlas**-Panel bereit — die Karten-Knoten, ihre Adjazenz pro Anker, die aktuelle Rite-Auswahl und die rohen Eignungs-Gewichte — hostseitig über die Atlas-Offsets der GameLibrary gelesen. Dies ist dasselbe, was das integrierte Atlas-Overlay und das Referenz-Plugin **ForetoldRewards** antreibt. Alles hängt an `GetPanel()`: `0` bedeutet, dass die Atlas-UI nicht aufgebaut ist (nicht im Spiel / Panel geschlossen).
+
+```cpp
+if (!ctx()->Atlas.GetPanel()) return;                     // atlas UI absent
+for (const PluginSDK::AtlasNode& n : ctx()->Atlas.Nodes()) {
+    // n.gridX / n.gridY are stable per map; n.marker / n.mapState carry UI state.
+    std::string name = ctx()->Atlas.GetNodeName(n.uiAddress);  // resolve lazily
+}
+uint32_t seed = ctx()->Atlas.GetLineSeed();               // 0 = no Rite line
+```
+
+| Methode | Liefert | Zweck |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | Adresse des Atlas-Panels; `0` = Panel nicht vorhanden |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | Alle Atlas-Knoten (`gridX/Y`, `uiAddress`, `marker`, `flags`, `biome`, `mapState`); das Standard-`detail` überspringt Namen – über `GetNodeName()` auflösen |
+| `Connections()` | `std::vector<AtlasConnection>` | Adjazenz pro Anker (`x/y` + bis zu 5 `neighbors`); viewport-abhängig |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `which=0` aufgedeckte Karten der Rite-Linie, `which=1` gewählte Anker (in Wahlreihenfolge) |
+| `GetLineSeed()` | `uint32_t` | Seed der Rite-Belohnungsauswahl; `0` = keine Rite-Linie / Panel nicht vorhanden |
+| `Weights()` | `std::vector<AtlasWeight>` | Rohe Eignungs-Gewichtszeilen (`key`, `value`) |
+| `GetNodeName(uiAddress)` | `std::string` | Anzeigename für die `uiAddress` eines Knotens (`""`, wenn nicht auflösbar) |
+
+Das by-value übergebene `AtlasServiceAbi` ist eingefroren (nach ihm wurde ein weiteres HostAbi-Mitglied angehängt), daher muss jeder künftige Atlas-Read als neue HostAbi-Tail-Funktion landen — niemals als neues `AtlasServiceAbi`-Mitglied.
+
+---
+
+## 17. Sekhema-Trial-Daten
+
+`ctx()->Sekhema` stellt die Etagenkarten-Daten des **Trial of the Sekhemas** bereit — den statischen Raum-Graphen, die Auswahlen des aktuellen Runs und die Content-FK-Zeilen jedes Raums — plus die StateMachine-Flag-Reads, die Trial-Räume benötigen. Die Graph-Aufrufe nehmen die UI-Adresse des Trial-Panels explizit entgegen: Starten Sie bei `GetPanel()` (der direkten Kindindex-Auflösung des Hosts) oder führen Sie Ihre eigene UI-Baum-BFS aus, vorgefiltert mit dem günstigen `ProbeFloor()`. Dies ist dasselbe, was das Referenz-Plugin **SekhemaHelper** antreibt.
+
+```cpp
+uintptr_t panel = ctx()->Sekhema.GetPanel();
+if (!panel) return;                                       // not on a trial floor
+PluginSDK::SekhemaFloor floor = ctx()->Sekhema.GetFloor(panel);
+for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
+    bool chosen = r.layer < (int)floor.choices.size() && floor.choices[r.layer] == r.index;
+    // r.connections lists the room indices in the NEXT layer
+}
+```
+
+| Methode | Liefert | Zweck |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | Vom Host aufgelöstes Trial-Panel; `0` = nicht vorhanden / Controller-Modus / nicht im Spiel |
+| `ProbeFloor(uiAddress)` | `int` | Ebenenzahl der FloorData an `uiAddress`, `0` = keine Trial-Etage (günstiger BFS-Vorfilter) |
+| `GetFloor(panel)` | `SekhemaFloor` | Etagen-Header: `layerCount`, `roomCounts`, `choices` (gewählter Index pro Ebene, `0xFF`=keiner), `counter` |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | Statischer Raum-Graph in `(layer, index)`-Reihenfolge; jeder hat `connections` in die nächste Ebene |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | Content-FK-Zeilen pro Raum, aufgelöst zu `rowId` / `rowName` (Dispatch über `tablePath`) |
+| `GetRoomUsedFlag(sm)` | `int` | StateMachine-Flag benutzt/geschlossen: `1`=benutzt, `0`=aktiv, `-1`=nicht lesbar |
+| `GetStateMachineValue(sm, i, out)` | `bool` | Ein Shared-State-Wert (8 B pro `define_shared_state`-Eintrag, in Definitionsreihenfolge) |
+| `GetUiStringId(uiAddress)` | `std::string` | Die `StringId` eines UI-Elements als UTF-8 — das numerische Feld, in das Trial-HUD-Blätter rendern (nicht `Ui.GetText`) |
+
+---
+
+## 18. Einstellungen persistieren
 
 Konvention: `<plugin directory>/config/settings.json`. `Directory()` liefert den absoluten UTF-8-Pfad zu Ihrem Plugin-Ordner.
 
@@ -927,7 +998,7 @@ Für strukturierte Daten (verschachtelte Objekte, Arrays) binden Sie eine echte 
 
 ---
 
-## 17. Logging
+## 19. Logging
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -943,7 +1014,7 @@ Intern emittieren die Komfortmethoden die Strings `"Debug"`, `"Info"`, `"Warning
 
 ---
 
-## 18. Memory (Power-User)
+## 20. Memory (Power-User)
 
 Direkte Speicher-Primitive. **Bevorzugen Sie die High-Level-Services**, wo immer möglich – sie kennen Offsets, behandeln ABI-Änderungen und sind SEH-sicher. Direkte Memory-Reads sind nur dann angemessen, wenn es keinen höheren Aufruf für das gibt, was Sie benötigen.
 
@@ -974,7 +1045,7 @@ Wenn Sie sich öfter dabei ertappen, dass Sie zu diesen Aufrufen greifen, fragen
 
 ---
 
-## 19. Bridge / SEH-Sicherheit
+## 21. Bridge / SEH-Sicherheit
 
 Jeder DLL-übergreifende Aufruf zwischen Host und Plugin läuft auf der Host-Seite innerhalb eines `__try / __except`-Blocks. Ein sich fehlverhaltendes Plugin, das einen veralteten Zeiger dereferenziert, durch Null teilt oder anderweitig innerhalb eines SDK-Aufrufs faultet, bekommt einen geloggten Fehler – der Host-Prozess **stürzt nicht ab**, das Spiel läuft weiter und der Benutzer kann andere Plugins weiter benutzen.
 
@@ -984,7 +1055,7 @@ Der Host kommt mit einem fehlerhaften Plugin zurecht. Mit einer hängenden Plugi
 
 ---
 
-## 20. Häufige Fallstricke
+## 22. Häufige Fallstricke
 
 Eine kurze Liste mit Dingen, auf die Plugin-Autoren bei der ersten Integration stoßen. Das meiste davon ist oben inline dokumentiert; hier als Checkliste gesammelt.
 
@@ -999,7 +1070,7 @@ Eine kurze Liste mit Dingen, auf die Plugin-Autoren bei der ersten Integration s
 
 ---
 
-## 21. Service-Schnellreferenz
+## 23. Service-Schnellreferenz
 
 Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden Sie die Fließtext-Abschnitte oben für die vollständigen Typsignaturen und Verwendungshinweise.
 
@@ -1016,6 +1087,9 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `GetProcessId()` | `DWORD` | PID des Spiels |
 | `GetGameWindow()` | `HWND` | Handle des Spielfensters |
 | `GetScreenSize()` | `ScreenSize` | `{Width, Height}` als Floats |
+| `GetGold()` | `int` | Gold-Zähler des Charakters (`0`, wenn nicht im Spiel) |
+| `GetAreaId()` | `std::string` | Rohe WorldArea-Id der aktuellen Zone (trägt die Sekhemas-Etagennummer) |
+| `GetHiveblood(out)` | `bool` | Genesis-Baum-Ressource (Hiveblood) → `out`; `false` auf älteren Hosts / nicht im Spiel |
 
 ### EntitiesService
 | Methode | Liefert | Zweck |
@@ -1158,9 +1232,32 @@ Siehe Abschnitt 8 („Kolben & Talismane") für die `Flask`- / `Charm`-Feldtabel
 | `Runeshapes()` | `std::vector<Runeshape>` | Alle aufgelösten Expedition2Encounter-Geräte (id, Farbe, Anker, `bestIndex`) |
 | `Rewards(entityId)` | `std::vector<RuneshapeReward>` | Belohnungsslots pro Gerät, jeweils über den Prices-Service bewertet |
 
+### AtlasService
+| Methode | Liefert | Zweck |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | Adresse des Atlas-Panels; `0` = nicht vorhanden |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | Alle Atlas-Knoten (Gitterkoordinaten, `marker`, `mapState`) |
+| `Connections()` | `std::vector<AtlasConnection>` | Adjazenz pro Anker (viewport-abhängig) |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `0` = aufgedeckte Rite-Linien-Karten, `1` = gewählte Anker |
+| `GetLineSeed()` | `uint32_t` | Seed der Rite-Belohnungsauswahl (`0` = keiner) |
+| `Weights()` | `std::vector<AtlasWeight>` | Rohe Eignungs-Gewichtszeilen (`key`, `value`) |
+| `GetNodeName(uiAddress)` | `std::string` | Anzeigename des Knotens (`""`, wenn nicht auflösbar) |
+
+### SekhemaService
+| Methode | Liefert | Zweck |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | Vom Host aufgelöstes Trial-Panel; `0` = nicht vorhanden |
+| `ProbeFloor(uiAddress)` | `int` | Ebenenzahl der FloorData (`0` = keine Trial-Etage); günstiger Vorfilter |
+| `GetFloor(panel)` | `SekhemaFloor` | Etagen-Header (`layerCount`, `roomCounts`, `choices`, `counter`) |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | Statischer Raum-Graph in `(layer, index)`-Reihenfolge |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | Content-FK-Zeilen pro Raum (`rowId` / `rowName`) |
+| `GetRoomUsedFlag(sm)` | `int` | `1`=benutzt, `0`=aktiv, `-1`=nicht lesbar |
+| `GetStateMachineValue(sm, i, out)` | `bool` | Ein Shared-State-Wert (Definitionsreihenfolge) |
+| `GetUiStringId(uiAddress)` | `std::string` | UI-Element-`StringId` als UTF-8 (numerisches HUD-Feld) |
+
 ---
 
-## 22. Versionierung
+## 24. Versionierung
 
 `PluginAbi.h` definiert:
 
@@ -1184,7 +1281,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 23. Beispiel-Plugins
+## 25. Beispiel-Plugins
 
 Vier Plugins im Repository sind dafür gedacht, als Dokumentation gelesen zu werden:
 

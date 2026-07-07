@@ -19,7 +19,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
                   HostAbi  (pure-C ABI, POD structs only)
                          │
                          ▼  SEH-wrapped on the host side
-   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (10 files)
+   Host bridge: plugin_manager/bridge/Bridge_<Service>.cpp  (16 files)
                          │
                          ▼
                    GameClient + GameLibrary
@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` คืนค่า `const PluginSDK::Context*` ซึ่งเป็นการรวมของบริการทั้ง 14:
+`ctx()` คืนค่า `const PluginSDK::Context*` ซึ่งเป็นการรวมของบริการทั้ง 16:
 
 ```cpp
 struct Context {
@@ -153,6 +153,8 @@ struct Context {
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
+    AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
+    SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -176,6 +178,8 @@ struct Context {
 | `FlasksService`     | ขวด life/mana + charm — charges, `Usable`, `Active`, การใช้ต่อครั้ง, จำนวน mod |
 | `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ราคา poe2scout ที่โหลดโดยโฮสต์ แชร์กับทุกปลั๊กอิน |
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — อุปกรณ์ Expedition2Encounter ที่แก้ไขแล้ว + รางวัลต่ออุปกรณ์ |
+| `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — ข้อมูลสดของพาเนล endgame atlas |
+| `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / การอ่าน flag ของห้อง — ข้อมูลแผนที่ชั้นของ Trial of the Sekhemas |
 
 `ctx()` ใช้งานได้ตั้งแต่วินาทีที่โฮสต์เรียก `OnEnable` จนกระทั่ง `OnDisable` คืนค่ากลับ ห้าม cache `ctx()` ข้ามการ hot-reload หรือขอบเขตการ unload DLL
 
@@ -218,6 +222,17 @@ auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } flo
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
+```
+
+`GetHiveblood` อ่านตัวนับทรัพยากรของต้น Genesis (Hiveblood) — เป็นการอ่านแบบ host-tail ที่ส่งผ่าน `GameService` (ตระกูลเดียวกับ `GetGold` / `GetAreaId`):
+
+```cpp
+int32_t hiveblood = 0;
+if (ctx()->Game.GetHiveblood(hiveblood)) {
+    // in a Genesis map: hiveblood holds the current resource count
+}
+// Returns false (leaving the out param untouched) when not in game, the chain
+// is broken, or the host predates the tail function — always gate on the return.
 ```
 
 ---
@@ -504,6 +519,8 @@ int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
 ค่า `StringId` เป็นตัวระบุที่เสถียรฝั่งเกม ควรใช้แทน path แบบ hardcode เมื่อมีให้ใช้
+
+> **หมายเหตุ 0.5.x** `Ui.GetStringId()` คืนค่า identifier ที่ถูกต้องบนไคลเอนต์ปัจจุบัน (0.5.x) — offset ของฟิลด์ `StringId` ของ element ย้ายไปแล้ว (`0x448` → `0x4C0`) และ bridge ฝั่งโฮสต์ได้รับการแก้ไขให้ตรงกัน (สำหรับ StringId แบบ*ตัวเลข*ที่ field-leaf ของ HUD ใน trial เรนเดอร์ค่าลงไป — เป็นคนละฟิลด์กับ `GetText()` — `SekhemaHelper` อ่านผ่าน `ctx()->Sekhema.GetUiStringId()`)
 
 ---
 
@@ -884,7 +901,61 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 
 ---
 
-## 16. การเก็บการตั้งค่า
+## 16. ข้อมูลพาเนล Atlas
+
+`ctx()->Atlas` เปิดเผยพาเนล **endgame atlas** แบบสด — โหนดแผนที่, ความเชื่อมโยงต่อ anchor, การเลือก Rite ปัจจุบัน และน้ำหนัก eligibility ดิบ — อ่านฝั่งโฮสต์ผ่าน offset ของ atlas ใน GameLibrary นี่คือสิ่งที่ขับเคลื่อน overlay ของ atlas ในตัวและปลั๊กอินอ้างอิง **ForetoldRewards** ทุกอย่างเริ่มจาก `GetPanel()`: `0` หมายความว่า UI ของ atlas ยังไม่ถูกสร้าง (ไม่อยู่ในเกม / พาเนลปิดอยู่)
+
+```cpp
+if (!ctx()->Atlas.GetPanel()) return;                     // atlas UI absent
+for (const PluginSDK::AtlasNode& n : ctx()->Atlas.Nodes()) {
+    // n.gridX / n.gridY are stable per map; n.marker / n.mapState carry UI state.
+    std::string name = ctx()->Atlas.GetNodeName(n.uiAddress);  // resolve lazily
+}
+uint32_t seed = ctx()->Atlas.GetLineSeed();               // 0 = no Rite line
+```
+
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | ที่อยู่ของพาเนล atlas; `0` = ไม่มีพาเนล |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | โหนด atlas ทั้งหมด (`gridX/Y`, `uiAddress`, `marker`, `flags`, `biome`, `mapState`); ค่า `detail` เริ่มต้นจะข้ามชื่อ — แก้ไขผ่าน `GetNodeName()` |
+| `Connections()` | `std::vector<AtlasConnection>` | ความเชื่อมโยงต่อ anchor (`x/y` + `neighbors` สูงสุด 5 ตัว); ขึ้นกับ viewport |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `which=0` แผนที่ของเส้น Rite ที่เปิดเผยแล้ว, `which=1` anchor ที่เลือก (ตามลำดับการเลือก) |
+| `GetLineSeed()` | `uint32_t` | seed การเลือกรางวัลของ Rite; `0` = ไม่มีเส้น Rite / ไม่มีพาเนล |
+| `Weights()` | `std::vector<AtlasWeight>` | แถวน้ำหนัก eligibility ดิบ (`key`, `value`) |
+| `GetNodeName(uiAddress)` | `std::string` | ชื่อที่แสดงของโหนดจาก `uiAddress` (`""` เมื่อยังแก้ไขไม่ได้) |
+
+`AtlasServiceAbi` แบบ by-value ถูกแช่แข็งแล้ว (มีสมาชิก HostAbi ตัวอื่นถูกต่อท้ายหลังจากมัน) ดังนั้นการอ่าน atlas ใหม่ในอนาคตต้องลงเป็นฟังก์ชัน tail ใหม่ของ HostAbi เท่านั้น — ห้ามเป็นสมาชิกใหม่ของ `AtlasServiceAbi`
+
+---
+
+## 17. ข้อมูล Trial ของ Sekhema
+
+`ctx()->Sekhema` เปิดเผยข้อมูลแผนที่ชั้นของ **Trial of the Sekhemas** — กราฟห้องแบบคงที่, ตัวเลือกของรอบเล่นปัจจุบัน และแถว FK เนื้อหาของแต่ละห้อง — รวมถึงการอ่าน flag ของ StateMachine ที่ห้อง trial ต้องใช้ การเรียกกราฟรับที่อยู่ UI ของพาเนล trial อย่างชัดเจน: เริ่มจาก `GetPanel()` (การแก้ไขด้วย index ลูกโดยตรงของโฮสต์) หรือรัน BFS ต้นไม้ UI ของคุณเอง โดยกรองล่วงหน้าด้วย `ProbeFloor()` ที่ต้นทุนต่ำ นี่คือสิ่งที่ขับเคลื่อนปลั๊กอินอ้างอิง **SekhemaHelper**
+
+```cpp
+uintptr_t panel = ctx()->Sekhema.GetPanel();
+if (!panel) return;                                       // not on a trial floor
+PluginSDK::SekhemaFloor floor = ctx()->Sekhema.GetFloor(panel);
+for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
+    bool chosen = r.layer < (int)floor.choices.size() && floor.choices[r.layer] == r.index;
+    // r.connections lists the room indices in the NEXT layer
+}
+```
+
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | พาเนล trial ที่โฮสต์แก้ไขให้; `0` = ไม่มี / โหมดคอนโทรลเลอร์ / ไม่อยู่ในเกม |
+| `ProbeFloor(uiAddress)` | `int` | จำนวนเลเยอร์ของ FloorData ที่ `uiAddress`, `0` = ไม่ใช่ชั้นของ trial (ตัวกรองล่วงหน้า BFS ต้นทุนต่ำ) |
+| `GetFloor(panel)` | `SekhemaFloor` | ส่วนหัวของชั้น: `layerCount`, `roomCounts`, `choices` (index ที่เลือกต่อเลเยอร์, `0xFF`=ไม่มี), `counter` |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | กราฟห้องแบบคงที่ตามลำดับ `(layer, index)`; แต่ละห้องมี `connections` ไปยังเลเยอร์ถัดไป |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | แถว FK เนื้อหาต่อห้อง แก้ไขเป็น `rowId` / `rowName` (dispatch ตาม `tablePath`) |
+| `GetRoomUsedFlag(sm)` | `int` | flag ใช้แล้ว/ปิดแล้วของ StateMachine: `1`=ใช้แล้ว, `0`=ยังใช้งาน, `-1`=อ่านไม่ได้ |
+| `GetStateMachineValue(sm, i, out)` | `bool` | ค่า shared-state หนึ่งค่า (8 ไบต์ต่อรายการ `define_shared_state` ตามลำดับการประกาศ) |
+| `GetUiStringId(uiAddress)` | `std::string` | `StringId` ของ UI element เป็น UTF-8 — ฟิลด์ตัวเลขที่ field-leaf ของ HUD ใน trial เรนเดอร์ค่าลงไป (ไม่ใช่ `Ui.GetText`) |
+
+---
+
+## 18. การเก็บการตั้งค่า
 
 หลักการ: `<plugin directory>/config/settings.json` `Directory()` คืน path แบบ absolute UTF-8 ไปยังโฟลเดอร์ปลั๊กอินของคุณ
 
@@ -927,7 +998,7 @@ void SaveSettings() override   { m_settings.Save(Directory()); }
 
 ---
 
-## 17. การ Log
+## 19. การ Log
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -943,7 +1014,7 @@ ctx()->Log.Log  ("custom-level", "message");
 
 ---
 
-## 18. Memory (สำหรับผู้ใช้ขั้นสูง)
+## 20. Memory (สำหรับผู้ใช้ขั้นสูง)
 
 Memory primitive โดยตรง **ควรใช้บริการระดับสูงก่อน** หากเป็นไปได้ — บริการเหล่านั้นเข้าใจ offset จัดการการเปลี่ยนแปลง ABI และปลอดภัยจาก SEH การอ่าน memory โดยตรงเหมาะสมเฉพาะเมื่อไม่มีการเรียกระดับสูงสำหรับสิ่งที่คุณต้องการ
 
@@ -974,7 +1045,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 19. ความปลอดภัยของ Bridge / SEH
+## 21. ความปลอดภัยของ Bridge / SEH
 
 การเรียกข้าม DLL ทุกครั้งระหว่างโฮสต์และปลั๊กอินจะทำงานภายในบล็อก `__try / __except` ฝั่งโฮสต์ ปลั๊กอินที่มีปัญหาซึ่ง dereference pointer เก่า, หารด้วยศูนย์ หรือเกิด fault ภายใน SDK call จะได้รับ error ที่ถูก log — กระบวนการโฮสต์ **ไม่** crash, เกมยังคงทำงาน และผู้ใช้ยังคงใช้ปลั๊กอินอื่นได้
 
@@ -984,7 +1055,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 20. ปัญหาที่พบบ่อย
+## 22. ปัญหาที่พบบ่อย
 
 รายการสั้น ๆ ของสิ่งที่ผู้เขียนปลั๊กอินมักพบเมื่อเริ่ม integrate ส่วนใหญ่ได้รับการบันทึก inline ด้านบนแล้ว รวบรวมที่นี่เป็น checklist
 
@@ -999,7 +1070,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 
 ---
 
-## 21. อ้างอิงด่วนสำหรับบริการ
+## 23. อ้างอิงด่วนสำหรับบริการ
 
 สรุปบรรทัดเดียวของทุก public method ในทุกบริการ ใช้ส่วน prose ด้านบนสำหรับ type signature เต็มและหมายเหตุการใช้งาน
 
@@ -1016,6 +1087,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetProcessId()` | `DWORD` | Game PID |
 | `GetGameWindow()` | `HWND` | Game window handle |
 | `GetScreenSize()` | `ScreenSize` | `{Width, Height}` floats |
+| `GetGold()` | `int` | ตัวนับทองของตัวละคร (`0` เมื่อไม่อยู่ในเกม) |
+| `GetAreaId()` | `std::string` | id ดิบของ WorldArea ของโซนปัจจุบัน (มีหมายเลขชั้นของ Sekhemas อยู่ด้วย) |
+| `GetHiveblood(out)` | `bool` | ทรัพยากรต้น Genesis (Hiveblood) → `out`; `false` บนโฮสต์รุ่นเก่า / ไม่อยู่ในเกม |
 
 ### EntitiesService
 | Method | Returns | Purpose |
@@ -1158,9 +1232,32 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Runeshapes()` | `std::vector<Runeshape>` | อุปกรณ์ Expedition2Encounter ที่แก้ไขแล้วทั้งหมด (id, color, anchor, `bestIndex`) |
 | `Rewards(entityId)` | `std::vector<RuneshapeReward>` | slot รางวัลต่ออุปกรณ์ โดยแต่ละ slot ถูกตีราคาผ่าน Prices service |
 
+### AtlasService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | ที่อยู่ของพาเนล atlas; `0` = ไม่มี |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | โหนด atlas ทั้งหมด (พิกัดกริด, `marker`, `mapState`) |
+| `Connections()` | `std::vector<AtlasConnection>` | ความเชื่อมโยงต่อ anchor (ขึ้นกับ viewport) |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `0` = แผนที่ของเส้น Rite ที่เปิดเผยแล้ว, `1` = anchor ที่เลือก |
+| `GetLineSeed()` | `uint32_t` | seed การเลือกรางวัลของ Rite (`0` = ไม่มี) |
+| `Weights()` | `std::vector<AtlasWeight>` | แถวน้ำหนัก eligibility ดิบ (`key`, `value`) |
+| `GetNodeName(uiAddress)` | `std::string` | ชื่อที่แสดงของโหนด (`""` เมื่อยังแก้ไขไม่ได้) |
+
+### SekhemaService
+| Method | Returns | Purpose |
+|---|---|---|
+| `GetPanel()` | `uintptr_t` | พาเนล trial ที่โฮสต์แก้ไขให้; `0` = ไม่มี |
+| `ProbeFloor(uiAddress)` | `int` | จำนวนเลเยอร์ของ FloorData (`0` = ไม่ใช่ชั้นของ trial); ตัวกรองล่วงหน้าต้นทุนต่ำ |
+| `GetFloor(panel)` | `SekhemaFloor` | ส่วนหัวของชั้น (`layerCount`, `roomCounts`, `choices`, `counter`) |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | กราฟห้องแบบคงที่ตามลำดับ `(layer, index)` |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | แถว FK เนื้อหาต่อห้อง (`rowId` / `rowName`) |
+| `GetRoomUsedFlag(sm)` | `int` | `1`=ใช้แล้ว, `0`=ยังใช้งาน, `-1`=อ่านไม่ได้ |
+| `GetStateMachineValue(sm, i, out)` | `bool` | ค่า shared-state หนึ่งค่า (ตามลำดับการประกาศ) |
+| `GetUiStringId(uiAddress)` | `std::string` | `StringId` ของ UI element เป็น UTF-8 (ฟิลด์ตัวเลขของ HUD) |
+
 ---
 
-## 22. การกำหนดเวอร์ชัน
+## 24. การกำหนดเวอร์ชัน
 
 `PluginAbi.h` กำหนด:
 
@@ -1184,7 +1281,7 @@ void OnEnable(bool) override {
 
 ---
 
-## 23. ปลั๊กอินตัวอย่าง
+## 25. ปลั๊กอินตัวอย่าง
 
 ปลั๊กอินสี่ตัวใน repo ถูกออกแบบให้อ่านเป็นเอกสารประกอบ:
 
