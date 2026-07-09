@@ -164,14 +164,14 @@ struct Context {
 
 | 서비스 | 사용 목적 |
 |---|---|
-| `GameService`       | Snapshot, state flags, screen + window info |
-| `EntitiesService`   | Enumerate, find-by-id, watch lifecycle |
-| `ComponentsService` | 21 readers + 4 enumerators + ~10 convenience helpers |
-| `InventoryService`  | Scan, enumerate, per-item mod reads |
-| `UiService`         | Tree walk, `FindPanelByStringId`, `ComputeScreenRect` |
-| `RenderService`     | `WorldToScreen`, `GridTo{Large,Mini}Map`, transforms |
-| `TerrainService`    | Walkable + height grids (RAII), TGT locations |
-| `MemoryService`     | RPM primitives — only when no higher-level call fits |
+| `GameService`       | 스냅샷, 상태 플래그, 화면 + 창 정보 |
+| `EntitiesService`   | 열거, id로 조회, watch 수명주기 |
+| `ComponentsService` | 21개의 리더 + 4개의 열거자 + 약 10개의 편의 헬퍼 |
+| `InventoryService`  | 스캔, 열거, 아이템별 모드 읽기 |
+| `UiService`         | 트리 순회, `FindPanelByStringId`, `ComputeScreenRect` |
+| `RenderService`     | `WorldToScreen`, `GridTo{Large,Mini}Map`, 좌표 변환 |
+| `TerrainService`    | 보행 가능 + 높이 그리드(RAII), TGT 위치 |
+| `MemoryService`     | RPM 기본 함수 — 더 상위 레벨의 호출이 맞지 않을 때만 사용 |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — 맵 피커 친화적 |
@@ -399,7 +399,7 @@ for (const auto& s : skills) {
 | 식별 | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
 | 분류 | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
 | 위치 | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
-| 빠른 vitals | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (합계만 필요한 경우 `ReadLife`를 피할 수 있음) |
+| 빠른 생명력 수치 | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (합계만 필요한 경우 `ReadLife`를 피할 수 있음) |
 | 문자열 | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, asset path) |
 | 상태 | `IsSleeping`, `IsChestOpened` |
 | 컴포넌트 | `Components` (`ComponentAddresses` sub-struct) |
@@ -1155,16 +1155,16 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 ### GameService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `GetSnapshot()` | `Snapshot` | Full per-frame view, including `Entities` |
-| `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
-| `IsAttached()` | `bool` | Game process attached |
-| `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | Game window has focus |
-| `IsMenuVisible()` | `bool` | ESC menu / settings open |
-| `IsOverlayMode()` | `bool` | Host is in overlay (click-through) |
-| `GetProcessId()` | `DWORD` | Game PID |
-| `GetGameWindow()` | `HWND` | Game window handle |
-| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` floats |
+| `GetSnapshot()` | `Snapshot` | 프레임별 전체 뷰, `Entities` 포함 |
+| `GetState()` | `GameState` | 열거형: `InGame`, `Login`, `Loading` 등 |
+| `IsAttached()` | `bool` | 게임 프로세스가 연결됨 |
+| `IsInGame()` | `bool` | `State`가 `InGame`인지 여부 |
+| `IsForeground()` | `bool` | 게임 창이 포커스를 가짐 |
+| `IsMenuVisible()` | `bool` | ESC 메뉴 / 설정 창이 열림 |
+| `IsOverlayMode()` | `bool` | 호스트가 오버레이(클릭-스루) 모드임 |
+| `GetProcessId()` | `DWORD` | 게임 PID |
+| `GetGameWindow()` | `HWND` | 게임 창 핸들 |
+| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` 부동소수점 값 |
 | `GetGold()` | `int` | 캐릭터 골드 카운터(게임 밖에서는 `0`) |
 | `GetAreaId()` | `std::string` | 현재 존의 원시 WorldArea id(Sekhemas 층 번호를 담고 있음) |
 | `GetHiveblood(out)` | `bool` | Genesis 트리(Hiveblood) 리소스 → `out`; 구버전 호스트 / 게임 밖에서는 `false` |
@@ -1172,48 +1172,48 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 ### EntitiesService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `Enumerate(cb)` | — | Visit every nearby entity (return `false` to stop) |
-| `GetPlayer()` | `Entity` | The local player entity |
-| `FindById(id)` | `std::optional<Entity>` | Lookup by entity id |
-| `GetWorldItemInner(addr)` | `std::optional<Entity>` | Inner item entity for a WorldItem container (ground items) |
-| `Watch(id)` | — | Pin an entity so its components stay readable |
-| `Unwatch(id)` | — | Release a watch |
-| `IsWatched(id)` | `bool` | Watch state |
-| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | Read pinned components |
+| `Enumerate(cb)` | — | 주변의 모든 엔티티를 방문 (중단하려면 `false` 반환) |
+| `GetPlayer()` | `Entity` | 로컬 플레이어 엔티티 |
+| `FindById(id)` | `std::optional<Entity>` | id로 엔티티 조회 |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | WorldItem 컨테이너의 내부 아이템 엔티티(바닥 아이템) |
+| `Watch(id)` | — | 엔티티를 고정해 컴포넌트를 계속 읽을 수 있게 함(watch 등록) |
+| `Unwatch(id)` | — | watch 해제 |
+| `IsWatched(id)` | `bool` | watch 상태 |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | 고정된 컴포넌트 읽기 |
 
 ### ComponentsService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
-| `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
+| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 컴포넌트 타입당 하나씩, 총 21개의 리더 |
+| `EnumerateBuffs(addr)` | `std::vector<Buff>` | 엔티티에 적용된 활성 버프 |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor` 컴포넌트로부터 얻는 스킬 목록 (ActiveSkill 필드 표는 §7 참고) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 단 하나의 스킬에 대해 평가된 스탯 세트 (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat 행 + 1) — 세트 0은 현재 컨텍스트이며 스킬 패널 DPS (692, ×100)를 포함; §7 참고 |
-| `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
-| `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
+| `EnumerateStats(addr)` | `std::vector<StatEntry>` | 아이템 + 버프에서 비롯된 스탯 |
+| `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods` 컴포넌트로부터 도달 가능한 모드 |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | `VisibleServerGroundEffect` 엔티티에서 지면 효과 유형 + 반경 — 엔티티 주소를 전달; `TypeId`로 매칭 (`ShockedGround`/`IgnitedGround`/…). 하나의 엔티티 경로를 공유하는 효과들을 구분함 |
-| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
-| `IsAlive(addr)` | `bool` | Health > 0 |
-| `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |
-| `IsItemIdentified(addr)` | `bool` | Identified flag |
-| `GetStackCount(addr)` | `int` | Current stack count |
-| `IsChestOpened(addr)` | `bool` | Chest open flag |
-| `GetPlayerName(addr)` | `std::string` | Player name from a `Player` component |
-| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | Convenience accessor for world coords |
+| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | 편의용 퍼센트(%) 헬퍼 |
+| `IsAlive(addr)` | `bool` | `Health`가 0보다 큼 |
+| `GetItemRarity(addr)` | `int` | `Mods` 컴포넌트에서 가져온 희귀도 |
+| `IsItemIdentified(addr)` | `bool` | 감정 여부 플래그 |
+| `GetStackCount(addr)` | `int` | 현재 스택 수 |
+| `IsChestOpened(addr)` | `bool` | 상자 열림 플래그 |
+| `GetPlayerName(addr)` | `std::string` | `Player` 컴포넌트에서 가져온 플레이어 이름 |
+| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | 월드 좌표용 편의 접근자 |
 
 ### InventoryService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `Scan(inventoryId)` | — | Trigger a host-side rescan (`-1` = all) |
-| `Get(inventoryId)` | `Inventory` | One inventory, items already populated |
-| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | Items only |
-| `GetAll()` | `std::vector<Inventory>` | All scanned inventories |
-| `GetName(inventoryId)` | `const char*` | Display name (`"Backpack"`, `"Stash"`, …) |
-| `ReadItemRarity(addr)` | `int` | Per-entity rarity (auto-resolves WorldItem containers) |
-| `ReadItemStackCount(addr)` | `int` | Per-entity stack (auto-resolves WorldItem containers) |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Base type, auto-resolves WorldItem containers |
-| `ReadItemUniqueName(addr)` | `std::string` | Unique name, auto-resolves WorldItem containers |
-| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path, auto-resolves WorldItem containers |
-| `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors, auto-resolves WorldItem containers |
+| `Scan(inventoryId)` | — | 호스트 측 재스캔 트리거 (`-1` = 전체) |
+| `Get(inventoryId)` | `Inventory` | 인벤토리 하나, 아이템이 이미 채워진 상태 |
+| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | 아이템만 |
+| `GetAll()` | `std::vector<Inventory>` | 스캔된 모든 인벤토리 |
+| `GetName(inventoryId)` | `const char*` | 표시 이름 (`"Backpack"`, `"Stash"` 등) |
+| `ReadItemRarity(addr)` | `int` | 엔티티별 희귀도 (WorldItem 컨테이너 자동 해결) |
+| `ReadItemStackCount(addr)` | `int` | 엔티티별 스택 수 (WorldItem 컨테이너 자동 해결) |
+| `ReadItemBaseTypeName(addr)` | `std::string` | 기본 유형, WorldItem 컨테이너 자동 해결 |
+| `ReadItemUniqueName(addr)` | `std::string` | 고유 이름, WorldItem 컨테이너 자동 해결 |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 경로, WorldItem 컨테이너 자동 해결 |
+| `ReadItemMods(addr)` | `ItemMods` | 요약 플래그 + 종류별 모드 벡터 5개, WorldItem 컨테이너 자동 해결 |
 | `FormatStat(statKey, v0, v1)` | `std::string` | 호스트 `.csd` 포매터를 통해 스탯 키 + 값(들)의 게임 내 스타일 텍스트로 변환; 설명이 로드되기 전까지는 빈 문자열 반환 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 기본 방어 수치 (계산된 에너지 실드; 기본 Ward/Armour/Evasion); Armour 컴포넌트 없이는 `Valid` false; WorldItem 컨테이너 자동 해결 |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8205 / 무리 크기 8206 / 몬스터 희귀도 8207 / 몬스터 효과도 8208 / 결계석 드롭 확률 8209); WorldItem 컨테이너 자동 해결 |
@@ -1221,62 +1221,62 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 ### UiService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `Read(addr)` | `UiElement` | Element fields (rect, flags, children count) |
-| `GetChildren(addr)` | `std::vector<uintptr_t>` | Child element addresses |
-| `GetChildAt(addr, index)` | `uintptr_t` | Single child by index |
-| `FollowPath(root, indices, count)` | `uintptr_t` | Walk a known index path |
-| `IsVisible(addr)` | `bool` | Element is on-screen |
-| `GetStringId(addr)` | `std::string` | Game-side stable identifier |
-| `GetText(addr)` | `std::string` | Rendered text |
-| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | Final screen-space rect |
-| `GetGameUiRoot()` | `uintptr_t` | Root of the in-game UI |
-| `GetUiRoot()` | `uintptr_t` | Top-level UI root |
-| `GetCullValue()` | `int` | Host's UI cull threshold |
-| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | Targeted descendant lookup |
+| `Read(addr)` | `UiElement` | 요소 필드 (rect, 플래그, 자식 수) |
+| `GetChildren(addr)` | `std::vector<uintptr_t>` | 자식 요소 주소 목록 |
+| `GetChildAt(addr, index)` | `uintptr_t` | 인덱스로 단일 자식 조회 |
+| `FollowPath(root, indices, count)` | `uintptr_t` | 알려진 인덱스 경로를 따라가기 |
+| `IsVisible(addr)` | `bool` | 요소가 화면에 표시됨 |
+| `GetStringId(addr)` | `std::string` | 게임 측의 안정적인 식별자 |
+| `GetText(addr)` | `std::string` | 렌더링된 텍스트 |
+| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | 최종 화면 공간 사각형 |
+| `GetGameUiRoot()` | `uintptr_t` | 인게임 UI의 루트 |
+| `GetUiRoot()` | `uintptr_t` | 최상위 UI 루트 |
+| `GetCullValue()` | `int` | 호스트의 UI 컬링 임계값 |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 대상 자손 요소 조회 |
 
 ### RenderService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | Perspective projection |
-| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the large map overlay |
-| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the minimap |
-| `GetLargeMapTransform()` | `MapTransform` | Pre-multiplied transform for batched math |
-| `GetMiniMapTransform()` | `MapTransform` | Same, for the minimap |
+| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | 원근 투영 |
+| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | 대형 맵 오버레이로 투영 |
+| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | 미니맵으로 투영 |
+| `GetLargeMapTransform()` | `MapTransform` | 일괄 계산용으로 미리 곱해진 변환 |
+| `GetMiniMapTransform()` | `MapTransform` | 동일하며, 미니맵용 |
 
 ### TerrainService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `GetWalkableGrid()` | `WalkableGridHandle` | RAII handle to the 4-bit-per-tile walkable bitmap |
-| `GetHeightGrid()` | `HeightGridHandle` | RAII handle to the per-tile terrain heights |
-| `IsWalkable(gx, gy)` | `bool` | Single-tile predicate |
-| `GetTerrainHeight(gx, gy)` | `float` | World-space Z |
-| `GetWorldToGridConvertor()` | `float` | World → grid conversion factor |
-| `EnumerateTgtLocations(cb)` | — | Visit every TGT instance in the current area |
+| `GetWalkableGrid()` | `WalkableGridHandle` | 타일당 4비트 보행 가능 비트맵에 대한 RAII 핸들 |
+| `GetHeightGrid()` | `HeightGridHandle` | 타일별 지형 높이에 대한 RAII 핸들 |
+| `IsWalkable(gx, gy)` | `bool` | 단일 타일 판정 |
+| `GetTerrainHeight(gx, gy)` | `float` | 월드 공간 Z 값 |
+| `GetWorldToGridConvertor()` | `float` | 월드 → 그리드 변환 계수 |
+| `EnumerateTgtLocations(cb)` | — | 현재 지역의 모든 TGT 인스턴스 방문 |
 
 ### MemoryService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `Read(addr, buf, size)` | `bool` | Raw RPM |
-| `ReadString(addr)` | `std::string` | Null-terminated narrow string |
-| `ReadWString(addr)` | `std::wstring` | Null-terminated wide string |
-| `ReadStdWString(addr)` | `std::wstring` | Reads a game-side `std::wstring` container (handles SSO) |
-| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | Raw bytes; reinterpret as your type |
-| `GetBaseAddress()` | `uintptr_t` | Game module base |
-| `GetModuleSize()` | `uintptr_t` | Game module size |
-| `GetPatternAddress(name)` | `uintptr_t` | Named pattern lookup |
+| `Read(addr, buf, size)` | `bool` | 원시 RPM |
+| `ReadString(addr)` | `std::string` | 널(NUL)로 끝나는 narrow 문자열 |
+| `ReadWString(addr)` | `std::wstring` | 널(NUL)로 끝나는 wide 문자열 |
+| `ReadStdWString(addr)` | `std::wstring` | 게임 측 `std::wstring` 컨테이너를 읽음 (SSO 처리) |
+| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | 원시 바이트; 원하는 타입으로 재해석(reinterpret_cast) |
+| `GetBaseAddress()` | `uintptr_t` | 게임 모듈 베이스 |
+| `GetModuleSize()` | `uintptr_t` | 게임 모듈 크기 |
+| `GetPatternAddress(name)` | `uintptr_t` | 이름 기반 패턴 조회 |
 
 ### LogService
 | 메서드 | 목적 |
 |---|---|
-| `Debug / Info / Warn / Error(msg)` | Emit at the corresponding level |
-| `Log(level, msg)` | Custom level string |
+| `Debug / Info / Warn / Error(msg)` | 해당 레벨로 출력 |
+| `Log(level, msg)` | 사용자 지정 레벨 문자열 |
 
 ### EventsService
 | 메서드 | 반환 | 목적 |
 |---|---|---|
-| `Subscribe(kind, cb)` | `Token` | Generic dispatch |
-| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | One-line subscribe helpers |
-| `Unsubscribe(token)` | — | Manual release (destructor auto-releases anyway) |
+| `Subscribe(kind, cb)` | `Token` | 범용 디스패치 |
+| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 한 줄짜리 구독 헬퍼 |
+| `Unsubscribe(token)` | — | 수동 해제 (소멸자가 어차피 자동으로 해제함) |
 
 ### OverlayService
 | 메서드 | 반환 | 목적 |

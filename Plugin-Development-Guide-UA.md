@@ -396,13 +396,13 @@ for (const auto& s : skills) {
 
 | Група | Поля |
 |---|---|
-| Identity | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
-| Classification | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
-| Position | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
-| Quick vitals | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (avoids a `ReadLife` if you only need the totals) |
-| Strings | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, asset path) |
-| State | `IsSleeping`, `IsChestOpened` |
-| Components | `Components` (`ComponentAddresses` sub-struct) |
+| Ідентифікація | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
+| Класифікація | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
+| Позиція | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
+| Швидкі вітал-значення | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (позбавляє від виклику `ReadLife`, якщо потрібні лише сумарні значення) |
+| Рядки | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, шлях до ассета) |
+| Стан | `IsSleeping`, `IsChestOpened` |
+| Компоненти | `Components` (під-структура `ComponentAddresses`) |
 
 ### Відстеження конкретної сутності
 

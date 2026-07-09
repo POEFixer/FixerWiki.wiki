@@ -117,7 +117,7 @@ if (ctx()->ImGuiContext)
 
 `PluginSDK::Plugin` เป็น virtual base class ให้ override เมธอดเหล่านี้ในปลั๊กอินของคุณ (ตามลำดับการเรียกโดยประมาณ):
 
-| Method | Called when | Typical use |
+| เมธอด | เรียกเมื่อไร | การใช้งานทั่วไป |
 |---|---|---|
 | `const char* GetName() const` | ครั้งเดียวหลังการสร้างวัตถุ | คืนชื่อแสดงของปลั๊กอิน |
 | `void OnEnable(bool isGameAttached)` | เมื่อผู้ใช้เปิดใช้งานปลั๊กอิน (หรือตอนเริ่มต้นหากบันทึกไว้) | โหลดการตั้งค่า สมัครรับ event เชื่อมต่อ ImGui context |
@@ -162,16 +162,16 @@ struct Context {
 
 ภาพรวมแบบเร็ว ๆ — แต่ละบริการมีไว้ทำอะไร:
 
-| Service | What you reach for it |
+| บริการ | ใช้เพื่ออะไร |
 |---|---|
-| `GameService`       | Snapshot, state flags, screen + window info |
-| `EntitiesService`   | Enumerate, find-by-id, watch lifecycle |
-| `ComponentsService` | 21 readers + 4 enumerators + ~10 convenience helpers |
-| `InventoryService`  | Scan, enumerate, per-item mod reads |
-| `UiService`         | Tree walk, `FindPanelByStringId`, `ComputeScreenRect` |
-| `RenderService`     | `WorldToScreen`, `GridTo{Large,Mini}Map`, transforms |
-| `TerrainService`    | Walkable + height grids (RAII), TGT locations |
-| `MemoryService`     | RPM primitives — only when no higher-level call fits |
+| `GameService`       | Snapshot, แฟล็กสถานะ, ข้อมูลหน้าจอและหน้าต่าง |
+| `EntitiesService`   | แจกแจงเอนทิตี, ค้นหาด้วย id, เฝ้าดูวงจรชีวิต |
+| `ComponentsService` | ตัวอ่าน 21 ตัว + ตัวแจกแจง 4 ตัว + ตัวช่วยอำนวยความสะดวกอีก ~10 ตัว |
+| `InventoryService`  | สแกน, แจกแจง, อ่าน mod ต่อไอเทม |
+| `UiService`         | เดินต้นไม้, `FindPanelByStringId`, `ComputeScreenRect` |
+| `RenderService`     | `WorldToScreen`, `GridTo{Large,Mini}Map`, การแปลงพิกัด |
+| `TerrainService`    | ตาราง Walkable + ตาราง height (RAII), ตำแหน่ง TGT |
+| `MemoryService`     | RPM primitive — ใช้เฉพาะเมื่อไม่มีการเรียกระดับสูงกว่าที่เหมาะสม |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — เป็นมิตรกับ map-picker |
@@ -394,15 +394,15 @@ for (const auto& s : skills) {
 
 ทุก `Entity` (รวมถึง `snap.Player` และสมาชิกของ `snap.Entities`) มี field ชุดเดียวกัน:
 
-| Group | Fields |
+| กลุ่ม | ฟิลด์ |
 |---|---|
-| Identity | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
-| Classification | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
-| Position | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
-| Quick vitals | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (avoids a `ReadLife` if you only need the totals) |
-| Strings | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, asset path) |
-| State | `IsSleeping`, `IsChestOpened` |
-| Components | `Components` (`ComponentAddresses` sub-struct) |
+| อัตลักษณ์ | `Id`, `Address`, `EntityDetailsAddress`, `RenderComponentAddress`, `IsValid` |
+| การจำแนกประเภท | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
+| ตำแหน่ง | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
+| พลังชีวิตแบบเร็ว | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (ช่วยเลี่ยงการเรียก `ReadLife` หากคุณต้องการแค่ค่ารวม) |
+| สตริง | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, path ของ asset) |
+| สถานะ | `IsSleeping`, `IsChestOpened` |
+| คอมโพเนนต์ | `Components` (`ComponentAddresses` sub-struct) |
 
 ### การเฝ้าดูเอนทิตีที่เจาะจง
 
@@ -779,7 +779,7 @@ ctx()->Overlay.SetIncludeSleepingEntities(true);
 // คอลเลกชัน SleepingEntities แยกต่างหากของโฮสต์ (มุมฉากกับ EntityState::Useless)
 ```
 
-**Cost:** เพิ่มขึ้นประมาณ +5–15% ของ CPU snapshot ต่อเฟรมในขณะที่เปิดใช้งาน ปิดไว้ เว้นแต่จะจำเป็น
+**ต้นทุน:** เพิ่มขึ้นประมาณ +5–15% ของ CPU snapshot ต่อเฟรมในขณะที่เปิดใช้งาน ปิดไว้ เว้นแต่จะจำเป็น
 
 ### SetWantsOverlayInput
 
@@ -796,13 +796,13 @@ ctx()->Overlay.SetWantsOverlayInput(false);
 
 ลอจิกต่อเฟรมของโฮสต์จะจับการคลิก **เฉพาะ** ที่เคอร์เซอร์อยู่เหนือหน้าต่าง ImGui ที่มองเห็นได้ — ที่อื่น click-through จะยังคงอยู่เพื่อให้ผู้เล่นยังคงเคลื่อนที่/โจมตี/เก็บไอเทมรอบ popup ของคุณได้
 
-**Scope (important):**
+**ขอบเขต (สำคัญ):**
 
-- **Mouse buttons (LMB/RMB):** ใช่ — ถูกควบคุมโดยแฟล็กนี้
-- **Mouse position / hover:** ใช้งานได้เสมอโดยไม่คำนึงถึง โฮเวอร์ tooltip ไม่ต้องการแฟล็กนี้
-- **Keyboard:** ถึงปลั๊กอินเสมอผ่าน WindowProc ของโฮสต์ โดยไม่ขึ้นกับแฟล็กนี้ `ImGui::IsKeyPressed(ImGuiKey_Escape)` ทำงานได้ทั้งสองกรณี
+- **ปุ่มเมาส์ (LMB/RMB):** ใช่ — ถูกควบคุมโดยแฟล็กนี้
+- **ตำแหน่งเมาส์ / โฮเวอร์:** ใช้งานได้เสมอโดยไม่คำนึงถึง โฮเวอร์ tooltip ไม่ต้องการแฟล็กนี้
+- **คีย์บอร์ด:** ถึงปลั๊กอินเสมอผ่าน WindowProc ของโฮสต์ โดยไม่ขึ้นกับแฟล็กนี้ `ImGui::IsKeyPressed(ImGuiKey_Escape)` ทำงานได้ทั้งสองกรณี
 
-### Background-draw-list caveat — อ่านนี้สำหรับปลั๊กอิน map-picker
+### ข้อควรระวังเรื่อง background draw list — อ่านนี้สำหรับปลั๊กอิน map-picker
 
 หากคุณวาด marker ที่คลิกได้ผ่าน `ImGui::GetBackgroundDrawList()` (ทั่วไปสำหรับ overlay radar/large-map) background draw list ไม่มีหน้าต่าง ImGui รองรับ การทดสอบ hit ของโฮสต์จะเดินผ่าน `ctx->Windows` ไม่พบอะไรใต้เคอร์เซอร์ และเปิดใช้งาน click-through ใหม่ — marker ของคุณมองเห็นได้แต่คลิกไม่ได้
 
@@ -884,7 +884,7 @@ class RadarPlugin : public PluginSDK::Plugin {
 - แฟล็กทั้งสองเป็น **idempotent** — การเรียก `Set(true)` สองครั้งติดต่อกันจะไม่นับเพิ่มซ้ำซ้อน
 - ทั้งสองถูก **รวมด้วย OR** กับสถานะของโฮสต์เองและแฟล็กของปลั๊กอินอื่น ๆ ทุกตัว ปลั๊กอินหลายตัวในโหมด picker พร้อมกันอยู่ร่วมกันได้ดี
 - โฮสต์ **ล้างอัตโนมัติ** แฟล็กทั้งหมดของปลั๊กอินเมื่อปลั๊กอินถูกปิดใช้งาน (ผ่านแท็บ Plugins, crash-disable, หรือ shutdown) การ crash กลางเฟรมจะไม่ทำให้ overlay ติดค้างในโหมดจับอย่างถาวร — แต่ปลั๊กอินที่มีพฤติกรรมดียังคงจับคู่การเรียก on/off เพื่อให้ปลั๊กอินอื่น ๆ และเกมยังคงตอบสนองในระหว่างนั้น
-- **Latency:** การเรียก Set จะอัปเดทแฟล็กแบบซิงโครนัส แต่การเปลี่ยนแปลงพฤติกรรมที่มีผลจะปรากฏในเฟรมโฮสต์ถัดไป (overlay input) หรือ tick ของ GameClient worker ถัดไป (sleeping entities) ต่ำกว่าเฟรม ไม่สังเกตได้
+- **ความหน่วง:** การเรียก Set จะอัปเดทแฟล็กแบบซิงโครนัส แต่การเปลี่ยนแปลงพฤติกรรมที่มีผลจะปรากฏในเฟรมโฮสต์ถัดไป (overlay input) หรือ tick ของ GameClient worker ถัดไป (sleeping entities) ต่ำกว่าเฟรม ไม่สังเกตได้
 - ทุกเมธอดปลอดภัย **สำหรับเรียกจาก thread ใดก็ได้**
 
 ---
@@ -1155,16 +1155,16 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 ### GameService
 | Method | Returns | Purpose |
 |---|---|---|
-| `GetSnapshot()` | `Snapshot` | Full per-frame view, including `Entities` |
-| `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
-| `IsAttached()` | `bool` | Game process attached |
+| `GetSnapshot()` | `Snapshot` | มุมมองแบบเต็มต่อเฟรม รวมถึง `Entities` |
+| `GetState()` | `GameState` | ค่า enum: `InGame`, `Login`, `Loading`, … |
+| `IsAttached()` | `bool` | กระบวนการเกมเชื่อมต่ออยู่ |
 | `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | Game window has focus |
-| `IsMenuVisible()` | `bool` | ESC menu / settings open |
-| `IsOverlayMode()` | `bool` | Host is in overlay (click-through) |
-| `GetProcessId()` | `DWORD` | Game PID |
-| `GetGameWindow()` | `HWND` | Game window handle |
-| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` floats |
+| `IsForeground()` | `bool` | หน้าต่างเกมมีโฟกัส |
+| `IsMenuVisible()` | `bool` | เมนู ESC / การตั้งค่าเปิดอยู่ |
+| `IsOverlayMode()` | `bool` | โฮสต์อยู่ในโหมด overlay (click-through) |
+| `GetProcessId()` | `DWORD` | PID ของเกม |
+| `GetGameWindow()` | `HWND` | handle ของหน้าต่างเกม |
+| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` แบบ float |
 | `GetGold()` | `int` | ตัวนับทองของตัวละคร (`0` เมื่อไม่อยู่ในเกม) |
 | `GetAreaId()` | `std::string` | id ดิบของ WorldArea ของโซนปัจจุบัน (มีหมายเลขชั้นของ Sekhemas อยู่ด้วย) |
 | `GetHiveblood(out)` | `bool` | ทรัพยากรต้น Genesis (Hiveblood) → `out`; `false` บนโฮสต์รุ่นเก่า / ไม่อยู่ในเกม |
@@ -1172,48 +1172,48 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 ### EntitiesService
 | Method | Returns | Purpose |
 |---|---|---|
-| `Enumerate(cb)` | — | Visit every nearby entity (return `false` to stop) |
-| `GetPlayer()` | `Entity` | The local player entity |
-| `FindById(id)` | `std::optional<Entity>` | Lookup by entity id |
-| `GetWorldItemInner(addr)` | `std::optional<Entity>` | Inner item entity for a WorldItem container (ground items) |
-| `Watch(id)` | — | Pin an entity so its components stay readable |
-| `Unwatch(id)` | — | Release a watch |
-| `IsWatched(id)` | `bool` | Watch state |
-| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | Read pinned components |
+| `Enumerate(cb)` | — | เยี่ยมชมทุกเอนทิตีที่อยู่ใกล้เคียง (คืนค่า `false` เพื่อหยุด) |
+| `GetPlayer()` | `Entity` | เอนทิตีผู้เล่นโลคัล |
+| `FindById(id)` | `std::optional<Entity>` | ค้นหาด้วย id ของเอนทิตี |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | เอนทิตีไอเทมด้านในของ WorldItem container (ไอเทมบนพื้น) |
+| `Watch(id)` | — | ปักหมุดเอนทิตีเพื่อให้ component ของมันยังคงอ่านได้ |
+| `Unwatch(id)` | — | ยกเลิกการเฝ้าดู |
+| `IsWatched(id)` | `bool` | สถานะการเฝ้าดู |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | อ่าน component ที่ถูกปักหมุดไว้ |
 
 ### ComponentsService
 | Method | Returns | Purpose |
 |---|---|---|
-| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
-| `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component (ดู §7 สำหรับตาราง field ของ ActiveSkill) |
+| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | ตัวอ่าน 21 ตัว หนึ่งตัวต่อประเภท component |
+| `EnumerateBuffs(addr)` | `std::vector<Buff>` | buff ที่กำลังทำงานอยู่บนเอนทิตี |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | ทักษะจาก component `Actor` (ดู §7 สำหรับตาราง field ของ ActiveSkill) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | ชุดสถิติที่ประเมินแล้วของทักษะเพียงหนึ่งเดียว (`{SetIndex, StatId, Value}`, `StatId` = แถวใน Stats.dat + 1) — set 0 คือบริบทปัจจุบัน รวมถึงค่า DPS ในแผงทักษะ (692, ×100); ดู §7 |
-| `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
-| `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
+| `EnumerateStats(addr)` | `std::vector<StatEntry>` | สถิติที่มาจากไอเทม + บัฟ |
+| `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mod ที่เข้าถึงได้จาก component `Mods` |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | ประเภท ground effect + รัศมีจากเอนทิตี `VisibleServerGroundEffect` — ส่ง address ของ ENTITY; จับคู่ด้วย `TypeId` (`ShockedGround`/`IgnitedGround`/…) แยกแยะ effect ที่ใช้ path เอนทิตีเดียวกัน |
-| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Convenience % helpers |
-| `IsAlive(addr)` | `bool` | Health > 0 |
-| `GetItemRarity(addr)` | `int` | Rarity from a `Mods` component |
-| `IsItemIdentified(addr)` | `bool` | Identified flag |
-| `GetStackCount(addr)` | `int` | Current stack count |
-| `IsChestOpened(addr)` | `bool` | Chest open flag |
-| `GetPlayerName(addr)` | `std::string` | Player name from a `Player` component |
-| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | Convenience accessor for world coords |
+| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | ตัวช่วยอำนวยความสะดวกสำหรับค่าเปอร์เซ็นต์ |
+| `IsAlive(addr)` | `bool` | พลังชีวิต > 0 |
+| `GetItemRarity(addr)` | `int` | ค่า Rarity จาก component `Mods` |
+| `IsItemIdentified(addr)` | `bool` | แฟล็ก Identified |
+| `GetStackCount(addr)` | `int` | จำนวน stack ปัจจุบัน |
+| `IsChestOpened(addr)` | `bool` | แฟล็กการเปิดหีบ |
+| `GetPlayerName(addr)` | `std::string` | ชื่อผู้เล่นจาก component `Player` |
+| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | ตัวเข้าถึงอำนวยความสะดวกสำหรับพิกัดโลก |
 
 ### InventoryService
 | Method | Returns | Purpose |
 |---|---|---|
-| `Scan(inventoryId)` | — | Trigger a host-side rescan (`-1` = all) |
-| `Get(inventoryId)` | `Inventory` | One inventory, items already populated |
-| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | Items only |
-| `GetAll()` | `std::vector<Inventory>` | All scanned inventories |
-| `GetName(inventoryId)` | `const char*` | Display name (`"Backpack"`, `"Stash"`, …) |
-| `ReadItemRarity(addr)` | `int` | Per-entity rarity (auto-resolves WorldItem containers) |
-| `ReadItemStackCount(addr)` | `int` | Per-entity stack (auto-resolves WorldItem containers) |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Base type, auto-resolves WorldItem containers |
-| `ReadItemUniqueName(addr)` | `std::string` | Unique name, auto-resolves WorldItem containers |
-| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path, auto-resolves WorldItem containers |
-| `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors, auto-resolves WorldItem containers |
+| `Scan(inventoryId)` | — | ทริกเกอร์การสแกนใหม่ฝั่งโฮสต์ (`-1` = ทั้งหมด) |
+| `Get(inventoryId)` | `Inventory` | inventory เดียว โดยมีไอเทมเติมไว้แล้ว |
+| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | เฉพาะไอเทม |
+| `GetAll()` | `std::vector<Inventory>` | inventory ทั้งหมดที่สแกนแล้ว |
+| `GetName(inventoryId)` | `const char*` | ชื่อที่แสดง (`"Backpack"`, `"Stash"`, …) |
+| `ReadItemRarity(addr)` | `int` | Rarity ต่อเอนทิตี (แก้ไข WorldItem container ให้อัตโนมัติ) |
+| `ReadItemStackCount(addr)` | `int` | stack ต่อเอนทิตี (แก้ไข WorldItem container ให้อัตโนมัติ) |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type (แก้ไข WorldItem container ให้อัตโนมัติ) |
+| `ReadItemUniqueName(addr)` | `std::string` | ชื่อ unique (แก้ไข WorldItem container ให้อัตโนมัติ) |
+| `ReadItemPath(addr)` | `std::string` | path แบบ `Metadata/Items/...` (แก้ไข WorldItem container ให้อัตโนมัติ) |
+| `ReadItemMods(addr)` | `ItemMods` | แฟล็กสรุป + vector ของ mod แยกตามประเภท 5 ชนิด (แก้ไข WorldItem container ให้อัตโนมัติ) |
 | `FormatStat(statKey, v0, v1)` | `std::string` | ข้อความแบบในเกมสำหรับ stat key + ค่า ผ่าน formatter `.csd` ของโฮสต์; คืนค่าว่างจนกว่าคำอธิบายจะโหลด |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | ค่าป้องกันพื้นฐาน (Energy Shield ที่คำนวณแล้ว; Ward/Armour/Evasion พื้นฐาน); `Valid` เป็น false เมื่อไม่มี Armour component; resolve WorldItem container อัตโนมัติ |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` รวม (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); resolve WorldItem container อัตโนมัติ |
@@ -1221,62 +1221,62 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 ### UiService
 | Method | Returns | Purpose |
 |---|---|---|
-| `Read(addr)` | `UiElement` | Element fields (rect, flags, children count) |
-| `GetChildren(addr)` | `std::vector<uintptr_t>` | Child element addresses |
-| `GetChildAt(addr, index)` | `uintptr_t` | Single child by index |
-| `FollowPath(root, indices, count)` | `uintptr_t` | Walk a known index path |
-| `IsVisible(addr)` | `bool` | Element is on-screen |
-| `GetStringId(addr)` | `std::string` | Game-side stable identifier |
-| `GetText(addr)` | `std::string` | Rendered text |
-| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | Final screen-space rect |
-| `GetGameUiRoot()` | `uintptr_t` | Root of the in-game UI |
-| `GetUiRoot()` | `uintptr_t` | Top-level UI root |
-| `GetCullValue()` | `int` | Host's UI cull threshold |
-| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | Targeted descendant lookup |
+| `Read(addr)` | `UiElement` | field ของ element (rect, แฟล็ก, จำนวน children) |
+| `GetChildren(addr)` | `std::vector<uintptr_t>` | address ของ child element |
+| `GetChildAt(addr, index)` | `uintptr_t` | child ตัวเดียวตาม index |
+| `FollowPath(root, indices, count)` | `uintptr_t` | เดินตาม index path ที่รู้จัก |
+| `IsVisible(addr)` | `bool` | element อยู่บนหน้าจอ |
+| `GetStringId(addr)` | `std::string` | ตัวระบุที่เสถียรฝั่งเกม |
+| `GetText(addr)` | `std::string` | ข้อความที่แสดงผล |
+| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | rect พิกัดหน้าจอสุดท้าย |
+| `GetGameUiRoot()` | `uintptr_t` | root ของ UI ในเกม |
+| `GetUiRoot()` | `uintptr_t` | root ของ UI ระดับบนสุด |
+| `GetCullValue()` | `int` | threshold การ cull UI ของโฮสต์ |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | ค้นหา descendant แบบเจาะจงเป้าหมาย |
 
 ### RenderService
 | Method | Returns | Purpose |
 |---|---|---|
-| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | Perspective projection |
-| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the large map overlay |
-| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | Project to the minimap |
-| `GetLargeMapTransform()` | `MapTransform` | Pre-multiplied transform for batched math |
-| `GetMiniMapTransform()` | `MapTransform` | Same, for the minimap |
+| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | การฉายแบบ Perspective |
+| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | ฉายไปยัง overlay ของแผนที่ใหญ่ |
+| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | ฉายไปยัง minimap |
+| `GetLargeMapTransform()` | `MapTransform` | transform ที่คูณไว้ล่วงหน้าสำหรับการคำนวณแบบ batch |
+| `GetMiniMapTransform()` | `MapTransform` | เหมือนกัน แต่สำหรับ minimap |
 
 ### TerrainService
 | Method | Returns | Purpose |
 |---|---|---|
-| `GetWalkableGrid()` | `WalkableGridHandle` | RAII handle to the 4-bit-per-tile walkable bitmap |
-| `GetHeightGrid()` | `HeightGridHandle` | RAII handle to the per-tile terrain heights |
-| `IsWalkable(gx, gy)` | `bool` | Single-tile predicate |
-| `GetTerrainHeight(gx, gy)` | `float` | World-space Z |
-| `GetWorldToGridConvertor()` | `float` | World → grid conversion factor |
-| `EnumerateTgtLocations(cb)` | — | Visit every TGT instance in the current area |
+| `GetWalkableGrid()` | `WalkableGridHandle` | handle แบบ RAII ไปยัง bitmap walkable ที่ใช้ 4 บิตต่อ tile |
+| `GetHeightGrid()` | `HeightGridHandle` | handle แบบ RAII ไปยังความสูงภูมิประเทศต่อ tile |
+| `IsWalkable(gx, gy)` | `bool` | predicate สำหรับ tile เดียว |
+| `GetTerrainHeight(gx, gy)` | `float` | ค่า Z ในพิกัดโลก |
+| `GetWorldToGridConvertor()` | `float` | ตัวคูณแปลงจากโลก → grid |
+| `EnumerateTgtLocations(cb)` | — | เยี่ยมชมทุก instance ของ TGT ในพื้นที่ปัจจุบัน |
 
 ### MemoryService
 | Method | Returns | Purpose |
 |---|---|---|
-| `Read(addr, buf, size)` | `bool` | Raw RPM |
-| `ReadString(addr)` | `std::string` | Null-terminated narrow string |
-| `ReadWString(addr)` | `std::wstring` | Null-terminated wide string |
-| `ReadStdWString(addr)` | `std::wstring` | Reads a game-side `std::wstring` container (handles SSO) |
-| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | Raw bytes; reinterpret as your type |
-| `GetBaseAddress()` | `uintptr_t` | Game module base |
-| `GetModuleSize()` | `uintptr_t` | Game module size |
-| `GetPatternAddress(name)` | `uintptr_t` | Named pattern lookup |
+| `Read(addr, buf, size)` | `bool` | RPM แบบดิบ |
+| `ReadString(addr)` | `std::string` | narrow string ที่จบด้วย null |
+| `ReadWString(addr)` | `std::wstring` | wide string ที่จบด้วย null |
+| `ReadStdWString(addr)` | `std::wstring` | อ่าน container `std::wstring` ฝั่งเกม (รองรับ SSO) |
+| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | byte แบบดิบ; reinterpret เป็น type ของคุณเอง |
+| `GetBaseAddress()` | `uintptr_t` | base ของ module เกม |
+| `GetModuleSize()` | `uintptr_t` | ขนาดของ module เกม |
+| `GetPatternAddress(name)` | `uintptr_t` | ค้นหา pattern ตามชื่อ |
 
 ### LogService
 | Method | Purpose |
 |---|---|
-| `Debug / Info / Warn / Error(msg)` | Emit at the corresponding level |
-| `Log(level, msg)` | Custom level string |
+| `Debug / Info / Warn / Error(msg)` | emit ที่ level ที่ตรงกัน |
+| `Log(level, msg)` | string level แบบกำหนดเอง |
 
 ### EventsService
 | Method | Returns | Purpose |
 |---|---|---|
-| `Subscribe(kind, cb)` | `Token` | Generic dispatch |
-| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | One-line subscribe helpers |
-| `Unsubscribe(token)` | — | Manual release (destructor auto-releases anyway) |
+| `Subscribe(kind, cb)` | `Token` | dispatch แบบทั่วไป |
+| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | ตัวช่วย subscribe แบบบรรทัดเดียว |
+| `Unsubscribe(token)` | — | ปล่อยด้วยมือ (destructor จะปล่อยอัตโนมัติอยู่แล้ว) |
 
 ### OverlayService
 | Method | Returns | Purpose |
