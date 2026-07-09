@@ -829,6 +829,7 @@ The core feature is a highly customizable overlay that draws directly over the i
 
 - **Enable Overlay:** Toggles the entire Atlas overlay system on or off.
 - **Controller Mode:** Optimized navigation and display adjustments for players using a controller.
+- **Island Rumours cheatsheet:** Hovering an expedition island or an uncharted ship shows the full community rumour table (rumour, map, mods, rating) beside it, with the hovered destination's rows highlighted. The table can be repositioned: press **Ctrl+Alt** while it is open — it detaches and follows the mouse; press **Ctrl+Alt** again to pin it (the hint in the table header shows the current action). Once pinned it always opens at the chosen screen spot; the **Reset table position** button in Atlas settings (shown while a custom position is set) returns it to automatic placement beside the hovered island.
 
 ![Atlas Overlay](images/atlas_overlay.png)
 
@@ -868,6 +869,7 @@ Filter what is shown to focus on your current goals.
   - **Background/Font Colors:** Set global default colors for the map cards.
   - **Scale Multiplier:** Adjust the size of overlay elements relative to the game UI.
   - **Anchor Nudge:** Fine-tune the alignment of the overlay if it doesn't perfectly match the game window.
+  - **Map Name Height:** Raise or lower the map-name card relative to the map icon (positive values raise it; scales with the atlas zoom, unlike Anchor Nudge which is a raw-pixel calibration).
 
 #### 5. Map Groups
 
@@ -1348,6 +1350,8 @@ Current player state inspection:
 - **Buff List:** Scrollable table of all active buffs with name, charges, time remaining, total duration, flask slot, effectiveness, and source entity ID.
 - **Position:** Grid position, world position, terrain height.
 - **Component Cache:** Addresses for all player components.
+- **Active Skills + Stat Sets:** Every skill on the player's Actor with cooldown/charge state, per-level gem data, and a **Stat Sets (evaluated)** viewer — the game's own evaluated stat containers per skill, including the skills-panel DPS values (attacks/casts per second, damage per second, average damage).
+- **Minions:** Lists friendly summoned monsters in the area (skeletons, djinns, wolves, …) with each minion's own skills and their evaluated stat sets — this is where a summon's "Basic Attack" DPS lives.
 
 ### 5. Entity List
 

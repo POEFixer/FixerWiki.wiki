@@ -312,6 +312,46 @@ for (const auto& e : snap.Entities) {
 
 效果的世界坐标来自实体本身（`Entity.WorldX/Y/Z`，或 `Render`/`Positioned` 组件），因此不在结构体中重复存储。`ReadGroundEffect` 每次调用都会重新读取，请按扫描间隔缓存结果。在此 API 加入之前构建的宿主上，该函数返回无效的 `GroundEffect`（它位于 SDK v6 只增尾部，已做空值检查）。
 
+### 单个技能的已评估属性与 DPS（`EnumerateSkillStats`）
+
+`EnumerateSkillStats(skillDetailsAddr)` 暴露的是游戏引擎自身对单个技能的已评估属性容器——包括游戏内技能面板所显示的 DPS 系列属性。请传入**同一帧**内某次 `EnumerateActiveSkills` 结果中的 `ActiveSkill::SkillDetailsAddr`（技能地址会在跨帧/跨区域切换后过期；过期地址会安全地返回空向量，在此 API 加入之前构建的宿主上同样如此）。
+
+每个返回的 `SkillStatEntry` 为 `{SetIndex, StatId, Value}`：
+
+- **`SetIndex 0` 是该技能的当前上下文属性集**——每个技能都有，具有持久性（面板关闭后依旧保留），是技能面板 DPS 行数据的准确来源。
+- 后续的集合是该技能按部分划分的属性集——对于召唤/指挥类技能，随从一侧的属性就存放在这里。
+- `StatId` 是 **Stats.dat 行索引 + 1**（引擎运行时使用的属性键；`0` 是游戏用于表示"无属性"的哨兵值）。属性名称需要通过导出 `Stats.dat` 来解析。
+- `Value` 是原始 `int32`；许多 DPS 系列属性采用 ×100 定点数表示。
+
+常用的运行时 id：
+
+| StatId | 属性（Stats.dat 行 + 1） | 缩放 |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | 标志 |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+需要注意的几点：
+
+- **DPS 系列属性是虚拟的。** 引擎通过回调计算这些属性（`DPS = rate/100 × avg damage`），并且只为它实际显示过的上下文保存结果。当前上下文属性集携带的是游戏本身最后一次评估出的数值；其他上下文（灌注提示页签、武器切换预览等）只在鼠标悬停时临时评估，无法持久读取。因此在拥有动态伤害增益的怪物身上，数值可能会比实时提示框滞后几个百分点——游戏自身的技能列表和提示框之间也是同样的不一致。
+- **随从的 DPS 记录在随从自己身上。** 召唤类技能自身的属性集只描述召唤物本身；提示框中"Basic Attack"数值来自随从实体的 `Actor` 组件——需遍历实体列表找到友方怪物，再对其攻击技能调用 `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)`。
+- `EnumerateActiveSkills` 对每个技能名都会返回**两条记录**（对应不同的评估上下文，例如武器组）——如果你要查找特定属性，两条都需要查询。
+
 ### 实体字段
 
 每个 `Entity`（包括 `snap.Player` 以及 `snap.Entities` 中的成员）都携带相同的字段集合：
@@ -1108,6 +1148,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | 组件结构体 | 21 个读取器，每个组件类型一个 |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | 实体上的活跃增益 |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | 来自 `Actor` 组件的技能 |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 单个技能的已评估属性集（`{SetIndex, StatId, Value}`，`StatId` = Stats.dat 行 + 1）——集合 0 为当前上下文，含技能面板 DPS（692，×100）；见§7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | 物品 + 增益来源的属性 |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | 从 `Mods` 组件可达的词缀 |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | 从 `VisibleServerGroundEffect` 实体读取地面效果类型与半径——传入实体地址；通过 `TypeId`（`ShockedGround`/`IgnitedGround`/…）进行匹配。可区分共用同一实体路径的多种效果 |

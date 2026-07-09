@@ -312,6 +312,46 @@ Das `GroundEffect`-Struct:
 
 Die Weltposition des Effekts stammt von der Entity selbst (`Entity.WorldX/Y/Z` oder den `Render`-/`Positioned`-Komponenten) und wird daher nicht auf dem Struct dupliziert. `ReadGroundEffect` liest bei jedem Aufruf neu, daher sollten Sie das Ergebnis pro Scan-Intervall cachen. Es gibt ein ungültiges `GroundEffect` zurück, wenn der Host vor dieser API gebaut wurde (es liegt auf dem append-only Tail von SDK v6 und wird auf Null geprüft).
 
+### Pro Skill ausgewertete Stats & DPS (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` legt die spieleigenen, bereits ausgewerteten Stat-Container für einen Skill offen — einschließlich der DPS-Familie, die das Skills-Panel im Spiel anzeigt. Übergeben Sie `ActiveSkill::SkillDetailsAddr` aus einem `EnumerateActiveSkills`-Ergebnis desselben **Frames** (Skill-Adressen veralten über Frames/Gebietswechsel hinweg; eine veraltete Adresse liefert sicher einen leeren Vektor zurück, ebenso wie ein Host, der vor dieser API gebaut wurde).
+
+Jeder zurückgegebene `SkillStatEntry` ist `{SetIndex, StatId, Value}`:
+
+- **`SetIndex 0` ist das Stat-Set des aktuellen Kontexts des Skills** — bei jedem Skill vorhanden, persistent (übersteht geschlossene Panels) und die exakte Quelle der DPS-Zeile im Skills-Panel.
+- Spätere Sets sind die Pro-Teil-Stat-Sets des Skills — bei Beschwörungs-/Kommando-Skills liegen dort die dienerseitigen Stats.
+- `StatId` ist der **Stats.dat-Zeilenindex + 1** (der Laufzeit-Stat-Schlüssel der Engine; `0` ist der Sentinel-Wert des Spiels für „kein Stat"). Namen lassen sich durch einen Dump von `Stats.dat` auflösen.
+- `Value` ist ein roher `int32`; viele Stats der DPS-Familie sind ×100-Festkommazahlen.
+
+Nützliche Laufzeit-IDs:
+
+| StatId | Stat (Stats.dat-Zeile + 1) | Skalierung |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | Flag |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+Wissenswerte Einschränkungen:
+
+- **Die DPS-Familie ist virtuell.** Die Engine berechnet diese Stats über Callbacks (`DPS = rate/100 × avg damage`) und speichert das Ergebnis nur für Kontexte, die sie angezeigt hat. Das Set des aktuellen Kontexts trägt den letzten Wert, den das Spiel selbst ausgewertet hat; alternative Kontexte (Infusions-Tooltip-Tabs, Waffenwechsel-Vorschauen) werden nur vorübergehend beim Hover ausgewertet und sind nicht dauerhaft lesbar. Werte können daher bei Monstern mit dynamischen Schadens-Buffs um ein paar Prozent hinter dem Live-Tooltip zurückbleiben — die eigene Skill-Liste und der Tooltip des Spiels weichen auf dieselbe Weise voneinander ab.
+- **Diener-DPS liegt beim Diener.** Die eigenen Sets eines Beschwörungs-Skills beschreiben nur den Diener selbst; die „Grundangriff"-Werte des Tooltips stammen vom Actor der Diener-Entity — Entities durchlaufen, das freundliche Monster finden, dann `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` auf dessen Angriffsskill.
+- `EnumerateActiveSkills` liefert **zwei Einträge pro Skill-Name** (unterschiedliche Auswertungskontexte, z. B. Waffensets) — fragen Sie beide ab, wenn Sie einen bestimmten Stat suchen.
+
 ### Entity-Felder
 
 Jede `Entity` (einschließlich `snap.Player` und Elementen von `snap.Entities`) trägt denselben Satz an Feldern:
@@ -1109,6 +1149,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Komponenten-Struct | 21 Reader, einer pro Komponententyp |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Aktive Buffs auf der Entity |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills aus einer `Actor`-Komponente |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Ausgewertete Stat-Sets EINES Skills (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat-Zeile + 1) — Set 0 ist der aktuelle Kontext inkl. der DPS im Skills-Panel (692, ×100); siehe §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Aus Items + Buffs bezogene Stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Über eine `Mods`-Komponente erreichbare Mods |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | Bodeneffekt-Typ + Radius aus einer `VisibleServerGroundEffect`-Entity — ENTITY-Adresse übergeben; auf `TypeId` abgleichen (`ShockedGround`/`IgnitedGround`/…). Unterscheidet Effekte, die sich einen Entity-Pfad teilen |

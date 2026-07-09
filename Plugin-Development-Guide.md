@@ -367,6 +367,46 @@ for (const auto& s : skills) {
 }
 ```
 
+### Per-skill evaluated stats & DPS (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` exposes the game's own evaluated stat containers for one skill — including the DPS family the in-game skills panel shows. Pass `ActiveSkill::SkillDetailsAddr` from an `EnumerateActiveSkills` result of the **same frame** (skill addresses go stale across frames/area changes; a stale address safely returns an empty vector, as does a host built before this API).
+
+Each returned `SkillStatEntry` is `{SetIndex, StatId, Value}`:
+
+- **`SetIndex 0` is the skill's current-context stat set** — present on every skill, persistent (survives closed panels), and the exact source of the skills-panel DPS line.
+- Later sets are the skill's per-part stat sets — for summon/command skills the minion-side stats live there.
+- `StatId` is the **Stats.dat row index + 1** (the engine's runtime stat key; `0` is the game's "no stat" sentinel). Resolve names by dumping `Stats.dat`.
+- `Value` is a raw `int32`; many DPS-family stats are ×100 fixed-point.
+
+Useful runtime ids:
+
+| StatId | Stat (Stats.dat row + 1) | Scaling |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | flag |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+Caveats worth knowing:
+
+- **The DPS family is virtual.** The engine computes those stats via callbacks (`DPS = rate/100 × avg damage`) and stores the result only for contexts it displayed. The current-context set carries the last value the game itself evaluated; alt contexts (infusion tooltip tabs, weapon-swap previews) are evaluated transiently on hover and are not persistently readable. Values can therefore lag the live tooltip by a few percent on monsters with dynamic damage buffs — the game's own skill list and tooltip disagree the same way.
+- **Minion DPS lives on the minion.** A summon skill's own sets only describe the summon; the "Basic Attack" numbers of the tooltip come from the minion entity's Actor — enumerate entities, find the friendly monster, then `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` on its attack skill.
+- `EnumerateActiveSkills` returns **two entries per skill name** (different evaluation contexts, e.g. weapon sets) — query both if you're hunting a specific stat.
+
 ### Entity fields
 
 Every `Entity` (including `snap.Player` and members of `snap.Entities`) carries the same set of fields:
@@ -1210,6 +1250,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component (see §7 for the ActiveSkill field table) |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Evaluated stat sets of ONE skill (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat row + 1) — set 0 is the current context incl. the skills-panel DPS (692, ×100); see §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Monster mods from an `ObjectMagicProperties` component (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; detect at spawn before any buff |

@@ -352,6 +352,46 @@ for (const auto& s : skills) {
 }
 ```
 
+### Вычисленные статы и DPS одного скилла (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` открывает доступ к собственным вычисленным контейнерам статов игры для одного скилла — включая семейство DPS, которое показывает игровая панель скиллов. Передавайте `ActiveSkill::SkillDetailsAddr` из результата `EnumerateActiveSkills` **того же кадра** (адреса скиллов устаревают между кадрами/сменами зоны; устаревший адрес безопасно возвращает пустой вектор — как и хост, собранный до появления этого API).
+
+Каждый возвращаемый `SkillStatEntry` — это `{SetIndex, StatId, Value}`:
+
+- **`SetIndex 0` — набор статов текущего контекста скилла** — присутствует у каждого скилла, персистентен (переживает закрытые панели) и является точным источником строки DPS в панели скиллов.
+- Более поздние наборы — это статы по частям скилла (per-part); для скиллов призыва/командования там находятся статы стороны миньона.
+- `StatId` — это **индекс строки Stats.dat + 1** (рантайм-ключ стата движка; `0` — игровой sentinel «нет стата»). Разрешайте имена, сдампив `Stats.dat`.
+- `Value` — сырой `int32`; многие статы семейства DPS хранятся в формате fixed-point ×100.
+
+Полезные рантайм-id:
+
+| StatId | Стат (строка Stats.dat + 1) | Масштаб |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | мс |
+| 2079 | `skill_show_average_damage_instead_of_dps` | флаг |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+Стоит знать следующие нюансы:
+
+- **Семейство DPS — виртуальное.** Движок вычисляет эти статы через колбэки (`DPS = скорость/100 × средний урон`) и сохраняет результат только для тех контекстов, которые он показывал. Набор текущего контекста несёт последнее значение, вычисленное самой игрой; альтернативные контексты (вкладки тултипа инфузии, превью смены оружия) вычисляются кратковременно при наведении курсора и персистентно не читаются. Поэтому на монстрах с динамическими баффами урона значения могут отставать от живого тултипа на несколько процентов — список скиллов и тултип самой игры расходятся точно так же.
+- **DPS миньона живёт на самом миньоне.** Собственные наборы скилла призыва описывают только сам призыв; цифры «Basic Attack» в тултипе берутся из `Actor` сущности миньона — переберите сущности, найдите дружественного монстра, затем `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` для его атакующего скилла.
+- `EnumerateActiveSkills` возвращает **две записи на имя скилла** (разные контексты вычисления, например наборы оружия) — опрашивайте обе, если охотитесь за конкретным статом.
+
 ### Поля Entity
 
 Каждая `Entity` (включая `snap.Player` и элементы `snap.Entities`) несёт одинаковый набор полей:
@@ -1196,6 +1236,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Структура компонента | 21 ридер — по одному на каждый тип компонента |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Активные баффы на сущности |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скиллы из компонента `Actor` (см. §7 — таблица полей ActiveSkill) |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Вычисленные наборы статов ОДНОГО скилла (`{SetIndex, StatId, Value}`, `StatId` = строка Stats.dat + 1) — набор 0 — это текущий контекст, включая DPS панели скиллов (692, ×100); см. §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Статы от предметов и баффов |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Модификаторы, доступные из компонента `Mods` |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | Тип и радиус наземного эффекта из сущности `VisibleServerGroundEffect` — передайте адрес СУЩНОСТИ; сопоставляйте по `TypeId` (`ShockedGround`/`IgnitedGround`/…). Различает эффекты, разделяющие один путь сущности |

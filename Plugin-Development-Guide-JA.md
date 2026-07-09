@@ -312,6 +312,46 @@ for (const auto& e : snap.Entities) {
 
 エフェクトのワールド座標はエンティティ自身から取得します (`Entity.WorldX/Y/Z`、または `Render`/`Positioned` コンポーネント) ので、この構造体には重複して含まれません。`ReadGroundEffect` は呼び出しのたびに再読込するため、スキャンインターバルごとに結果をキャッシュしてください。このAPIより前のホストビルドでは無効な `GroundEffect` を返します (SDK v6 のappend-onlyテールに存在し、nullチェックされます)。
 
+### スキルごとの評価済みステータスとDPS (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` は、1つのスキルについてゲーム自身が評価済みのstatコンテナを公開します — ゲーム内スキルパネルが表示するDPS系統も含まれます。`EnumerateActiveSkills` の結果から**同一フレーム**の `ActiveSkill::SkillDetailsAddr` を渡してください (スキルアドレスはフレーム/エリア変更をまたぐと古くなります。古いアドレスを渡した場合と、このAPIより前のホストの場合は、安全に空のvectorを返します)。
+
+返される各 `SkillStatEntry` は `{SetIndex, StatId, Value}` です:
+
+- **`SetIndex 0` はスキルの現在コンテキストのstatセットです** — すべてのスキルに存在し、永続的 (パネルを閉じても保持される) で、スキルパネルのDPS行そのものの取得元です。
+- それ以降のセットはスキルのパート別statセットです — 召喚/コマンド系スキルでは、ミニオン側のstatsがここに格納されます。
+- `StatId` は **Stats.datの行インデックス+1** です (エンジンのランタイムstatキー。`0` はゲームの「statなし」センチネルです)。名前解決には `Stats.dat` をダンプしてください。
+- `Value` は生の `int32` です。DPS系統のstatsの多くは×100の固定小数点です。
+
+実用的なランタイムid:
+
+| StatId | Stat (Stats.dat行 + 1) | スケーリング |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | フラグ |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+知っておくべき注意点:
+
+- **DPS系統は仮想 (virtual) です。** エンジンはこれらのstatsをコールバック経由で計算し (`DPS = rate/100 × avg damage`)、実際に表示したコンテキストの結果のみを保存します。現在コンテキストのセットにはゲーム自身が最後に評価した値が入っていますが、代替コンテキスト (インフュージョンのツールチップタブ、武器切り替えのプレビューなど) はホバー時に一時的に評価されるだけで、永続的には読み取れません。そのため、ダメージバフが動的に変化するモンスターでは、値がライブのツールチップから数%遅れることがあります — ゲーム自身のスキルリストとツールチップも同様に食い違います。
+- **ミニオンのDPSはミニオン側にあります。** 召喚スキル自身のセットは召喚体そのものしか記述しません。ツールチップの「Basic Attack」の数値はミニオンエンティティのActorから取得されます — エンティティを列挙してフレンドリーモンスターを見つけ、その攻撃スキルに対して `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` を呼び出してください。
+- `EnumerateActiveSkills` は**スキル名ごとに2つのエントリ**を返します (武器セットなど、評価コンテキストが異なるもの) — 特定のstatを探す場合は両方をクエリしてください。
+
 ### Entityのフィールド
 
 すべての`Entity` (`snap.Player`や`snap.Entities`のメンバーを含む) は同じフィールドセットを持ちます。
@@ -1109,6 +1149,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21個のReader、コンポーネントタイプごとに1つ |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | エンティティ上のアクティブなバフ |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor`コンポーネントからのスキル |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 1つのスキルの評価済みstatセット (`{SetIndex, StatId, Value}`、`StatId` = Stats.dat行 + 1) — set 0が現在コンテキストで、スキルパネルのDPS (692、×100) を含む; §7参照 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | アイテムとバフから取得したstats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods`コンポーネントから到達できるmod |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | `ObjectMagicProperties`コンポーネント (`Components.OMP`) からモンスターModを取得 — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; バフが適用される前のスポーン時に検出可能 |

@@ -312,6 +312,46 @@ for (const auto& e : snap.Entities) {
 
 Позиція ефекту у світовому просторі береться з самої сутності (`Entity.WorldX/Y/Z` або компоненти `Render`/`Positioned`), тому вона не дублюється у структурі. `ReadGroundEffect` перечитує дані при кожному виклику — кешуйте результат на інтервал сканування. На хостах, зібраних до цього API, повертає недійсний `GroundEffect` (метод розташований у append-only хвості SDK v6 і перевіряється на null).
 
+### Обчислені стати та DPS для окремого скіла (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` надає доступ до контейнерів обчислених статів, які сама гра веде для одного скіла — включно із сімейством DPS-статів, що показує ігрова панель скілів. Передавайте `ActiveSkill::SkillDetailsAddr` з результату `EnumerateActiveSkills` **того самого кадру** (адреси скілів застарівають між кадрами та при зміні локації; застаріла адреса безпечно повертає порожній вектор — так само, як і хост, зібраний до появи цього API).
+
+Кожен повернений `SkillStatEntry` — це `{SetIndex, StatId, Value}`:
+
+- **`SetIndex 0` — набір статів поточного контексту скіла** — присутній у кожного скіла, персистентний (переживає закриті панелі) і є точним джерелом рядка DPS на панелі скілів.
+- Наступні набори — це посегментні (per-part) набори статів скіла — для скілів призову/команди статистика сторони прислужника знаходиться саме там.
+- `StatId` — це **індекс рядка Stats.dat + 1** (рантайм-ключ стата рушія; `0` — сентінел гри «немає стата»). Розв'язуйте назви, знявши дамп `Stats.dat`.
+- `Value` — сирий `int32`; багато статів сімейства DPS зберігаються як число з фіксованою комою ×100.
+
+Корисні рантайм-ID:
+
+| StatId | Стат (рядок Stats.dat + 1) | Масштаб |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | мс |
+| 2079 | `skill_show_average_damage_instead_of_dps` | прапорець |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+Застереження, які варто знати:
+
+- **Сімейство DPS — віртуальне.** Рушій обчислює ці стати через колбеки (`DPS = rate/100 × avg damage`) і зберігає результат лише для контекстів, які він відображав. Набір поточного контексту несе останнє значення, обчислене самою грою; альтернативні контексти (вкладки підказки інфузії, попередній перегляд зміни зброї) обчислюються транзієнтно при наведенні курсора і не читаються персистентно. Тому на монстрах з динамічними баффами шкоди значення можуть відставати від живої підказки на кілька відсотків — власний список скілів гри та її підказка так само розходяться між собою.
+- **DPS прислужника живе на самому прислужнику.** Власні набори скіла призову описують лише самого прислужника; цифри "Basic Attack" у підказці беруться з `Actor` сутності прислужника — перелічіть сутності, знайдіть дружнього монстра, тоді `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` для його атакуючого скіла.
+- `EnumerateActiveSkills` повертає **два записи на кожну назву скіла** (різні контексти обчислення, напр. набори зброї) — опитуйте обидва, якщо шукаєте конкретний стат.
+
 ### Поля Entity
 
 Кожна `Entity` (включно зі `snap.Player` і членами `snap.Entities`) несе той самий набір полів:
@@ -1109,6 +1149,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Структура компонента | 21 ридер, по одному на тип компонента |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Активні баффи на сутності |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скіли з компонента `Actor` |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Обчислені набори статів ОДНОГО скіла (`{SetIndex, StatId, Value}`, `StatId` = рядок Stats.dat + 1) — набір 0 це поточний контекст, включно з DPS панелі скілів (692, ×100); див. §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Стати з джерелами (предмети + баффи) |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Моди, доступні з компонента `Mods` |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Моди монстра з компонента `ObjectMagicProperties` (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; виявляйте при спавні, до накладання баффів |

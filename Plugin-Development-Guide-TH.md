@@ -312,6 +312,46 @@ struct `GroundEffect`:
 
 ตำแหน่งโลกของ effect มาจากเอนทิตีเอง (`Entity.WorldX/Y/Z` หรือ component `Render`/`Positioned`) จึงไม่ถูกทำซ้ำใน struct `ReadGroundEffect` อ่านใหม่ทุกครั้งที่เรียก ดังนั้นควร cache ผลลัพธ์ตามช่วงเวลาการสแกน จะคืน `GroundEffect` ที่ไม่ valid บนโฮสต์ที่สร้างก่อน API นี้ (อยู่ในส่วนท้ายแบบ append-only ของ SDK v6 และถูกตรวจสอบ null)
 
+### สถิติที่ประเมินต่อทักษะและ DPS (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` เปิดเผย container สถิติที่เกมประเมินไว้เองสำหรับทักษะหนึ่งตัว — รวมถึงกลุ่มสถิติ DPS ที่แผงทักษะในเกมแสดงผล ส่ง `ActiveSkill::SkillDetailsAddr` จากผลลัพธ์ของ `EnumerateActiveSkills` ที่มาจาก**เฟรมเดียวกัน** (address ของทักษะจะล้าสมัยข้ามเฟรม/การเปลี่ยนพื้นที่ — address ที่ล้าสมัยจะคืนค่า vector ว่างอย่างปลอดภัย เช่นเดียวกับโฮสต์ที่สร้างขึ้นก่อน API นี้)
+
+`SkillStatEntry` แต่ละตัวที่คืนค่ามีรูปแบบ `{SetIndex, StatId, Value}`:
+
+- **`SetIndex 0` คือชุดสถิติของบริบทปัจจุบันของทักษะ** — มีอยู่ในทุกทักษะ คงอยู่ถาวร (รอดจากการปิดแผง) และเป็นแหล่งที่มาที่แท้จริงของบรรทัด DPS ในแผงทักษะ
+- ชุดถัดไปเป็นชุดสถิติแบบแยกตามส่วนของทักษะ (per-part) — สำหรับทักษะเรียกซัมมอน/สั่งการ สถิติฝั่งมินเนียนจะอยู่ตรงนี้
+- `StatId` คือ **แถวใน `Stats.dat` + 1** (คีย์สถิติที่เอนจินใช้ตอนรันไทม์; `0` คือค่า sentinel "ไม่มีสถิติ" ของเกม) หาชื่อสถิติได้ด้วยการ dump `Stats.dat`
+- `Value` เป็นค่า `int32` แบบ raw; สถิติในกลุ่ม DPS หลายตัวเป็นแบบ fixed-point ×100
+
+Id รันไทม์ที่มีประโยชน์:
+
+| StatId | Stat (Stats.dat row + 1) | Scaling |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | flag |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+ข้อควรรู้:
+
+- **กลุ่มสถิติ DPS เป็นค่าเสมือน** เอนจินคำนวณสถิติเหล่านี้ผ่าน callback (`DPS = rate/100 × avg damage`) และเก็บผลลัพธ์ไว้เฉพาะบริบทที่เคยแสดงผลเท่านั้น ชุดของบริบทปัจจุบันเก็บค่าล่าสุดที่ตัวเกมเองประเมินไว้ ส่วนบริบทอื่น ๆ (แท็บ tooltip ของ infusion, พรีวิวตอนสลับชุดอาวุธ) จะถูกประเมินแบบชั่วคราวตอนโฮเวอร์เท่านั้น และไม่สามารถอ่านค่าแบบคงอยู่ถาวรได้ ด้วยเหตุนี้ค่าที่อ่านได้อาจตามหลัง tooltip สด ๆ อยู่สองสามเปอร์เซ็นต์บนมอนสเตอร์ที่มีบัฟดาเมจแบบไดนามิก — รายการทักษะและ tooltip ของเกมเองก็ไม่ตรงกันในลักษณะเดียวกัน
+- **DPS ของมินเนียนอยู่ที่ตัวมินเนียนเอง** ชุดสถิติของทักษะซัมมอนเองอธิบายเฉพาะตัวซัมมอนเท่านั้น ส่วนตัวเลข "Basic Attack" ใน tooltip มาจาก `Actor` ของเอนทิตีมินเนียน — ให้สำรวจเอนทิตีทั้งหมด หามอนสเตอร์ที่เป็นมิตร แล้วเรียก `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` บนทักษะโจมตีของมัน
+- `EnumerateActiveSkills` คืนค่า **สองรายการต่อชื่อทักษะ** (บริบทการประเมินที่ต่างกัน เช่น ชุดอาวุธที่ต่างกัน) — สอบถามทั้งสองรายการหากคุณกำลังตามหาสถิติตัวใดตัวหนึ่งโดยเฉพาะ
+
 ### Field ของ Entity
 
 ทุก `Entity` (รวมถึง `snap.Player` และสมาชิกของ `snap.Entities`) มี field ชุดเดียวกัน:
@@ -1109,6 +1149,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | ชุดสถิติที่ประเมินแล้วของทักษะเพียงหนึ่งเดียว (`{SetIndex, StatId, Value}`, `StatId` = แถวใน Stats.dat + 1) — set 0 คือบริบทปัจจุบัน รวมถึงค่า DPS ในแผงทักษะ (692, ×100); ดู §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | ประเภท ground effect + รัศมีจากเอนทิตี `VisibleServerGroundEffect` — ส่ง address ของ ENTITY; จับคู่ด้วย `TypeId` (`ShockedGround`/`IgnitedGround`/…) แยกแยะ effect ที่ใช้ path เอนทิตีเดียวกัน |

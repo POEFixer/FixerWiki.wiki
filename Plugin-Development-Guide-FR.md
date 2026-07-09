@@ -312,6 +312,46 @@ La structure `GroundEffect` :
 
 La position mondiale de l'effet provient de l'entité elle-même (`Entity.WorldX/Y/Z`, ou les composants `Render`/`Positioned`), elle n'est donc pas dupliquée dans la structure. `ReadGroundEffect` relit à chaque appel, mettez donc en cache le résultat selon votre intervalle de scan. Il renvoie un `GroundEffect` invalide sur les hôtes construits avant cette API (il se trouve dans la queue append-only du SDK v6 et est vérifié null).
 
+### Stats évaluées par compétence et DPS (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` expose les propres conteneurs de stats évaluées du jeu pour une compétence — y compris la famille DPS affichée par le panneau de compétences en jeu. Passez `ActiveSkill::SkillDetailsAddr` depuis un résultat `EnumerateActiveSkills` de la **même frame** (les adresses de compétence deviennent obsolètes d'une frame à l'autre / lors des changements de zone ; une adresse obsolète renvoie sans risque un vecteur vide, tout comme un hôte construit avant cette API).
+
+Chaque `SkillStatEntry` renvoyé est `{SetIndex, StatId, Value}` :
+
+- **`SetIndex 0` est le set de stats du contexte courant de la compétence** — présent sur chaque compétence, persistant (survit à la fermeture des panneaux), et la source exacte de la ligne DPS du panneau de compétences.
+- Les sets suivants sont les sets de stats par partie de la compétence — pour les compétences d'invocation/de commandement, les stats côté sbire s'y trouvent.
+- `StatId` est l'**index de ligne Stats.dat + 1** (la clé de stat runtime du moteur ; `0` est la sentinelle « pas de stat » du jeu). Résolvez les noms en dumpant `Stats.dat`.
+- `Value` est un `int32` brut ; de nombreuses stats de la famille DPS sont en virgule fixe ×100.
+
+Ids runtime utiles :
+
+| StatId | Stat (ligne Stats.dat + 1) | Échelle |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | indicateur |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+Mises en garde à connaître :
+
+- **La famille DPS est virtuelle.** Le moteur calcule ces stats via des callbacks (`DPS = rate/100 × avg damage`) et ne stocke le résultat que pour les contextes qu'il a affichés. Le set du contexte courant porte la dernière valeur évaluée par le jeu lui-même ; les contextes alternatifs (onglets d'infobulle d'infusion, aperçus d'échange d'arme) sont évalués de manière transitoire au survol et ne sont pas lisibles de façon persistante. Les valeurs peuvent donc accuser un retard de quelques pourcents par rapport à l'infobulle en direct sur les monstres avec des buffs de dégâts dynamiques — la liste de compétences et l'infobulle du jeu lui-même divergent de la même façon.
+- **Le DPS du sbire vit sur le sbire.** Les propres sets d'une compétence d'invocation ne décrivent que l'invocation elle-même ; les chiffres « Attaque de base » de l'infobulle proviennent de l'`Actor` de l'entité du sbire — énumérez les entités, trouvez le monstre amical, puis `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` sur sa compétence d'attaque.
+- `EnumerateActiveSkills` renvoie **deux entrées par nom de compétence** (contextes d'évaluation différents, ex. jeux d'armes) — interrogez les deux si vous recherchez une stat spécifique.
+
 ### Champs Entity
 
 Chaque `Entity` (y compris `snap.Player` et les membres de `snap.Entities`) porte le même ensemble de champs :
@@ -1109,6 +1149,7 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Structure de composant | 21 lecteurs, un par type de composant |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Buffs actifs sur l'entité |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Compétences depuis un composant `Actor` |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Sets de stats évaluées d'UNE compétence (`{SetIndex, StatId, Value}`, `StatId` = ligne Stats.dat + 1) — le set 0 est le contexte courant, incl. le DPS du panneau de compétences (692, ×100) ; voir §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Stats provenant d'items + buffs |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods accessibles depuis un composant `Mods` |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | Type + rayon d'un effet au sol depuis une entité `VisibleServerGroundEffect` — passez l'adresse de l'ENTITÉ ; faites correspondre sur `TypeId` (`ShockedGround`/`IgnitedGround`/…). Distingue les effets qui partagent un même chemin d'entité |

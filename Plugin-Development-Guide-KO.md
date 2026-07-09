@@ -312,6 +312,84 @@ for (const auto& e : snap.Entities) {
 
 효과의 월드 위치는 엔티티 자체(`Entity.WorldX/Y/Z` 또는 `Render`/`Positioned` 컴포넌트)에서 가져오므로 구조체에 중복되지 않습니다. `ReadGroundEffect`는 호출할 때마다 다시 읽으므로, 스캔 간격마다 결과를 캐시하세요. 이 API가 도입되기 전에 빌드된 호스트에서는 유효하지 않은 `GroundEffect`를 반환합니다(SDK v6 추가 전용 테일에 있으며 null 체크됨).
 
+### ActiveSkill 필드
+
+`EnumerateActiveSkills(actorAddr)`는 엔티티의 `Actor`에 부여되거나 소켓된 스킬마다 하나의 `ActiveSkill`을 반환합니다. `Name` 외에도, 이 구조체는 쿨다운 상태와 디코딩된 젬-소켓 디스크립터를 담고 있습니다:
+
+| 필드 | 의미 |
+|---|---|
+| `Name` | 스킬 내부 이름 |
+| `CurrentSize` / `TotalUses` / `UseStage` | 스테이지 / 사용 카운터 (원시 값) |
+| `CastType` | 원시 시전 타입 id |
+| `TotalCooldownMs` | 전체 쿨다운 지속시간, 밀리초 |
+| `CanBeUsed` | 호스트의 "지금 사용 가능" 플래그 |
+| `MaxUses` | 스킬이 보유한 쿨다운 충전 수 (`0` = 쿨다운에 묶이지 않음) |
+| `TotalActiveCooldowns` | 현재 쿨다운 중인 충전 수. `MaxUses > 0`일 때 **남은 사용 횟수 = `MaxUses - TotalActiveCooldowns`**. |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | 원시 DAT-행 주소 — 더 깊은 스킬 데이터를 위해 `ctx()->Memory.Read*`에 전달하세요. |
+| `EquipmentInfoPacked` | 원시 패킹된 젬/소켓 워드 (아래 `Equipment`로 디코딩됨). |
+
+패킹된 워드는 `skill.Equipment`로 미리 디코딩되어 제공됩니다:
+
+| `Equipment` 필드 | 의미 |
+|---|---|
+| `GemNameHash` | 상위 16비트 — 젬 식별 해시 |
+| `InventorySlot` | 젬이 위치한 1-기반 장비 슬롯 |
+| `LinkIndex` | 아이템 내 링크-그룹 인덱스 |
+| `SocketIndex` | 링크 그룹 내 소켓 인덱스 |
+| `UnknownFlag` / `CanBeOnPlayerItem` | 잔여 플래그 (비트 레이아웃은 `PluginSDK.h` 참고) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — where the gem sits
+}
+```
+
+### 스킬별 평가된 스탯 & DPS (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)`는 하나의 스킬에 대해 게임 자체가 평가한 스탯 컨테이너를 노출합니다 — 게임 내 스킬 패널이 보여주는 DPS 계열도 포함됩니다. **동일 프레임**의 `EnumerateActiveSkills` 결과에서 얻은 `ActiveSkill::SkillDetailsAddr`를 전달하세요 (스킬 주소는 프레임/지역 전환 사이에 오래된 값이 됩니다 — 오래된 주소는 안전하게 빈 벡터를 반환하며, 이 API 이전에 빌드된 호스트 역시 마찬가지입니다).
+
+반환되는 각 `SkillStatEntry`는 `{SetIndex, StatId, Value}`입니다:
+
+- **`SetIndex 0`은 스킬의 현재 컨텍스트 스탯 세트입니다** — 모든 스킬에 존재하며, 지속적이고(패널을 닫아도 유지됨), 스킬 패널 DPS 라인의 정확한 소스입니다.
+- 이후의 세트들은 스킬의 파트별 스탯 세트입니다 — 소환/커맨드 스킬의 경우 미니언 측 스탯이 여기에 있습니다.
+- `StatId`는 **Stats.dat 행 인덱스 + 1**입니다 (엔진의 런타임 스탯 키; `0`은 게임의 "스탯 없음" 센티널입니다). 이름은 `Stats.dat`를 덤프하여 확인하세요.
+- `Value`는 원시 `int32`입니다. 많은 DPS 계열 스탯은 ×100 고정소수점입니다.
+
+유용한 런타임 id:
+
+| StatId | 스탯 (Stats.dat 행 + 1) | 스케일링 |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | flag |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+알아두어야 할 주의사항:
+
+- **DPS 계열은 가상(virtual)입니다.** 엔진은 콜백을 통해 이 스탯들을 계산하며(`DPS = rate/100 × avg damage`), 표시했던 컨텍스트에 대해서만 결과를 저장합니다. 현재 컨텍스트 세트는 게임 자체가 마지막으로 평가한 값을 담고 있습니다. 대체 컨텍스트(주입 툴팁 탭, 무기 교체 미리보기)는 호버 시 일시적으로만 평가되며 지속적으로 읽을 수 없습니다. 따라서 동적 피해 버프를 가진 몬스터에서는 값이 실시간 툴팁보다 몇 퍼센트 뒤처질 수 있습니다 — 게임 자체의 스킬 목록과 툴팁도 서로 동일하게 어긋납니다.
+- **미니언 DPS는 미니언에 있습니다.** 소환 스킬 자체의 세트는 소환수만 설명합니다. 툴팁의 "기본 공격" 수치는 미니언 엔티티의 Actor에서 나옵니다 — 엔티티를 열거해 우호적인 몬스터를 찾은 다음, 그 공격 스킬에 대해 `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)`를 사용하세요.
+- `EnumerateActiveSkills`는 **스킬 이름당 두 개의 항목**을 반환합니다 (다른 평가 컨텍스트, 예: 무기 세트) — 특정 스탯을 찾고 있다면 둘 다 조회하세요.
+
 ### 엔티티 필드
 
 모든 `Entity`(`snap.Player`와 `snap.Entities`의 멤버 포함)는 동일한 필드 집합을 가집니다.
@@ -1109,6 +1187,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 단 하나의 스킬에 대해 평가된 스탯 세트 (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat 행 + 1) — 세트 0은 현재 컨텍스트이며 스킬 패널 DPS (692, ×100)를 포함; §7 참고 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | `VisibleServerGroundEffect` 엔티티에서 지면 효과 유형 + 반경 — 엔티티 주소를 전달; `TypeId`로 매칭 (`ShockedGround`/`IgnitedGround`/…). 하나의 엔티티 경로를 공유하는 효과들을 구분함 |

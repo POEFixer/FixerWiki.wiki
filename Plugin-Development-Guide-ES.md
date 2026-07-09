@@ -312,6 +312,46 @@ La estructura `GroundEffect`:
 
 La posición del efecto en el mundo proviene de la propia entidad (`Entity.WorldX/Y/Z`, o los componentes `Render`/`Positioned`), por lo que no se duplica en la estructura. `ReadGroundEffect` vuelve a leer en cada llamada, así que almacena el resultado en caché por intervalo de escaneo. Devuelve un `GroundEffect` inválido en anfitriones compilados antes de esta API (vive en la cola de solo-extensión del SDK v6 y se verifica frente a nulo).
 
+### Estadísticas evaluadas por habilidad y DPS (`EnumerateSkillStats`)
+
+`EnumerateSkillStats(skillDetailsAddr)` expone los propios contenedores de estadísticas evaluadas del juego para una habilidad — incluyendo la familia de DPS que muestra el panel de habilidades dentro del juego. Pasa `ActiveSkill::SkillDetailsAddr` de un resultado de `EnumerateActiveSkills` del **mismo frame** (las direcciones de habilidad quedan obsoletas entre frames/cambios de área; una dirección obsoleta devuelve de forma segura un vector vacío, igual que un anfitrión compilado antes de esta API).
+
+Cada `SkillStatEntry` devuelto es `{SetIndex, StatId, Value}`:
+
+- **`SetIndex 0` es el conjunto de estadísticas del contexto actual de la habilidad** — presente en todas las habilidades, persistente (sobrevive a paneles cerrados) y la fuente exacta de la línea de DPS del panel de habilidades.
+- Los conjuntos posteriores son los conjuntos de estadísticas por parte de la habilidad — para habilidades de invocación/mando, las estadísticas del lado del secuaz viven ahí.
+- `StatId` es el **índice de fila de Stats.dat + 1** (la clave de estadística en tiempo de ejecución del motor; `0` es el centinela de "sin estadística" del juego). Resuelve los nombres volcando `Stats.dat`.
+- `Value` es un `int32` crudo; muchas estadísticas de la familia DPS son de punto fijo ×100.
+
+Ids en tiempo de ejecución útiles:
+
+| StatId | Estadística (fila de Stats.dat + 1) | Escala |
+|---|---|---|
+| 691 | `hundred_times_attacks_per_second` | ×100 |
+| 692 | `hundred_times_damage_per_second` | ×100 |
+| 695 | `hundred_times_casts_per_second` | ×100 |
+| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 694 | `base_spell_cast_time_ms` | ms |
+| 2079 | `skill_show_average_damage_instead_of_dps` | bandera |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
+for (const auto& s : skills) {
+    for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
+        if (st.StatId == 692) {  // hundred_times_damage_per_second
+            ctx()->Log.Info((s.Name + " DPS: " +
+                             std::to_string(st.Value / 100.0)).c_str());
+        }
+    }
+}
+```
+
+Advertencias que conviene tener en cuenta:
+
+- **La familia de DPS es virtual.** El motor calcula esas estadísticas mediante callbacks (`DPS = rate/100 × avg damage`) y almacena el resultado solo para los contextos que mostró. El conjunto del contexto actual lleva el último valor que el propio juego evaluó; los contextos alternativos (pestañas de tooltip de infusión, vistas previas de cambio de arma) se evalúan de forma transitoria al pasar el cursor y no son legibles de forma persistente. Por ello, los valores pueden retrasarse unos pocos puntos porcentuales respecto al tooltip en vivo en monstruos con buffs de daño dinámicos — la propia lista de habilidades del juego y el tooltip discrepan de la misma manera.
+- **El DPS del secuaz vive en el secuaz.** Los propios conjuntos de una habilidad de invocación solo describen a la invocación; los números de "Basic Attack" del tooltip provienen del `Actor` de la entidad del secuaz — enumera las entidades, encuentra el monstruo amistoso y luego aplica `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)` sobre su habilidad de ataque.
+- `EnumerateActiveSkills` devuelve **dos entradas por nombre de habilidad** (contextos de evaluación distintos, p. ej. conjuntos de armas) — consulta ambas si estás buscando una estadística específica.
+
 ### Campos de Entity
 
 Cada `Entity` (incluyendo `snap.Player` y los miembros de `snap.Entities`) lleva el mismo conjunto de campos:
@@ -1109,6 +1149,7 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Estructura de componente | 21 lectores, uno por tipo de componente |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Buffs activos en la entidad |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Habilidades de un componente `Actor` |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Conjuntos de estadísticas evaluadas de UNA habilidad (`{SetIndex, StatId, Value}`, `StatId` = fila de Stats.dat + 1) — el conjunto 0 es el contexto actual, incl. el DPS del panel de habilidades (692, ×100); ver §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Stats provenientes de ítems + buffs |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods alcanzables desde un componente `Mods` |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | Tipo de efecto de suelo + radio a partir de una entidad `VisibleServerGroundEffect` — pasa la dirección de la ENTIDAD; compara con `TypeId` (`ShockedGround`/`IgnitedGround`/…). Distingue efectos que comparten una misma ruta de entidad |
