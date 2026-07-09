@@ -312,6 +312,44 @@ Das `GroundEffect`-Struct:
 
 Die Weltposition des Effekts stammt von der Entity selbst (`Entity.WorldX/Y/Z` oder den `Render`-/`Positioned`-Komponenten) und wird daher nicht auf dem Struct dupliziert. `ReadGroundEffect` liest bei jedem Aufruf neu, daher sollten Sie das Ergebnis pro Scan-Intervall cachen. Es gibt ein ungültiges `GroundEffect` zurück, wenn der Host vor dieser API gebaut wurde (es liegt auf dem append-only Tail von SDK v6 und wird auf Null geprüft).
 
+### ActiveSkill-Felder
+
+`EnumerateActiveSkills(actorAddr)` liefert ein `ActiveSkill` für jeden gewährten oder eingesockelten Skill auf dem `Actor` der Entity. Neben `Name` trägt das Struct den Cooldown-Status sowie einen dekodierten Gem-Socket-Deskriptor:
+
+| Feld | Bedeutung |
+|---|---|
+| `Name` | Interner Skill-Name |
+| `CurrentSize` / `TotalUses` / `UseStage` | Stage-/Nutzungszähler (roh) |
+| `CastType` | Rohe Cast-Type-Id |
+| `TotalCooldownMs` | Volle Cooldown-Dauer in Millisekunden |
+| `CanBeUsed` | Host-Flag „gerade jetzt nutzbar" |
+| `MaxUses` | Cooldown-Ladungen, über die der Skill verfügt (`0` = nicht an einen Cooldown gebunden) |
+| `TotalActiveCooldowns` | Aktuell im Cooldown befindliche Ladungen. **Verbleibende Nutzungen = `MaxUses - TotalActiveCooldowns`**, wenn `MaxUses > 0`. |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | Rohe DAT-Zeilen-Adressen — für tiefergehende Skill-Daten an `ctx()->Memory.Read*` übergeben. |
+| `EquipmentInfoPacked` | Rohes gepacktes Gem-/Socket-Wort (unten in `Equipment` dekodiert). |
+
+Das gepackte Wort wird für Sie bereits in `skill.Equipment` dekodiert:
+
+| `Equipment`-Feld | Bedeutung |
+|---|---|
+| `GemNameHash` | Obere 16 Bits — Gem-Identitäts-Hash |
+| `InventorySlot` | 1-basierter Ausrüstungs-Slot, in dem das Gem sitzt |
+| `LinkIndex` | Link-Gruppen-Index innerhalb des Items |
+| `SocketIndex` | Socket-Index innerhalb der Link-Gruppe |
+| `UnknownFlag` / `CanBeOnPlayerItem` | Restliche Flags (Bit-Layout in `PluginSDK.h`) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — wo das Gem sitzt
+}
+```
+
 ### Pro Skill ausgewertete Stats & DPS (`EnumerateSkillStats`)
 
 `EnumerateSkillStats(skillDetailsAddr)` legt die spieleigenen, bereits ausgewerteten Stat-Container für einen Skill offen — einschließlich der DPS-Familie, die das Skills-Panel im Spiel anzeigt. Übergeben Sie `ActiveSkill::SkillDetailsAddr` aus einem `EnumerateActiveSkills`-Ergebnis desselben **Frames** (Skill-Adressen veralten über Frames/Gebietswechsel hinweg; eine veraltete Adresse liefert sicher einen leeren Vektor zurück, ebenso wie ein Host, der vor dieser API gebaut wurde).
@@ -1148,7 +1186,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Komponenten-Struct | 21 Reader, einer pro Komponententyp |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Aktive Buffs auf der Entity |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills aus einer `Actor`-Komponente |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills aus einer `Actor`-Komponente (siehe §7 für die ActiveSkill-Feldtabelle) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Ausgewertete Stat-Sets EINES Skills (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat-Zeile + 1) — Set 0 ist der aktuelle Kontext inkl. der DPS im Skills-Panel (692, ×100); siehe §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Aus Items + Buffs bezogene Stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Über eine `Mods`-Komponente erreichbare Mods |

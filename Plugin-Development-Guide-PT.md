@@ -312,6 +312,44 @@ O struct `GroundEffect`:
 
 A posição no mundo do efeito vem da própria entidade (`Entity.WorldX/Y/Z`, ou os componentes `Render`/`Positioned`), então não é duplicada no struct. `ReadGroundEffect` relê a cada chamada, então armazene em cache o resultado por intervalo de scan. Retorna um `GroundEffect` inválido em hosts construídos antes desta API (está na cauda append-only do SDK v6 e é verificado contra null).
 
+### Campos de ActiveSkill
+
+`EnumerateActiveSkills(actorAddr)` retorna um `ActiveSkill` para cada skill concedida/socketada no `Actor` da entidade. Além de `Name`, o struct carrega o estado de cooldown e um descritor decodificado de gema/socket:
+
+| Campo | Significado |
+|---|---|
+| `Name` | Nome interno da skill |
+| `CurrentSize` / `TotalUses` / `UseStage` | Contadores de estágio / uso (raw) |
+| `CastType` | Id bruto do tipo de cast |
+| `TotalCooldownMs` | Duração total do cooldown, em milissegundos |
+| `CanBeUsed` | Flag do host "utilizável agora" |
+| `MaxUses` | Cargas de cooldown que a skill possui (`0` = não vinculada a cooldown) |
+| `TotalActiveCooldowns` | Cargas atualmente em cooldown. **Usos restantes = `MaxUses - TotalActiveCooldowns`** quando `MaxUses > 0`. |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | Endereços brutos de linha DAT — passe para `ctx()->Memory.Read*` para obter dados mais profundos da skill. |
+| `EquipmentInfoPacked` | Valor bruto compactado de gema/socket (decodificado em `Equipment`, abaixo). |
+
+O valor compactado é decodificado automaticamente em `skill.Equipment`:
+
+| Campo `Equipment` | Significado |
+|---|---|
+| `GemNameHash` | 16 bits superiores — hash de identidade da gema |
+| `InventorySlot` | Slot de equipamento (baseado em 1) onde a gema está encaixada |
+| `LinkIndex` | Índice do grupo de links dentro do item |
+| `SocketIndex` | Índice do socket dentro do grupo de links |
+| `UnknownFlag` / `CanBeOnPlayerItem` | Flags residuais (layout de bits em `PluginSDK.h`) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — onde a gema está
+}
+```
+
 ### Stats avaliadas por skill & DPS (`EnumerateSkillStats`)
 
 `EnumerateSkillStats(skillDetailsAddr)` expõe os próprios containers de stats avaliadas do jogo para uma skill — incluindo a família de DPS que o painel de skills do jogo exibe. Passe `ActiveSkill::SkillDetailsAddr` a partir de um resultado de `EnumerateActiveSkills` do **mesmo frame** (endereços de skill ficam obsoletos entre frames/mudanças de área; um endereço obsoleto retorna com segurança um vetor vazio, assim como um host construído antes desta API).
@@ -1148,7 +1186,7 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Struct do componente | 21 leitores, um por tipo de componente |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Buffs ativos na entidade |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills de um componente `Actor` |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills de um componente `Actor` (ver §7 para a tabela de campos de ActiveSkill) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Conjuntos de stats avaliadas de UMA skill (`{SetIndex, StatId, Value}`, `StatId` = linha de Stats.dat + 1) — o conjunto 0 é o contexto atual, incl. o DPS do painel de skills (692, ×100); ver §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Stats originadas de itens + buffs |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods acessíveis a partir de um componente `Mods` |

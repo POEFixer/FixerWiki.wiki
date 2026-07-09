@@ -312,6 +312,44 @@ struct `GroundEffect`:
 
 ตำแหน่งโลกของ effect มาจากเอนทิตีเอง (`Entity.WorldX/Y/Z` หรือ component `Render`/`Positioned`) จึงไม่ถูกทำซ้ำใน struct `ReadGroundEffect` อ่านใหม่ทุกครั้งที่เรียก ดังนั้นควร cache ผลลัพธ์ตามช่วงเวลาการสแกน จะคืน `GroundEffect` ที่ไม่ valid บนโฮสต์ที่สร้างก่อน API นี้ (อยู่ในส่วนท้ายแบบ append-only ของ SDK v6 และถูกตรวจสอบ null)
 
+### Field ของ ActiveSkill
+
+`EnumerateActiveSkills(actorAddr)` คืนค่า `ActiveSkill` หนึ่งตัวต่อทักษะที่ได้รับหรือเสียบไว้ (granted/socketed) แต่ละตัวบน `Actor` ของเอนทิตี นอกเหนือจาก `Name` แล้ว struct นี้ยังบรรจุสถานะ cooldown และตัวอธิบาย gem-socket ที่ถูกถอดรหัสไว้แล้ว:
+
+| Field | Meaning |
+|---|---|
+| `Name` | ชื่อภายในของทักษะ |
+| `CurrentSize` / `TotalUses` / `UseStage` | ตัวนับ stage / การใช้งาน (แบบ raw) |
+| `CastType` | cast-type id แบบ raw |
+| `TotalCooldownMs` | ระยะเวลา cooldown เต็ม หน่วยมิลลิวินาที |
+| `CanBeUsed` | แฟล็กจากโฮสต์ที่บ่งชี้ว่า "ใช้งานได้ในตอนนี้" |
+| `MaxUses` | จำนวน charges ของ cooldown ที่ทักษะนี้มี (`0` = ไม่ผูกกับ cooldown) |
+| `TotalActiveCooldowns` | จำนวน charges ที่กำลังติด cooldown อยู่ในขณะนี้ **จำนวนการใช้ที่เหลือ = `MaxUses - TotalActiveCooldowns`** เมื่อ `MaxUses > 0` |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | address ของ DAT-row แบบ raw — ส่งให้ `ctx()->Memory.Read*` เพื่อดึงข้อมูลทักษะเชิงลึกเพิ่มเติม |
+| `EquipmentInfoPacked` | word แบบ raw ที่อัดรวมข้อมูล gem/socket ไว้ (packed; ถอดรหัสเป็น `Equipment` ด้านล่าง) |
+
+ค่า word ที่ถูกอัดรวมนี้ถูกถอดรหัสไว้ให้แล้วใน `skill.Equipment`:
+
+| `Equipment` field | Meaning |
+|---|---|
+| `GemNameHash` | 16 บิตบน — hash บ่งชี้ตัวตนของ gem |
+| `InventorySlot` | ช่อง equipment ที่ gem นี้เสียบอยู่ (นับเริ่มจาก 1) |
+| `LinkIndex` | Index ของ link-group ภายในไอเทม |
+| `SocketIndex` | Index ของ socket ภายใน link-group นั้น |
+| `UnknownFlag` / `CanBeOnPlayerItem` | แฟล็กที่เหลือ (bit layout อยู่ใน `PluginSDK.h`) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — ตำแหน่งที่ gem นี้เสียบอยู่
+}
+```
+
 ### สถิติที่ประเมินต่อทักษะและ DPS (`EnumerateSkillStats`)
 
 `EnumerateSkillStats(skillDetailsAddr)` เปิดเผย container สถิติที่เกมประเมินไว้เองสำหรับทักษะหนึ่งตัว — รวมถึงกลุ่มสถิติ DPS ที่แผงทักษะในเกมแสดงผล ส่ง `ActiveSkill::SkillDetailsAddr` จากผลลัพธ์ของ `EnumerateActiveSkills` ที่มาจาก**เฟรมเดียวกัน** (address ของทักษะจะล้าสมัยข้ามเฟรม/การเปลี่ยนพื้นที่ — address ที่ล้าสมัยจะคืนค่า vector ว่างอย่างปลอดภัย เช่นเดียวกับโฮสต์ที่สร้างขึ้นก่อน API นี้)
@@ -1148,7 +1186,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21 readers, one per component type |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Active buffs on the entity |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills from an `Actor` component (ดู §7 สำหรับตาราง field ของ ActiveSkill) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | ชุดสถิติที่ประเมินแล้วของทักษะเพียงหนึ่งเดียว (`{SetIndex, StatId, Value}`, `StatId` = แถวใน Stats.dat + 1) — set 0 คือบริบทปัจจุบัน รวมถึงค่า DPS ในแผงทักษะ (692, ×100); ดู §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Items + buffs sourced stats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods reachable from a `Mods` component |

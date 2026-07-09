@@ -312,6 +312,44 @@ La estructura `GroundEffect`:
 
 La posición del efecto en el mundo proviene de la propia entidad (`Entity.WorldX/Y/Z`, o los componentes `Render`/`Positioned`), por lo que no se duplica en la estructura. `ReadGroundEffect` vuelve a leer en cada llamada, así que almacena el resultado en caché por intervalo de escaneo. Devuelve un `GroundEffect` inválido en anfitriones compilados antes de esta API (vive en la cola de solo-extensión del SDK v6 y se verifica frente a nulo).
 
+### Campos de ActiveSkill
+
+`EnumerateActiveSkills(actorAddr)` devuelve un `ActiveSkill` por cada habilidad otorgada o engarzada en el `Actor` de la entidad. Más allá de `Name`, la estructura lleva el estado del cooldown y un descriptor decodificado de gema/socket:
+
+| Campo | Significado |
+|---|---|
+| `Name` | Nombre interno de la habilidad |
+| `CurrentSize` / `TotalUses` / `UseStage` | Contadores de etapa / uso (crudos) |
+| `CastType` | Id crudo del tipo de lanzamiento |
+| `TotalCooldownMs` | Duración total del cooldown, en milisegundos |
+| `CanBeUsed` | Bandera del anfitrión "usable ahora mismo" |
+| `MaxUses` | Cargas de cooldown que tiene la habilidad (`0` = no ligada a cooldown) |
+| `TotalActiveCooldowns` | Cargas actualmente en cooldown. **Usos restantes = `MaxUses - TotalActiveCooldowns`** cuando `MaxUses > 0`. |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | Direcciones crudas de fila DAT — pásalas a `ctx()->Memory.Read*` para datos más profundos de la habilidad. |
+| `EquipmentInfoPacked` | Palabra cruda empaquetada de gema/socket (decodificada en `Equipment`, abajo). |
+
+La palabra empaquetada se decodifica automáticamente en `skill.Equipment`:
+
+| Campo de `Equipment` | Significado |
+|---|---|
+| `GemNameHash` | Bits superiores 16 — hash de identidad de la gema |
+| `InventorySlot` | Ranura de equipo (base 1) en la que se encuentra la gema |
+| `LinkIndex` | Índice de grupo de enlace dentro del ítem |
+| `SocketIndex` | Índice de socket dentro del grupo de enlace |
+| `UnknownFlag` / `CanBeOnPlayerItem` | Banderas residuales (diseño de bits en `PluginSDK.h`) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — dónde se aloja la gema
+}
+```
+
 ### Estadísticas evaluadas por habilidad y DPS (`EnumerateSkillStats`)
 
 `EnumerateSkillStats(skillDetailsAddr)` expone los propios contenedores de estadísticas evaluadas del juego para una habilidad — incluyendo la familia de DPS que muestra el panel de habilidades dentro del juego. Pasa `ActiveSkill::SkillDetailsAddr` de un resultado de `EnumerateActiveSkills` del **mismo frame** (las direcciones de habilidad quedan obsoletas entre frames/cambios de área; una dirección obsoleta devuelve de forma segura un vector vacío, igual que un anfitrión compilado antes de esta API).
@@ -1148,7 +1186,7 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Estructura de componente | 21 lectores, uno por tipo de componente |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Buffs activos en la entidad |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Habilidades de un componente `Actor` |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Habilidades de un componente `Actor` (ver §7 para la tabla de campos de ActiveSkill) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Conjuntos de estadísticas evaluadas de UNA habilidad (`{SetIndex, StatId, Value}`, `StatId` = fila de Stats.dat + 1) — el conjunto 0 es el contexto actual, incl. el DPS del panel de habilidades (692, ×100); ver §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Stats provenientes de ítems + buffs |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods alcanzables desde un componente `Mods` |

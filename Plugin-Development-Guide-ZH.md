@@ -312,6 +312,44 @@ for (const auto& e : snap.Entities) {
 
 效果的世界坐标来自实体本身（`Entity.WorldX/Y/Z`，或 `Render`/`Positioned` 组件），因此不在结构体中重复存储。`ReadGroundEffect` 每次调用都会重新读取，请按扫描间隔缓存结果。在此 API 加入之前构建的宿主上，该函数返回无效的 `GroundEffect`（它位于 SDK v6 只增尾部，已做空值检查）。
 
+### ActiveSkill 字段
+
+`EnumerateActiveSkills(actorAddr)` 为实体 `Actor` 上每个已授予/已镶嵌的技能各返回一个 `ActiveSkill`。除 `Name` 外，该结构体还携带冷却状态以及一个已解码的宝石/插槽描述符：
+
+| 字段 | 含义 |
+|---|---|
+| `Name` | 技能内部名称 |
+| `CurrentSize` / `TotalUses` / `UseStage` | 阶段/使用次数计数器（原始值） |
+| `CastType` | 原始施法类型 id |
+| `TotalCooldownMs` | 完整冷却时长，单位毫秒 |
+| `CanBeUsed` | 宿主的"当前可用"标志 |
+| `MaxUses` | 该技能拥有的冷却充能数（`0` = 不受冷却约束） |
+| `TotalActiveCooldowns` | 当前处于冷却中的充能数。当 `MaxUses > 0` 时，**剩余可用次数 = `MaxUses - TotalActiveCooldowns`**。 |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | 原始 DAT 行地址——传给 `ctx()->Memory.Read*` 以获取更深层的技能数据。 |
+| `EquipmentInfoPacked` | 原始的宝石/插槽打包字（解码结果见下方 `Equipment`）。 |
+
+该打包字已为你解码进 `skill.Equipment`：
+
+| `Equipment` 字段 | 含义 |
+|---|---|
+| `GemNameHash` | 高 16 位——宝石身份哈希 |
+| `InventorySlot` | 宝石所在的装备槽位（从 1 开始编号） |
+| `LinkIndex` | 该物品内的连接组索引 |
+| `SocketIndex` | 该连接组内的插槽索引 |
+| `UnknownFlag` / `CanBeOnPlayerItem` | 剩余标志位（位布局见 `PluginSDK.h`） |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex —— 宝石所在的位置
+}
+```
+
 ### 单个技能的已评估属性与 DPS（`EnumerateSkillStats`）
 
 `EnumerateSkillStats(skillDetailsAddr)` 暴露的是游戏引擎自身对单个技能的已评估属性容器——包括游戏内技能面板所显示的 DPS 系列属性。请传入**同一帧**内某次 `EnumerateActiveSkills` 结果中的 `ActiveSkill::SkillDetailsAddr`（技能地址会在跨帧/跨区域切换后过期；过期地址会安全地返回空向量，在此 API 加入之前构建的宿主上同样如此）。
@@ -1147,7 +1185,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | 组件结构体 | 21 个读取器，每个组件类型一个 |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | 实体上的活跃增益 |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | 来自 `Actor` 组件的技能 |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | 来自 `Actor` 组件的技能（`ActiveSkill` 字段表见§7） |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 单个技能的已评估属性集（`{SetIndex, StatId, Value}`，`StatId` = Stats.dat 行 + 1）——集合 0 为当前上下文，含技能面板 DPS（692，×100）；见§7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | 物品 + 增益来源的属性 |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | 从 `Mods` 组件可达的词缀 |

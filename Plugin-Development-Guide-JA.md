@@ -312,6 +312,44 @@ for (const auto& e : snap.Entities) {
 
 エフェクトのワールド座標はエンティティ自身から取得します (`Entity.WorldX/Y/Z`、または `Render`/`Positioned` コンポーネント) ので、この構造体には重複して含まれません。`ReadGroundEffect` は呼び出しのたびに再読込するため、スキャンインターバルごとに結果をキャッシュしてください。このAPIより前のホストビルドでは無効な `GroundEffect` を返します (SDK v6 のappend-onlyテールに存在し、nullチェックされます)。
 
+### ActiveSkillのフィールド
+
+`EnumerateActiveSkills(actorAddr)` は、エンティティの`Actor`に付与/装着されているスキルごとに1つの`ActiveSkill`を返します。`Name`に加えて、この構造体はクールダウン状態とデコード済みのジェムソケット記述子を保持します:
+
+| フィールド | 意味 |
+|---|---|
+| `Name` | スキルの内部名 |
+| `CurrentSize` / `TotalUses` / `UseStage` | ステージ/使用回数カウンター (生データ) |
+| `CastType` | 生のキャストタイプID |
+| `TotalCooldownMs` | クールダウンの全体時間 (ミリ秒) |
+| `CanBeUsed` | ホストの「今すぐ使用可能」フラグ |
+| `MaxUses` | スキルが持つクールダウンチャージ数 (`0` = クールダウンに紐づかない) |
+| `TotalActiveCooldowns` | 現在クールダウン中のチャージ数。`MaxUses > 0`のとき、**残り使用回数 = `MaxUses - TotalActiveCooldowns`** |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | 生のDAT行アドレス — より詳細なスキルデータには`ctx()->Memory.Read*`に渡してください |
+| `EquipmentInfoPacked` | 生のパック済みジェム/ソケットワード (以下の`Equipment`にデコード済み) |
+
+このパック済みワードは自動的に`skill.Equipment`にデコードされます:
+
+| `Equipment`フィールド | 意味 |
+|---|---|
+| `GemNameHash` | 上位16ビット — ジェムの識別ハッシュ |
+| `InventorySlot` | ジェムが装着されている装備スロット (1始まり) |
+| `LinkIndex` | アイテム内でのリンクグループのインデックス |
+| `SocketIndex` | リンクグループ内でのソケットインデックス |
+| `UnknownFlag` / `CanBeOnPlayerItem` | 残存フラグ (ビットレイアウトは`PluginSDK.h`を参照) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — ジェムがどこにあるか
+}
+```
+
 ### スキルごとの評価済みステータスとDPS (`EnumerateSkillStats`)
 
 `EnumerateSkillStats(skillDetailsAddr)` は、1つのスキルについてゲーム自身が評価済みのstatコンテナを公開します — ゲーム内スキルパネルが表示するDPS系統も含まれます。`EnumerateActiveSkills` の結果から**同一フレーム**の `ActiveSkill::SkillDetailsAddr` を渡してください (スキルアドレスはフレーム/エリア変更をまたぐと古くなります。古いアドレスを渡した場合と、このAPIより前のホストの場合は、安全に空のvectorを返します)。
@@ -1148,7 +1186,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21個のReader、コンポーネントタイプごとに1つ |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | エンティティ上のアクティブなバフ |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor`コンポーネントからのスキル |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor`コンポーネントからのスキル (ActiveSkillフィールド表は§7参照) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 1つのスキルの評価済みstatセット (`{SetIndex, StatId, Value}`、`StatId` = Stats.dat行 + 1) — set 0が現在コンテキストで、スキルパネルのDPS (692、×100) を含む; §7参照 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | アイテムとバフから取得したstats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods`コンポーネントから到達できるmod |

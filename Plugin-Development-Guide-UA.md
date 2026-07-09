@@ -312,6 +312,44 @@ for (const auto& e : snap.Entities) {
 
 Позиція ефекту у світовому просторі береться з самої сутності (`Entity.WorldX/Y/Z` або компоненти `Render`/`Positioned`), тому вона не дублюється у структурі. `ReadGroundEffect` перечитує дані при кожному виклику — кешуйте результат на інтервал сканування. На хостах, зібраних до цього API, повертає недійсний `GroundEffect` (метод розташований у append-only хвості SDK v6 і перевіряється на null).
 
+### Поля ActiveSkill
+
+`EnumerateActiveSkills(actorAddr)` повертає один `ActiveSkill` на кожен наданий або вставлений у сокет скіл компонента `Actor` сутності. Окрім `Name`, структура несе стан перезарядки та розкодований дескриптор сокета самоцвіта:
+
+| Поле | Значення |
+|---|---|
+| `Name` | Внутрішня назва скіла |
+| `CurrentSize` / `TotalUses` / `UseStage` | Лічильники стадії / використань (сирі) |
+| `CastType` | Сирий id типу каста |
+| `TotalCooldownMs` | Повна тривалість перезарядки, мілісекунди |
+| `CanBeUsed` | Прапорець хоста «можна використати прямо зараз» |
+| `MaxUses` | Кількість зарядів перезарядки скіла (`0` = не прив'язаний до перезарядки) |
+| `TotalActiveCooldowns` | Заряди, що зараз на перезарядці. **Залишок використань = `MaxUses - TotalActiveCooldowns`**, коли `MaxUses > 0`. |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | Сирі адреси DAT-рядків — передавайте в `ctx()->Memory.Read*` для поглиблених даних скіла. |
+| `EquipmentInfoPacked` | Сире упаковане слово самоцвіта/сокета (розкодоване в `Equipment`, нижче). |
+
+Упаковане слово вже розкодовано для вас у `skill.Equipment`:
+
+| Поле `Equipment` | Значення |
+|---|---|
+| `GemNameHash` | Старші 16 біт — хеш ідентичності самоцвіта |
+| `InventorySlot` | Слот спорядження (нумерація з 1), у якому перебуває самоцвіт |
+| `LinkIndex` | Індекс групи лінків у межах предмета |
+| `SocketIndex` | Індекс сокета в межах групи лінків |
+| `UnknownFlag` / `CanBeOnPlayerItem` | Залишкові прапорці (розкладка бітів у `PluginSDK.h`) |
+
+```cpp
+auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
+for (const auto& s : skills) {
+    if (s.MaxUses > 0) {
+        int remaining = s.MaxUses - s.TotalActiveCooldowns;
+        ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
+                         "/" + std::to_string(s.MaxUses) + " charges").c_str());
+    }
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex — де перебуває самоцвіт
+}
+```
+
 ### Обчислені стати та DPS для окремого скіла (`EnumerateSkillStats`)
 
 `EnumerateSkillStats(skillDetailsAddr)` надає доступ до контейнерів обчислених статів, які сама гра веде для одного скіла — включно із сімейством DPS-статів, що показує ігрова панель скілів. Передавайте `ActiveSkill::SkillDetailsAddr` з результату `EnumerateActiveSkills` **того самого кадру** (адреси скілів застарівають між кадрами та при зміні локації; застаріла адреса безпечно повертає порожній вектор — так само, як і хост, зібраний до появи цього API).
@@ -1148,7 +1186,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Структура компонента | 21 ридер, по одному на тип компонента |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Активні баффи на сутності |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скіли з компонента `Actor` |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скіли з компонента `Actor` (див. §7 — таблиця полів ActiveSkill) |
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Обчислені набори статів ОДНОГО скіла (`{SetIndex, StatId, Value}`, `StatId` = рядок Stats.dat + 1) — набір 0 це поточний контекст, включно з DPS панелі скілів (692, ×100); див. §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Стати з джерелами (предмети + баффи) |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Моди, доступні з компонента `Mods` |
