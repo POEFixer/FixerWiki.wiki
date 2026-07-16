@@ -145,7 +145,6 @@ Clicking the **Gear** icon on any connection opens a detailed modal window.
 
 Filter incoming notifications based on the listing price. This allows you to ignore listings that are too cheap or too expensive without changing the website filters.
 
--   **PoE 1 / PoE 2 Support:** The list of currencies automatically adjusts based on the selected game mode.
 -   **Min/Max:** Set minimum and maximum quantities for specific currencies (e.g., only notify for items listed between 100 and 150 Chaos Orbs).
 
 #### 3. Trade Logs
@@ -226,7 +225,6 @@ The **Settings** tab is the control center for configuring the application's glo
 
 ### Game Selection
 
-- **Path of Exile 2 / Path of Exile 1:** Select the game mode you are currently playing. This adjusts the trade search URLs, window detection logic, and scanner compatibility.
 - **League:** Choose your current league (e.g., Standard, Hardcore, or temporary leagues) from the dropdown menu to ensure trade searches target the correct economy.
 
 > **Note:** Game Client, League, Trade Cookies, and Scan Method settings are locked while trade connections or bots are actively running. You will see a modal explaining which connections need to be disconnected before you can change these settings. Disconnect first, then change the setting.
@@ -249,7 +247,7 @@ The selection is session-only — every restart starts in automatic mode.
 Choose how the application reads data from the game client.
 
 - **WGC (Windows Graphics Capture):**
-  -   **Description:** Captures the game window visually even when it's in the background. Recommended for PoE 1 or if Memory Scanner is unavailable.
+  -   **Description:** Captures the game window visually even when it's in the background. Useful if Memory Scanner is unavailable.
   -   **Corner Density:** Adjusts the threshold for frame analysis (advanced setting).
   -   **Use Full Window:** When enabled, scans the entire game window. If disabled, you can manually define a specific screen area to scan (useful for ultrawide monitors or specific setups).
   -   **Select Area:** Interactive tool to draw the scanning rectangle on your screen.
@@ -477,7 +475,6 @@ The **Smoother** tab is a comprehensive tool designed to optimize game performan
 
 #### Game Selection & Setup
 
-- **Game Version:** Support for both Path of Exile 1 and Path of Exile 2.
 - **Path Configuration:** You must specify the path to the game's `Content.ggpk` file (or `Bundles2` directory for PoE 2). The tool includes a file browser and validation to ensure the correct path is selected.
 - **Backup System:**
   - **Create Backup:** Automatically creates backups of original files before applying any patches.
@@ -487,13 +484,12 @@ The **Smoother** tab is a comprehensive tool designed to optimize game performan
 
 #### Performance Patches
 
-Toggle individual patches to disable specific graphical effects. This can significantly boost FPS on lower-end systems. The exact set of patches depends on the selected game (Path of Exile 1 vs Path of Exile 2).
+Toggle individual patches to disable specific graphical effects. This can significantly boost FPS on lower-end systems.
 
 - **Fog / Atlas Fog:** Removes fog effects from maps and the Atlas.
 - **Shadows / Lights:** Two separate patches that disable dynamic shadows and lighting calculations.
-- **Particles:** In PoE 2 this is split into separate **Rain**, **Clouds**, and **Environmental Particles** patches; in PoE 1 it is a single Particles patch.
+- **Particles:** Split into separate **Rain**, **Clouds**, and **Environmental Particles** patches.
 - **Minimap:** Strips/adjusts minimap rendering.
-- **Corpses:** Prevents corpses from rendering (PoE 1 only).
 - **Delirium:** Removes the visual fog and overlay associated with the Delirium league.
 - **EpkRemoval:** Removes effect packages (`.epk`) for cleaner visuals.
 - **Camera:** Enables an extended camera zoom limit (configurable via a slider, range 1.2-2.4).

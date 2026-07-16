@@ -145,7 +145,6 @@ Klicken Sie auf das **Zahnrad**-Symbol bei einer Verbindung, um ein detaillierte
 
 Filtern Sie eingehende Benachrichtigungen basierend auf dem Einstellungspreis. So können Sie Einstellungen ignorieren, die zu günstig oder zu teuer sind, ohne die Website-Filter zu ändern.
 
--   **PoE 1 / PoE 2-Unterstützung:** Die Liste der Währungen passt sich automatisch an den gewählten Spielmodus an.
 -   **Min/Max:** Legen Sie Mindest- und Höchstmengen für bestimmte Währungen fest (z. B. nur Benachrichtigung für Artikel zwischen 100 und 150 Chaos Orbs).
 
 #### 3. Handelsprotokolle
@@ -226,7 +225,6 @@ Die Registerkarte **Einstellungen** ist das Kontrollzentrum zur Konfiguration de
 
 ### Spielauswahl
 
-- **Path of Exile 2 / Path of Exile 1:** Wählen Sie den Spielmodus, den Sie aktuell spielen. Dies passt die Handels-Such-URLs, die Fenstererkennungslogik und die Scanner-Kompatibilität an.
 - **Liga:** Wählen Sie Ihre aktuelle Liga (z. B. Standard, Hardcore oder temporäre Ligen) aus dem Dropdown-Menü, um sicherzustellen, dass die Handelssuchen die richtige Wirtschaft ansprechen.
 
 > **Hinweis:** Die Einstellungen für Spiel-Client, Liga, Trade Cookies und Scan-Methode sind gesperrt, solange Handelsverbindungen oder Bots aktiv laufen. Ein Fenster erklärt, welche Verbindungen getrennt werden müssen, bevor Sie diese Einstellungen ändern können. Trennen Sie zuerst die Verbindung und ändern Sie dann die Einstellung.
@@ -249,7 +247,7 @@ Die Auswahl gilt nur für die Sitzung — jeder Neustart beginnt im automatische
 Wählen Sie, wie die Anwendung Daten vom Spiel-Client liest.
 
 - **WGC (Windows Graphics Capture):**
-  -   **Beschreibung:** Erfasst das Spielfenster visuell, auch wenn es im Hintergrund ist. Empfohlen für PoE 1 oder wenn der Memory Scanner nicht verfügbar ist.
+  -   **Beschreibung:** Erfasst das Spielfenster visuell, auch wenn es im Hintergrund ist. Nützlich, wenn der Memory Scanner nicht verfügbar ist.
   -   **Eckendichte:** Passt den Schwellenwert für die Rahmenanalyse an (erweiterte Einstellung).
   -   **Volles Fenster verwenden:** Wenn aktiviert, wird das gesamte Spielfenster gescannt. Wenn deaktiviert, können Sie manuell einen bestimmten Bildschirmbereich zum Scannen definieren (nützlich für Ultrawide-Monitore oder spezielle Setups).
   -   **Bereich auswählen:** Interaktives Tool zum Zeichnen des Scan-Rechtecks auf Ihrem Bildschirm.
@@ -442,7 +440,6 @@ Die Registerkarte **Smoother** ist ein umfassendes Tool zur Optimierung der Spie
 
 #### Spielauswahl & Einrichtung
 
-- **Spielversion:** Unterstützung sowohl für Path of Exile 1 als auch für Path of Exile 2.
 - **Pfadkonfiguration:** Sie müssen den Pfad zur `Content.ggpk`-Datei des Spiels (oder dem `Bundles2`-Verzeichnis für PoE 2) angeben. Das Tool enthält einen Dateibrowser und eine Validierung, um sicherzustellen, dass der richtige Pfad ausgewählt wurde.
 - **Backup-System:**
   - **Backup erstellen:** Erstellt automatisch Sicherungskopien der Originaldateien vor dem Anwenden von Patches.
@@ -452,13 +449,12 @@ Die Registerkarte **Smoother** ist ein umfassendes Tool zur Optimierung der Spie
 
 #### Leistungs-Patches
 
-Schalten Sie einzelne Patches um, um bestimmte grafische Effekte zu deaktivieren. Dies kann die FPS auf leistungsschwächeren Systemen erheblich steigern. Der genaue Satz an Patches hängt vom ausgewählten Spiel ab (Path of Exile 1 vs. Path of Exile 2).
+Schalten Sie einzelne Patches um, um bestimmte grafische Effekte zu deaktivieren. Dies kann die FPS auf leistungsschwächeren Systemen erheblich steigern.
 
 - **Nebel / Atlas-Nebel:** Entfernt Nebeleffekte von Karten und dem Atlas.
 - **Schatten / Lichter:** Zwei separate Patches, die dynamische Schatten und Beleuchtungsberechnungen deaktivieren.
-- **Partikel:** In PoE 2 ist dies in separate Patches für **Regen**, **Wolken** und **Umgebungspartikel** aufgeteilt; in PoE 1 ist es ein einzelner Partikel-Patch.
+- **Partikel:** Aufgeteilt in separate Patches für **Regen**, **Wolken** und **Umgebungspartikel**.
 - **Minimap:** Entfernt/passt das Rendering der Minimap an.
-- **Leichen:** Verhindert das Rendern von Leichen (nur PoE 1).
 - **Delirium:** Entfernt den visuellen Nebel und das Overlay der Delirium-Liga.
 - **EpkRemoval:** Entfernt Effektpakete (`.epk`) für klarere Grafik.
 - **Kamera:** Ermöglicht eine erweiterte Kamera-Zoom-Grenze (konfigurierbar über einen Schieberegler, Bereich 1.2-2.4).

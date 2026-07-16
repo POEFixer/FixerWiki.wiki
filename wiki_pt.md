@@ -145,7 +145,6 @@ Clicar no ícone de **Engrenagem** em qualquer conexão abre uma janela modal de
 
 Filtre notificações recebidas com base no preço da listagem. Isso permite que você ignore listagens muito baratas ou muito caras sem alterar os filtros do site.
 
--   **Suporte PoE 1 / PoE 2:** A lista de moedas se ajusta automaticamente com base no modo de jogo selecionado.
 -   **Mín/Máx:** Defina quantidades mínimas e máximas para moedas específicas (por exemplo, notificar apenas para itens listados entre 100 e 150 Chaos Orbs).
 
 #### 3. Logs de Trade
@@ -226,7 +225,6 @@ A aba **Configurações** é o centro de controle para configurar o comportament
 
 ### Seleção de Jogo
 
-- **Path of Exile 2 / Path of Exile 1:** Selecione o modo de jogo que você está jogando atualmente. Isso ajusta as URLs de busca de trade, lógica de detecção de janela e compatibilidade do scanner.
 - **Liga:** Escolha sua liga atual (por exemplo, Standard, Hardcore ou ligas temporárias) no menu suspenso para garantir que as buscas de trade utilizem a economia correta.
 
 > **Nota:** As configurações de Game Client, Liga, Trade Cookies e Método de Escaneamento ficam bloqueadas enquanto conexões de trade ou bots estiverem em execução. Você verá uma janela modal explicando quais conexões precisam ser desconectadas antes de alterar essas configurações. Desconecte primeiro, depois altere a configuração.
@@ -249,7 +247,7 @@ A seleção é apenas para a sessão — toda reinicialização começa no modo 
 Escolha como o aplicativo lê dados do cliente do jogo.
 
 - **WGC (Windows Graphics Capture):**
-  -   **Descrição:** Captura a janela do jogo visualmente, mesmo quando está em segundo plano. Recomendado para PoE 1 ou se o Memory Scanner não estiver disponível.
+  -   **Descrição:** Captura a janela do jogo visualmente, mesmo quando está em segundo plano. Útil se o Memory Scanner não estiver disponível.
   -   **Densidade de Cantos:** Ajusta o limite para análise de quadros (configuração avançada).
   -   **Usar Janela Inteira:** Quando habilitado, escaneia toda a janela do jogo. Se desabilitado, você pode definir manualmente uma área específica da tela para escanear (útil para monitores ultrawide ou configurações específicas).
   -   **Selecionar Área:** Ferramenta interativa para desenhar o retângulo de escaneamento na sua tela.
@@ -442,7 +440,6 @@ A aba **Smoother** é uma ferramenta abrangente projetada para otimizar o desemp
 
 #### Seleção de Jogo e Configuração
 
-- **Versão do Jogo:** Suporte para Path of Exile 1 e Path of Exile 2.
 - **Configuração de Caminho:** Você deve especificar o caminho para o arquivo `Content.ggpk` do jogo (ou diretório `Bundles2` para PoE 2). A ferramenta inclui um explorador de arquivos e validação para garantir que o caminho correto seja selecionado.
 - **Sistema de Backup:**
   - **Criar Backup:** Cria automaticamente backups dos arquivos originais antes de aplicar qualquer patch.
@@ -452,13 +449,12 @@ A aba **Smoother** é uma ferramenta abrangente projetada para otimizar o desemp
 
 #### Patches de Desempenho
 
-Alterne patches individuais para desabilitar efeitos gráficos específicos. Isso pode aumentar significativamente o FPS em sistemas mais fracos. O conjunto exato de patches depende do jogo selecionado (Path of Exile 1 vs Path of Exile 2).
+Alterne patches individuais para desabilitar efeitos gráficos específicos. Isso pode aumentar significativamente o FPS em sistemas mais fracos.
 
 - **Neblina / Neblina do Atlas:** Remove efeitos de neblina dos mapas e do Atlas.
 - **Sombras / Luzes:** Dois patches separados que desabilitam sombras dinâmicas e cálculos de iluminação.
-- **Partículas:** No PoE 2, isso é dividido em patches separados de **Chuva**, **Nuvens** e **Partículas Ambientais**; no PoE 1, é um único patch de Partículas.
+- **Partículas:** Dividido em patches separados de **Chuva**, **Nuvens** e **Partículas Ambientais**.
 - **Minimapa:** Remove/ajusta a renderização do minimapa.
-- **Cadáveres:** Impede que cadáveres sejam renderizados (apenas PoE 1).
 - **Delirium:** Remove a neblina visual e overlay associados à liga Delirium.
 - **Remoção de Epk:** Remove pacotes de efeitos (`.epk`) para visuais mais limpos.
 - **Câmera:** Habilita um limite de zoom de câmera estendido (configurável via controle deslizante, faixa 1.2-2.4).

@@ -145,7 +145,6 @@ Al hacer clic en el icono de **Engranaje** en cualquier conexion, se abre una ve
 
 Filtra las notificaciones entrantes basandote en el precio de listado. Esto te permite ignorar listados que sean demasiado baratos o demasiado caros sin cambiar los filtros del sitio web.
 
--   **Soporte PoE 1 / PoE 2:** La lista de monedas se ajusta automaticamente segun el modo de juego seleccionado.
 -   **Min/Max:** Establece cantidades minimas y maximas para monedas especificas (por ejemplo, solo notificar por objetos listados entre 100 y 150 Chaos Orbs).
 
 #### 3. Registros de Comercio
@@ -226,7 +225,6 @@ La pestana **Configuracion** es el centro de control para configurar el comporta
 
 ### Seleccion de Juego
 
-- **Path of Exile 2 / Path of Exile 1:** Selecciona el modo de juego que estas jugando actualmente. Esto ajusta las URLs de busqueda de comercio, la logica de deteccion de ventana y la compatibilidad del escaner.
 - **Liga:** Elige tu liga actual (por ejemplo, Estandar, Hardcore o ligas temporales) del menu desplegable para asegurar que las busquedas de comercio apunten a la economia correcta.
 
 > **Nota:** Las configuraciones de Cliente de Juego, Liga, Trade Cookies y Metodo de Escaneo estan bloqueadas mientras las conexiones de comercio o bots estan activamente en ejecucion. Veras un modal explicando cuales conexiones necesitan ser desconectadas antes de poder cambiar estas configuraciones. Desconecta primero, luego cambia la configuracion.
@@ -249,7 +247,7 @@ La seleccion es solo de sesion — cada reinicio comienza en modo automatico.
 Elige como la aplicacion lee los datos del cliente del juego.
 
 - **WGC (Windows Graphics Capture):**
-  -   **Descripcion:** Captura la ventana del juego visualmente incluso cuando esta en segundo plano. Recomendado para PoE 1 o si el Memory Scanner no esta disponible.
+  -   **Descripcion:** Captura la ventana del juego visualmente incluso cuando esta en segundo plano. Util si el Memory Scanner no esta disponible.
   -   **Densidad de Esquina:** Ajusta el umbral para el analisis de fotogramas (configuracion avanzada).
   -   **Usar Ventana Completa:** Cuando esta habilitado, escanea toda la ventana del juego. Si esta deshabilitado, puedes definir manualmente un area especifica de la pantalla para escanear (util para monitores ultrapanoramicos o configuraciones especificas).
   -   **Seleccionar Area:** Herramienta interactiva para dibujar el rectangulo de escaneo en tu pantalla.
@@ -442,7 +440,6 @@ La pestana **Smoother** es una herramienta integral disenada para optimizar el r
 
 #### Seleccion de Juego y Configuracion
 
-- **Version del Juego:** Soporte para Path of Exile 1 y Path of Exile 2.
 - **Configuracion de Ruta:** Debes especificar la ruta al archivo `Content.ggpk` del juego (o directorio `Bundles2` para PoE 2). La herramienta incluye un explorador de archivos y validacion para asegurar que la ruta correcta sea seleccionada.
 - **Sistema de Respaldo:**
   - **Crear Respaldo:** Crea automaticamente respaldos de los archivos originales antes de aplicar cualquier parche.
@@ -452,13 +449,12 @@ La pestana **Smoother** es una herramienta integral disenada para optimizar el r
 
 #### Parches de Rendimiento
 
-Alterna parches individuales para desactivar efectos graficos especificos. Esto puede aumentar significativamente los FPS en sistemas de menor rendimiento. El conjunto exacto de parches depende del juego seleccionado (Path of Exile 1 vs Path of Exile 2).
+Alterna parches individuales para desactivar efectos graficos especificos. Esto puede aumentar significativamente los FPS en sistemas de menor rendimiento.
 
 - **Niebla / Niebla del Atlas:** Elimina los efectos de niebla de los mapas y el Atlas.
 - **Sombras / Iluminacion:** Dos parches separados que desactivan las sombras dinamicas y los calculos de iluminacion.
-- **Particulas:** En PoE 2 esto se divide en parches separados de **Lluvia**, **Nubes** y **Particulas Ambientales**; en PoE 1 es un unico parche de Particulas.
+- **Particulas:** Se divide en parches separados de **Lluvia**, **Nubes** y **Particulas Ambientales**.
 - **Minimapa:** Elimina/ajusta la renderizacion del minimapa.
-- **Cadaveres:** Previene la renderizacion de cadaveres (solo PoE 1).
 - **Delirio:** Elimina la niebla visual y la superposicion asociada con la liga Delirio.
 - **Eliminacion de Epk:** Elimina los paquetes de efectos (`.epk`) para visuales mas limpios.
 - **Camara:** Habilita un limite de zoom de camara extendido (configurable mediante un control deslizante, rango 1.2-2.4).

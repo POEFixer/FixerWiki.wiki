@@ -145,7 +145,6 @@ Cliquer sur l'icone **Engrenage** de n'importe quelle connexion ouvre une fenetr
 
 Filtrez les notifications entrantes en fonction du prix de mise en vente. Cela vous permet d'ignorer les mises en vente trop bon marche ou trop cheres sans modifier les filtres du site web.
 
--   **Support PoE 1 / PoE 2 :** La liste des devises s'ajuste automatiquement en fonction du mode de jeu selectionne.
 -   **Min/Max :** Definissez des quantites minimales et maximales pour des devises specifiques (par exemple, notifier uniquement pour les objets mis en vente entre 100 et 150 Orbes du Chaos).
 
 #### 3. Journaux d'echange
@@ -226,7 +225,6 @@ L'onglet **Parametres** est le centre de controle pour configurer le comportemen
 
 ### Selection du jeu
 
-- **Path of Exile 2 / Path of Exile 1 :** Selectionnez le mode de jeu auquel vous jouez actuellement. Cela ajuste les URL de recherche d'echange, la logique de detection de fenetre et la compatibilite du scanner.
 - **Ligue :** Choisissez votre ligue actuelle (par exemple, Standard, Hardcore ou les ligues temporaires) dans le menu deroulant pour vous assurer que les recherches d'echange ciblent la bonne economie.
 
 > **Remarque :** Les parametres Client de jeu, Ligue, Trade Cookies et Methode de scan sont verrouilles lorsque des connexions d'echange ou des bots sont en cours d'execution. Vous verrez une fenetre modale expliquant quelles connexions doivent etre deconnectees avant de pouvoir modifier ces parametres. Deconnectez d'abord, puis modifiez le parametre.
@@ -249,7 +247,7 @@ La selection ne dure que la session — chaque redemarrage commence en mode auto
 Choisissez comment l'application lit les donnees du client de jeu.
 
 - **WGC (Windows Graphics Capture) :**
-  -   **Description :** Capture la fenetre du jeu visuellement meme lorsqu'elle est en arriere-plan. Recommande pour PoE 1 ou si le Scanner memoire n'est pas disponible.
+  -   **Description :** Capture la fenetre du jeu visuellement meme lorsqu'elle est en arriere-plan. Utile si le Scanner memoire n'est pas disponible.
   -   **Densite des coins :** Ajuste le seuil d'analyse des images (parametre avance).
   -   **Utiliser la fenetre entiere :** Lorsque active, analyse la fenetre de jeu entiere. Si desactive, vous pouvez definir manuellement une zone specifique de l'ecran a analyser (utile pour les moniteurs ultra-larges ou les configurations specifiques).
   -   **Selectionner la zone :** Outil interactif pour dessiner le rectangle d'analyse sur votre ecran.
@@ -442,7 +440,6 @@ L'onglet **Optimiseur** est un outil complet concu pour optimiser les performanc
 
 #### Selection du jeu et configuration
 
-- **Version du jeu :** Prise en charge de Path of Exile 1 et Path of Exile 2.
 - **Configuration du chemin :** Vous devez specifier le chemin vers le fichier `Content.ggpk` du jeu (ou le repertoire `Bundles2` pour PoE 2). L'outil inclut un explorateur de fichiers et une validation pour garantir que le bon chemin est selectionne.
 - **Systeme de sauvegarde :**
   - **Creer une sauvegarde :** Cree automatiquement des sauvegardes des fichiers originaux avant d'appliquer des correctifs.
@@ -452,13 +449,12 @@ L'onglet **Optimiseur** est un outil complet concu pour optimiser les performanc
 
 #### Correctifs de performance
 
-Activez/desactivez des correctifs individuels pour desactiver des effets graphiques specifiques. Cela peut augmenter significativement les FPS sur les systemes moins puissants. L'ensemble exact des correctifs depend du jeu selectionne (Path of Exile 1 ou Path of Exile 2).
+Activez/desactivez des correctifs individuels pour desactiver des effets graphiques specifiques. Cela peut augmenter significativement les FPS sur les systemes moins puissants.
 
 - **Brouillard / Brouillard d'Atlas :** Supprime les effets de brouillard des cartes et de l'Atlas.
 - **Ombres / Lumieres :** Deux correctifs distincts qui desactivent les ombres dynamiques et les calculs d'eclairage.
-- **Particules :** Dans PoE 2, c'est divise en correctifs distincts **Pluie**, **Nuages** et **Particules environnementales** ; dans PoE 1, c'est un seul correctif Particules.
+- **Particules :** Divise en correctifs distincts **Pluie**, **Nuages** et **Particules environnementales**.
 - **Minimap :** Supprime/ajuste le rendu de la minicarte.
-- **Cadavres :** Empeche le rendu des cadavres (PoE 1 uniquement).
 - **Delirium :** Supprime le brouillard visuel et l'overlay associes a la ligue Delirium.
 - **Suppression des EPK :** Supprime les paquets d'effets (`.epk`) pour des visuels plus nets.
 - **Camera :** Active une limite de zoom etendue de la camera (configurable via un curseur, plage 1.2-2.4).
