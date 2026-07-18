@@ -1022,7 +1022,6 @@ Die Registerkarte **Follow Bot** ermöglicht es Ihrem Charakter, automatisch ein
 
 #### 1. Allgemeine Steuerung
 
-- **Bot-Modus:** Wählen Sie zwischen **Follow Bot** und **Map Clear Bot** aus dem Dropdown oben.
 - **Follow Bot aktivieren:** Hauptschalter zum Starten/Stoppen des Bots.
 - **Statusanzeige:** Zeigt den aktuellen Zustand des Bots an (z. B. *Folgend*, *WarteAufZiel*, *Steckengeblieben*) mit Farbcodierung für schnelle Statusüberprüfungen.
 
@@ -1088,37 +1087,7 @@ Visuelle Tools zur Diagnose von Pfadfindung und Logik.
 - **Wegpunkte anzeigen:** Hebt die spezifischen Punkte hervor, auf die der Bot klickt.
 - **Stoppradius anzeigen:** Visualisiert den Kreis um das Ziel, in dem der Bot anhält.
 
----
-
-## 15. Map Clear Bot
-
-Der **Map Clear Bot** ist ein vollständig autonomer Mapping-Bot, der Gebiete erkundet, gegen Monster kämpft, Truhen öffnet und Gegenstände aufsammelt. Er wird über die Registerkarte **Bot** aufgerufen, indem „Map Clear Bot" aus dem Bot-Modus-Dropdown ausgewählt wird.
-
-### Funktionsweise
-
-Der Map Clear Bot verwendet einen deckungsbasierten Erkundungsalgorithmus:
-1. Er unterteilt die Karte in ein Raster aus Zellen.
-2. Er besucht systematisch unbesuchte Zellen und priorisiert nahegelegene Bereiche.
-3. Wenn Monster erkannt werden, wechselt er in den Kampfmodus.
-4. Wenn Truhen gefunden werden, öffnet er sie.
-5. Wenn Gegenstände fallen, sammelt er sie auf.
-6. Er fährt fort, bis der Deckungsschwellenwert erreicht ist oder Sie ihn stoppen.
-
-### Bewegung & Erkundung
-
-Alle Bewegungseinstellungen vom Follow Bot-Bereich gelten (Bewegungstaste, Klick-Vorausabstand, Menschliche Maus usw.). Zusätzliche Map Clear-spezifische Einstellungen:
-
-- **Deckungsschwellenwert:** Zielprozentsatz der Erkundung, bevor die Karte als „abgeschlossen" gilt (50-100 %, Standard: 95 %).
-- **Erkundungsradius:** Wie weit voraus der Bot nach unerkundeten Zellen sucht (5-30 Rastereinheiten).
-- **Deckungszellengröße:** Größe jeder Rasterzelle für die Deckungsverfolgung (2-8 Rastereinheiten).
-
-### Kampfeinstellungen
-
-- **Kampf aktivieren:** Automatisches Monsterkämpfen umschalten.
-- **Kampfradius:** Wie weit entfernt der Bot Monster erkennt und angreift (100-1000 Pixel).
-- **Maximale Kampfzeit:** Maximale Kampfzeit, bevor weitergezogen wird (1000-30000 ms). Verhindert Feststecken an untötbaren Feinden.
-
-### Anti-Umzingelung
+#### 9. Anti-Umzingelung
 
 Eine Sicherheitsfunktion, um zu vermeiden, von zu vielen Monstern umzingelt zu werden.
 
@@ -1126,54 +1095,16 @@ Eine Sicherheitsfunktion, um zu vermeiden, von zu vielen Monstern umzingelt zu w
 - **Mindestmonsteranzahl:** Anzahl nahegelegener Monster, die die Flucht auslöst (1-20).
 - **Erkennungsradius:** Wie weit nach umzingelnden Monstern geprüft wird (50-1000 Pixel).
 
-### Truhen-Interaktion
-
-- **Truhen öffnen:** Automatisches Truhenöffnen aktivieren.
-- **Truhentyp-Filter:** Umschalten, welche Truhentypen geöffnet werden:
-  - Normal, Magisch, Selten, Strongbox, Expedition, Breach.
-- **Truhenerkennungsradius:** Wie weit nach Truhen gesucht wird (100-800 Pixel).
-- **Truhenklickradius:** Maximale Entfernung zum Klicken einer Truhe (50-300 Pixel).
-- **Truhenöffnungsverzögerung:** Wartezeit nach dem Klicken einer Truhe (50-2000 ms).
-- **Max. Truhenversuche:** Wie oft versucht wird, eine Truhe zu öffnen, bevor aufgegeben wird (1-10).
-
-### Gegenstandsaufnahme
+#### 10. Gegenstandsaufnahme
 
 - **Gegenstandsaufnahme aktivieren:** Automatisches Aufsammeln von Beute umschalten.
 - **Aufnahmeradius:** Wie weit nach Gegenständen gesucht wird (50-3000 Pixel).
 - **Max. Aufnahmeversuche:** Wie oft versucht wird, einen Gegenstand aufzuheben (1-20).
 - **Animations-Wartezeit:** Wie lange auf die Aufnahmeanimation gewartet wird (100-3000 ms).
 
-### Bot-Zustände
-
-Der Map Clear Bot durchläuft diese Zustände automatisch:
-
-| Zustand | Beschreibung |
-|---------|--------------|
-| **Stopped** | Bot ist im Leerlauf / läuft nicht |
-| **WaitingForProcess** | Wartet auf den Start des Spielprozesses |
-| **WaitingForGame** | Wartet, bis das Spiel den Im-Spiel-Zustand erreicht |
-| **Initializing** | Richtet Pfadfindung und Routendaten ein |
-| **Erkunden** | Bewegt sich zu unbesuchten Kartenbereichen |
-| **Kampf** | Kämpft gegen erkannte Monster |
-| **Truhe öffnen** | Interagiert mit einer nahegelegenen Truhe |
-| **Gegenstand aufheben** | Sammelt gefallene Beute ein |
-| **Zur Route zurückkehren** | Kehrt nach Kampf/Beute zum Erkundungspfad zurück |
-| **Feststecken** | Wiederherstellungsmodus — versucht sich zu befreien |
-| **Paused** | Vom Benutzer vorübergehend pausiert |
-| **Dead** | Der Spielercharakter ist gestorben |
-| **Abgeschlossen** | Deckungsschwellenwert erreicht |
-
-### Debug-Overlay
-
-Das Debug-Overlay für den Map Clear Bot zeigt zusätzliche Informationen:
-- **Pfad anzeigen** — Die geplante Erkundungsroute.
-- **Panel anzeigen** — Debug-Panel mit aktuellem Zustand, Deckung in %, Anzahl gesperrter Entitäten.
-- **Entitätstyp-Filter** — Filtern, welche Entitätstypen im Debug erscheinen: Monster, NPC, Truhe, Spieler, Schrein, Gegenstand, Übergang, Delirium, Sonstige.
-- **Entitätsdetails** — Wählen Sie eine beliebige Entität aus, um ihre ID, Pfad, Typ, Untertyp, HP/ES, Position und Komponentendaten zu sehen.
-
 ---
 
-## 16. Launcher (Eingeschränkter Benutzer)
+## 15. Launcher (Eingeschränkter Benutzer)
 
 Die Registerkarte **Launcher** bietet eine sichere und isolierte Umgebung zum Ausführen des Spiels. Sie ermöglicht es Ihnen, „Eingeschränkte Benutzer" zu erstellen und zu verwalten — Windows-Konten mit eingeschränkten Berechtigungen — und das Spiel unter diesen spezifischen Benutzerkontexten zu starten. Dies ist besonders nützlich für Sicherheit (Sandboxing) und zum Ausführen mehrerer Spielinstanzen mit separaten Konfigurationen/Berechtigungen.
 
@@ -1204,7 +1135,7 @@ Das Herzstück dieser Registerkarte ist die Verwaltung eingeschränkter Windows-
 
 ---
 
-## 17. Protokolle
+## 16. Protokolle
 
 Die Registerkarte **Protokolle** ist ein leistungsstarker System-Ereignisanzeiger, mit dem Sie den internen Zustand der Anwendung überwachen, Probleme debuggen und automatisierte Aktionen in Echtzeit verfolgen können. Er bietet umfangreiche Filter- und Verwaltungstools, um die Informationen relevant und lesbar zu halten.
 
@@ -1264,7 +1195,7 @@ Zeigt Statistiken und Wartungstools.
 
 ---
 
-## 18. Debug [PoE 2]
+## 17. Debug [PoE 2]
 
 Die Registerkarte **Debug** bietet Low-Level-Inspektionstools zur Untersuchung von Spielspeicherstrukturen in Echtzeit. Sie ist primär für Plugin-Entwickler und fortgeschrittene Benutzer konzipiert, die Entitätsdaten, Komponentenwerte und UI-Elementhierarchien verstehen müssen.
 
@@ -1333,7 +1264,7 @@ Live-Ansicht der Flaschen- und Talisman-Plätze des Spielers — die aktive Flas
 
 ---
 
-## 19. Plugins
+## 18. Plugins
 
 Die Registerkarte **Plugins** verwaltet native C++ DLL-Plugins, die die Funktionalität von POEFixer erweitern. Plugins können Overlays rendern, auf Spieldaten zugreifen und sich nahtlos in die bestehende UI integrieren.
 

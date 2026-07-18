@@ -1028,7 +1028,6 @@ L'onglet **Bot suiveur** permet a votre personnage de suivre automatiquement un 
 
 #### 1. Controle general
 
-- **Mode bot :** Selectionnez entre **Bot suiveur** et **Bot nettoyage de carte** dans le menu deroulant en haut.
 - **Activer le bot suiveur :** Interrupteur principal pour demarrer/arreter le bot.
 - **Indicateur de statut :** Affiche l'etat actuel du bot (par exemple, *Suivi en cours*, *En attente de cible*, *Bloque*) avec un code couleur pour une verification rapide du statut.
 
@@ -1094,37 +1093,7 @@ Outils visuels pour diagnostiquer la recherche de chemin et la logique.
 - **Afficher les points de passage :** Met en surbrillance les points specifiques sur lesquels le bot clique.
 - **Afficher le rayon d'arret :** Visualise le cercle autour de la cible ou le bot s'arretera.
 
----
-
-## 15. Bot nettoyage de carte
-
-Le **Bot nettoyage de carte** est un bot de cartographie entierement autonome qui explore les zones, combat les monstres, ouvre les coffres et ramasse les objets. Il est accessible depuis l'onglet **Bot** en selectionnant "Bot nettoyage de carte" dans le menu deroulant du mode bot.
-
-### Fonctionnement
-
-Le bot nettoyage de carte utilise un algorithme d'exploration base sur la couverture :
-1. Il divise la carte en une grille de cellules.
-2. Il visite systematiquement les cellules non visitees, en priorisant les zones proches.
-3. Lorsque des monstres sont detectes, il passe en mode combat.
-4. Lorsque des coffres sont trouves, il les ouvre.
-5. Lorsque des objets tombent, il les ramasse.
-6. Il continue jusqu'a ce que le seuil de couverture soit atteint ou que vous l'arretiez.
-
-### Deplacement et exploration
-
-Tous les parametres de deplacement de la section Bot suiveur s'appliquent (touche de deplacement, distance de clic en avant, souris humaine, etc.). Parametres supplementaires specifiques au nettoyage de carte :
-
-- **Seuil de couverture :** Pourcentage d'exploration cible avant de considerer la carte comme "terminee" (50-100 %, par defaut : 95 %).
-- **Rayon d'exploration :** Distance a laquelle le bot cherche des cellules inexplorees (5-30 unites de grille).
-- **Taille de cellule de couverture :** Taille de chaque cellule de grille pour le suivi de couverture (2-8 unites de grille).
-
-### Parametres de combat
-
-- **Activer le combat :** Basculer le combat automatique contre les monstres.
-- **Rayon de combat :** Distance a laquelle le bot detecte et engage les monstres (100-1000 pixels).
-- **Temps de combat maximal :** Duree maximale passee a combattre avant de continuer (1000-30000 ms). Empeche de rester bloque sur des ennemis imbattables.
-
-### Anti-encerclement
+#### 9. Anti-encerclement
 
 Une fonctionnalite de securite pour eviter d'etre entoure par trop de monstres.
 
@@ -1132,54 +1101,16 @@ Une fonctionnalite de securite pour eviter d'etre entoure par trop de monstres.
 - **Nombre minimum de monstres :** Nombre de monstres a proximite declenchant la fuite (1-20).
 - **Rayon de detection :** Distance a laquelle verifier les monstres environnants (50-1000 pixels).
 
-### Interaction avec les coffres
-
-- **Ouvrir les coffres :** Activer l'ouverture automatique des coffres.
-- **Filtres de type de coffre :** Basculer les types de coffres a ouvrir :
-  - Normal, Magique, Rare, Boite forte, Expedition, Breche.
-- **Rayon de detection des coffres :** Distance a laquelle chercher les coffres (100-800 pixels).
-- **Rayon de clic sur les coffres :** Distance maximale pour cliquer sur un coffre (50-300 pixels).
-- **Delai d'ouverture du coffre :** Temps d'attente apres avoir clique sur un coffre (50-2000 ms).
-- **Tentatives maximales sur un coffre :** Nombre de tentatives d'ouverture d'un coffre avant d'abandonner (1-10).
-
-### Ramassage d'objets
+#### 10. Ramassage d'objets
 
 - **Activer le ramassage d'objets :** Basculer la collecte automatique du butin.
 - **Rayon de ramassage :** Distance a laquelle chercher les objets (50-3000 pixels).
 - **Tentatives maximales de ramassage :** Nombre de tentatives de ramassage d'un objet (1-20).
 - **Temps d'attente d'animation :** Duree d'attente pour l'animation de ramassage (100-3000 ms).
 
-### Etats du bot
-
-Le bot nettoyage de carte alterne automatiquement entre ces etats :
-
-| Etat | Description |
-|------|-------------|
-| **Stopped** | Le bot est inactif / non en cours d'execution |
-| **WaitingForProcess** | En attente du demarrage du processus du jeu |
-| **WaitingForGame** | En attente que le jeu atteigne l'etat en jeu |
-| **Initializing** | Mise en place de la recherche de chemin et des donnees d'itineraire |
-| **Exploring** | Deplacement vers des zones de carte non visitees |
-| **Combat** | Combat des monstres detectes |
-| **OpeningChest** | Interaction avec un coffre a proximite |
-| **PickingUpItem** | Collecte du butin au sol |
-| **ReturningToRoute** | Retour au chemin d'exploration apres combat/butin |
-| **Stuck** | Mode de recuperation — tentative de deblocage |
-| **Paused** | Mis en pause temporairement par l'utilisateur |
-| **Dead** | Le personnage du joueur est mort |
-| **Completed** | Seuil de couverture atteint |
-
-### Overlay de debug
-
-L'overlay de debug du bot nettoyage de carte affiche des informations supplementaires :
-- **Afficher le chemin** — L'itineraire d'exploration prevu.
-- **Afficher le panneau** — Panneau de debug avec l'etat actuel, le % de couverture, le nombre d'entites sur liste noire.
-- **Filtres de type d'entite** — Filtrer quels types d'entites apparaissent en debug : Monstre, PNJ, Coffre, Joueur, Sanctuaire, Objet, Transition, Delirium, Autre.
-- **Details de l'entite** — Selectionnez n'importe quelle entite pour voir son ID, son chemin, son type, son sous-type, ses HP/ES, sa position et ses donnees de composants.
-
 ---
 
-## 16. Lanceur (Utilisateur limite)
+## 15. Lanceur (Utilisateur limite)
 
 L'onglet **Lanceur** fournit un environnement securise et isole pour executer le jeu. Il vous permet de creer et gerer des "Utilisateurs limites" — des comptes Windows avec des permissions restreintes — et de lancer le jeu dans ces contextes utilisateur specifiques. C'est particulierement utile pour la securite (bac a sable) et pour executer plusieurs instances du jeu avec des configurations/permissions separees.
 
@@ -1210,7 +1141,7 @@ Le coeur de cet onglet est la gestion des comptes utilisateur Windows restreints
 
 ---
 
-## 17. Journaux
+## 16. Journaux
 
 L'onglet **Journaux** est un visualiseur puissant d'evenements systeme qui vous permet de surveiller l'etat interne de l'application, de diagnostiquer les problemes et de suivre les actions automatisees en temps reel. Il offre des outils de filtrage et de gestion etendus pour garder les informations pertinentes et lisibles.
 
@@ -1270,7 +1201,7 @@ Affiche les statistiques et les outils de maintenance.
 
 ---
 
-## 18. Debug [PoE 2]
+## 17. Debug [PoE 2]
 
 L'onglet **Debug** fournit des outils d'inspection de bas niveau pour examiner les structures de la memoire du jeu en temps reel. Il est principalement concu pour les developpeurs de plugins et les utilisateurs avances qui ont besoin de comprendre les donnees des entites, les valeurs des composants et la hierarchie des elements UI.
 
@@ -1339,7 +1270,7 @@ Vue en direct des emplacements de flacons et de charmes du joueur — le flacon/
 
 ---
 
-## 19. Plugins
+## 18. Plugins
 
 L'onglet **Plugins** gere les plugins DLL C++ natifs qui etendent les fonctionnalites de POEFixer. Les plugins peuvent afficher des overlays, acceder aux donnees du jeu et s'integrer de maniere transparente avec l'interface existante.
 

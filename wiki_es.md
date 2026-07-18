@@ -1028,7 +1028,6 @@ La pestana **Bot de Seguimiento** permite que tu personaje siga automaticamente 
 
 #### 1. Control General
 
-- **Modo de Bot:** Selecciona entre **Bot de Seguimiento** y **Bot de Limpieza de Mapas** del menu desplegable en la parte superior.
 - **Habilitar Bot de Seguimiento:** Interruptor principal para iniciar/detener el bot.
 - **Indicador de Estado:** Muestra el estado actual del bot (por ejemplo, *Siguiendo*, *EsperandoObjetivo*, *Atascado*) con codificacion de colores para verificaciones rapidas de estado.
 
@@ -1094,37 +1093,7 @@ Herramientas visuales para diagnosticar la busqueda de rutas y la logica.
 - **Mostrar Puntos de Ruta:** Resalta los puntos especificos donde el bot esta haciendo clic.
 - **Mostrar Radio de Detencion:** Visualiza el circulo alrededor del objetivo donde el bot se detendra.
 
----
-
-## 15. Bot de Limpieza de Mapas
-
-El **Bot de Limpieza de Mapas** es un bot de mapeo completamente autonomo que explora areas, lucha contra monstruos, abre cofres y recoge objetos. Se accede desde la pestana **Bot** seleccionando "Bot de Limpieza de Mapas" del menu desplegable de Modo de Bot.
-
-### Como Funciona
-
-El Bot de Limpieza de Mapas usa un algoritmo de exploracion basado en cobertura:
-1. Divide el mapa en una cuadricula de celdas.
-2. Visita sistematicamente las celdas no visitadas, priorizando las areas cercanas.
-3. Cuando se detectan monstruos, cambia al modo de combate.
-4. Cuando se encuentran cofres, los abre.
-5. Cuando caen objetos, los recoge.
-6. Continua hasta que se alcanza el umbral de cobertura o tu lo detienes.
-
-### Movimiento y Exploracion
-
-Todas las configuraciones de movimiento de la seccion Bot de Seguimiento aplican (Tecla de Movimiento, Distancia de Clic Adelantado, Raton Humano, etc.). Configuraciones adicionales especificas del Bot de Limpieza de Mapas:
-
-- **Umbral de Cobertura:** Porcentaje de exploracion objetivo antes de considerar el mapa "completo" (50-100%, predeterminado: 95%).
-- **Radio de Exploracion:** Que tan lejos adelante el bot busca celdas sin explorar (5-30 unidades de cuadricula).
-- **Tamano de Celda de Cobertura:** Tamano de cada celda de la cuadricula para el rastreo de cobertura (2-8 unidades de cuadricula).
-
-### Configuracion de Combate
-
-- **Habilitar Combate:** Alterna la lucha automatica contra monstruos.
-- **Radio de Combate:** Que tan lejos el bot detecta e involucra a los monstruos (100-1000 pixeles).
-- **Tiempo Maximo de Combate:** Tiempo maximo luchando antes de seguir adelante (1000-30000ms). Previene quedarse atascado con enemigos invencibles.
-
-### Anti-Rodeamiento
+#### 9. Anti-Rodeamiento
 
 Una funcion de seguridad para evitar ser rodeado por demasiados monstruos.
 
@@ -1132,54 +1101,16 @@ Una funcion de seguridad para evitar ser rodeado por demasiados monstruos.
 - **Conteo Minimo de Monstruos:** Numero de monstruos cercanos que activa la huida (1-20).
 - **Radio de Deteccion:** Que tan lejos verificar monstruos que rodean (50-1000 pixeles).
 
-### Interaccion con Cofres
-
-- **Abrir Cofres:** Habilita la apertura automatica de cofres.
-- **Filtros de Tipo de Cofre:** Alterna cuales tipos de cofres abrir:
-  - Normal, Magico, Raro, Strongbox, Expedicion, Brecha.
-- **Radio de Deteccion de Cofres:** Que tan lejos buscar cofres (100-800 pixeles).
-- **Radio de Clic en Cofres:** Distancia maxima para hacer clic en un cofre (50-300 pixeles).
-- **Retraso de Apertura de Cofres:** Tiempo de espera despues de hacer clic en un cofre (50-2000ms).
-- **Intentos Maximos por Cofre:** Cuantas veces intentar abrir un cofre antes de rendirse (1-10).
-
-### Recogida de Objetos
+#### 10. Recogida de Objetos
 
 - **Habilitar Recogida de Objetos:** Alterna la recoleccion automatica de botin.
 - **Radio de Recogida:** Que tan lejos buscar objetos (50-3000 pixeles).
 - **Intentos Maximos de Recogida:** Cuantas veces intentar recoger un objeto (1-20).
 - **Tiempo de Espera de Animacion:** Cuanto tiempo esperar la animacion de recogida (100-3000ms).
 
-### Estados del Bot
-
-El Bot de Limpieza de Mapas cicla por estos estados automaticamente:
-
-| Estado | Descripcion |
-|-------|-------------|
-| **Stopped** | El bot esta inactivo / sin ejecutar |
-| **WaitingForProcess** | Esperando a que se inicie el proceso del juego |
-| **WaitingForGame** | Esperando a que el juego alcance el estado en-el-juego |
-| **Initializing** | Configurando la busqueda de rutas y los datos de ruta |
-| **Explorando** | Moviendose a areas del mapa no visitadas |
-| **Combate** | Luchando contra monstruos detectados |
-| **AbriendoCofre** | Interactuando con un cofre cercano |
-| **RecogiendoObjeto** | Recolectando botin caido |
-| **RegresandoARuta** | Regresando a la ruta de exploracion despues de combate/botin |
-| **Atascado** | Modo de recuperacion — intentando desatascarse |
-| **Paused** | Pausado temporalmente por el usuario |
-| **Dead** | El personaje del jugador ha muerto |
-| **Completado** | Umbral de cobertura alcanzado |
-
-### Superposicion de Depuracion
-
-La superposicion de depuracion del Bot de Limpieza de Mapas muestra informacion adicional:
-- **Mostrar Ruta** — La ruta de exploracion planificada.
-- **Mostrar Panel** — Panel de depuracion con el estado actual, porcentaje de cobertura, conteo de entidades en lista negra.
-- **Filtros de Tipo de Entidad** — Filtra cuales tipos de entidades aparecen en la depuracion: Monstruo, NPC, Cofre, Jugador, Santuario, Objeto, Transicion, Delirio, Otro.
-- **Detalles de Entidad** — Selecciona cualquier entidad para ver su ID, ruta, tipo, subtipo, HP/ES, posicion y datos de componentes.
-
 ---
 
-## 16. Lanzador (Usuario Limitado)
+## 15. Lanzador (Usuario Limitado)
 
 La pestana **Lanzador** proporciona un entorno seguro y aislado para ejecutar el juego. Te permite crear y gestionar "Usuarios Limitados" — cuentas de Windows con permisos restringidos — y lanzar el juego bajo estos contextos de usuario especificos. Esto es particularmente util para seguridad (Sandboxing) y para ejecutar multiples instancias del juego con configuraciones/permisos separados.
 
@@ -1210,7 +1141,7 @@ El nucleo de esta pestana es la gestion de cuentas de usuario de Windows restrin
 
 ---
 
-## 17. Registros
+## 16. Registros
 
 La pestana **Registros** es un poderoso visor de eventos del sistema que te permite monitorear el estado interno de la aplicacion, depurar problemas y rastrear acciones automatizadas en tiempo real. Ofrece herramientas extensas de filtrado y gestion para mantener la informacion relevante y legible.
 
@@ -1270,7 +1201,7 @@ Muestra estadisticas y herramientas de mantenimiento.
 
 ---
 
-## 18. Depuracion [PoE 2]
+## 17. Depuracion [PoE 2]
 
 La pestana **Depuracion** proporciona herramientas de inspeccion de bajo nivel para examinar las estructuras de memoria del juego en tiempo real. Esta disenada principalmente para desarrolladores de plugins y usuarios avanzados que necesitan entender los datos de entidades, valores de componentes y la jerarquia de elementos de UI.
 
@@ -1339,7 +1270,7 @@ Vista en vivo de los espacios de frascos y amuletos del jugador — el frasco/am
 
 ---
 
-## 19. Plugins
+## 18. Plugins
 
 La pestana **Plugins** gestiona los plugins nativos de DLL en C++ que extienden la funcionalidad de POEFixer. Los plugins pueden renderizar superposiciones, acceder a datos del juego e integrarse de forma fluida con la UI existente.
 

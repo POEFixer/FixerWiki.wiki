@@ -1028,7 +1028,6 @@ A aba **Follow Bot** permite que seu personagem siga automaticamente outro jogad
 
 #### 1. Controle Geral
 
-- **Modo do Bot:** Selecione entre **Follow Bot** e **Map Clear Bot** no menu suspenso no topo.
 - **Habilitar Follow Bot:** Interruptor principal para iniciar/parar o bot.
 - **Indicador de Status:** Exibe o estado atual do bot (por exemplo, *Seguindo*, *AguardandoAlvo*, *Travado*) com codificação de cores para verificações rápidas de status.
 
@@ -1094,37 +1093,7 @@ Ferramentas visuais para diagnosticar pathfinding e lógica.
 - **Mostrar Waypoints:** Destaca os pontos específicos onde o bot está clicando.
 - **Mostrar Raio de Parada:** Visualiza o círculo ao redor do alvo onde o bot parará.
 
----
-
-## 15. Map Clear Bot
-
-O **Map Clear Bot** é um bot de mapeamento totalmente autônomo que explora áreas, luta contra monstros, abre baús e coleta itens. É acessado pela aba **Bot** selecionando "Map Clear Bot" no menu suspenso de Modo do Bot.
-
-### Como Funciona
-
-O Map Clear Bot usa um algoritmo de exploração baseado em cobertura:
-1. Ele divide o mapa em uma grade de células.
-2. Ele visita sistematicamente células não visitadas, priorizando áreas próximas.
-3. Quando monstros são detectados, ele muda para o modo de combate.
-4. Quando baús são encontrados, ele os abre.
-5. Quando itens caem, ele os coleta.
-6. Ele continua até que o limite de cobertura seja atingido ou você o pare.
-
-### Movimento e Exploração
-
-Todas as configurações de movimento da seção Follow Bot se aplicam (Tecla de Movimento, Distância de Clique à Frente, Mouse Humano, etc.). Configurações adicionais específicas do Map Clear:
-
-- **Limite de Cobertura:** Porcentagem alvo de exploração antes de considerar o mapa "completo" (50-100%, padrão: 95%).
-- **Raio de Exploração:** Quão longe à frente o bot procura por células inexploradas (5-30 unidades de grade).
-- **Tamanho da Célula de Cobertura:** Tamanho de cada célula da grade para rastreamento de cobertura (2-8 unidades de grade).
-
-### Configurações de Combate
-
-- **Habilitar Combate:** Alternar luta automática contra monstros.
-- **Raio de Combate:** Quão longe o bot detecta e engaja monstros (100-1000 pixels).
-- **Tempo Máximo de Combate:** Tempo máximo gasto lutando antes de seguir em frente (1000-30000ms). Evita ficar travado em inimigos imbatíveis.
-
-### Anti-Cerco
+#### 9. Anti-Cerco
 
 Um recurso de segurança para evitar ser cercado por muitos monstros.
 
@@ -1132,54 +1101,16 @@ Um recurso de segurança para evitar ser cercado por muitos monstros.
 - **Contagem Mínima de Monstros:** Número de monstros próximos que aciona a fuga (1-20).
 - **Raio de Detecção:** Quão longe verificar por monstros cercando (50-1000 pixels).
 
-### Interação com Baús
-
-- **Abrir Baús:** Habilitar abertura automática de baús.
-- **Filtros de Tipo de Baú:** Alterne quais tipos de baú abrir:
-  - Normal, Mágico, Raro, Strongbox, Expedition, Breach.
-- **Raio de Detecção de Baús:** Quão longe procurar por baús (100-800 pixels).
-- **Raio de Clique em Baús:** Distância máxima para clicar em um baú (50-300 pixels).
-- **Atraso ao Abrir Baú:** Tempo de espera após clicar em um baú (50-2000ms).
-- **Máximo de Tentativas por Baú:** Quantas vezes tentar abrir um baú antes de desistir (1-10).
-
-### Coleta de Itens
+#### 10. Coleta de Itens
 
 - **Habilitar Coleta de Itens:** Alternar coleta automática de loot.
 - **Raio de Coleta:** Quão longe procurar por itens (50-3000 pixels).
 - **Máximo de Tentativas de Coleta:** Quantas vezes tentar coletar um item (1-20).
 - **Tempo de Espera de Animação:** Quanto tempo esperar pela animação de coleta (100-3000ms).
 
-### Estados do Bot
-
-O Map Clear Bot alterna entre esses estados automaticamente:
-
-| Estado | Descrição |
-|-------|-------------|
-| **Parado** | Bot ocioso / não em execução |
-| **WaitingForProcess** | Aguardando o processo do jogo iniciar |
-| **WaitingForGame** | Aguardando o jogo alcançar o estado in-game |
-| **Inicializando** | Configurando dados de pathfinding e rota |
-| **Explorando** | Movendo-se para áreas não visitadas do mapa |
-| **Combate** | Lutando contra monstros detectados |
-| **AbrindoBaú** | Interagindo com um baú próximo |
-| **ColetandoItem** | Recolhendo loot caído |
-| **RetornandoÀRota** | Retornando ao caminho de exploração após combate/loot |
-| **Travado** | Modo de recuperação — tentando se destravar |
-| **Pausado** | Pausado temporariamente pelo usuário |
-| **Morto** | O personagem do jogador morreu |
-| **Concluído** | Limite de cobertura atingido |
-
-### Overlay de Debug
-
-O overlay de debug do Map Clear Bot mostra informações adicionais:
-- **Mostrar Caminho** — A rota de exploração planejada.
-- **Mostrar Painel** — Painel de debug com estado atual, % de cobertura, contagem de entidades na lista negra.
-- **Filtros de Tipo de Entidade** — Filtre quais tipos de entidade aparecem no debug: Monstro, NPC, Baú, Jogador, Santuário, Item, Transição, Delirium, Outro.
-- **Detalhes da Entidade** — Selecione qualquer entidade para ver seu ID, caminho, tipo, subtipo, HP/ES, posição e dados de componentes.
-
 ---
 
-## 16. Lançador (Usuário Limitado)
+## 15. Lançador (Usuário Limitado)
 
 A aba **Lançador** fornece um ambiente seguro e isolado para executar o jogo. Permite criar e gerenciar "Usuários Limitados" — contas do Windows com permissões restritas — e iniciar o jogo sob esses contextos de usuário específicos. Isso é particularmente útil para segurança (Sandboxing) e para executar múltiplas instâncias do jogo com configurações/permissões separadas.
 
@@ -1210,7 +1141,7 @@ O núcleo desta aba é o gerenciamento de contas de usuário restritas do Window
 
 ---
 
-## 17. Logs
+## 16. Logs
 
 A aba **Logs** é um poderoso visualizador de eventos do sistema que permite monitorar o estado interno do aplicativo, depurar problemas e rastrear ações automatizadas em tempo real. Oferece ferramentas extensivas de filtragem e gerenciamento para manter as informações relevantes e legíveis.
 
@@ -1270,7 +1201,7 @@ Exibe estatísticas e ferramentas de manutenção.
 
 ---
 
-## 18. Debug [PoE 2]
+## 17. Debug [PoE 2]
 
 A aba **Debug** fornece ferramentas de inspeção de baixo nível para examinar estruturas de memória do jogo em tempo real. É projetada principalmente para desenvolvedores de plugins e usuários avançados que precisam entender dados de entidades, valores de componentes e hierarquia de elementos de UI.
 
@@ -1339,7 +1270,7 @@ Visualização ao vivo dos slots de frascos e amuletos do jogador — o frasco/a
 
 ---
 
-## 19. Plugins
+## 18. Plugins
 
 A aba **Plugins** gerencia plugins DLL nativos em C++ que estendem a funcionalidade do POEFixer. Os plugins podem renderizar overlays, acessar dados do jogo e se integrar perfeitamente com a UI existente.
 

@@ -1077,7 +1077,6 @@ The **Follow Bot** tab allows your character to automatically follow another pla
 
 #### 1. General Control
 
-- **Bot Mode:** Select between **Follow Bot** and **Map Clear Bot** from the dropdown at the top.
 - **Enable Follow Bot:** Master switch to start/stop the bot.
 - **Status Indicator:** Displays the current state of the bot (e.g., *Following*, *WaitingForTarget*, *Stuck*) with color coding for quick status checks.
 
@@ -1143,37 +1142,7 @@ Visual tools to diagnose pathfinding and logic.
 - **Show Waypoints:** Highlights the specific points the bot is clicking.
 - **Show Stop Radius:** Visualizes the circle around the target where the bot will stop.
 
----
-
-## 15. Map Clear Bot
-
-The **Map Clear Bot** is a fully autonomous mapping bot that explores areas, fights monsters, opens chests, and picks up items. It is accessed from the **Bot** tab by selecting "Map Clear Bot" from the Bot Mode dropdown.
-
-### How It Works
-
-The Map Clear Bot uses a coverage-based exploration algorithm:
-1. It divides the map into a grid of cells.
-2. It systematically visits unvisited cells, prioritizing nearby areas.
-3. When monsters are detected, it switches to combat mode.
-4. When chests are found, it opens them.
-5. When items drop, it picks them up.
-6. It continues until the coverage threshold is reached or you stop it.
-
-### Movement & Exploration
-
-All movement settings from the Follow Bot section apply (Move Key, Click Ahead Distance, Human Mouse, etc.). Additional Map Clear-specific settings:
-
-- **Coverage Threshold:** Target exploration percentage before considering the map "complete" (50-100%, default: 95%).
-- **Exploration Radius:** How far ahead the bot looks for unexplored cells (5-30 grid units).
-- **Coverage Cell Size:** Size of each grid cell for coverage tracking (2-8 grid units).
-
-### Combat Settings
-
-- **Enable Combat:** Toggle automatic monster fighting.
-- **Combat Radius:** How far away the bot detects and engages monsters (100-1000 pixels).
-- **Max Combat Time:** Maximum time spent fighting before moving on (1000-30000ms). Prevents getting stuck on unkillable enemies.
-
-### Anti-Surround
+#### 9. Anti-Surround
 
 A safety feature to avoid getting surrounded by too many monsters.
 
@@ -1181,54 +1150,16 @@ A safety feature to avoid getting surrounded by too many monsters.
 - **Minimum Monster Count:** Number of nearby monsters that triggers fleeing (1-20).
 - **Detection Radius:** How far to check for surrounding monsters (50-1000 pixels).
 
-### Chest Interaction
-
-- **Open Chests:** Enable automatic chest opening.
-- **Chest Type Filters:** Toggle which chest types to open:
-  - Normal, Magic, Rare, Strongbox, Expedition, Breach.
-- **Chest Detection Radius:** How far to look for chests (100-800 pixels).
-- **Chest Click Radius:** Maximum distance for clicking a chest (50-300 pixels).
-- **Chest Open Delay:** Wait time after clicking a chest (50-2000ms).
-- **Max Chest Attempts:** How many times to try opening a chest before giving up (1-10).
-
-### Item Pickup
+#### 10. Item Pickup
 
 - **Enable Item Pickup:** Toggle automatic loot collection.
 - **Pickup Radius:** How far to look for items (50-3000 pixels).
 - **Max Pickup Attempts:** How many times to try picking up an item (1-20).
 - **Animation Wait Time:** How long to wait for pickup animation (100-3000ms).
 
-### Bot States
-
-The Map Clear Bot cycles through these states automatically:
-
-| State | Description |
-|-------|-------------|
-| **Stopped** | Bot is idle / not running |
-| **WaitingForProcess** | Waiting for the game process to start |
-| **WaitingForGame** | Waiting for the game to reach the in-game state |
-| **Initializing** | Setting up pathfinding and route data |
-| **Exploring** | Moving to unvisited map areas |
-| **Combat** | Fighting detected monsters |
-| **OpeningChest** | Interacting with a nearby chest |
-| **PickingUpItem** | Collecting dropped loot |
-| **ReturningToRoute** | Returning to exploration path after combat/loot |
-| **Stuck** | Recovery mode — trying to get unstuck |
-| **Paused** | Temporarily paused by the user |
-| **Dead** | Player character has died |
-| **Completed** | Coverage threshold reached |
-
-### Debug Overlay
-
-The debug overlay for Map Clear Bot shows additional information:
-- **Show Path** — The planned exploration route.
-- **Show Panel** — Debug panel with current state, coverage %, blacklisted entity count.
-- **Entity Type Filters** — Filter which entity types appear in debug: Monster, NPC, Chest, Player, Shrine, Item, Transition, Delirium, Other.
-- **Entity Details** — Select any entity to see its ID, path, type, subtype, HP/ES, position, and component data.
-
 ---
 
-## 16. Launcher (Limited User)
+## 15. Launcher (Limited User)
 
 The **Launcher** tab provides a secure and isolated environment for running the game. It allows you to create and manage "Limited Users" — Windows accounts with restricted permissions — and launch the game under these specific user contexts. This is particularly useful for security (Sandboxing) and for running multiple instances of the game with separate configurations/permissions.
 
@@ -1259,7 +1190,7 @@ The core of this tab is the management of restricted Windows user accounts.
 
 ---
 
-## 17. Logs
+## 16. Logs
 
 The **Logs** tab is a powerful system event viewer that allows you to monitor the application's internal state, debug issues, and track automated actions in real-time. It offers extensive filtering and management tools to keep the information relevant and readable.
 
@@ -1319,7 +1250,7 @@ Displays statistics and maintenance tools.
 
 ---
 
-## 18. Debug [PoE 2]
+## 17. Debug [PoE 2]
 
 The **Debug** tab provides low-level inspection tools for examining game memory structures in real-time. It is primarily designed for plugin developers and advanced users who need to understand entity data, component values, and UI element hierarchy.
 
@@ -1390,7 +1321,7 @@ Live view of the player's flask and charm slots — the active flask/charm in ea
 
 ---
 
-## 19. Plugins
+## 18. Plugins
 
 The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functionality. Plugins can render overlays, access game data, and integrate seamlessly with the existing UI.
 
@@ -1409,6 +1340,7 @@ All plugin source code is available on GitHub:
 - [NinjaPricer](https://github.com/POEFixer/NinjaPricer) — item price overlay (prices from the core price service)
 - [Hiveblood](https://github.com/POEFixer/Hiveblood) — Hiveblood total overlay (PoE2 Breach / Genesis Tree resource)
 - [Radar](https://github.com/POEFixer/Radar) — minimal radar overlay built entirely on the v6 SDK (monsters, NPCs, chests, transitions, walkable terrain)
+- [FarmCounter](https://github.com/POEFixer/FarmCounter) — farming session tracker (per-map loot value, run history, kills, Hiveblood / Atziri beacon counters)
 
 Each repository is self-contained with SDK headers, ImGui, and a Visual Studio solution — clone, open, and build.
 
@@ -1472,6 +1404,22 @@ Shows your **Hiveblood** total (the Path of Exile 2 0.5 Breach / Genesis Tree cr
 #### Radar
 
 A lightweight radar overlay built entirely on the public v6 SDK (it also serves as a reference for radar-style plugins). It draws colored dots on the large map for monsters (by rarity, alive only), NPCs, chests (a distinct color once opened), area transitions, and the player, and can optionally render the walkable terrain. All data comes through SDK services — the plugin performs no direct memory reads.
+
+#### Farm Counter
+
+A farming session tracker: it shows what each map actually earned you, with persistent history.
+
+<!-- screenshot placeholder -->
+
+- **Live Loot Tracking:** On map enter the plugin snapshots your backpack (with a stability gate, so the game's delayed inventory fill can't skew the baseline) and then lists every item gained or lost with stack counts and icons. Leaving to the hideout and returning to the same map resumes the run — loot, duration and resource baselines carry over.
+- **Pricing via the Core:** Item values come from POEFixer's central price service (league is chosen in **Settings → Prices**); the plugin performs no network requests of its own. Items the database misses can be given **custom prices** (entered in exalts) right from the settings tab, with an "unpriced items in inventory" helper list.
+- **Map-Run History & Sessions:** Per-run duration, total value and loot list, archived into numbered sessions with top-drop summaries and profit/hour. Overlay shows the session timer (auto-pauses after 60s in hideout), maps run, current-map profit and a live loot table in exalted/divine/chaos.
+- **Kill Counter:** Per-rarity kills (Normal/Magic/Rare/Unique) near your character, reset per area.
+- **Hiveblood:** Genesis-tree resource total with per-map gains and a near-cap warning flash.
+- **Atziri Beacons:** The temple-entry counter (N / 60) as an overlay bar (inline or separate window) with an optional chime on each gain. The counter is located by scanning the UI for its text pattern, so patches that shuffle UI panel indices don't break it.
+- **Zone Names:** Rename raw zone names to friendly display names.
+
+<!-- screenshot placeholder -->
 
 #### Foretold Rewards
 
