@@ -162,6 +162,169 @@
 -   **过滤：** 按状态（待处理、成功、失败）、日期范围、搜索 URL 或文本搜索进行过滤。
 -   **统计：** 提供按天、按搜索 URL 和按会话的统计数据。
 
+### 封包交易（Packages 模式）— 无需游戏客户端
+
+**Packages (Packet Snipe)** 是一种捕获方式：POEFixer 自行登录您的 Path of Exile 2 账号，并用自己的连接维持角色在线。移动、购买和存放都通过游戏自身的网络协议完成，而不是模拟鼠标和键盘。
+
+> **无需运行游戏客户端。** Path of Exile 2 可以完全关闭 —— POEFixer 依然会向卖家发送密语、前往其藏身处、接受交易并将物品存入仓库。
+
+#### 各环节由谁完成
+
+| 步骤 | 执行方 |
+|---|---|
+| 实时搜索通知、抓取挂单、发送密语 | 交易站点，经由您配置的数据源（内置 TLS 客户端、浏览器扩展，或下文的 **远程 TLS 代理**） |
+| 前往卖家藏身处 | POEFixer 自己的游戏会话 |
+| 接受交易并收取物品 | POEFixer 自己的游戏会话 |
+| Auto-Stash 存放 | POEFixer 自己的游戏会话 |
+| 返回自己的藏身处 | POEFixer 自己的游戏会话 |
+
+其余一切 —— 交易日志、消费限额、通知、货币过滤 —— 的行为与其他捕获方式完全相同。
+
+#### 一次性设置
+
+1.  打开 **Configuration → Trade**。
+2.  将 **Capture Method** 设为 **Packages (Packet Snipe)**。
+    > 该设置在存在活动交易连接时被锁定。请先断开它们 —— 弹窗会列出是哪些连接挡住了。
+3.  选择器下方会出现登录面板。请填写：
+    -   **Account email** 和 **Password** —— 与您登录游戏所用的凭据相同。
+    -   **Character** —— 留空则在首次登录后从列表中选择。一旦以某个角色进入过，其名称会被记住，无人值守重连时也会以同一角色返回。
+    -   **Remember on this machine** —— 以 DPAPI 加密并绑定本机保存账号。关闭时不会向磁盘写入任何内容，每次启动都需重新输入凭据。
+4.  按 **Sign in**。
+    -   若账号收到邮件验证码，会出现 **Code** 输入框 —— 输入验证码并按 **Submit**。之后登录会自行继续。
+    -   若未保存角色名，会出现 **Choose a character** 列表 —— 在所需角色旁按 **Enter**。
+5.  状态行变为绿色：**character online — ready to trade**。像平常一样启动实时搜索或 Manual Buy 即可。
+
+首次登录之后就无需再按这个按钮：启动实时搜索或 Manual Buy 时，若会话尚未在线，程序会自行登录。
+
+> **每个账号只能有一个会话。** 当 POEFixer 维持您的角色时，使用同一账号登录的游戏客户端会被退回登录界面 —— 反之亦然：用游戏客户端登录会结束 POEFixer 的会话。游戏前请在登录面板按 **Disconnect**。
+
+#### 交易会话（Cookie）依然需要
+
+Packages 模式只改变*游戏*一侧。实时搜索和密语仍然经由官方交易站点，因此您的数据源必须正常工作 —— 配置了有效 Trade Cookies 的内置 TLS 客户端、浏览器扩展，或远程代理。参见 [Trade-Cookies](Trade-Cookies-ZH) 和 [Trade-Bridge](Trade-Bridge-ZH)。
+
+#### 账号会话状态
+
+Trade 选项卡在连接列表上方显示一行账号会话状态，这样您无需打开配置就能知道角色是否在线：
+
+-   **character online**（绿色）—— 购买正常工作。
+-   **signing in**（琥珀色）—— 正在尝试登录；自动重连时旁边会显示形如 `(2/5)` 的计数。
+-   **waiting for the emailed code** / **waiting for a character to be picked** —— 需要在 **Configuration → Trade** 中进行操作。
+-   **signed out** —— 没有会话。在无人维持角色期间实时搜索会暂停，这样密语就不会浪费一条本来也取不到的挂单。
+
+#### Auto Reconnect
+
+在 Packages 模式下，**AFK Recovery** 区块被 **Auto Reconnect** 取代：
+
+-   **Reconnect automatically** —— 账号会话掉线时重新登录并继续交易。绝不会在存放物品期间运行。
+-   **Attempts per outage** —— 放弃前重新登录的次数。一旦会话恢复，次数即被重置。
+-   **Wait before each attempt** —— 每次尝试前的等待。太短只会再次撞上服务器侧的问题。
+-   **Reconnecting (n/N)** 一行显示进度。
+
+#### 通过网络进行的 Auto-Stash
+
+Auto-Stash 在 Packages 模式下同样可用，也不需要客户端：存放由同一个会话完成，因此没有走路、没有鼠标、也不需要打开仓库窗口。所以面板只提供封包会话真正使用的设置：
+
+-   **Stash when inventory >** —— 触发存放的背包充满度。
+-   **Stash Full Threshold** —— 目标标签页被视为已满的标准。
+-   **Transfer Delay (ms)** —— 存放物品之间的延迟。
+-   **Protected Inventory Slots** —— 12×5 网格；绿色格子中的物品永不被存放。
+-   **Target Stash Tabs** 与 **When target tabs full**（*Stop trading & notify* 或 *Use any free 12x12/24x24 tab*）。
+-   **Currency Source Tabs** —— 按顺序从中取用货币的标签页。
+
+与鼠标相关的行（移动按键、点击重试次数、行走光标距离，以及整个 **Advanced Settings** 对话框）在此处被隐藏 —— 它们描述的是 Packages 模式并不使用的输入方式。
+
+**Automation Controls** 中只保留 **Auto-Hideout**。启用 Auto-Stash 时它显示为已勾选且不可更改：会话必须身处自己的藏身处才能存放，因此总会返回。
+
+#### 藏身处类型未知的卖家
+
+要前往某个卖家，会话必须认识该藏身处类型。POEFixer 随附一份已知类型清单，**Configuration → Trade** 会显示其覆盖程度，例如 `Learned hideout hashes: 19 / 89`。
+
+如果卖家使用的藏身处类型不在清单内，该次购买将被**跳过**：会话绝不会因此断开，搜索继续运行，跳过会写入日志以及该物品的交易日志条目（`Skipped <account> — unlearned hideout …`）。它被计为跳过而非失败的密语，因此您的成功率统计仍然有意义。该清单会随程序更新而扩充。
+
+#### 高级登录设置
+
+*Sign in* / *Disconnect* 旁边的 **Settings** 按钮会打开一个小窗口：
+
+-   **Gateway** —— 登录所连接的服务器网关。每个网关都有各自的端口，因此只有主机名是不够的：选择一行、添加您的客户端所用的网关，或按 **Learn from client log** 读取游戏自身的日志并添加您的账号实际连接过的所有网关（这需要在 Bot 选项卡中设置游戏路径）。选择离您最近的一个。
+-   **Step timeout** —— 登录握手的某一步最多可以停滞多久，超过则放弃本次尝试。网络较慢时请调大；设得太低会让正常的登录在握手中途被切断，白白浪费一次重连机会。
+-   **Telemetry profile** —— 与其他位置相同的配置文件区块。
+
+#### 消费限额与通知
+
+消费限额依然生效。由于封包购买是自行完成的，金额在购买**之后**记录，而不是在购买前拦截：一旦超出限额，该连接立即暂停并触发消费限额通知。每完成一笔购买都会发送一条逐件的桌面通知。
+
+### 远程 TLS 代理（Remote TLS Agent）
+
+**远程 TLS 代理** 是一个小型 Linux 守护进程，运行在您自己拥有的主机上 —— 通常是靠近交易服务器的廉价 VPS。它在那里而不是在您的 PC 上执行那些与其他买家抢时间的交易站点网络操作（实时搜索订阅、抓取挂单、发送密语），从而把家庭网络的延迟从决定成败的那一环里去掉。
+
+**所有游戏内操作仍留在您的 PC 上**：移动、购买、Auto-Stash、返回藏身处、通知和消费限额均不变。改变的只是*网络请求从哪里发出*。
+
+> 与上文的 **Packages** 捕获方式配合使用时，整个流程即可完全脱离客户端：代理在 VPS 上处理交易站点一侧，POEFixer 自己的游戏会话处理游戏一侧，Path of Exile 2 可以保持关闭。
+
+#### 前置条件
+
+-   一台具备 `systemd`、`curl` 和 root 权限的 Linux 主机（x86-64）。一个 vCPU 就够 —— 代理是单个静态链接的二进制文件，没有依赖。
+-   允许入站 TCP 访问代理的桥接端口（默认 **47362**），主机自身的防火墙和您主机商的防火墙面板都要放行。主机侧的规则安装程序会主动提议为您添加。
+-   POEFixer 中有可用的交易会话。您的 PC 会通过加密链路把它发送给代理，因此 Cookie 仍在 **Configuration → Trade** 中填写 —— 参见 [Trade-Cookies](Trade-Cookies-ZH)。
+
+#### 安装设置
+
+1.  在 **Configuration → Trade** 中把 **Trade data source** 设为 **Remote TLS agent**。
+2.  **在主机上安装。** 复制该页面显示的一行安装命令，在您的 Linux 主机上执行：
+    ```sh
+    curl -fsSL https://poe.shieldvpn.info/public/install.sh | sudo bash
+    ```
+    它会下载并校验二进制文件的校验和，创建专用系统用户和加固过的 `systemd` 单元，检查连通性，最后询问 **pairing code**。让它停在该提示处，回到 POEFixer。
+3.  **Agent address.** 在输入框中填写主机地址。使用 `host` 或 `host:port`；不写端口则默认为 `47362`。建议使用 DNS 名称而非裸 IP —— 重建 VPS 后无需重新配对。
+4.  **生成配对密钥。** 按 **Generate**。随后出现 **Pairing code**：一串同时携带地址、端口和密钥的字符串。
+5.  **复制 pairing code** 并粘贴到主机上安装程序的提示处。要粘贴的是*配对码*，而不是原始密钥 —— 安装程序期待的是配对码，其他内容会被拒绝。
+6.  按 **Start bridge**。POEFixer 会主动连接代理，状态行变为绿色：**Agent connected**。
+
+在地址和密钥同时存在之前无法生成 pairing code；页面会指出还缺哪一项。
+
+#### 状态提示
+
+状态行会指出真正的问题，而不是笼统的"等待中"：
+
+| 提示 | 含义 / 处理 |
+|---|---|
+| **Agent connected** | 正常工作。 |
+| **Connecting to `<addr>`…** | 正在连接；若反复重试会显示倒计时。 |
+| **Cannot reach `<addr>`** | 代理未运行，主机或主机商面板中的防火墙拦截了该端口的入站 TCP，或者这是需要重新安装的旧版代理。 |
+| **`<addr>` answered, but it is not a POEFixer agent** | 地址或端口不正确。 |
+| **The agent refused the pairing key** | 复制一份新的 pairing code，在主机上重新运行安装程序，或在那里执行 `pfx pair`。 |
+| **Another POEFixer instance took over this agent** | 一个代理同一时间只服务一台桌面端。按 **Reconnect** 取回。 |
+| **The remote agent is out of date** | 购买已被禁用。请在主机上执行 `pfx update`。 |
+
+#### 之后修改设置
+
+运行中的链路只在 **Start bridge** 时读取一次地址和密钥。若在已连接状态下修改其中任一项，会出现琥珀色的重启提示和 **Apply** 按钮 —— 按 **Apply**（或先 **Stop** 再 **Start bridge**）使更改生效。
+
+重新生成密钥会使主机上已有的 pairing code 失效，之后请用 `pfx pair` 或重新运行安装程序重新配对。
+
+#### 管理代理
+
+安装好的二进制文件同时也是它自己的管理 CLI，可通过 `pfx` 调用：
+
+| 命令 | 用途 |
+|---|---|
+| `pfx` | 交互式管理菜单。 |
+| `pfx status` | 代理的当前状态。 |
+| `pfx diagnose` | 检测通往交易站点的出站链路，以及桥接端口是否已监听。 |
+| `pfx pair` | 用新的 pairing code 重新配对。 |
+| `pfx logs` / `restart` / `stop` / `start` | 服务控制。 |
+| `pfx update` | 原地升级并保留配对。 |
+| `pfx uninstall` | 移除安装程序创建的一切，包括它当初添加的那些防火墙规则。 |
+
+重新运行那行安装命令同样会原地升级并保留配对。
+
+#### 注意事项与限制
+
+-   **链路始终加密。** 交易会话只会通过以配对密钥认证的链路发送，因此代理模式始终需要密钥。没有密钥时代理虽能连上，却永远无法认证任何交易请求。
+-   **一个代理对应一台桌面端。** 第二个连接到同一代理的 POEFixer 会接管它，第一个则会等待，直到您按下 **Reconnect**。
+-   **代理不支持韩服。** 该服务器使用完整 Cookie 头而非单独的 `POESESSID` 进行认证，而代理并未实现这一点 —— 在那里请使用内置 TLS 客户端。
+-   **版本校验。** 若代理版本低于本版本程序所要求的版本，购买将被禁用，直到您在主机上执行 `pfx update`。
+
 ---
 
 ## 4. 消费限额
@@ -253,6 +416,8 @@
   -   **选择区域：** 交互式工具，用于在屏幕上绘制扫描矩形。
 - **内存扫描器（仅限 PoE 2）：**
   -   **描述：** 直接读取游戏内存以识别物品和实体。对于 PoE 2 通常更快、更准确，但需要游戏处于兼容状态。
+- **Packages (Packet Snipe) — 仅 PoE 2：**
+  -   **描述：** Live Search 和 Manual Buy 通过游戏的网络协议运行。POEFixer 自行登录您的账号，并用自己的连接维持角色在线，**因此无需运行任何游戏客户端**：密语仍然经由交易站点发出，会话接受邀请并完成购买，Auto-Stash 通过网络存放物品。只需在 **Configuration → Trade** 中登录一次；掉线的会话可以自行重新登录。完整步骤请参见交易章节中的 **封包交易（Packages 模式）**。
 
 ### Trade Cookies
 

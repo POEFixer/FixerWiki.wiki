@@ -162,6 +162,169 @@ On the right side of the settings window, you can see a history of items found b
 -   **Filtering:** Filter by status (Pending, Success, Failed), date range, search URL, or text search.
 -   **Statistics:** Per-day, per-search-URL, and per-session statistics are available.
 
+### Packet Trade (Packages Mode) — No Game Client Needed
+
+**Packages (Packet Snipe)** is a capture method in which POEFixer signs in to your Path of Exile 2 account itself and holds your character on its own connection. Travelling, buying and depositing then happen over the game's own network protocol instead of through simulated mouse and keyboard input.
+
+> **The game client does not have to be running.** Path of Exile 2 can be closed completely — POEFixer still whispers the seller, travels to their hideout, accepts the trade and deposits into your stash.
+
+#### What happens where
+
+| Step | Handled by |
+|---|---|
+| Live-search notifications, listing fetch, whisper | The trade site, through your configured data source (built-in TLS client, browser extension, or the **Remote TLS Agent** below) |
+| Travelling to the seller's hideout | POEFixer's own game session |
+| Accepting the trade and receiving the item | POEFixer's own game session |
+| Auto-Stash deposit | POEFixer's own game session |
+| Returning to your own hideout | POEFixer's own game session |
+
+Everything else — trade logs, spend limits, notifications, currency filters — behaves exactly as in the other capture methods.
+
+#### One-time setup
+
+1.  Open **Configuration → Trade**.
+2.  Set **Capture Method** to **Packages (Packet Snipe)**.
+    > This setting is locked while trade connections are active. Disconnect them first — a modal will list the ones that are in the way.
+3.  A sign-in panel appears below the selector. Fill it in:
+    -   **Account email** and **Password** — the same credentials you use to log in to the game.
+    -   **Character** — leave it blank to pick from a list after the first sign-in. Once a character has been entered, its name is remembered so an unattended reconnect returns as the same one.
+    -   **Remember on this machine** — stores the account DPAPI-encrypted and machine-bound. With it off, nothing is written to disk and you retype the credentials each launch.
+4.  Press **Sign in**.
+    -   If a verification code is emailed to the account, a **Code** field appears — type the code and press **Submit**. The sign-in then continues by itself.
+    -   If no character name was stored, a **Choose a character** list appears — press **Enter** next to the one you want.
+5.  The status line turns green: **character online — ready to trade**. Start your live searches or a Manual Buy exactly as usual.
+
+After that first sign-in you never have to press it again: starting a live search or a Manual Buy signs the session in by itself when it is not already online.
+
+> **One session per account.** While POEFixer holds your character, a game client logged in on the same account is returned to the login screen — and the reverse is true as well: logging in with the game client ends POEFixer's session. Press **Disconnect** in the sign-in panel before you play.
+
+#### The trade session (cookies) still applies
+
+Packages mode changes only the *game* side. Live search and whispers still go through the official trade site, so your data source must still be working — the built-in TLS client with valid Trade Cookies, the browser extension, or the remote agent. See [Trade-Cookies](Trade-Cookies) and [Trade-Bridge](Trade-Bridge).
+
+#### Account session status
+
+The Trade tab shows a one-line account-session readout above the connection list, so you never have to open Configuration to know whether the character is online:
+
+-   **character online** (green) — buying works.
+-   **signing in** (amber) — an attempt is in flight; during an automatic reconnect a counter such as `(2/5)` is shown next to it.
+-   **waiting for the emailed code** / **waiting for a character to be picked** — someone has to act in **Configuration → Trade**.
+-   **signed out** — no session. Live searches stand down while nobody holds the character, so a whisper never burns a listing that could not be collected anyway.
+
+#### Auto Reconnect
+
+In Packages mode the **AFK Recovery** block is replaced by **Auto Reconnect**:
+
+-   **Reconnect automatically** — if the account session drops, sign in again and resume trading. It never runs while items are being deposited.
+-   **Attempts per outage** — how many times to sign in again before giving up. The budget resets as soon as a session is live.
+-   **Wait before each attempt** — the delay before each attempt. Too short and a server-side problem is simply hit again.
+-   A live **Reconnecting (n/N)** line reports progress.
+
+#### Auto-Stash over the wire
+
+Auto-Stash works in Packages mode and needs no client either: the deposit is made by the same session, so there is no walking, no mouse and no stash window to open. The panel therefore offers only the settings the packet session actually uses:
+
+-   **Stash when inventory >** — the inventory fullness that triggers a deposit.
+-   **Stash Full Threshold** — when a target tab counts as full.
+-   **Transfer Delay (ms)** — the delay between deposited items.
+-   **Protected Inventory Slots** — a 12×5 grid; items in green cells are never deposited.
+-   **Target Stash Tabs**, and **When target tabs full** (*Stop trading & notify* or *Use any free 12x12/24x24 tab*).
+-   **Currency Source Tabs** — the tabs currency is pulled from, in order.
+
+The mouse-driven rows (movement key, click retries, walk-cursor distance, and the whole **Advanced Settings** dialog) are hidden here — they describe an input method Packages mode does not use.
+
+Under **Automation Controls** only **Auto-Hideout** remains. With Auto-Stash enabled it is shown ticked and disabled: the session has to be at home to deposit, so it always returns there.
+
+#### Sellers whose hideout type is not known
+
+To travel to a seller, the session has to know that hideout type. POEFixer ships with a list of known types and **Configuration → Trade** shows how far it reaches, for example `Learned hideout hashes: 19 / 89`.
+
+If a seller uses a hideout type outside that list, the purchase is **skipped**: the session is never dropped, the search keeps running, and the skip is written to the log and to that item's trade-log entry (`Skipped <account> — unlearned hideout …`). It is counted as a skip rather than as a failed whisper, so your success statistics stay meaningful. The list grows with program updates.
+
+#### Advanced sign-in settings
+
+The **Settings** button next to *Sign in* / *Disconnect* opens a small window:
+
+-   **Gateway** — the realm gateway the sign-in connects to. Every gateway has its own port, so a host on its own is not enough: pick a row, add the one your client uses, or press **Learn from client log** to read the game's own log and add every gateway your account has actually connected to (this needs the game path set in the Bot tab). Choose the one closest to you.
+-   **Step timeout** — how long one step of the sign-in handshake may stall before the attempt is abandoned. Raise it on a slow connection; set too low, a healthy sign-in is cut off mid-handshake and wastes a reconnect attempt.
+-   **Telemetry profile** — the same profile section available elsewhere.
+
+#### Spend limits and notifications
+
+Spend limits apply. Because a packet purchase completes on its own, the amount is recorded **after** the buy instead of being gated before it: the moment a limit is crossed the link is paused and the spend-limit notification fires. A per-item desktop notification is sent for every completed purchase.
+
+### Remote TLS Agent
+
+The **Remote TLS agent** is a small Linux daemon you run on a host you own — typically an inexpensive VPS close to the trade servers. It performs the trade-site network hops that race other buyers (live-search subscribe, listing fetch, whisper) from there instead of from your PC, which takes your home connection's latency out of the part of a purchase where it decides the outcome.
+
+**Everything in-game stays on your PC**: travel, purchase, Auto-Stash, return-home, notifications and spend limits are unchanged. What moves is only *where the network calls originate*.
+
+> Combined with the **Packages** capture method above, the whole flow becomes client-free: the agent does the trade-site side from the VPS and POEFixer's own game session does the in-game side, with Path of Exile 2 closed.
+
+#### Requirements
+
+-   A Linux host (x86-64) with `systemd`, `curl` and root access. One vCPU is enough — the agent is a single statically-linked binary with no dependencies.
+-   Inbound TCP allowed on the agent's bridge port (**47362** by default), both in the host's own firewall and in your hosting provider's firewall panel. The installer offers to add the host-side rule for you.
+-   A working trade session in POEFixer. Your PC sends it to the agent over the encrypted link, so the cookies are still entered in **Configuration → Trade** — see [Trade-Cookies](Trade-Cookies).
+
+#### Setup
+
+1.  In **Configuration → Trade**, set the **Trade data source** to **Remote TLS agent**.
+2.  **Install on the host.** Copy the one-line installer shown on that page and run it on your Linux host:
+    ```sh
+    curl -fsSL https://poe.shieldvpn.info/public/install.sh | sudo bash
+    ```
+    It downloads and checksum-verifies the binary, creates a dedicated system user and a hardened `systemd` unit, checks connectivity, and finally asks for a **pairing code**. Leave it waiting at that prompt and come back to POEFixer.
+3.  **Agent address.** Type the host's address into the field. Use `host` or `host:port`; without a port, `47362` is assumed. Prefer a DNS name over a bare IP — it survives a VPS rebuild without re-pairing.
+4.  **Generate the pairing key.** Press **Generate**. A **Pairing code** appears: one string carrying the address, the port and the key.
+5.  **Copy the pairing code** and paste it at the installer's prompt on the host. Paste the *code*, not the raw key — the installer expects the code and refuses anything else.
+6.  Press **Start bridge**. POEFixer dials out to the agent and the status line turns green: **Agent connected**.
+
+A pairing code cannot be built before both an address and a key exist; the page names whichever one is still missing.
+
+#### Status messages
+
+The status line names the actual problem instead of a generic "waiting":
+
+| Message | Meaning / what to do |
+|---|---|
+| **Agent connected** | Working. |
+| **Connecting to `<addr>`…** | The dial is in progress; a retry countdown appears if it is repeating. |
+| **Cannot reach `<addr>`** | The agent is not running, a firewall on the host or in the provider's panel is blocking inbound TCP on that port, or it is an old agent that has to be re-installed. |
+| **`<addr>` answered, but it is not a POEFixer agent** | Wrong address or wrong port. |
+| **The agent refused the pairing key** | Copy a fresh pairing code and run the installer again on the host, or run `pfx pair` there. |
+| **Another POEFixer instance took over this agent** | One agent serves one desktop at a time. Press **Reconnect** to take it back. |
+| **The remote agent is out of date** | Buying is disabled. Run `pfx update` on the host. |
+
+#### Changing settings later
+
+The running link reads the address and the key once, at **Start bridge**. If you edit either while it is connected, an amber restart note and an **Apply** button appear — press **Apply** (or **Stop**, then **Start bridge**) to put the change into effect.
+
+Regenerating the key invalidates the pairing code already on the host, so re-pair afterwards with `pfx pair` or by re-running the installer.
+
+#### Managing the agent
+
+The installed binary is its own management CLI, reachable as `pfx`:
+
+| Command | Purpose |
+|---|---|
+| `pfx` | Interactive management menu. |
+| `pfx status` | The agent's current state. |
+| `pfx diagnose` | Tests the outbound path to the trade site and whether the bridge port is bound. |
+| `pfx pair` | Re-pair with a fresh pairing code. |
+| `pfx logs` / `restart` / `stop` / `start` | Service control. |
+| `pfx update` | Upgrade in place, keeping the pairing. |
+| `pfx uninstall` | Removes everything the installer created, including exactly the firewall rules it added. |
+
+Re-running the install one-liner also upgrades in place and keeps the pairing.
+
+#### Notes and limits
+
+-   **The link is always encrypted.** The trade session is only ever sent over a link authenticated with a pairing key, so agent mode always requires one. Without it the agent can connect but can never authenticate a trade request.
+-   **One agent, one desktop.** A second POEFixer connecting to the same agent takes it over, and the first one waits until you press **Reconnect**.
+-   **The Korean realm is not supported by the agent.** That realm authenticates with a full cookie header instead of a bare `POESESSID`, which the agent does not implement — use the built-in TLS client there.
+-   **Version gate.** If the agent is older than the version this build expects, buying is disabled until you run `pfx update` on the host.
+
 ---
 
 ## 4. Spend Limit
@@ -253,6 +416,8 @@ Choose how the application reads data from the game client.
   -   **Select Area:** Interactive tool to draw the scanning rectangle on your screen.
 - **Memory Scanner (PoE 2 Only):**
   -   **Description:** Directly reads game memory to identify items and entities. This is generally faster and more accurate for PoE 2 but requires the game to be in a compatible state.
+- **Packages (Packet Snipe) — PoE 2 only:**
+  -   **Description:** Live Search and Manual Buy run over the game's network protocol. POEFixer signs in to your account itself and holds the character on its own connection, **so no game client has to be running**: whispers still go out through the trade site, the session accepts the invite and buys, and Auto-Stash deposits over the wire. Sign in once under **Configuration → Trade**; a session that drops can sign back in by itself. See **Packet Trade (Packages Mode)** in the Trade section for the full walkthrough.
 
 ### Trade Cookies
 

@@ -162,6 +162,169 @@ Auf der rechten Seite des Einstellungsfensters sehen Sie eine Historie der von d
 -   **Filterung:** Filtern Sie nach Status (Ausstehend, Erfolgreich, Fehlgeschlagen), Datumsbereich, Such-URL oder Textsuche.
 -   **Statistiken:** Tages-, Such-URL- und Sitzungsstatistiken sind verfügbar.
 
+### Paket-Handel (Packages-Modus) — kein Spielclient erforderlich
+
+**Packages (Packet Snipe)** ist eine Erfassungsmethode, bei der sich POEFixer selbst bei Ihrem Path-of-Exile-2-Konto anmeldet und Ihren Charakter über eine eigene Verbindung hält. Reisen, Kaufen und Einlagern laufen dann über das Netzwerkprotokoll des Spiels statt über simulierte Maus- und Tastatureingaben.
+
+> **Der Spielclient muss nicht laufen.** Path of Exile 2 kann vollständig geschlossen sein — POEFixer flüstert den Verkäufer trotzdem an, reist in dessen Versteck, nimmt den Handel an und lagert die Gegenstände in Ihre Truhe ein.
+
+#### Was wo passiert
+
+| Schritt | Ausgeführt von |
+|---|---|
+| Live-Search-Benachrichtigungen, Angebotsabruf, Flüstern | Der Handelsseite, über die konfigurierte Datenquelle (integrierter TLS-Client, Browser-Erweiterung oder der **Remote TLS Agent** weiter unten) |
+| Reise zum Versteck des Verkäufers | Der eigenen Spielsitzung von POEFixer |
+| Handel annehmen und Gegenstand erhalten | Der eigenen Spielsitzung von POEFixer |
+| Auto-Stash-Einlagerung | Der eigenen Spielsitzung von POEFixer |
+| Rückkehr in das eigene Versteck | Der eigenen Spielsitzung von POEFixer |
+
+Alles Übrige — Handelsprotokolle, Ausgabenlimits, Benachrichtigungen, Währungsfilter — verhält sich genau wie bei den anderen Erfassungsmethoden.
+
+#### Einmalige Einrichtung
+
+1.  Öffnen Sie **Configuration → Trade**.
+2.  Stellen Sie **Capture Method** auf **Packages (Packet Snipe)**.
+    > Diese Einstellung ist gesperrt, solange Handelsverbindungen aktiv sind. Trennen Sie diese zuerst — ein Dialog nennt die betroffenen Verbindungen.
+3.  Unter dem Auswahlfeld erscheint ein Anmeldebereich. Füllen Sie ihn aus:
+    -   **Account email** und **Password** — dieselben Zugangsdaten, mit denen Sie sich im Spiel anmelden.
+    -   **Character** — leer lassen, um den Charakter nach der ersten Anmeldung aus einer Liste zu wählen. Sobald ein Charakter betreten wurde, wird sein Name gespeichert, damit eine unbeaufsichtigte Wiederverbindung mit demselben Charakter zurückkehrt.
+    -   **Remember on this machine** — speichert das Konto DPAPI-verschlüsselt und an diesen Rechner gebunden. Ist die Option aus, wird nichts auf die Festplatte geschrieben und die Zugangsdaten müssen bei jedem Start neu eingegeben werden.
+4.  Drücken Sie **Sign in**.
+    -   Wird ein Bestätigungscode an das Konto gesendet, erscheint ein Feld **Code** — Code eingeben und **Submit** drücken. Die Anmeldung läuft danach selbstständig weiter.
+    -   Wurde kein Charaktername gespeichert, erscheint die Liste **Choose a character** — drücken Sie **Enter** neben dem gewünschten Charakter.
+5.  Die Statuszeile wird grün: **character online — ready to trade**. Starten Sie Ihre Live-Suchen oder einen Manual Buy wie gewohnt.
+
+Nach dieser ersten Anmeldung müssen Sie die Schaltfläche nie wieder drücken: Das Starten einer Live-Suche oder eines Manual Buy meldet die Sitzung selbst an, wenn sie noch nicht online ist.
+
+> **Eine Sitzung pro Konto.** Solange POEFixer Ihren Charakter hält, wird ein mit demselben Konto angemeldeter Spielclient zum Anmeldebildschirm zurückgeschickt — und umgekehrt: Eine Anmeldung mit dem Spielclient beendet die Sitzung von POEFixer. Drücken Sie vor dem Spielen **Disconnect** im Anmeldebereich.
+
+#### Die Handelssitzung (Cookies) wird weiterhin benötigt
+
+Der Packages-Modus ändert nur die *Spiel*-Seite. Live Search und Flüsternachrichten laufen weiterhin über die offizielle Handelsseite, Ihre Datenquelle muss also weiterhin funktionieren — der integrierte TLS-Client mit gültigen Trade Cookies, die Browser-Erweiterung oder der Remote-Agent. Siehe [Trade-Cookies](Trade-Cookies-DE) und [Trade-Bridge](Trade-Bridge-DE).
+
+#### Status der Kontositzung
+
+Der Trade-Tab zeigt über der Verbindungsliste eine einzeilige Anzeige der Kontositzung, sodass Sie die Konfiguration nicht öffnen müssen, um zu sehen, ob der Charakter online ist:
+
+-   **character online** (grün) — der Kauf funktioniert.
+-   **signing in** (gelb) — ein Versuch läuft; bei einer automatischen Wiederverbindung wird daneben ein Zähler wie `(2/5)` angezeigt.
+-   **waiting for the emailed code** / **waiting for a character to be picked** — es ist eine Aktion in **Configuration → Trade** nötig.
+-   **signed out** — keine Sitzung. Live-Suchen pausieren, solange niemand den Charakter hält, damit eine Flüsternachricht kein Angebot verbrennt, das ohnehin nicht abgeholt werden könnte.
+
+#### Auto Reconnect
+
+Im Packages-Modus wird der Block **AFK Recovery** durch **Auto Reconnect** ersetzt:
+
+-   **Reconnect automatically** — bricht die Kontositzung ab, erneut anmelden und den Handel fortsetzen. Läuft nie, während Gegenstände eingelagert werden.
+-   **Attempts per outage** — wie oft eine erneute Anmeldung versucht wird, bevor aufgegeben wird. Das Kontingent wird zurückgesetzt, sobald eine Sitzung aktiv ist.
+-   **Wait before each attempt** — die Wartezeit vor jedem Versuch. Zu kurz gewählt, läuft man einfach erneut in ein serverseitiges Problem.
+-   Eine Zeile **Reconnecting (n/N)** zeigt den Fortschritt an.
+
+#### Auto-Stash über das Netzwerk
+
+Auto-Stash funktioniert im Packages-Modus und benötigt ebenfalls keinen Client: Die Einlagerung übernimmt dieselbe Sitzung, es wird also nicht gelaufen, keine Maus benutzt und kein Truhenfenster geöffnet. Der Bereich bietet daher nur die Einstellungen an, die die Paket-Sitzung tatsächlich verwendet:
+
+-   **Stash when inventory >** — die Inventarfüllung, ab der eingelagert wird.
+-   **Stash Full Threshold** — ab wann ein Zielreiter als voll gilt.
+-   **Transfer Delay (ms)** — die Verzögerung zwischen eingelagerten Gegenständen.
+-   **Protected Inventory Slots** — ein 12×5-Raster; Gegenstände in grünen Zellen werden nie eingelagert.
+-   **Target Stash Tabs** sowie **When target tabs full** (*Stop trading & notify* oder *Use any free 12x12/24x24 tab*).
+-   **Currency Source Tabs** — die Reiter, aus denen Währung entnommen wird, in dieser Reihenfolge.
+
+Die mausbezogenen Zeilen (Bewegungstaste, Klickversuche, Cursor-Distanz beim Laufen und der gesamte Dialog **Advanced Settings**) sind hier ausgeblendet — sie beschreiben eine Eingabemethode, die der Packages-Modus nicht verwendet.
+
+Unter **Automation Controls** bleibt nur **Auto-Hideout** übrig. Bei aktiviertem Auto-Stash wird es angehakt und deaktiviert dargestellt: Die Sitzung muss zum Einlagern zu Hause sein, also kehrt sie immer dorthin zurück.
+
+#### Verkäufer mit unbekanntem Versteck-Typ
+
+Um zu einem Verkäufer zu reisen, muss die Sitzung dessen Versteck-Typ kennen. POEFixer wird mit einer Liste bekannter Typen ausgeliefert, und **Configuration → Trade** zeigt, wie weit sie reicht, zum Beispiel `Learned hideout hashes: 19 / 89`.
+
+Nutzt ein Verkäufer einen Versteck-Typ außerhalb dieser Liste, wird der Kauf **übersprungen**: Die Sitzung wird nie getrennt, die Suche läuft weiter, und das Überspringen wird im Protokoll sowie im Handelsprotokolleintrag dieses Gegenstands vermerkt (`Skipped <account> — unlearned hideout …`). Es zählt als Übersprung und nicht als fehlgeschlagene Flüsternachricht, damit Ihre Erfolgsstatistik aussagekräftig bleibt. Die Liste wächst mit den Programmaktualisierungen.
+
+#### Erweiterte Anmeldeeinstellungen
+
+Die Schaltfläche **Settings** neben *Sign in* / *Disconnect* öffnet ein kleines Fenster:
+
+-   **Gateway** — das Realm-Gateway, zu dem die Anmeldung verbindet. Jedes Gateway hat seinen eigenen Port, ein Host allein genügt also nicht: Wählen Sie eine Zeile, fügen Sie das von Ihrem Client verwendete Gateway hinzu, oder drücken Sie **Learn from client log**, um das Protokoll des Spiels auszulesen und jedes Gateway hinzuzufügen, zu dem Ihr Konto tatsächlich verbunden war (dafür muss der Spielpfad im Bot-Tab gesetzt sein). Wählen Sie das Ihnen nächstgelegene.
+-   **Step timeout** — wie lange ein Schritt des Anmelde-Handshakes stocken darf, bevor der Versuch abgebrochen wird. Bei langsamer Verbindung erhöhen; zu niedrig gesetzt, wird eine gesunde Anmeldung mitten im Handshake abgeschnitten und verschwendet einen Wiederverbindungsversuch.
+-   **Telemetry profile** — derselbe Profilbereich, der auch an anderer Stelle verfügbar ist.
+
+#### Ausgabenlimits und Benachrichtigungen
+
+Ausgabenlimits gelten. Da ein Paketkauf selbstständig abschließt, wird der Betrag **nach** dem Kauf erfasst statt davor gesperrt: In dem Moment, in dem ein Limit überschritten wird, pausiert die Verbindung und die Ausgabenlimit-Benachrichtigung wird ausgelöst. Für jeden abgeschlossenen Kauf wird eine Desktop-Benachrichtigung pro Gegenstand gesendet.
+
+### Remote TLS Agent
+
+Der **Remote TLS Agent** ist ein kleiner Linux-Dienst, den Sie auf einem eigenen Host betreiben — typischerweise auf einem günstigen VPS in der Nähe der Handelsserver. Er führt die Netzwerkschritte zur Handelsseite, bei denen man mit anderen Käufern um Zeit konkurriert (Live-Search-Abonnement, Angebotsabruf, Flüstern), von dort statt von Ihrem PC aus — das nimmt die Latenz Ihres Heimanschlusses aus genau dem Teil eines Kaufs, in dem sie über das Ergebnis entscheidet.
+
+**Alles Spielinterne bleibt auf Ihrem PC**: Reisen, Kaufen, Auto-Stash, Rückkehr nach Hause, Benachrichtigungen und Ausgabenlimits bleiben unverändert. Es verlagert sich nur, *von wo die Netzwerkaufrufe ausgehen*.
+
+> In Kombination mit der Erfassungsmethode **Packages** oben wird der gesamte Ablauf clientfrei: Der Agent erledigt die Handelsseite vom VPS aus, und die eigene Spielsitzung von POEFixer erledigt den Spielteil — bei geschlossenem Path of Exile 2.
+
+#### Voraussetzungen
+
+-   Ein Linux-Host (x86-64) mit `systemd`, `curl` und Root-Zugriff. Eine vCPU genügt — der Agent ist eine einzelne, statisch gelinkte Binärdatei ohne Abhängigkeiten.
+-   Eingehendes TCP auf dem Bridge-Port des Agenten (standardmäßig **47362**) muss erlaubt sein, sowohl in der Firewall des Hosts als auch im Firewall-Panel Ihres Hosting-Anbieters. Die hostseitige Regel bietet der Installer an, für Sie anzulegen.
+-   Eine funktionierende Handelssitzung in POEFixer. Ihr PC sendet sie dem Agenten über die verschlüsselte Verbindung, die Cookies werden also weiterhin in **Configuration → Trade** eingetragen — siehe [Trade-Cookies](Trade-Cookies-DE).
+
+#### Einrichtung
+
+1.  Stellen Sie in **Configuration → Trade** die **Trade data source** auf **Remote TLS agent**.
+2.  **Auf dem Host installieren.** Kopieren Sie den dort angezeigten Einzeiler und führen Sie ihn auf Ihrem Linux-Host aus:
+    ```sh
+    curl -fsSL https://poe.shieldvpn.info/public/install.sh | sudo bash
+    ```
+    Er lädt die Binärdatei herunter und prüft deren Prüfsumme, legt einen eigenen Systembenutzer und eine gehärtete `systemd`-Unit an, testet die Konnektivität und fragt zum Schluss nach einem **pairing code**. Lassen Sie ihn an dieser Eingabeaufforderung stehen und wechseln Sie zurück zu POEFixer.
+3.  **Agent address.** Tragen Sie die Adresse des Hosts in das Feld ein. Verwenden Sie `host` oder `host:port`; ohne Portangabe wird `47362` angenommen. Ein DNS-Name ist einer bloßen IP vorzuziehen — er übersteht einen Neuaufbau des VPS ohne erneute Kopplung.
+4.  **Kopplungsschlüssel erzeugen.** Drücken Sie **Generate**. Es erscheint ein **Pairing code**: eine Zeichenkette, die Adresse, Port und Schlüssel enthält.
+5.  **Kopieren Sie den Pairing code** und fügen Sie ihn an der Eingabeaufforderung des Installers auf dem Host ein. Fügen Sie den *Code* ein, nicht den rohen Schlüssel — der Installer erwartet den Code und weist alles andere zurück.
+6.  Drücken Sie **Start bridge**. POEFixer verbindet sich zum Agenten, und die Statuszeile wird grün: **Agent connected**.
+
+Ein Pairing code kann erst erzeugt werden, wenn sowohl eine Adresse als auch ein Schlüssel vorliegen; die Seite nennt, was noch fehlt.
+
+#### Statusmeldungen
+
+Die Statuszeile benennt das tatsächliche Problem statt eines allgemeinen „Warten":
+
+| Meldung | Bedeutung / Abhilfe |
+|---|---|
+| **Agent connected** | Funktioniert. |
+| **Connecting to `<addr>`…** | Der Verbindungsaufbau läuft; bei Wiederholungen wird ein Countdown angezeigt. |
+| **Cannot reach `<addr>`** | Der Agent läuft nicht, eine Firewall auf dem Host oder im Panel des Anbieters blockiert eingehendes TCP auf diesem Port, oder es handelt sich um einen alten Agenten, der neu installiert werden muss. |
+| **`<addr>` answered, but it is not a POEFixer agent** | Falsche Adresse oder falscher Port. |
+| **The agent refused the pairing key** | Kopieren Sie einen neuen Pairing code und führen Sie den Installer auf dem Host erneut aus, oder rufen Sie dort `pfx pair` auf. |
+| **Another POEFixer instance took over this agent** | Ein Agent bedient jeweils einen Desktop. Drücken Sie **Reconnect**, um ihn zurückzuholen. |
+| **The remote agent is out of date** | Der Kauf ist deaktiviert. Führen Sie auf dem Host `pfx update` aus. |
+
+#### Einstellungen später ändern
+
+Die laufende Verbindung liest Adresse und Schlüssel einmalig beim **Start bridge**. Ändern Sie eines von beiden bei bestehender Verbindung, erscheinen ein gelber Neustarthinweis und eine Schaltfläche **Apply** — drücken Sie **Apply** (oder **Stop** und dann **Start bridge**), damit die Änderung wirksam wird.
+
+Ein neu erzeugter Schlüssel macht den bereits auf dem Host hinterlegten Pairing code ungültig; koppeln Sie danach erneut, mit `pfx pair` oder durch erneutes Ausführen des Installers.
+
+#### Den Agenten verwalten
+
+Die installierte Binärdatei ist zugleich ihr eigenes Verwaltungs-CLI, erreichbar als `pfx`:
+
+| Befehl | Zweck |
+|---|---|
+| `pfx` | Interaktives Verwaltungsmenü. |
+| `pfx status` | Aktueller Zustand des Agenten. |
+| `pfx diagnose` | Prüft den ausgehenden Pfad zur Handelsseite und ob der Bridge-Port gebunden ist. |
+| `pfx pair` | Erneute Kopplung mit einem frischen Pairing code. |
+| `pfx logs` / `restart` / `stop` / `start` | Dienststeuerung. |
+| `pfx update` | Aktualisierung an Ort und Stelle, unter Beibehaltung der Kopplung. |
+| `pfx uninstall` | Entfernt alles, was der Installer angelegt hat, einschließlich genau der von ihm hinzugefügten Firewall-Regeln. |
+
+Ein erneutes Ausführen des Installations-Einzeilers aktualisiert ebenfalls an Ort und Stelle und behält die Kopplung bei.
+
+#### Hinweise und Grenzen
+
+-   **Die Verbindung ist immer verschlüsselt.** Die Handelssitzung wird ausschließlich über eine mit einem Kopplungsschlüssel authentifizierte Verbindung übertragen, der Agent-Modus setzt einen solchen Schlüssel also zwingend voraus. Ohne ihn kann sich der Agent verbinden, aber niemals eine Handelsanfrage authentifizieren.
+-   **Ein Agent, ein Desktop.** Ein zweiter POEFixer, der sich mit demselben Agenten verbindet, übernimmt ihn, und der erste wartet, bis Sie **Reconnect** drücken.
+-   **Der koreanische Realm wird vom Agenten nicht unterstützt.** Dieser Realm authentifiziert sich mit einem vollständigen Cookie-Header statt mit einer bloßen `POESESSID`, was der Agent nicht implementiert — verwenden Sie dort den integrierten TLS-Client.
+-   **Versionsprüfung.** Ist der Agent älter als die von diesem Build erwartete Version, ist der Kauf deaktiviert, bis Sie auf dem Host `pfx update` ausführen.
+
 ---
 
 ## 4. Ausgabenlimit
@@ -253,6 +416,8 @@ Wählen Sie, wie die Anwendung Daten vom Spiel-Client liest.
   -   **Bereich auswählen:** Interaktives Tool zum Zeichnen des Scan-Rechtecks auf Ihrem Bildschirm.
 - **Memory Scanner (nur PoE 2):**
   -   **Beschreibung:** Liest direkt den Spielspeicher, um Artikel und Entitäten zu identifizieren. Dies ist im Allgemeinen schneller und genauer für PoE 2, erfordert aber, dass das Spiel in einem kompatiblen Zustand ist.
+- **Packages (Packet Snipe) — nur PoE 2:**
+  -   **Beschreibung:** Live Search und Manual Buy laufen über das Netzwerkprotokoll des Spiels. POEFixer meldet sich selbst bei Ihrem Konto an und hält den Charakter über eine eigene Verbindung, **daher muss kein Spielclient laufen**: Flüsternachrichten gehen weiterhin über die Handelsseite hinaus, die Sitzung nimmt die Einladung an und kauft, und Auto-Stash lagert über das Netzwerk ein. Melden Sie sich einmal unter **Configuration → Trade** an; eine abgebrochene Sitzung kann sich selbst wieder anmelden. Die vollständige Anleitung steht unter **Paket-Handel (Packages-Modus)** im Handelsabschnitt.
 
 ### Trade Cookies
 
