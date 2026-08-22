@@ -6,7 +6,8 @@
 
 The **Trade Bridge** lets a browser extension do all trade-site work (live search, fetching, whispering) while POEFixer does only the in-game buying. This keeps the trade-site traffic inside your real browser session — no cookie copying, no `cf_clearance` hassle — and is the foundation for a future "run POEFixer on another PC" mode.
 
-You can use the **free official extension**, or build **your own** against the documented protocol below.
+You can use the **free official extension**, run the **Remote TLS agent** near the trade servers, or
+build **your own** client against the documented protocol below.
 
 > The Trade Bridge requires your POEFixer license to have the **Trade** feature. If Trade is configured as paid on the server, you need a valid key; if it is free, anyone can use it. When not entitled, the bridge replies `entitlement_required` and refuses buys.
 
@@ -88,6 +89,23 @@ Everything is controlled from **POEFixer** — the extension popup only sets the
 
 ---
 
+### Packages multi-item seller batches
+
+In **Packages** mode, Built-in TLS, Browser Extension **1.4.0+**, and Remote TLS agent **1.2.9+**
+can buy several wanted listings from one seller during a single visit, even when the items are in
+different public stash tabs. A live notification may contain at most five listings; POEFixer uses
+the seller with the largest filtered group, with fetch order breaking ties. Manual Buy processes
+every seller group.
+
+The client arms the exact group before whispering. POEFixer then resolves each item's seller tab and
+position from the current visit and sends purchases sequentially. Each item is attempted at most
+once. If an exact purchase confirmation is not observed within 300 ms, that item is shown as
+**Unknown** and the batch continues; ambiguous tabs are also **Unknown** and are not clicked.
+**Unknown** and **Skipped** are neutral results: they are processed, but are neither bought nor
+failed, and conservative spend accounting never treats them as confirmed purchases.
+
+Single-item purchases and non-Packages acquisition modes keep their existing flow.
+
 ## 4. Build your own extension — Trade Bridge API (PTBP)
 
 The protocol is plain JSON over a WebSocket. Anyone can implement it. POEFixer hosts the server; **your client connects to `ws://127.0.0.1:<port>`** (default `47362`, configurable in Settings).
@@ -110,7 +128,7 @@ After `welcome` (and whenever the user changes anything in POEFixer), the host p
 ```jsonc
 // host → client
 { "type":"config",
-  "behavior":{ "forceTeleport":false, "inDemandRetry":true, "rateLimit":true },
+  "behavior":{ "forceTeleport":false, "inDemandRetry":true, "rateLimit":true, "packetBatch":true },
   "searches":[ { "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" } ] }
 ```
 
@@ -147,6 +165,26 @@ The host acks it, optionally emits progress, then a single result:
   "items":[ { "itemId":"...", "ok":true, "reason":"verified" } ],
   "summary":{ "bought":1, "failed":0 } }
 ```
+For a Packages batch with two or more items, prepare the exact immutable seller group **before**
+whispering and wait for its matching readiness response:
+
+```jsonc
+// client → host (tracked; origin is "live" or "manual")
+{ "type":"batch_prepare", "id":"p-17", "seq":7, "origin":"live", "group":{ /* as above */ } }
+// host → client (tracked answer; acknowledge its seq)
+{ "type":"batch_ready", "id":"p-17", "seq":21, "expiresInMs":45000 }
+// after an accepted whisper, bind the exact prepared group
+{ "type":"buy_request", "id":"r-42", "seq":8, "prepareId":"p-17", "group":{ /* exact same group */ } }
+// if the whisper fails, cancel before reducing/rearming the remainder
+{ "type":"batch_cancel", "id":"p-17", "seq":9, "reason":"whisper_failed" }
+```
+
+Never whisper before `batch_ready`. Live `batch_prepare` accepts at most five items, all from one
+seller. If a token fails, cancel that preparation; prepare the reduced remainder before its next
+POST, unless only one item remains, in which case use the ordinary single-item flow. A prepared
+result classifies every item with `status:"bought|failed|unknown|skipped"`; only `bought` has
+`ok:true`, and `summary` carries all four counts. Acknowledge both `batch_ready` and `buy_result`.
+
 - `group.searchId` is the search the listing came from; the host uses it to bind the buy to the right Trade Link (falls back to the first active search if omitted). Send it for correct multi-search behavior.
 - `stashX/stashY` are the item's coordinates in the seller's shop; `w/h` its size — these drive the in-game click.
 - Price may be sent flat (`currency`/`amount`, as above) or nested (`"price":{"currency","amount"}`) — the host accepts both.
@@ -173,7 +211,7 @@ Report each search's live-WS state so POEFixer's Trade Link shows **Connecting�
 
 ### 4.5 Manual buy (host-driven bulk buy)
 
-When the user clicks **Manual Buy** (the cart icon) on a Trade Link, the host sends `manual_buy`; your extension performs a one-shot bulk buy of that search and reports lifecycle/progress with `manual_buy_status`. The per-seller purchases use the ordinary `buy_request` flow (§4.3) with `isLastGroup:false`; the host fires the final `/hideout` once it receives `state:"done"`.
+When the user clicks **Manual Buy** (the cart icon) on a Trade Link, the host sends `manual_buy`; your extension performs a one-shot bulk buy of that search and reports lifecycle/progress with `manual_buy_status`. In Packages mode, prepare every multi-item seller group through §4.3; a one-item group keeps the ordinary `buy_request` flow. Use `isLastGroup:false`; the host fires the final `/hideout` once it receives `state:"done"`.
 
 ```jsonc
 // host → client: start a one-shot bulk buy of one saved search
@@ -186,15 +224,15 @@ When the user clicks **Manual Buy** (the cart icon) on a Trade Link, the host se
 // client → host: lifecycle + progress (ack-tracked like trade_event)
 { "type":"manual_buy_status", "id":"mb-…", "seq":4,
   "state":"started|progress|done|cancelled|error",
-  "processed":3, "bought":2, "failed":1, "total":10, "detail":"" }
+  "processed":5, "bought":2, "failed":1, "unknown":1, "skipped":1, "total":10, "detail":"" }
 ```
-- Resolve the search, fetch the cheapest matching listings, apply `filters`, cap at `itemCount` (0 = all), group by seller, and buy each group via `buy_request` (`isLastGroup:false`).
+- Resolve the search, fetch the cheapest matching listings, apply `filters`, cap at `itemCount` (0 = all), group by seller, and buy each group (`isLastGroup:false`). Unknown and skipped items increment `processed` but not `bought` or `failed`.
 - Send `manual_buy_status` `started` at the top, `progress` as groups complete, and exactly one terminal `done` / `cancelled` / `error`.
 
 ### 4.6 Reliability
-- `buy_request` and `trade_event` carry an incrementing `seq`; the host acks them. Keep un-acked frames and **resend them on reconnect** (sorted by `seq`).
+- `batch_prepare`, `batch_cancel`, `buy_request`, and `trade_event` carry an incrementing `seq`; the host acks them. Keep un-acked frames and **resend them on reconnect** (sorted by `seq`). A replayed prepare keeps the same id and frame bytes.
 - `buy_request.id` is the **idempotency key** — a re-sent id returns the recorded `buy_result` (or `error: duplicate` while still in flight). Use a stable, unique id per buy.
-- `buy_result` carries a `seq` that **you** ack.
+- `batch_ready` and `buy_result` carry a `seq` that **you** ack. They are replayable answers, so a reconnect can recover readiness/results without repeating a purchase.
 
 ### 4.7 Errors
 ```jsonc

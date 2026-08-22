@@ -108,7 +108,7 @@ When the **Memory Scanner** is enabled, the trade system supports automatic inve
 
 - **Enable Auto-Stash:** Checkbox to turn on automatic stash deposit during trade flows.
 - **Inventory Threshold:** When your inventory fullness exceeds this percentage (10-80%), the system will automatically teleport to your hideout and deposit items into the stash before continuing purchases.
-- **Protected Slots:** You can mark specific inventory slots as protected — items in these slots will never be moved to the stash.
+- **Protected Slots:** You can mark specific inventory slots as protected — items in these slots will never be moved to the stash. Protected slots are excluded from the fullness calculation: the threshold percentage applies to the unprotected slots only (e.g. with 45 of 60 slots protected, the remaining 15 slots are your 100%).
 
 #### How Auto-Stash Works
 
@@ -596,6 +596,19 @@ A single tab that combines path drawing and per-entity filtering (it replaces th
   - **Ignore:** Completely hide this entity from the radar.
 
 ![Path Finder In-Game](images/radar_pathfinder_ingame.png)
+
+##### Room Targets (Add Room from Map)
+
+Generated areas are built out of **rooms** — the prefabricated chunks the game stitches together into a layout. A **room target** places a radar marker at the geometric center of every room whose name matches a pattern you choose. Because a room is part of the layout itself and not an object sitting inside it, the marker appears the moment you enter the area: you do not have to walk close enough for the room's contents to come into visibility range first. Note that not every piece of content gets its own room on every map: some league mechanics are placed into ordinary layout rooms rather than as a dedicated room, and on such maps a room target for that mechanic has nothing to match — the Debug tab's **Rooms** list shows exactly which rooms the current area really has.
+
+- **Add Room from Map:** Open the large map, then press this button in the **Objects** tab to enter the room picker. Every room in the area is outlined on the large map; hover one to see its name, its tile bounds and its centroid, then **Ctrl + click** it to open the target editor already filled in with that room. **Esc** leaves the picker without adding anything.
+- **Room pattern:** The editor's **Room pattern** field is what actually decides which rooms get a marker — the room you picked only seeds it. Wildcards let one target cover a whole family of rooms: `*breach*` matches every room with "breach" anywhere in its name, while an exact name matches only that one. An empty pattern matches nothing.
+- **Count:** How many matching rooms to mark. **0** marks every match in the area; **N** marks the **N nearest** to you.
+- **Scope:** Leave **Global (all areas in category)** unticked and the target is saved for the area you are standing in; tick it and the target applies to every area in its category. The category follows the area's level exactly as the entity sections do — **Acts (Level < 65)** or **Endgame** — and the global targets and the area-specific ones of that category are both active at the same time. Saving an area-specific target requires being in an area, so the option is refused with a note while you are not in one.
+- **Markers and paths:** Room targets use the same name, color, icon and size controls as any other target, and they are drawn on **both the large map and the minimap**. They share the **Points of Interest (POI)** master toggle in General Settings — turn POI off and the room markers go with it. Turn on **Draw Path** in the editor and the PathFinder routes to a room exactly as it routes to a tracked entity.
+- **Management:** Saved room targets live under the **Room Targets** header in the **Objects** tab, grouped by category and then by area (global ones under **Global**). Each row carries an enable checkbox plus Name, Pattern, Icon, Edit and Delete columns.
+
+<!-- screenshot placeholder -->
 
 #### 4. RuneShape (Expedition)
 
