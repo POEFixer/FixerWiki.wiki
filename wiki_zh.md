@@ -272,7 +272,7 @@ Auto-Stash 在 Packages 模式下同样可用，也不需要客户端：存放�
 1.  在 **Configuration → Trade** 中把 **Trade data source** 设为 **Remote TLS agent**。
 2.  **在主机上安装。** 复制该页面显示的一行安装命令，在您的 Linux 主机上执行：
     ```sh
-    curl -fsSL https://poe.shieldvpn.info/public/install.sh | sudo bash
+    curl -fsSL https://poefixer.trade/public/install.sh | sudo bash
     ```
     它会下载并校验二进制文件的校验和，创建专用系统用户和加固过的 `systemd` 单元，检查连通性，最后询问 **pairing code**。让它停在该提示处，回到 POEFixer。
 3.  **Agent address.** 在输入框中填写主机地址。使用 `host` 或 `host:port`；不写端口则默认为 `47362`。建议使用 DNS 名称而非裸 IP —— 重建 VPS 后无需重新配对。

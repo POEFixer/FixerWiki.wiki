@@ -272,7 +272,7 @@ Auto-Stash は Packages モードでも動作し、こちらもクライアン�
 1.  **Configuration → Trade** で **Trade data source** を **Remote TLS agent** に設定します。
 2.  **ホストへのインストール。** そのページに表示される 1 行インストーラーをコピーし、Linux ホストで実行します：
     ```sh
-    curl -fsSL https://poe.shieldvpn.info/public/install.sh | sudo bash
+    curl -fsSL https://poefixer.trade/public/install.sh | sudo bash
     ```
     バイナリをダウンロードしてチェックサムを検証し、専用のシステムユーザーと堅牢化された `systemd` ユニットを作成し、接続性を確認したうえで、最後に **pairing code** を尋ねます。そのプロンプトのままにして POEFixer に戻ってください。
 3.  **Agent address.** ホストのアドレスを欄に入力します。`host` または `host:port` の形式で、ポートを省略すると `47362` とみなされます。素の IP よりも DNS 名を推奨します——VPS を作り直してもペアリングをやり直さずに済みます。

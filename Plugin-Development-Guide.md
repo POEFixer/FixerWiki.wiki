@@ -506,6 +506,25 @@ Or if you only want the item vector without the wrapping struct:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
 ```
 
+### Guild stash — the reserved id `10002`
+
+The currently open **Guild Stash tab** is published as its own synthesized inventory under the reserved id `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), with `GetName()` returning `"GuildStash1"`. The guild tab does not exist in the game's own player-inventory list, so this is the only way to reach it — and the way to tell guild storage apart from the player's personal stash tabs before depositing or withdrawing:
+
+```cpp
+for (const auto& inv : ctx()->Inventory.GetAll()) {
+    if (PluginSDK::IsGuildStashInventory(inv)) {
+        // The OPEN guild tab: full grid + items, same layout as any other inventory.
+    }
+}
+```
+
+Contract details:
+
+- **One id covers the whole guild stash.** The game materializes only the *selected* guild tab, so switching tabs republishes id `10002` with the new tab's grid and items, and closing the panel removes it from `GetAll()`/`Get()` entirely.
+- Grid geometry, per-item screen rects (including guild special tabs like Currency/Waystone) and all per-item helpers work exactly as for personal tabs.
+- Guild currency is deliberately **excluded** from the snapshot's currency totals — it is not the player's.
+- This is a data-level contract (no ABI change, SDK stays v6): on hosts that predate the guild publisher the id simply never appears. Prefer `PluginSDK::IsGuildStashInventoryId(id)` / the `"GuildStash"` name prefix over hardcoding the number.
+
 ### Item mods: two APIs, two scopes
 
 `ComponentsService::ReadMods(addr)` returns only summary flags (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`). It does **not** carry the per-kind mod lists.
@@ -860,6 +879,8 @@ ctx()->Overlay.SetWantsOverlayInput(false);
 ```
 
 The host's per-frame logic claims clicks ONLY where the cursor is over a visible ImGui window — anywhere else, click-through is preserved so the player can still move/attack/loot around your popup.
+
+**Which windows count for the hit test:** any of your ImGui windows *except* those that refuse mouse input (`ImGuiWindowFlags_NoMouseInputs`, alone or via the full `NoInputs` combo). Flag your display-only overlay windows with `NoInputs` so clicks keep passing through to the game; a window with only `NoNav` **is** hit-testable and will claim clicks whenever overlay input is active. (Hosts before 2026-08-23 had this inverted — a `NoNav`-only window was never clickable there.)
 
 **Scope (important):**
 

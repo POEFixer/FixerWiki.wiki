@@ -272,7 +272,7 @@ Der **Remote TLS Agent** ist ein kleiner Linux-Dienst, den Sie auf einem eigenen
 1.  Stellen Sie in **Configuration → Trade** die **Trade data source** auf **Remote TLS agent**.
 2.  **Auf dem Host installieren.** Kopieren Sie den dort angezeigten Einzeiler und führen Sie ihn auf Ihrem Linux-Host aus:
     ```sh
-    curl -fsSL https://poe.shieldvpn.info/public/install.sh | sudo bash
+    curl -fsSL https://poefixer.trade/public/install.sh | sudo bash
     ```
     Er lädt die Binärdatei herunter und prüft deren Prüfsumme, legt einen eigenen Systembenutzer und eine gehärtete `systemd`-Unit an, testet die Konnektivität und fragt zum Schluss nach einem **pairing code**. Lassen Sie ihn an dieser Eingabeaufforderung stehen und wechseln Sie zurück zu POEFixer.
 3.  **Agent address.** Tragen Sie die Adresse des Hosts in das Feld ein. Verwenden Sie `host` oder `host:port`; ohne Portangabe wird `47362` angenommen. Ein DNS-Name ist einer bloßen IP vorzuziehen — er übersteht einen Neuaufbau des VPS ohne erneute Kopplung.
