@@ -132,6 +132,26 @@ When the **Memory Scanner** is enabled, the trade system supports automatic inve
 
 > **Safety:** A stop hotkey immediately halts all stash operations. Input blocking is always safely released. Every Ctrl+Click verifies the stash UI is still open.
 
+### Deposit into / Refill currency from
+
+Auto-Stash can use either your **own stash** or your **guild stash**, chosen
+separately for depositing bought items and for refilling protected currency
+slots. "Deposit into guild, refill from own" is a valid combination.
+
+Each stash keeps its **own list of tab names** — switching the destination shows
+that stash's list, and the other one is preserved. This is deliberate: a guild's
+tab names have nothing to do with your own, and reusing one list would silently
+send items to a tab you never named.
+
+To use the guild stash, the guild stash must be placed in your hideout. If it is
+not there, Auto-Stash stops and notifies you — it never falls back to your own
+stash, because depositing somewhere you did not choose is worse than stopping.
+
+Neither selector can be changed while a trade operation is running.
+
+These selectors apply to the Memory data source. With the Packages data source,
+deposits always go to your own stash and the selectors are hidden.
+
 ### Connection Settings & Logs
 
 Clicking the **Gear** icon on any connection opens a detailed modal window.
@@ -159,6 +179,17 @@ On the right side of the settings window, you can see a history of items found b
 -   **Status Indicators:**
     -   **Travel:** Indicates if the seller's hideout was successfully visited.
     -   **Buy:** Indicates if the trade message was successfully copied/sent.
+    -   **Failure Badge:** When a purchase does not succeed, the row's badge names the trade site's own reason instead of a generic failure:
+        -   **Item Gone** — the listing was already sold or withdrawn.
+        -   **Maintenance** — the realm is down for maintenance.
+        -   **Site Busy** — the trade site could not complete the request.
+        -   **Not In Game** — the trade site session is on a different account, or the game is not running.
+        -   **Bad Query** — the trade site rejected the search — wrong league, or expired.
+        -   **Rate Limited** — the trade site is pacing our requests.
+        -   **Blocked** — the trade site refused the request outright.
+        -   **Unauthorized** — the trade site did not accept the session.
+        -   Rows logged before this update keep their earlier badge wording.
+-   **Details:** Click a row to expand it — the trade site's own message is shown as the first line.
 -   **Filtering:** Filter by status (Pending, Success, Failed), date range, search URL, or text search.
 -   **Statistics:** Per-day, per-search-URL, and per-session statistics are available.
 
@@ -228,18 +259,20 @@ Auto-Stash works in Packages mode and needs no client either: the deposit is mad
 -   **Stash Full Threshold** — when a target tab counts as full.
 -   **Transfer Delay (ms)** — the delay between deposited items.
 -   **Protected Inventory Slots** — a 12×5 grid; items in green cells are never deposited.
--   **Target Stash Tabs**, and **When target tabs full** (*Stop trading & notify* or *Use any free 12x12/24x24 tab*).
--   **Currency Source Tabs** — the tabs currency is pulled from, in order.
+-   **Target Stash Tabs**, and **When target tabs full** (*Stop trading & notify* or *Use any free 12x12/24x24 tab*). These are your own stash's tabs — see *Deposit into / Refill currency from*.
+-   **Currency Source Tabs** — the tabs currency is pulled from, in order. These are your own stash's tabs — see *Deposit into / Refill currency from*.
 
 The mouse-driven rows (movement key, click retries, walk-cursor distance, and the whole **Advanced Settings** dialog) are hidden here — they describe an input method Packages mode does not use.
 
 Under **Automation Controls** only **Auto-Hideout** remains. With Auto-Stash enabled it is shown ticked and disabled: the session has to be at home to deposit, so it always returns there.
 
-#### Sellers whose hideout type is not known
+#### Sellers whose area type is not known
 
-To travel to a seller, the session has to know that hideout type. POEFixer ships with a list of known types and **Configuration → Trade** shows how far it reaches, for example `Learned hideout hashes: 19 / 89`.
+To travel to a seller, the session has to know that seller's area type — hideouts and towns alike. **Configuration → Trade** shows how far the list reaches, for example `Learned area hashes: 38 (35 / 45 hideouts and towns)`, where the first number is every area signature the table holds - ordinary zones included, because a character can be parked anywhere - and the pair in brackets is how much of the hideout-and-town set a purchase travels to is covered.
 
-If a seller uses a hideout type outside that list, the purchase is **skipped**: the session is never dropped, the search keeps running, and the skip is written to the log and to that item's trade-log entry (`Skipped <account> — unlearned hideout …`). It is counted as a skip rather than as a failed whisper, so your success statistics stay meaningful. The list grows with program updates.
+A second line, `Server table: v2`, names the canonical table the server distributes to packet-tier sessions. It arrives automatically — you do not have to do anything with it. On a standard tier the line reads `Server table: not included in your tier` instead, and in the moments before a packet session's copy arrives it reads `Server table: not received yet` — that one resolves itself; nothing to do.
+
+If a seller uses an area type outside that list, the purchase is **skipped**: the session is never dropped, the search keeps running, and the skip is written to the log and to that item's trade-log entry (`Skipped <account> — unlearned hideout …`). It is counted as a skip rather than as a failed whisper, so your success statistics stay meaningful. The table no longer grows only with program updates: an unknown seller area is reported to the developers automatically, they visit it and learn the pair by hand, and the updated table is pushed back to every packet-tier client on its own — no update to install.
 
 #### Advanced sign-in settings
 
@@ -574,8 +607,32 @@ Customize the visual representation of entities on the radar.
 - **Groups:** Entities are categorized into groups — **Base**, **Chest**, **Delirium**, **Breach**, **Expedition**, **POI Monsters**, and **Other Important Objects**.
 - **Customization:** For each group, you can assign specific icons and adjust their size. This allows you to differentiate between a normal monster, a boss, or a specific league mechanic at a glance.
 - **Strongboxes:** the **Chest** group has rows for the generic Strongbox plus Jeweller's / Researcher's / Large (all default to the game's single Strongbox icon — assign your own to make a type stand out) and the four unique strongboxes (Vaal, Ezomyte, Ventor's, Etched Beetle), which keep their own distinct in-game icons.
+- **Base rows:** the **Base** group has twelve rows. The former **Leader** row is gone - the radar never drew it (a party leader is nothing the radar can tell apart), so nothing on screen changes.
 
 ![Radar Icons](images/radar_icons.png)
+
+**Buff icons.** Eight entity types in the **Base** group (`Self`, `Player`, `Friendly`, `RogueExile`, `Normal Monster`, `Magic Monster`, `Rare Monster`, `Unique Monster`) have a gear button next to their name. It opens a window that lists every buff and debuff the game defines, so you can choose exactly which of them that entity type shows.
+
+- **Per-type settings** at the top of the window, in one small table: one row per setting, one column per place (**Radar** and **Game**), independent per entity type:
+  - **Show** - draw that entity's active buffs as a strip of icons: on the radar next to its radar icon, in the game view above its health bar (above the model when no bar is drawn).
+  - **Timer** - how the remaining time is shown in each place, one of four styles: **Off**; **Text under icon** (the remaining seconds under the icon; a permanent effect shows an infinity sign instead of a number); **Draining frame** (a border around the icon that empties clockwise from the top as the time runs out - a permanent effect keeps a full frame; red for debuffs, green for buffs, grey for hidden effects); **Frame + text inside** (the same frame, with the time printed inside the icon instead of under it).
+  - **Value** - print the value the buff grants (for example `-15%` for Elemental Weakness) in the top-left corner of the icon. The number is read from the entity's own stats: for curses and exposures it is exactly the buff's value; chill and shock share their stat with auras and ground effects, so they show the entity's total. Off by default; an effect whose value cannot be read shows no number rather than a wrong one.
+  - **Icon size** (8-64 px, defaults 14 on the radar and 24 in the game view) - the side of one icon of this type in each place. The radar strip is sized in screen pixels, so it stays readable at any map zoom.
+- **Three tabs.** **Buffs** and **Debuffs** list the effects the game itself displays (icon and name). **Hidden** lists everything else - definitions with no icon, no name, or explicitly marked invisible; they are drawn with a placeholder icon and their internal id, and they are off for every type by default. The tab exists for tracking effects the game keeps to itself.
+- **Search and bulk edit.** The search box matches the display name in your current language, the English name and the internal id. **All on** / **All off** apply to the rows the search is currently showing in the active tab.
+- **Per-buff sizes.** Every row of the list ends with a **Radar** and a **Game** column. While a buff inherits the type's size the column shows that size dimmed; drag it or Ctrl+click to type a size for this buff only (and this entity type only), and set it back to 0 (or anything below 8) to inherit again.
+- **Defaults.** `Self`, `Rare Monster` and `Unique Monster` show buffs on the radar and in the game view; the other five types show none. Every individual buff is ticked for every type, so one switch turns a type on with everything visible. The timer style is **Off** on the radar and **Frame + text inside** in the game view; values are off; every buff inherits its type's size.
+
+Five settings in the **Buff icons** block above the group tables apply to every type at once:
+
+- **Enable buff icons** (on by default) - the feature's master switch. With it off no strip is drawn anywhere and no entity buff is read from the game at all, so it costs nothing; every setting below and every per-type choice is kept for when you turn it back on.
+- **Show buff names** (off by default) - prints each buff's full name, in your language, above its icon on the radar and in the game view, so you can find the one you want to turn off. The icons of a strip are then spaced out far enough for the names to fit, so a long name no longer overhangs its neighbours - which is why it is an identification aid rather than a permanent look.
+- **Max icons on radar** (1-16, default 10) and **Max icons in game** (1-16, default 15) - how many icons one entity shows before the rest collapse into a `+N` marker. Debuffs come first, then buffs; inside each group the shortest remaining time comes first and permanent effects come last.
+- **Buff read radius** (20-400 grid units, default 150) - how far from you entity buffs are read at all. Your own buffs are always read. A smaller radius costs less; a larger one keeps buffs visible on more distant entities, which refresh less often.
+
+Changes apply the moment you make them. They are stored in `Configs/radar/entity_buffs.json`, and only what you changed away from the default is written - so a buff added by a game patch appears in the list without touching your file. A file written by an earlier version is read as it is (its two global sizes become every type's sizes, its timer switches become **Off** / **Text under icon**) and is rewritten in the current layout the first time you change a setting. The buff names and icons come from a catalog shipped with the program, which is refreshed with each game patch; an effect the catalog does not know is skipped rather than drawn wrongly.
+
+<!-- screenshot placeholder -->
 
 #### 3. Objects (Path Finder + Filters)
 
@@ -601,12 +658,12 @@ A single tab that combines path drawing and per-entity filtering (it replaces th
 
 Generated areas are built out of **rooms** — the prefabricated chunks the game stitches together into a layout. A **room target** places a radar marker at the geometric center of every room whose name matches a pattern you choose. Because a room is part of the layout itself and not an object sitting inside it, the marker appears the moment you enter the area: you do not have to walk close enough for the room's contents to come into visibility range first. Note that not every piece of content gets its own room on every map: some league mechanics are placed into ordinary layout rooms rather than as a dedicated room, and on such maps a room target for that mechanic has nothing to match — the Debug tab's **Rooms** list shows exactly which rooms the current area really has.
 
-- **Add Room from Map:** Open the large map, then press this button in the **Objects** tab to enter the room picker. Every room in the area is outlined on the large map; hover one to see its name, its tile bounds and its centroid, then **Ctrl + click** it to open the target editor already filled in with that room. **Esc** leaves the picker without adding anything.
+- **Add Room from Map:** Open the large map, then press this button in the **Objects** tab (or its hotkey, bound in the **Hotkeys** tab) to enter the room picker. Every room in the area is outlined on the large map and labelled with its short name (the room file's name without path or extension); hover one to see its full name, its tile bounds and its centroid, then **Ctrl + click** it to open the target editor already filled in with that room. **Esc** leaves the picker without adding anything.
 - **Room pattern:** The editor's **Room pattern** field is what actually decides which rooms get a marker — the room you picked only seeds it. Wildcards let one target cover a whole family of rooms: `*breach*` matches every room with "breach" anywhere in its name, while an exact name matches only that one. An empty pattern matches nothing.
 - **Count:** How many matching rooms to mark. **0** marks every match in the area; **N** marks the **N nearest** to you.
 - **Scope:** Leave **Global (all areas in category)** unticked and the target is saved for the area you are standing in; tick it and the target applies to every area in its category. The category follows the area's level exactly as the entity sections do — **Acts (Level < 65)** or **Endgame** — and the global targets and the area-specific ones of that category are both active at the same time. Saving an area-specific target requires being in an area, so the option is refused with a note while you are not in one.
 - **Markers and paths:** Room targets use the same name, color, icon and size controls as any other target, and they are drawn on **both the large map and the minimap**. They share the **Points of Interest (POI)** master toggle in General Settings — turn POI off and the room markers go with it. Turn on **Draw Path** in the editor and the PathFinder routes to a room exactly as it routes to a tracked entity.
-- **Management:** Saved room targets live under the **Room Targets** header in the **Objects** tab, grouped by category and then by area (global ones under **Global**). Each row carries an enable checkbox plus Name, Pattern, Icon, Edit and Delete columns.
+- **Management:** Saved room targets live under two headers in the **Objects** tab — **Room Targets (Level < 65)** for the Acts targets and **Room Targets Endgame** for the endgame targets — each grouped by area (global ones under **Global**); the area you are standing in is listed first and tagged **[Current Location]**, and a header whose list is empty shows **No targets configured**. Each row carries an enable checkbox plus Name, Pattern, Icon, Edit and Delete columns.
 
 <!-- screenshot placeholder -->
 
@@ -1182,6 +1239,7 @@ Built-in global shortcuts for controlling the application.
 - **Follow Bot:** Start/stop the bot.
 - **Add Entity from Map:** Adds the entity under your cursor to the Radar object list. (Shown only when the Radar is available.)
 - **Add POI from Map:** Adds a Point of Interest at the cursor location. (Shown only when the Radar is available.)
+- **Add Room from Map:** Enters the room picker on the large map; Ctrl + click a room to add a room target. Pressing it again leaves the picker. (Shown only when the Radar is available.)
 
 ![Hotkeys](images/hotkeys_custom.png)
 ---
@@ -1240,6 +1298,7 @@ Configure which game events trigger remote notifications (Discord/Telegram):
 | **Update Available** | Alerts when a new POEFixer version is released |
 | **Spend Limit Reached** | Alerts when a currency spending limit is hit |
 | **Currency Not Found** | Alerts when the system cannot find a specified currency item |
+| **Trading Stopped** | Alerts when a safety stop halts all trade processing — a trade-site refusal, a stuck currency slot, an item left on the cursor, no usable stash tab, the level restriction, a game process switch, repeated re-login failures or an AutoPot emergency disconnect. Only the stop that first halts trading sends a message; if the cause changes while trading is already stopped, no further alert follows. The message names the cause; trading resumes with the **Resume** button in the Trade tab. A full stash sends the more specific **Stash Full** alert instead — with that toggle off, a stash-full stop sends nothing here either. |
 
 Each event has an independent toggle checkbox.
 
