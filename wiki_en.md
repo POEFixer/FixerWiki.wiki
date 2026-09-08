@@ -328,6 +328,7 @@ The status line names the actual problem instead of a generic "waiting":
 | **The agent refused the pairing key** | Copy a fresh pairing code and run the installer again on the host, or run `pfx pair` there. |
 | **Another POEFixer instance took over this agent** | One agent serves one desktop at a time. Press **Reconnect** to take it back. |
 | **The remote agent is out of date** | Buying is disabled. Run `pfx update` on the host. |
+| **Agent newer than this program** | This POEFixer build is older than the agent. Buying still works; update POEFixer. |
 
 #### Changing settings later
 
@@ -479,10 +480,11 @@ Configure how the application interacts with the game mouse input, primarily for
 
 ### Prices
 
-POEFixer keeps item prices up to date automatically — there is **no manual "Reload prices" button**. Price data is fetched in the background and refreshed periodically, so the NinjaPricer overlay and in-game price tags stay current. Item icons are downloaded once on first launch (into `Resources/images/`) and shown next to prices and on the RuneShape reward overlay. Underlying price data is sourced from poe2scout.
+POEFixer keeps item prices up to date automatically — there is **no manual "Reload prices" button**. Price data is fetched in the background and refreshed periodically, so the NinjaPricer overlay and in-game price tags stay current. Item icons are downloaded once on first launch (into `Resources/images/`) and shown next to prices and on the RuneShape reward overlay. Underlying price data comes from **poe.ninja** by default; **poe2scout** is the alternative source.
 
-- **Price league:** Choose which league's economy the prices reflect. The list of leagues is fetched from the server, so it always matches the leagues that are currently live; the league currently live in-game is marked **(current)**. There is no "Auto" option — pick the league explicitly (the default is **Runes of Aldur**).
-- **Status line:** Shows **League: `<name>` | Loaded: `<N>` items** once prices are ready, or **Loading prices…** while they are still being fetched.
+- **Price source:** A combo with two entries — **poe.ninja** (default) and **poe2scout**. Switching reloads the prices right away, no restart needed. Unique items are priced from poe.ninja: poe2scout currently carries no unique-item prices, so on poe2scout uniques show no price.
+- **Price league:** Choose which league's economy the prices reflect. The list of leagues is fetched from the server, so it always matches the leagues that are currently live; the league currently live in-game is marked **(current)**. There is no "Auto" option — pick the league explicitly (the default is the current softcore league).
+- **Status line:** Shows **Source: `<name>` | League: `<name>` | Loaded: `<N>` items** once prices are ready, or **Loading prices…** while they are still being fetched.
 
 <!-- screenshot placeholder -->
 
@@ -604,10 +606,11 @@ Customize the core behavior of the radar.
 
 Customize the visual representation of entities on the radar.
 
-- **Groups:** Entities are categorized into groups — **Base**, **Chest**, **Delirium**, **Breach**, **Expedition**, **POI Monsters**, and **Other Important Objects**.
+- **Groups:** Entities are categorized into groups — **Base**, **Chest**, **Delirium**, **Breach**, **Expedition**, **Azmeri Wisps**, **POI Monsters**, and **Other Important Objects**.
 - **Customization:** For each group, you can assign specific icons and adjust their size. This allows you to differentiate between a normal monster, a boss, or a specific league mechanic at a glance.
 - **Strongboxes:** the **Chest** group has rows for the generic Strongbox plus Jeweller's / Researcher's / Large (all default to the game's single Strongbox icon — assign your own to make a type stand out) and the four unique strongboxes (Vaal, Ezomyte, Ventor's, Etched Beetle), which keep their own distinct in-game icons.
 - **Base rows:** the **Base** group has twelve rows. The former **Leader** row is gone - the radar never drew it (a party leader is nothing the radar can tell apart), so nothing on screen changes.
+- **Azmeri Wisps** (game patch 0.5.5, the Flotsam map and The Viridian Wildwood): the wisp deposits you collect are drawn on the radar with the game's own wisp symbols, one row per kind — **Vivid** (gold), **Primal** (cyan), **Wild** (purple) and **Sacred** (orange-white) — plus an **Unknown Wisps** row for a deposit whose kind the game has not attached yet (it switches to the right symbol as soon as it has). Sleeping deposits are shown too, at any distance from you, so the whole map's wisps are visible the moment Flotsam or the Wildwood loads (on any other map the far ones appear once you have met one deposit up close), and a deposit you have collected leaves the radar the moment it is drained. **Show wisp deposits** is the master switch (off: nothing is drawn and no far-away scan runs); **Scale by deposit size** makes a bigger cloud a bigger icon (large 100%, medium 85%, small 70% of the row's size). Setting a row's size to 0 hides that kind alone.
 
 ![Radar Icons](images/radar_icons.png)
 
@@ -1000,6 +1003,20 @@ These settings apply to the entire HealthBars system or define defaults.
   - Configurable separately for **White**, **Magic**, **Rare**, and **Unique** monsters.
 
 ![HealthBars Global](images/healthbars_global.png)
+
+### Hidden by Metadata Path
+
+Some monsters exist only to carry a mechanic — ritual daemons, volatile plant spawners and the like — and a health bar over each of them is just noise. This list takes them off the screen.
+
+- Open **Hidden by metadata path**, paste a metadata path (or part of one) into the field and press **Add**. Any entity whose path *contains* that text draws no health bar.
+- Matching ignores letter case and works on fragments, so `LeagueRitual/Daemons` hides every ritual daemon at once, while `LeagueRitual/Daemons/TreeVolatileSpawner` hides only that one kind.
+- **Monsters around you** lists the metadata paths of the monsters in the current snapshot — click one to add it without typing. This is the easiest way to find the path of something you can actually see on screen.
+- Click **x** beside an entry to remove it. The list holds up to 128 paths and is saved with the rest of the HealthBars settings.
+- Your own health bar is never hidden, whatever the list says.
+
+The list is empty by default, and it is separate from the radar's own Ignore rules: hiding something here does not remove it from the radar, and a radar Ignore rule does not remove its health bar.
+
+<!-- screenshot placeholder -->
 
 ### Entity Groups
 
@@ -1565,7 +1582,7 @@ The **Plugins** tab manages native C++ DLL plugins that extend POEFixer's functi
 ### Plugin Management
 
 - **Plugin List:** Shows all discovered plugins from the `Plugins/` directory.
-- **Enable/Disable:** Toggle individual plugins on or off. State is saved between sessions.
+- **Enable/Disable:** Toggle individual plugins on or off. Every plugin starts disabled — turn on the ones you use. State is saved between sessions.
 - **Per-Plugin Settings:** Each enabled plugin can render its own settings section directly in the Plugins tab.
 - **SDK Version Check:** The host validates plugin SDK version compatibility on load. Current SDK version: **6**.
 
@@ -1605,8 +1622,8 @@ A comprehensive kill/chest/death tracking overlay with persistent statistics.
 
 #### Ninja Pricer
 
-A real-time item price overlay that displays prices on ground items, inventory, and stash tabs. Prices come from POEFixer's built-in price service — choose your league in **Settings → Prices** (the plugin no longer fetches prices or leagues itself).
-- **Coverage:** Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys, Incursion, plus unique items (Accessories, Armour, Flasks, Jewels, Maps, Weapons, Sanctum Research). Item icons are shown next to prices.
+A real-time item price overlay that displays prices on ground items, inventory, and stash tabs. Prices come from POEFixer's built-in price service — choose the source (poe.ninja by default, or poe2scout) and the league in **Settings → Prices** (the plugin no longer fetches prices or leagues itself; it follows the host's choice).
+- **Coverage:** Currency, Fragments, Abyssal Bones, Uncut Gems, Essences, Soul Cores, Idols, Runes, Ritual Omens, Expedition, Delirium, Breach, Lineage Support Gems, Reliquary Keys, Incursion, plus unique items (Accessories, Armour, Flasks, Charms, Jewels, Maps, Weapons, Sanctum Research, Unique Tablets). Item icons are shown next to prices.
 - **Three Display Locations:**
   - **Ground Items:** Shows prices on dropped items in the game world. Detects stack counts (e.g., "2x Divine Orb" -> doubled price). Position configurable: Top, Bottom, Left, Right of the item label.
   - **Inventory:** Shows prices on items in the player inventory grid. Adaptive font sizing for small cells. Position configurable: corners of each cell.
@@ -1620,7 +1637,7 @@ A real-time item price overlay that displays prices on ground items, inventory, 
   - Hide when game not focused.
   - Hide hotkey (hold to temporarily hide overlay).
   - Per-category toggles (enable/disable individual price categories).
-- **Settings:** Currency mode, text scale, display position per location, category display toggles, and hide hotkey. (League and price data are configured centrally in **Settings → Prices**.)
+- **Settings:** Currency mode, text scale, display position per location, category display toggles, and hide hotkey. (Price source, league and price data are configured centrally in **Settings → Prices**.)
 
 ![NinjaPricer In-Game](images/ninjapricer_ingame.png)
 ![NinjaPricer Settings](images/ninjapricer_settings.png)
