@@ -1,50 +1,56 @@
-[← Home](Home)
+# Handels-Cookies
 
----
+[Alle Sprachen](Home) · [Benutzerhandbuch](wiki_de) · [Handel einrichten](wiki_de#trade)
 
-# Trade Cookies
+Mit Cookies kann POEFixer deine Anmeldung auf der Handelsseite verwenden. Kopiere sie von demselben Spielkonto, mit dem du handeln möchtest. Halte ihre Werte geheim.
 
-POE2Fixer benötigt zwei Cookies aus Ihrer `pathofexile.com`-Browsersitzung, um Handelsanfragen in Ihrem Namen zu stellen:
+[Einrichtung wählen](#setup) · [Cookies kopieren](#copy) · [Koreanischer Realm](#korean-realm) · [Hilfe](#help)
 
-- `POESESSID` — Ihr eingeloggter Sitzungstoken.
-- `cf_clearance` — Cloudflare-Anti-Bot-Clearance-Cookie.
+<a id="browser-selection"></a>
+<a id="setup"></a>
 
-Diese werden manuell in **Configuration → Settings → Trade Cookies** eingegeben. Die Werte werden bei Speicherung verschlüsselt (Windows DPAPI, maschinengebunden) und im Speicher in einem `SecureString` gehalten, der sich beim Beenden der App selbst löscht.
+## Einrichtung wählen
 
-## Browser-Auswahl
+| Deine Einrichtung | Was du eingibst |
+|---|---|
+| **Browser-Erweiterung** | Kein Kopieren nötig. Melde dich im Browser auf der Handelsseite an. Siehe [Trade Bridge](Trade-Bridge-DE). |
+| **Integriert (tls-client)** | **POESESSID** und **cf_clearance** unter **Konfiguration → Handel → Trade-Cookies**. |
+| **Remote-TLS-Agent** | **POESESSID** auf derselben Seite. Dieser Modus benötigt kein **cf_clearance**. |
+| **TradeNode** | **POESESSID** für dieses Konto im Bereich **Trade** des Webpanels. Siehe [TradeNode einrichten](wiki_de#tradenode). |
 
-Handelsanfragen geben sich als echter Browser aus, und `cf_clearance` funktioniert nur zusammen mit genau dem Browser, der es ausgestellt hat. **Google Chrome oder Firefox muss installiert sein** — wählen Sie einen davon im *Browser*-Selektor oben im Bereich Trade Cookies aus und kopieren Sie die Cookies immer aus genau diesem Browser auf diesem PC. POE2Fixer gleicht seine Handelsidentität automatisch an die installierte Version des ausgewählten Browsers an (Cookies aus einem anderen Browser, z. B. Edge, bestehen die Prüfung der Handelsseite nicht).
+<a id="how-to-get-them"></a>
+<a id="copy"></a>
 
-## So bekommen Sie sie
+## Cookies kopieren und eingeben
 
-1. Installieren Sie Google Chrome oder Firefox und wählen Sie denselben Browser im *Browser*-Selektor aus.
-2. Öffnen Sie `https://www.pathofexile.com/trade2/` in diesem Browser und melden Sie sich an. Schließen Sie die Cloudflare-Prüfung ab, falls sie erscheint.
-3. Drücken Sie **F12**, um DevTools zu öffnen → Tab **Application** (Chrome) oder Tab **Storage** (Firefox) → **Cookies** → wählen Sie `pathofexile.com`.
-4. Finden Sie die Zeile `POESESSID`, doppelklicken Sie auf den **Wert** und drücken Sie **Strg+C**.
+1. Stoppe den aktiven Handel, bevor du Cookies im Desktopprogramm änderst.
+2. Wähle für die eingebaute Datenquelle **Google Chrome** oder **Firefox** unter **Browser**. Kopiere die Cookies aus genau diesem Browser auf diesem PC.
+3. Öffne die offizielle Path-of-Exile-Handelsseite im Browser, melde dich an und schließe eventuelle Browserprüfungen ab.
+4. Drücke **F12**. Öffne in Chrome **Application → Cookies**, in Firefox **Storage → Cookies**. Wähle die Domain der Handelsseite.
+5. Suche **POESESSID**, markiere ihren **Value** und kopiere ihn. Füge den Wert in das Feld **POESESSID** von POEFixer ein. Kopiere nur den Wert, ohne Cookie-Namen.
+6. Wiederhole dies für die eingebaute Datenquelle mit **cf_clearance**.
+7. Klicke außerhalb des Felds. Änderungen werden automatisch gespeichert. Mit dem Augensymbol prüfst du die Eingabe.
 
-   *(Screenshot: DevTools mit hervorgehobenem POESESSID)*
-5. In POE2Fixer klicken Sie auf die 📋 **Paste**-Schaltfläche neben *POESESSID* in den Einstellungen.
-6. Wiederholen Sie dies für `cf_clearance` und drücken Sie dann **Cookies prüfen**.
+Das Cookie-Formular im Desktopprogramm hat keine Schaltfläche **Save** oder **Check cookies**. Meldet es, dass eine Änderung wegen laufenden Handels nicht gespeichert wurde, stoppe den Handel und warte auf die Speicherbestätigung.
 
-## Cookies prüfen
+<a id="korean-realm"></a>
 
-Die Schaltfläche **Cookies prüfen** lädt die Handelsseite mit Ihren Cookies und prüft, ob ein `POETOKEN` ausgestellt wird:
+## Koreanischer Realm
 
-- **POETOKEN erhalten** — die Cookies bestehen die Prüfung der Handelsseite vollständig; Sie können loslegen.
-- **POETOKEN nicht erhalten** — Sie können trotzdem fortfahren (der Token ist optional und der Handel funktioniert auch ohne ihn), aber wenn der Handel Probleme macht, fügen Sie frische Cookies aus dem ausgewählten Browser ein und prüfen Sie erneut.
+Verwende für die eingebaute Datenquelle **Full Cookie (Korean realm)**, wenn die koreanische Handelsseite POESESSID allein ablehnt. Öffne in den Browser-Entwicklertools **Network**, wähle eine Anfrage an die koreanische Handelsseite und kopiere **Request Headers → Cookie** in dieses Feld. Hier gehört der vollständige Headerwert hinein.
 
-## Wann aktualisieren
+<a id="checking-the-cookies"></a>
+<a id="when-to-refresh"></a>
+<a id="security"></a>
+<a id="help"></a>
 
-- `POESESSID` läuft ab, wenn Sie sich auf pathofexile.com in Ihrem Browser abmelden oder nach einigen Wochen Inaktivität. Wenn der Handel mit HTTP 401 nicht mehr funktioniert, aktualisieren Sie beide Cookies.
-- `cf_clearance` läuft nach ~1 Stunde Nichtbenutzung ab oder wann immer Cloudflare beschließt, Sie erneut zu prüfen. Wenn der Handel HTTP 403 zurückgibt, aktualisieren Sie `cf_clearance`.
+## Hilfe
 
-## Sicherheit
+| Problem | Lösung |
+|---|---|
+| Der Bereich Trade Cookies fehlt | Prüfe die Datenquelle. Der Modus Browser extension blendet ihn aus, weil du dich über den Browser anmeldest. |
+| Die Handelsseite lehnt die Sitzung ab oder zeigt **401** | Melde dich erneut mit dem richtigen Konto an und kopiere eine neue POESESSID. |
+| Eingebauter Handel zeigt **403** oder eine Browserprüfung | Öffne die Seite im gewählten Browser, schließe die Prüfung ab und aktualisiere die Cookies. |
+| Cookies sind eingetragen, aber der Handel startet nicht | Prüfe die [Handelseinrichtung](wiki_de#trade) und den Kontostatus. Cookies melden deinen Charakter nicht im Spiel an. |
 
-- Gespeichert als einzelner DPAPI-Blob: `Configs/general/cookies.dat`. Die Datei ist auf keiner anderen Maschine lesbar.
-- Die `config.json`-Datei enthält **keine** Cookies (sie sind getrennt, um ein Leak über Klartext-Config zu vermeiden).
-- Die Einstellungs-UI erlaubt es nicht, Werte zurückzukopieren — die maskierte Anzeige verwendet ein nicht kopierbares Label, kein Texteingabefeld. Die Anzeigen-Schaltfläche zeigt den Wert nur zur Verifizierung an Ort und Stelle.
-
-
----
-
-[← Home](Home)
+[Zurück zum Benutzerhandbuch](wiki_de) · [Trade Bridge](Trade-Bridge-DE) · [Weitere Hilfe](wiki_de#help)

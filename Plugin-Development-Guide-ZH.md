@@ -1371,6 +1371,55 @@ void OnEnable(bool) override {
 
 - **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** —— poe.ninja 价格叠加层。HTTP 拉取（Exchange API）+ 背包扫描 + 按物品定价。展示真实工作流中的网络代码、第三方数据接入和背包遍历。
 
+---
+
+## Inventory snapshots (SDK v6, 2026-09-13)
+
+`ctx()->Inventory.ReadSnapshot(inventoryId)` returns one coherent
+`PluginSDK::InventorySnapshot`:
+
+| Field | Meaning |
+| --- | --- |
+| `Supported` | The host provides this optional SDK v6 callback. |
+| `Ready` | The requested inventory has a real item scan belonging to the retained publication's current area. |
+| `ScanStamp` | Opaque token identifying that inventory's completed scan; zero when unavailable. Compare equality only. |
+| `AreaChangeCounter` | Area token of that retained publication; compare with the game snapshot used by your consumer. |
+| `Value` | Inventory metadata and owned item/string copies from the same publication; empty when not ready. |
+
+A ready result with `Value.Items.empty()` proves an empty inventory. An unread,
+missing, detached, stale-area, or incomplete result has `Ready == false`; do
+not treat it as empty. The call reads a cache: `Scan(id)` remains an asynchronous
+request, and repeated reads of the same completed scan return the same
+`ScanStamp`. Consumers requiring two agreeing scans must wait for two different
+nonzero stamps. Do not interpret the stamp as a clock or apply an age conversion.
+
+The inventory publication can be newer than a separately acquired game snapshot.
+Before attributing a scan to a map or session, require its `AreaChangeCounter` to
+match that game snapshot. Reject a mismatch without consuming its `ScanStamp`.
+This check also applies to session-reset peeks performed before the next game frame.
+
+```cpp
+const auto frame = ctx()->Game.GetSnapshot();
+auto snapshot = ctx()->Inventory.ReadSnapshot(1); // backpack
+if (!snapshot.Supported) {
+    // Older host: use an explicitly conservative fallback or disable the feature.
+    // Legacy empty vectors cannot prove that the inventory was actually scanned.
+    return;
+}
+if (!snapshot.Ready || snapshot.AreaChangeCounter != frame.AreaChangeCounter ||
+    snapshot.ScanStamp == lastProcessedInventoryScan) return;
+lastProcessedInventoryScan = snapshot.ScanStamp;
+for (const auto& item : snapshot.Value.Items) {
+    // Item strings are copied during the synchronous host callback and can be kept.
+}
+```
+
+The ABI adds only `HostAbi::read_inventory_snapshot` at the tail; the SDK checks
+the complete `size_bytes` extent before reading its pointer. SDK version remains
+6. `InventoryAbi`, `InventoryServiceAbi`, and existing `Get`, `GetAll`,
+`GetItems`, and `Scan` behavior remain unchanged. No caller should combine a
+separate readiness check with legacy enumeration to reconstruct this guarantee.
+
 
 ---
 

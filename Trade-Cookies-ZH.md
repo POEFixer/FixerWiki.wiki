@@ -1,50 +1,52 @@
-[← Home](Home)
+# 交易 Cookie
 
----
+[选择语言](Home) · [使用指南](wiki_zh) · [交易设置](wiki_zh#trade)
 
-# 交易 Cookies
+Cookie 让 POEFixer 使用你的交易网站登录状态。请从将用于交易的同一个游戏账号复制，并对其值保密。
 
-POE2Fixer 需要从您的 `pathofexile.com` 浏览器会话中获取两个 cookies,以代表您进行交易请求:
+[选择方式](#setup) · [复制 Cookie](#copy) · [韩服区域](#korean-realm) · [帮助](#help)
 
-- `POESESSID` — 您已登录的会话令牌。
-- `cf_clearance` — Cloudflare 反机器人放行 cookie。
+<a id="browser-selection"></a>
+<a id="setup"></a>
+## 选择使用方式
 
-它们在 **Configuration → Settings → Trade Cookies** 中手动输入。值在存储时加密(Windows DPAPI,绑定到机器),并保存在内存的 `SecureString` 中,该字符串在应用程序退出时会自行清除。
+| 使用方式 | 需要输入什么 |
+|---|---|
+| **浏览器扩展** | 无需复制。在浏览器中登录交易网站即可，参见 [Trade Bridge](Trade-Bridge-ZH)。 |
+| **内置 (tls-client)** | 在 **配置 → 交易 → 交易 Cookie** 中输入 **POESESSID** 和 **cf_clearance**。 |
+| **远程 TLS 代理程序** | 在同一页面输入 **POESESSID**。此模式不需要 **cf_clearance**。 |
+| **TradeNode** | 在网页面板的 **Trade** 中填写该账号的 **POESESSID**，参见 [TradeNode 设置](wiki_zh#tradenode)。 |
 
-## 浏览器选择
+<a id="how-to-get-them"></a>
+<a id="copy"></a>
+## 复制并输入 Cookie
 
-交易请求会模拟真实浏览器,而 `cf_clearance` 只能与签发它的那个浏览器配合使用。**必须安装 Google Chrome 或 Firefox** — 在 Trade Cookies 区域顶部的 *Browser* 选择器中选择一个,并始终从本机的同一浏览器复制 cookies。POE2Fixer 会自动将其交易身份匹配到所选浏览器的已安装版本(来自其他浏览器(例如 Edge)的 cookies 将无法通过交易站点的检查)。
+1. 更改桌面端 Cookie 前，请停止正在运行的交易。
+2. 使用内置数据源时，在 **浏览器** 中选择 **Google Chrome** 或 **Firefox**，并从本机所选的同一浏览器复制 Cookie。
+3. 在浏览器中打开官方 Path of Exile 交易网站，登录并完成浏览器检查。
+4. 按 **F12**。Chrome 打开 **Application → Cookies**；Firefox 打开 **Storage → Cookies**。选择交易网站的域名。
+5. 找到 **POESESSID**，选择并复制其 **Value**，粘贴到 POEFixer 的 **POESESSID** 栏。只复制值，不要带 Cookie 名称。
+6. 使用内置数据源时，对 **cf_clearance** 重复相同操作。
+7. 点击输入栏外部。更改会自动保存，可用眼睛按钮查看输入内容。
 
-## 如何获取
+桌面端 Cookie 表单没有 **Save** 或 **Check cookies** 按钮。如果提示交易进行中导致更改未保存，请停止交易并等待保存确认。
 
-1. 安装 Google Chrome 或 Firefox,并在 *Browser* 选择器中选择同一浏览器。
-2. 在该浏览器中打开 `https://www.pathofexile.com/trade2/` 并登录。如果出现 Cloudflare 检查,请完成验证。
-3. 按 **F12** 打开 DevTools → **Application** 标签(Chrome)或 **存储** 标签(Firefox)→ **Cookies** → 选择 `pathofexile.com`。
-4. 找到 `POESESSID` 行,双击其 **Value**,按 **Ctrl+C**。
+<a id="korean-realm"></a>
+## 韩服区域
 
-   *(Screenshot: DevTools 显示高亮的 POESESSID)*
-5. 在 POE2Fixer 中,点击 Settings 中 *POESESSID* 旁边的 📋 **Paste** 按钮。
-6. 对 `cf_clearance` 重复此操作,然后按 **检查 Cookie**。
+使用内置数据源时，如果韩服交易网站不接受单独的 POESESSID，请使用 **Full Cookie (Korean realm)**。在浏览器开发者工具中打开 **Network**，选择发往韩服交易网站的请求，将 **Request Headers → Cookie** 复制到该栏。此栏需要完整的请求头值。
 
-## 检查 Cookie
+<a id="checking-the-cookies"></a>
+<a id="when-to-refresh"></a>
+<a id="security"></a>
+<a id="help"></a>
+## 帮助
 
-**检查 Cookie** 按钮会使用您的 cookies 加载交易站点,并检查是否签发了 `POETOKEN`:
+| 问题 | 处理方法 |
+|---|---|
+| 找不到 Trade Cookies 栏目 | 检查数据源。Browser extension 模式通过浏览器登录，因此隐藏该栏目。 |
+| 交易网站拒绝会话或显示 **401** | 使用正确账号重新登录，复制新的 POESESSID。 |
+| 内置交易显示 **403** 或浏览器检查 | 在所选浏览器打开网站，完成检查并更新 Cookie。 |
+| 已输入 Cookie，但无法开始交易 | 检查[交易设置](wiki_zh#trade)和账号状态。Cookie 不会让角色登录游戏。 |
 
-- **收到 POETOKEN** — cookies 完全通过交易站点的检查;一切就绪。
-- **未收到 POETOKEN** — 您仍可继续(该令牌是可选的,没有它交易也能工作),但如果交易出现异常,请从所选浏览器粘贴新的 cookies 并再次检查。
-
-## 何时刷新
-
-- `POESESSID` 在您从浏览器的 pathofexile.com 注销时过期,或在几周不活跃后过期。如果交易因 HTTP 401 而停止工作,请刷新两个 cookies。
-- `cf_clearance` 在未使用约 1 小时后过期,或在 Cloudflare 决定重新挑战您时过期。如果交易返回 HTTP 403,请刷新 `cf_clearance`。
-
-## 安全性
-
-- 存储为单个 DPAPI blob:`Configs/general/cookies.dat`。该文件在任何其他机器上都不可读。
-- `config.json` 文件**不**包含 cookies(它们是分开的,以避免通过明文配置泄漏)。
-- 设置 UI 不允许将值复制出来 — 掩码显示使用不可复制的标签,而不是文本输入框。显示按钮只在原位置显示该值以便验证。
-
-
----
-
-[← Home](Home)
+[返回使用指南](wiki_zh) · [Trade Bridge](Trade-Bridge-ZH) · [更多帮助](wiki_zh#help)

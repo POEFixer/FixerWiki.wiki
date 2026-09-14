@@ -1352,7 +1352,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `LookupPrice(name)` | `PriceResult` | Нечёткий поиск цены на стороне хоста по имени (`found`, `chaos`, `divine`, `exalt`, `category`) |
 | `GetRates()` | `PriceRates` | Курсы Divine / Exalted → Chaos |
-| `GetStatus()` | `PriceStatus` | Признак `loaded` + счётчики категорий (`catsOk` / `catsPending` / `catsFailed`) |
+| `GetStatus()` | `PriceStatus` | Признак `loaded` + счётчики состояния категорий (`catsOk` / `catsPending` / `catsFailed`) |
+| `GetRevision()` | `uint64_t` | Версия данных цен, выбора и пользовательских цен. При изменении ненулевого значения сбрасывайте кэш цен и нарисованных ценников, даже если курсы не изменились. Возвращает `0`, если старый хост не предоставляет необязательный callback. |
 
 ### RuneshapeService
 | Метод | Возвращает | Назначение |
@@ -1395,7 +1396,7 @@ constexpr int PLUGIN_SDK_VERSION = 6;
 
 При загрузке хост вызывает `plugin->GetSDKVersion()` и сравнивает с собственным `PLUGIN_SDK_VERSION`. Несовпадение → хост пишет предупреждение в лог и отказывается загружать плагин.
 
-Кроме того, хост сверяет `HostAbi::version` и `HostAbi::size_bytes` внутри `PluginSDK_AttachHost` (определён инлайн в `PluginSDK.h` при заданном `PLUGIN_EXPORTS`). Если хотя бы одно поле не совпадает с тем, на чём собирался плагин, `ctx()` нерабочий. Аксессор `HostCompatible()` базового класса в этом случае вернёт false, и любой вежливый плагин должен отказаться от работы:
+SDK проверяет `HostAbi::version` и размер обязательного префикса `HostAbi::size_bytes` внутри `PluginSDK_AttachHost` (определён инлайн в `PluginSDK.h` при заданном `PLUGIN_EXPORTS`). Доступ к необязательным callback в конце структуры, например версии цен, отдельно проверяется по размеру таблицы. Если версия или обязательный префикс несовместимы, `ctx()` нерабочий. Аксессор `HostCompatible()` базового класса вернёт false, и плагин должен отказаться от работы:
 
 ```cpp
 void OnEnable(bool) override {
@@ -1420,6 +1421,55 @@ void OnEnable(bool) override {
 - **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — трекер убийств / сундуков / смертей. SQLite + спрайт-атлас + состояние по локациям. Показывает, как уместить персистентность, прибившиеся данные и оверлей в одном DLL.
 
 - **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — оверлей цен poe2scout. Расценивает предметы в инвентаре и на земле через общий сервис цен хоста (`ctx()->Prices`, §14) — без собственного сетевого кода — плюс окно наград по каждому Runeshape (`ctx()->Runeshape`, §15). Показывает итерацию по инвентарю и расценку в реальном процессе на основе сервисов данных хоста.
+
+---
+
+## Inventory snapshots (SDK v6, 2026-09-13)
+
+`ctx()->Inventory.ReadSnapshot(inventoryId)` returns one coherent
+`PluginSDK::InventorySnapshot`:
+
+| Field | Meaning |
+| --- | --- |
+| `Supported` | The host provides this optional SDK v6 callback. |
+| `Ready` | The requested inventory has a real item scan belonging to the retained publication's current area. |
+| `ScanStamp` | Opaque token identifying that inventory's completed scan; zero when unavailable. Compare equality only. |
+| `AreaChangeCounter` | Area token of that retained publication; compare with the game snapshot used by your consumer. |
+| `Value` | Inventory metadata and owned item/string copies from the same publication; empty when not ready. |
+
+A ready result with `Value.Items.empty()` proves an empty inventory. An unread,
+missing, detached, stale-area, or incomplete result has `Ready == false`; do
+not treat it as empty. The call reads a cache: `Scan(id)` remains an asynchronous
+request, and repeated reads of the same completed scan return the same
+`ScanStamp`. Consumers requiring two agreeing scans must wait for two different
+nonzero stamps. Do not interpret the stamp as a clock or apply an age conversion.
+
+The inventory publication can be newer than a separately acquired game snapshot.
+Before attributing a scan to a map or session, require its `AreaChangeCounter` to
+match that game snapshot. Reject a mismatch without consuming its `ScanStamp`.
+This check also applies to session-reset peeks performed before the next game frame.
+
+```cpp
+const auto frame = ctx()->Game.GetSnapshot();
+auto snapshot = ctx()->Inventory.ReadSnapshot(1); // backpack
+if (!snapshot.Supported) {
+    // Older host: use an explicitly conservative fallback or disable the feature.
+    // Legacy empty vectors cannot prove that the inventory was actually scanned.
+    return;
+}
+if (!snapshot.Ready || snapshot.AreaChangeCounter != frame.AreaChangeCounter ||
+    snapshot.ScanStamp == lastProcessedInventoryScan) return;
+lastProcessedInventoryScan = snapshot.ScanStamp;
+for (const auto& item : snapshot.Value.Items) {
+    // Item strings are copied during the synchronous host callback and can be kept.
+}
+```
+
+The ABI adds only `HostAbi::read_inventory_snapshot` at the tail; the SDK checks
+the complete `size_bytes` extent before reading its pointer. SDK version remains
+6. `InventoryAbi`, `InventoryServiceAbi`, and existing `Get`, `GetAll`,
+`GetItems`, and `Scan` behavior remain unchanged. No caller should combine a
+separate readiness check with legacy enumeration to reconstruct this guarantee.
 
 
 ---

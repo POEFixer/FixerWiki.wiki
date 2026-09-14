@@ -1,274 +1,96 @@
-[← Home](Home)
-
----
-
 # Trade Bridge (Browser Extension)
 
-The **Trade Bridge** lets a browser extension do all trade-site work (live search, fetching, whispering) while POEFixer does only the in-game buying. This keeps the trade-site traffic inside your real browser session — no cookie copying, no `cf_clearance` hassle — and is the foundation for a future "run POEFixer on another PC" mode.
+[All languages](Home) · [User guide](wiki_en) · [Trade setup](wiki_en#trade)
 
-You can use the **free official extension**, run the **Remote TLS agent** near the trade servers, or
-build **your own** client against the documented protocol below.
+The free Trade Bridge extension uses your browser's trade-site login to find items and contact sellers. POEFixer handles purchases. Keep POEFixer and the browser running on the same computer.
 
-> The Trade Bridge requires your POEFixer license to have the **Trade** feature. If Trade is configured as paid on the server, you need a valid key; if it is free, anyone can use it. When not entitled, the bridge replies `entitlement_required` and refuses buys.
+You manage searches, buying settings, and logs in POEFixer. You do not need to copy cookies for **Browser extension** mode. Your license must include the trading features you use.
 
----
+[Install](#install) · [Connect](#connect) · [Buy items](#use) · [Remote agent](#remote-agent) · [Help](#help)
 
-## 1. How it works
+<a id="1-how-it-works"></a>
+<a id="2-install-the-extension"></a>
+<a id="install"></a>
+## Install the extension
 
-```
-Browser extension                         POEFixer
-  live-search WebSocket  ─┐
-  fetch item details      │  ws://127.0.0.1:PORT   in-game buying:
-  whisper (teleport)      ├─────────────────────►  wait teleport → click → verify
-  (Force teleport,        │   buy_request           → auto-stash → /hideout
-   In-demand retry,       │ ◄─────────────────────  → report result
-   Rate limiting)        ─┘   buy_result
-```
+Choose the instructions for your browser. The extension is included with POEFixer.
 
-- The **extension** owns everything that touches the trade site.
-- **POEFixer** owns everything in the game client, and exposes a local WebSocket server (the **Trade Bridge**) that the extension connects to.
-- In this mode POEFixer's built-in `tls-client` is not used, and the trade-site controls (Connections, Trade Cookies, Force teleport, In-demand, Rate limiting) move into the extension and are hidden/disabled in POEFixer.
+<a id="chrome--edge"></a>
+<a id="chrome-edge"></a>
+### Chrome or Edge
 
----
+1. In POEFixer, open **Configuration → Trade** and choose **Browser extension** under **Trade data source**.
+2. Click **Assisted install…**. It copies the extension folder's path to your clipboard and opens this guide.
+3. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+4. Turn on **Developer mode**.
+5. Click **Load unpacked**. Paste the copied folder path and select that folder.
 
-## 2. Install the extension
+For manual installation, unzip `Resources\extension\poefixer-extension-chrome.zip` from your POEFixer folder. At step 5, select the extracted folder containing `manifest.json`.
 
-<!-- screenshot placeholder -->
+After a POEFixer update, open the browser's extension page and click **Reload** on Trade Bridge. If you installed from a ZIP, extract the new copy first.
 
-The extension **ships inside POEFixer**. In your POEFixer folder open `Resources\extension\`:
-
-```
-<POEFixer folder>\Resources\extension\
-  ├─ poefixer-extension-chrome.zip     ← Chrome / Edge
-  ├─ poefixer-extension-firefox.zip    ← Firefox
-  └─ chrome\                            ← unpacked copy used by the "Assisted install" button
-```
-
-> A fully silent one-click install is not possible — browsers block programmatic extension installs by design. You unzip the file for your browser and load it once. POEFixer's **Assisted install…** button (Configuration → Trade) does the Chrome/Edge part for you: it copies the unpacked `chrome\` folder's path to the clipboard and opens this guide, so you can skip the unzip.
-
-### Chrome / Edge
-1. **Unzip** `Resources\extension\poefixer-extension-chrome.zip` to any folder (so `manifest.json` is at the top of it). *Or* click **Assisted install…** in POEFixer and use the copied path — then skip to step 4.
-2. Open `chrome://extensions` (Edge: `edge://extensions`).
-3. Enable **Developer mode** (top-right).
-4. Click **Load unpacked** and select that folder (or paste the Assisted-install path).
-5. The extension icon appears in the toolbar; it stays loaded across restarts.
-
-<!-- screenshot placeholder -->
-
-> After a POEFixer update, the bundled extension is refreshed — open `chrome://extensions` and click **Reload** on the extension card to pick up the new version (or re-unzip and Load unpacked).
-
+<a id="firefox"></a>
 ### Firefox
-Release Firefox only installs Mozilla-signed extensions, so use temporary loading:
-1. **Unzip** `Resources\extension\poefixer-extension-firefox.zip` to any folder.
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on…** and pick the `manifest.json` from the unzipped folder.
-4. It stays loaded until you restart Firefox (repeat after a restart).
-- **Persistent:** install a Mozilla/AMO-signed `.xpi` by opening it in Firefox and confirming the permission prompt.
 
-### Then connect
-1. In POEFixer: **Configuration → Trade → Trade data source → Browser extension**, note the **Port** (default `47362`), and click **Start bridge**.
-2. In the extension popup, set the **same Port** — it should read **Host: connected**, and the status in POEFixer turns **green** and shows the extension's name and real version, e.g. **"Extension connected (PoeFixerExt/1.1.2)"** (the version comes from the extension's manifest — an outdated extension is flagged here).
-3. Log in to the trade site in that browser, then add your Trade Links and press **Play** (see §3).
+1. Unzip `Resources\extension\poefixer-extension-firefox.zip` from your POEFixer folder.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Click **Load Temporary Add-on…** and select `manifest.json` in the extracted folder.
+4. Repeat after restarting Firefox; temporary add-ons do not remain installed.
 
----
+A permanent Firefox installation requires a Mozilla-signed add-on. The bundled ZIP uses the temporary installation steps above.
 
-## 3. Use it
+<a id="then-connect"></a>
+<a id="connect"></a>
+## Connect to POEFixer
 
-Everything is controlled from **POEFixer** — the extension popup only sets the connection **Port**.
+1. Keep **Configuration → Trade → Trade data source** set to **Browser extension**.
+2. Note the **Port**. The default is **47362**. If the bridge is stopped, click **Start bridge**.
+3. Open the extension popup in your browser. Enter the same **Port** and click **Save**.
+4. Check that the popup says **Host: connected**.
+5. Sign in to the official trade site in that browser with the account you will trade on.
 
-1. In POEFixer: Configuration → Trade → Data source = **Browser extension**, set the **Port**, click **Start bridge**.
-2. In the extension popup, confirm **Host: connected** and the same **Port**.
-3. Log in to the trade site in the same browser.
-4. In POEFixer's **Trade Links** (Connections tab) add your trade2 search URLs and press **Play** — the search is pushed to the extension and runs there; **Stop** removes it. If the extension is not connected yet, **Play** opens a helper dialog instead: start the bridge right from it, or jump to Configuration → Trade for install help.
-5. Set behavior in POEFixer (Configuration → Trade): **Force teleport**, **Item is in demand → teleport anyway**, **Rate limiting** — POEFixer pushes these to the extension, which just obeys.
-6. When a listing matches, the extension whispers and POEFixer buys in-game. **All extension activity appears in POEFixer's Logs** (category *Trade*).
+For **Memory** or **WGC**, keep the game running. For [Packages](wiki_en#packages), sign in through POEFixer; the game client can stay closed.
 
-> **Reliable live feed (automatic):** for each active search the extension **opens a pinned background tab** to the trade page and connects the live WebSocket *inside that page* (correct Origin + your session cookies — exactly like the site does). Just stay logged in to the trade site; you don't open Live Search manually. The Trade Link shows **Connecting…** until the live WS is up, then **Live**. Closing that pinned tab stops the search.
+<a id="3-use-it"></a>
+<a id="use"></a>
+## Find and buy items
 
-> **Manual Buy (buy a search in bulk, now):** instead of waiting for live listings, press the **Shopping Cart** icon on any Trade Link to bulk-buy immediately. The extension fetches the cheapest matching listings for that search (up to the **item count** you set, honoring that link's **currency filters**), groups them by seller, and whispers + buys each through POEFixer — applying the same **spend limits** and **auto-stash**, with a single return to hideout at the end. Manual Buy and live search (**Play**) are mutually exclusive: stop your live searches before starting a Manual Buy, and vice-versa. If the extension is not connected, pressing the cart opens the same helper dialog as **Play** (start the bridge / open install settings).
+1. Create a search on the official trade site for the correct game and league. Set a price you are willing to pay, then copy the search URL.
+2. Open **Trade Links** in POEFixer and click **+** above the searches. Paste the address, enter a name and press **Track URL**.
+3. Check the link's currency filters and your [spend limits](wiki_en#spend-limit).
+4. Press the link's **Play** button to start buying matching new listings. Press **Stop** to stop that search.
 
----
+The extension opens a pinned background tab for each active search. Keep those tabs open and stay signed in. You do not need to start Live Search manually in the browser. Check the search's status in POEFixer to see when it is ready.
 
-### Packages multi-item seller batches
+To buy existing listings, stop live searches and click the link's **shopping cart**. Choose an item count or **Buy ALL Listed**. Manual Buy and live searches cannot run together. Review the results in **Trade Logs**.
 
-In **Packages** mode, Built-in TLS, Browser Extension **1.4.0+**, and Remote TLS agent **1.2.9+**
-can buy several wanted listings from one seller during a single visit, even when the items are in
-different public stash tabs. A live notification may contain at most five listings; POEFixer uses
-the seller with the largest filtered group, with fetch order breaking ties. Manual Buy processes
-every seller group.
+<a id="packages-multi-item-seller-batches"></a>
+Keep buying options in **Configuration → Trade**. The same [Auto-Stash](wiki_en#auto-stash) settings apply. In Packages mode, several matching items from one seller may be bought during one visit. Check any **Unknown** result before trying to buy that item again.
 
-The client arms the exact group before whispering. POEFixer then resolves each item's seller tab and
-position from the current visit and sends purchases sequentially. Each item is attempted at most
-once. If an exact purchase confirmation is not observed within 300 ms, that item is shown as
-**Unknown** and the batch continues; ambiguous tabs are also **Unknown** and are not clicked.
-**Unknown** and **Skipped** are neutral results: they are processed, but are neither bought nor
-failed, and conservative spend accounting never treats them as confirmed purchases.
+<a id="remote-agent"></a>
+## Optional: Remote TLS agent
 
-Single-item purchases and non-Packages acquisition modes keep their existing flow.
+This is a separate data source for users with their own Linux host. POEFixer must remain running on your PC. For trading while your PC is off, see [TradeNode](wiki_en#tradenode).
 
-## 4. Build your own extension — Trade Bridge API (PTBP)
+1. Choose **Remote TLS agent** in **Configuration → Trade**. Follow the installer instructions displayed there on your Linux host.
+2. Enter the host in **Agent address**. Use `host` or `host:port`; the default port is **47362**. That port must be reachable through the host and hosting provider's firewalls.
+3. Press **Generate**, copy the **Pairing code**, and paste that complete code into the installer's pairing prompt.
+4. Enter your **POESESSID** under **Trade Cookies** on the same page. See [Trade Cookies](Trade-Cookies).
+5. Click **Start bridge** and wait for **Agent connected**.
 
-The protocol is plain JSON over a WebSocket. Anyone can implement it. POEFixer hosts the server; **your client connects to `ws://127.0.0.1:<port>`** (default `47362`, configurable in Settings).
+After changing the address or pairing key, use **Apply** to reconnect. A new pairing key also needs to be entered on the host with `pfx pair`. Use `pfx update` when POEFixer says the agent is outdated. One agent serves one POEFixer instance at a time. The Remote TLS agent does not support the Korean realm.
 
-> The host honors buys only when your license has the **Trade** entitlement. Otherwise you receive `{"type":"error","code":"entitlement_required"}`. (Authentication details are intentionally not documented.)
+<a id="5-troubleshooting"></a>
+<a id="help"></a>
+## Help
 
-### 4.1 Handshake
-Send `hello` first; the host replies `welcome`.
-```jsonc
-// client → host
-{ "type":"hello", "proto":1, "client":"MyExtension/1.0", "version":"1.1.0", "token":"<optional>" }
-// host → client
-{ "type":"welcome", "proto":1, "host":"POEFixer", "allowed":true, "paid":false, "ready":false }
-```
-- `version` is the extension's manifest version (semver string, e.g. `"1.1.0"`). If your extension is older than the version POEFixer expects, it detects the mismatch, suppresses live searches, and disables buying until you reinstall the latest extension. POEFixer shows a warning in **Settings → Trade**. A buy attempted while outdated receives `{"type":"error","code":"outdated_extension"}`.
-- `allowed:false` → not entitled (treat as "buy a key"); the host will reject buys with `entitlement_required`.
-- `token` is only needed if the user enabled a pairing token in POEFixer (off by default).
+| What you see | What to do |
+|---|---|
+| **Host: disconnected** | Keep POEFixer open, start the bridge, and match the Port in the app and popup. |
+| Extension connected, but buying is unavailable | Check your account/game state and the message in POEFixer. For Packages, finish sign-in and character selection. |
+| A search does not become ready | Open its pinned tab and check that the trade site is signed in. Complete any browser check. |
+| Browser extension is outdated | Update POEFixer, then reload the extension. |
+| Port is already in use | Choose another Port in POEFixer and the popup, then restart the bridge. |
+| Agent cannot connect | Check its address, service, and both firewalls. If pairing is refused, enter a fresh pairing code on the host. |
 
-After `welcome` (and whenever the user changes anything in POEFixer), the host pushes a **`config`** message. The program is the single control surface, so your extension must monitor exactly these searches and obey this behavior:
-```jsonc
-// host → client
-{ "type":"config",
-  "behavior":{ "forceTeleport":false, "inDemandRetry":true, "rateLimit":true, "packetBatch":true },
-  "searches":[ { "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" } ] }
-```
-
-### 4.2 Readiness — **whisper only when ready**
-The host pushes `status` periodically:
-```jsonc
-{ "type":"status", "ready":true, "inGame":true, "attached":true, "busy":false }
-```
-**You MUST only whisper/teleport when the last `status.ready === true`.** `ready = entitled && attached && in-game && !busy`. Whispering while not ready teleports the character with no buyer driving the trade.
-
-### 4.3 Buy flow
-After your whisper succeeds (the character is teleporting), send `buy_request`:
-```jsonc
-// client → host
-{ "type":"buy_request", "id":"r-42", "seq":7,
-  "group":{
-    "searchId":"…", "groupId":"g-9", "isLastGroup":true,
-    "items":[ {
-      "itemId":"...", "stashX":3, "stashY":1, "w":1, "h":1,
-      "currency":"chaos", "amount":50,
-      "seller":"AccountName", "stashName":"~price 50 chaos",
-      "name":"...", "typeLine":"...", "baseType":"...", "rarity":"Rare",
-      "iconUrl":"https://...", "ilvl":82, "corrupted":false, "identified":true,
-      "explicitMods":[ "..." ], "implicitMods":[ "..." ],
-      "league":"Standard", "realm":"poe2",
-      "hideoutToken":"...", "indexedTime":"..."
-    } ] } }
-```
-The host acks it, optionally emits progress, then a single result:
-```jsonc
-{ "type":"ack", "ackSeq":7 }
-{ "type":"buy_progress", "id":"r-42", "phase":"teleporting" }
-{ "type":"buy_result", "id":"r-42", "seq":11,
-  "items":[ { "itemId":"...", "ok":true, "reason":"verified" } ],
-  "summary":{ "bought":1, "failed":0 } }
-```
-For a Packages batch with two or more items, prepare the exact immutable seller group **before**
-whispering and wait for its matching readiness response:
-
-```jsonc
-// client → host (tracked; origin is "live" or "manual")
-{ "type":"batch_prepare", "id":"p-17", "seq":7, "origin":"live", "group":{ /* as above */ } }
-// host → client (tracked answer; acknowledge its seq)
-{ "type":"batch_ready", "id":"p-17", "seq":21, "expiresInMs":45000 }
-// after an accepted whisper, bind the exact prepared group
-{ "type":"buy_request", "id":"r-42", "seq":8, "prepareId":"p-17", "group":{ /* exact same group */ } }
-// if the whisper fails, cancel before reducing/rearming the remainder
-{ "type":"batch_cancel", "id":"p-17", "seq":9, "reason":"whisper_failed" }
-```
-
-Never whisper before `batch_ready`. Live `batch_prepare` accepts at most five items, all from one
-seller. If a token fails, cancel that preparation; prepare the reduced remainder before its next
-POST, unless only one item remains, in which case use the ordinary single-item flow. A prepared
-result classifies every item with `status:"bought|failed|unknown|skipped"`; only `bought` has
-`ok:true`, and `summary` carries all four counts. Acknowledge both `batch_ready` and `buy_result`.
-
-- `group.searchId` is the search the listing came from; the host uses it to bind the buy to the right Trade Link (falls back to the first active search if omitted). Send it for correct multi-search behavior.
-- `stashX/stashY` are the item's coordinates in the seller's shop; `w/h` its size — these drive the in-game click.
-- Price may be sent flat (`currency`/`amount`, as above) or nested (`"price":{"currency","amount"}`) — the host accepts both.
-- `hideoutToken` is carried for logging only (you already used it to whisper).
-- You **must ack** each `buy_result`: send `{"type":"ack","ackSeq":<buy_result.seq>}`.
-
-### 4.4 Whisper-stage events + logs (ext → host)
-Whisper-stage outcomes (keep POEFixer's logs complete):
-```jsonc
-{ "type":"trade_event", "seq":8, "stage":"whisper", "outcome":"in_demand", "itemId":"...", "detail":"" }
-// outcome ∈ in_demand | whisper_failed | teleport_failed | fetch_error
-```
-
-> A `trade_event` may also carry the full **`item`** object (same fields as a `buy_request` item). **`teleport_failed`** = the seller's listing was still *in demand* even after a forced re-whisper; sent with its `item`, POEFixer records it in **Trade Logs** as a *Teleport Fail*. `fetch_error` / `whisper_failed` / `in_demand` are informational and go to the general Logs (category *Trade*).
-
-Forward your activity to POEFixer's log (recommended — all extension logs should surface in the program):
-```jsonc
-{ "type":"log", "level":"info", "message":"…" }   // shown in POEFixer Logs (category Trade)
-```
-Report each search's live-WS state so POEFixer's Trade Link shows **Connecting…/Live**:
-```jsonc
-{ "type":"search_status", "searchId":"…", "state":"connected" }   // state ∈ connected | closed | error
-```
-
-### 4.5 Manual buy (host-driven bulk buy)
-
-When the user clicks **Manual Buy** (the cart icon) on a Trade Link, the host sends `manual_buy`; your extension performs a one-shot bulk buy of that search and reports lifecycle/progress with `manual_buy_status`. In Packages mode, prepare every multi-item seller group through §4.3; a one-item group keeps the ordinary `buy_request` flow. Use `isLastGroup:false`; the host fires the final `/hideout` once it receives `state:"done"`.
-
-```jsonc
-// host → client: start a one-shot bulk buy of one saved search
-{ "type":"manual_buy", "id":"mb-…", "seq":12,
-  "search":{ "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" },
-  "itemCount":10,                               // 0 = all results
-  "filters":{ "chaos":{ "min":0, "max":0 } } }  // currency → {min,max}; 0 = unbounded
-// host → client: cancel an in-progress bulk buy
-{ "type":"manual_buy_cancel", "id":"mb-…", "seq":13 }
-// client → host: lifecycle + progress (ack-tracked like trade_event)
-{ "type":"manual_buy_status", "id":"mb-…", "seq":4,
-  "state":"started|progress|done|cancelled|error",
-  "processed":5, "bought":2, "failed":1, "unknown":1, "skipped":1, "total":10, "detail":"" }
-```
-- Resolve the search, fetch the cheapest matching listings, apply `filters`, cap at `itemCount` (0 = all), group by seller, and buy each group (`isLastGroup:false`). Unknown and skipped items increment `processed` but not `bought` or `failed`.
-- Send `manual_buy_status` `started` at the top, `progress` as groups complete, and exactly one terminal `done` / `cancelled` / `error`.
-
-### 4.6 Reliability
-- `batch_prepare`, `batch_cancel`, `buy_request`, and `trade_event` carry an incrementing `seq`; the host acks them. Keep un-acked frames and **resend them on reconnect** (sorted by `seq`). A replayed prepare keeps the same id and frame bytes.
-- `buy_request.id` is the **idempotency key** — a re-sent id returns the recorded `buy_result` (or `error: duplicate` while still in flight). Use a stable, unique id per buy.
-- `batch_ready` and `buy_result` carry a `seq` that **you** ack. They are replayable answers, so a reconnect can recover readiness/results without repeating a purchase.
-
-### 4.7 Errors
-```jsonc
-{ "type":"error", "code":"entitlement_required|not_in_game|busy|duplicate|bad_request|unauthorized|proto_unsupported|outdated_extension", "id":"r-42", "detail":"..." }
-```
-
-### 4.8 Minimal client (JavaScript)
-```js
-const ws = new WebSocket("ws://127.0.0.1:47362");
-let ready = false, seq = 0, behavior = {}, searches = [];
-const log = (message) => ws.send(JSON.stringify({ type:"log", level:"info", message }));
-ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0", version:"1.1.0" }));
-ws.onmessage = (e) => {
-  const m = JSON.parse(e.data);
-  if (m.type === "welcome" && !m.allowed) console.warn("Trade entitlement required");
-  if (m.type === "config") { behavior = m.behavior; searches = m.searches; } // program controls you
-  if (m.type === "status")  ready = m.ready;
-  if (m.type === "buy_result") ws.send(JSON.stringify({ type:"ack", ackSeq:m.seq }));
-};
-// monitor `searches`, obey `behavior`; after YOUR whisper succeeds and ready === true:
-function buy(items) {
-  ws.send(JSON.stringify({ type:"buy_request", id:"r-"+Date.now(), seq:++seq,
-    group:{ groupId:"g", isLastGroup:true, items } }));
-}
-```
-
----
-
-## 5. Troubleshooting
-- **Host: disconnected** — POEFixer not running, bridge not started, or wrong port. Start the bridge in Settings → Trade; match the port in the popup.
-- **`entitlement_required`** — your license lacks the Trade feature (paid on the server). 
-- **`not_in_game`** — POEFixer isn't attached/in-game; wait for `status.ready`.
-- **Live search never fires** — make sure you're logged in to the trade site in the same browser. The extension automatically opens its own pinned background tab per search and runs the live WebSocket inside that page; the Trade Link shows **Connecting…** then **Live**. If it stays on Connecting…, open the pinned tab to check you're logged in.
-- **Port in use** — change the port in Settings → Trade and in the popup, then restart the bridge.
-
-
----
-
-[← Home](Home)
+[Back to user guide](wiki_en) · [Trade Cookies](Trade-Cookies) · [More help](wiki_en#help)

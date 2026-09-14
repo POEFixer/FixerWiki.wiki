@@ -1,50 +1,52 @@
-[← Home](Home)
+# 거래 쿠키
 
----
+[언어 선택](Home) · [사용 가이드](wiki_ko) · [거래 설정](wiki_ko#trade)
 
-# Trade Cookies
+쿠키를 통해 POEFixer가 거래 사이트의 로그인 상태를 이용할 수 있습니다. 거래할 게임 계정과 같은 계정에서 복사하세요. 쿠키 값은 다른 사람에게 공개하지 마세요.
 
-POE2Fixer는 사용자를 대신하여 거래 요청을 보내기 위해 `pathofexile.com` 브라우저 세션의 두 개의 쿠키가 필요합니다:
+[방식 선택](#setup) · [쿠키 복사](#copy) · [한국 렐름](#korean-realm) · [도움말](#help)
 
-- `POESESSID` — 로그인된 세션 토큰.
-- `cf_clearance` — Cloudflare 안티봇 클리어런스 쿠키.
+<a id="browser-selection"></a>
+<a id="setup"></a>
+## 사용 방식 선택
 
-**Configuration → Settings → Trade Cookies**에서 수동으로 입력합니다. 값은 저장 시 암호화되며(Windows DPAPI, 머신 바인딩), 앱 종료 시 자동으로 지워지는 `SecureString` 내 메모리에 보관됩니다.
+| 사용 방식 | 입력할 내용 |
+|---|---|
+| **브라우저 확장 프로그램** | 복사할 필요가 없습니다. 브라우저에서 거래 사이트에 로그인하세요. [Trade Bridge](Trade-Bridge-KO)를 참고하세요. |
+| **내장 (tls-client)** | **구성 → 거래 → 거래용 쿠키**에 **POESESSID**와 **cf_clearance**를 입력합니다. |
+| **원격 TLS 에이전트** | 같은 페이지에 **POESESSID**를 입력합니다. 이 모드에는 **cf_clearance**가 필요 없습니다. |
+| **TradeNode** | 웹 패널의 **Trade**에 해당 계정의 **POESESSID**를 입력합니다. [TradeNode 설정](wiki_ko#tradenode)을 참고하세요. |
 
-## 브라우저 선택
+<a id="how-to-get-them"></a>
+<a id="copy"></a>
+## 쿠키 복사와 입력
 
-거래 요청은 실제 브라우저로 위장하며, `cf_clearance`는 이를 발급한 정확히 그 브라우저에서만 작동합니다. **Google Chrome 또는 Firefox가 설치되어 있어야 합니다** — Trade Cookies 섹션 상단의 *Browser* 선택기에서 하나를 고르고, 항상 이 PC의 같은 브라우저에서 쿠키를 복사하세요. POE2Fixer는 거래 정체성을 선택한 브라우저의 설치된 버전에 자동으로 맞춥니다(다른 브라우저, 예를 들어 Edge의 쿠키는 거래 사이트 확인을 통과하지 못합니다).
+1. 데스크톱의 쿠키를 바꾸기 전에 실행 중인 거래를 중지합니다.
+2. 내장 데이터 소스는 **브라우저**에서 **Google Chrome** 또는 **Firefox**를 선택합니다. 이 PC의 동일한 브라우저에서 쿠키를 복사하세요.
+3. 브라우저에서 공식 Path of Exile 거래 사이트를 열고 로그인한 뒤 브라우저 확인 절차를 완료합니다.
+4. **F12**를 누릅니다. Chrome에서는 **Application → Cookies**, Firefox에서는 **Storage → Cookies**를 열고 거래 사이트 도메인을 선택합니다.
+5. **POESESSID**를 찾아 **Value**를 선택해 복사합니다. POEFixer의 **POESESSID** 입력란에 붙여 넣습니다. 쿠키 이름은 빼고 값만 복사하세요.
+6. 내장 데이터 소스는 **cf_clearance**도 같은 방법으로 복사합니다.
+7. 입력란 바깥을 클릭합니다. 변경 사항은 자동으로 저장됩니다. 눈 모양 버튼으로 입력한 내용을 확인할 수 있습니다.
 
-## 가져오는 방법
+데스크톱 쿠키 입력 양식에는 **Save**나 **Check cookies** 버튼이 없습니다. 거래 중이라 저장되지 않았다는 안내가 나오면 거래를 중지하고 저장 확인을 기다리세요.
 
-1. Google Chrome 또는 Firefox를 설치하고 *Browser* 선택기에서 같은 브라우저를 선택합니다.
-2. 해당 브라우저에서 `https://www.pathofexile.com/trade2/`을 열고 로그인합니다. Cloudflare 확인이 나타나면 완료하세요.
-3. **F12**를 눌러 DevTools를 엽니다 → **Application** 탭(Chrome) 또는 **Storage** 탭(Firefox) → **Cookies** → `pathofexile.com` 선택.
-4. `POESESSID` 행을 찾고 **Value**를 더블 클릭한 후 **Ctrl+C**를 누릅니다.
+<a id="korean-realm"></a>
+## 한국 렐름
 
-   *(Screenshot: POESESSID가 강조 표시된 DevTools)*
-5. POE2Fixer에서 Settings의 *POESESSID* 옆 📋 **Paste** 버튼을 클릭합니다.
-6. `cf_clearance`에 대해 반복한 후 **쿠키 확인**을 누릅니다.
+내장 데이터 소스에서 한국 거래 사이트가 POESESSID만으로는 거부한다면 **Full Cookie (Korean realm)**를 사용합니다. 브라우저 개발자 도구의 **Network**에서 한국 거래 사이트로 보낸 요청을 선택하고, **Request Headers → Cookie**를 이 입력란에 복사합니다. 이 칸에는 헤더 값 전체를 넣습니다.
 
-## 쿠키 확인
+<a id="checking-the-cookies"></a>
+<a id="when-to-refresh"></a>
+<a id="security"></a>
+<a id="help"></a>
+## 도움말
 
-**쿠키 확인** 버튼은 사용자의 쿠키로 거래 사이트를 로드하고 `POETOKEN`이 발급되는지 확인합니다:
+| 문제 | 해결 방법 |
+|---|---|
+| Trade Cookies 항목이 없음 | 데이터 소스를 확인하세요. Browser extension 모드는 브라우저에서 로그인하므로 이 항목을 숨깁니다. |
+| 거래 사이트가 세션을 거부하거나 **401**을 표시함 | 올바른 계정으로 다시 로그인하고 새 POESESSID를 복사하세요. |
+| 내장 거래에 **403** 또는 브라우저 확인이 표시됨 | 선택한 브라우저에서 사이트를 열어 확인 절차를 완료한 뒤 쿠키를 갱신하세요. |
+| 쿠키를 입력했지만 거래를 시작할 수 없음 | [거래 설정](wiki_ko#trade)과 계정 상태를 확인하세요. 쿠키가 캐릭터를 게임에 로그인시키지는 않습니다. |
 
-- **POETOKEN 수신됨** — 쿠키가 거래 사이트 확인을 완전히 통과했습니다. 이제 사용할 수 있습니다.
-- **POETOKEN 수신 안 됨** — 그래도 계속 진행할 수 있습니다(토큰은 선택 사항이며 거래는 토큰 없이도 작동합니다). 다만 거래에 문제가 생기면 선택한 브라우저에서 새 쿠키를 붙여넣고 다시 확인하세요.
-
-## 언제 새로고침해야 하는가
-
-- `POESESSID`는 브라우저에서 pathofexile.com에서 로그아웃하거나 몇 주 동안 비활성 상태가 된 후 만료됩니다. 거래가 HTTP 401로 작동을 멈춘 경우, 두 쿠키를 모두 새로 고치세요.
-- `cf_clearance`는 약 1시간 사용하지 않거나 Cloudflare가 다시 챌린지를 결정할 때 만료됩니다. 거래가 HTTP 403을 반환하면 `cf_clearance`를 새로 고치세요.
-
-## 보안
-
-- 단일 DPAPI 블롭으로 저장: `Configs/general/cookies.dat`. 파일은 다른 머신에서는 읽을 수 없습니다.
-- `config.json` 파일에는 쿠키가 **포함되지 않습니다**(평문 구성을 통한 유출을 피하기 위해 별도로 저장).
-- 설정 UI는 값을 다시 복사할 수 없습니다 — 마스킹된 표시는 텍스트 입력이 아닌 복사 불가능한 레이블을 사용합니다. 표시 버튼은 확인을 위해서만 그 자리에서 값을 보여줍니다.
-
-
----
-
-[← Home](Home)
+[사용 가이드로 돌아가기](wiki_ko) · [Trade Bridge](Trade-Bridge-KO) · [추가 도움말](wiki_ko#help)

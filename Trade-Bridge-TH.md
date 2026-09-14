@@ -1,236 +1,96 @@
-[← Home](Home)
-
----
-
 # Trade Bridge (ส่วนขยายเบราว์เซอร์)
 
-**Trade Bridge** ให้ส่วนขยายเบราว์เซอร์ทำงานทั้งหมดที่เกี่ยวกับเว็บเทรด (live search, การดึงข้อมูล, การ whisper) ในขณะที่ POEFixer ทำเฉพาะการซื้อในเกมเท่านั้น วิธีนี้ทำให้ทราฟฟิกของเว็บเทรดอยู่ภายในเซสชันเบราว์เซอร์จริงของคุณ — ไม่ต้องคัดลอก cookie ไม่ต้องยุ่งกับ `cf_clearance` — และเป็นรากฐานสำหรับโหมด "รัน POEFixer บนพีซีอีกเครื่อง" ในอนาคต
+[เลือกภาษา](Home) · [คู่มือใช้งาน](wiki_th) · [ตั้งค่าการค้า](wiki_th#trade)
 
-คุณสามารถใช้ **ส่วนขยายทางการแบบฟรี** หรือสร้าง **ส่วนขยายของคุณเอง** ตามโปรโตคอลที่ระบุไว้ด้านล่างนี้ก็ได้
+ส่วนขยาย Trade Bridge ฟรีใช้การเข้าสู่ระบบเว็บไซต์การค้าของเบราว์เซอร์เพื่อหาไอเทมและติดต่อผู้ขาย ส่วน POEFixer จัดการการซื้อ เปิด POEFixer และเบราว์เซอร์ค้างไว้บนคอมพิวเตอร์เครื่องเดียวกัน
 
-> Trade Bridge ต้องการให้ใบอนุญาต POEFixer ของคุณมีฟีเจอร์ **Trade** หากบนเซิร์ฟเวอร์ตั้งค่า Trade เป็นแบบเสียเงิน คุณต้องมีคีย์ที่ใช้ได้ หากเป็นแบบฟรี ใครก็ใช้ได้ เมื่อไม่มีสิทธิ์ บริดจ์จะตอบ `entitlement_required` และปฏิเสธการซื้อ
+คุณจัดการการค้นหา ตัวเลือกการซื้อ และบันทึกใน POEFixer โหมด **ส่วนขยายเบราว์เซอร์** ไม่ต้องคัดลอกคุกกี้ สิทธิ์ใช้งานต้องรวมฟีเจอร์การค้าที่คุณจะใช้
 
----
+[ติดตั้ง](#install) · [เชื่อมต่อ](#connect) · [ซื้อไอเทม](#use) · [เอเจนต์ระยะไกล](#remote-agent) · [ช่วยเหลือ](#help)
 
-## 1. มันทำงานอย่างไร
+<a id="1-how-it-works"></a>
+<a id="2-install-the-extension"></a>
+<a id="install"></a>
+## ติดตั้งส่วนขยาย
 
-```
-Browser extension                         POEFixer
-  live-search WebSocket  ─┐
-  fetch item details      │  ws://127.0.0.1:PORT   in-game buying:
-  whisper (teleport)      ├─────────────────────►  wait teleport → click → verify
-  (Force teleport,        │   buy_request           → auto-stash → /hideout
-   In-demand retry,       │ ◄─────────────────────  → report result
-   Rate limiting)        ─┘   buy_result
-```
+เลือกขั้นตอนสำหรับเบราว์เซอร์ของคุณ ส่วนขยายรวมมากับ POEFixer แล้ว
 
-- **ส่วนขยาย** เป็นเจ้าของทุกอย่างที่แตะต้องเว็บเทรด
-- **POEFixer** เป็นเจ้าของทุกอย่างในไคลเอนต์เกม และเปิดเซิร์ฟเวอร์ WebSocket ภายในเครื่อง (**Trade Bridge**) ที่ส่วนขยายเชื่อมต่อเข้ามา
-- ในโหมดนี้ `tls-client` ที่มีอยู่ในตัวของ POEFixer จะไม่ถูกใช้ และตัวควบคุมเว็บเทรด (Connections, Trade Cookies, Force teleport, In-demand, Rate limiting) จะย้ายเข้าไปอยู่ในส่วนขยาย และถูกซ่อน/ปิดใช้งานใน POEFixer
+<a id="chrome--edge"></a>
+<a id="chrome-edge"></a>
+### Chrome หรือ Edge
 
----
+1. ใน POEFixer เปิด **การกำหนดค่า → การค้า** แล้วเลือก **ส่วนขยายเบราว์เซอร์** ใน **แหล่งข้อมูลการค้า**
+2. คลิก **ช่วยติดตั้ง…** ปุ่มนี้จะคัดลอกเส้นทางโฟลเดอร์ส่วนขยายไปยังคลิปบอร์ดและเปิดคู่มือนี้
+3. เปิด `chrome://extensions` ใน Chrome หรือ `edge://extensions` ใน Edge
+4. เปิด **Developer mode**
+5. คลิก **Load unpacked** วางเส้นทางโฟลเดอร์ที่คัดลอกไว้แล้วเลือกโฟลเดอร์นั้น
 
-## 2. ติดตั้งส่วนขยาย
+หากติดตั้งเอง ให้แตกไฟล์ `Resources\extension\poefixer-extension-chrome.zip` จากโฟลเดอร์ POEFixer ในขั้นตอนที่ 5 ให้เลือกโฟลเดอร์ที่แตกแล้วซึ่งมี `manifest.json`
 
-<!-- screenshot placeholder -->
+หลังอัปเดต POEFixer เปิดหน้าส่วนขยายของเบราว์เซอร์แล้วคลิก **Reload** ที่ Trade Bridge หากติดตั้งจาก ZIP ให้แตกไฟล์ชุดใหม่ก่อน
 
-ส่วนขยาย **มาพร้อมกับ POEFixer ในตัว** ในโฟลเดอร์ POEFixer ของคุณ ให้เปิด `Resources\extension\`:
-
-```
-<POEFixer folder>\Resources\extension\
-  ├─ poefixer-extension-chrome.zip     ← Chrome / Edge
-  ├─ poefixer-extension-firefox.zip    ← Firefox
-  └─ chrome\                            ← unpacked copy used by the "Assisted install" button
-```
-
-> การติดตั้งแบบเงียบในคลิกเดียวอย่างสมบูรณ์เป็นไปไม่ได้ — เบราว์เซอร์จงใจบล็อกการติดตั้งส่วนขยายแบบอัตโนมัติ คุณต้องแตกไฟล์สำหรับเบราว์เซอร์ของคุณและโหลดมันหนึ่งครั้ง ปุ่ม **Assisted install…** ของ POEFixer (Configuration → Trade) จะทำส่วนของ Chrome/Edge ให้คุณ โดยจะคัดลอกพาธของโฟลเดอร์ `chrome\` ที่แตกไฟล์แล้วไปยังคลิปบอร์ดและเปิดคู่มือนี้ขึ้นมา เพื่อให้คุณข้ามขั้นตอนการแตกไฟล์ได้
-
-### Chrome / Edge
-1. **แตกไฟล์** `Resources\extension\poefixer-extension-chrome.zip` ไปยังโฟลเดอร์ใดก็ได้ (ให้ `manifest.json` อยู่ที่ระดับบนสุดของโฟลเดอร์) *หรือ* คลิก **Assisted install…** ใน POEFixer แล้วใช้พาธที่คัดลอกมา — จากนั้นข้ามไปขั้นตอนที่ 4
-2. เปิด `chrome://extensions` (Edge: `edge://extensions`)
-3. เปิดใช้งาน **Developer mode** (มุมขวาบน)
-4. คลิก **Load unpacked** แล้วเลือกโฟลเดอร์นั้น (หรือวางพาธจาก Assisted install)
-5. ไอคอนส่วนขยายจะปรากฏบนแถบเครื่องมือ และจะยังคงโหลดอยู่หลังการรีสตาร์ท
-
-<!-- screenshot placeholder -->
-
-> หลังจากอัปเดต POEFixer ส่วนขยายที่มาในตัวจะถูกรีเฟรช — เปิด `chrome://extensions` แล้วคลิก **Reload** บนการ์ดของส่วนขยายเพื่อรับเวอร์ชันใหม่ (หรือแตกไฟล์ใหม่แล้ว Load unpacked)
-
+<a id="firefox"></a>
 ### Firefox
-Firefox รุ่น release จะติดตั้งเฉพาะส่วนขยายที่เซ็นโดย Mozilla เท่านั้น ดังนั้นให้ใช้การโหลดแบบชั่วคราว:
-1. **แตกไฟล์** `Resources\extension\poefixer-extension-firefox.zip` ไปยังโฟลเดอร์ใดก็ได้
-2. เปิด `about:debugging#/runtime/this-firefox`
-3. คลิก **Load Temporary Add-on…** แล้วเลือก `manifest.json` จากโฟลเดอร์ที่แตกไฟล์แล้ว
-4. มันจะยังคงโหลดอยู่จนกว่าคุณจะรีสตาร์ท Firefox (ทำซ้ำหลังการรีสตาร์ท)
-- **แบบถาวร:** ติดตั้งไฟล์ `.xpi` ที่เซ็นโดย Mozilla/AMO โดยเปิดมันใน Firefox และยืนยันคำขอสิทธิ์
 
-### จากนั้นเชื่อมต่อ
-1. ใน POEFixer: **Configuration → Trade → Trade data source → Browser extension** จดค่า **Port** เอาไว้ (ค่าเริ่มต้น `47362`) แล้วคลิก **Start bridge**
-2. ในป็อปอัปของส่วนขยาย ให้ตั้งค่า **Port เดียวกัน** — มันควรแสดง **Host: connected** และสถานะใน POEFixer จะเปลี่ยนเป็น **สีเขียว** พร้อมแสดงชื่อและเวอร์ชันจริงของส่วนขยาย เช่น **"Extension connected (PoeFixerExt/1.1.2)"** (เวอร์ชันมาจากไฟล์ manifest ของส่วนขยาย — ส่วนขยายที่ล้าสมัยจะถูกแจ้งเตือนตรงนี้)
-3. ล็อกอินเข้าเว็บเทรดในเบราว์เซอร์นั้น จากนั้นเพิ่ม Trade Links ของคุณแล้วกด **Play** (ดู §3)
+1. แตกไฟล์ `Resources\extension\poefixer-extension-firefox.zip` จากโฟลเดอร์ POEFixer
+2. เปิด `about:debugging#/runtime/this-firefox` ใน Firefox
+3. คลิก **Load Temporary Add-on…** แล้วเลือก `manifest.json` ในโฟลเดอร์ที่แตกไว้
+4. ทำซ้ำหลังเปิด Firefox ใหม่ เพราะส่วนเสริมชั่วคราวจะไม่คงการติดตั้งไว้
 
----
+การติดตั้ง Firefox แบบถาวรต้องใช้ส่วนเสริมที่ Mozilla ลงนาม ZIP ที่ให้มาจะใช้ขั้นตอนติดตั้งชั่วคราวด้านบน
 
-## 3. การใช้งาน
+<a id="then-connect"></a>
+<a id="connect"></a>
+## เชื่อมต่อกับ POEFixer
 
-ทุกอย่างควบคุมจาก **POEFixer** — ป็อปอัปของส่วนขยายตั้งได้แค่ **Port** ของการเชื่อมต่อเท่านั้น
+1. ตั้ง **การกำหนดค่า → การค้า → แหล่งข้อมูลการค้า** เป็น **ส่วนขยายเบราว์เซอร์** ไว้
+2. จดค่า **Port** ค่าเริ่มต้นคือ **47362** หากบริดจ์หยุดอยู่ ให้คลิก **เริ่มบริดจ์**
+3. เปิดป๊อปอัปส่วนขยายในเบราว์เซอร์ ใส่ **Port** เดียวกันแล้วคลิก **Save**
+4. ตรวจสอบว่าป๊อปอัปแสดง **Host: connected**
+5. เข้าสู่ระบบเว็บไซต์การค้าอย่างเป็นทางการในเบราว์เซอร์นั้นด้วยบัญชีที่จะใช้ซื้อขาย
 
-1. ใน POEFixer: Configuration → Trade → Data source = **Browser extension** ตั้งค่า **Port** คลิก **Start bridge**
-2. ในป็อปอัปของส่วนขยาย ยืนยัน **Host: connected** และ **Port** เดียวกัน
-3. ล็อกอินเข้าเว็บเทรดในเบราว์เซอร์เดียวกัน
-4. ใน **Trade Links** (แท็บ Connections) ของ POEFixer ให้เพิ่ม URL การค้นหา trade2 ของคุณแล้วกด **Play** — การค้นหาจะถูกส่งไปยังส่วนขยายและทำงานที่นั่น **Stop** จะลบมันออก
-5. ตั้งค่าพฤติกรรมใน POEFixer (Configuration → Trade): **Force teleport**, **Item is in demand → teleport anyway**, **Rate limiting** — POEFixer จะส่งค่าเหล่านี้ไปยังส่วนขยาย ซึ่งทำหน้าที่แค่ปฏิบัติตาม
-6. เมื่อมีรายการที่ตรงกัน ส่วนขยายจะ whisper และ POEFixer จะซื้อในเกม **กิจกรรมทั้งหมดของส่วนขยายจะปรากฏใน Logs ของ POEFixer** (หมวด *Trade*)
+สำหรับ **Memory** หรือ **WGC** ต้องเปิดเกมค้างไว้ ส่วน [Packages](wiki_th#packages) ให้เข้าสู่ระบบผ่าน POEFixer โดยปิดตัวเกมได้
 
-> **ฟีดสดที่เชื่อถือได้ (อัตโนมัติ):** สำหรับการค้นหาที่ใช้งานอยู่แต่ละรายการ ส่วนขยายจะ **เปิดแท็บพื้นหลังที่ปักหมุดไว้** ไปยังหน้าเทรดและเชื่อมต่อ live WebSocket *ภายในหน้านั้น* (Origin ที่ถูกต้อง + cookie เซสชันของคุณ — เหมือนกับที่เว็บไซต์ทำเอง) เพียงแค่คงสถานะล็อกอินในเว็บเทรดไว้ คุณไม่ต้องเปิด Live Search เอง Trade Link จะแสดง **Connecting…** จนกว่า live WS จะพร้อม จากนั้นจึงเป็น **Live** การปิดแท็บที่ปักหมุดนั้นจะหยุดการค้นหา
+<a id="3-use-it"></a>
+<a id="use"></a>
+## ค้นหาและซื้อไอเทม
 
-> **Manual Buy (ซื้อการค้นหาแบบเหมาทันที):** แทนที่จะรอรายการสด ให้กดไอคอน **Shopping Cart** บน Trade Link ใดก็ได้เพื่อซื้อแบบเหมาทันที ส่วนขยายจะดึงรายการที่ตรงและถูกที่สุดสำหรับการค้นหานั้น (ไม่เกิน **item count** ที่คุณตั้งไว้ โดยเคารพ **currency filters** ของลิงก์นั้น) จัดกลุ่มตามผู้ขาย และ whisper + ซื้อแต่ละกลุ่มผ่าน POEFixer — โดยใช้ **spend limits** และ **auto-stash** เดียวกัน พร้อมการกลับ hideout เพียงครั้งเดียวในตอนท้าย Manual Buy และ live search (**Play**) ใช้ร่วมกันไม่ได้: หยุด live search ของคุณก่อนเริ่ม Manual Buy และในทางกลับกันด้วย ปุ่มรถเข็นจะเปิดใช้งานได้เฉพาะตอนที่ส่วนขยายเชื่อมต่ออยู่เท่านั้น
+1. สร้างการค้นหาในเว็บไซต์การค้าอย่างเป็นทางการให้ตรงเกมและลีก กำหนดราคาที่ยินดีจ่ายแล้วคัดลอก URL การค้นหา
+2. เปิด **ลิงก์การค้า** ใน POEFixer แล้วกด **+** เหนือรายการค้นหา วางที่อยู่ กรอกชื่อ และกด **ติดตาม URL**
+3. ตรวจสอบตัวกรองเงินตราของรายการนั้นและ[วงเงินใช้จ่าย](wiki_th#spend-limit)
+4. กด **Play** ของรายการเพื่อเริ่มซื้อไอเทมที่ลงขายใหม่และตรงเงื่อนไข กด **Stop** เพื่อหยุดรายการนั้น
 
----
+ส่วนขยายเปิดแท็บเบื้องหลังที่ปักหมุดสำหรับแต่ละการค้นหาที่ทำงาน เปิดแท็บเหล่านี้ค้างไว้และอย่าออกจากระบบ ไม่ต้องเริ่ม Live Search เองในเบราว์เซอร์ ดูสถานะรายการค้นหาใน POEFixer เพื่อทราบว่าพร้อมแล้วหรือยัง
 
-## 4. สร้างส่วนขยายของคุณเอง — Trade Bridge API (PTBP)
+หากจะซื้อรายการขายที่มีอยู่ ให้หยุดการค้นหาแบบสดแล้วคลิก**รถเข็น**ของรายการ เลือกจำนวนหรือ **ซื้อทั้งหมดที่รายการ** ไม่สามารถใช้ Manual Buy และการค้นหาแบบสดพร้อมกันได้ ดูผลใน **บันทึกการค้า**
 
-โปรโตคอลนี้เป็น JSON ธรรมดาผ่าน WebSocket ใครก็สามารถนำไปใช้ได้ POEFixer เป็นโฮสต์ของเซิร์ฟเวอร์ **ไคลเอนต์ของคุณเชื่อมต่อไปยัง `ws://127.0.0.1:<port>`** (ค่าเริ่มต้น `47362` ตั้งค่าได้ใน Settings)
+<a id="packages-multi-item-seller-batches"></a>
+ตั้งค่าตัวเลือกการซื้อใน **การกำหนดค่า → การค้า** โดยใช้การตั้งค่า [Auto-Stash](wiki_th#auto-stash) ชุดเดียวกัน ใน Packages อาจซื้อไอเทมที่ตรงเงื่อนไขหลายชิ้นจากผู้ขายเดียวกันในการเข้าพบครั้งเดียว หากผลเป็น **Unknown** ให้ตรวจสอบก่อนลองซื้อไอเทมนั้นซ้ำ
 
-> โฮสต์จะดำเนินการซื้อเฉพาะเมื่อใบอนุญาตของคุณมี entitlement **Trade** เท่านั้น มิฉะนั้นคุณจะได้รับ `{"type":"error","code":"entitlement_required"}` (รายละเอียดการยืนยันตัวตนจงใจไม่ระบุไว้)
+<a id="remote-agent"></a>
+## ตัวเลือกเสริม: Remote TLS agent
 
-### 4.1 Handshake
-ส่ง `hello` ก่อน จากนั้นโฮสต์จะตอบ `welcome`
-```jsonc
-// client → host
-{ "type":"hello", "proto":1, "client":"MyExtension/1.0", "version":"1.1.0", "token":"<optional>" }
-// host → client
-{ "type":"welcome", "proto":1, "host":"POEFixer", "allowed":true, "paid":false, "ready":false }
-```
-- `version` คือเวอร์ชันจากไฟล์ manifest ของส่วนขยาย (สตริง semver เช่น `"1.1.0"`) หากส่วนขยายของคุณเก่ากว่าเวอร์ชันที่ POEFixer คาดหวัง มันจะตรวจพบความไม่ตรงกัน ระงับ live search และปิดการซื้อจนกว่าคุณจะติดตั้งส่วนขยายเวอร์ชันล่าสุดใหม่ POEFixer จะแสดงคำเตือนใน **Settings → Trade** การพยายามซื้อขณะที่ส่วนขยายล้าสมัยจะได้รับ `{"type":"error","code":"outdated_extension"}`
-- `allowed:false` → ไม่มีสิทธิ์ (ให้ถือว่า "ต้องซื้อคีย์") โฮสต์จะปฏิเสธการซื้อด้วย `entitlement_required`
-- `token` จำเป็นเฉพาะเมื่อผู้ใช้เปิดใช้ pairing token ใน POEFixer เท่านั้น (ปิดไว้โดยค่าเริ่มต้น)
+เป็นแหล่งข้อมูลแยกสำหรับผู้ที่มีโฮสต์ Linux ของตัวเอง POEFixer บนพีซีต้องทำงานต่อ หากต้องการซื้อขายขณะปิดพีซี ดู [TradeNode](wiki_th#tradenode)
 
-หลังจาก `welcome` (และทุกครั้งที่ผู้ใช้เปลี่ยนแปลงอะไรก็ตามใน POEFixer) โฮสต์จะส่งข้อความ **`config`** มา โปรแกรมเป็นจุดควบคุมเพียงจุดเดียว ดังนั้นส่วนขยายของคุณต้องมอนิเตอร์เฉพาะการค้นหาเหล่านี้และปฏิบัติตาม behavior นี้:
-```jsonc
-// host → client
-{ "type":"config",
-  "behavior":{ "forceTeleport":false, "inDemandRetry":true, "rateLimit":true },
-  "searches":[ { "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" } ] }
-```
+1. เลือก **เอเจนต์ TLS ระยะไกล** ใน **การกำหนดค่า → การค้า** ทำตามขั้นตอนติดตั้งที่แสดงในหน้านั้นบนโฮสต์ Linux ของคุณ
+2. กรอกโฮสต์ใน **ที่อยู่ของเอเจนต์** ใช้ `host` หรือ `host:port` พอร์ตเริ่มต้นคือ **47362** ต้องเข้าถึงพอร์ตนี้ได้ผ่านไฟร์วอลล์ของโฮสต์และของผู้ให้บริการโฮสต์
+3. กด **สร้าง** คัดลอก **รหัสการจับคู่** แล้ววางรหัสครบทั้งหมดในช่องจับคู่ของตัวติดตั้ง
+4. กรอก **POESESSID** ใน **คุกกี้สำหรับเทรด** บนหน้าเดียวกัน ดู[คุกกี้การค้า](Trade-Cookies-TH)
+5. คลิก **เริ่มบริดจ์** แล้วรอ **เอเจนต์เชื่อมต่อแล้ว**
 
-### 4.2 ความพร้อม (Readiness) — **whisper only when ready**
-โฮสต์จะส่ง `status` เป็นระยะ:
-```jsonc
-{ "type":"status", "ready":true, "inGame":true, "attached":true, "busy":false }
-```
-**คุณต้อง whisper/teleport เฉพาะเมื่อ `status.ready === true` ล่าสุดเท่านั้น** `ready = entitled && attached && in-game && !busy` การ whisper ขณะที่ยังไม่ ready จะเทเลพอร์ตตัวละครไปโดยไม่มีผู้ซื้อขับเคลื่อนการเทรด
+หลังเปลี่ยนที่อยู่หรือคีย์จับคู่ ให้ใช้ **นำไปใช้** เพื่อเชื่อมต่อใหม่ คีย์ใหม่ต้องกรอกบนโฮสต์ด้วย `pfx pair` ด้วย ใช้ `pfx update` เมื่อ POEFixer แจ้งว่าเอเจนต์เก่า หนึ่งเอเจนต์รองรับ POEFixer ได้ครั้งละหนึ่งตัวเท่านั้น Remote TLS agent ไม่รองรับภูมิภาคเกาหลี
 
-### 4.3 ขั้นตอนการซื้อ (Buy flow)
-หลังจาก whisper ของคุณสำเร็จ (ตัวละครกำลังเทเลพอร์ต) ให้ส่ง `buy_request`:
-```jsonc
-// client → host
-{ "type":"buy_request", "id":"r-42", "seq":7,
-  "group":{
-    "searchId":"…", "groupId":"g-9", "isLastGroup":true,
-    "items":[ {
-      "itemId":"...", "stashX":3, "stashY":1, "w":1, "h":1,
-      "currency":"chaos", "amount":50,
-      "seller":"AccountName", "stashName":"~price 50 chaos",
-      "name":"...", "typeLine":"...", "baseType":"...", "rarity":"Rare",
-      "iconUrl":"https://...", "ilvl":82, "corrupted":false, "identified":true,
-      "explicitMods":[ "..." ], "implicitMods":[ "..." ],
-      "league":"Standard", "realm":"poe2",
-      "hideoutToken":"...", "indexedTime":"..."
-    } ] } }
-```
-โฮสต์จะ ack มัน อาจส่ง progress ออกมา จากนั้นจึงส่งผลลัพธ์เพียงครั้งเดียว:
-```jsonc
-{ "type":"ack", "ackSeq":7 }
-{ "type":"buy_progress", "id":"r-42", "phase":"teleporting" }
-{ "type":"buy_result", "id":"r-42", "seq":11,
-  "items":[ { "itemId":"...", "ok":true, "reason":"verified" } ],
-  "summary":{ "bought":1, "failed":0 } }
-```
-- `group.searchId` คือการค้นหาที่รายการนั้นมาจาก โฮสต์ใช้มันเพื่อผูกการซื้อเข้ากับ Trade Link ที่ถูกต้อง (หากละไว้จะ fall back ไปยังการค้นหาที่ใช้งานอยู่อันแรก) ให้ส่งมันเพื่อให้พฤติกรรมแบบหลายการค้นหาถูกต้อง
-- `stashX/stashY` คือพิกัดของไอเทมในร้านของผู้ขาย `w/h` คือขนาดของมัน — ค่าเหล่านี้ขับเคลื่อนการคลิกในเกม
-- ราคาส่งได้ทั้งแบบแบน (`currency`/`amount` ตามด้านบน) หรือแบบซ้อน (`"price":{"currency","amount"}`) — โฮสต์รับทั้งสองแบบ
-- `hideoutToken` ถูกส่งมาเพื่อการบันทึก log เท่านั้น (คุณใช้มัน whisper ไปแล้ว)
-- คุณ **ต้อง ack** ทุก `buy_result`: ส่ง `{"type":"ack","ackSeq":<buy_result.seq>}`
+<a id="5-troubleshooting"></a>
+<a id="help"></a>
+## ช่วยเหลือ
 
-### 4.4 เหตุการณ์ในช่วง whisper + logs (ext → host)
-ผลลัพธ์ในช่วง whisper (เพื่อให้ logs ของ POEFixer สมบูรณ์):
-```jsonc
-{ "type":"trade_event", "seq":8, "stage":"whisper", "outcome":"in_demand", "itemId":"...", "detail":"" }
-// outcome ∈ in_demand | whisper_failed | teleport_failed | fetch_error
-```
+| สิ่งที่พบ | วิธีแก้ |
+|---|---|
+| **Host: disconnected** | เปิด POEFixer ค้างไว้ เริ่มบริดจ์ และตั้ง Port ในแอปกับป๊อปอัปให้ตรงกัน |
+| ส่วนขยายเชื่อมต่อแล้วแต่ซื้อไม่ได้ | ตรวจสอบสถานะบัญชีและเกม รวมทั้งข้อความใน POEFixer สำหรับ Packages ให้เข้าสู่ระบบและเลือกตัวละครให้เสร็จ |
+| การค้นหาไม่เข้าสู่สถานะพร้อม | เปิดแท็บที่ปักหมุด ตรวจสอบว่าเข้าสู่ระบบเว็บไซต์การค้าแล้ว และทำขั้นตอนตรวจสอบเบราว์เซอร์ให้เสร็จ |
+| ส่วนขยายเบราว์เซอร์เก่า | อัปเดต POEFixer แล้วโหลดส่วนขยายใหม่ |
+| พอร์ตถูกใช้อยู่ | เลือก Port อื่นใน POEFixer และป๊อปอัป แล้วเริ่มบริดจ์ใหม่ |
+| เอเจนต์เชื่อมต่อไม่ได้ | ตรวจสอบที่อยู่ บริการ และไฟร์วอลล์ทั้งสองฝั่ง หากการจับคู่ถูกปฏิเสธ ให้กรอกรหัสจับคู่ใหม่บนโฮสต์ |
 
-> `trade_event` อาจมีอ็อบเจกต์ **`item`** แบบเต็มมาด้วย (ฟิลด์เดียวกับไอเทมใน `buy_request`) **`teleport_failed`** = รายการของผู้ขายยังคง *in demand* แม้หลังจากบังคับ whisper ซ้ำแล้ว เมื่อส่งมาพร้อม `item` POEFixer จะบันทึกมันใน **Trade Logs** ในฐานะ *Teleport Fail* ส่วน `fetch_error` / `whisper_failed` / `in_demand` เป็นข้อมูลทั่วไปและจะไปอยู่ใน Logs ทั่วไป (หมวด *Trade*)
-
-ส่งต่อกิจกรรมของคุณไปยัง log ของ POEFixer (แนะนำ — log ทั้งหมดของส่วนขยายควรปรากฏในโปรแกรม):
-```jsonc
-{ "type":"log", "level":"info", "message":"…" }   // shown in POEFixer Logs (category Trade)
-```
-รายงานสถานะ live-WS ของการค้นหาแต่ละอันเพื่อให้ Trade Link ของ POEFixer แสดง **Connecting…/Live**:
-```jsonc
-{ "type":"search_status", "searchId":"…", "state":"connected" }   // state ∈ connected | closed | error
-```
-
-### 4.5 Manual buy (host-driven bulk buy)
-
-เมื่อผู้ใช้คลิก **Manual Buy** (ไอคอนรถเข็น) บน Trade Link โฮสต์จะส่ง `manual_buy` ส่วนขยายของคุณจะทำการซื้อแบบเหมาครั้งเดียวสำหรับการค้นหานั้น และรายงาน lifecycle/progress ด้วย `manual_buy_status` การซื้อต่อผู้ขายแต่ละรายใช้ขั้นตอน `buy_request` ปกติ (§4.3) ด้วย `isLastGroup:false` โฮสต์จะส่ง `/hideout` ครั้งสุดท้ายเมื่อได้รับ `state:"done"`
-
-```jsonc
-// host → client: start a one-shot bulk buy of one saved search
-{ "type":"manual_buy", "id":"mb-…", "seq":12,
-  "search":{ "realm":"poe2", "league":"Standard", "searchId":"…", "note":"…" },
-  "itemCount":10,                               // 0 = all results
-  "filters":{ "chaos":{ "min":0, "max":0 } } }  // currency → {min,max}; 0 = unbounded
-// host → client: cancel an in-progress bulk buy
-{ "type":"manual_buy_cancel", "id":"mb-…", "seq":13 }
-// client → host: lifecycle + progress (ack-tracked like trade_event)
-{ "type":"manual_buy_status", "id":"mb-…", "seq":4,
-  "state":"started|progress|done|cancelled|error",
-  "processed":3, "bought":2, "failed":1, "total":10, "detail":"" }
-```
-- รีโซลฟ์การค้นหา ดึงรายการที่ตรงและถูกที่สุด ใช้ `filters` จำกัดที่ `itemCount` (0 = ทั้งหมด) จัดกลุ่มตามผู้ขาย แล้วซื้อแต่ละกลุ่มผ่าน `buy_request` (`isLastGroup:false`)
-- ส่ง `manual_buy_status` `started` ที่จุดเริ่มต้น `progress` เมื่อแต่ละกลุ่มเสร็จสิ้น และส่ง terminal `done` / `cancelled` / `error` เพียงหนึ่งเดียวเท่านั้น
-
-### 4.6 ความน่าเชื่อถือ (Reliability)
-- `buy_request` และ `trade_event` มี `seq` ที่เพิ่มขึ้นเรื่อย ๆ โฮสต์จะ ack มัน เก็บเฟรมที่ยังไม่ได้ ack ไว้และ **ส่งซ้ำเมื่อ reconnect** (เรียงตาม `seq`)
-- `buy_request.id` คือ **idempotency key** — id ที่ส่งซ้ำจะคืน `buy_result` ที่บันทึกไว้ (หรือ `error: duplicate` ขณะที่ยังดำเนินการอยู่) ใช้ id ที่เสถียรและไม่ซ้ำต่อการซื้อแต่ละครั้ง
-- `buy_result` มี `seq` ที่ **คุณ** เป็นผู้ ack
-
-### 4.7 ข้อผิดพลาด (Errors)
-```jsonc
-{ "type":"error", "code":"entitlement_required|not_in_game|busy|duplicate|bad_request|unauthorized|proto_unsupported|outdated_extension", "id":"r-42", "detail":"..." }
-```
-
-### 4.8 ไคลเอนต์ขั้นต่ำ (JavaScript)
-```js
-const ws = new WebSocket("ws://127.0.0.1:47362");
-let ready = false, seq = 0, behavior = {}, searches = [];
-const log = (message) => ws.send(JSON.stringify({ type:"log", level:"info", message }));
-ws.onopen = () => ws.send(JSON.stringify({ type:"hello", proto:1, client:"MyExt/1.0", version:"1.1.0" }));
-ws.onmessage = (e) => {
-  const m = JSON.parse(e.data);
-  if (m.type === "welcome" && !m.allowed) console.warn("Trade entitlement required");
-  if (m.type === "config") { behavior = m.behavior; searches = m.searches; } // program controls you
-  if (m.type === "status")  ready = m.ready;
-  if (m.type === "buy_result") ws.send(JSON.stringify({ type:"ack", ackSeq:m.seq }));
-};
-// monitor `searches`, obey `behavior`; after YOUR whisper succeeds and ready === true:
-function buy(items) {
-  ws.send(JSON.stringify({ type:"buy_request", id:"r-"+Date.now(), seq:++seq,
-    group:{ groupId:"g", isLastGroup:true, items } }));
-}
-```
-
----
-
-## 5. การแก้ไขปัญหา
-- **Host: disconnected** — POEFixer ไม่ได้รัน บริดจ์ยังไม่ได้เริ่ม หรือพอร์ตผิด เริ่มบริดจ์ใน Settings → Trade แล้วตั้งพอร์ตในป็อปอัปให้ตรงกัน
-- **`entitlement_required`** — ใบอนุญาตของคุณไม่มีฟีเจอร์ Trade (เป็นแบบเสียเงินบนเซิร์ฟเวอร์)
-- **`not_in_game`** — POEFixer ยังไม่ได้ attach/ยังไม่อยู่ในเกม รอ `status.ready`
-- **Live search ไม่ทำงานเลย** — ตรวจสอบให้แน่ใจว่าคุณล็อกอินเข้าเว็บเทรดในเบราว์เซอร์เดียวกัน ส่วนขยายจะเปิดแท็บพื้นหลังที่ปักหมุดของตัวเองต่อการค้นหาแต่ละอันโดยอัตโนมัติ และรัน live WebSocket ภายในหน้านั้น Trade Link จะแสดง **Connecting…** จากนั้นจึงเป็น **Live** หากมันค้างอยู่ที่ Connecting… ให้เปิดแท็บที่ปักหมุดเพื่อตรวจสอบว่าคุณล็อกอินอยู่
-- **Port in use** — เปลี่ยนพอร์ตใน Settings → Trade และในป็อปอัป จากนั้นรีสตาร์ทบริดจ์
-
-
----
-
-[← Home](Home)
+[กลับไปคู่มือใช้งาน](wiki_th) · [คุกกี้การค้า](Trade-Cookies-TH) · [ความช่วยเหลือเพิ่มเติม](wiki_th#help)

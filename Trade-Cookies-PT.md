@@ -1,50 +1,52 @@
-[← Home](Home)
+# Cookies de comércio
 
----
+[Todos os idiomas](Home) · [Guia do usuário](wiki_pt) · [Configurar o comércio](wiki_pt#trade)
 
-# Cookies de Trade
+Os cookies permitem que o POEFixer use seu login no site de comércio. Copie-os da mesma conta do jogo que usará para negociar. Mantenha os valores em sigilo.
 
-POE2Fixer precisa de dois cookies da sua sessão do navegador `pathofexile.com` para fazer requisições de trade em seu nome:
+[Escolher a opção](#setup) · [Copiar cookies](#copy) · [Reino coreano](#korean-realm) · [Ajuda](#help)
 
-- `POESESSID` — seu token de sessão autenticada.
-- `cf_clearance` — cookie de liberação anti-bot do Cloudflare.
+<a id="browser-selection"></a>
+<a id="setup"></a>
+## Escolha sua opção
 
-Estes são inseridos manualmente em **Configuration → Settings → Trade Cookies**. Os valores são criptografados em repouso (Windows DPAPI, vinculado à máquina) e mantidos em memória dentro de um `SecureString` que se limpa na saída do app.
+| Sua opção | O que inserir |
+|---|---|
+| **Extensão do navegador** | Não precisa copiar. Entre no site de comércio pelo navegador. Veja [Trade Bridge](Trade-Bridge-PT). |
+| **Integrado (tls-client)** | **POESESSID** e **cf_clearance**, em **Configuração → Comércio → Cookies de Trade**. |
+| **Agente TLS remoto** | **POESESSID** na mesma página. Esse modo não precisa de **cf_clearance**. |
+| **TradeNode** | **POESESSID** dessa conta na seção **Trade** do painel web. Veja [a configuração do TradeNode](wiki_pt#tradenode). |
 
-## Seleção de navegador
+<a id="how-to-get-them"></a>
+<a id="copy"></a>
+## Copie e insira os cookies
 
-As requisições de trade se passam por um navegador real, e o `cf_clearance` só funciona junto com o navegador exato que o emitiu. **O Google Chrome ou o Firefox precisa estar instalado** — escolha um no seletor *Browser* no topo da seção Trade Cookies e sempre copie os cookies do mesmo navegador neste PC. O POE2Fixer ajusta automaticamente sua identidade de trade à versão instalada do navegador selecionado (cookies de qualquer outro navegador, por exemplo o Edge, não passarão na verificação do site de trade).
+1. Pare o comércio ativo antes de mudar os cookies no programa do computador.
+2. Para a fonte integrada, selecione **Google Chrome** ou **Firefox** em **Navegador**. Copie os cookies desse mesmo navegador no PC.
+3. Abra o site oficial de comércio do Path of Exile no navegador, entre na conta e conclua as verificações do navegador.
+4. Pressione **F12**. No Chrome, abra **Application → Cookies**. No Firefox, abra **Storage → Cookies**. Selecione o domínio do site de comércio.
+5. Encontre **POESESSID**, selecione seu **Value** e copie. Cole o valor no campo **POESESSID** do POEFixer. Copie apenas o valor, sem o nome do cookie.
+6. Para a fonte integrada, repita com **cf_clearance**.
+7. Clique fora do campo. As alterações são salvas automaticamente. Use o botão de olho para conferir o que digitou.
 
-## Como obtê-los
+O formulário de cookies do programa não tem botões **Save** ou **Check cookies**. Se ele informar que uma alteração não foi salva porque o comércio está ativo, pare o comércio e aguarde a confirmação.
 
-1. Instale o Google Chrome ou o Firefox e selecione o mesmo navegador no seletor *Browser*.
-2. Abra `https://www.pathofexile.com/trade2/` nesse navegador e faça login. Complete a verificação do Cloudflare se aparecer.
-3. Pressione **F12** para abrir o DevTools → aba **Application** (Chrome) ou aba **Storage** (Firefox) → **Cookies** → selecione `pathofexile.com`.
-4. Encontre a linha `POESESSID`, dê duplo clique em seu **Value**, pressione **Ctrl+C**.
+<a id="korean-realm"></a>
+## Reino coreano
 
-   *(Screenshot: DevTools mostrando POESESSID destacado)*
-5. No POE2Fixer, clique no botão 📋 **Paste** ao lado de *POESESSID* em Settings.
-6. Repita para `cf_clearance`, depois pressione **Verificar cookies**.
+Para a fonte integrada, use **Full Cookie (Korean realm)** se o site coreano recusar apenas o POESESSID. Nas ferramentas de desenvolvedor do navegador, abra **Network**, selecione uma requisição ao site coreano e copie **Request Headers → Cookie** para esse campo. Ele recebe o valor completo do cabeçalho.
 
-## Verificação dos cookies
+<a id="checking-the-cookies"></a>
+<a id="when-to-refresh"></a>
+<a id="security"></a>
+<a id="help"></a>
+## Ajuda
 
-O botão **Verificar cookies** carrega o site de trade com seus cookies e verifica se um `POETOKEN` é emitido:
+| Problema | O que fazer |
+|---|---|
+| A seção Trade Cookies não aparece | Confira a fonte de dados. O modo Browser extension oculta a seção porque o login é feito pelo navegador. |
+| O site recusa a sessão ou mostra **401** | Entre novamente na conta correta e copie um novo POESESSID. |
+| O comércio integrado mostra **403** ou uma verificação do navegador | Abra o site no navegador selecionado, conclua a verificação e renove os cookies. |
+| Os cookies foram inseridos, mas o comércio não inicia | Confira a [configuração do comércio](wiki_pt#trade) e o estado da conta. Os cookies não conectam seu personagem ao jogo. |
 
-- **POETOKEN recebido** — os cookies passam totalmente na verificação do site de trade; está tudo pronto.
-- **POETOKEN não recebido** — você ainda pode continuar (o token é opcional e o trade funciona sem ele), mas se o trade apresentar problemas, cole cookies novos do navegador selecionado e verifique novamente.
-
-## Quando atualizar
-
-- `POESESSID` expira quando você sai do pathofexile.com no seu navegador, ou após algumas semanas de inatividade. Se o trade parar de funcionar com HTTP 401, atualize ambos os cookies.
-- `cf_clearance` expira após ~1 hora sem uso, ou sempre que o Cloudflare decide te desafiar novamente. Se o trade retornar HTTP 403, atualize `cf_clearance`.
-
-## Segurança
-
-- Armazenado como um único blob DPAPI: `Configs/general/cookies.dat`. O arquivo é ilegível em qualquer outra máquina.
-- O arquivo `config.json` **não** contém cookies (são separados para evitar vazamento via config em texto plano).
-- A UI de Settings não permite copiar valores de volta — a exibição mascarada usa um rótulo não-copiável, não um campo de texto. O botão de revelar mostra o valor no local apenas para verificação.
-
-
----
-
-[← Home](Home)
+[Voltar ao guia](wiki_pt) · [Trade Bridge](Trade-Bridge-PT) · [Mais ajuda](wiki_pt#help)
