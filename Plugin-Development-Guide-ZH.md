@@ -189,6 +189,14 @@ struct Context {
 
 `ctx()->Game.GetSnapshot()` 返回按值传递的 `Snapshot`——当前帧的完整不可变视图。`GetSnapshot()` 会遍历 `abi->entities.enumerate` 并在返回前填充 `snap.Entities`，因此开销随附近实体数量而增长。每帧只调用一次并复用结果。
 
+如果只需要一种实体类型，可以传入 `EntityType` 筛选条件：
+
+```cpp
+auto monsters = ctx()->Game.GetSnapshot(PluginSDK::EntityType::Monster);
+```
+
+`monsters.Entities` 中只包含怪物；`Player`、区域数据、地图和生命状态等信息仍会填充。SDK 仍然遍历主程序的 ABI 条目，但会在转换前跳过其他实体类型，从而避免为其字符串分配内存和进行复制。不传参数的 `GetSnapshot()` 仍然包含所有实体。要使用筛选功能，请用更新后的 SDK 重新构建插件；现有兼容的 v6 主程序无需更新，ABI 布局和版本也保持不变。
+
 ```cpp
 PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
 if (snap.State != PluginSDK::GameState::InGame) return;
@@ -467,6 +475,23 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 
 `FormatStat` 使用宿主的 `.csd` 属性描述集（首次使用时下载），因此在该数据准备好之前会返回空字符串——此时可回退到原始 `Mod` 字段。`ReadItemBaseStats` / `ReadItemAggregatedStats` 均接受背包物品或 WorldItem 容器地址。
 
+**本地化的物品文本（宿主 347+）。** 物品和词缀名称以游戏客户端的语言返回，编码为 UTF-8：`InventoryItem.BaseTypeName` / `UniqueName`、`ReadItemBaseTypeName` / `ReadItemUniqueName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.Name` / `Flask.BaseType`、`Charm.Name` / `Charm.BaseType`、`Player.Name` 和 `MonsterMod.Name`。在韩语客户端上，Seal Relic 显示为 `인장 유물`，而不是 `Seal Relic`。347 之前的宿主会把每个非 ASCII 字符都变成 `?`（`?? ??`）。`Path`、`Mod.Name`、`Mod.StatKey` 和 `Mod.Id` 仍是 ASCII 标识符。未鉴定的传奇物品按其美术图命名，使用英文。请逐字节比较这些字符串，或只对 ASCII 字母做不区分大小写的比较：对普通 `char` 调用 `std::tolower` 无法处理 UTF-8。`Ui.FindPanelByStringId` 同样比较 UTF-8 形式的 id，与 `Ui.GetText` / `Ui.GetStringId` 返回的形式相同。
+
+`FormatStat` 始终返回英文。`FormatStatLocalized` 以你选择的游戏语言返回同样的文本，这样插件就能与玩家在游戏中看到的内容对应：
+
+```cpp
+// "Korean", "Russian", "Simplified Chinese", ... 或 "ko", "ru", "zh-CN", ...
+bool pending = false;
+std::string ko = ctx()->Inventory.FormatStatLocalized(m.StatKey, m.Value0, m.Value1, "Korean", &pending);
+if (pending) {
+    // 宿主仍在加载该语言：请在之后的帧中再次请求，不要缓存空结果。
+} else if (ko.empty()) {
+    // 没有文本：语言或属性未知、宿主的 .csd 描述集加载失败，或宿主早于 347。
+}
+```
+
+语言：`English`、`French`、`German`、`Portuguese`、`Russian`、`Thai`、`Traditional Chinese`、`Simplified Chinese`、`Spanish`、`Korean`、`Japanese`（不区分大小写），或短代码 `en`、`fr`、`de`、`pt`/`pt-BR`、`ru`、`th`、`zh-TW`、`zh-CN`、`es`、`ko`、`ja`。`nullptr`、`""` 和 `"English"` 返回 `FormatStat` 的文本。宿主的 `.csd` 描述集加载完成后，对某种语言的首次请求会在后台解析该语言，耗时远低于一秒；在此之前，调用返回空字符串并设置 `pending`。宿主从它已经下载的 `.csd` 文件中取文本，这些文件包含所有语言，因此不会额外下载任何内容。游戏从未翻译过的属性保留英文文本，与游戏内一致；无法读取其 `stat_descriptions.csd` 的宿主对所有属性都返回英文。宿主不会检测客户端的语言：请传入你需要的语言。例如，一个已经能识别 Highlight Items 标签的插件知道客户端使用哪种语言。
+
 ---
 
 ## 8. 背包
@@ -596,9 +621,9 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-`StringId` 值是游戏侧稳定的标识符；当它们存在时，应优先使用它们而非硬编码路径。
+在 0.5.x 客户端上，`GetStringId` 和 `GetText` 读取同一个字段：元素显示的文本，以客户端语言的 UTF-8 表示（英文客户端上为 `Highlight Items`，韩文客户端上为 `아이템 강조하기`）。它不是与语言无关的标识符，因此你用来匹配的 id 必须对每种客户端语言都已知，否则请改为按结构查找元素。
 
-> **0.5.x 说明。** `Ui.GetStringId()` 在当前（0.5.x）客户端上返回正确的标识符——元素的 `StringId` 字段偏移已迁移（`0x448` → `0x4C0`），宿主桥接层也已随之修正。（对于试炼 HUD 的字段叶子节点渲染其数值的那个*数字型* StringId——它与 `GetText()` 是不同的字段——`SekhemaHelper` 通过 `ctx()->Sekhema.GetUiStringId()` 读取。）
+> **0.5.x 说明。** `Ui.GetStringId()` 会跟随游戏补丁更新，返回元素显示的文本，与 `GetText()` 是同一个字符串。（对于试炼 HUD 的字段叶子节点渲染其数值的那个*数字型* StringId——它与 `GetText()` 是不同的字段——`SekhemaHelper` 通过 `ctx()->Sekhema.GetUiStringId()` 读取。）
 
 ---
 
@@ -1155,6 +1180,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | 方法 | 返回值 | 用途 |
 |---|---|---|
 | `GetSnapshot()` | `Snapshot` | 完整的每帧视图，含 `Entities` |
+| `GetSnapshot(entityType)` | `Snapshot` | 在转换前按 `EntityType` 筛选 `Entities`；快照的其他字段仍会填充 |
 | `GetState()` | `GameState` | 枚举：`InGame`、`Login`、`Loading`、… |
 | `IsAttached()` | `bool` | 是否已附加到游戏进程 |
 | `IsInGame()` | `bool` | State == InGame |
@@ -1209,11 +1235,12 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetName(inventoryId)` | `const char*` | 显示名称（`"Backpack"`、`"Stash"`、…） |
 | `ReadItemRarity(addr)` | `int` | 按实体的稀有度（自动解析 WorldItem 容器） |
 | `ReadItemStackCount(addr)` | `int` | 按实体的堆叠数（自动解析 WorldItem 容器） |
-| `ReadItemBaseTypeName(addr)` | `std::string` | 基础类型，自动解析 WorldItem 容器 |
-| `ReadItemUniqueName(addr)` | `std::string` | 唯一名称，自动解析 WorldItem 容器 |
+| `ReadItemBaseTypeName(addr)` | `std::string` | 基础类型（本地化 UTF-8），自动解析 WorldItem 容器 |
+| `ReadItemUniqueName(addr)` | `std::string` | 唯一名称（本地化 UTF-8），自动解析 WorldItem 容器 |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 路径，自动解析 WorldItem 容器 |
 | `ReadItemMods(addr)` | `ItemMods` | 汇总标志 + 5 个按类别的词缀向量，自动解析 WorldItem 容器 |
 | `FormatStat(statKey, v0, v1)` | `std::string` | 通过宿主 `.csd` 格式化器将属性键 + 数值格式化为游戏内风格文本；描述数据加载完成前返回空字符串 |
+| `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 以指定游戏语言返回的同样文本（`"Korean"`、`"ru"`、...），UTF-8；可选的第 5 个参数 `bool* pending` 在该语言加载期间被置位（稍后再请求）；语言未知或宿主早于 347 时为空 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 基础防御数值（计算后的能量护盾；基础护灵/护甲/闪避）；无 Armour 组件时 `Valid` 为 false；自动解析 WorldItem 容器 |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路径石物品稀有度 8205 / 怪物包大小 8206 / 怪物稀有度 8207 / 怪物效力 8208 / 路径石掉落几率 8209）；自动解析 WorldItem 容器 |
 
@@ -1225,7 +1252,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetChildAt(addr, index)` | `uintptr_t` | 按索引取单个子节点 |
 | `FollowPath(root, indices, count)` | `uintptr_t` | 沿已知索引路径遍历 |
 | `IsVisible(addr)` | `bool` | 元素是否在屏幕上 |
-| `GetStringId(addr)` | `std::string` | 游戏侧稳定标识符 |
+| `GetStringId(addr)` | `std::string` | 元素显示的文本，本地化的 UTF-8（在 0.5.x 上与 `GetText` 是同一字段） |
 | `GetText(addr)` | `std::string` | 渲染的文本 |
 | `ComputeScreenRect(addr, x, y, w, h)` | `bool` | 最终屏幕空间矩形 |
 | `GetGameUiRoot()` | `uintptr_t` | 游戏内 UI 的根节点 |

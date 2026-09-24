@@ -191,6 +191,14 @@ struct Context {
 
 `ctx()->Game.GetSnapshot()` возвращает `Snapshot` по значению — полный неизменяемый срез текущего кадра. `GetSnapshot()` обходит `abi->entities.enumerate` и заполняет `snap.Entities` до возврата, поэтому стоимость пропорциональна количеству ближайших сущностей. Вызывайте его один раз за кадр и переиспользуйте.
 
+Если нужен только один тип сущностей, передайте фильтр `EntityType`:
+
+```cpp
+auto monsters = ctx()->Game.GetSnapshot(PluginSDK::EntityType::Monster);
+```
+
+В `monsters.Entities` попадут только монстры; `Player`, данные области, карты и показатели персонажа по-прежнему заполняются. SDK всё ещё обходит записи ABI хоста, но пропускает остальные типы до преобразования, избегая выделения памяти и копирования их строк. Вызов `GetSnapshot()` без аргумента сохраняет все сущности. Для использования фильтра пересоберите плагин с обновлённым SDK; обновлять существующий совместимый хост v6 не требуется, структура и версия ABI не меняются.
+
 ```cpp
 PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
 if (snap.State != PluginSDK::GameState::InGame) return;
@@ -554,6 +562,23 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 
 `FormatStat` использует набор описаний статов `.csd` хоста (загружается при первом обращении), поэтому возвращает пустую строку, пока эти данные не готовы — в таком случае используйте сырые поля `Mod` как запасной вариант. `ReadItemBaseStats` / `ReadItemAggregatedStats` принимают как адреса предметов из инвентаря, так и адреса контейнеров WorldItem.
 
+**Локализованный текст предметов (хост 347+).** Названия предметов и модов приходят на языке игрового клиента в UTF-8: `InventoryItem.BaseTypeName` / `UniqueName`, `ReadItemBaseTypeName` / `ReadItemUniqueName`, `Mod.AffixName`, `Base.BaseTypeName`, `Flask.Name` / `Flask.BaseType`, `Charm.Name` / `Charm.BaseType`, `Player.Name` и `MonsterMod.Name`. В корейском клиенте Seal Relic называется `인장 유물`, а не `Seal Relic`. Хосты до 347 превращали каждый не-ASCII символ в `?` (`?? ??`). `Path`, `Mod.Name`, `Mod.StatKey` и `Mod.Id` остаются ASCII-идентификаторами. Неопознанный уникальный предмет получает имя по своему арту, на английском. Сравнивайте эти строки побайтово или без учёта регистра только для ASCII: `std::tolower` на обычном `char` не работает с UTF-8. `Ui.FindPanelByStringId` тоже сравнивает id в UTF-8, в том же виде, в каком его возвращают `Ui.GetText` / `Ui.GetStringId`.
+
+`FormatStat` всегда возвращает английский текст. `FormatStatLocalized` возвращает тот же текст на выбранном вами языке игры, чтобы плагин мог сверяться с тем, что игрок видит в игре:
+
+```cpp
+// "Korean", "Russian", "Simplified Chinese", ... или "ko", "ru", "zh-CN", ...
+bool pending = false;
+std::string ko = ctx()->Inventory.FormatStatLocalized(m.StatKey, m.Value0, m.Value1, "Korean", &pending);
+if (pending) {
+    // Хост ещё загружает этот язык: запросите снова в одном из следующих кадров, пустой результат не кэшируйте.
+} else if (ko.empty()) {
+    // Текста нет: неизвестный язык или стат, хост, у которого не загрузился набор .csd, либо хост до 347.
+}
+```
+
+Языки: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (регистр букв не важен) или короткие коды `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` и `"English"` возвращают текст `FormatStat`. Первый запрос языка, когда набор `.csd` хоста уже загружен, разбирает этот язык в фоне гораздо быстрее секунды; до этого вызов возвращает пустую строку и выставляет `pending`. Хост берёт текст из файлов `.csd`, которые он и так скачивает и в которых есть все языки, поэтому ничего дополнительно не скачивается. Стат, который игра так и не перевела, сохраняет английский текст, как и в игре; хост, который не может прочитать свой `stat_descriptions.csd`, отвечает на каждый стат по-английски. Хост не определяет язык клиента: передавайте нужный вам. Например, плагин, который уже распознаёт надпись Highlight Items, знает, какой язык использует клиент.
+
 ### Фляги и талисманы
 
 `ctx()->Flasks` — это удобное представление над поясом утилит (`Inventory[12]`): он собирает заряды каждой фляги/талисмана, состояние активности и расход за использование, чтобы вам не пришлось вручную сшивать компонент Charges, баффы игрока и сетку инвентаря.
@@ -646,9 +671,9 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-Значения `StringId` — это стабильные идентификаторы со стороны игры; когда они есть, предпочитайте их жёстко прописанным путям.
+На клиентах 0.5.x `GetStringId` и `GetText` читают одно и то же поле: отображаемый текст элемента в UTF-8 на языке клиента (`Highlight Items` на английском клиенте, `아이템 강조하기` на корейском). Это не идентификатор, независимый от языка, поэтому id, с которым вы сравниваете, должен быть известен для каждого языка клиента; иначе ищите элемент по структуре.
 
-> **Заметка про 0.5.x.** `Ui.GetStringId()` возвращает корректный идентификатор на текущих (0.5.x) клиентах — смещение поля `StringId` элемента переехало (`0x448` → `0x4C0`), и мост хоста был исправлен соответствующим образом. (Для *числового* StringId, в который field-листья HUD испытания рендерят свои значения — это другое поле, не `GetText()` — `SekhemaHelper` читает `ctx()->Sekhema.GetUiStringId()`.)
+> **Заметка про 0.5.x.** `Ui.GetStringId()` следует за патчами игры и возвращает отображаемый текст элемента — ту же строку, что и `GetText()`. (Для *числового* StringId, в который field-листья HUD испытания рендерят свои значения — это другое поле, не `GetText()` — `SekhemaHelper` читает `ctx()->Sekhema.GetUiStringId()`.)
 
 ---
 
@@ -1205,6 +1230,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | Метод | Возвращает | Назначение |
 |---|---|---|
 | `GetSnapshot()` | `Snapshot` | Полный обзор кадра, включая `Entities` |
+| `GetSnapshot(entityType)` | `Snapshot` | Фильтрует `Entities` по `EntityType` до преобразования; остальные поля снимка заполняются как обычно |
 | `GetState()` | `GameState` | Перечисление: `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | Подключение к процессу игры |
 | `IsInGame()` | `bool` | State == InGame |
@@ -1259,11 +1285,12 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetName(inventoryId)` | `const char*` | Отображаемое имя (`"Backpack"`, `"Stash"`, …) |
 | `ReadItemRarity(addr)` | `int` | Редкость по сущности (авторазрешение контейнеров WorldItem) |
 | `ReadItemStackCount(addr)` | `int` | Размер стека по сущности (авторазрешение контейнеров WorldItem) |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Базовый тип, авторазрешение контейнеров WorldItem |
-| `ReadItemUniqueName(addr)` | `std::string` | Уникальное имя, авторазрешение контейнеров WorldItem |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Базовый тип (локализованный UTF-8), авторазрешение контейнеров WorldItem |
+| `ReadItemUniqueName(addr)` | `std::string` | Уникальное имя (локализованный UTF-8), авторазрешение контейнеров WorldItem |
 | `ReadItemPath(addr)` | `std::string` | Путь `Metadata/Items/...`, авторазрешение контейнеров WorldItem |
 | `ReadItemMods(addr)` | `ItemMods` | Сводные флаги + 5 векторов модификаторов по категориям, авторазрешение контейнеров WorldItem |
 | `FormatStat(statKey, v0, v1)` | `std::string` | Текст стата в стиле игры для ключа + значения(й) через форматтер `.csd` хоста; пустой до загрузки описаний |
+| `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Тот же текст на языке игры (`"Korean"`, `"ru"`, ...), UTF-8; необязательный 5-й аргумент `bool* pending` выставляется, пока этот язык загружается (запросите позже); пустой для неизвестного языка или на хосте до 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Базовые защитные значения (вычисленный Energy Shield; базовые Ward/Armour/Evasion); `Valid` false без компонента Armour; авторазрешение контейнеров WorldItem |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агрегированные `{statId, value}` (Item Rarity вейстоуна 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); авторазрешение контейнеров WorldItem |
 
@@ -1275,7 +1302,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetChildAt(addr, index)` | `uintptr_t` | Один потомок по индексу |
 | `FollowPath(root, indices, count)` | `uintptr_t` | Пройти по известному пути индексов |
 | `IsVisible(addr)` | `bool` | Элемент виден на экране |
-| `GetStringId(addr)` | `std::string` | Стабильный идентификатор со стороны игры |
+| `GetStringId(addr)` | `std::string` | Отображаемый текст элемента, локализованный UTF-8 (на 0.5.x то же поле, что и `GetText`) |
 | `GetText(addr)` | `std::string` | Отрисованный текст |
 | `ComputeScreenRect(addr, x, y, w, h)` | `bool` | Итоговый прямоугольник в экранных координатах |
 | `GetGameUiRoot()` | `uintptr_t` | Корень игрового UI |

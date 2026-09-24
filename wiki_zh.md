@@ -156,9 +156,11 @@ TradeNode 是托管交易服务，通过网页面板管理，不需要运行桌�
 5. 按 **Start**。如有邮件验证码或角色选择提示，请完成操作。
 6. 打开 **Trade** 并选择该账号。
 7. 将该账号的 **POESESSID** 粘贴到对应栏，点击栏外保存。参见[复制方法](Trade-Cookies-ZH#copy)。
-8. 用 **+ search** 添加正确赛季的搜索。先开一个搜索并检查 **Trade Logs**。
+8. 用放大镜加号按钮（**Add a search**）添加正确赛季的搜索。先开一个搜索，再用文档按钮（**Trade log of this account**）打开 **Trade Logs** 检查。
 
-设置会自动保存。用 **+ group** 整理搜索，每个游戏账号最多支持 30 个搜索。
+设置会自动保存。用文件夹加号按钮（**Add a group**）整理搜索，每个游戏账号最多支持 30 个搜索。
+
+**Trade** 中的按钮都是图标，鼠标悬停可查看名称。账号或分组旁的播放按钮（**Start every search of this account** / **Start every search in this group**）会启动其中所有搜索；只要有一个在运行，它就变成停止按钮，用来停止它们。每个搜索行都有播放/停止、铅笔（**Edit this search**）、文档（**Log for this search**）和垃圾桶（**Remove this search**）按钮。分组的铅笔用于重命名分组。计数器的垃圾桶（**Clear these totals** / **Clear this search’s counters**）用于清零计数器，按两次确认。
 
 在该账号的交易设置中配置 Auto-Stash、通货补充、保护格子和金币保护。为启用的搜索准备足够的通货和金币。
 

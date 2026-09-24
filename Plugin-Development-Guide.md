@@ -191,6 +191,14 @@ At a glance — what each service is for:
 
 `ctx()->Game.GetSnapshot()` returns a value-typed `Snapshot` — a full immutable view of the current frame. `GetSnapshot()` walks `abi->entities.enumerate` and populates `snap.Entities` before returning, so the cost scales with nearby-entity count. Call it once per frame and reuse.
 
+If you only need one entity type, pass an `EntityType` filter:
+
+```cpp
+auto monsters = ctx()->Game.GetSnapshot(PluginSDK::EntityType::Monster);
+```
+
+Only monsters enter `monsters.Entities`; `Player`, area data, maps and vitals are still populated. The SDK still visits the host's ABI entries, but skips other entity types before conversion, avoiding their string allocations and copies. Calling `GetSnapshot()` without an argument keeps all entities. Rebuild your plugin with the updated SDK to use the filter; existing compatible v6 hosts need no update, and the ABI layout and version are unchanged.
+
 ```cpp
 PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
 if (snap.State != PluginSDK::GameState::InGame) return;
@@ -588,6 +596,23 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 
 `FormatStat` uses the host's `.csd` stat-description set (downloaded on first use), so it returns an empty string until that data is ready — fall back to the raw `Mod` fields. `ReadItemBaseStats` / `ReadItemAggregatedStats` both accept inventory-item OR WorldItem container addresses.
 
+**Localized item text (host 347+).** Item and mod names come in the game client's language as UTF-8: `InventoryItem.BaseTypeName` / `UniqueName`, `ReadItemBaseTypeName` / `ReadItemUniqueName`, `Mod.AffixName`, `Base.BaseTypeName`, `Flask.Name` / `Flask.BaseType`, `Charm.Name` / `Charm.BaseType`, `Player.Name` and `MonsterMod.Name`. On a Korean client a Seal Relic reads `인장 유물`, not `Seal Relic`. Hosts before 347 turned every non-ASCII character into `?` (`?? ??`). `Path`, `Mod.Name`, `Mod.StatKey` and `Mod.Id` stay ASCII identifiers. An unidentified unique is named from its art, in English. Compare these strings byte for byte or with an ASCII-only case fold: `std::tolower` on a plain `char` does not handle UTF-8. `Ui.FindPanelByStringId` compares a UTF-8 id too, the same form `Ui.GetText` / `Ui.GetStringId` return.
+
+`FormatStat` always returns English. `FormatStatLocalized` returns the same text in a game language of your choice, so a plugin can match what the player sees in game:
+
+```cpp
+// "Korean", "Russian", "Simplified Chinese", ... or "ko", "ru", "zh-CN", ...
+bool pending = false;
+std::string ko = ctx()->Inventory.FormatStatLocalized(m.StatKey, m.Value0, m.Value1, "Korean", &pending);
+if (pending) {
+    // The host is still loading this language: ask again on a later frame, do not cache the empty result.
+} else if (ko.empty()) {
+    // No text: unknown language or stat, a host whose .csd set failed to load, or a host before 347.
+}
+```
+
+Languages: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (any letter case), or the short codes `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` and `"English"` return `FormatStat`'s text. The first request for a language, once the host's `.csd` set has loaded, parses that language in the background in well under a second; until then the call returns an empty string with `pending` set. The host takes the text from the `.csd` files it already downloads, which contain every language, so nothing extra is downloaded. A stat the game never translated keeps its English text, as it does in game; a host that cannot read its `stat_descriptions.csd` answers every stat in English. The host does not detect the client's language: pass the one you need. For example, a plugin that already recognises the Highlight Items label knows which language the client uses.
+
 ### Flasks & charms
 
 `ctx()->Flasks` is a convenience view over the utility belt (`Inventory[12]`) — it bundles each flask/charm's charges, active state, and per-use cost so you don't have to stitch together the Charges component, the player's Buffs, and the inventory grid yourself.
@@ -680,9 +705,9 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-`StringId` values are stable game-side identifiers; prefer them over hardcoded paths when they exist.
+On 0.5.x clients `GetStringId` and `GetText` read the same field: the element's displayed text, as UTF-8 in the client's language (`Highlight Items` on an English client, `아이템 강조하기` on a Korean one). It is not a language-independent identifier, so an id you match against must be known for every client language, or find the element by structure instead.
 
-> **0.5.x note.** `Ui.GetStringId()` returns the correct identifier on current (0.5.x) clients — the element's `StringId` field offset moved (`0x448` → `0x4C0`) and the host bridge was corrected to match. (For the *numeric* StringId that trial-HUD field-leaves render their values into — a different field from `GetText()` — `SekhemaHelper` reads `ctx()->Sekhema.GetUiStringId()`.)
+> **0.5.x note.** `Ui.GetStringId()` follows the game's patches and returns the element's displayed text, the same string as `GetText()`. (For the *numeric* StringId that trial-HUD field-leaves render their values into — a different field from `GetText()` — `SekhemaHelper` reads `ctx()->Sekhema.GetUiStringId()`.)
 
 ---
 
@@ -1240,6 +1265,7 @@ One-line summary of every public method on every service. Use the prose sections
 | Method | Returns | Purpose |
 |---|---|---|
 | `GetSnapshot()` | `Snapshot` | Full per-frame view, including `Entities` |
+| `GetSnapshot(entityType)` | `Snapshot` | Filter `Entities` by `EntityType` before conversion; other snapshot fields remain populated |
 | `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | Game process attached |
 | `IsInGame()` | `bool` | State == InGame |
@@ -1295,11 +1321,12 @@ One-line summary of every public method on every service. Use the prose sections
 | `GetName(inventoryId)` | `const char*` | Display name (`"Backpack"`, `"Stash"`, …) |
 | `ReadItemRarity(addr)` | `int` | Per-entity rarity (auto-resolves WorldItem containers) |
 | `ReadItemStackCount(addr)` | `int` | Per-entity stack (auto-resolves WorldItem containers) |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Base type, auto-resolves WorldItem containers |
-| `ReadItemUniqueName(addr)` | `std::string` | Unique name, auto-resolves WorldItem containers |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type (localized UTF-8), auto-resolves WorldItem containers |
+| `ReadItemUniqueName(addr)` | `std::string` | Unique name (localized UTF-8), auto-resolves WorldItem containers |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` path, auto-resolves WorldItem containers |
 | `ReadItemMods(addr)` | `ItemMods` | Summary flags + 5 per-kind mod vectors, auto-resolves WorldItem containers |
 | `FormatStat(statKey, v0, v1)` | `std::string` | In-game-style text for a stat key + value(s) via the host `.csd` formatter; empty until descriptions load |
+| `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | The same text in a game language (`"Korean"`, `"ru"`, ...), UTF-8; optional 5th argument `bool* pending` is set while that language loads (ask again later); empty for an unknown language or on a host before 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Base defensive values (computed Energy Shield; base Ward/Armour/Evasion); `Valid` false without an Armour component; auto-resolves WorldItem containers |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregated `{statId, value}` (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); auto-resolves WorldItem containers |
 
@@ -1311,7 +1338,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `GetChildAt(addr, index)` | `uintptr_t` | Single child by index |
 | `FollowPath(root, indices, count)` | `uintptr_t` | Walk a known index path |
 | `IsVisible(addr)` | `bool` | Element is on-screen |
-| `GetStringId(addr)` | `std::string` | Game-side stable identifier |
+| `GetStringId(addr)` | `std::string` | The element's displayed text, localized UTF-8 (the same field as `GetText` on 0.5.x) |
 | `GetText(addr)` | `std::string` | Rendered text |
 | `ComputeScreenRect(addr, x, y, w, h)` | `bool` | Final screen-space rect |
 | `GetGameUiRoot()` | `uintptr_t` | Root of the in-game UI |

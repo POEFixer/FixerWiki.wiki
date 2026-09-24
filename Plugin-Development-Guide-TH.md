@@ -189,6 +189,14 @@ struct Context {
 
 `ctx()->Game.GetSnapshot()` คืนค่า `Snapshot` แบบ value type — มุมมองที่สมบูรณ์และไม่เปลี่ยนแปลงของเฟรมปัจจุบัน `GetSnapshot()` จะเรียก `abi->entities.enumerate` และเติม `snap.Entities` ก่อนคืนค่า ดังนั้นต้นทุนจึงปรับตามจำนวนเอนทิตีที่อยู่ใกล้ ๆ ควรเรียกเพียงครั้งเดียวต่อเฟรมและนำกลับมาใช้ใหม่
 
+หากต้องการเอนทิตีเพียงประเภทเดียว ให้ส่งตัวกรอง `EntityType`:
+
+```cpp
+auto monsters = ctx()->Game.GetSnapshot(PluginSDK::EntityType::Monster);
+```
+
+`monsters.Entities` จะมีเฉพาะมอนสเตอร์ ส่วน `Player` ข้อมูลพื้นที่ แผนที่ และค่าสถานะตัวละครยังคงได้รับการเติมตามปกติ SDK ยังคงวนอ่านรายการ ABI ของโฮสต์ แต่จะข้ามเอนทิตีประเภทอื่นก่อนการแปลง จึงไม่ต้องจัดสรรหน่วยความจำและคัดลอกสตริงของเอนทิตีเหล่านั้น การเรียก `GetSnapshot()` โดยไม่ส่งอาร์กิวเมนต์ยังคงรวมเอนทิตีทั้งหมด หากต้องการใช้ตัวกรอง ให้คอมไพล์ปลั๊กอินใหม่ด้วย SDK ที่อัปเดตแล้ว โฮสต์ v6 ที่เข้ากันได้อยู่แล้วไม่ต้องอัปเดต และโครงสร้างกับเวอร์ชันของ ABI ไม่เปลี่ยนแปลง
+
 ```cpp
 PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
 if (snap.State != PluginSDK::GameState::InGame) return;
@@ -552,6 +560,23 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 
 `FormatStat` ใช้ชุดคำอธิบาย stat `.csd` ของโฮสต์ (ดาวน์โหลดในการใช้งานครั้งแรก) ดังนั้นจะคืนค่าสตริงว่างจนกว่าข้อมูลนั้นจะพร้อม — ให้ใช้ field `Mod` แบบ raw เป็น fallback แทน `ReadItemBaseStats` / `ReadItemAggregatedStats` รับทั้ง address ของไอเทมในอินเวนทอรี่ และ address ของ WorldItem container
 
+**ข้อความไอเทมแบบแปลภาษา (โฮสต์ 347+).** ชื่อไอเทมและ mod มาเป็น UTF-8 ในภาษาของไคลเอนต์เกม: `InventoryItem.BaseTypeName` / `UniqueName`, `ReadItemBaseTypeName` / `ReadItemUniqueName`, `Mod.AffixName`, `Base.BaseTypeName`, `Flask.Name` / `Flask.BaseType`, `Charm.Name` / `Charm.BaseType`, `Player.Name` และ `MonsterMod.Name` บนไคลเอนต์ภาษาเกาหลี Seal Relic จะแสดงเป็น `인장 유물` ไม่ใช่ `Seal Relic` โฮสต์ก่อน 347 แปลงอักขระที่ไม่ใช่ ASCII ทุกตัวเป็น `?` (`?? ??`) ส่วน `Path`, `Mod.Name`, `Mod.StatKey` และ `Mod.Id` ยังคงเป็น identifier แบบ ASCII ไอเทม unique ที่ยังไม่ได้ identify จะได้ชื่อจากภาพ (art) ของมันเป็นภาษาอังกฤษ ให้เปรียบเทียบสตริงเหล่านี้ทีละ byte หรือแบบไม่สนตัวพิมพ์เล็ก/ใหญ่เฉพาะ ASCII: `std::tolower` บน `char` ธรรมดาไม่รองรับ UTF-8 `Ui.FindPanelByStringId` ก็เปรียบเทียบ id แบบ UTF-8 เช่นกัน ในรูปแบบเดียวกับที่ `Ui.GetText` / `Ui.GetStringId` คืนค่ามา
+
+`FormatStat` คืนค่าเป็นภาษาอังกฤษเสมอ ส่วน `FormatStatLocalized` คืนข้อความเดียวกันในภาษาของเกมที่คุณเลือก ปลั๊กอินจึงจับคู่กับสิ่งที่ผู้เล่นเห็นในเกมได้:
+
+```cpp
+// "Korean", "Russian", "Simplified Chinese", ... หรือ "ko", "ru", "zh-CN", ...
+bool pending = false;
+std::string ko = ctx()->Inventory.FormatStatLocalized(m.StatKey, m.Value0, m.Value1, "Korean", &pending);
+if (pending) {
+    // โฮสต์ยังโหลดภาษานี้อยู่: ให้ขอใหม่ในเฟรมถัดๆ ไป และอย่าแคชผลลัพธ์ที่ว่าง
+} else if (ko.empty()) {
+    // ไม่มีข้อความ: ไม่รู้จักภาษาหรือ stat, เป็นโฮสต์ที่โหลดชุด .csd ไม่สำเร็จ หรือเป็นโฮสต์ก่อน 347
+}
+```
+
+ภาษา: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (ตัวพิมพ์เล็กหรือใหญ่ก็ได้) หรือโค้ดสั้น `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja` ส่วน `nullptr`, `""` และ `"English"` จะคืนข้อความของ `FormatStat` คำขอแรกสำหรับภาษาหนึ่งๆ เมื่อชุด `.csd` ของโฮสต์โหลดเสร็จแล้ว จะ parse ภาษานั้นในเบื้องหลังโดยใช้เวลาน้อยกว่าหนึ่งวินาทีมาก ระหว่างนั้นการเรียกจะคืนสตริงว่างและตั้งค่า `pending` โฮสต์ดึงข้อความจากไฟล์ `.csd` ที่ดาวน์โหลดอยู่แล้ว ซึ่งมีครบทุกภาษา จึงไม่มีการดาวน์โหลดเพิ่ม stat ที่เกมไม่เคยแปลจะยังคงเป็นข้อความภาษาอังกฤษ เหมือนในเกม ส่วนโฮสต์ที่อ่าน `stat_descriptions.csd` ของตัวเองไม่ได้จะตอบทุก stat เป็นภาษาอังกฤษ โฮสต์ไม่ตรวจจับภาษาของไคลเอนต์: ให้ส่งภาษาที่คุณต้องการเอง ตัวอย่างเช่น ปลั๊กอินที่รู้จัก label Highlight Items อยู่แล้วจะรู้ว่าไคลเอนต์ใช้ภาษาอะไร
+
 ---
 
 ## 9. UI Tree
@@ -596,9 +621,9 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-ค่า `StringId` เป็นตัวระบุที่เสถียรฝั่งเกม ควรใช้แทน path แบบ hardcode เมื่อมีให้ใช้
+บนไคลเอนต์ 0.5.x `GetStringId` และ `GetText` อ่านฟิลด์เดียวกัน คือข้อความที่แสดงของ element เป็น UTF-8 ในภาษาของไคลเอนต์ (`Highlight Items` บนไคลเอนต์ภาษาอังกฤษ, `아이템 강조하기` บนไคลเอนต์ภาษาเกาหลี) ค่านี้ไม่ใช่ตัวระบุที่ไม่ขึ้นกับภาษา ดังนั้น id ที่คุณใช้เปรียบเทียบต้องรู้ค่าของทุกภาษาของไคลเอนต์ มิฉะนั้นให้หา element จากโครงสร้างแทน
 
-> **หมายเหตุ 0.5.x** `Ui.GetStringId()` คืนค่า identifier ที่ถูกต้องบนไคลเอนต์ปัจจุบัน (0.5.x) — offset ของฟิลด์ `StringId` ของ element ย้ายไปแล้ว (`0x448` → `0x4C0`) และ bridge ฝั่งโฮสต์ได้รับการแก้ไขให้ตรงกัน (สำหรับ StringId แบบ*ตัวเลข*ที่ field-leaf ของ HUD ใน trial เรนเดอร์ค่าลงไป — เป็นคนละฟิลด์กับ `GetText()` — `SekhemaHelper` อ่านผ่าน `ctx()->Sekhema.GetUiStringId()`)
+> **หมายเหตุ 0.5.x** `Ui.GetStringId()` ติดตามแพตช์ของเกมและคืนข้อความที่แสดงของ element ซึ่งเป็นสตริงเดียวกับ `GetText()` (สำหรับ StringId แบบ*ตัวเลข*ที่ field-leaf ของ HUD ใน trial เรนเดอร์ค่าลงไป — เป็นคนละฟิลด์กับ `GetText()` — `SekhemaHelper` อ่านผ่าน `ctx()->Sekhema.GetUiStringId()`)
 
 ---
 
@@ -1156,6 +1181,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | Method | Returns | Purpose |
 |---|---|---|
 | `GetSnapshot()` | `Snapshot` | มุมมองแบบเต็มต่อเฟรม รวมถึง `Entities` |
+| `GetSnapshot(entityType)` | `Snapshot` | กรอง `Entities` ตาม `EntityType` ก่อนการแปลง โดยยังเติมฟิลด์อื่นของ snapshot ตามปกติ |
 | `GetState()` | `GameState` | ค่า enum: `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | กระบวนการเกมเชื่อมต่ออยู่ |
 | `IsInGame()` | `bool` | State == InGame |
@@ -1210,11 +1236,12 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetName(inventoryId)` | `const char*` | ชื่อที่แสดง (`"Backpack"`, `"Stash"`, …) |
 | `ReadItemRarity(addr)` | `int` | Rarity ต่อเอนทิตี (แก้ไข WorldItem container ให้อัตโนมัติ) |
 | `ReadItemStackCount(addr)` | `int` | stack ต่อเอนทิตี (แก้ไข WorldItem container ให้อัตโนมัติ) |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Base type (แก้ไข WorldItem container ให้อัตโนมัติ) |
-| `ReadItemUniqueName(addr)` | `std::string` | ชื่อ unique (แก้ไข WorldItem container ให้อัตโนมัติ) |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Base type เป็น UTF-8 แบบแปลภาษา (แก้ไข WorldItem container ให้อัตโนมัติ) |
+| `ReadItemUniqueName(addr)` | `std::string` | ชื่อ unique เป็น UTF-8 แบบแปลภาษา (แก้ไข WorldItem container ให้อัตโนมัติ) |
 | `ReadItemPath(addr)` | `std::string` | path แบบ `Metadata/Items/...` (แก้ไข WorldItem container ให้อัตโนมัติ) |
 | `ReadItemMods(addr)` | `ItemMods` | แฟล็กสรุป + vector ของ mod แยกตามประเภท 5 ชนิด (แก้ไข WorldItem container ให้อัตโนมัติ) |
 | `FormatStat(statKey, v0, v1)` | `std::string` | ข้อความแบบในเกมสำหรับ stat key + ค่า ผ่าน formatter `.csd` ของโฮสต์; คืนค่าว่างจนกว่าคำอธิบายจะโหลด |
+| `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | ข้อความเดียวกันในภาษาของเกม (`"Korean"`, `"ru"`, ...) เป็น UTF-8; อาร์กิวเมนต์ตัวที่ 5 ที่ไม่บังคับ `bool* pending` จะถูกตั้งค่าระหว่างที่ภาษานั้นกำลังโหลด (ให้เรียกใหม่ภายหลัง); คืนค่าว่างเมื่อไม่รู้จักภาษา หรือบนโฮสต์ก่อน 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | ค่าป้องกันพื้นฐาน (Energy Shield ที่คำนวณแล้ว; Ward/Armour/Evasion พื้นฐาน); `Valid` เป็น false เมื่อไม่มี Armour component; resolve WorldItem container อัตโนมัติ |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` รวม (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); resolve WorldItem container อัตโนมัติ |
 
@@ -1226,7 +1253,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetChildAt(addr, index)` | `uintptr_t` | child ตัวเดียวตาม index |
 | `FollowPath(root, indices, count)` | `uintptr_t` | เดินตาม index path ที่รู้จัก |
 | `IsVisible(addr)` | `bool` | element อยู่บนหน้าจอ |
-| `GetStringId(addr)` | `std::string` | ตัวระบุที่เสถียรฝั่งเกม |
+| `GetStringId(addr)` | `std::string` | ข้อความที่แสดงของ element เป็น UTF-8 แบบแปลภาษา (ฟิลด์เดียวกับ `GetText` บน 0.5.x) |
 | `GetText(addr)` | `std::string` | ข้อความที่แสดงผล |
 | `ComputeScreenRect(addr, x, y, w, h)` | `bool` | rect พิกัดหน้าจอสุดท้าย |
 | `GetGameUiRoot()` | `uintptr_t` | root ของ UI ในเกม |

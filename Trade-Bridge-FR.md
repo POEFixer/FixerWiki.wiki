@@ -22,26 +22,34 @@ Choisissez les instructions pour votre navigateur. L’extension est fournie ave
 ### Chrome ou Edge
 
 1. Dans POEFixer, ouvrez **Paramètres → Échange** et choisissez **Extension de navigateur** sous **Source des données de trade**.
-2. Cliquez sur **Installation assistée…**. Cela copie le chemin du dossier de l’extension dans le presse-papiers et ouvre ce guide.
-3. Ouvrez `chrome://extensions` dans Chrome ou `edge://extensions` dans Edge.
-4. Activez **Developer mode**.
-5. Cliquez sur **Load unpacked**. Collez le chemin copié et sélectionnez ce dossier.
+2. Cliquez sur **Installation assistée…**. Les deux dossiers d’extension sont préparés et ce guide s’ouvre.
+3. Dans le message de réussite, sous **Chrome / Edge**, cliquez sur **Copy** à côté du chemin affiché. Utilisez ce dossier pour Chrome ou Edge.
+4. Ouvrez `chrome://extensions` dans Chrome ou `edge://extensions` dans Edge.
+5. Activez **Developer mode**.
+6. Cliquez sur **Load unpacked**. Collez le chemin copié et sélectionnez ce dossier.
 
 Pour une installation manuelle, décompressez `Resources\extension\poefixer-extension-chrome.zip` depuis votre dossier POEFixer. À l’étape 5, sélectionnez le dossier extrait contenant `manifest.json`.
 
-Après une mise à jour de POEFixer, ouvrez la page des extensions du navigateur et cliquez sur **Reload** pour Trade Bridge. Si vous avez installé depuis un ZIP, extrayez d’abord la nouvelle version.
+Après une mise à jour de POEFixer, cliquez de nouveau sur **Installation assistée…** pour préparer de nouveaux dossiers, puis ouvrez la page des extensions du navigateur et cliquez sur **Reload** pour Trade Bridge. Si vous avez installé depuis un ZIP, extrayez d’abord la nouvelle version.
 
 <a id="firefox"></a>
 
+Décompressez `Resources\extension\poefixer-extension-firefox.zip` depuis votre dossier POEFixer.
+
 ### Firefox
 
-1. Décompressez `Resources\extension\poefixer-extension-firefox.zip` depuis votre dossier POEFixer.
-2. Ouvrez `about:debugging#/runtime/this-firefox` dans Firefox.
-3. Cliquez sur **Load Temporary Add-on…** et sélectionnez `manifest.json` dans le dossier extrait.
-4. Recommencez après chaque redémarrage de Firefox ; les extensions temporaires ne restent pas installées.
+Pour une installation manuelle,
+
+1. Dans POEFixer, ouvrez **Paramètres → Échange** et choisissez **Extension de navigateur** sous **Source des données de trade**.
+2. Cliquez sur **Installation assistée…**. Les deux dossiers d’extension sont préparés et ce guide s’ouvre.
+3. Dans le message de réussite, sous **Firefox**, cliquez sur **Copy** à côté du chemin affiché.
+4. Ouvrez `about:debugging#/runtime/this-firefox` dans Firefox.
+5. Cliquez sur **Load Temporary Add-on…** et sélectionnez `manifest.json` dans le dossier Firefox copié.
+6. Recommencez après chaque redémarrage de Firefox ; les extensions temporaires ne restent pas installées.
 
 Une installation permanente dans Firefox nécessite une extension signée par Mozilla. Le ZIP fourni s’utilise avec les étapes d’installation temporaire ci-dessus.
 
+Après une mise à jour de POEFixer, cliquez de nouveau sur **Installation assistée…**, copiez le nouveau chemin **Firefox**, sélectionnez son `manifest.json`, puis cliquez sur **Reload** pour Trade Bridge. Recommencez après chaque redémarrage de Firefox.
 <a id="then-connect"></a>
 <a id="connect"></a>
 
@@ -66,6 +74,8 @@ Avec **Memory** ou **WGC**, laissez le jeu ouvert. Avec [Packages](wiki_fr#packa
 4. Cliquez sur **Play** pour commencer à acheter les nouvelles annonces correspondantes. Cliquez sur **Stop** pour arrêter cette recherche.
 
 L’extension ouvre un onglet épinglé en arrière-plan pour chaque recherche active. Gardez ces onglets ouverts et restez connecté. Vous n’avez pas à lancer Live Search manuellement dans le navigateur. Consultez l’état de la recherche dans POEFixer pour savoir quand elle est prête.
+
+Si le site de commerce affiche une vérification du navigateur dans l’un de ces onglets épinglés, POEFixer passe l’état de cette recherche à **Cloudflare**, affiche une notification, et l’icône de l’extension affiche **!**. Ouvrez cet onglet épinglé dans le navigateur et effectuez la vérification ; la recherche se connecte ensuite toute seule.
 
 Pour acheter des annonces existantes, arrêtez les recherches en direct et cliquez sur le **panier** de la recherche. Choisissez un nombre d’objets ou **Acheter TOUT ce qui est listé**. Manual Buy et les recherches en direct ne peuvent pas fonctionner ensemble. Consultez les résultats dans **Journaux d'échange**.
 
@@ -96,6 +106,7 @@ Après modification de l’adresse ou de la clé d’association, utilisez **App
 | **Host: disconnected** | Gardez POEFixer ouvert, démarrez la passerelle et utilisez le même Port dans l’application et l’extension. |
 | Extension connectée, mais achat indisponible | Vérifiez l’état du compte/du jeu et le message dans POEFixer. Avec Packages, terminez la connexion et le choix du personnage. |
 | Une recherche ne devient pas prête | Ouvrez son onglet épinglé et vérifiez votre connexion au site. Effectuez toute vérification du navigateur. |
+| État **Cloudflare** | Ouvrez l’onglet épinglé de cette recherche dans le navigateur et effectuez la vérification. La recherche se connecte ensuite toute seule. |
 | Extension de navigateur obsolète | Mettez POEFixer à jour, puis rechargez l’extension. |
 | Port déjà utilisé | Choisissez un autre Port dans POEFixer et l’extension, puis redémarrez la passerelle. |
 | L’agent ne se connecte pas | Vérifiez son adresse, son service et les deux pare-feu. Si l’association est refusée, saisissez un nouveau code sur l’hôte. |

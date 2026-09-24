@@ -20,25 +20,31 @@
 ### Chrome 或 Edge
 
 1. 在 POEFixer 中打开 **配置 → 交易**，在 **交易数据源** 下选择 **浏览器扩展**。
-2. 点击 **辅助安装…**。它会复制扩展文件夹的路径到剪贴板，并打开本指南。
-3. 在 Chrome 中打开 `chrome://extensions`，或在 Edge 中打开 `edge://extensions`。
-4. 启用 **Developer mode**。
-5. 点击 **Load unpacked**，粘贴刚复制的路径并选择该文件夹。
+2. 点击 **辅助安装…**。它会准备两个扩展文件夹并打开本指南。
+3. 在成功提示的 **Chrome / Edge** 下，点击显示的文件夹路径旁的 **Copy**。Chrome 或 Edge 请使用此文件夹。
+4. 在 Chrome 中打开 `chrome://extensions`，或在 Edge 中打开 `edge://extensions`。
+5. 启用 **Developer mode**。
+6. 点击 **Load unpacked**，粘贴刚复制的路径并选择该文件夹。
 
 手动安装时，解压 POEFixer 文件夹中的 `Resources\extension\poefixer-extension-chrome.zip`。在第 5 步选择解压后包含 `manifest.json` 的文件夹。
 
-POEFixer 更新后，请打开浏览器扩展页面，点击 Trade Bridge 的 **Reload**。如果通过 ZIP 安装，请先解压新版文件。
+POEFixer 更新后，请再次点击 **辅助安装…** 以准备新文件夹。 POEFixer 更新后，请打开浏览器扩展页面，点击 Trade Bridge 的 **Reload**。如果通过 ZIP 安装，请先解压新版文件。
 
 <a id="firefox"></a>
 ### Firefox
 
-1. 解压 POEFixer 文件夹中的 `Resources\extension\poefixer-extension-firefox.zip`。
-2. 在 Firefox 中打开 `about:debugging#/runtime/this-firefox`。
-3. 点击 **Load Temporary Add-on…**，选择解压文件夹中的 `manifest.json`。
-4. Firefox 重启后需重复此操作，因为临时附加组件不会保留安装状态。
+手动安装时，解压 POEFixer 文件夹中的 `Resources\extension\poefixer-extension-firefox.zip`。
+
+1. 在 POEFixer 中打开 **配置 → 交易**，在 **交易数据源** 下选择 **浏览器扩展**。
+2. 点击 **辅助安装…**。它会准备两个扩展文件夹并打开本指南。
+3. 在成功提示的 **Firefox** 下，点击显示的文件夹路径旁的 **Copy**。
+4. 在 Firefox 中打开 `about:debugging#/runtime/this-firefox`。
+5. 点击 **Load Temporary Add-on…**，选择已复制的 Firefox 文件夹中的 `manifest.json`。
+6. Firefox 重启后需重复此操作，因为临时附加组件不会保留安装状态。
 
 Firefox 永久安装需要 Mozilla 签名的附加组件。随附 ZIP 请使用上述临时安装步骤。
 
+POEFixer 更新后，请再次点击 **辅助安装…**，复制新的 **Firefox** 路径，选择其中的 `manifest.json`，然后点击 Trade Bridge 的 **Reload**。Firefox 重启后也请重复此操作。
 <a id="then-connect"></a>
 <a id="connect"></a>
 ## 连接 POEFixer
@@ -61,6 +67,8 @@ Firefox 永久安装需要 Mozilla 签名的附加组件。随附 ZIP 请使用�
 4. 按搜索的 **Play** 按钮开始购买符合条件的新上架物品。按 **Stop** 停止该搜索。
 
 扩展会为每个运行中的搜索打开一个固定的后台标签页。请保持这些标签页打开并维持登录。无需在浏览器里手动启动 Live Search。可在 POEFixer 中查看搜索状态，确认是否就绪。
+
+如果交易网站在某个固定标签页中显示浏览器检查，POEFixer 会把该搜索的状态设为 **Cloudflare** 并弹出通知，扩展图标也会显示 **!**。请在浏览器中打开该固定标签页并完成检查；之后该搜索会自行连接。
 
 要购买已有上架物品，先停止实时搜索，再点击该搜索的**购物车**。选择数量或 **购买所有列出的物品**。Manual Buy 与实时搜索不能同时运行。结果可在 **交易日志** 中查看。
 
@@ -89,6 +97,7 @@ Firefox 永久安装需要 Mozilla 签名的附加组件。随附 ZIP 请使用�
 | **Host: disconnected** | 保持 POEFixer 打开，启动桥接，并确保应用与扩展弹窗的 Port 一致。 |
 | 扩展已连接，但无法购买 | 检查账号和游戏状态，以及 POEFixer 中的提示。Packages 需要完成登录和角色选择。 |
 | 搜索始终未就绪 | 打开该搜索的固定标签页，确认交易网站已登录，并完成浏览器检查。 |
+| 状态为 **Cloudflare** | 在浏览器中打开该搜索的固定标签页并完成检查。之后该搜索会自行连接。 |
 | 浏览器扩展过旧 | 更新 POEFixer，然后重新加载扩展。 |
 | 端口已被占用 | 在 POEFixer 和弹窗中选择另一个 Port，然后重启桥接。 |
 | 代理无法连接 | 检查地址、服务和两侧防火墙。配对被拒绝时，在主机上输入新的配对代码。 |

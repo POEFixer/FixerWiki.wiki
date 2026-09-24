@@ -156,9 +156,11 @@ TradeNode는 호스팅형 거래 서비스입니다. 웹 패널에서 관리하�
 5. **Start**를 누릅니다. 이메일 코드나 캐릭터 선택 요청이 나오면 완료합니다.
 6. **Trade**를 열고 이 계정을 선택합니다.
 7. 해당 계정의 **POESESSID**를 입력란에 붙여 넣고 바깥을 클릭해 저장합니다. [복사 방법](Trade-Cookies-KO#copy)을 참고하세요.
-8. **+ search**로 올바른 리그의 검색을 추가합니다. 하나부터 시작하고 **Trade Logs**를 확인합니다.
+8. 돋보기와 더하기 버튼(**Add a search**)으로 올바른 리그의 검색을 추가합니다. 하나부터 시작한 뒤 문서 버튼(**Trade log of this account**)으로 **Trade Logs**를 열어 확인합니다.
 
-설정은 자동으로 저장됩니다. **+ group**으로 검색을 정리할 수 있으며, 게임 계정당 최대 30개의 검색을 지원합니다.
+설정은 자동으로 저장됩니다. 폴더와 더하기 버튼(**Add a group**)으로 검색을 정리할 수 있으며, 게임 계정당 최대 30개의 검색을 지원합니다.
+
+**Trade**의 버튼은 아이콘입니다. 마우스를 올리면 이름이 표시됩니다. 계정이나 그룹 옆의 재생 버튼(**Start every search of this account** / **Start every search in this group**)은 그 안의 모든 검색을 시작하고, 하나라도 실행 중이면 정지 버튼으로 바뀌어 모두 멈춥니다. 각 검색 행에는 재생/정지, 연필(**Edit this search**), 문서(**Log for this search**), 휴지통(**Remove this search**) 버튼이 있습니다. 그룹의 연필은 그룹 이름을 바꿉니다. 카운터의 휴지통(**Clear these totals** / **Clear this search’s counters**)은 카운터를 초기화하며, 두 번 눌러 확인합니다.
 
 계정의 거래 설정에서 Auto-Stash, 화폐 보충, 보호 칸, 골드 보호를 설정합니다. 켜 둘 검색에 필요한 화폐와 골드를 충분히 준비하세요.
 

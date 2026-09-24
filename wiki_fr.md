@@ -156,9 +156,11 @@ TradeNode est le service de commerce hébergé. Vous le gérez dans le panneau w
 5. Cliquez sur **Start**. Répondez aux éventuelles demandes de code par e-mail ou de choix du personnage.
 6. Ouvrez **Trade** et sélectionnez ce compte.
 7. Collez la **POESESSID** de ce compte dans son champ, puis cliquez ailleurs pour enregistrer. Consultez la [procédure de copie](Trade-Cookies-FR#copy).
-8. Utilisez **+ search** pour ajouter une recherche de la bonne ligue. Commencez par une seule et vérifiez **Trade Logs**.
+8. Utilisez le bouton loupe avec un plus (**Add a search**) pour ajouter une recherche de la bonne ligue. Commencez par une seule, puis ouvrez **Trade Logs** avec le bouton document (**Trade log of this account**).
 
-Les réglages s’enregistrent automatiquement. Utilisez **+ group** pour organiser les recherches ; chaque compte de jeu accepte jusqu’à 30 recherches.
+Les réglages s’enregistrent automatiquement. Utilisez le bouton dossier avec un plus (**Add a group**) pour organiser les recherches ; chaque compte de jeu accepte jusqu’à 30 recherches.
+
+Les boutons de **Trade** sont des icônes ; survolez-en un pour voir son nom. Le bouton lecture à côté du compte ou d’un groupe (**Start every search of this account** / **Start every search in this group**) lance toutes ses recherches ; tant que l’une d’elles tourne, il devient un bouton stop qui les arrête. Chaque ligne de recherche comporte lecture/stop, un crayon (**Edit this search**), un document (**Log for this search**) et une corbeille (**Remove this search**). Le crayon d’un groupe le renomme. La corbeille des compteurs (**Clear these totals** / **Clear this search’s counters**) les remet à zéro ; cliquez deux fois pour confirmer.
 
 Configurez Auto-Stash, le réapprovisionnement, les cases protégées et la protection liée à l’or dans les réglages de commerce du compte. Gardez assez de monnaies et d’or pour les recherches activées.
 

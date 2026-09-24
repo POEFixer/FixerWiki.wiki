@@ -20,25 +20,31 @@ Choose the instructions for your browser. The extension is included with POEFixe
 ### Chrome or Edge
 
 1. In POEFixer, open **Configuration → Trade** and choose **Browser extension** under **Trade data source**.
-2. Click **Assisted install…**. It copies the extension folder's path to your clipboard and opens this guide.
-3. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
-4. Turn on **Developer mode**.
-5. Click **Load unpacked**. Paste the copied folder path and select that folder.
+2. Click **Assisted install…**. It prepares both extension folders and opens this guide.
+3. In the success message, under **Chrome / Edge**, click **Copy** next to the displayed folder path. Use that folder for Chrome or Edge.
+4. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+5. Turn on **Developer mode**.
+6. Click **Load unpacked**. Paste the copied folder path and select that folder.
 
 For manual installation, unzip `Resources\extension\poefixer-extension-chrome.zip` from your POEFixer folder. At step 5, select the extracted folder containing `manifest.json`.
 
-After a POEFixer update, open the browser's extension page and click **Reload** on Trade Bridge. If you installed from a ZIP, extract the new copy first.
+After a POEFixer update, click **Assisted install…** again to stage fresh folders, then open the browser's extension page and click **Reload** on Trade Bridge. If you installed from a ZIP, extract the new copy first.
 
 <a id="firefox"></a>
 ### Firefox
 
-1. Unzip `Resources\extension\poefixer-extension-firefox.zip` from your POEFixer folder.
-2. Open `about:debugging#/runtime/this-firefox` in Firefox.
-3. Click **Load Temporary Add-on…** and select `manifest.json` in the extracted folder.
-4. Repeat after restarting Firefox; temporary add-ons do not remain installed.
+For manual installation, unzip `Resources\extension\poefixer-extension-firefox.zip` from your POEFixer folder.
+
+1. In POEFixer, open **Configuration → Trade** and choose **Browser extension** under **Trade data source**.
+2. Click **Assisted install…**. It prepares both extension folders and opens this guide.
+3. In the success message, under **Firefox**, click **Copy** next to the displayed folder path.
+4. Open `about:debugging#/runtime/this-firefox` in Firefox.
+5. Click **Load Temporary Add-on…** and select `manifest.json` in the copied Firefox folder.
+6. Repeat after restarting Firefox; temporary add-ons do not remain installed.
 
 A permanent Firefox installation requires a Mozilla-signed add-on. The bundled ZIP uses the temporary installation steps above.
 
+After a POEFixer update, click **Assisted install…** again, copy the new **Firefox** path, select its `manifest.json`, and then click **Reload** for Trade Bridge. Repeat after restarting Firefox.
 <a id="then-connect"></a>
 <a id="connect"></a>
 ## Connect to POEFixer
@@ -61,6 +67,8 @@ For **Memory** or **WGC**, keep the game running. For [Packages](wiki_en#package
 4. Press the link's **Play** button to start buying matching new listings. Press **Stop** to stop that search.
 
 The extension opens a pinned background tab for each active search. Keep those tabs open and stay signed in. You do not need to start Live Search manually in the browser. Check the search's status in POEFixer to see when it is ready.
+
+If the trade site shows a browser check in one of those pinned tabs, POEFixer sets that search's status to **Cloudflare**, shows a notification, and the extension icon shows **!**. Open that pinned tab in your browser and complete the check; the search then connects by itself.
 
 To buy existing listings, stop live searches and click the link's **shopping cart**. Choose an item count or **Buy ALL Listed**. Manual Buy and live searches cannot run together. Review the results in **Trade Logs**.
 
@@ -89,6 +97,7 @@ After changing the address or pairing key, use **Apply** to reconnect. A new pai
 | **Host: disconnected** | Keep POEFixer open, start the bridge, and match the Port in the app and popup. |
 | Extension connected, but buying is unavailable | Check your account/game state and the message in POEFixer. For Packages, finish sign-in and character selection. |
 | A search does not become ready | Open its pinned tab and check that the trade site is signed in. Complete any browser check. |
+| Status **Cloudflare** | Open that search's pinned tab in your browser and complete the check. The search then connects by itself. |
 | Browser extension is outdated | Update POEFixer, then reload the extension. |
 | Port is already in use | Choose another Port in POEFixer and the popup, then restart the bridge. |
 | Agent cannot connect | Check its address, service, and both firewalls. If pairing is refused, enter a fresh pairing code on the host. |

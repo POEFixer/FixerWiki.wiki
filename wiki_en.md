@@ -156,9 +156,11 @@ TradeNode is the hosted trading service. You manage it in the web panel; your de
 5. Press **Start**. Complete any emailed-code or character-selection prompt.
 6. Open **Trade** and select this account.
 7. Paste that account's **POESESSID** into its field, then click outside it to save. See [how to copy it](Trade-Cookies#copy).
-8. Use **+ search** to add a search from the correct league. Start with one search and check **Trade Logs**.
+8. Press the magnifier-with-plus button (**Add a search**) to add a search from the correct league. Start with one search, then open **Trade Logs** with the document button (**Trade log of this account**).
 
-Settings save automatically. Use **+ group** to organize searches; each game account supports up to 30 searches.
+Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches; each game account supports up to 30 searches.
+
+The buttons in **Trade** are icons; hover over one to see its name. The play button beside the account or a group (**Start every search of this account** / **Start every search in this group**) starts all searches in it; while any of them runs, it becomes a stop button that stops them. Each search row has play/stop, a pencil (**Edit this search**), a document (**Log for this search**) and a trash can (**Remove this search**). A group's pencil renames it. The trash can for counters (**Clear these totals** / **Clear this search’s counters**) resets them; press it twice to confirm.
 
 Configure Auto-Stash, currency refill, protected cells and gold protection in the account's trade settings. Keep enough currency and gold available for the searches you enable.
 

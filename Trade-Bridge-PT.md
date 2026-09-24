@@ -20,25 +20,32 @@ Siga as instruções do seu navegador. A extensão vem com o POEFixer.
 ### Chrome ou Edge
 
 1. No POEFixer, abra **Configuração → Comércio** e escolha **Extensão do navegador** em **Fonte de dados do trade**.
-2. Clique em **Instalação assistida…**. O botão copia o caminho da pasta da extensão e abre este guia.
-3. Abra `chrome://extensions` no Chrome ou `edge://extensions` no Edge.
-4. Ative **Developer mode**.
-5. Clique em **Load unpacked**. Cole o caminho copiado e selecione a pasta.
+2. Clique em **Instalação assistida…**. As duas pastas de extensões serão preparadas e este guia será aberto.
+3. Na mensagem de sucesso, em **Chrome / Edge**, clique em **Copy** ao lado do caminho exibido. Use essa pasta no Chrome ou Edge.
+4. Abra `chrome://extensions` no Chrome ou `edge://extensions` no Edge.
+5. Ative **Developer mode**.
+6. Clique em **Load unpacked**. Cole o caminho copiado e selecione a pasta.
 
 Para instalar manualmente, extraia `Resources\extension\poefixer-extension-chrome.zip` da pasta do POEFixer. No passo 5, selecione a pasta extraída que contém `manifest.json`.
 
-Após atualizar o POEFixer, abra a página de extensões do navegador e clique em **Reload** no Trade Bridge. Se instalou pelo ZIP, extraia primeiro a nova cópia.
+Após atualizar o POEFixer, clique novamente em **Instalação assistida…** para preparar pastas novas, abra a página de extensões do navegador e clique em **Reload** no Trade Bridge. Se instalou pelo ZIP, extraia primeiro a nova cópia.
 
 <a id="firefox"></a>
 ### Firefox
 
-1. Extraia `Resources\extension\poefixer-extension-firefox.zip` da pasta do POEFixer.
-2. Abra `about:debugging#/runtime/this-firefox` no Firefox.
-3. Clique em **Load Temporary Add-on…** e selecione `manifest.json` na pasta extraída.
-4. Repita após reiniciar o Firefox; complementos temporários não ficam instalados.
+Para instalar manualmente, extraia `Resources\extension\poefixer-extension-firefox.zip` da pasta do POEFixer.
+
+
+1. No POEFixer, abra **Configuração → Comércio** e escolha **Extensão do navegador** em **Fonte de dados do trade**.
+2. Clique em **Instalação assistida…**. As duas pastas de extensões serão preparadas e este guia será aberto.
+3. Na mensagem de sucesso, em **Firefox**, clique em **Copy** ao lado do caminho exibido.
+4. Abra `about:debugging#/runtime/this-firefox` no Firefox.
+5. Clique em **Load Temporary Add-on…** e selecione `manifest.json` na pasta copiada do Firefox.
+6. Repita após reiniciar o Firefox; complementos temporários não ficam instalados.
 
 A instalação permanente no Firefox exige um complemento assinado pela Mozilla. O ZIP incluído usa a instalação temporária descrita acima.
 
+Após atualizar o POEFixer, clique novamente em **Instalação assistida…**, copie o novo caminho de **Firefox**, selecione o `manifest.json` e clique em **Reload** no Trade Bridge. Repita após reiniciar o Firefox.
 <a id="then-connect"></a>
 <a id="connect"></a>
 ## Conecte ao POEFixer
@@ -61,6 +68,8 @@ Para **Memory** ou **WGC**, mantenha o jogo aberto. Para [Packages](wiki_pt#pack
 4. Pressione **Play** na busca para começar a comprar novos anúncios correspondentes. Pressione **Stop** para parar essa busca.
 
 A extensão abre uma aba fixada em segundo plano para cada busca ativa. Mantenha essas abas abertas e continue conectado à conta no site. Não precisa iniciar Live Search manualmente no navegador. Confira o estado da busca no POEFixer para saber quando ela está pronta.
+
+Se o site de comércio exibir uma verificação do navegador em uma dessas abas fixadas, o POEFixer coloca essa busca no estado **Cloudflare**, mostra uma notificação e o ícone da extensão exibe **!**. Abra essa aba fixada no navegador e conclua a verificação; depois disso a busca se conecta sozinha.
 
 Para comprar anúncios existentes, pare as buscas ao vivo e clique no **carrinho** da busca. Escolha uma quantidade ou **Comprar TODOS Listados**. Manual Buy e buscas ao vivo não podem funcionar juntos. Veja os resultados em **Registros de comércio**.
 
@@ -89,6 +98,7 @@ Após mudar o endereço ou a chave de pareamento, use **Aplicar** para reconecta
 | **Host: disconnected** | Mantenha o POEFixer aberto, inicie a ponte e use o mesmo Port no programa e na extensão. |
 | Extensão conectada, mas compras indisponíveis | Confira o estado da conta/jogo e a mensagem no POEFixer. Em Packages, conclua o login e a seleção de personagem. |
 | Uma busca não fica pronta | Abra a aba fixada dela e confira o login no site de comércio. Conclua as verificações do navegador. |
+| Estado **Cloudflare** | Abra a aba fixada dessa busca no navegador e conclua a verificação. Depois disso a busca se conecta sozinha. |
 | Extensão desatualizada | Atualize o POEFixer e recarregue a extensão. |
 | Porta já em uso | Escolha outro Port no POEFixer e na extensão, depois reinicie a ponte. |
 | O agente não conecta | Confira o endereço, o serviço e os dois firewalls. Se o pareamento for recusado, insira um novo código no host. |

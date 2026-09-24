@@ -20,25 +20,31 @@
 ### Chrome 또는 Edge
 
 1. POEFixer에서 **구성 → 거래**를 열고 **거래 데이터 소스** 아래의 **브라우저 확장 프로그램**을 선택합니다.
-2. **설치 도우미…**을 누릅니다. 확장 프로그램 폴더 경로가 클립보드에 복사되고 이 가이드가 열립니다.
-3. Chrome에서는 `chrome://extensions`, Edge에서는 `edge://extensions`를 엽니다.
-4. **Developer mode**를 켭니다.
-5. **Load unpacked**를 누르고 복사한 폴더 경로를 붙여 넣어 해당 폴더를 선택합니다.
+2. **설치 도우미…**를 누릅니다. 두 확장 프로그램 폴더를 준비하고 이 안내를 엽니다.
+3. 성공 메시지의 **Chrome / Edge**에서 표시된 폴더 경로 옆 **Copy**를 누릅니다. Chrome 또는 Edge에서 이 폴더를 사용합니다.
+4. Chrome에서는 `chrome://extensions`, Edge에서는 `edge://extensions`를 엽니다.
+5. **Developer mode**를 켭니다.
+6. **Load unpacked**를 누르고 복사한 폴더 경로를 붙여 넣어 해당 폴더를 선택합니다.
 
 수동 설치는 POEFixer 폴더의 `Resources\extension\poefixer-extension-chrome.zip`을 압축 해제합니다. 5단계에서 `manifest.json`이 들어 있는 압축 해제 폴더를 선택하세요.
 
-POEFixer 업데이트 후에는 브라우저 확장 프로그램 페이지에서 Trade Bridge의 **Reload**를 누르세요. ZIP으로 설치했다면 새 파일부터 압축 해제합니다.
+POEFixer 업데이트 후에는 **설치 도우미…**를 다시 눌러 새 폴더를 준비합니다. POEFixer 업데이트 후에는 브라우저 확장 프로그램 페이지에서 Trade Bridge의 **Reload**를 누르세요. ZIP으로 설치했다면 새 파일부터 압축 해제합니다.
 
 <a id="firefox"></a>
 ### Firefox
 
-1. POEFixer 폴더의 `Resources\extension\poefixer-extension-firefox.zip`을 압축 해제합니다.
-2. Firefox에서 `about:debugging#/runtime/this-firefox`를 엽니다.
-3. **Load Temporary Add-on…**을 누르고 압축 해제 폴더의 `manifest.json`을 선택합니다.
-4. 임시 부가 기능은 설치 상태가 유지되지 않으므로 Firefox를 재시작하면 반복합니다.
+수동 설치하려면 POEFixer 폴더의 `Resources\extension\poefixer-extension-firefox.zip`을 압축 해제합니다.
+
+1. POEFixer에서 **구성 → 거래**를 열고 **거래 데이터 소스** 아래의 **브라우저 확장 프로그램**을 선택합니다.
+2. **설치 도우미…**를 누릅니다. 두 확장 프로그램 폴더를 준비하고 이 안내를 엽니다.
+3. 성공 메시지의 **Firefox**에서 표시된 폴더 경로 옆 **Copy**를 누릅니다.
+4. Firefox에서 `about:debugging#/runtime/this-firefox`를 엽니다.
+5. **Load Temporary Add-on…**을 누르고 복사한 Firefox 폴더의 `manifest.json`을 선택합니다.
+6. 임시 부가 기능은 설치 상태가 유지되지 않으므로 Firefox를 재시작하면 반복합니다.
 
 Firefox에 영구 설치하려면 Mozilla가 서명한 부가 기능이 필요합니다. 동봉된 ZIP은 위의 임시 설치 절차를 사용합니다.
 
+POEFixer 업데이트 후에는 **설치 도우미…**를 다시 누르고 새 **Firefox** 경로를 복사한 다음 `manifest.json`을 선택하고 Trade Bridge의 **Reload**를 누릅니다. Firefox를 재시작한 뒤에도 반복합니다.
 <a id="then-connect"></a>
 <a id="connect"></a>
 ## POEFixer에 연결
@@ -61,6 +67,8 @@ Firefox에 영구 설치하려면 Mozilla가 서명한 부가 기능이 필요�
 4. 검색의 **Play** 버튼을 눌러 조건에 맞는 신규 매물 구매를 시작합니다. 해당 검색을 멈추려면 **Stop**을 누릅니다.
 
 확장 프로그램은 활성 검색마다 고정된 백그라운드 탭을 엽니다. 탭을 열어 두고 로그인 상태를 유지하세요. 브라우저에서 Live Search를 직접 시작할 필요는 없습니다. POEFixer의 검색 상태에서 준비되었는지 확인하세요.
+
+거래 사이트가 고정 탭 중 하나에서 브라우저 확인을 표시하면 POEFixer는 해당 검색의 상태를 **Cloudflare**로 바꾸고 알림을 표시하며, 확장 프로그램 아이콘에 **!** 가 나타납니다. 브라우저에서 그 고정 탭을 열어 확인 절차를 완료하세요. 그 뒤 검색은 스스로 다시 연결됩니다.
 
 기존 매물을 사려면 실시간 검색을 중지하고 검색의 **장바구니**를 누릅니다. 개수 또는 **나열된 모든 항목 구매**를 선택하세요. Manual Buy와 실시간 검색은 동시에 실행할 수 없습니다. 결과는 **거래 로그**에서 확인합니다.
 
@@ -89,6 +97,7 @@ Firefox에 영구 설치하려면 Mozilla가 서명한 부가 기능이 필요�
 | **Host: disconnected** | POEFixer를 열어 두고 브리지를 시작한 뒤 앱과 팝업의 Port를 맞추세요. |
 | 확장 프로그램은 연결됐지만 구매할 수 없음 | 계정과 게임 상태, POEFixer의 메시지를 확인하세요. Packages는 로그인과 캐릭터 선택을 완료해야 합니다. |
 | 검색이 준비 상태가 되지 않음 | 고정 탭을 열어 거래 사이트에 로그인했는지 확인하고, 브라우저 확인 절차를 완료하세요. |
+| 상태가 **Cloudflare** | 브라우저에서 그 검색의 고정 탭을 열고 확인 절차를 완료하세요. 그 뒤 검색은 스스로 다시 연결됩니다. |
 | 브라우저 확장 프로그램이 오래됨 | POEFixer를 업데이트하고 확장 프로그램을 다시 불러오세요. |
 | 포트가 이미 사용 중임 | POEFixer와 팝업에서 다른 Port를 선택한 뒤 브리지를 재시작하세요. |
 | 에이전트가 연결되지 않음 | 주소, 서비스, 양쪽 방화벽을 확인하세요. 페어링이 거부되면 호스트에 새 페어링 코드를 입력합니다. |

@@ -156,9 +156,11 @@ TradeNode ist der gehostete Handelsdienst. Du verwaltest ihn im Webpanel; POEFix
 5. Klicke auf **Start**. Bearbeite gegebenenfalls die Abfrage nach E-Mail-Code oder Charakter.
 6. Öffne **Trade** und wähle dieses Konto.
 7. Füge die **POESESSID** dieses Kontos ein und klicke zum Speichern außerhalb des Felds. Siehe [Kopieranleitung](Trade-Cookies-DE#copy).
-8. Füge mit **+ search** eine Suche aus der richtigen Liga hinzu. Beginne mit einer Suche und prüfe **Trade Logs**.
+8. Füge mit der Lupe mit Plus (**Add a search**) eine Suche aus der richtigen Liga hinzu. Beginne mit einer Suche und öffne dann **Trade Logs** mit der Dokument-Schaltfläche (**Trade log of this account**).
 
-Einstellungen werden automatisch gespeichert. Mit **+ group** ordnest du Suchen in Gruppen; jedes Spielkonto unterstützt bis zu 30 Suchen.
+Einstellungen werden automatisch gespeichert. Mit dem Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen; jedes Spielkonto unterstützt bis zu 30 Suchen.
+
+Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ihren Namen zu sehen. Die Play-Schaltfläche neben dem Konto oder einer Gruppe (**Start every search of this account** / **Start every search in this group**) startet alle Suchen darin; solange eine davon läuft, wird sie zur Stopp-Schaltfläche, die sie anhält. Jede Suchzeile hat Start/Stopp, einen Stift (**Edit this search**), ein Dokument (**Log for this search**) und einen Papierkorb (**Remove this search**). Der Stift einer Gruppe benennt sie um. Der Papierkorb bei den Zählern (**Clear these totals** / **Clear this search’s counters**) setzt sie zurück; klicke zum Bestätigen zweimal.
 
 Richte Auto-Stash, Währungsauffüllung, geschützte Felder und Goldschutz in den Handelseinstellungen des Kontos ein. Halte genug Währung und Gold für die aktivierten Suchen bereit.
 

@@ -156,9 +156,11 @@ TradeNode es el servicio de comercio alojado. Lo administras desde el panel web;
 5. Pulsa **Start**. Responde a cualquier solicitud de código por correo o selección de personaje.
 6. Abre **Trade** y selecciona esta cuenta.
 7. Pega la **POESESSID** de esa cuenta en su campo y haz clic fuera para guardarla. Consulta [cómo copiarla](Trade-Cookies-ES#copy).
-8. Usa **+ search** para añadir una búsqueda de la liga correcta. Empieza con una sola y revisa **Trade Logs**.
+8. Usa el botón de lupa con más (**Add a search**) para añadir una búsqueda de la liga correcta. Empieza con una sola y después abre **Trade Logs** con el botón de documento (**Trade log of this account**).
 
-Los ajustes se guardan automáticamente. Usa **+ group** para organizar las búsquedas; cada cuenta admite hasta 30 búsquedas.
+Los ajustes se guardan automáticamente. Usa el botón de carpeta con más (**Add a group**) para organizar las búsquedas; cada cuenta admite hasta 30 búsquedas.
+
+Los botones de **Trade** son iconos; pasa el ratón por encima para ver su nombre. El botón de reproducir junto a la cuenta o a un grupo (**Start every search of this account** / **Start every search in this group**) inicia todas sus búsquedas; mientras alguna esté activa, se convierte en un botón de detener que las para. Cada fila de búsqueda tiene reproducir/detener, un lápiz (**Edit this search**), un documento (**Log for this search**) y una papelera (**Remove this search**). El lápiz de un grupo le cambia el nombre. La papelera de los contadores (**Clear these totals** / **Clear this search’s counters**) los pone a cero; púlsala dos veces para confirmar.
 
 Configura Auto-Stash, reposición de monedas, casillas protegidas y protección de oro en los ajustes de comercio de la cuenta. Mantén suficientes monedas y oro para las búsquedas activadas.
 

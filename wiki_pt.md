@@ -156,9 +156,11 @@ TradeNode é o serviço de comércio hospedado. Você o controla pelo painel web
 5. Pressione **Start**. Conclua os pedidos de código por e-mail ou seleção de personagem.
 6. Abra **Trade** e selecione essa conta.
 7. Cole o **POESESSID** dessa conta no campo e clique fora dele para salvar. Veja [como copiá-lo](Trade-Cookies-PT#copy).
-8. Use **+ search** para adicionar uma busca da liga correta. Comece com uma busca e confira **Trade Logs**.
+8. Use o botão de lupa com mais (**Add a search**) para adicionar uma busca da liga correta. Comece com uma busca e depois abra **Trade Logs** pelo botão de documento (**Trade log of this account**).
 
-As configurações são salvas automaticamente. Use **+ group** para organizar as buscas; cada conta do jogo aceita até 30 buscas.
+As configurações são salvas automaticamente. Use o botão de pasta com mais (**Add a group**) para organizar as buscas; cada conta do jogo aceita até 30 buscas.
+
+Os botões de **Trade** são ícones; passe o mouse sobre um para ver o nome. O botão de reproduzir ao lado da conta ou de um grupo (**Start every search of this account** / **Start every search in this group**) inicia todas as suas buscas; enquanto alguma estiver ativa, ele vira um botão de parar que as interrompe. Cada linha de busca tem reproduzir/parar, um lápis (**Edit this search**), um documento (**Log for this search**) e uma lixeira (**Remove this search**). O lápis de um grupo o renomeia. A lixeira dos contadores (**Clear these totals** / **Clear this search’s counters**) os zera; pressione duas vezes para confirmar.
 
 Configure Auto-Stash, reabastecimento de moedas, células protegidas e proteção de ouro nas opções de comércio da conta. Mantenha moedas e ouro suficientes para as buscas ativadas.
 

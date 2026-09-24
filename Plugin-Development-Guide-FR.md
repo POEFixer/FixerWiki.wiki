@@ -189,6 +189,14 @@ En un coup d'œil — à quoi sert chaque service :
 
 `ctx()->Game.GetSnapshot()` renvoie un `Snapshot` typé par valeur — une vue immuable complète de la frame actuelle. `GetSnapshot()` parcourt `abi->entities.enumerate` et peuple `snap.Entities` avant de retourner, donc le coût se met à l'échelle avec le nombre d'entités proches. Appelez-le une fois par frame et réutilisez.
 
+Si vous n'avez besoin que d'un seul type d'entité, passez un filtre `EntityType` :
+
+```cpp
+auto monsters = ctx()->Game.GetSnapshot(PluginSDK::EntityType::Monster);
+```
+
+Seuls les monstres figurent dans `monsters.Entities` ; `Player`, les données de zone, les cartes et les constantes vitales restent renseignés. Le SDK parcourt toujours les entrées ABI de l'hôte, mais ignore les autres types d'entités avant la conversion, évitant ainsi les allocations et les copies de leurs chaînes. Sans argument, `GetSnapshot()` conserve toutes les entités. Recompilez votre plugin avec le SDK mis à jour pour utiliser le filtre ; les hôtes v6 compatibles existants ne nécessitent aucune mise à jour, et la disposition ainsi que la version de l'ABI restent inchangées.
+
 ```cpp
 PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
 if (snap.State != PluginSDK::GameState::InGame) return;
@@ -552,6 +560,23 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 
 `FormatStat` utilise l'ensemble de descriptions de stats `.csd` de l'hôte (téléchargé à la première utilisation), et renvoie donc une chaîne vide tant que ces données ne sont pas prêtes — retombez sur les champs bruts de `Mod`. `ReadItemBaseStats` / `ReadItemAggregatedStats` acceptent tous les deux des adresses d'items d'inventaire OU des adresses de conteneurs WorldItem.
 
+**Texte d'item localisé (hôte 347+).** Les noms d'items et de mods arrivent dans la langue du client du jeu, en UTF-8 : `InventoryItem.BaseTypeName` / `UniqueName`, `ReadItemBaseTypeName` / `ReadItemUniqueName`, `Mod.AffixName`, `Base.BaseTypeName`, `Flask.Name` / `Flask.BaseType`, `Charm.Name` / `Charm.BaseType`, `Player.Name` et `MonsterMod.Name`. Sur un client coréen, une Seal Relic s'affiche `인장 유물`, et non `Seal Relic`. Les hôtes antérieurs à 347 transformaient chaque caractère non ASCII en `?` (`?? ??`). `Path`, `Mod.Name`, `Mod.StatKey` et `Mod.Id` restent des identifiants ASCII. Un unique non identifié est nommé d'après son illustration, en anglais. Comparez ces chaînes octet par octet ou sans tenir compte de la casse pour l'ASCII seulement : `std::tolower` sur un `char` simple ne gère pas l'UTF-8. `Ui.FindPanelByStringId` compare lui aussi un id UTF-8, sous la même forme que celle que renvoient `Ui.GetText` / `Ui.GetStringId`.
+
+`FormatStat` renvoie toujours de l'anglais. `FormatStatLocalized` renvoie le même texte dans la langue du jeu de votre choix, pour qu'un plugin puisse retrouver ce que le joueur voit en jeu :
+
+```cpp
+// "Korean", "Russian", "Simplified Chinese", ... ou "ko", "ru", "zh-CN", ...
+bool pending = false;
+std::string ko = ctx()->Inventory.FormatStatLocalized(m.StatKey, m.Value0, m.Value1, "Korean", &pending);
+if (pending) {
+    // L'hôte charge encore cette langue : redemandez à une frame ultérieure, ne mettez pas le résultat vide en cache.
+} else if (ko.empty()) {
+    // Pas de texte : langue ou stat inconnue, hôte dont l'ensemble .csd n'a pas pu être chargé, ou hôte antérieur à 347.
+}
+```
+
+Langues : `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (casse indifférente), ou les codes courts `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` et `"English"` renvoient le texte de `FormatStat`. La première demande d'une langue, une fois l'ensemble `.csd` de l'hôte chargé, analyse cette langue en arrière-plan en bien moins d'une seconde ; d'ici là, l'appel renvoie une chaîne vide et positionne `pending`. L'hôte prend le texte dans les fichiers `.csd` qu'il télécharge déjà, qui contiennent toutes les langues : rien de plus n'est téléchargé. Une stat que le jeu n'a jamais traduite garde son texte anglais, comme en jeu ; un hôte qui ne peut pas lire son `stat_descriptions.csd` répond en anglais pour chaque stat. L'hôte ne détecte pas la langue du client : passez celle dont vous avez besoin. Par exemple, un plugin qui reconnaît déjà le libellé Highlight Items sait quelle langue le client utilise.
+
 ---
 
 ## 9. Arbre UI
@@ -596,9 +621,9 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-Les valeurs `StringId` sont des identifiants stables côté jeu ; préférez-les aux chemins codés en dur lorsqu'ils existent.
+Sur les clients 0.5.x, `GetStringId` et `GetText` lisent le même champ : le texte affiché de l'élément, en UTF-8 dans la langue du client (`Highlight Items` sur un client anglais, `아이템 강조하기` sur un client coréen). Ce n'est pas un identifiant indépendant de la langue : un id auquel vous comparez doit donc être connu pour chaque langue du client, sinon trouvez plutôt l'élément par sa structure.
 
-> **Note 0.5.x.** `Ui.GetStringId()` renvoie l'identifiant correct sur les clients actuels (0.5.x) — l'offset du champ `StringId` de l'élément a bougé (`0x448` → `0x4C0`) et le pont hôte a été corrigé en conséquence. (Pour le StringId *numérique* dans lequel les feuilles de champ du HUD du trial rendent leurs valeurs — un champ différent de `GetText()` — `SekhemaHelper` lit `ctx()->Sekhema.GetUiStringId()`.)
+> **Note 0.5.x.** `Ui.GetStringId()` suit les patchs du jeu et renvoie le texte affiché de l'élément, la même chaîne que `GetText()`. (Pour le StringId *numérique* dans lequel les feuilles de champ du HUD du trial rendent leurs valeurs — un champ différent de `GetText()` — `SekhemaHelper` lit `ctx()->Sekhema.GetUiStringId()`.)
 
 ---
 
@@ -1156,6 +1181,7 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 | Méthode | Renvoie | Objectif |
 |---|---|---|
 | `GetSnapshot()` | `Snapshot` | Vue complète par frame, incluant `Entities` |
+| `GetSnapshot(entityType)` | `Snapshot` | Filtre `Entities` par `EntityType` avant la conversion ; les autres champs du snapshot restent renseignés |
 | `GetState()` | `GameState` | Enum : `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | Processus du jeu attaché |
 | `IsInGame()` | `bool` | State == InGame |
@@ -1210,11 +1236,12 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 | `GetName(inventoryId)` | `const char*` | Nom d'affichage (`"Backpack"`, `"Stash"`, …) |
 | `ReadItemRarity(addr)` | `int` | Rareté par entité (résout automatiquement les conteneurs WorldItem) |
 | `ReadItemStackCount(addr)` | `int` | Pile par entité (résout automatiquement les conteneurs WorldItem) |
-| `ReadItemBaseTypeName(addr)` | `std::string` | Type de base, résout automatiquement les conteneurs WorldItem |
-| `ReadItemUniqueName(addr)` | `std::string` | Nom unique, résout automatiquement les conteneurs WorldItem |
+| `ReadItemBaseTypeName(addr)` | `std::string` | Type de base (UTF-8 localisé), résout automatiquement les conteneurs WorldItem |
+| `ReadItemUniqueName(addr)` | `std::string` | Nom unique (UTF-8 localisé), résout automatiquement les conteneurs WorldItem |
 | `ReadItemPath(addr)` | `std::string` | Chemin `Metadata/Items/...`, résout automatiquement les conteneurs WorldItem |
 | `ReadItemMods(addr)` | `ItemMods` | Indicateurs de résumé + 5 vecteurs de mods par type, résout automatiquement les conteneurs WorldItem |
 | `FormatStat(statKey, v0, v1)` | `std::string` | Texte en style in-game pour une clé de stat + valeur(s) via le formateur `.csd` de l'hôte ; vide tant que les descriptions ne sont pas chargées |
+| `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Le même texte dans une langue du jeu (`"Korean"`, `"ru"`, ...), UTF-8 ; le 5e argument facultatif `bool* pending` est positionné pendant le chargement de cette langue (redemandez plus tard) ; vide pour une langue inconnue ou sur un hôte antérieur à 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Valeurs défensives de base (Energy Shield calculé ; Ward/Armour/Evasion de base) ; `Valid` faux sans composant Armour ; résout automatiquement les conteneurs WorldItem |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` agrégés (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209) ; résout automatiquement les conteneurs WorldItem |
 
@@ -1226,7 +1253,7 @@ Résumé en une ligne de chaque méthode publique sur chaque service. Utilisez l
 | `GetChildAt(addr, index)` | `uintptr_t` | Un seul enfant par index |
 | `FollowPath(root, indices, count)` | `uintptr_t` | Parcourir un chemin d'index connu |
 | `IsVisible(addr)` | `bool` | L'élément est à l'écran |
-| `GetStringId(addr)` | `std::string` | Identifiant stable côté jeu |
+| `GetStringId(addr)` | `std::string` | Texte affiché de l'élément, UTF-8 localisé (le même champ que `GetText` en 0.5.x) |
 | `GetText(addr)` | `std::string` | Texte rendu |
 | `ComputeScreenRect(addr, x, y, w, h)` | `bool` | Rect espace-écran final |
 | `GetGameUiRoot()` | `uintptr_t` | Racine de l'UI en jeu |
