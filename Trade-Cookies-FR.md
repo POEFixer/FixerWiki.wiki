@@ -4,7 +4,7 @@
 
 Les cookies permettent à POEFixer d’utiliser votre connexion au site de commerce. Copiez-les depuis le compte de jeu avec lequel vous allez commercer. Gardez leurs valeurs privées.
 
-[Choisir la configuration](#setup) · [Copier les cookies](#copy) · [Royaume coréen](#korean-realm) · [Aide](#help)
+[Choisir la configuration](#setup) · [Copier les cookies](#copy) · [POESESSID d’un groupe](#group-poesessid) · [Royaume coréen](#korean-realm) · [Aide](#help)
 
 <a id="browser-selection"></a>
 <a id="setup"></a>
@@ -17,6 +17,8 @@ Les cookies permettent à POEFixer d’utiliser votre connexion au site de comme
 | **Intégré (tls-client)** | **POESESSID** et **cf_clearance**, dans **Paramètres → Échange → Cookies de Trade**. |
 | **Agent TLS distant** | **POESESSID** sur la même page. Ce mode n’a pas besoin de **cf_clearance**. |
 | **TradeNode** | La **POESESSID** du compte dans la rubrique **Trade** du panneau web. Consultez la [configuration TradeNode](wiki_fr#tradenode). |
+
+Les groupes de recherches peuvent aussi avoir leur propre POESESSID avec **Intégré (tls-client)** et **Agent TLS distant**, ainsi que sur TradeNode. Consultez [POESESSID d’un groupe](#group-poesessid).
 
 <a id="how-to-get-them"></a>
 <a id="copy"></a>
@@ -32,6 +34,23 @@ Les cookies permettent à POEFixer d’utiliser votre connexion au site de comme
 7. Cliquez en dehors du champ. Les changements s’enregistrent automatiquement. Utilisez l’icône en forme d’œil pour vérifier la saisie.
 
 Le formulaire de cookies du programme de bureau n’a pas de bouton **Save** ou **Check cookies**. S’il indique qu’un changement n’a pas été enregistré parce que le commerce est actif, arrêtez le commerce et attendez la confirmation d’enregistrement.
+
+<a id="group-poesessid"></a>
+
+## POESESSID d’un groupe
+
+Un groupe de recherches peut utiliser sa propre POESESSID, par exemple un compte de commerce par groupe. Cela fonctionne avec **Intégré (tls-client)** et **Agent TLS distant**, ainsi que sur TradeNode. L’**Extension de navigateur** ne l’utilise pas : elle utilise toujours la session du navigateur dans lequel elle s’exécute.
+
+1. Copiez la POESESSID du compte que vous voulez pour ce groupe, comme dans [Copier et saisir les cookies](#copy).
+2. Dans **Liens Commerce**, cliquez sur le bouton à curseurs du groupe (**Paramètres du groupe**) et collez la valeur dans **POESESSID**. Cliquez en dehors du champ ; elle s’enregistre toute seule. L’icône en forme d’œil affiche la valeur, la gomme (**Effacer**) l’efface.
+3. Une clé apparaît dans l’en-tête du groupe.
+
+- Les recherches en direct et le chargement des annonces du groupe utilisent sa propre POESESSID. Les achats utilisent toujours la POESESSID commune de **Cookies de Trade**, qui reste nécessaire.
+- Les groupes sans POESESSID propre utilisent la commune. Au plus 10 groupes peuvent avoir la leur.
+- Quand vous la modifiez, les recherches en cours du groupe se reconnectent d’elles-mêmes avec la nouvelle valeur, une fois l’achat en cours terminé. Une recherche en cours déplacée vers un groupe qui a une autre POESESSID se reconnecte de la même façon.
+- Si le site de commerce refuse la POESESSID propre d’un groupe, seules les recherches qui l’utilisent s’arrêtent (dans chaque groupe qui a cette POESESSID), la clé de leur groupe devient rouge et POEFixer affiche un message. Un groupe dont la POESESSID est identique à la commune compte comme la commune. Si **Échange arrêté** est activé dans **Paramètres → Notifications**, le message arrive aussi sur Discord ou Telegram. Copiez une nouvelle POESESSID, collez-la dans **Paramètres du groupe**, puis relancez le groupe.
+- Tant que **Full Cookie (Korean realm)** est défini, toutes les recherches utilisent ce cookie et le champ du groupe est désactivé.
+- Sur TradeNode, la roue dentée d’un groupe (**Group settings**) contient le même champ, **POESESSID for this group**. Une clé grise dans l’en-tête du groupe indique qu’il a sa propre POESESSID ; une clé rouge, que le site de commerce l’a refusée et que les recherches de ce groupe ont été arrêtées. La rubrique **Notifications** du panneau peut vous en avertir sur Discord, Telegram ou par une fenêtre contextuelle (**Group POESESSID refused**).
 
 <a id="korean-realm"></a>
 
@@ -50,6 +69,7 @@ Pour la source intégrée, utilisez **Full Cookie (Korean realm)** si le site de
 |---|---|
 | La rubrique Trade Cookies manque | Vérifiez la source de données. Le mode Browser extension la masque, car vous vous connectez par le navigateur. |
 | Le site refuse la session ou affiche **401** | Reconnectez-vous avec le bon compte et copiez une nouvelle POESESSID. |
+| La clé d’un groupe est rouge | Le site de commerce a refusé la POESESSID de ce groupe. Copiez-en une nouvelle pour le compte qu’utilise ce groupe, collez-la dans **Paramètres du groupe**, puis lancez le groupe. Consultez [POESESSID d’un groupe](#group-poesessid). |
 | Le commerce intégré affiche **403** ou une vérification du navigateur | Ouvrez le site dans le navigateur sélectionné, terminez la vérification et actualisez les cookies. |
 | Les cookies sont saisis, mais le commerce ne démarre pas | Vérifiez la [configuration du commerce](wiki_fr#trade) et l’état du compte. Les cookies ne connectent pas votre personnage au jeu. |
 

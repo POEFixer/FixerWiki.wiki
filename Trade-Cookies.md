@@ -4,7 +4,7 @@
 
 Cookies let POEFixer use your trade-site login. Copy them from the same game account you will trade on. Keep their values private.
 
-[Choose your setup](#setup) · [Copy cookies](#copy) · [Korean realm](#korean-realm) · [Help](#help)
+[Choose your setup](#setup) · [Copy cookies](#copy) · [Group POESESSID](#group-poesessid) · [Korean realm](#korean-realm) · [Help](#help)
 
 <a id="browser-selection"></a>
 <a id="setup"></a>
@@ -16,6 +16,8 @@ Cookies let POEFixer use your trade-site login. Copy them from the same game acc
 | **Built-in (tls-client)** | **POESESSID** and **cf_clearance**, under **Configuration → Trade → Trade Cookies**. |
 | **Remote TLS agent** | **POESESSID** on the same page. This mode does not need **cf_clearance**. |
 | **TradeNode** | **POESESSID** for that account in the web panel's **Trade** section. See [TradeNode setup](wiki_en#tradenode). |
+
+Search groups can also have their own POESESSID in the **Built-in (tls-client)** and **Remote TLS agent** setups and on TradeNode. See [Group POESESSID](#group-poesessid).
 
 <a id="how-to-get-them"></a>
 <a id="copy"></a>
@@ -30,6 +32,22 @@ Cookies let POEFixer use your trade-site login. Copy them from the same game acc
 7. Click outside the field. Changes save automatically. Use the eye button to check what you entered.
 
 There is no **Save** or **Check cookies** button in the desktop cookie form. If it says a change has not been saved because trading is active, stop trading and wait for the saved confirmation.
+
+<a id="group-poesessid"></a>
+## Group POESESSID
+
+A search group can use its own POESESSID, for example one trade account per group. This works with **Built-in (tls-client)** and **Remote TLS agent**, and on TradeNode. The **Browser extension** does not use it: it always uses the session of the browser it runs in.
+
+1. Copy the POESESSID of the account you want for that group, as in [Copy and enter cookies](#copy).
+2. In **Trade Links**, press the group's sliders button (**Group settings**) and paste the value into **POESESSID**. Click outside the field; it saves by itself. The eye button shows the value; the eraser (**Clear**) clears it.
+3. A key appears in the group's header.
+
+- The group's live searches and listing fetches use its own POESESSID. Purchases always use the common POESESSID from **Trade Cookies**, which stays required.
+- Groups without their own POESESSID use the common one. At most 10 groups can have their own.
+- When you change it, the group's running searches reconnect with the new value by themselves, after a purchase in progress finishes. Moving a running search into a group with a different POESESSID reconnects it the same way.
+- If the trade site refuses a group's own POESESSID, only the searches using it stop (every group with that POESESSID), their group's key turns red and POEFixer shows a message. A group whose POESESSID is the same as the common one counts as the common one. With **Trading stopped** turned on in **Configuration → Notifications**, the message also reaches Discord or Telegram. Copy a fresh POESESSID, paste it in **Group settings**, then start the group again.
+- While **Full Cookie (Korean realm)** is set, every search uses that cookie and the group field is disabled.
+- On TradeNode, the gear on a group (**Group settings**) has the same field, **POESESSID for this group**. A grey key in the group's header means the group has its own POESESSID; a red key means the trade site refused it and that group's searches were stopped. The panel's **Notifications** section can tell you about it in Discord, Telegram or a pop-up (**Group POESESSID refused**).
 
 <a id="korean-realm"></a>
 ## Korean realm
@@ -46,6 +64,7 @@ For the built-in data source, use **Full Cookie (Korean realm)** if the Korean t
 |---|---|
 | Trade Cookies section is missing | Check the data source. Browser extension mode hides it because you sign in through the browser. |
 | Trade site rejects the session or shows **401** | Sign in again with the correct account and copy a fresh POESESSID. |
+| A group's key is red | The trade site refused that group's POESESSID. Copy a fresh one for the account that group uses and paste it in **Group settings**, then start the group. See [Group POESESSID](#group-poesessid). |
 | Built-in trading shows **403** or a browser check | Open the site in the selected browser, complete the check, and refresh the cookies. |
 | Cookies are entered, but trading cannot start | Check the [trade setup](wiki_en#trade) and account status. Cookies do not sign your character into the game. |
 
