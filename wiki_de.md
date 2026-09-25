@@ -74,9 +74,20 @@ Beginne mit einer eng eingegrenzten Suche. Füge weitere hinzu, nachdem du die e
 
 Beide Optionen können nach dem Start automatisch kaufen. **ALLE Gelisteten kaufen** kann viele Gegenstände kaufen. Prüfe deshalb zuerst die Suche und die verfügbare Währung.
 
-Mit der Stopptaste hältst du eine Suche an. Mit der Ordnerschaltfläche ordnest du Suchen in Gruppen; jede Gruppe hat eigene Start- und Stopptasten. Stoppe Live-Suchen vor Manual Buy und lasse Manual Buy abschließen, bevor du wieder Live-Suchen startest.
+Mit der Stopptaste hältst du eine Suche an. Jede Gruppe hat eigene Start- und Stopptasten; siehe [Gruppen, Reihenfolge, Export und Import](#trade-groups). Stoppe Live-Suchen vor Manual Buy und lasse Manual Buy abschließen, bevor du wieder Live-Suchen startest.
 
 Öffne die Einstellungen einer Suche, um Währungsfilter und Kaufoptionen anzupassen. Ihre Protokolle zeigen die Ergebnisse dieser Suche; die Zwischenablage-Schaltfläche oberhalb der Suchen öffnet den gemeinsamen Verlauf.
+
+<a name="trade-groups"></a>
+
+### Gruppen, Reihenfolge, Export und Import
+
+- Eine Gruppe erstellst du mit der Schaltfläche Ordner mit Plus oberhalb der Suchen. Eine neue Gruppe kommt ans Ende und behält ihren Platz; eine Gruppe ohne Suchen bleibt, bis du sie löschst.
+- Ziehe eine Suche am gepunkteten Griff vor ihrem Namen: Lege sie auf einer anderen Suche ab, um sie an deren Stelle zu setzen, oder auf der Kopfzeile einer Gruppe, um sie in diese Gruppe zu verschieben, auch wenn die Gruppe eingeklappt oder leer ist. Um eine Suche aus ihrer Gruppe zu nehmen, lege sie auf der Kopfzeile **Nicht gruppiert** am Ende ab; ist keine Suche ungruppiert, erscheint dort während des Ziehens ein Streifen dafür. Ziehe eine Gruppe am Griff vor ihrer Kopfzeile, um die Reihenfolge der Gruppen zu ändern. Die Reihenfolge wird gespeichert.
+- Die Schieberegler-Schaltfläche einer Gruppe (**Gruppeneinstellungen**) benennt sie um, kopiert sie mit **Gruppe exportieren** in die Zwischenablage oder entfernt sie mit **Gruppe und ihre Suchen löschen**: Klicke diese Schaltfläche zweimal; nach dem ersten Klick zeigt sie, wie viele Suchen gelöscht werden. Laufende Suchen der Gruppe werden zuerst gestoppt. Ein Name, den schon eine andere Gruppe hat, wird abgelehnt.
+- Die Export-Schaltfläche oberhalb der Suchen (**Alle Gruppen und Suchen exportieren**) kopiert alle Gruppen und Suchen in die Zwischenablage. Die Import-Schaltfläche (**Suchen importieren**) öffnet ein Fenster: Füge dort solchen Text ein (Ctrl+V oder **Aus der Zwischenablage einfügen**), prüfe die Vorschau mit Gruppen, hinzuzufügenden Suchen und übersprungenen Einträgen und klicke dann auf **Importieren**.
+- Ein Import ergänzt, was du hast: Eine Gruppe mit demselben Namen erhält die neuen Suchen, neue Gruppen kommen ans Ende, und Suchen, die du schon hast, sowie Adressen, die keine Suchen der PoE-2-Handelsseite sind, werden übersprungen. Importierte Suchen werden nicht gestartet. POESESSID, Laufstatus und Statistiken sind nie Teil des Textes. Das TradeNode-Panel importiert denselben Text, aber nur seine Adressen auf www.pathofexile.com. Das Importfenster nimmt eingefügten Text an: Um eine vom TradeNode-Panel gespeicherte Datei zu übernehmen, öffne sie in einem Texteditor und kopiere ihren Text.
+- Klicke mit der rechten Maustaste auf den Namen einer Suche und wähle unter **In die Gruppe verschieben** eine Gruppe, um sie ohne Ziehen zu verschieben.
 
 <a name="auto-stash"></a>
 
@@ -160,7 +171,9 @@ TradeNode ist der gehostete Handelsdienst. Du verwaltest ihn im Webpanel; POEFix
 
 Einstellungen werden automatisch gespeichert. Mit dem Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen; jedes Spielkonto unterstützt bis zu 30 Suchen.
 
-Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ihren Namen zu sehen. Die Play-Schaltfläche neben dem Konto oder einer Gruppe (**Start every search of this account** / **Start every search in this group**) startet alle Suchen darin; solange eine davon läuft, wird sie zur Stopp-Schaltfläche, die sie anhält. Jede Suchzeile hat Start/Stopp, einen Stift (**Edit this search**), ein Dokument (**Log for this search**) und einen Papierkorb (**Remove this search**). Der Stift einer Gruppe benennt sie um. Der Papierkorb bei den Zählern (**Clear these totals** / **Clear this search’s counters**) setzt sie zurück; klicke zum Bestätigen zweimal.
+Ziehe eine Suche oder eine Gruppe an ihrem Griff, um sie umzusortieren, oder lege eine Suche auf der Kopfzeile einer anderen Gruppe ab, um sie dorthin zu verschieben; ein fokussierter Griff lässt sich auch mit den Pfeiltasten nach oben und unten bewegen. Lege eine Suche auf **Ungrouped** ab, um sie aus ihrer Gruppe zu nehmen; ist keine Suche ungruppiert, erscheint dafür während des Ziehens am Ende ein Streifen. Die Reihenfolge wird gespeichert. Das Zahnrad einer Gruppe (**Group settings**) enthält ihren Namen, **Export group** und **Delete group and its searches**; das Löschen fragt noch einmal nach, nennt die Zahl der Suchen und dass laufende gestoppt werden, und **Keep it** bricht ab. **Export group** und die Schaltfläche mit dem Pfeil nach unten (**Export all groups and searches**) speichern eine Datei, die du auf jedem Konto importieren oder deren Text du in den Import von POEFixer einfügen kannst; die Schaltfläche mit dem Pfeil nach oben (**Import searches**) fügt Suchen aus einer solchen Datei oder aus eingefügtem Text hinzu. Suchen, die das Konto schon hat, werden übersprungen, importierte Suchen bleiben gestoppt, und ein Import, der über 30 Suchen oder 30 Gruppen hinausginge, wird abgelehnt. Die POESESSID ist nie Teil des Exports.
+
+Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ihren Namen zu sehen. Die Play-Schaltfläche neben dem Konto oder einer Gruppe (**Start every search of this account** / **Start every search in this group**) startet alle Suchen darin; solange eine davon läuft, wird sie zur Stopp-Schaltfläche, die sie anhält. Jede Suchzeile hat Start/Stopp, einen Stift (**Edit this search**), ein Dokument (**Log for this search**) und einen Papierkorb (**Remove this search**). Das Zahnrad einer Gruppe öffnet ihre Einstellungen. Der Papierkorb bei den Zählern (**Clear these totals** / **Clear this search’s counters**) setzt sie zurück; klicke zum Bestätigen zweimal.
 
 Richte Auto-Stash, Währungsauffüllung, geschützte Felder und Goldschutz in den Handelseinstellungen des Kontos ein. Halte genug Währung und Gold für die aktivierten Suchen bereit.
 

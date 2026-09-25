@@ -74,9 +74,20 @@ Empieza con una búsqueda específica. Añade más después de comprobar la prim
 
 Ambas opciones pueden comprar automáticamente una vez iniciadas. **Comprar TODO lo Listado** puede comprar muchos objetos, así que revisa primero la búsqueda y las monedas disponibles.
 
-Detén una búsqueda con su botón de parada. Usa el botón de carpeta para organizar las búsquedas en grupos; cada grupo tiene sus botones de inicio y parada. Detén las búsquedas en directo antes de usar Manual Buy y deja que termine antes de volver a iniciarlas.
+Detén una búsqueda con su botón de parada. Cada grupo tiene sus botones de inicio y parada; consulta [Grupos, orden, exportación e importación](#trade-groups). Detén las búsquedas en directo antes de usar Manual Buy y deja que termine antes de volver a iniciarlas.
 
 Abre los ajustes de una búsqueda para cambiar sus filtros de monedas y opciones de compra. Sus registros muestran sus resultados; el botón del portapapeles encima de las búsquedas abre el historial conjunto.
+
+<a name="trade-groups"></a>
+
+### Grupos, orden, exportación e importación
+
+- Crea un grupo con el botón de carpeta con más encima de las búsquedas. Un grupo nuevo se añade al final y conserva su lugar; un grupo sin búsquedas se mantiene hasta que lo elimines.
+- Arrastra una búsqueda por el asa de puntos que hay antes de su nombre: suéltala sobre otra búsqueda para colocarla en ese lugar, o sobre el encabezado de un grupo para moverla a ese grupo, aunque esté plegado o vacío. Para sacar una búsqueda de su grupo, suéltala sobre el encabezado **Desagrupados** del final; si no hay ninguna búsqueda sin grupo, mientras arrastras aparece ahí una franja para ello. Arrastra un grupo por el asa que hay antes de su encabezado para cambiar el orden de los grupos. El orden se guarda.
+- El botón de controles deslizantes de un grupo (**Configuración del grupo**) le cambia el nombre, lo copia al portapapeles con **Exportar grupo** o lo elimina con **Eliminar el grupo y sus búsquedas**: pulsa ese botón dos veces; tras la primera pulsación indica cuántas búsquedas se eliminarán. Las búsquedas del grupo que estén en marcha se detienen primero. Se rechaza un nombre que ya tenga otro grupo.
+- El botón de exportar encima de las búsquedas (**Exportar todos los grupos y búsquedas**) copia todos los grupos y búsquedas al portapapeles. El botón de importar (**Importar búsquedas**) abre una ventana: pega ahí ese texto (Ctrl+V o **Pegar desde el portapapeles**), revisa la vista previa de grupos, búsquedas que se añadirán y entradas omitidas, y pulsa **Importar**.
+- Importar añade a lo que ya tienes: un grupo con el mismo nombre recibe las búsquedas nuevas, los grupos nuevos van al final, y se omiten las búsquedas que ya tienes y las direcciones que no son búsquedas de la web de comercio de PoE 2. Las búsquedas importadas no se inician. La POESESSID, el estado de ejecución y las estadísticas nunca forman parte del texto. El panel de TradeNode importa el mismo texto, pero solo sus direcciones de www.pathofexile.com. La ventana de importación acepta texto pegado: para traer un archivo guardado por el panel de TradeNode, ábrelo en un editor de texto y copia su texto.
+- Haz clic derecho en el nombre de una búsqueda y elige un grupo en **Mover al grupo** para moverla sin arrastrar.
 
 <a name="auto-stash"></a>
 
@@ -160,7 +171,9 @@ TradeNode es el servicio de comercio alojado. Lo administras desde el panel web;
 
 Los ajustes se guardan automáticamente. Usa el botón de carpeta con más (**Add a group**) para organizar las búsquedas; cada cuenta admite hasta 30 búsquedas.
 
-Los botones de **Trade** son iconos; pasa el ratón por encima para ver su nombre. El botón de reproducir junto a la cuenta o a un grupo (**Start every search of this account** / **Start every search in this group**) inicia todas sus búsquedas; mientras alguna esté activa, se convierte en un botón de detener que las para. Cada fila de búsqueda tiene reproducir/detener, un lápiz (**Edit this search**), un documento (**Log for this search**) y una papelera (**Remove this search**). El lápiz de un grupo le cambia el nombre. La papelera de los contadores (**Clear these totals** / **Clear this search’s counters**) los pone a cero; púlsala dos veces para confirmar.
+Arrastra una búsqueda o un grupo por su asa para reordenarlo, o suelta una búsqueda sobre el encabezado de otro grupo para moverla allí; un asa con el foco también se mueve con las flechas arriba y abajo del teclado. Suelta una búsqueda sobre **Ungrouped** para sacarla de su grupo; si no hay ninguna búsqueda sin grupo, mientras arrastras aparece al final una franja para ello. El orden se guarda. El engranaje de un grupo (**Group settings**) contiene su nombre, **Export group** y **Delete group and its searches**; al eliminar se pide confirmación, que indica cuántas búsquedas se borran y que las activas se detienen, y **Keep it** lo cancela. **Export group** y el botón de flecha hacia abajo (**Export all groups and searches**) guardan un archivo que puedes importar en cualquier cuenta o cuyo texto puedes pegar en la importación de POEFixer; el botón de flecha hacia arriba (**Import searches**) añade búsquedas desde ese archivo o desde texto pegado. Se omiten las búsquedas que la cuenta ya tiene, las búsquedas importadas quedan detenidas y se rechaza una importación que superaría las 30 búsquedas o los 30 grupos. La POESESSID nunca forma parte de la exportación.
+
+Los botones de **Trade** son iconos; pasa el ratón por encima para ver su nombre. El botón de reproducir junto a la cuenta o a un grupo (**Start every search of this account** / **Start every search in this group**) inicia todas sus búsquedas; mientras alguna esté activa, se convierte en un botón de detener que las para. Cada fila de búsqueda tiene reproducir/detener, un lápiz (**Edit this search**), un documento (**Log for this search**) y una papelera (**Remove this search**). El engranaje de un grupo abre su configuración. La papelera de los contadores (**Clear these totals** / **Clear this search’s counters**) los pone a cero; púlsala dos veces para confirmar.
 
 Configura Auto-Stash, reposición de monedas, casillas protegidas y protección de oro en los ajustes de comercio de la cuenta. Mantén suficientes monedas y oro para las búsquedas activadas.
 

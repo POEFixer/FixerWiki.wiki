@@ -74,9 +74,20 @@ Start with one narrow search. Add more after you have checked the first one.
 
 Both options can make purchases automatically once started. **Buy ALL Listed** can buy many items, so check the search and available currency first.
 
-Stop a search with its stop button. Use the folder button to organize searches into groups; each group has its own start and stop buttons. Stop live searches before using Manual Buy; let Manual Buy finish before starting live searches again.
+Stop a search with its stop button. Each group has its own start and stop buttons; see [Groups, order, export and import](#trade-groups). Stop live searches before using Manual Buy; let Manual Buy finish before starting live searches again.
 
 Open a search's settings to adjust its currency filters and buying options. Open its logs to see that search's results, or use the clipboard button above the searches for the combined history.
+
+<a name="trade-groups"></a>
+
+### Groups, order, export and import
+
+- Create a group with the folder-with-plus button above the searches. A new group is added at the end and keeps its place; a group with no searches stays until you delete it.
+- Drag a search by the dotted grip before its name: drop it on another search to place it there, or on a group's header to move it into that group, also when the group is folded or empty. To take a search out of its group, drop it on the **Ungrouped** header at the end; if no search is ungrouped, a strip for this appears there while you drag. Drag a group by the grip before its header to change the order of the groups. The order is saved.
+- A group's sliders button (**Group settings**) renames it, copies it to the clipboard with **Export group**, or removes it with **Delete group and its searches**: press that button twice; after the first press it shows how many searches will be deleted. Running searches in the group are stopped first. A name another group already has is refused.
+- The export button above the searches (**Export all groups and searches**) copies every group and search to the clipboard. The import button (**Import searches**) opens a box: paste such text there (Ctrl+V or **Paste from clipboard**), check the preview of groups, searches to add and skipped entries, then press **Import**.
+- Importing adds to what you have: a group with the same name gets the new searches, new groups go to the end, and searches you already have or addresses that are not PoE 2 trade searches are skipped. Imported searches are not started. POESESSID, running state and statistics are never part of the text. The TradeNode panel imports the same text, but only its www.pathofexile.com addresses. The import box takes pasted text: to bring in a file saved by the TradeNode panel, open it in a text editor and copy its text.
+- Right-click a search name and pick a group under **Move to group** to move it without dragging.
 
 <a name="auto-stash"></a>
 
@@ -160,7 +171,9 @@ TradeNode is the hosted trading service. You manage it in the web panel; your de
 
 Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches; each game account supports up to 30 searches.
 
-The buttons in **Trade** are icons; hover over one to see its name. The play button beside the account or a group (**Start every search of this account** / **Start every search in this group**) starts all searches in it; while any of them runs, it becomes a stop button that stops them. Each search row has play/stop, a pencil (**Edit this search**), a document (**Log for this search**) and a trash can (**Remove this search**). A group's pencil renames it. The trash can for counters (**Clear these totals** / **Clear this search’s counters**) resets them; press it twice to confirm.
+Drag a search or a group by its grip to reorder it, or drop a search on another group's header to move it there; a focused grip also moves with the Up and Down arrow keys. Drop a search on **Ungrouped** to take it out of its group; if no search is ungrouped, a strip for this appears at the end while you drag. The order is saved. A group's gear (**Group settings**) holds its name, **Export group** and **Delete group and its searches**; the delete asks once more, says how many searches go and that running ones stop, and **Keep it** cancels. **Export group** and the download button (**Export all groups and searches**) save a file you can import on any account, or whose text you can paste into POEFixer's import; the upload button (**Import searches**) adds searches from such a file or from pasted text. Searches the account already has are skipped, imported searches are stopped, and an import that would go over 30 searches or 30 groups is refused. POESESSID is never part of the export.
+
+The buttons in **Trade** are icons; hover over one to see its name. The play button beside the account or a group (**Start every search of this account** / **Start every search in this group**) starts all searches in it; while any of them runs, it becomes a stop button that stops them. Each search row has play/stop, a pencil (**Edit this search**), a document (**Log for this search**) and a trash can (**Remove this search**). A group's gear opens its settings. The trash can for counters (**Clear these totals** / **Clear this search’s counters**) resets them; press it twice to confirm.
 
 Configure Auto-Stash, currency refill, protected cells and gold protection in the account's trade settings. Keep enough currency and gold available for the searches you enable.
 
