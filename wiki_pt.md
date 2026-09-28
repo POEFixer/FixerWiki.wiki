@@ -84,7 +84,7 @@ Abra as configurações de uma busca para ajustar os filtros de moedas e as opç
 
 - Crie um grupo com o botão de pasta com mais acima das buscas. Um grupo novo entra no fim e mantém seu lugar; um grupo sem buscas continua lá até você excluí-lo.
 - Arraste uma busca pela alça de pontos antes do nome: solte-a sobre outra busca para colocá-la naquele lugar, ou sobre o cabeçalho de um grupo para movê-la para esse grupo, mesmo recolhido ou vazio. Para tirar uma busca do grupo, solte-a sobre o cabeçalho **Desagrupado** no fim; se nenhuma busca estiver fora de grupo, uma faixa para isso aparece ali enquanto você arrasta. Arraste um grupo pela alça antes do cabeçalho para mudar a ordem dos grupos. A ordem é salva.
-- O botão de controles deslizantes de um grupo (**Configurações do grupo**) o renomeia, o copia para a área de transferência com **Exportar grupo** ou o remove com **Excluir o grupo e suas pesquisas**: clique nesse botão duas vezes; após o primeiro clique ele mostra quantas buscas serão excluídas. As buscas do grupo em execução são paradas antes. Um nome que outro grupo já usa é recusado. Nas opções **Integrado (tls-client)** e **Agente TLS remoto**, **Configurações do grupo** também guarda o **POESESSID** próprio do grupo; veja [POESESSID de um grupo](Trade-Cookies-PT#group-poesessid).
+- O botão de controles deslizantes de um grupo (**Configurações do grupo**) o renomeia, o copia para a área de transferência com **Exportar grupo** ou o remove com **Excluir o grupo e suas pesquisas**: clique nesse botão duas vezes; após o primeiro clique ele mostra quantas buscas serão excluídas. As buscas do grupo em execução são paradas antes. Um nome que outro grupo já usa é recusado. Nas opções **Integrado (tls-client)** e **Agente TLS remoto**, **Configurações do grupo** também guarda o **POESESSID** próprio do grupo; veja [POESESSID de um grupo](Trade-Cookies-PT#group-poesessid). Com vários agentes TLS remotos, **Configurações do grupo** também escolhe o **Agente** do grupo; veja [Vários agentes](Trade-Bridge-PT#several-agents). Na opção **Integrado (tls-client)**, **Conectar por** em **Configurações do grupo** escolhe um endereço deste PC para as buscas ao vivo e o carregamento de anúncios do grupo (útil com várias conexões de rede ou um segundo IP); as compras sempre usam a conexão habitual. Se esse endereço deixar de existir, as buscas do grupo param e mostram **Endereço ausente** em vez de usar outro endereço.
 - O botão de exportar acima das buscas (**Exportar todos os grupos e pesquisas**) copia todos os grupos e buscas para a área de transferência. O botão de importar (**Importar pesquisas**) abre uma janela: cole ali esse texto (Ctrl+V ou **Colar da área de transferência**), confira a prévia de grupos, buscas a adicionar e entradas ignoradas e clique em **Importar**.
 - A importação soma ao que você já tem: um grupo com o mesmo nome recebe as buscas novas, grupos novos vão para o fim, e buscas que você já tem ou endereços que não são buscas do site de comércio do PoE 2 são ignorados. As buscas importadas não são iniciadas. POESESSID, estado de execução e estatísticas nunca fazem parte do texto. O painel do TradeNode importa o mesmo texto, mas só os endereços de www.pathofexile.com. A janela de importação recebe texto colado: para trazer um arquivo salvo pelo painel do TradeNode, abra-o em um editor de texto e copie o texto dele.
 - Clique com o botão direito no nome de uma busca e escolha um grupo em **Mover para grupo** para movê-la sem arrastar.
@@ -148,6 +148,7 @@ Só uma sessão do jogo pode usar a conta de cada vez. Antes de jogar nessa cont
 - **Ouro mínimo** para Packet Trade e desconecta a conta quando o ouro está baixo. Reponha o ouro do personagem antes de entrar novamente.
 - **Waiting for gold balance** significa que o POEFixer está aguardando o saldo atual. Espere terminar; isso não significa que o ouro está em zero.
 - **Auto-Stash** e reabastecimento de moedas funcionam sem a janela do jogo. Configure-os como explicado [acima](#auto-stash).
+- Com o **Auto-Stash** desligado, o Packet Trade para quando o inventário não tem espaço para o item que está sendo comprado. Esse item não é comprado e nenhuma moeda é gasta com ele. O POEFixer mostra a notificação **Sem espaço para o item: trade interrompido**; se o evento **Comércio interrompido** estiver ativo, Discord ou Telegram também avisam. Libere espaço no inventário dentro do jogo (ou ative o **Auto-Stash**) e depois pressione **Retomar** em **Links de Comércio**.
 - Se a área do vendedor ainda não for compatível, a compra pode ser ignorada. Confira o registro do item e tente outros anúncios.
 
 Estar online indica que o personagem está conectado. O registro de compras mostra se o item foi realmente comprado.
@@ -160,14 +161,16 @@ TradeNode é o serviço de comércio hospedado. Você o controla pelo painel web
 
 ### Configure uma conta
 
-1. Abra **Billing** no painel e ative uma assinatura ou resgate um código.
+1. Abra **Billing** no painel e pressione **Buy 30 days**, ou resgate um código. Uma conta do painel tem apenas uma assinatura e uma conta do jogo.
 2. Abra **Game accounts → Add a game account**.
 3. Digite um nome, o e-mail da conta do jogo e a senha. Escolha **Server**, que é a região de entrada no jogo.
-4. Pressione **Add account** e depois **Bind it** para vincular uma assinatura disponível.
+4. Pressione **Add account**. A assinatura é vinculada à conta do jogo automaticamente.
 5. Pressione **Start**. Conclua os pedidos de código por e-mail ou seleção de personagem.
 6. Abra **Trade** e selecione essa conta.
 7. Cole o **POESESSID** dessa conta no campo e clique fora dele para salvar. Veja [como copiá-lo](Trade-Cookies-PT#copy).
 8. Use o botão de lupa com mais (**Add a search**) para adicionar uma busca da liga correta. Comece com uma busca e depois abra **Trade Logs** pelo botão de documento (**Trade log of this account**).
+
+Para prolongar, pressione **Renew for 30 days** em **Billing** ou resgate um código: cada vez são adicionados 30 dias, inclusive depois que a assinatura expirou. Para trocar de conta do jogo, pressione **Stop & release** na antiga, depois exclua-a e adicione a nova; a assinatura passa para a nova.
 
 As configurações são salvas automaticamente. Use o botão de pasta com mais (**Add a group**) para organizar as buscas; cada conta do jogo aceita até 100 buscas.
 
@@ -175,7 +178,7 @@ Arraste uma busca ou um grupo pela alça para reordená-lo, ou solte uma busca s
 
 Os botões de **Trade** são ícones; passe o mouse sobre um para ver o nome. O botão de reproduzir ao lado da conta ou de um grupo (**Start every search of this account** / **Start every search in this group**) inicia todas as suas buscas; enquanto alguma estiver ativa, ele vira um botão de parar que as interrompe. Cada linha de busca tem reproduzir/parar, um lápis (**Edit this search**), um documento (**Log for this search**) e uma lixeira (**Remove this search**). A engrenagem de um grupo abre suas configurações. A lixeira dos contadores (**Clear these totals** / **Clear this search’s counters**) os zera; pressione duas vezes para confirmar.
 
-Configure Auto-Stash, reabastecimento de moedas, células protegidas e proteção de ouro nas opções de comércio da conta. Mantenha moedas e ouro suficientes para as buscas ativadas.
+Configure Auto-Stash, reabastecimento de moedas, células protegidas e proteção de ouro nas opções de comércio da conta. Mantenha moedas e ouro suficientes para as buscas ativadas. Com o **Auto-stash** desligado, o comércio para quando o inventário não tem espaço para o item que está sendo comprado; libere espaço dentro do jogo e depois pressione **Resume**, ou ative o **Auto-stash** (salvar a alteração retoma o comércio).
 
 Você pode fechar o painel após configurar. Para jogar nessa mesma conta, selecione primeiro **Stop & release**.
 
@@ -436,6 +439,7 @@ Escolha os alertas que deseja receber no computador. Se a licença incluir notif
 | Nenhum item é comprado | Confira a liga, os filtros de preço e moedas, o estado do personagem, moedas, ouro, espaço no inventário e Trade Logs. |
 | Packages pede código ou personagem | Conclua a solicitação em Configuration → Trade. |
 | Packages para por falta de ouro | Reponha o ouro do personagem e entre novamente. |
+| Sem espaço para o item: trade interrompido | Libere espaço no inventário dentro do jogo (ou ative o Auto-Stash) e depois pressione **Retomar** em **Links de Comércio**. |
 | Auto-Stash para | Confira os nomes das abas de destino, espaço livre, células protegidas e acesso ao baú escolhido. |
 | Os preços parecem errados | Confira a liga e a fonte carregada em [Prices](#prices) e se o valor é por item ou pela pilha inteira. |
 

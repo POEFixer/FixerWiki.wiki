@@ -13,8 +13,8 @@
 | 사용 방식 | 입력할 내용 |
 |---|---|
 | **브라우저 확장 프로그램** | 복사할 필요가 없습니다. 브라우저에서 거래 사이트에 로그인하세요. [Trade Bridge](Trade-Bridge-KO)를 참고하세요. |
-| **내장 (tls-client)** | **구성 → 거래 → 거래용 쿠키**에 **POESESSID**와 **cf_clearance**를 입력합니다. |
-| **원격 TLS 에이전트** | 같은 페이지에 **POESESSID**를 입력합니다. 이 모드에는 **cf_clearance**가 필요 없습니다. |
+| **내장 (tls-client)** | **구성 → 거래 → 거래용 쿠키**에 **POESESSID**를 입력합니다. **추가 쿠키**는 선택 사항입니다. |
+| **원격 TLS 에이전트** | 같은 페이지에 **POESESSID**를 입력합니다. 에이전트는 POESESSID만 사용합니다. |
 | **TradeNode** | 웹 패널의 **Trade**에 해당 계정의 **POESESSID**를 입력합니다. [TradeNode 설정](wiki_ko#tradenode)을 참고하세요. |
 
 **내장 (tls-client)** 및 **원격 TLS 에이전트** 방식과 TradeNode에서는 검색 그룹마다 전용 POESESSID를 둘 수도 있습니다. [그룹 POESESSID](#group-poesessid)를 참고하세요.
@@ -28,10 +28,12 @@
 3. 브라우저에서 공식 Path of Exile 거래 사이트를 열고 로그인한 뒤 브라우저 확인 절차를 완료합니다.
 4. **F12**를 누릅니다. Chrome에서는 **Application → Cookies**, Firefox에서는 **Storage → Cookies**를 열고 거래 사이트 도메인을 선택합니다.
 5. **POESESSID**를 찾아 **Value**를 선택해 복사합니다. POEFixer의 **POESESSID** 입력란에 붙여 넣습니다. 쿠키 이름은 빼고 값만 복사하세요.
-6. 내장 데이터 소스는 **cf_clearance**도 같은 방법으로 복사합니다.
+6. 다른 쿠키가 필요하면 **추가 쿠키**를 켜고 나타나는 입력란에 `name=value; name2=value2` 형식으로 입력합니다. 필요하면 여기에 `cf_clearance`도 넣을 수 있습니다.
 7. 입력란 바깥을 클릭합니다. 변경 사항은 자동으로 저장됩니다. 눈 모양 버튼으로 입력한 내용을 확인할 수 있습니다.
 
 데스크톱 쿠키 입력 양식에는 **Save**나 **Check cookies** 버튼이 없습니다. 거래 중이라 저장되지 않았다는 안내가 나오면 거래를 중지하고 저장 확인을 기다리세요.
+
+일반적으로는 **추가 쿠키**를 꺼 두세요. POESESSID는 필수이고 다른 쿠키는 선택 사항입니다. 꺼도 입력 내용은 저장되지만 사용되지 않습니다. 붙여 넣은 쿠키에 다른 POESESSID가 포함되어 있으면 기본 **POESESSID** 입력란이 우선합니다. 추가 쿠키는 프로그램의 공용 세션에 적용되며, 전용 POESESSID가 있는 그룹은 각자의 세션을 유지합니다. **원격 TLS 에이전트** 모드에서 추가 쿠키는 프로그램 자체가 보내는 요청에만 적용되며, 에이전트는 POESESSID만 사용합니다.
 
 <a id="group-poesessid"></a>
 ## 그룹 POESESSID
@@ -46,13 +48,13 @@
 - 전용 POESESSID가 없는 그룹은 공용 값을 사용합니다. 전용 POESESSID는 최대 10개 그룹까지 설정할 수 있습니다.
 - 값을 바꾸면 그룹의 실행 중인 검색은 진행 중인 구매가 끝난 뒤 새 값으로 자동으로 다시 연결됩니다. 실행 중인 검색을 다른 POESESSID를 쓰는 그룹으로 옮겨도 같은 방식으로 다시 연결됩니다.
 - 거래 사이트가 그룹 전용 POESESSID를 거부하면 그 값을 쓰는 검색만 중지되고(그 POESESSID를 쓰는 모든 그룹), 그 검색이 속한 그룹의 열쇠가 빨간색으로 바뀌며, POEFixer에 메시지가 표시됩니다. POESESSID가 공용 값과 같은 그룹은 공용 값으로 간주됩니다. **구성 → 알림**에서 **거래 중지됨**을 켜 두었다면 Discord나 Telegram으로도 메시지가 갑니다. 새 POESESSID를 복사해 **그룹 설정**에 붙여 넣은 다음 그룹을 다시 시작하세요.
-- **Full Cookie (Korean realm)** 값이 설정되어 있는 동안에는 모든 검색이 그 쿠키를 사용하며 그룹 입력란은 비활성화됩니다.
+- 한국 렐름에서 **추가 쿠키**가 켜져 있고 입력되어 있으면 모든 검색이 공용 쿠키를 사용하며 그룹 입력란은 비활성화됩니다.
 - TradeNode에서는 그룹의 톱니바퀴(**Group settings**)에 같은 입력란인 **POESESSID for this group**이 있습니다. 그룹 헤더의 회색 열쇠는 그룹에 전용 POESESSID가 있다는 뜻이고, 빨간 열쇠는 거래 사이트가 그 값을 거부해 그 그룹의 검색이 중지되었다는 뜻입니다. 패널의 **Notifications** 섹션에서 이 소식을 Discord, Telegram 또는 팝업으로 받을 수 있습니다(**Group POESESSID refused**).
 
 <a id="korean-realm"></a>
 ## 한국 렐름
 
-내장 데이터 소스에서 한국 거래 사이트가 POESESSID만으로는 거부한다면 **Full Cookie (Korean realm)**를 사용합니다. 브라우저 개발자 도구의 **Network**에서 한국 거래 사이트로 보낸 요청을 선택하고, **Request Headers → Cookie**를 이 입력란에 복사합니다. 이 칸에는 헤더 값 전체를 넣습니다.
+내장 데이터 소스에서 한국 거래 사이트가 POESESSID만으로는 거부한다면 **추가 쿠키**를 켭니다. 브라우저 개발자 도구의 **Network**에서 한국 거래 사이트로 보낸 요청을 선택하고 **Request Headers → Cookie** 값 전체를 나타나는 입력란에 복사합니다. 기본 **POESESSID** 입력란도 채웠다면 그 값이 우선합니다.
 
 <a id="checking-the-cookies"></a>
 <a id="when-to-refresh"></a>

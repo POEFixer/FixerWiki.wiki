@@ -81,12 +81,21 @@ Keep buying options in **Configuration → Trade**. The same [Auto-Stash](wiki_e
 This is a separate data source for users with their own Linux host. POEFixer must remain running on your PC. For trading while your PC is off, see [TradeNode](wiki_en#tradenode).
 
 1. Choose **Remote TLS agent** in **Configuration → Trade**. Follow the installer instructions displayed there on your Linux host.
-2. Enter the host in **Agent address**. Use `host` or `host:port`; the default port is **47362**. That port must be reachable through the host and hosting provider's firewalls.
+2. Under **Remote TLS agents**, enter the host in **Agent address**. Use `host` or `host:port`; the default port is **47362**. That port must be reachable through the host and hosting provider's firewalls.
 3. Press **Generate**, copy the **Pairing code**, and paste that complete code into the installer's pairing prompt.
 4. Enter your **POESESSID** under **Trade Cookies** on the same page. See [Trade Cookies](Trade-Cookies).
 5. Click **Start bridge** and wait for **Agent connected**.
 
-After changing the address or pairing key, use **Apply** to reconnect. A new pairing key also needs to be entered on the host with `pfx pair`. Use `pfx update` when POEFixer says the agent is outdated. One agent serves one POEFixer instance at a time. The Remote TLS agent does not support the Korean realm.
+<a id="several-agents"></a>
+### Several agents
+
+POEFixer can use several agents, one per Linux host. Press **Add agent**, then give the new agent its own address and pairing code as in steps 2 and 3. Each search group picks its agent under **Agent** in its **Group settings**; ungrouped searches and groups without a choice run on the **Default agent**.
+
+- A search runs on one agent only. If the same search is in two groups with different agents, the second copy shows **Duplicate search** and does not run.
+- When several agents find an item at the same moment, POEFixer buys from the first one; the others wait until that purchase ends.
+- If an agent is offline, its searches show **Agent unavailable**. They are not moved to another agent.
+
+A changed address or pairing key applies by itself: only that agent reconnects. A new pairing key also needs to be entered on the host with `pfx pair`. When POEFixer says an agent is outdated, run `sudo pfx update` on that host. One agent serves one POEFixer instance at a time. The Remote TLS agent does not support the Korean realm.
 
 <a id="5-troubleshooting"></a>
 <a id="help"></a>

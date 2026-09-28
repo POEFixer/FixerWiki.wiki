@@ -89,12 +89,22 @@ Configura las opciones de compra en **Configuración → Comercio**. Se aplican 
 Es una fuente de datos aparte para usuarios con su propio host Linux. POEFixer debe seguir abierto en tu PC. Para comerciar con el PC apagado, consulta [TradeNode](wiki_es#tradenode).
 
 1. Elige **Agente TLS remoto** en **Configuración → Comercio**. Sigue las instrucciones del instalador que aparecen allí en tu host Linux.
-2. Introduce el host en **Dirección del agente**. Usa `host` o `host:port`; el puerto predeterminado es **47362**. Debe ser accesible a través de los cortafuegos del host y del proveedor.
+2. En **Agentes TLS remotos**, introduce el host en **Dirección del agente**. Usa `host` o `host:port`; el puerto predeterminado es **47362**. Debe ser accesible a través de los cortafuegos del host y del proveedor.
 3. Pulsa **Generar**, copia el **Código de emparejamiento** y pega el código completo en la solicitud de vinculación del instalador.
 4. Introduce tu **POESESSID** en **Cookies de Trade** en la misma página. Consulta [Cookies de comercio](Trade-Cookies-ES).
 5. Pulsa **Iniciar puente** y espera a **Agente conectado**.
 
-Después de cambiar la dirección o clave de vinculación, usa **Aplicar** para reconectar. También debes introducir una clave nueva en el host con `pfx pair`. Usa `pfx update` cuando POEFixer indique que el agente está desactualizado. Un agente atiende una sola instancia de POEFixer a la vez. Remote TLS agent no admite el reino coreano.
+<a id="several-agents"></a>
+
+### Varios agentes
+
+POEFixer puede usar varios agentes, uno por host Linux. Pulsa **Añadir agente** y da al nuevo agente su propia dirección y su propio código de emparejamiento, como en los pasos 2 y 3. Cada grupo de búsquedas elige su agente en **Agente**, dentro de su **Configuración del grupo**; las búsquedas sin grupo y los grupos sin elección funcionan en el **Agente predeterminado**.
+
+- Una búsqueda se ejecuta en un solo agente. Si la misma búsqueda está en dos grupos con agentes distintos, la segunda copia muestra **Duplicada** y no se ejecuta.
+- Cuando varios agentes encuentran un objeto en el mismo momento, POEFixer compra a través del primero; los demás esperan a que termine esa compra.
+- Si un agente está desconectado, sus búsquedas muestran **Agente no listo**. No se pasan a otro agente.
+
+Un cambio de dirección o de clave de vinculación se aplica automáticamente: únicamente se reconecta ese agente. También debes introducir una clave nueva en el host con `pfx pair`. Cuando POEFixer indique que un agente está desactualizado, ejecuta `sudo pfx update` en ese host. Un agente atiende una sola instancia de POEFixer a la vez. Remote TLS agent no admite el reino coreano.
 
 <a id="5-troubleshooting"></a>
 <a id="help"></a>

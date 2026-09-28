@@ -13,8 +13,8 @@ Cookie を使うと、POEFixer が取引サイトへのログインを利用で�
 | 接続方法 | 入力するもの |
 |---|---|
 | **ブラウザ拡張機能** | コピーは不要です。ブラウザーで取引サイトにログインします。[Trade Bridge](Trade-Bridge-JA) を参照してください。 |
-| **組み込み (tls-client)** | **構成 → トレード → トレード用クッキー** に **POESESSID** と **cf_clearance** を入力します。 |
-| **リモート TLS エージェント** | 同じページに **POESESSID** を入力します。このモードでは **cf_clearance** は不要です。 |
+| **組み込み (tls-client)** | **構成 → トレード → トレード用クッキー** に **POESESSID** を入力します。**追加 Cookie** は任意です。 |
+| **リモート TLS エージェント** | 同じページに **POESESSID** を入力します。エージェントは POESESSID のみを使用します。 |
 | **TradeNode** | Web パネルの **Trade** に、そのアカウントの **POESESSID** を入力します。[TradeNode の設定](wiki_ja#tradenode)を参照してください。 |
 
 **組み込み (tls-client)** と **リモート TLS エージェント**、および TradeNode では、検索グループごとに専用の POESESSID を設定することもできます。[グループの POESESSID](#group-poesessid) を参照してください。
@@ -28,10 +28,12 @@ Cookie を使うと、POEFixer が取引サイトへのログインを利用で�
 3. ブラウザーで公式の Path of Exile 取引サイトを開いてログインし、ブラウザーの確認が表示されたら完了します。
 4. **F12** を押します。Chrome は **Application → Cookies**、Firefox は **Storage → Cookies** を開き、取引サイトのドメインを選びます。
 5. **POESESSID** を探して **Value** を選び、コピーします。POEFixer の **POESESSID** 欄に値を貼り付けます。Cookie の名前は含めず、値だけをコピーしてください。
-6. 内蔵データソースでは **cf_clearance** も同様にコピーします。
+6. 他の Cookie が必要な場合は **追加 Cookie** をオンにし、表示された欄に `name=value; name2=value2` のように入力します。必要に応じて `cf_clearance` もここに入力できます。
 7. 入力欄の外をクリックします。変更は自動保存されます。目のボタンで入力内容を確認できます。
 
 デスクトップの Cookie 入力欄には **Save** や **Check cookies** ボタンはありません。取引中のため保存されていないと表示されたら、取引を停止し、保存の確認が出るまで待ってください。
+
+通常は **追加 Cookie** をオフのままにします。POESESSID は必須ですが、他の Cookie は任意です。オフにしても入力内容は保存されますが、使用されません。貼り付けた Cookie に別の POESESSID が含まれている場合は、メインの **POESESSID** 欄が優先されます。追加 Cookie はプログラムの共通セッションに適用され、専用の POESESSID を持つグループはそれぞれのセッションを使い続けます。**リモート TLS エージェント** モードでは、追加 Cookie はプログラム自体が送るリクエストのみに適用され、エージェントは POESESSID のみを使用します。
 
 <a id="group-poesessid"></a>
 ## グループの POESESSID
@@ -46,13 +48,13 @@ Cookie を使うと、POEFixer が取引サイトへのログインを利用で�
 - 専用の POESESSID がないグループは共通の値を使います。専用の POESESSID を設定できるのは最大 10 グループです。
 - 値を変更すると、グループの実行中の検索は、進行中の購入が終わってから新しい値で自動的に再接続します。実行中の検索を別の POESESSID を持つグループへ移した場合も、同じように再接続します。
 - 取引サイトがグループ専用の POESESSID を拒否すると、それを使う検索だけが停止し（その POESESSID を持つすべてのグループ）、その検索のグループの鍵が赤くなり、POEFixer にメッセージが表示されます。POESESSID が共通の値と同じグループは、共通の値として扱われます。**構成 → 通知** で **トレード停止** をオンにしていれば、Discord や Telegram にもメッセージが届きます。新しい POESESSID をコピーして **グループ設定** に貼り付け、グループを再度開始してください。
-- **Full Cookie (Korean realm)** が設定されている間は、すべての検索がその Cookie を使い、グループの入力欄は無効になります。
+- 韓国レルムで **追加 Cookie** がオンかつ入力済みの場合、すべての検索が共通の Cookie を使い、グループの入力欄は無効になります。
 - TradeNode では、グループの歯車（**Group settings**）に同じ入力欄 **POESESSID for this group** があります。グループのヘッダーの灰色の鍵はそのグループに専用の POESESSID があることを、赤い鍵は取引サイトがそれを拒否し、そのグループの検索が停止したことを示します。パネルの **Notifications** では、これを Discord、Telegram、またはポップアップで知らせるように設定できます（**Group POESESSID refused**）。
 
 <a id="korean-realm"></a>
 ## 韓国レルム
 
-内蔵データソースで、韓国の取引サイトが POESESSID だけでは受け付けない場合は **Full Cookie (Korean realm)** を使います。ブラウザーの開発者ツールで **Network** を開き、韓国の取引サイトへのリクエストを選んで、**Request Headers → Cookie** をその欄にコピーします。この欄にはヘッダーの値全体を入力します。
+内蔵データソースで韓国の取引サイトが POESESSID だけでは受け付けない場合は、**追加 Cookie** をオンにします。ブラウザーの開発者ツールで **Network** を開き、韓国の取引サイトへのリクエストを選んで、**Request Headers → Cookie** の値全体を表示された欄にコピーします。メインの **POESESSID** 欄にも入力した場合は、その値が優先されます。
 
 <a id="checking-the-cookies"></a>
 <a id="when-to-refresh"></a>

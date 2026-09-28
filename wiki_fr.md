@@ -84,7 +84,7 @@ Ouvrez les réglages d’une recherche pour modifier ses filtres de monnaies et 
 
 - Créez un groupe avec le bouton dossier avec un plus au-dessus des recherches. Un nouveau groupe s’ajoute à la fin et garde sa place ; un groupe sans recherche reste jusqu’à ce que vous le supprimiez.
 - Faites glisser une recherche par la poignée à points devant son nom : déposez-la sur une autre recherche pour la placer à cet endroit, ou sur l’en-tête d’un groupe pour la mettre dans ce groupe, même s’il est replié ou vide. Pour retirer une recherche de son groupe, déposez-la sur l’en-tête **Non groupé** à la fin ; si aucune recherche n’est hors groupe, une bande prévue pour cela y apparaît pendant le glisser. Faites glisser un groupe par la poignée devant son en-tête pour changer l’ordre des groupes. L’ordre est enregistré.
-- Le bouton à curseurs d’un groupe (**Paramètres du groupe**) le renomme, le copie dans le presse-papiers avec **Exporter le groupe** ou le supprime avec **Supprimer le groupe et ses recherches** : cliquez deux fois sur ce bouton ; après le premier clic, il indique combien de recherches seront supprimées. Les recherches du groupe en cours d’exécution sont d’abord arrêtées. Un nom déjà utilisé par un autre groupe est refusé. Avec **Intégré (tls-client)** et **Agent TLS distant**, **Paramètres du groupe** contient aussi la **POESESSID** propre au groupe ; consultez [POESESSID d’un groupe](Trade-Cookies-FR#group-poesessid).
+- Le bouton à curseurs d’un groupe (**Paramètres du groupe**) le renomme, le copie dans le presse-papiers avec **Exporter le groupe** ou le supprime avec **Supprimer le groupe et ses recherches** : cliquez deux fois sur ce bouton ; après le premier clic, il indique combien de recherches seront supprimées. Les recherches du groupe en cours d’exécution sont d’abord arrêtées. Un nom déjà utilisé par un autre groupe est refusé. Avec **Intégré (tls-client)** et **Agent TLS distant**, **Paramètres du groupe** contient aussi la **POESESSID** propre au groupe ; consultez [POESESSID d’un groupe](Trade-Cookies-FR#group-poesessid). Avec plusieurs agents TLS distants, **Paramètres du groupe** choisit aussi l’**Agent** du groupe ; consultez [Plusieurs agents](Trade-Bridge-FR#several-agents). Avec **Intégré (tls-client)**, **Se connecter via** dans **Paramètres du groupe** choisit une adresse de ce PC pour les recherches en direct et le chargement des annonces du groupe (utile avec plusieurs connexions réseau ou une seconde IP) ; les achats utilisent toujours la connexion habituelle. Si cette adresse disparaît, les recherches du groupe s’arrêtent et affichent **Adresse absente** au lieu d’utiliser une autre adresse.
 - Le bouton d’export au-dessus des recherches (**Exporter tous les groupes et recherches**) copie tous les groupes et recherches dans le presse-papiers. Le bouton d’import (**Importer des recherches**) ouvre une fenêtre : collez-y ce texte (Ctrl+V ou **Coller depuis le presse-papiers**), vérifiez l’aperçu des groupes, des recherches à ajouter et des entrées ignorées, puis cliquez sur **Importer**.
 - L’import complète ce que vous avez : un groupe du même nom reçoit les nouvelles recherches, les nouveaux groupes s’ajoutent à la fin, et les recherches que vous avez déjà ainsi que les adresses qui ne sont pas des recherches du site de commerce de PoE 2 sont ignorées. Les recherches importées ne sont pas démarrées. La POESESSID, l’état d’exécution et les statistiques ne font jamais partie du texte. Le panneau TradeNode importe le même texte, mais seulement ses adresses www.pathofexile.com. La fenêtre d’import prend du texte collé : pour reprendre un fichier enregistré par le panneau TradeNode, ouvrez-le dans un éditeur de texte et copiez son texte.
 - Faites un clic droit sur le nom d’une recherche et choisissez un groupe sous **Déplacer vers le groupe** pour la déplacer sans la faire glisser.
@@ -148,6 +148,7 @@ Une seule session de jeu peut utiliser le compte à la fois. Avant de jouer avec
 - **Or minimum** arrête et déconnecte Packet Trade quand l’or est insuffisant. Récupérez de l’or avec le personnage avant de vous reconnecter.
 - **Waiting for gold balance** signifie que POEFixer attend le solde actuel. Patientez ; cela ne veut pas dire que vous n’avez plus d’or.
 - **Auto-Stash** et le réapprovisionnement en monnaies fonctionnent sans fenêtre de jeu. Configurez-les comme indiqué [plus haut](#auto-stash).
+- Si **Auto-Stash** est désactivé, Packet Trade s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat. Cet objet n’est pas acheté et aucune monnaie n’est dépensée pour lui. POEFixer affiche la notification **Pas de place pour l'objet : trade arrêté** ; si l’événement **Échange arrêté** est activé, Discord ou Telegram vous préviennent aussi. Libérez de la place dans l’inventaire en jeu (ou activez **Auto-Stash**), puis cliquez sur **Reprendre** dans **Liens Commerce**.
 - Si la zone d’un vendeur n’est pas encore prise en charge, l’achat peut être ignoré. Consultez le journal de l’objet et essayez d’autres annonces.
 
 L’état en ligne indique que le personnage est connecté. Le journal d’achat indique si l’objet a réellement été acheté.
@@ -160,14 +161,16 @@ TradeNode est le service de commerce hébergé. Vous le gérez dans le panneau w
 
 ### Configurer un compte
 
-1. Ouvrez **Billing** dans le panneau et activez un abonnement ou utilisez un code d’abonnement.
+1. Ouvrez **Billing** dans le panneau et cliquez sur **Buy 30 days**, ou utilisez un code d’abonnement. Un compte du panneau a un seul abonnement et un seul compte de jeu.
 2. Ouvrez **Game accounts → Add a game account**.
 3. Entrez un nom, l’adresse e-mail et le mot de passe du compte de jeu. Dans **Server**, choisissez la région de connexion du jeu.
-4. Cliquez sur **Add account**, puis sur **Bind it** pour associer un abonnement disponible.
+4. Cliquez sur **Add account**. L’abonnement est associé automatiquement au compte de jeu.
 5. Cliquez sur **Start**. Répondez aux éventuelles demandes de code par e-mail ou de choix du personnage.
 6. Ouvrez **Trade** et sélectionnez ce compte.
 7. Collez la **POESESSID** de ce compte dans son champ, puis cliquez ailleurs pour enregistrer. Consultez la [procédure de copie](Trade-Cookies-FR#copy).
 8. Utilisez le bouton loupe avec un plus (**Add a search**) pour ajouter une recherche de la bonne ligue. Commencez par une seule, puis ouvrez **Trade Logs** avec le bouton document (**Trade log of this account**).
+
+Pour prolonger, cliquez sur **Renew for 30 days** dans **Billing** ou utilisez un code : chaque fois, 30 jours sont ajoutés, même après l’expiration de l’abonnement. Pour passer à un autre compte de jeu, cliquez sur **Stop & release** sur l’ancien, puis supprimez-le et ajoutez le nouveau ; l’abonnement passe au nouveau compte.
 
 Les réglages s’enregistrent automatiquement. Utilisez le bouton dossier avec un plus (**Add a group**) pour organiser les recherches ; chaque compte de jeu accepte jusqu’à 100 recherches.
 
@@ -175,7 +178,7 @@ Faites glisser une recherche ou un groupe par sa poignée pour changer l’ordre
 
 Les boutons de **Trade** sont des icônes ; survolez-en un pour voir son nom. Le bouton lecture à côté du compte ou d’un groupe (**Start every search of this account** / **Start every search in this group**) lance toutes ses recherches ; tant que l’une d’elles tourne, il devient un bouton stop qui les arrête. Chaque ligne de recherche comporte lecture/stop, un crayon (**Edit this search**), un document (**Log for this search**) et une corbeille (**Remove this search**). La roue dentée d’un groupe ouvre ses paramètres. La corbeille des compteurs (**Clear these totals** / **Clear this search’s counters**) les remet à zéro ; cliquez deux fois pour confirmer.
 
-Configurez Auto-Stash, le réapprovisionnement, les cases protégées et la protection liée à l’or dans les réglages de commerce du compte. Gardez assez de monnaies et d’or pour les recherches activées.
+Configurez Auto-Stash, le réapprovisionnement, les cases protégées et la protection liée à l’or dans les réglages de commerce du compte. Gardez assez de monnaies et d’or pour les recherches activées. Si **Auto-stash** est désactivé, le commerce s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat ; libérez de la place en jeu puis cliquez sur **Resume**, ou activez **Auto-stash** (l’enregistrement de la modification relance le commerce).
 
 Vous pouvez fermer le panneau après la configuration. Pour jouer vous-même avec le même compte, sélectionnez d’abord **Stop & release**.
 
@@ -436,6 +439,7 @@ Choisissez vos alertes sur le bureau. Si votre licence permet les notifications 
 | Aucun objet n’est acheté | Vérifiez ligue, filtres de prix et de monnaies, disponibilité du personnage, monnaies, or, place dans l’inventaire et Trade Logs. |
 | Packages demande un code ou un personnage | Répondez dans Configuration → Trade. |
 | Packages s’arrête faute d’or | Récupérez de l’or avec le personnage, puis reconnectez-vous. |
+| Pas de place pour l'objet : trade arrêté | Libérez de la place dans l’inventaire en jeu (ou activez Auto-Stash), puis cliquez sur **Reprendre** dans **Liens Commerce**. |
 | Auto-Stash s’arrête | Vérifiez les noms des onglets de destination, la place libre, les cases protégées et l’accès à la réserve choisie. |
 | Les prix semblent incorrects | Vérifiez la ligue et la source chargée dans [Prix](#prices), et si la valeur concerne un objet ou toute la pile. |
 

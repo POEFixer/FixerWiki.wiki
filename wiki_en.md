@@ -84,7 +84,7 @@ Open a search's settings to adjust its currency filters and buying options. Open
 
 - Create a group with the folder-with-plus button above the searches. A new group is added at the end and keeps its place; a group with no searches stays until you delete it.
 - Drag a search by the dotted grip before its name: drop it on another search to place it there, or on a group's header to move it into that group, also when the group is folded or empty. To take a search out of its group, drop it on the **Ungrouped** header at the end; if no search is ungrouped, a strip for this appears there while you drag. Drag a group by the grip before its header to change the order of the groups. The order is saved.
-- A group's sliders button (**Group settings**) renames it, copies it to the clipboard with **Export group**, or removes it with **Delete group and its searches**: press that button twice; after the first press it shows how many searches will be deleted. Running searches in the group are stopped first. A name another group already has is refused. In the **Built-in (tls-client)** and **Remote TLS agent** setups, **Group settings** also holds the group's own **POESESSID**; see [Group POESESSID](Trade-Cookies#group-poesessid).
+- A group's sliders button (**Group settings**) renames it, copies it to the clipboard with **Export group**, or removes it with **Delete group and its searches**: press that button twice; after the first press it shows how many searches will be deleted. Running searches in the group are stopped first. A name another group already has is refused. In the **Built-in (tls-client)** and **Remote TLS agent** setups, **Group settings** also holds the group's own **POESESSID**; see [Group POESESSID](Trade-Cookies#group-poesessid). With several Remote TLS agents, **Group settings** also picks the group's **Agent**; see [Several agents](Trade-Bridge#several-agents). In the **Built-in (tls-client)** setup, **Connect through** in **Group settings** picks an address of this PC for the group's live searches and listing fetches (useful with several network connections or a second IP); purchases always use the usual connection. If that address goes away, the group's searches stop and show **Address unavailable** instead of using another address.
 - The export button above the searches (**Export all groups and searches**) copies every group and search to the clipboard. The import button (**Import searches**) opens a box: paste such text there (Ctrl+V or **Paste from clipboard**), check the preview of groups, searches to add and skipped entries, then press **Import**.
 - Importing adds to what you have: a group with the same name gets the new searches, new groups go to the end, and searches you already have or addresses that are not PoE 2 trade searches are skipped. Imported searches are not started. POESESSID, running state and statistics are never part of the text. The TradeNode panel imports the same text, but only its www.pathofexile.com addresses. The import box takes pasted text: to bring in a file saved by the TradeNode panel, open it in a text editor and copy its text.
 - Right-click a search name and pick a group under **Move to group** to move it without dragging.
@@ -148,6 +148,7 @@ Only one game session can use the account at a time. Before playing that account
 - **Minimum gold** stops and disconnects Packet Trade when gold is too low. Refill the character's gold before signing in again.
 - **Waiting for gold balance** means POEFixer is waiting for the current balance. Let it finish; it does not mean the gold is zero.
 - **Auto-Stash** and currency refill work without the game window. Set them up as described [above](#auto-stash).
+- With **Auto-Stash** off, Packet Trade stops when the inventory has no room for the item being bought. That item is not bought and no currency is spent on it. POEFixer shows the desktop notification **No room for the item: trading stopped**; if the **Trading stopped** event is on, Discord or Telegram tell you too. Free up inventory space in game (or turn on **Auto-Stash**), then press **Resume** in **Trade Links**.
 - If a seller's area is not supported yet, that purchase may be skipped. Check the item's log and try other listings.
 
 Being online shows that the character is connected. The purchase log shows whether an item was actually bought.
@@ -160,14 +161,16 @@ TradeNode is the hosted trading service. You manage it in the web panel; your de
 
 ### Set up an account
 
-1. Open **Billing** in the panel and activate or redeem a subscription.
+1. Open **Billing** in the panel and press **Buy 30 days**, or redeem a voucher. One panel account holds one subscription and one game account.
 2. Open **Game accounts → Add a game account**.
 3. Enter a name, the game's account email and password. Choose **Server**, which is the game's login region.
-4. Press **Add account**, then **Bind it** to attach an available subscription.
+4. Press **Add account**. Your subscription is attached to the game account automatically.
 5. Press **Start**. Complete any emailed-code or character-selection prompt.
 6. Open **Trade** and select this account.
 7. Paste that account's **POESESSID** into its field, then click outside it to save. See [how to copy it](Trade-Cookies#copy).
 8. Press the magnifier-with-plus button (**Add a search**) to add a search from the correct league. Start with one search, then open **Trade Logs** with the document button (**Trade log of this account**).
+
+To extend, press **Renew for 30 days** in **Billing** or redeem a voucher: each adds 30 days, also after the subscription has expired. To switch to a different game account, press **Stop & release** on the old one, then delete it and add the new one; the subscription moves to it.
 
 Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches; each game account supports up to 100 searches.
 
@@ -175,7 +178,7 @@ Drag a search or a group by its grip to reorder it, or drop a search on another 
 
 The buttons in **Trade** are icons; hover over one to see its name. The play button beside the account or a group (**Start every search of this account** / **Start every search in this group**) starts all searches in it; while any of them runs, it becomes a stop button that stops them. Each search row has play/stop, a pencil (**Edit this search**), a document (**Log for this search**) and a trash can (**Remove this search**). A group's gear opens its settings. The trash can for counters (**Clear these totals** / **Clear this search’s counters**) resets them; press it twice to confirm.
 
-Configure Auto-Stash, currency refill, protected cells and gold protection in the account's trade settings. Keep enough currency and gold available for the searches you enable.
+Configure Auto-Stash, currency refill, protected cells and gold protection in the account's trade settings. Keep enough currency and gold available for the searches you enable. With **Auto-stash** off, trading stops when the backpack has no room for the item being bought; make room in game, then press **Resume**, or turn **Auto-stash** on (saving the change resumes trading).
 
 You can close the panel after setup. To use the same account in the game yourself, select **Stop & release** first.
 
@@ -436,6 +439,7 @@ Choose which desktop alerts you want. If remote notifications are available with
 | No items are being bought | Check the search's league, price and currency filters, character readiness, currency, gold, inventory space and Trade Logs. |
 | Packages asks for a code or character | Complete the prompt in Configuration → Trade. |
 | Packages stops for low gold | Refill the character's gold, then sign in again. |
+| No room for the item: trading stopped | Free up inventory space in game (or turn on Auto-Stash), then press **Resume** in **Trade Links**. |
 | Auto-Stash stops | Check destination tab names, free space, protected cells and access to the chosen stash. |
 | Prices look wrong | Check the league and loaded source under [Prices](#prices), and whether the value is per item or for the whole stack. |
 

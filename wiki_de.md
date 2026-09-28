@@ -84,7 +84,7 @@ Mit der Stopptaste hältst du eine Suche an. Jede Gruppe hat eigene Start- und S
 
 - Eine Gruppe erstellst du mit der Schaltfläche Ordner mit Plus oberhalb der Suchen. Eine neue Gruppe kommt ans Ende und behält ihren Platz; eine Gruppe ohne Suchen bleibt, bis du sie löschst.
 - Ziehe eine Suche am gepunkteten Griff vor ihrem Namen: Lege sie auf einer anderen Suche ab, um sie an deren Stelle zu setzen, oder auf der Kopfzeile einer Gruppe, um sie in diese Gruppe zu verschieben, auch wenn die Gruppe eingeklappt oder leer ist. Um eine Suche aus ihrer Gruppe zu nehmen, lege sie auf der Kopfzeile **Nicht gruppiert** am Ende ab; ist keine Suche ungruppiert, erscheint dort während des Ziehens ein Streifen dafür. Ziehe eine Gruppe am Griff vor ihrer Kopfzeile, um die Reihenfolge der Gruppen zu ändern. Die Reihenfolge wird gespeichert.
-- Die Schieberegler-Schaltfläche einer Gruppe (**Gruppeneinstellungen**) benennt sie um, kopiert sie mit **Gruppe exportieren** in die Zwischenablage oder entfernt sie mit **Gruppe und ihre Suchen löschen**: Klicke diese Schaltfläche zweimal; nach dem ersten Klick zeigt sie, wie viele Suchen gelöscht werden. Laufende Suchen der Gruppe werden zuerst gestoppt. Ein Name, den schon eine andere Gruppe hat, wird abgelehnt. In den Einrichtungen **Integriert (tls-client)** und **Remote-TLS-Agent** enthalten die **Gruppeneinstellungen** auch die eigene **POESESSID** der Gruppe; siehe [POESESSID einer Gruppe](Trade-Cookies-DE#group-poesessid).
+- Die Schieberegler-Schaltfläche einer Gruppe (**Gruppeneinstellungen**) benennt sie um, kopiert sie mit **Gruppe exportieren** in die Zwischenablage oder entfernt sie mit **Gruppe und ihre Suchen löschen**: Klicke diese Schaltfläche zweimal; nach dem ersten Klick zeigt sie, wie viele Suchen gelöscht werden. Laufende Suchen der Gruppe werden zuerst gestoppt. Ein Name, den schon eine andere Gruppe hat, wird abgelehnt. In den Einrichtungen **Integriert (tls-client)** und **Remote-TLS-Agent** enthalten die **Gruppeneinstellungen** auch die eigene **POESESSID** der Gruppe; siehe [POESESSID einer Gruppe](Trade-Cookies-DE#group-poesessid). Bei mehreren Remote-TLS-Agenten wählst du in den **Gruppeneinstellungen** auch den **Agent** der Gruppe; siehe [Mehrere Agenten](Trade-Bridge-DE#several-agents). In der Einrichtung **Integriert (tls-client)** wählt **Verbinden über** in den **Gruppeneinstellungen** eine Adresse dieses PCs für die Live-Suchen und Angebotsabrufe der Gruppe (nützlich bei mehreren Netzwerkverbindungen oder einer zweiten IP); Käufe verwenden immer die übliche Verbindung. Fällt diese Adresse weg, stoppen die Suchen der Gruppe und zeigen **Adresse fehlt**, statt eine andere Adresse zu verwenden.
 - Die Export-Schaltfläche oberhalb der Suchen (**Alle Gruppen und Suchen exportieren**) kopiert alle Gruppen und Suchen in die Zwischenablage. Die Import-Schaltfläche (**Suchen importieren**) öffnet ein Fenster: Füge dort solchen Text ein (Ctrl+V oder **Aus der Zwischenablage einfügen**), prüfe die Vorschau mit Gruppen, hinzuzufügenden Suchen und übersprungenen Einträgen und klicke dann auf **Importieren**.
 - Ein Import ergänzt, was du hast: Eine Gruppe mit demselben Namen erhält die neuen Suchen, neue Gruppen kommen ans Ende, und Suchen, die du schon hast, sowie Adressen, die keine Suchen der PoE-2-Handelsseite sind, werden übersprungen. Importierte Suchen werden nicht gestartet. POESESSID, Laufstatus und Statistiken sind nie Teil des Textes. Das TradeNode-Panel importiert denselben Text, aber nur seine Adressen auf www.pathofexile.com. Das Importfenster nimmt eingefügten Text an: Um eine vom TradeNode-Panel gespeicherte Datei zu übernehmen, öffne sie in einem Texteditor und kopiere ihren Text.
 - Klicke mit der rechten Maustaste auf den Namen einer Suche und wähle unter **In die Gruppe verschieben** eine Gruppe, um sie ohne Ziehen zu verschieben.
@@ -148,6 +148,7 @@ Das Konto kann immer nur eine Spielsitzung verwenden. Bevor du es im normalen Sp
 - **Mindestgold** stoppt und trennt Packet Trade, wenn zu wenig Gold vorhanden ist. Fülle das Gold deines Charakters vor der nächsten Anmeldung auf.
 - **Waiting for gold balance** bedeutet, dass POEFixer auf den aktuellen Goldbestand wartet. Warte ab; es bedeutet nicht, dass du kein Gold hast.
 - **Auto-Stash** und das Auffüllen von Währung funktionieren ohne Spielfenster. Richte sie wie [oben beschrieben](#auto-stash) ein.
+- Ist **Auto-Stash** aus, stoppt Packet Trade, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist. Dieser Gegenstand wird nicht gekauft, und dafür wird keine Währung ausgegeben. POEFixer zeigt die Desktopmeldung **Kein Platz für den Gegenstand: Handel gestoppt**; ist das Ereignis **Handel gestoppt** aktiv, melden es auch Discord oder Telegram. Schaffe im Spiel Platz im Inventar (oder schalte **Auto-Stash** ein) und drücke dann **Fortsetzen** unter **Handelslinks**.
 - Wird das Gebiet eines Verkäufers noch nicht unterstützt, kann der Kauf übersprungen werden. Prüfe das Gegenstandsprotokoll und versuche andere Angebote.
 
 „Online“ bedeutet, dass der Charakter verbunden ist. Ob ein Gegenstand tatsächlich gekauft wurde, zeigt das Kaufprotokoll.
@@ -160,14 +161,16 @@ TradeNode ist der gehostete Handelsdienst. Du verwaltest ihn im Webpanel; POEFix
 
 ### Ein Konto einrichten
 
-1. Öffne **Billing** im Panel und aktiviere ein Abonnement oder löse eines ein.
+1. Öffne **Billing** im Panel und klicke auf **Buy 30 days** oder löse einen Gutschein ein. Ein Panel-Konto hat genau ein Abonnement und genau ein Spielkonto.
 2. Öffne **Game accounts → Add a game account**.
 3. Trage einen Namen sowie E-Mail-Adresse und Passwort des Spielkontos ein. Wähle unter **Server** die Anmelderegion des Spiels.
-4. Klicke auf **Add account** und anschließend auf **Bind it**, um ein verfügbares Abonnement zuzuordnen.
+4. Klicke auf **Add account**. Das Abonnement wird dem Spielkonto automatisch zugeordnet.
 5. Klicke auf **Start**. Bearbeite gegebenenfalls die Abfrage nach E-Mail-Code oder Charakter.
 6. Öffne **Trade** und wähle dieses Konto.
 7. Füge die **POESESSID** dieses Kontos ein und klicke zum Speichern außerhalb des Felds. Siehe [Kopieranleitung](Trade-Cookies-DE#copy).
 8. Füge mit der Lupe mit Plus (**Add a search**) eine Suche aus der richtigen Liga hinzu. Beginne mit einer Suche und öffne dann **Trade Logs** mit der Dokument-Schaltfläche (**Trade log of this account**).
+
+Zum Verlängern klicke in **Billing** auf **Renew for 30 days** oder löse einen Gutschein ein: Jedes Mal kommen 30 Tage hinzu, auch wenn das Abonnement bereits abgelaufen ist. Um zu einem anderen Spielkonto zu wechseln, klicke beim alten auf **Stop & release**, lösche es dann und füge das neue hinzu; das Abonnement geht auf das neue über.
 
 Einstellungen werden automatisch gespeichert. Mit dem Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen; jedes Spielkonto unterstützt bis zu 100 Suchen.
 
@@ -175,7 +178,7 @@ Ziehe eine Suche oder eine Gruppe an ihrem Griff, um sie umzusortieren, oder leg
 
 Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ihren Namen zu sehen. Die Play-Schaltfläche neben dem Konto oder einer Gruppe (**Start every search of this account** / **Start every search in this group**) startet alle Suchen darin; solange eine davon läuft, wird sie zur Stopp-Schaltfläche, die sie anhält. Jede Suchzeile hat Start/Stopp, einen Stift (**Edit this search**), ein Dokument (**Log for this search**) und einen Papierkorb (**Remove this search**). Das Zahnrad einer Gruppe öffnet ihre Einstellungen. Der Papierkorb bei den Zählern (**Clear these totals** / **Clear this search’s counters**) setzt sie zurück; klicke zum Bestätigen zweimal.
 
-Richte Auto-Stash, Währungsauffüllung, geschützte Felder und Goldschutz in den Handelseinstellungen des Kontos ein. Halte genug Währung und Gold für die aktivierten Suchen bereit.
+Richte Auto-Stash, Währungsauffüllung, geschützte Felder und Goldschutz in den Handelseinstellungen des Kontos ein. Halte genug Währung und Gold für die aktivierten Suchen bereit. Ist **Auto-stash** aus, stoppt der Handel, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist; schaffe im Spiel Platz und drücke dann **Resume**, oder schalte **Auto-stash** ein (das Speichern der Änderung setzt den Handel fort).
 
 Nach der Einrichtung kannst du das Panel schließen. Wähle zuerst **Stop & release**, wenn du dasselbe Konto selbst im Spiel verwenden möchtest.
 
@@ -436,6 +439,7 @@ Wähle die gewünschten Desktopmeldungen. Sind Fernbenachrichtigungen in deiner 
 | Es werden keine Gegenstände gekauft | Prüfe Liga, Preis- und Währungsfilter, Charakterbereitschaft, Währung, Gold, Inventarplatz und Trade Logs. |
 | Packages fragt nach Code oder Charakter | Bearbeite die Abfrage unter Configuration → Trade. |
 | Packages stoppt wegen wenig Gold | Fülle das Gold deines Charakters auf und melde dich erneut an. |
+| Kein Platz für den Gegenstand: Handel gestoppt | Schaffe im Spiel Platz im Inventar (oder schalte Auto-Stash ein) und drücke dann **Fortsetzen** unter **Handelslinks**. |
 | Auto-Stash stoppt | Prüfe Zielfachnamen, freien Platz, geschützte Felder und den Zugang zur gewählten Truhe. |
 | Preise wirken falsch | Prüfe Liga und geladene Quelle unter [Preise](#prices) sowie, ob der Wert pro Gegenstand oder für den ganzen Stapel gilt. |
 

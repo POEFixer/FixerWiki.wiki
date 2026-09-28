@@ -13,8 +13,8 @@ Cookie 让 POEFixer 使用你的交易网站登录状态。请从将用于交易
 | 使用方式 | 需要输入什么 |
 |---|---|
 | **浏览器扩展** | 无需复制。在浏览器中登录交易网站即可，参见 [Trade Bridge](Trade-Bridge-ZH)。 |
-| **内置 (tls-client)** | 在 **配置 → 交易 → 交易 Cookie** 中输入 **POESESSID** 和 **cf_clearance**。 |
-| **远程 TLS 代理程序** | 在同一页面输入 **POESESSID**。此模式不需要 **cf_clearance**。 |
+| **内置 (tls-client)** | 在 **配置 → 交易 → 交易 Cookie** 中输入 **POESESSID**。**附加 Cookie** 为可选项。 |
+| **远程 TLS 代理程序** | 在同一页面输入 **POESESSID**。代理程序仅使用 POESESSID。 |
 | **TradeNode** | 在网页面板的 **Trade** 中填写该账号的 **POESESSID**，参见 [TradeNode 设置](wiki_zh#tradenode)。 |
 
 在 **内置 (tls-client)** 和 **远程 TLS 代理程序** 方式下以及 TradeNode 中，搜索分组还可以使用专用的 POESESSID，参见 [分组 POESESSID](#group-poesessid)。
@@ -28,10 +28,12 @@ Cookie 让 POEFixer 使用你的交易网站登录状态。请从将用于交易
 3. 在浏览器中打开官方 Path of Exile 交易网站，登录并完成浏览器检查。
 4. 按 **F12**。Chrome 打开 **Application → Cookies**；Firefox 打开 **Storage → Cookies**。选择交易网站的域名。
 5. 找到 **POESESSID**，选择并复制其 **Value**，粘贴到 POEFixer 的 **POESESSID** 栏。只复制值，不要带 Cookie 名称。
-6. 使用内置数据源时，对 **cf_clearance** 重复相同操作。
+6. 如需其他 Cookie，请勾选 **附加 Cookie**，在出现的输入栏中填写，例如 `name=value; name2=value2`。如有需要，也可在此添加 `cf_clearance`。
 7. 点击输入栏外部。更改会自动保存，可用眼睛按钮查看输入内容。
 
 桌面端 Cookie 表单没有 **Save** 或 **Check cookies** 按钮。如果提示交易进行中导致更改未保存，请停止交易并等待保存确认。
+
+正常使用时无需勾选 **附加 Cookie**：POESESSID 为必填项，其他 Cookie 可选。取消勾选会保留已保存的内容，但不再使用。如果粘贴的 Cookie 包含不同的 POESESSID，主 **POESESSID** 栏的值优先。附加 Cookie 用于程序的通用会话；设有专用 POESESSID 的分组仍使用各自的会话。在 **远程 TLS 代理程序** 模式下，附加 Cookie 仅用于程序自身发送的请求，代理程序仅使用 POESESSID。
 
 <a id="group-poesessid"></a>
 ## 分组 POESESSID
@@ -46,13 +48,13 @@ Cookie 让 POEFixer 使用你的交易网站登录状态。请从将用于交易
 - 没有专用 POESESSID 的分组使用通用值。最多 10 个分组可以设置专用 POESESSID。
 - 更改后，分组中正在运行的搜索会在进行中的购买完成后，自动使用新值重新连接。把正在运行的搜索移到使用不同 POESESSID 的分组时，也会以同样方式重新连接。
 - 如果交易网站拒绝某个分组的专用 POESESSID，只有使用它的搜索会停止（所有使用该 POESESSID 的分组），这些搜索所在分组的钥匙变为红色，POEFixer 会显示一条消息。POESESSID 与通用值相同的分组视为使用通用值。如果在 **配置 → 通知** 中开启了 **交易已停止**，该消息还会发送到 Discord 或 Telegram。复制新的 POESESSID，粘贴到 **分组设置** 中，然后重新启动该分组。
-- 设置了 **Full Cookie (Korean realm)** 时，所有搜索都使用该 Cookie，分组的输入栏会被禁用。
+- 韩服区域勾选并填写 **附加 Cookie** 时，所有搜索均使用通用 Cookie，分组的输入栏会被禁用。
 - 在 TradeNode 中，分组的齿轮（**Group settings**）里有同样的输入栏 **POESESSID for this group**。分组标题中的灰色钥匙表示该分组有专用 POESESSID；红色钥匙表示交易网站拒绝了它，该分组的搜索已停止。面板的 **Notifications** 栏目可通过 Discord、Telegram 或弹窗告知此事（**Group POESESSID refused**）。
 
 <a id="korean-realm"></a>
 ## 韩服区域
 
-使用内置数据源时，如果韩服交易网站不接受单独的 POESESSID，请使用 **Full Cookie (Korean realm)**。在浏览器开发者工具中打开 **Network**，选择发往韩服交易网站的请求，将 **Request Headers → Cookie** 复制到该栏。此栏需要完整的请求头值。
+使用内置数据源时，如果韩服交易网站不接受单独的 POESESSID，请勾选 **附加 Cookie**。在浏览器开发者工具中打开 **Network**，选择发往韩服交易网站的请求，将 **Request Headers → Cookie** 的完整值复制到出现的输入栏。如果同时填写了主 **POESESSID** 栏，其值优先。
 
 <a id="checking-the-cookies"></a>
 <a id="when-to-refresh"></a>

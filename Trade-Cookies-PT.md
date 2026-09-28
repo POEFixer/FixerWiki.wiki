@@ -13,8 +13,8 @@ Os cookies permitem que o POEFixer use seu login no site de comércio. Copie-os 
 | Sua opção | O que inserir |
 |---|---|
 | **Extensão do navegador** | Não precisa copiar. Entre no site de comércio pelo navegador. Veja [Trade Bridge](Trade-Bridge-PT). |
-| **Integrado (tls-client)** | **POESESSID** e **cf_clearance**, em **Configuração → Comércio → Cookies de Trade**. |
-| **Agente TLS remoto** | **POESESSID** na mesma página. Esse modo não precisa de **cf_clearance**. |
+| **Integrado (tls-client)** | **POESESSID**, em **Configuração → Comércio → Cookies de Trade**. **Cookies adicionais** é opcional. |
+| **Agente TLS remoto** | **POESESSID** na mesma página. O agente usa apenas POESESSID. |
 | **TradeNode** | **POESESSID** dessa conta na seção **Trade** do painel web. Veja [a configuração do TradeNode](wiki_pt#tradenode). |
 
 Grupos de buscas também podem ter um POESESSID próprio nas opções **Integrado (tls-client)** e **Agente TLS remoto** e no TradeNode. Veja [POESESSID de um grupo](#group-poesessid).
@@ -28,10 +28,12 @@ Grupos de buscas também podem ter um POESESSID próprio nas opções **Integrad
 3. Abra o site oficial de comércio do Path of Exile no navegador, entre na conta e conclua as verificações do navegador.
 4. Pressione **F12**. No Chrome, abra **Application → Cookies**. No Firefox, abra **Storage → Cookies**. Selecione o domínio do site de comércio.
 5. Encontre **POESESSID**, selecione seu **Value** e copie. Cole o valor no campo **POESESSID** do POEFixer. Copie apenas o valor, sem o nome do cookie.
-6. Para a fonte integrada, repita com **cf_clearance**.
+6. Se precisar de outros cookies, marque **Cookies adicionais** e digite-os no campo que aparece, por exemplo `name=value; name2=value2`. Você pode incluir `cf_clearance` aqui se necessário.
 7. Clique fora do campo. As alterações são salvas automaticamente. Use o botão de olho para conferir o que digitou.
 
 O formulário de cookies do programa não tem botões **Save** ou **Check cookies**. Se ele informar que uma alteração não foi salva porque o comércio está ativo, pare o comércio e aguarde a confirmação.
+
+Para o uso normal, deixe **Cookies adicionais** desmarcado: POESESSID é obrigatório e os demais cookies são opcionais. Desmarcar mantém o texto salvo, mas deixa de usá-lo. Se os cookies colados contiverem outro POESESSID, o campo principal **POESESSID** tem prioridade. Os cookies adicionais se aplicam à sessão comum do programa; grupos com POESESSID próprio mantêm suas próprias sessões. No modo **Agente TLS remoto**, os cookies adicionais se aplicam apenas às requisições enviadas pelo próprio programa; o agente usa apenas POESESSID.
 
 <a id="group-poesessid"></a>
 ## POESESSID de um grupo
@@ -46,13 +48,13 @@ Um grupo de buscas pode usar um POESESSID próprio, por exemplo uma conta de com
 - Grupos sem POESESSID próprio usam o comum. No máximo 10 grupos podem ter um próprio.
 - Quando você o altera, as buscas em execução do grupo se reconectam sozinhas com o novo valor, depois que a compra em andamento termina. Uma busca em execução movida para um grupo com outro POESESSID se reconecta da mesma forma.
 - Se o site de comércio recusar o POESESSID próprio de um grupo, só as buscas que o usam param (em todos os grupos com esse POESESSID), a chave do grupo delas fica vermelha e o POEFixer mostra uma mensagem. Um grupo cujo POESESSID é igual ao comum conta como o comum. Com **Comércio interrompido** ativado em **Configuração → Notificações**, a mensagem também chega ao Discord ou ao Telegram. Copie um POESESSID novo, cole-o em **Configurações do grupo** e inicie o grupo novamente.
-- Enquanto o **Full Cookie (Korean realm)** estiver definido, todas as buscas usam esse cookie e o campo do grupo fica desativado.
+- No reino coreano, enquanto **Cookies adicionais** estiver marcado e preenchido, todas as buscas usam os cookies comuns e o campo do grupo fica desativado.
 - No TradeNode, a engrenagem de um grupo (**Group settings**) tem o mesmo campo, **POESESSID for this group**. Uma chave cinza no cabeçalho do grupo indica que ele tem um POESESSID próprio; uma vermelha, que o site de comércio o recusou e que as buscas desse grupo foram paradas. A seção **Notifications** do painel pode avisar você pelo Discord, pelo Telegram ou por um pop-up (**Group POESESSID refused**).
 
 <a id="korean-realm"></a>
 ## Reino coreano
 
-Para a fonte integrada, use **Full Cookie (Korean realm)** se o site coreano recusar apenas o POESESSID. Nas ferramentas de desenvolvedor do navegador, abra **Network**, selecione uma requisição ao site coreano e copie **Request Headers → Cookie** para esse campo. Ele recebe o valor completo do cabeçalho.
+Para a fonte integrada, marque **Cookies adicionais** se o site coreano recusar apenas o POESESSID. Nas ferramentas de desenvolvedor do navegador, abra **Network**, selecione uma requisição ao site coreano e copie o valor completo de **Request Headers → Cookie** para o campo que aparece. Se você também preencher o campo principal **POESESSID**, o valor dele tem prioridade.
 
 <a id="checking-the-cookies"></a>
 <a id="when-to-refresh"></a>
