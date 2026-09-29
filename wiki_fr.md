@@ -18,7 +18,7 @@ Choisissez ce que vous voulez faire. Vous n’avez pas besoin de lire tout le gu
 | Modifier les prix, la langue ou les alertes | [Réglages](#settings) |
 | Résoudre un problème | [Dépannage](#help) |
 
-Ce guide concerne Path of Exile 2. Certaines fonctions nécessitent une licence particulière. Les noms en **gras** désignent les boutons ou rubriques à chercher dans le programme.
+Ce guide concerne Path of Exile 2. Certaines fonctions nécessitent une licence particulière. Les noms en **gras** désignent les boutons ou rubriques à chercher dans l’application.
 
 <a name="quick-start"></a>
 
@@ -195,7 +195,7 @@ Ces fonctions s’utilisent avec PoE 2 ouvert. Activez seulement les information
 <a name="radar"></a>
 <a name="7-radar-poe-2"></a>
 
-### Radar : trouver des éléments sur la carte
+### Superposition de la carte : trouver des éléments sur la carte
 
 1. Ouvrez **Radar** et activez-le.
 2. Choisissez les monstres, coffres, sorties et autres objets à afficher.
@@ -313,14 +313,14 @@ Enregistrez vos configurations récurrentes en modèles. **Fabrication personnal
 <a name="follow-bot"></a>
 <a name="14-follow-bot"></a>
 
-### Follow Bot : suivre un autre joueur
+### Mode de suivi : suivre un autre joueur
 
 1. Ouvrez **Bot** et choisissez un joueur proche ou entrez son nom.
 2. Choisissez la distance à garder.
 3. Réglez la touche de déplacement pour qu’elle corresponde à celle du jeu.
 4. Cliquez sur **Démarrer le bot**.
 
-L’esquive, le ramassage et le dégagement en cas de blocage sont facultatifs. Configurez-les seulement si nécessaire. Attribuez une touche de bascule pour démarrer et arrêter le suivi sans ouvrir le menu.
+L’esquive, le ramassage et le dégagement lorsque le personnage est coincé sont facultatifs. Configurez-les seulement si nécessaire. Attribuez une touche de bascule pour démarrer et arrêter le suivi sans ouvrir le menu.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>
@@ -342,7 +342,7 @@ Les outils de couleurs, d’effets de compétences et d’écran noir sont facul
 
 Utilisez cette fonction seulement si vous souhaitez un utilisateur Windows distinct pour le jeu.
 
-Dans **Utilisateur limité**, choisissez ou créez l’utilisateur Windows, sélectionnez le programme du jeu et cliquez sur **Lancer le Jeu**. Pour une installation Steam, sélectionnez **steam.exe**.
+Dans **Utilisateur limité**, choisissez ou créez l’utilisateur Windows, sélectionnez l’exécutable du jeu et cliquez sur **Lancer le Jeu**. Pour une installation Steam, sélectionnez **steam.exe**.
 
 Un utilisateur Windows est différent de votre compte Path of Exile.
 
@@ -391,8 +391,8 @@ Les prix sont des estimations. Vérifiez l’objet et les annonces actuelles ava
 | Hiveblood | Affiche le total actuel, les gains de la carte et une alerte réglable près du plafond |
 | ForetoldRewards | Compare les chemins de récompenses sur l’écran de sélection du Rite ; survolez une carte révélée et appuyez sur Ctrl+Alt pour choisir un départ |
 | SekhemaHelper | Suggère des chemins d’Épreuve et affiche récompenses, afflictions, chronomètres et marqueurs de salles ; il ne termine pas l’Épreuve à votre place |
-| WhereAreYouGoing | Montre où les unités se déplacent ou visent |
-| Plugin Radar | Un affichage de carte séparé et plus simple ; les réglages du Radar principal sont dans l’onglet Radar |
+| WhereAreYouGoing | Montre où les unités se déplacent et ce qu’elles ciblent |
+| Plugin Radar | Un affichage de carte séparé et plus simple ; les réglages principaux de la carte sont dans l’onglet Radar |
 
 GGPK Explorer et Example Plugin sont des outils avancés. Ils ne sont pas nécessaires à une configuration normale.
 
@@ -437,7 +437,7 @@ Choisissez vos alertes sur le bureau. Si votre licence permet les notifications 
 |---|---|
 | Le menu POEFixer n’apparaît pas | Appuyez sur Insert ou sur votre touche de menu. |
 | Une fonction est verrouillée | Vérifiez que votre licence est active et inclut cette fonction. |
-| Radar, les barres ou un plugin n’affichent rien | Entrez en jeu avec votre personnage dans PoE 2, activez la fonction et vérifiez l’instance sélectionnée. Packages seul ne fournit pas les affichages dans la fenêtre du jeu. |
+| La superposition de la carte, les barres de vie ou un plugin n’affichent rien | Entrez en jeu avec votre personnage dans PoE 2, activez la fonction et vérifiez l’instance sélectionnée. Packages seul ne fournit pas les affichages dans la fenêtre du jeu. |
 | Un réglage ne peut pas être changé | Arrêtez les recherches et achats actifs, puis réessayez. |
 | Trade Bridge est déconnecté ou pas prêt | Gardez le navigateur et POEFixer ouverts, connectez-vous au site et consultez le [guide Bridge](Trade-Bridge-FR#help). |
 | Le commerce signale une session invalide ou un accès refusé | Reconnectez-vous au site. Si vous utilisez des cookies, [copiez des valeurs récentes](Trade-Cookies-FR). |
@@ -455,7 +455,7 @@ Choisissez vos alertes sur le bureau. Si votre licence permet les notifications 
 
 ### Demander de l’aide
 
-Pour un problème d’achat, ouvrez **Journaux d'échange** et trouvez l’objet concerné. Pour un problème du programme, ouvrez **Journaux Système** et cherchez le message à l’heure de l’incident.
+Pour un problème d’achat, ouvrez **Journaux d'échange** et trouvez l’objet concerné. Pour un problème lié à l’application, ouvrez **Journaux Système** et cherchez le message à l’heure de l’incident.
 
 Envoyez à l’assistance :
 

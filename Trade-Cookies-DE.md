@@ -25,7 +25,7 @@ Suchgruppen können in den Einrichtungen **Integriert (tls-client)** und **Remot
 
 ## Cookies kopieren und eingeben
 
-1. Stoppe den aktiven Handel, bevor du Cookies im Desktopprogramm änderst.
+1. Stoppe den aktiven Handel, bevor du Cookies in der Desktopanwendung änderst.
 2. Wähle für die eingebaute Datenquelle **Google Chrome** oder **Firefox** unter **Browser**. Kopiere die Cookies aus genau diesem Browser auf diesem PC.
 3. Öffne die offizielle Path-of-Exile-Handelsseite im Browser, melde dich an und schließe eventuelle Browserprüfungen ab.
 4. Drücke **F12**. Öffne in Chrome **Application → Cookies**, in Firefox **Storage → Cookies**. Wähle die Domain der Handelsseite.
@@ -33,9 +33,9 @@ Suchgruppen können in den Einrichtungen **Integriert (tls-client)** und **Remot
 6. Aktiviere bei Bedarf **Zusätzliche Cookies** und gib die Cookies im angezeigten Feld ein, zum Beispiel `name=value; name2=value2`. Bei Bedarf kannst du hier auch `cf_clearance` eintragen.
 7. Klicke außerhalb des Felds. Änderungen werden automatisch gespeichert. Mit dem Augensymbol prüfst du die Eingabe.
 
-Das Cookie-Formular im Desktopprogramm hat keine Schaltfläche **Save** oder **Check cookies**. Meldet es, dass eine Änderung wegen laufenden Handels nicht gespeichert wurde, stoppe den Handel und warte auf die Speicherbestätigung.
+Das Cookie-Formular in der Desktopanwendung hat keine Schaltfläche **Save** oder **Check cookies**. Meldet es, dass eine Änderung wegen laufenden Handels nicht gespeichert wurde, stoppe den Handel und warte auf die Speicherbestätigung.
 
-Lass **Zusätzliche Cookies** normalerweise ausgeschaltet: POESESSID ist erforderlich, weitere Cookies sind optional. Beim Ausschalten bleibt der Text gespeichert, wird aber nicht verwendet. Enthalten eingefügte Cookies eine andere POESESSID, hat das Hauptfeld **POESESSID** Vorrang. Zusätzliche Cookies gelten für die gemeinsame Sitzung des Programms; Gruppen mit eigener POESESSID behalten ihre eigenen Sitzungen. Im Modus **Remote-TLS-Agent** gelten zusätzliche Cookies nur für Anfragen des Programms selbst; der Agent verwendet nur POESESSID.
+Lass **Zusätzliche Cookies** normalerweise ausgeschaltet: POESESSID ist erforderlich, weitere Cookies sind optional. Beim Ausschalten bleibt der Text gespeichert, wird aber nicht verwendet. Enthalten eingefügte Cookies eine andere POESESSID, hat das Hauptfeld **POESESSID** Vorrang. Zusätzliche Cookies gelten für die gemeinsame Sitzung der Anwendung; Gruppen mit eigener POESESSID behalten ihre eigenen Sitzungen. Im Modus **Remote-TLS-Agent** gelten zusätzliche Cookies nur für Anfragen der Anwendung selbst; der Agent verwendet nur POESESSID.
 
 <a id="group-poesessid"></a>
 

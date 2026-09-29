@@ -25,7 +25,7 @@ Los grupos de búsquedas también pueden tener su propia POESESSID con **Integra
 
 ## Copiar e introducir cookies
 
-1. Detén el comercio activo antes de cambiar las cookies del programa de escritorio.
+1. Detén el comercio activo antes de cambiar las cookies de la aplicación de escritorio.
 2. Para la fuente integrada, elige **Google Chrome** o **Firefox** en **Navegador**. Copia las cookies de ese mismo navegador en este PC.
 3. Abre la web oficial de comercio de Path of Exile en el navegador, inicia sesión y completa cualquier comprobación del navegador.
 4. Pulsa **F12**. En Chrome, abre **Application → Cookies**. En Firefox, abre **Storage → Cookies**. Selecciona el dominio de la web de comercio.
@@ -33,9 +33,9 @@ Los grupos de búsquedas también pueden tener su propia POESESSID con **Integra
 6. Si necesitas otras cookies, marca **Cookies adicionales** e introdúcelas en el campo que aparece, por ejemplo `name=value; name2=value2`. Puedes incluir `cf_clearance` aquí si lo necesitas.
 7. Haz clic fuera del campo. Los cambios se guardan automáticamente. Usa el botón del ojo para comprobar lo que introdujiste.
 
-El formulario de cookies del programa de escritorio no tiene botones **Save** ni **Check cookies**. Si indica que un cambio no se ha guardado porque el comercio está activo, detén el comercio y espera la confirmación de guardado.
+El formulario de cookies de la aplicación de escritorio no tiene botones **Save** ni **Check cookies**. Si indica que un cambio no se ha guardado porque el comercio está activo, detén el comercio y espera la confirmación de guardado.
 
-Para el uso normal, deja **Cookies adicionales** desmarcado: POESESSID es obligatorio y las demás cookies son opcionales. Al desmarcarlo se conserva el texto guardado, pero deja de usarse. Si las cookies pegadas contienen otra POESESSID, el campo principal **POESESSID** tiene prioridad. Las cookies adicionales se aplican a la sesión común del programa; los grupos con POESESSID propia mantienen sus propias sesiones. En el modo **Agente TLS remoto**, las cookies adicionales solo se aplican a las peticiones que envía el propio programa; el agente solo usa POESESSID.
+Para el uso normal, deja **Cookies adicionales** desmarcado: POESESSID es obligatorio y las demás cookies son opcionales. Al desmarcarlo se conserva el texto guardado, pero deja de usarse. Si las cookies pegadas contienen otra POESESSID, el campo principal **POESESSID** tiene prioridad. Las cookies adicionales se aplican a la sesión común de la aplicación; los grupos con POESESSID propia mantienen sus propias sesiones. En el modo **Agente TLS remoto**, las cookies adicionales solo se aplican a las peticiones que envía la propia aplicación; el agente solo usa POESESSID.
 
 <a id="group-poesessid"></a>
 

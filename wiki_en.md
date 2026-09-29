@@ -18,7 +18,7 @@ Choose what you want to do. You do not need to read the whole guide.
 | Change prices, language or alerts | [Settings](#settings) |
 | Fix a problem | [Troubleshooting](#help) |
 
-This guide is for Path of Exile 2. Some features require a particular license. The names in **bold** are buttons or sections to look for in the program.
+This guide is for Path of Exile 2. Some features require a particular license. The names in **bold** are buttons or sections to look for in the application.
 
 <a name="quick-start"></a>
 
@@ -195,7 +195,7 @@ These features are used with PoE 2 running. Enable only the information you want
 <a name="radar"></a>
 <a name="7-radar-poe-2"></a>
 
-### Radar: find things on the map
+### Map overlay: find things on the map
 
 1. Open **Radar** and enable it.
 2. Choose the monsters, chests, exits and other objects you want shown.
@@ -313,7 +313,7 @@ Save repeated setups as templates. **Custom Craft** is for longer crafting seque
 <a name="follow-bot"></a>
 <a name="14-follow-bot"></a>
 
-### Follow Bot: follow another player
+### Follow mode: follow another player
 
 1. Open **Bot** and choose a nearby player or enter their name.
 2. Choose how close to follow.
@@ -342,7 +342,7 @@ The color, spell-effect and black-screen tools are optional. Stronger visual cha
 
 Use this only if you want a separate Windows user for the game.
 
-In **Limited User**, choose or create the Windows user, select the game program and press **Launch Game**. For a Steam installation, select **steam.exe**.
+In **Limited User**, choose or create the Windows user, select the game's executable and press **Launch Game**. For a Steam installation, select **steam.exe**.
 
 A Windows user is different from your Path of Exile account.
 
@@ -391,8 +391,8 @@ Prices are estimates. Check the item and current trade listings before making an
 | Hiveblood | Shows the current total, map gains and a configurable warning near the cap |
 | ForetoldRewards | Compares reward paths on the Rite reward-selection screen; hover a revealed map and press Ctrl+Alt to choose a start |
 | SekhemaHelper | Suggests Trial paths and shows rewards, afflictions, timers and room markers; it does not complete the Trial for you |
-| WhereAreYouGoing | Shows where units are moving or aiming |
-| Radar plugin | A separate, simpler map display; the main Radar settings are in the Radar tab |
+| WhereAreYouGoing | Shows where units are moving and what they are targeting |
+| Radar plugin | A separate, simpler map display; the main map settings are in the Radar tab |
 
 GGPK Explorer and Example Plugin are advanced tools. They are not needed for normal setup.
 
@@ -437,7 +437,7 @@ Choose which desktop alerts you want. If remote notifications are available with
 |---|---|
 | I cannot see the POEFixer menu | Press Insert, or your chosen menu key. |
 | A feature is locked | Check that your license is active and includes this feature. |
-| Radar, bars or a plugin show nothing | Enter your character in PoE 2, enable the feature and check the selected game instance. Packages alone does not provide the game-window overlays. |
+| The map overlay, health bars or a plugin show nothing | Enter your character in PoE 2, enable the feature and check the selected game instance. Packages alone does not provide the game-window overlays. |
 | A setting cannot be changed | Stop active searches and purchases, then try again. |
 | Trade Bridge is disconnected or not ready | Keep the browser and POEFixer open, sign in to the trade site, and check the [Bridge guide](Trade-Bridge#help). |
 | Trade says the session is invalid or access is denied | Sign in to the trade site again. If using cookies, [copy fresh values](Trade-Cookies). |
@@ -455,7 +455,7 @@ Choose which desktop alerts you want. If remote notifications are available with
 
 ### Ask for help
 
-For a purchase problem, open **Trade Logs** and find the affected item. For a program problem, open **System Logs** and look for the message around the time it happened.
+For a purchase problem, open **Trade Logs** and find the affected item. For an application problem, open **System Logs** and look for the message around the time it happened.
 
 Send support:
 

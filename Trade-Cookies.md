@@ -33,7 +33,7 @@ Search groups can also have their own POESESSID in the **Built-in (tls-client)**
 
 There is no **Save** or **Check cookies** button in the desktop cookie form. If it says a change has not been saved because trading is active, stop trading and wait for the saved confirmation.
 
-Leave **Additional cookies** unchecked for normal use: POESESSID is required, and extra cookies are optional. Unchecking keeps the saved text but stops using it. If pasted cookies contain a different POESESSID, the main **POESESSID** field takes priority. Extra cookies apply to the program's common session; groups with their own POESESSID keep their own sessions. In **Remote TLS agent** mode, extra cookies apply only to requests the program sends itself; the agent uses only POESESSID.
+Leave **Additional cookies** unchecked for normal use: POESESSID is required, and extra cookies are optional. Unchecking keeps the saved text but stops using it. If pasted cookies contain a different POESESSID, the main **POESESSID** field takes priority. Extra cookies apply to the application's common session; groups with their own POESESSID keep their own sessions. In **Remote TLS agent** mode, extra cookies apply only to requests the application sends itself; the agent uses only POESESSID.
 
 <a id="group-poesessid"></a>
 ## Group POESESSID

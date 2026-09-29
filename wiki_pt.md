@@ -18,7 +18,7 @@ Escolha o que você quer fazer. Não é preciso ler o guia inteiro.
 | Mudar preços, idioma ou alertas | [Configurações](#settings) |
 | Resolver um problema | [Ajuda](#help) |
 
-Este guia é para Path of Exile 2. Algumas funções exigem uma licença específica. Os nomes em **negrito** são botões ou seções que você deve procurar no programa.
+Este guia é para Path of Exile 2. Algumas funções exigem uma licença específica. Os nomes em **negrito** são botões ou seções que você deve procurar no aplicativo.
 
 <a name="quick-start"></a>
 
@@ -195,7 +195,7 @@ Essas funções são usadas com o PoE 2 aberto. Ative somente as informações q
 <a name="radar"></a>
 <a name="7-radar-poe-2"></a>
 
-### Radar: encontre coisas no mapa
+### Sobreposição do mapa: encontre coisas no mapa
 
 1. Abra **Radar** e ative-o.
 2. Escolha os monstros, baús, saídas e outros objetos que deseja mostrar.
@@ -313,7 +313,7 @@ Salve configurações repetidas como modelos. **Fabricação personalizada** ser
 <a name="follow-bot"></a>
 <a name="14-follow-bot"></a>
 
-### Follow Bot: siga outro jogador
+### Modo de acompanhamento: siga outro jogador
 
 1. Abra **Bot** e escolha um jogador próximo ou digite seu nome.
 2. Escolha a distância de acompanhamento.
@@ -342,7 +342,7 @@ As ferramentas de cores, efeitos de habilidades e tela preta são opcionais. Mud
 
 Use esta opção somente se quiser um usuário separado do Windows para o jogo.
 
-Em **Usuário limitado**, escolha ou crie o usuário do Windows, selecione o programa do jogo e pressione **Iniciar Jogo**. Para uma instalação do Steam, selecione **steam.exe**.
+Em **Usuário limitado**, escolha ou crie o usuário do Windows, selecione o executável do jogo e pressione **Iniciar Jogo**. Para uma instalação do Steam, selecione **steam.exe**.
 
 Um usuário do Windows é diferente da sua conta do Path of Exile.
 
@@ -391,8 +391,8 @@ Os preços são estimativas. Confira o item e os anúncios atuais antes de uma d
 | Hiveblood | Mostra o total atual, os ganhos no mapa e um aviso configurável perto do limite |
 | ForetoldRewards | Compara caminhos de recompensas na tela de seleção do Rite; passe o cursor sobre um mapa revelado e pressione Ctrl+Alt para escolher o início |
 | SekhemaHelper | Sugere caminhos da Provação e mostra recompensas, aflições, temporizadores e marcadores de salas; ele não conclui a Provação por você |
-| WhereAreYouGoing | Mostra para onde as unidades estão se movendo ou mirando |
-| Radar plugin | Uma exibição de mapa separada e mais simples; as opções principais de Radar ficam na aba Radar |
+| WhereAreYouGoing | Mostra para onde as unidades estão se movendo ou qual é o alvo delas |
+| Radar plugin | Uma exibição de mapa separada e mais simples; as opções principais do mapa ficam na aba Radar |
 
 GGPK Explorer e Example Plugin são ferramentas avançadas. Elas não são necessárias para a configuração normal.
 
@@ -404,7 +404,7 @@ GGPK Explorer e Example Plugin são ferramentas avançadas. Elas não são neces
 
 Use **Configuração → Configurações** para idioma, tema e tamanho da interface. Se houver várias instâncias do jogo abertas, **Seleção manual de processo** permite escolher a usada pelo POEFixer.
 
-Algumas opções de comércio ficam bloqueadas durante buscas ou compras. Pare essas atividades antes de mudar conta, liga, método de captura ou conexão de comércio.
+Algumas opções de comércio ficam indisponíveis durante buscas ou compras. Pare essas atividades antes de mudar conta, liga, método de captura ou conexão de comércio.
 
 Quando houver atualização, clique no aviso de versão na barra superior. Pressione **Update**, aguarde o download e depois pressione **Launch New Version**. Siga as mensagens que pedirem uma atualização antes de continuar.
 
@@ -436,8 +436,8 @@ Escolha os alertas que deseja receber no computador. Se a licença incluir notif
 | Problema | O que fazer |
 |---|---|
 | Não vejo o menu do POEFixer | Pressione Insert ou a tecla de menu que escolheu. |
-| Uma função está bloqueada | Confira se sua licença está ativa e inclui essa função. |
-| Radar, barras ou um plugin não mostram nada | Entre com seu personagem no PoE 2, ative a função e confira a instância do jogo selecionada. Packages sozinho não fornece as sobreposições da janela do jogo. |
+| Uma função está indisponível | Confira se sua licença está ativa e inclui essa função. |
+| A sobreposição do mapa, as barras de vida ou um plugin não mostram nada | Entre com seu personagem no PoE 2, ative a função e confira a instância do jogo selecionada. Packages sozinho não fornece as sobreposições da janela do jogo. |
 | Não consigo mudar uma opção | Pare as buscas e compras ativas e tente novamente. |
 | Trade Bridge está desconectado ou não está pronto | Mantenha o navegador e o POEFixer abertos, entre no site de comércio e confira o [guia do Bridge](Trade-Bridge-PT#help). |
 | O comércio informa sessão inválida ou acesso negado | Entre novamente no site de comércio. Se usa cookies, [copie valores novos](Trade-Cookies-PT). |
@@ -455,7 +455,7 @@ Escolha os alertas que deseja receber no computador. Se a licença incluir notif
 
 ### Peça ajuda
 
-Para um problema de compra, abra **Registros de comércio** e encontre o item afetado. Para um problema no programa, abra **Logs do Sistema** e procure a mensagem do horário em que aconteceu.
+Para um problema de compra, abra **Registros de comércio** e encontre o item afetado. Para um problema no aplicativo, abra **Logs do Sistema** e procure a mensagem do horário em que aconteceu.
 
 Envie ao suporte:
 

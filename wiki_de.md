@@ -18,7 +18,7 @@ Wähle aus, was du tun möchtest. Du musst nicht das ganze Handbuch lesen.
 | Preise, Sprache oder Meldungen ändern | [Einstellungen](#settings) |
 | Ein Problem lösen | [Fehlerbehebung](#help) |
 
-Dieses Handbuch gilt für Path of Exile 2. Manche Funktionen benötigen eine bestimmte Lizenz. **Fett** gedruckte Namen bezeichnen Schaltflächen oder Bereiche im Programm.
+Dieses Handbuch gilt für Path of Exile 2. Manche Funktionen benötigen eine bestimmte Lizenz. **Fett** gedruckte Namen bezeichnen Schaltflächen oder Bereiche in der Anwendung.
 
 <a name="quick-start"></a>
 
@@ -195,7 +195,7 @@ Diese Funktionen benötigen ein laufendes PoE 2. Aktiviere nur die Informationen
 <a name="radar"></a>
 <a name="7-radar-poe-2"></a>
 
-### Radar: Dinge auf der Karte finden
+### Karten-Overlay: Dinge auf der Karte finden
 
 1. Öffne **Radar** und aktiviere es.
 2. Wähle die Monster, Truhen, Ausgänge und anderen Objekte, die angezeigt werden sollen.
@@ -313,7 +313,7 @@ Speichere wiederkehrende Einstellungen als Vorlagen. **Eigenes Crafting** ist f�
 <a name="follow-bot"></a>
 <a name="14-follow-bot"></a>
 
-### Follow Bot: einem anderen Spieler folgen
+### Folgemodus: einem anderen Spieler folgen
 
 1. Öffne **Bot** und wähle einen Spieler in der Nähe oder gib seinen Namen ein.
 2. Wähle den Folgeabstand.
@@ -342,7 +342,7 @@ Die Werkzeuge für Farben, Fertigkeitseffekte und schwarzen Bildschirm sind opti
 
 Nutze dies nur, wenn du einen eigenen Windows-Benutzer für das Spiel möchtest.
 
-Wähle oder erstelle in **Eingeschränkter Benutzer** den Windows-Benutzer, wähle das Spielprogramm und klicke auf **Spiel starten**. Wähle bei einer Steam-Installation **steam.exe**.
+Wähle oder erstelle in **Eingeschränkter Benutzer** den Windows-Benutzer, wähle die ausführbare Datei des Spiels und klicke auf **Spiel starten**. Wähle bei einer Steam-Installation **steam.exe**.
 
 Ein Windows-Benutzer ist etwas anderes als dein Path-of-Exile-Konto.
 
@@ -391,8 +391,8 @@ Preise sind Schätzungen. Prüfe den Gegenstand und aktuelle Handelsangebote vor
 | Hiveblood | Zeigt Gesamtbestand, Kartengewinne und eine einstellbare Warnung nahe der Obergrenze |
 | ForetoldRewards | Vergleicht Belohnungspfade auf dem Rite-Auswahlbildschirm; fahre über eine aufgedeckte Karte und drücke Ctrl+Alt, um einen Start zu wählen |
 | SekhemaHelper | Empfiehlt Prüfungspfade und zeigt Belohnungen, Gebrechen, Zeitmesser und Raummarkierungen; es absolviert die Prüfung nicht für dich |
-| WhereAreYouGoing | Zeigt, wohin sich Einheiten bewegen oder zielen |
-| Radar-Plugin | Eine separate, einfachere Kartenanzeige; die Einstellungen des Haupt-Radars befinden sich im Radar-Reiter |
+| WhereAreYouGoing | Zeigt, wohin sich Einheiten bewegen und was sie ins Visier nehmen |
+| Radar-Plugin | Eine separate, einfachere Kartenanzeige; die Haupteinstellungen der Karte befinden sich im Radar-Reiter |
 
 GGPK Explorer und Example Plugin sind Werkzeuge für Fortgeschrittene. Für die normale Einrichtung brauchst du sie nicht.
 
@@ -437,7 +437,7 @@ Wähle die gewünschten Desktopmeldungen. Sind Fernbenachrichtigungen in deiner 
 |---|---|
 | Das POEFixer-Menü ist nicht sichtbar | Drücke Insert oder deine gewählte Menütaste. |
 | Eine Funktion ist gesperrt | Prüfe, ob deine Lizenz aktiv ist und diese Funktion enthält. |
-| Radar, Balken oder ein Plugin zeigen nichts | Betrete PoE 2 mit deinem Charakter, aktiviere die Funktion und prüfe die gewählte Spielinstanz. Packages allein liefert keine Overlays im Spielfenster. |
+| Das Karten-Overlay, die Lebensbalken oder ein Plugin zeigen nichts | Betrete PoE 2 mit deinem Charakter, aktiviere die Funktion und prüfe die gewählte Spielinstanz. Packages allein liefert keine Overlays im Spielfenster. |
 | Eine Einstellung lässt sich nicht ändern | Stoppe aktive Suchen und Käufe und versuche es erneut. |
 | Trade Bridge ist getrennt oder nicht bereit | Lasse Browser und POEFixer geöffnet, melde dich auf der Handelsseite an und prüfe die [Bridge-Anleitung](Trade-Bridge-DE#help). |
 | Der Handel meldet eine ungültige Sitzung oder verweigerten Zugriff | Melde dich erneut auf der Handelsseite an. Bei Cookies [kopiere neue Werte](Trade-Cookies-DE). |
@@ -455,7 +455,7 @@ Wähle die gewünschten Desktopmeldungen. Sind Fernbenachrichtigungen in deiner 
 
 ### Hilfe anfordern
 
-Öffne bei einem Kaufproblem **Handelsprotokolle** und suche den betroffenen Gegenstand. Öffne bei einem Programmproblem **Systemprotokolle** und suche die Meldung zum betreffenden Zeitpunkt.
+Öffne bei einem Kaufproblem **Handelsprotokolle** und suche den betroffenen Gegenstand. Öffne bei einem Problem mit der Anwendung **Systemprotokolle** und suche die Meldung zum betreffenden Zeitpunkt.
 
 Sende dem Support:
 

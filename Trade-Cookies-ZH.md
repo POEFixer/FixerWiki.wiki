@@ -14,7 +14,7 @@ Cookie 让 POEFixer 使用你的交易网站登录状态。请从将用于交易
 |---|---|
 | **浏览器扩展** | 无需复制。在浏览器中登录交易网站即可，参见 [Trade Bridge](Trade-Bridge-ZH)。 |
 | **内置 (tls-client)** | 在 **配置 → 交易 → 交易 Cookie** 中输入 **POESESSID**。**附加 Cookie** 为可选项。 |
-| **远程 TLS 代理程序** | 在同一页面输入 **POESESSID**。代理程序仅使用 POESESSID。 |
+| **远程 TLS 代理程序** | 在同一页面输入 **POESESSID**。Agent 仅使用 POESESSID。 |
 | **TradeNode** | 在网页面板的 **Trade** 中填写该账号的 **POESESSID**，参见 [TradeNode 设置](wiki_zh#tradenode)。 |
 
 在 **内置 (tls-client)** 和 **远程 TLS 代理程序** 方式下以及 TradeNode 中，搜索分组还可以使用专用的 POESESSID，参见 [分组 POESESSID](#group-poesessid)。
@@ -33,7 +33,7 @@ Cookie 让 POEFixer 使用你的交易网站登录状态。请从将用于交易
 
 桌面端 Cookie 表单没有 **Save** 或 **Check cookies** 按钮。如果提示交易进行中导致更改未保存，请停止交易并等待保存确认。
 
-正常使用时无需勾选 **附加 Cookie**：POESESSID 为必填项，其他 Cookie 可选。取消勾选会保留已保存的内容，但不再使用。如果粘贴的 Cookie 包含不同的 POESESSID，主 **POESESSID** 栏的值优先。附加 Cookie 用于程序的通用会话；设有专用 POESESSID 的分组仍使用各自的会话。在 **远程 TLS 代理程序** 模式下，附加 Cookie 仅用于程序自身发送的请求，代理程序仅使用 POESESSID。
+正常使用时无需勾选 **附加 Cookie**：POESESSID 为必填项，其他 Cookie 可选。取消勾选会保留已保存的内容，但不再使用。如果粘贴的 Cookie 包含不同的 POESESSID，主 **POESESSID** 栏的值优先。附加 Cookie 用于应用的通用会话；设有专用 POESESSID 的分组仍使用各自的会话。在 **远程 TLS 代理程序** 模式下，附加 Cookie 仅用于应用自身发送的请求，Agent 仅使用 POESESSID。
 
 <a id="group-poesessid"></a>
 ## 分组 POESESSID

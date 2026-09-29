@@ -104,7 +104,7 @@ Uma mudança de endereço ou de chave de pareamento é aplicada sozinha: só ess
 
 | O que aparece | O que fazer |
 |---|---|
-| **Host: disconnected** | Mantenha o POEFixer aberto, inicie a ponte e use o mesmo Port no programa e na extensão. |
+| **Host: disconnected** | Mantenha o POEFixer aberto, inicie a ponte e use o mesmo Port no aplicativo e na extensão. |
 | Extensão conectada, mas compras indisponíveis | Confira o estado da conta/jogo e a mensagem no POEFixer. Em Packages, conclua o login e a seleção de personagem. |
 | Uma busca não fica pronta | Abra a aba fixada dela e confira o login no site de comércio. Conclua as verificações do navegador. |
 | Estado **Cloudflare** | Abra a aba fixada dessa busca no navegador e conclua a verificação. Depois disso a busca se conecta sozinha. |

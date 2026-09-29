@@ -113,7 +113,7 @@ Eine geänderte Adresse oder ein geänderter Kopplungsschlüssel wird von selbst
 
 | Anzeige | Lösung |
 |---|---|
-| **Host: disconnected** | Lasse POEFixer geöffnet, starte die Bridge und stelle im Programm und Popup denselben Port ein. |
+| **Host: disconnected** | Lasse POEFixer geöffnet, starte die Bridge und stelle in der Anwendung und im Popup denselben Port ein. |
 | Erweiterung verbunden, aber Kaufen nicht verfügbar | Prüfe den Konto-/Spielstatus und die Meldung in POEFixer. Schließe bei Packages Anmeldung und Charakterauswahl ab. |
 | Eine Suche wird nicht bereit | Öffne ihren angehefteten Tab und prüfe die Anmeldung auf der Handelsseite. Schließe eventuelle Browserprüfungen ab. |
 | Status **Cloudflare** | Öffne den angehefteten Tab dieser Suche im Browser und schließe die Prüfung ab. Die Suche verbindet sich danach von selbst. |
