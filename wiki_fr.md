@@ -172,6 +172,8 @@ TradeNode est le service de commerce hébergé. Vous le gérez dans le panneau w
 
 Pour prolonger, cliquez sur **Renew for 30 days** dans **Billing** ou utilisez un code : chaque fois, 30 jours sont ajoutés, même après l’expiration de l’abonnement. Pour passer à un autre compte de jeu, cliquez sur **Stop & release** sur l’ancien, puis supprimez-le et ajoutez le nouveau ; l’abonnement passe au nouveau compte.
 
+Si le support gèle votre abonnement, **Billing** et le compte de jeu indiquent qu’il est gelé par le support. Tant qu’il est gelé, le compte de jeu reste arrêté et ne peut pas être démarré. Les jours restants sont conservés et recommencent à s’écouler dès que le support le dégèle. Vous pouvez toujours renouveler un abonnement gelé ; les 30 jours s’ajoutent aux jours conservés.
+
 Les réglages s’enregistrent automatiquement. Utilisez le bouton dossier avec un plus (**Add a group**) pour organiser les recherches ; chaque compte de jeu accepte jusqu’à 100 recherches.
 
 Faites glisser une recherche ou un groupe par sa poignée pour changer l’ordre, ou déposez une recherche sur l’en-tête d’un autre groupe pour l’y déplacer ; une poignée qui a le focus se déplace aussi avec les flèches haut et bas du clavier. Déposez une recherche sur **Ungrouped** pour la retirer de son groupe ; si aucune recherche n’est hors groupe, une bande prévue pour cela apparaît à la fin pendant le glisser. L’ordre est enregistré. La roue dentée d’un groupe (**Group settings**) contient son nom, sa propre POESESSID (**POESESSID for this group** : les recherches en direct et le chargement des annonces du groupe l’utilisent, les achats utilisent la POESESSID du compte ; jusqu’à 10 groupes), **Export group** et **Delete group and its searches** ; la suppression demande une confirmation qui indique combien de recherches partent et que celles en cours s’arrêtent, et **Keep it** l’annule. Une clé grise dans l’en-tête d’un groupe signale sa propre POESESSID ; une clé rouge signifie que le site de commerce l’a refusée : les recherches de ce groupe ont été arrêtées, collez donc une nouvelle POESESSID et relancez le groupe. Consultez [POESESSID d’un groupe](Trade-Cookies-FR#group-poesessid). **Export group** et le bouton flèche vers le bas (**Export all groups and searches**) enregistrent un fichier que vous pouvez importer sur n’importe quel compte, ou dont vous pouvez coller le texte dans l’import de POEFixer ; le bouton flèche vers le haut (**Import searches**) ajoute des recherches depuis un tel fichier ou depuis un texte collé. Les recherches que le compte possède déjà sont ignorées, les recherches importées restent arrêtées, et un import qui dépasserait 100 recherches ou 100 groupes est refusé. La POESESSID ne fait jamais partie de l’export.
@@ -180,7 +182,7 @@ Les boutons de **Trade** sont des icônes ; survolez-en un pour voir son nom. Le
 
 Configurez Auto-Stash, le réapprovisionnement, les cases protégées et la protection liée à l’or dans les réglages de commerce du compte. Gardez assez de monnaies et d’or pour les recherches activées. Si **Auto-stash** est désactivé, le commerce s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat ; libérez de la place en jeu puis cliquez sur **Resume**, ou activez **Auto-stash** (l’enregistrement de la modification relance le commerce).
 
-Vous pouvez fermer le panneau après la configuration. Pour jouer vous-même avec le même compte, sélectionnez d’abord **Stop & release**.
+Vous pouvez fermer le panneau après la configuration. Pour jouer vous-même avec le même compte, sélectionnez d’abord **Stop & release**. Vos recherches en direct restent alors connectées et affichent **Paused** ; elles reprennent aussitôt quand vous cliquez sur **Start** et que le service a de nouveau le compte en jeu. Il en va de même pendant que le service reconnecte le compte de lui-même après une coupure de la session de jeu. Si le service n’a pas de nouveau le compte en jeu dans les 10 minutes, les recherches sont désactivées et vous recevez une notification **Searches stopped** ; relancez-les ensuite vous-même.
 
 Si le panneau indique que le compte attend son affectation ou n’est pas prêt, suivez le message ou contactez l’assistance. Le serveur de commerce vous est attribué.
 
@@ -232,6 +234,8 @@ Activez l’affichage **Atlas**, puis ouvrez l’Atlas en jeu.
 - Enregistrez les recherches fréquentes en groupes.
 - Affichez les icônes de contenu et masquez les informations inutiles.
 
+Activez **Rechercher dans les propriétés de carte** pour trouver des modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+
 Survolez un navire inexploré pour mettre en évidence la zone qu’il révèle. Maintenez **Ctrl**, sauf si la touche a été changée, pour garder la surbrillance en déplaçant la souris. Le tableau des rumeurs des îles aide à comparer les destinations.
 
 Pour une disposition adaptée à la manette, activez **Mode manette**. Ajustez la taille ou la position de l’affichage s’il ne s’aligne pas sur le jeu.
@@ -242,6 +246,8 @@ Pour une disposition adaptée à la manette, activez **Mode manette**. Ajustez l
 ### HealthBars : mieux voir la vie
 
 Activez **Barres de vie** et choisissez les groupes à afficher, comme les monstres ou les joueurs. Réglez les barres de vie et de bouclier d’énergie, les nombres, la taille et les couleurs.
+
+Dans **Joueur**, activez **Afficher la barre de mana** pour ajouter une barre de mana uniquement à votre personnage. **Afficher le texte de mana** affiche votre mana même lorsque la barre est masquée ; **Afficher texte** contrôle le texte de vie et de bouclier d’énergie. Activez **Afficher les valeurs actuelles / maximales** pour afficher séparément les valeurs exactes de vie, de bouclier d’énergie et de mana sélectionné. Le maximum est la capacité disponible après réservation ; les valeurs supérieures restent visibles, par exemple `7500/5000`. Ces trois nouvelles options sont désactivées par défaut, préservant l’affichage compact habituel de vie et de bouclier. La couleur et le fond du texte s’appliquent aussi au mana.
 
 Si l’écran est encombré, masquez les groupes inutiles avant de réduire toutes les barres. Utilisez la liste de masquage pour exclure un objet précis.
 

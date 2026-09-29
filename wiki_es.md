@@ -172,6 +172,8 @@ TradeNode es el servicio de comercio alojado. Lo administras desde el panel web;
 
 Para prolongarla, pulsa **Renew for 30 days** en **Billing** o canjea un código: cada vez se añaden 30 días, también después de que la suscripción haya caducado. Para cambiar a otra cuenta del juego, pulsa **Stop & release** en la anterior, después elimínala y añade la nueva; la suscripción pasa a la nueva.
 
+Si el soporte congela tu suscripción, **Billing** y la cuenta del juego indican que está congelada por el soporte. Mientras esté congelada, la cuenta del juego permanece detenida y no se puede iniciar. Los días restantes se conservan y vuelven a contar cuando el soporte la descongela. Aun así puedes renovar una suscripción congelada; los 30 días se suman a los días conservados.
+
 Los ajustes se guardan automáticamente. Usa el botón de carpeta con más (**Add a group**) para organizar las búsquedas; cada cuenta admite hasta 100 búsquedas.
 
 Arrastra una búsqueda o un grupo por su asa para reordenarlo, o suelta una búsqueda sobre el encabezado de otro grupo para moverla allí; un asa con el foco también se mueve con las flechas arriba y abajo del teclado. Suelta una búsqueda sobre **Ungrouped** para sacarla de su grupo; si no hay ninguna búsqueda sin grupo, mientras arrastras aparece al final una franja para ello. El orden se guarda. El engranaje de un grupo (**Group settings**) contiene su nombre, su propia POESESSID (**POESESSID for this group**: la usan las búsquedas en vivo y la carga de anuncios del grupo, y las compras usan la POESESSID de la cuenta; hasta 10 grupos), **Export group** y **Delete group and its searches**; al eliminar se pide confirmación, que indica cuántas búsquedas se borran y que las activas se detienen, y **Keep it** lo cancela. Una llave gris en el encabezado de un grupo marca su propia POESESSID; una roja significa que la web de comercio la rechazó: las búsquedas de ese grupo se detuvieron, así que pega una nueva y vuelve a iniciar el grupo. Consulta [POESESSID de un grupo](Trade-Cookies-ES#group-poesessid). **Export group** y el botón de flecha hacia abajo (**Export all groups and searches**) guardan un archivo que puedes importar en cualquier cuenta o cuyo texto puedes pegar en la importación de POEFixer; el botón de flecha hacia arriba (**Import searches**) añade búsquedas desde ese archivo o desde texto pegado. Se omiten las búsquedas que la cuenta ya tiene, las búsquedas importadas quedan detenidas y se rechaza una importación que superaría las 100 búsquedas o los 100 grupos. La POESESSID nunca forma parte de la exportación.
@@ -180,7 +182,7 @@ Los botones de **Trade** son iconos; pasa el ratón por encima para ver su nombr
 
 Configura Auto-Stash, reposición de monedas, casillas protegidas y protección de oro en los ajustes de comercio de la cuenta. Mantén suficientes monedas y oro para las búsquedas activadas. Con **Auto-stash** desactivado, el comercio se detiene cuando el inventario no tiene espacio para el objeto que se está comprando; libera espacio dentro del juego y luego pulsa **Resume**, o activa **Auto-stash** (al guardar el cambio, el comercio se reanuda).
 
-Puedes cerrar el panel tras configurarlo. Para usar tú mismo la cuenta en el juego, selecciona primero **Stop & release**.
+Puedes cerrar el panel tras configurarlo. Para usar tú mismo la cuenta en el juego, selecciona primero **Stop & release**. Tus búsquedas en vivo siguen conectadas y muestran **Paused**; continúan al instante cuando pulsas **Start** y el servicio vuelve a tener la cuenta en el juego. Lo mismo ocurre mientras el servicio vuelve a iniciar sesión en la cuenta por sí mismo tras una caída de la sesión de juego. Si el servicio no vuelve a tener la cuenta en el juego en 10 minutos, las búsquedas se desactivan y recibes un aviso **Searches stopped**; después vuelve a iniciarlas tú mismo.
 
 Si el panel dice que la cuenta espera asignación o no está lista, sigue el mensaje o contacta con soporte. El servidor de comercio se te asigna automáticamente.
 
@@ -232,6 +234,8 @@ Activa la superposición **Atlas** y abre el Atlas en el juego.
 - Guarda las búsquedas frecuentes como grupos.
 - Muestra iconos de contenido y oculta la información que no necesites.
 
+Activa **Buscar en propiedades del mapa** para encontrar modificadores, por ejemplo con la consulta en inglés `All Verisium Remnants` o `Area contains +3 Verisium Remnants`.
+
 Pasa el cursor por un barco sin explorar para resaltar la zona que revela. Mantén **Ctrl**, salvo que hayas cambiado la tecla, para conservar el resaltado al mover el ratón. La tabla de rumores de islas ayuda a comparar destinos.
 
 Para una disposición de mando, activa **Modo controlador**. Ajusta el tamaño o la posición si la superposición no coincide con el juego.
@@ -242,6 +246,8 @@ Para una disposición de mando, activa **Modo controlador**. Ajusta el tamaño o
 ### HealthBars: ver mejor la vida
 
 Activa **Barras de vida** y elige qué grupos mostrar, como monstruos o jugadores. Ajusta las barras de vida y escudo de energía, números, tamaño y colores.
+
+En **Jugador**, activa **Mostrar barra de maná** para añadir una barra de maná solo para tu personaje. **Mostrar texto de maná** muestra tu maná incluso con la barra oculta; **Mostrar texto** controla el texto de vida y escudo de energía. Activa **Mostrar valores actuales / máximos** para ver por separado los valores exactos de vida, escudo de energía y maná seleccionado. El máximo es la capacidad disponible tras la reserva; los valores superiores siguen visibles, como `7500/5000`. Estas tres opciones nuevas están desactivadas por defecto, conservando la vista compacta habitual de vida y escudo. Los ajustes de color y fondo del texto también se aplican al maná.
 
 Si la pantalla está recargada, oculta los grupos que no necesites antes de reducir todas las barras. Usa la lista de ocultación para excluir un objeto concreto.
 

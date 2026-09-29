@@ -172,6 +172,8 @@ TradeNode ist der gehostete Handelsdienst. Du verwaltest ihn im Webpanel; POEFix
 
 Zum Verlängern klicke in **Billing** auf **Renew for 30 days** oder löse einen Gutschein ein: Jedes Mal kommen 30 Tage hinzu, auch wenn das Abonnement bereits abgelaufen ist. Um zu einem anderen Spielkonto zu wechseln, klicke beim alten auf **Stop & release**, lösche es dann und füge das neue hinzu; das Abonnement geht auf das neue über.
 
+Wenn der Support dein Abonnement einfriert, zeigen **Billing** und das Spielkonto an, dass es vom Support eingefroren ist. Solange es eingefroren ist, bleibt das Spielkonto gestoppt und lässt sich nicht starten. Deine verbleibenden Tage bleiben erhalten und laufen wieder, sobald der Support es auftaut. Ein eingefrorenes Abonnement kannst du trotzdem verlängern; die 30 Tage kommen zu den erhaltenen Tagen hinzu.
+
 Einstellungen werden automatisch gespeichert. Mit dem Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen; jedes Spielkonto unterstützt bis zu 100 Suchen.
 
 Ziehe eine Suche oder eine Gruppe an ihrem Griff, um sie umzusortieren, oder lege eine Suche auf der Kopfzeile einer anderen Gruppe ab, um sie dorthin zu verschieben; ein fokussierter Griff lässt sich auch mit den Pfeiltasten nach oben und unten bewegen. Lege eine Suche auf **Ungrouped** ab, um sie aus ihrer Gruppe zu nehmen; ist keine Suche ungruppiert, erscheint dafür während des Ziehens am Ende ein Streifen. Die Reihenfolge wird gespeichert. Das Zahnrad einer Gruppe (**Group settings**) enthält ihren Namen, ihre eigene POESESSID (**POESESSID for this group**: Live-Suchen und Angebotsabrufe der Gruppe verwenden sie, Käufe die POESESSID des Kontos; bis zu 10 Gruppen), **Export group** und **Delete group and its searches**; das Löschen fragt noch einmal nach, nennt die Zahl der Suchen und dass laufende gestoppt werden, und **Keep it** bricht ab. Ein grauer Schlüssel in der Kopfzeile einer Gruppe kennzeichnet ihre eigene POESESSID; ein roter bedeutet, dass die Handelsseite sie abgelehnt hat: Die Suchen dieser Gruppe wurden gestoppt, also füge eine frische ein und starte die Gruppe erneut. Siehe [POESESSID einer Gruppe](Trade-Cookies-DE#group-poesessid). **Export group** und die Schaltfläche mit dem Pfeil nach unten (**Export all groups and searches**) speichern eine Datei, die du auf jedem Konto importieren oder deren Text du in den Import von POEFixer einfügen kannst; die Schaltfläche mit dem Pfeil nach oben (**Import searches**) fügt Suchen aus einer solchen Datei oder aus eingefügtem Text hinzu. Suchen, die das Konto schon hat, werden übersprungen, importierte Suchen bleiben gestoppt, und ein Import, der über 100 Suchen oder 100 Gruppen hinausginge, wird abgelehnt. Die POESESSID ist nie Teil des Exports.
@@ -180,7 +182,7 @@ Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ih
 
 Richte Auto-Stash, Währungsauffüllung, geschützte Felder und Goldschutz in den Handelseinstellungen des Kontos ein. Halte genug Währung und Gold für die aktivierten Suchen bereit. Ist **Auto-stash** aus, stoppt der Handel, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist; schaffe im Spiel Platz und drücke dann **Resume**, oder schalte **Auto-stash** ein (das Speichern der Änderung setzt den Handel fort).
 
-Nach der Einrichtung kannst du das Panel schließen. Wähle zuerst **Stop & release**, wenn du dasselbe Konto selbst im Spiel verwenden möchtest.
+Nach der Einrichtung kannst du das Panel schließen. Wähle zuerst **Stop & release**, wenn du dasselbe Konto selbst im Spiel verwenden möchtest. Deine Live-Suchen bleiben dann verbunden und zeigen **Paused**; sie laufen sofort weiter, wenn du **Start** drückst und der Dienst das Konto wieder im Spiel hat. Dasselbe geschieht, während der Dienst das Konto nach einer abgebrochenen Spielsitzung von selbst wieder anmeldet. Hat der Dienst das Konto nicht innerhalb von 10 Minuten wieder im Spiel, werden die Suchen ausgeschaltet und du erhältst eine Benachrichtigung **Searches stopped**; starte sie danach selbst wieder.
 
 Meldet das Panel, dass das Konto auf Zuweisung wartet oder nicht bereit ist, folge der Meldung oder kontaktiere den Support. Der Handelsserver wird dir zugewiesen.
 
@@ -232,6 +234,8 @@ Aktiviere das **Atlas**-Overlay und öffne dann den Atlas im Spiel.
 - Speichere häufige Suchen als Gruppen.
 - Zeige Inhaltssymbole an und blende unnötige Karteninformationen aus.
 
+Aktiviere **In Karteneigenschaften suchen**, um Modifikatoren zu finden, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`.
+
 Fahre mit der Maus über ein unerforschtes Schiff, um sein aufgedecktes Gebiet hervorzuheben. Halte **Ctrl**, sofern nicht anders belegt, um die Hervorhebung beim Bewegen der Maus beizubehalten. Die Tabelle mit Inselgerüchten hilft beim Vergleich der Ziele.
 
 Aktiviere **Controller-Modus** für eine Controller-Anordnung. Passe Größe oder Position des Overlays an, wenn es nicht mit dem Spiel übereinstimmt.
@@ -242,6 +246,8 @@ Aktiviere **Controller-Modus** für eine Controller-Anordnung. Passe Größe ode
 ### HealthBars: Lebenswerte besser erkennen
 
 Aktiviere **Lebensbalken** und wähle die anzuzeigenden Gruppen, etwa Monster oder Spieler. Passe Lebens- und Energieschildbalken, Zahlen, Größen und Farben an.
+
+Aktiviere unter **Spieler** die Option **Manabalken anzeigen**, um nur für deinen Charakter einen Manabalken hinzuzufügen. **Manatext anzeigen** zeigt dein Mana auch bei ausgeblendetem Manabalken; **Text anzeigen** steuert den Text für Leben und Energieschild. Aktiviere **Aktuelle / maximale Werte anzeigen**, um Leben, Energieschild und ausgewähltes Mana getrennt mit genauen Werten zu sehen. Das Maximum ist die verfügbare Kapazität nach Reservierung; höhere Werte bleiben sichtbar, etwa `7500/5000`. Diese drei neuen Optionen sind standardmäßig ausgeschaltet, sodass die bisherige kompakte Anzeige für Leben und Energieschild erhalten bleibt. Textfarbe und Texthintergrund gelten auch für Mana.
 
 Ist der Bildschirm überfüllt, blende zunächst unnötige Gruppen aus, bevor du alle Balken verkleinerst. Mit der Ausblendliste schließt du einzelne Objekte aus.
 

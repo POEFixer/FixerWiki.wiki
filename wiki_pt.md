@@ -172,6 +172,8 @@ TradeNode é o serviço de comércio hospedado. Você o controla pelo painel web
 
 Para prolongar, pressione **Renew for 30 days** em **Billing** ou resgate um código: cada vez são adicionados 30 dias, inclusive depois que a assinatura expirou. Para trocar de conta do jogo, pressione **Stop & release** na antiga, depois exclua-a e adicione a nova; a assinatura passa para a nova.
 
+Se o suporte congelar sua assinatura, **Billing** e a conta do jogo mostram que ela está congelada pelo suporte. Enquanto estiver congelada, a conta do jogo fica parada e não pode ser iniciada. Os dias restantes são mantidos e voltam a contar quando o suporte a descongelar. Você ainda pode renovar uma assinatura congelada; os 30 dias são somados aos dias mantidos.
+
 As configurações são salvas automaticamente. Use o botão de pasta com mais (**Add a group**) para organizar as buscas; cada conta do jogo aceita até 100 buscas.
 
 Arraste uma busca ou um grupo pela alça para reordená-lo, ou solte uma busca sobre o cabeçalho de outro grupo para movê-la para lá; uma alça em foco também se move com as setas para cima e para baixo do teclado. Solte uma busca sobre **Ungrouped** para tirá-la do grupo; se nenhuma busca estiver fora de grupo, uma faixa para isso aparece no fim enquanto você arrasta. A ordem é salva. A engrenagem de um grupo (**Group settings**) reúne o nome, o POESESSID próprio (**POESESSID for this group**: as buscas ao vivo e o carregamento de anúncios do grupo o usam, as compras usam o POESESSID da conta; até 10 grupos), **Export group** e **Delete group and its searches**; a exclusão pede confirmação, informando quantas buscas saem e que as ativas param, e **Keep it** cancela. Uma chave cinza no cabeçalho de um grupo marca o POESESSID próprio dele; uma vermelha significa que o site de comércio o recusou: as buscas desse grupo foram paradas, então cole um novo e inicie o grupo novamente. Veja [POESESSID de um grupo](Trade-Cookies-PT#group-poesessid). **Export group** e o botão de seta para baixo (**Export all groups and searches**) salvam um arquivo que você pode importar em qualquer conta ou cujo texto pode colar na importação do POEFixer; o botão de seta para cima (**Import searches**) adiciona buscas desse arquivo ou de um texto colado. Buscas que a conta já tem são ignoradas, as buscas importadas ficam paradas e uma importação que passaria de 100 buscas ou 100 grupos é recusada. O POESESSID nunca faz parte da exportação.
@@ -180,7 +182,7 @@ Os botões de **Trade** são ícones; passe o mouse sobre um para ver o nome. O 
 
 Configure Auto-Stash, reabastecimento de moedas, células protegidas e proteção de ouro nas opções de comércio da conta. Mantenha moedas e ouro suficientes para as buscas ativadas. Com o **Auto-stash** desligado, o comércio para quando o inventário não tem espaço para o item que está sendo comprado; libere espaço dentro do jogo e depois pressione **Resume**, ou ative o **Auto-stash** (salvar a alteração retoma o comércio).
 
-Você pode fechar o painel após configurar. Para jogar nessa mesma conta, selecione primeiro **Stop & release**.
+Você pode fechar o painel após configurar. Para jogar nessa mesma conta, selecione primeiro **Stop & release**. Suas buscas ao vivo continuam conectadas e mostram **Paused**; elas retomam na hora quando você pressiona **Start** e o serviço volta a ter a conta no jogo. O mesmo acontece enquanto o serviço reconecta a conta sozinho depois que a sessão do jogo caiu. Se o serviço não voltar a ter a conta no jogo em 10 minutos, as buscas são desligadas e você recebe um aviso **Searches stopped**; depois, inicie-as de novo você mesmo.
 
 Se o painel disser que a conta aguarda alocação ou não está pronta, siga a mensagem ou contate o suporte. O servidor de comércio é atribuído para você.
 
@@ -232,6 +234,8 @@ Ative a sobreposição **Atlas** e abra o Atlas no jogo.
 - Salve buscas frequentes como grupos.
 - Mostre ícones de conteúdo e oculte informações de mapas que não precisa.
 
+Ative **Pesquisar nas propriedades do mapa** para encontrar modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+
 Passe o cursor sobre um navio inexplorado para destacar a área que ele revela. Segure **Ctrl**, se não tiver alterado a tecla, para manter o destaque ao mover o mouse. A tabela de rumores sobre ilhas ajuda a comparar destinos.
 
 Para a interface de controle, ative **Modo de Controle**. Ajuste o tamanho ou a posição da sobreposição se não estiver alinhada com o jogo.
@@ -242,6 +246,8 @@ Para a interface de controle, ative **Modo de Controle**. Ajuste o tamanho ou a 
 ### HealthBars: veja a vida com mais clareza
 
 Ative **Barras de vida** e escolha os grupos que deseja mostrar, como monstros ou jogadores. Ajuste as barras de vida e escudo de energia, números, tamanho e cores.
+
+Em **Jogador**, ative **Mostrar Barra de Mana** para adicionar uma barra de mana apenas ao seu personagem. **Mostrar Texto de Mana** exibe sua mana mesmo com a barra oculta; **Mostrar Texto** controla o texto de vida e escudo de energia. Ative **Mostrar Valores Atuais / Máximos** para ver separadamente os valores exatos de vida, escudo de energia e mana selecionada. O máximo é a capacidade disponível após a reserva; valores acima dele continuam visíveis, como `7500/5000`. Essas três novas opções ficam desativadas por padrão, mantendo a exibição compacta habitual de vida e escudo. As configurações de cor e fundo do texto também se aplicam à mana.
 
 Se a tela estiver carregada, oculte grupos desnecessários antes de reduzir todas as barras. Use a lista de ocultação para excluir um objeto específico.
 

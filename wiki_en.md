@@ -172,6 +172,8 @@ TradeNode is the hosted trading service. You manage it in the web panel; your de
 
 To extend, press **Renew for 30 days** in **Billing** or redeem a voucher: each adds 30 days, also after the subscription has expired. To switch to a different game account, press **Stop & release** on the old one, then delete it and add the new one; the subscription moves to it.
 
+If support freezes your subscription, **Billing** and the game account show that it is frozen by support. While it is frozen, the game account stays stopped and cannot be started. Your remaining days are kept and count again once support unfreezes it. You can still renew a frozen subscription; the 30 days are added to the days kept.
+
 Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches; each game account supports up to 100 searches.
 
 Drag a search or a group by its grip to reorder it, or drop a search on another group's header to move it there; a focused grip also moves with the Up and Down arrow keys. Drop a search on **Ungrouped** to take it out of its group; if no search is ungrouped, a strip for this appears at the end while you drag. The order is saved. A group's gear (**Group settings**) holds its name, its own POESESSID (**POESESSID for this group**: the group's live searches and listing fetches use it, purchases use the account's POESESSID; up to 10 groups), **Export group** and **Delete group and its searches**; the delete asks once more, says how many searches go and that running ones stop, and **Keep it** cancels. A grey key in a group's header marks its own POESESSID; a red key means the trade site refused it: that group's searches were stopped, so paste a fresh one and start the group again. See [Group POESESSID](Trade-Cookies#group-poesessid). **Export group** and the download button (**Export all groups and searches**) save a file you can import on any account, or whose text you can paste into POEFixer's import; the upload button (**Import searches**) adds searches from such a file or from pasted text. Searches the account already has are skipped, imported searches are stopped, and an import that would go over 100 searches or 100 groups is refused. POESESSID is never part of the export.
@@ -180,7 +182,7 @@ The buttons in **Trade** are icons; hover over one to see its name. The play but
 
 Configure Auto-Stash, currency refill, protected cells and gold protection in the account's trade settings. Keep enough currency and gold available for the searches you enable. With **Auto-stash** off, trading stops when the backpack has no room for the item being bought; make room in game, then press **Resume**, or turn **Auto-stash** on (saving the change resumes trading).
 
-You can close the panel after setup. To use the same account in the game yourself, select **Stop & release** first.
+You can close the panel after setup. To use the same account in the game yourself, select **Stop & release** first. Your live searches then stay connected and show **Paused**; they carry on at once when you press **Start** and the service has the account back in the game. The same happens while the service signs the account back in by itself after its game session dropped. If the service does not have the account back in the game within 10 minutes, the searches are switched off and you get a **Searches stopped** notice; start them again yourself.
 
 If the panel says the account is waiting for placement or is not ready, follow its message or contact support. The trading server is assigned for you.
 
@@ -232,6 +234,8 @@ Enable the **Atlas** overlay, then open the Atlas in game.
 - Save frequent searches as groups.
 - Show content icons and hide map information you do not need.
 
+Enable **Search in map properties** to find modifiers, for example with the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`.
+
 Hover an uncharted ship to highlight the area it reveals. Hold **Ctrl**, unless rebound, to keep the highlight while moving the mouse. The island-rumours table helps compare destinations.
 
 For a controller layout, enable **Controller Mode**. Adjust the overlay size or position if it does not line up with the game.
@@ -242,6 +246,8 @@ For a controller layout, enable **Controller Mode**. Adjust the overlay size or 
 ### HealthBars: make health easier to see
 
 Enable **Health Bars** and choose which groups to show, such as monsters or players. Adjust health and energy-shield bars, numbers, size and colors.
+
+Under **Player**, enable **Show Mana Bar** to add a mana bar for your character only. **Show Mana Text** displays your mana even when the mana bar is hidden; **Show Text** controls life and energy-shield text. Enable **Show Current / Maximum Values** to show separate, exact life, energy-shield and selected mana values. Maximum means the available capacity after reservation; values above it stay visible, such as `7500/5000`. These three new options are off by default, preserving the existing compact life and energy-shield display. The text color and background settings also apply to mana.
 
 If the screen is crowded, hide groups you do not need before reducing every bar's size. Use the hide list to exclude a specific object.
 
