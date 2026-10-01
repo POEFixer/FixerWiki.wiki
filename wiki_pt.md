@@ -145,6 +145,7 @@ Só uma sessão do jogo pode usar a conta de cada vez. Antes de jogar nessa cont
 ### Mantenha o comércio funcionando
 
 - **Reconexão automática** pode entrar novamente após uma desconexão. Pedidos de código por e-mail ou seleção de personagem ainda precisam da sua atenção.
+- **Renovar a instância do esconderijo após o login** (em **Reconexão automática**, ativado por padrão): após cada login, o personagem passa uma vez para uma nova instância do próprio esconderijo antes de qualquer compra, então as compras começam de um servidor de jogo próximo ao gateway de login. Enquanto isso, as compras aguardam alguns segundos. Um personagem que entra fora do esconderijo fica onde está.
 - **Ouro mínimo** para Packet Trade e desconecta a conta quando o ouro está baixo. Reponha o ouro do personagem antes de entrar novamente.
 - **Waiting for gold balance** significa que o POEFixer está aguardando o saldo atual. Espere terminar; isso não significa que o ouro está em zero.
 - **Auto-Stash** e reabastecimento de moedas funcionam sem a janela do jogo. Configure-os como explicado [acima](#auto-stash).

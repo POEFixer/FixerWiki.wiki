@@ -145,6 +145,7 @@ Das Konto kann immer nur eine Spielsitzung verwenden. Bevor du es im normalen Sp
 ### Den Handel weiterlaufen lassen
 
 - **Automatische Neuverbindung** kann nach einem Verbindungsabbruch erneut anmelden. Eine Aufforderung zum E-Mail-Code oder zur Charakterauswahl musst du weiterhin selbst bearbeiten.
+- **Versteck-Instanz nach der Anmeldung erneuern** (unter **Automatische Neuverbindung**, standardmäßig eingeschaltet): Nach jeder Anmeldung wechselt der Charakter einmal in eine neue Instanz seines eigenen Verstecks, bevor etwas gekauft wird, sodass Käufe von einem Spielserver nahe dem Anmelde-Gateway starten. Käufe warten währenddessen einige Sekunden. Ein Charakter, der außerhalb seines Verstecks angemeldet wird, bleibt, wo er ist.
 - **Mindestgold** stoppt und trennt Packet Trade, wenn zu wenig Gold vorhanden ist. Fülle das Gold deines Charakters vor der nächsten Anmeldung auf.
 - **Waiting for gold balance** bedeutet, dass POEFixer auf den aktuellen Goldbestand wartet. Warte ab; es bedeutet nicht, dass du kein Gold hast.
 - **Auto-Stash** und das Auffüllen von Währung funktionieren ohne Spielfenster. Richte sie wie [oben beschrieben](#auto-stash) ein.

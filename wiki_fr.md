@@ -145,6 +145,7 @@ Une seule session de jeu peut utiliser le compte à la fois. Avant de jouer avec
 ### Maintenir le commerce actif
 
 - **Reconnexion automatique** peut reconnecter le personnage après une coupure. Une demande de code par e-mail ou de choix du personnage nécessite toujours votre intervention.
+- **Renouveler l'instance du refuge après la connexion** (sous **Reconnexion automatique**, activé par défaut) : après chaque connexion, le personnage passe une fois dans une nouvelle instance de son propre refuge avant tout achat, pour que les achats partent d’un serveur de jeu proche de la passerelle de connexion. Les achats attendent quelques secondes pendant ce temps. Un personnage connecté hors de son refuge reste où il est.
 - **Or minimum** arrête et déconnecte Packet Trade quand l’or est insuffisant. Récupérez de l’or avec le personnage avant de vous reconnecter.
 - **Waiting for gold balance** signifie que POEFixer attend le solde actuel. Patientez ; cela ne veut pas dire que vous n’avez plus d’or.
 - **Auto-Stash** et le réapprovisionnement en monnaies fonctionnent sans fenêtre de jeu. Configurez-les comme indiqué [plus haut](#auto-stash).

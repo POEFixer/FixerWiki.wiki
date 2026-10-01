@@ -145,6 +145,7 @@ Solo una sesión del juego puede usar la cuenta a la vez. Antes de jugar con esa
 ### Mantener el comercio en marcha
 
 - **Reconexión automática** puede volver a iniciar sesión tras una desconexión. Una solicitud de código por correo o de elección de personaje sigue necesitando tu atención.
+- **Renovar la instancia del escondite tras iniciar sesión** (en **Reconexión automática**, activado por defecto): tras cada inicio de sesión, el personaje pasa una vez a una nueva instancia de su propio escondite antes de comprar nada, así que las compras empiezan desde un servidor de juego cercano al gateway de inicio de sesión. Mientras tanto, las compras esperan unos segundos. Un personaje que inicia sesión fuera de su escondite se queda donde está.
 - **Oro mínimo** detiene y desconecta Packet Trade cuando queda poco oro. Repón el oro del personaje antes de iniciar sesión de nuevo.
 - **Waiting for gold balance** significa que POEFixer espera el saldo actual. Deja que termine; no significa que tengas cero oro.
 - **Auto-Stash** y la reposición de monedas funcionan sin la ventana del juego. Configúralos como se explica [arriba](#auto-stash).

@@ -145,6 +145,7 @@ Only one game session can use the account at a time. Before playing that account
 ### Keep trading running
 
 - **Auto Reconnect** can sign in again after a lost connection. An email-code or character prompt still needs your attention.
+- **Refresh the hideout instance after sign-in** (under **Auto Reconnect**, on by default): after every sign-in the character moves once into a new instance of its own hideout before anything is bought, so purchases start from a game server near the sign-in gateway. Purchases wait a few seconds meanwhile. A character that signs in outside its hideout stays where it is.
 - **Minimum gold** stops and disconnects Packet Trade when gold is too low. Refill the character's gold before signing in again.
 - **Waiting for gold balance** means POEFixer is waiting for the current balance. Let it finish; it does not mean the gold is zero.
 - **Auto-Stash** and currency refill work without the game window. Set them up as described [above](#auto-stash).
