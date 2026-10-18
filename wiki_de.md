@@ -256,13 +256,19 @@ Aktiviere **Controller-Modus** für eine Controller-Anordnung. Passe Größe ode
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
 
-### HealthBars: Lebenswerte besser erkennen
+### HealthBars: Leben besser sichtbar machen
 
-Aktiviere **Lebensbalken** und wähle die anzuzeigenden Gruppen, etwa Monster oder Spieler. Passe Lebens- und Energieschildbalken, Zahlen, Größen und Farben an.
+Aktiviere **Lebensbalken anzeigen**. Die **Vorschau** oben zeigt jede Gruppe genau so, wie sie im Spiel aussieht; klicke auf einen Beispielbalken, um seine Gruppe zu bearbeiten.
 
-Aktiviere unter **Spieler** die Option **Manabalken anzeigen**, um nur für deinen Charakter einen Manabalken hinzuzufügen. **Manatext anzeigen** zeigt dein Mana auch bei ausgeblendetem Manabalken; **Text anzeigen** steuert den Text für Leben und Energieschild. Aktiviere **Aktuelle / maximale Werte anzeigen**, um Leben, Energieschild und ausgewähltes Mana getrennt mit genauen Werten zu sehen. Das Maximum ist die verfügbare Kapazität nach Reservierung; höhere Werte bleiben sichtbar, etwa `7500/5000`. Diese drei neuen Optionen sind standardmäßig ausgeschaltet, sodass die bisherige kompakte Anzeige für Leben und Energieschild erhalten bleibt. Textfarbe und Texthintergrund gelten auch für Mana.
+Wähle unter **Aussehen** eine Gruppe: **Normal**, **Magisch**, **Selten**, **Einzigartig**, **Diener**, **Gruppe** oder **Du**. Lege für jede Gruppe die angezeigten Zeilen fest (**Leben**, **Energieschild** und **Mana** für deinen eigenen Charakter), dazu die Größe, die **Segmente**, den **Text** über dem Balken und die Farben. **Nur bei Schaden** hält große Monsterpacks lesbar: Unberührte Monster zeigen nichts an. **Seltenheitsrahmen** umrandet den Balken in der Seltenheitsfarbe, während das Leben rot bleibt.
 
-Ist der Bildschirm überfüllt, blende zunächst unnötige Gruppen aus, bevor du alle Balken verkleinerst. Mit der Ausblendliste schließt du einzelne Objekte aus.
+Textformate: **Prozent** (`72%`), **Kurz** (Leben plus Energieschild, `8.30K`) und **Aktuell / Maximum** (`7500/10000`, jede Ressource in ihrer eigenen Farbe). Für deinen Charakter ist das Maximum die Kapazität nach Reservierung, und Werte darüber bleiben sichtbar, etwa `7500/5000`.
+
+Wähle unter **Verhalten**, wo Balken erscheinen (**In Städten**, **In Verstecken**), wie sie sich bewegen (**Flüssige Bewegung**, **Schadensspur**, **Ein- und ausblenden**), die gesamte **Balkenskalierung** und **Textgröße** sowie die Markierung für **Gnadenschlag (Culling Strike)**. Die Markierung erscheint nur auf Gegnerbalken, bei den Spielschwellen 30 / 20 / 10 / 5 %, außer du erhöhst die Zahlen passend zu deinem Build.
+
+Füge unter **Ausgeblendete Monster** einen Teil eines Metadatenpfads hinzu oder klicke auf ein Monster in der Liste naher Monster, um die Balken dieser Art vom Bildschirm zu entfernen. Dein eigener Balken wird nie ausgeblendet.
+
+Ist der Bildschirm überfüllt, aktiviere **Nur bei Schaden** für weitere Gruppen, bevor du alle Balken verkleinerst.
 
 <a name="automation"></a>
 

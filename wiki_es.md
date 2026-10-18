@@ -256,13 +256,19 @@ Para una disposición de mando, activa **Modo controlador**. Ajusta el tamaño o
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
 
-### HealthBars: ver mejor la vida
+### HealthBars: haz la vida más visible
 
-Activa **Barras de vida** y elige qué grupos mostrar, como monstruos o jugadores. Ajusta las barras de vida y escudo de energía, números, tamaño y colores.
+Activa **Mostrar barras de vida**. La **Vista previa** de arriba dibuja cada grupo exactamente como se ve en el juego; haz clic en una barra de muestra para editar su grupo.
 
-En **Jugador**, activa **Mostrar barra de maná** para añadir una barra de maná solo para tu personaje. **Mostrar texto de maná** muestra tu maná incluso con la barra oculta; **Mostrar texto** controla el texto de vida y escudo de energía. Activa **Mostrar valores actuales / máximos** para ver por separado los valores exactos de vida, escudo de energía y maná seleccionado. El máximo es la capacidad disponible tras la reserva; los valores superiores siguen visibles, como `7500/5000`. Estas tres opciones nuevas están desactivadas por defecto, conservando la vista compacta habitual de vida y escudo. Los ajustes de color y fondo del texto también se aplican al maná.
+En **Apariencia**, elige un grupo: **Normales**, **Mágicos**, **Raros**, **Únicos**, **Esbirros**, **Grupo** o **Tú**. Para cada grupo, elige las filas que se muestran (**Vida**, **Escudo de energía** y **Maná** para tu propio personaje), el tamaño, los **Segmentos**, el **Texto** sobre la barra y los colores. **Solo si recibe daño** mantiene legibles las hordas grandes: los monstruos intactos no dibujan nada. **Marco de rareza** rodea la barra con el color de la rareza mientras la vida sigue en rojo.
 
-Si la pantalla está recargada, oculta los grupos que no necesites antes de reducir todas las barras. Usa la lista de ocultación para excluir un objeto concreto.
+Formatos de texto: **Porcentaje** (`72%`), **Corto** (vida más escudo de energía, `8.30K`) y **Actual / máximo** (`7500/10000`, cada recurso en su propio color). Para tu personaje, el máximo es la capacidad tras la reserva, y los valores superiores siguen visibles, como `7500/5000`.
+
+En **Comportamiento**, elige dónde aparecen las barras (**En ciudades**, **En escondites**), cómo se mueven (**Movimiento suave**, **Rastro de daño**, **Aparición gradual**), la **Escala de barras** general y el **Tamaño del texto**, y la marca de **Golpe de gracia (Culling Strike)**. La marca solo se dibuja en las barras de enemigos, en los umbrales del juego de 30 / 20 / 10 / 5 %, salvo que subas los números para tu build.
+
+En **Monstruos ocultos**, añade parte de una ruta de metadatos o haz clic en un monstruo de la lista de cercanos para quitar de la pantalla las barras de ese tipo. Tu propia barra nunca se oculta.
+
+Si la pantalla está recargada, activa **Solo si recibe daño** en más grupos antes de reducir el tamaño de todas las barras.
 
 <a name="automation"></a>
 

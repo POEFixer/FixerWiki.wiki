@@ -258,11 +258,17 @@ For a controller layout, enable **Controller Mode**. Adjust the overlay size or 
 
 ### HealthBars: make health easier to see
 
-Enable **Health Bars** and choose which groups to show, such as monsters or players. Adjust health and energy-shield bars, numbers, size and colors.
+Turn on **Show health bars**. The **Preview** at the top draws every group exactly as it looks in game; click a sample bar to edit its group.
 
-Under **Player**, enable **Show Mana Bar** to add a mana bar for your character only. **Show Mana Text** displays your mana even when the mana bar is hidden; **Show Text** controls life and energy-shield text. Enable **Show Current / Maximum Values** to show separate, exact life, energy-shield and selected mana values. Maximum means the available capacity after reservation; values above it stay visible, such as `7500/5000`. These three new options are off by default, preserving the existing compact life and energy-shield display. The text color and background settings also apply to mana.
+On **Appearance**, pick a group: **Normal**, **Magic**, **Rare**, **Unique**, **Minions**, **Party** or **You**. For each group choose the rows to show (**Life**, **Energy shield**, and **Mana** for your own character), the size, the **Segments**, the **Text** above the bar and the colours. **Only when damaged** keeps big packs readable: untouched monsters draw nothing. **Rarity frame** outlines the bar in the rarity colour while life stays red.
 
-If the screen is crowded, hide groups you do not need before reducing every bar's size. Use the hide list to exclude a specific object.
+Text formats: **Percent** (`72%`), **Short** (life plus energy shield, `8.30K`) and **Current / maximum** (`7500/10000`, each resource in its own colour). For your character, the maximum is the capacity after reservation, and values above it stay visible, such as `7500/5000`.
+
+On **Behaviour**, choose where bars appear (**In towns**, **In hideouts**), how they move (**Smooth movement**, **Damage trail**, **Fade in and out**), the overall **Bar scale** and **Text size**, and the **Culling Strike** mark. The mark is drawn on enemy bars only, at the game's 30 / 20 / 10 / 5 % unless you raise the numbers to match your build.
+
+On **Hidden monsters**, add part of a metadata path, or click a monster in the nearby list, to take that kind's bars off the screen. Your own bar is never hidden.
+
+If the screen is crowded, turn on **Only when damaged** for more groups before reducing every bar's size.
 
 <a name="automation"></a>
 

@@ -256,13 +256,19 @@ Pour une disposition adaptée à la manette, activez **Mode manette**. Ajustez l
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
 
-### HealthBars : mieux voir la vie
+### HealthBars : rendre la vie plus visible
 
-Activez **Barres de vie** et choisissez les groupes à afficher, comme les monstres ou les joueurs. Réglez les barres de vie et de bouclier d’énergie, les nombres, la taille et les couleurs.
+Activez **Afficher les barres de vie**. L’**Aperçu** en haut dessine chaque groupe exactement comme en jeu ; cliquez sur une barre d’exemple pour modifier son groupe.
 
-Dans **Joueur**, activez **Afficher la barre de mana** pour ajouter une barre de mana uniquement à votre personnage. **Afficher le texte de mana** affiche votre mana même lorsque la barre est masquée ; **Afficher texte** contrôle le texte de vie et de bouclier d’énergie. Activez **Afficher les valeurs actuelles / maximales** pour afficher séparément les valeurs exactes de vie, de bouclier d’énergie et de mana sélectionné. Le maximum est la capacité disponible après réservation ; les valeurs supérieures restent visibles, par exemple `7500/5000`. Ces trois nouvelles options sont désactivées par défaut, préservant l’affichage compact habituel de vie et de bouclier. La couleur et le fond du texte s’appliquent aussi au mana.
+Dans l’onglet **Apparence**, choisissez un groupe : **Normaux**, **Magiques**, **Rares**, **Uniques**, **Sbires**, **Groupe** ou **Vous**. Pour chaque groupe, choisissez les lignes à afficher (**Vie**, **Bouclier d'énergie** et **Mana** pour votre propre personnage), la taille, les **Segments**, le **Texte** au-dessus de la barre et les couleurs. **Uniquement si blessé** garde les grands packs lisibles : les monstres intacts n’affichent rien. **Cadre de rareté** entoure la barre de la couleur de rareté, tandis que la vie reste rouge.
 
-Si l’écran est encombré, masquez les groupes inutiles avant de réduire toutes les barres. Utilisez la liste de masquage pour exclure un objet précis.
+Formats de texte : **Pourcentage** (`72%`), **Court** (vie plus bouclier d’énergie, `8.30K`) et **Actuel / maximum** (`7500/10000`, chaque ressource dans sa propre couleur). Pour votre personnage, le maximum est la capacité après réservation, et les valeurs supérieures restent visibles, par exemple `7500/5000`.
+
+Dans l’onglet **Comportement**, choisissez où les barres apparaissent (**En ville**, **Au refuge**), comment elles bougent (**Mouvement fluide**, **Traînée de dégâts**, **Apparition en fondu**), l’**Échelle des barres** globale et la **Taille du texte**, ainsi que la marque **Abattage (Culling Strike)**. La marque n’apparaît que sur les barres ennemies, aux seuils du jeu de 30 / 20 / 10 / 5 %, sauf si vous augmentez les valeurs pour votre build.
+
+Dans l’onglet **Monstres masqués**, ajoutez une partie d’un chemin de métadonnées, ou cliquez sur un monstre dans la liste des monstres proches, pour retirer de l’écran les barres de ce type. Votre propre barre n’est jamais masquée.
+
+Si l’écran est encombré, activez **Uniquement si blessé** pour davantage de groupes avant de réduire la taille de toutes les barres.
 
 <a name="automation"></a>
 
