@@ -240,18 +240,24 @@ On normal maps, **Target radius on normal maps** controls how far the planner lo
 
 ### Atlas: choose your next map
 
-Enable the **Atlas** overlay, then open the Atlas in game.
+Turn on **Atlas overlay**, then open the World atlas at the map device. The overlay also works inside a map while the Grand Mirror of Delirium chooses a map.
 
-- Search by map name or content, such as Breach.
-- Choose **Route through maps** to see the path. The number shows how many maps you must complete before the target becomes available.
-- Save frequent searches as groups.
-- Show content icons and hide map information you do not need.
+On **Search**, type a map name, a content such as Breach, or a modifier; separate several with commas. Every match gets a line from the screen centre, and matches off the screen are pinned to its edge.
 
-Enable **Search in map properties** to find modifiers, for example with the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`.
+- Choose **Route through maps** to see the path through the revealed atlas. The number beside the target shows how many maps you must complete before it becomes available.
+- **Distance limit** ignores matches in far regions.
+- **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`.
+- Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**.
 
-Hover an uncharted ship to highlight the area it reveals. Hold **Ctrl**, unless rebound, to keep the highlight while moving the mouse. The island-rumours table helps compare destinations.
+On **Display**, the **Preview** shows your map cards as they look in game. Set **Overall size**, the card colours, **Hide completed maps** and **Hide maps you cannot enter yet**. **Fog of War view** shows the maps still in the fog within the screen, with their connections. **Availability lines** colour each connection by whether the map can be entered now.
 
-For a controller layout, enable **Controller Mode**. Adjust the overlay size or position if it does not line up with the game.
+On **Icons and biomes**, choose where content icons appear and which content types show; hover an icon on the atlas for its description. Biome borders colour each card by its map's biome.
+
+On **Highlights**, hover an Uncharted Waters ship to highlight the maps its charting opens. Hold **Ctrl**, or your **Pin key**, to keep the highlight while you move the mouse. While the Grand Mirror chooses a map, every valid target glows. The island-rumours table appears on hover; Ctrl+Alt moves it and pins it.
+
+On **Map groups**, the cards of a group's maps take its colours. On the atlas, Ctrl + left click a map card to put the map in a group or a saved search. **Use as saved search** turns a group into a saved search.
+
+If every card sits off its map icon by the same amount, shift the overlay on **Advanced**.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

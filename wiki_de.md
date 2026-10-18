@@ -240,18 +240,24 @@ Auf normalen Karten bestimmt **Zielradius auf normalen Karten**, wie weit der Pl
 
 ### Atlas: die nächste Karte wählen
 
-Aktiviere das **Atlas**-Overlay und öffne dann den Atlas im Spiel.
+Aktiviere **Atlas-Overlay** und öffne dann den Weltatlas an der Kartenvorrichtung. Das Overlay funktioniert auch innerhalb einer Karte, während der Große Spiegel des Deliriums eine Karte auswählt.
 
-- Suche nach Kartennamen oder Inhalten, zum Beispiel Breach.
-- Wähle **Route durch Karten**, um den Weg anzuzeigen. Die Zahl gibt an, wie viele Karten du abschließen musst, bevor das Ziel verfügbar wird.
-- Speichere häufige Suchen als Gruppen.
-- Zeige Inhaltssymbole an und blende unnötige Karteninformationen aus.
+Gib unter **Suche** einen Kartennamen, einen Inhalt wie Breach oder einen Modifikator ein; trenne mehrere durch Kommas. Jeder Treffer erhält eine Linie von der Bildschirmmitte, und Treffer außerhalb des Bildschirms werden an dessen Rand angeheftet.
 
-Aktiviere **In Karteneigenschaften suchen**, um Modifikatoren zu finden, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`.
+- Wähle **Route durch Karten**, um den Weg durch den aufgedeckten Atlas zu sehen. Die Zahl neben dem Ziel gibt an, wie viele Karten du abschließen musst, bevor es verfügbar wird.
+- **Entfernungslimit** ignoriert Treffer in weit entfernten Regionen.
+- **Auch in Karteneigenschaften suchen** findet Inhalte und Modifikatoren, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`.
+- Lege häufige Suchen unter **Gespeicherte Suchen** ab und schalte jede einzeln ein oder aus. Jede zeichnet in ihrer eigenen Farbe und kann **Eigene Anzeigeeinstellungen** haben.
 
-Fahre mit der Maus über ein unerforschtes Schiff, um sein aufgedecktes Gebiet hervorzuheben. Halte **Ctrl**, sofern nicht anders belegt, um die Hervorhebung beim Bewegen der Maus beizubehalten. Die Tabelle mit Inselgerüchten hilft beim Vergleich der Ziele.
+Unter **Anzeige** zeigt die **Vorschau** deine Kartenkacheln so, wie sie im Spiel aussehen. Lege **Gesamtgröße**, die Kachelfarben, **Abgeschlossene Karten ausblenden** und **Noch nicht betretbare Karten ausblenden** fest. **Nebel-des-Krieges-Ansicht** zeigt die Karten, die innerhalb des Bildschirms noch im Nebel liegen, mit ihren Verbindungen. **Verfügbarkeitslinien** färben jede Verbindung danach, ob die Karte jetzt betreten werden kann.
 
-Aktiviere **Controller-Modus** für eine Controller-Anordnung. Passe Größe oder Position des Overlays an, wenn es nicht mit dem Spiel übereinstimmt.
+Wähle unter **Icons und Biome**, wo Inhalts-Icons erscheinen und welche Inhaltstypen angezeigt werden; fahre mit der Maus über ein Icon im Atlas, um seine Beschreibung zu sehen. Biomrahmen färben jede Kachel nach dem Biom ihrer Karte.
+
+Fahre unter **Hervorhebungen** mit der Maus über ein Uncharted-Waters-Schiff, um die Karten hervorzuheben, die seine Kartierung öffnet. Halte **Ctrl** oder deine **Anheft-Taste**, um die Hervorhebung beim Bewegen der Maus beizubehalten. Während der Große Spiegel eine Karte auswählt, leuchtet jedes gültige Ziel. Die Tabelle mit Inselgerüchten erscheint beim Überfahren; Ctrl+Alt verschiebt sie und heftet sie an.
+
+Unter **Kartengruppen** übernehmen die Kacheln der Karten einer Gruppe deren Farben. Mache im Atlas Ctrl + Linksklick auf eine Kartenkachel, um die Karte einer Gruppe oder einer gespeicherten Suche hinzuzufügen. **Als gespeicherte Suche verwenden** macht aus einer Gruppe eine gespeicherte Suche.
+
+Wenn jede Kachel um denselben Betrag neben ihrem Karten-Icon sitzt, verschiebe das Overlay unter **Erweitert**.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

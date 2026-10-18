@@ -240,18 +240,24 @@ Sur les cartes normales, **Rayon des cibles sur les cartes normales** définit l
 
 ### Atlas : choisir votre prochaine carte
 
-Activez l’affichage **Atlas**, puis ouvrez l’Atlas en jeu.
+Activez **Superposition de l'Atlas**, puis ouvrez l’atlas du monde à l’appareil cartographique. La superposition fonctionne aussi dans une carte pendant que le Grand Miroir du Délire choisit une carte.
 
-- Recherchez un nom de carte ou un contenu, par exemple Breach.
-- Choisissez **Itinéraire via les cartes** pour afficher le chemin. Le nombre indique combien de cartes terminer avant que la destination soit accessible.
-- Enregistrez les recherches fréquentes en groupes.
-- Affichez les icônes de contenu et masquez les informations inutiles.
+Dans l’onglet **Recherche**, saisissez un nom de carte, un contenu comme Breach ou un modificateur ; séparez-en plusieurs par des virgules. Chaque résultat reçoit une ligne depuis le centre de l’écran, et les résultats hors écran sont épinglés à son bord.
 
-Activez **Rechercher dans les propriétés de carte** pour trouver des modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+- Choisissez **Itinéraire via les cartes** pour voir le chemin à travers l’atlas révélé. Le nombre à côté de la destination indique combien de cartes terminer avant qu’elle devienne accessible.
+- **Limite de distance** ignore les résultats dans les régions éloignées.
+- **Rechercher aussi dans les propriétés de carte** trouve les contenus et les modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+- Gardez les recherches fréquentes dans **Recherches sauvegardées** et activez ou désactivez chacune. Chacune s’affiche dans sa propre couleur et peut avoir des **Réglages d'affichage propres**.
 
-Survolez un navire inexploré pour mettre en évidence la zone qu’il révèle. Maintenez **Ctrl**, sauf si la touche a été changée, pour garder la surbrillance en déplaçant la souris. Le tableau des rumeurs des îles aide à comparer les destinations.
+Dans l’onglet **Affichage**, l’**Aperçu** montre vos étiquettes de carte telles qu’elles apparaissent en jeu. Réglez **Taille générale**, les couleurs des étiquettes, **Masquer les cartes terminées** et **Masquer les cartes encore inaccessibles**. **Vue du brouillard de guerre** affiche les cartes encore dans le brouillard à l’intérieur de l’écran, avec leurs connexions. **Lignes de disponibilité** colore chaque connexion selon que la carte est accessible maintenant ou non.
 
-Pour une disposition adaptée à la manette, activez **Mode manette**. Ajustez la taille ou la position de l’affichage s’il ne s’aligne pas sur le jeu.
+Dans l’onglet **Icônes et biomes**, choisissez où apparaissent les icônes de contenu et quels types de contenu s’affichent ; survolez une icône sur l’atlas pour voir sa description. Les bordures de biome colorent chaque étiquette selon le biome de sa carte.
+
+Dans l’onglet **Surbrillances**, survolez un navire d’Uncharted Waters pour mettre en surbrillance les cartes que sa cartographie ouvre. Maintenez **Ctrl**, ou votre **Touche d'épinglage**, pour garder la surbrillance en déplaçant la souris. Pendant que le Grand Miroir choisit une carte, chaque cible valide brille. Le tableau des rumeurs des îles apparaît au survol ; Ctrl+Alt le déplace et l’épingle.
+
+Dans l’onglet **Groupes de cartes**, les étiquettes des cartes d’un groupe prennent ses couleurs. Sur l’atlas, faites Ctrl + clic gauche sur l’étiquette d’une carte pour placer la carte dans un groupe ou une recherche sauvegardée. **Utiliser comme recherche sauvegardée** transforme un groupe en recherche sauvegardée.
+
+Si chaque étiquette est décalée de son icône de carte de la même distance, décalez la superposition dans l’onglet **Avancé**.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

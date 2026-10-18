@@ -240,18 +240,24 @@ Em mapas normais, **Raio dos alvos em mapas normais** define a distância em que
 
 ### Atlas: escolha o próximo mapa
 
-Ative a sobreposição **Atlas** e abra o Atlas no jogo.
+Ative **Overlay do Atlas** e abra o atlas do mundo no dispositivo de mapas. O overlay também funciona dentro de um mapa enquanto o Grande Espelho do Delírio escolhe um mapa.
 
-- Busque pelo nome do mapa ou por conteúdo, como Breach.
-- Escolha **Rota pelos mapas** para ver o caminho. O número indica quantos mapas você precisa concluir para liberar o destino.
-- Salve buscas frequentes como grupos.
-- Mostre ícones de conteúdo e oculte informações de mapas que não precisa.
+Em **Busca**, digite um nome de mapa, um conteúdo como Breach ou um modificador; separe vários com vírgulas. Cada correspondência recebe uma linha a partir do centro da tela, e as correspondências fora da tela ficam fixadas na borda dela.
 
-Ative **Pesquisar nas propriedades do mapa** para encontrar modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+- Escolha **Rota pelos mapas** para ver o caminho pelo atlas revelado. O número ao lado do destino indica quantos mapas você precisa concluir antes que ele fique disponível.
+- **Limite de distância** ignora correspondências em regiões distantes.
+- **Buscar também nas propriedades do mapa** encontra conteúdos e modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+- Guarde buscas frequentes em **Buscas salvas** e ative ou desative cada uma. Cada uma é desenhada na própria cor e pode ter **Configurações de exibição próprias**.
 
-Passe o cursor sobre um navio inexplorado para destacar a área que ele revela. Segure **Ctrl**, se não tiver alterado a tecla, para manter o destaque ao mover o mouse. A tabela de rumores sobre ilhas ajuda a comparar destinos.
+Em **Exibição**, a **Prévia** mostra seus cartões de mapa como aparecem no jogo. Ajuste **Tamanho geral**, as cores dos cartões, **Ocultar mapas concluídos** e **Ocultar mapas em que você ainda não pode entrar**. **Visão da névoa de guerra** mostra os mapas ainda na névoa dentro da tela, com suas conexões. **Linhas de disponibilidade** colore cada conexão conforme você já pode ou não entrar no mapa.
 
-Para a interface de controle, ative **Modo de Controle**. Ajuste o tamanho ou a posição da sobreposição se não estiver alinhada com o jogo.
+Em **Ícones e biomas**, escolha onde os ícones de conteúdo aparecem e quais tipos de conteúdo são exibidos; passe o cursor sobre um ícone no atlas para ver a descrição dele. As bordas de bioma colorem cada cartão conforme o bioma do mapa.
+
+Em **Destaques**, passe o cursor sobre um navio de Uncharted Waters para destacar os mapas que o mapeamento dele abre. Segure **Ctrl**, ou a sua **Tecla de fixação**, para manter o destaque ao mover o mouse. Enquanto o Grande Espelho escolhe um mapa, todo alvo válido brilha. A tabela de rumores sobre ilhas aparece ao passar o cursor; Ctrl+Alt move a tabela e a fixa.
+
+Em **Grupos de mapas**, os cartões dos mapas de um grupo assumem as cores dele. No atlas, use Ctrl + clique esquerdo no cartão de um mapa para colocá-lo em um grupo ou em uma busca salva. **Usar como busca salva** transforma um grupo em uma busca salva.
+
+Se todos os cartões ficam deslocados do ícone do mapa na mesma medida, desloque o overlay em **Avançado**.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

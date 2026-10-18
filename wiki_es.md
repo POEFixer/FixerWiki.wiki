@@ -240,18 +240,24 @@ En mapas normales, **Radio de objetivos en mapas normales** controla hasta dónd
 
 ### Atlas: elegir tu próximo mapa
 
-Activa la superposición **Atlas** y abre el Atlas en el juego.
+Activa **Superposición del Atlas** y abre el atlas del mundo en el dispositivo de mapas. La superposición también funciona dentro de un mapa mientras el Gran Espejo del Delirio elige un mapa.
 
-- Busca por nombre o contenido del mapa, como Breach.
-- Elige **Ruta a través de mapas** para ver el camino. El número indica cuántos mapas debes completar antes de poder acceder al destino.
-- Guarda las búsquedas frecuentes como grupos.
-- Muestra iconos de contenido y oculta la información que no necesites.
+En **Búsqueda**, escribe un nombre de mapa, un contenido como Breach o un modificador; separa varios con comas. Cada coincidencia recibe una línea desde el centro de la pantalla, y las coincidencias fuera de la pantalla se fijan a su borde.
 
-Activa **Buscar en propiedades del mapa** para encontrar modificadores, por ejemplo con la consulta en inglés `All Verisium Remnants` o `Area contains +3 Verisium Remnants`.
+- Elige **Ruta a través de mapas** para ver el camino por el atlas revelado. El número junto al destino indica cuántos mapas debes completar antes de que esté disponible.
+- **Límite de distancia** ignora las coincidencias en regiones lejanas.
+- **Buscar también en propiedades del mapa** encuentra contenido y modificadores, por ejemplo con la consulta en inglés `All Verisium Remnants` o `Area contains +3 Verisium Remnants`.
+- Guarda las búsquedas frecuentes en **Búsquedas guardadas** y activa o desactiva cada una. Cada una se dibuja con su propio color y puede tener **Ajustes de visualización propios**.
 
-Pasa el cursor por un barco sin explorar para resaltar la zona que revela. Mantén **Ctrl**, salvo que hayas cambiado la tecla, para conservar el resaltado al mover el ratón. La tabla de rumores de islas ayuda a comparar destinos.
+En **Visualización**, la **Vista previa** muestra tus tarjetas de mapa tal como se ven en el juego. Ajusta **Tamaño general**, los colores de las tarjetas, **Ocultar mapas completados** y **Ocultar mapas a los que aún no puedes entrar**. **Vista de niebla de guerra** muestra los mapas que siguen en la niebla dentro de la pantalla, con sus conexiones. **Líneas de disponibilidad** colorea cada conexión según si ya puedes entrar en el mapa.
 
-Para una disposición de mando, activa **Modo controlador**. Ajusta el tamaño o la posición si la superposición no coincide con el juego.
+En **Iconos y biomas**, elige dónde aparecen los iconos de contenido y qué tipos de contenido se muestran; pasa el cursor sobre un icono del atlas para ver su descripción. Los bordes de bioma colorean cada tarjeta según el bioma de su mapa.
+
+En **Resaltados**, pasa el cursor sobre un barco de Uncharted Waters para resaltar los mapas que abre su cartografía. Mantén **Ctrl**, o tu **Tecla de fijación**, para conservar el resaltado al mover el ratón. Mientras el Gran Espejo elige un mapa, cada objetivo válido brilla. La tabla de rumores de islas aparece al pasar el cursor; Ctrl+Alt la mueve y la fija.
+
+En **Grupos de mapas**, las tarjetas de los mapas de un grupo toman sus colores. En el atlas, haz Ctrl + clic izquierdo en la tarjeta de un mapa para ponerlo en un grupo o en una búsqueda guardada. **Usar como búsqueda guardada** convierte un grupo en una búsqueda guardada.
+
+Si todas las tarjetas quedan desplazadas de su icono de mapa en la misma medida, desplaza la superposición en **Avanzado**.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
