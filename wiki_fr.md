@@ -13,7 +13,7 @@ Choisissez ce que vous voulez faire. Vous n’avez pas besoin de lire tout le gu
 | Commercer avec le jeu fermé | [Packages](#packages) |
 | Commercer avec mon ordinateur éteint | [TradeNode](#tradenode) |
 | Voir les cartes, itinéraires et récompenses | [Cartes et affichages](#maps) |
-| Configurer les flacons, la fabrication ou le suivi | [Automatisation](#automation) |
+| Configurer les flacons ou la fabrication | [Automatisation](#automation) |
 | Suivre le butin, les prix et l’XP | [Plugins](#plugins) |
 | Modifier les prix, la langue ou les alertes | [Réglages](#settings) |
 | Résoudre un problème | [Dépannage](#help) |
@@ -50,7 +50,7 @@ Avant de lancer des achats automatiques, ouvrez **Raccourcis** et attribuez une 
 
 Deux réglages de commerce se trouvent dans **Paramètres → Échange** :
 
-- **Méthode de capture / scan** détermine comment les achats sont effectués. Choisissez **Mémoire (Mode Utilisateur)** pour commercer avec PoE 2 ouvert, ou **Paquets (Snipe par paquets)** avec le jeu fermé. **WGC** utilise l’image du jeu et constitue une option distincte de commerce par analyse de l’écran.
+- **Méthode de scan** détermine comment les achats sont effectués. Choisissez **Mémoire (Mode Utilisateur)** pour commercer avec PoE 2 ouvert, ou **Paquets (Snipe par paquets)** avec le jeu fermé.
 - **Source des données de trade** établit la connexion au site de commerce. **Extension de navigateur** utilise [Trade Bridge](Trade-Bridge-FR). **Intégré (tls-client)** utilise les [cookies de commerce](Trade-Cookies-FR).
 
 L’option **Agent TLS distant** se connecte au site par un agent configuré séparément. Ce n’est pas le service TradeNode hébergé.
@@ -76,7 +76,19 @@ Les deux options peuvent acheter automatiquement une fois lancées. **Acheter TO
 
 Arrêtez une recherche avec son bouton d’arrêt. Chaque groupe a ses boutons de démarrage et d’arrêt ; voir [Groupes, ordre, export et import](#trade-groups). Arrêtez les recherches en direct avant Manual Buy ; laissez Manual Buy se terminer avant de les relancer.
 
-Ouvrez les réglages d’une recherche pour modifier ses filtres de monnaies et ses options d’achat. Ses journaux montrent ses résultats ; le bouton de presse-papiers au-dessus des recherches ouvre l’historique regroupé.
+Ouvrez les réglages d’une recherche pour modifier ses [filtres de monnaies](#currency-filters) et ses options d’achat. Ses journaux montrent ses résultats ; le bouton de presse-papiers au-dessus des recherches ouvre l’historique regroupé.
+
+<a name="currency-filters"></a>
+
+### Filtres de monnaies
+
+Le bouton en forme d’engrenage d’une recherche ouvre **Config Recherche**. Ses **Filtres de Profit** comptent une ligne par devise :
+
+1. Cliquez sur **Ajouter une devise**, puis choisissez la devise dans la liste de la ligne. La liste montre chaque devise dans laquelle le jeu affiche des prix, avec son icône. Une devise déjà utilisée par une autre ligne n’est pas proposée.
+2. Réglez **Min** et **Max** : le prix le plus bas et le plus haut que vous payez dans cette devise. 0 signifie sans limite.
+3. Cochez **Appliquer** pour utiliser la ligne. Le bouton × supprime la ligne.
+
+Tant qu’une ligne est cochée, la recherche n’achète que les objets dont le prix est dans une devise cochée et dans les limites de cette ligne. Sans ligne cochée, elle achète à n’importe quel prix. Une recherche peut avoir jusqu’à 8 lignes de devises.
 
 <a name="trade-groups"></a>
 
@@ -131,7 +143,7 @@ Packages connecte votre personnage depuis POEFixer. Vous pouvez fermer le jeu, m
 ### Se connecter
 
 1. Arrêtez les recherches actives et ouvrez **Paramètres → Échange**.
-2. Sélectionnez **Paquets (Snipe par paquets)** comme méthode de capture.
+2. Sélectionnez **Paquets (Snipe par paquets)** comme méthode de scan.
 3. Renseignez **E-mail du compte** et **Mot de passe**. Utilisez le même compte de jeu que sur le site de commerce.
 4. Choisissez **Se souvenir sur cet ordinateur** si vous souhaitez conserver les identifiants pour plus tard.
 5. Cliquez sur **Se connecter**. Si demandé, saisissez le code reçu par e-mail et cliquez sur **Valider**.
@@ -145,7 +157,7 @@ Une seule session de jeu peut utiliser le compte à la fois. Avant de jouer avec
 ### Maintenir le commerce actif
 
 - **Reconnexion automatique** peut reconnecter le personnage après une coupure. Une demande de code par e-mail ou de choix du personnage nécessite toujours votre intervention.
-- **Renouveler l'instance du refuge après la connexion** (sous **Reconnexion automatique**, activé par défaut) : après chaque connexion, le personnage passe une fois dans une nouvelle instance de son propre refuge avant tout achat, pour que les achats partent d’un serveur de jeu proche de la passerelle de connexion. Les achats attendent quelques secondes pendant ce temps. Un personnage connecté hors de son refuge reste où il est.
+- **Renouveler l'instance du refuge (après la connexion et toutes les heures)** (sous **Reconnexion automatique**, activé par défaut) : après chaque connexion, le personnage passe une fois dans une nouvelle instance de son propre refuge avant tout achat, pour que les achats partent d’un serveur de jeu proche de la passerelle de connexion. Ensuite, toutes les heures, tant que le personnage attend dans son propre refuge, il passe à nouveau dans une nouvelle copie du refuge, jusqu’à ce que la copie soit sur un autre serveur de jeu (10 essais au maximum). Le renouvellement horaire attend un moment calme et ne renvoie jamais le personnage chez lui pour cela. Les recherches en direct sont en pause et les achats attendent quelques secondes pendant ce temps. Un personnage connecté hors de son refuge reste où il est.
 - **Or minimum** arrête et déconnecte Packet Trade quand l’or est insuffisant. Récupérez de l’or avec le personnage avant de vous reconnecter.
 - **Waiting for gold balance** signifie que POEFixer attend le solde actuel. Patientez ; cela ne veut pas dire que vous n’avez plus d’or.
 - **Auto-Stash** et le réapprovisionnement en monnaies fonctionnent sans fenêtre de jeu. Configurez-les comme indiqué [plus haut](#auto-stash).
@@ -280,8 +292,6 @@ Chaque ressource a ses propres réglages. Sans touche attribuée, sa valeur est 
 
 Ouvrez **Raccourcis**, ajoutez un groupe, puis un raccourci avec ses actions. Choisissez une exécution unique, pendant le maintien de la touche ou par bascule. Testez une action simple avant de créer une séquence plus longue.
 
-Les options **Skills** ajoutent des conditions d’utilisation des compétences, notamment les compétences chargées et les affaiblissements de la cible.
-
 Réglages par défaut utiles :
 
 | Action | Touche |
@@ -309,19 +319,7 @@ Placez les alternatives dans le même groupe. Chaque groupe activé doit être s
 
 Par exemple, placez la vie dans un groupe et plusieurs résistances acceptables dans un autre. L’objet doit avoir de la vie et au moins une de ces résistances.
 
-Enregistrez vos configurations récurrentes en modèles. **Fabrication personnalisée** sert aux séquences plus longues : partez d’un modèle, vérifiez chaque étape et fixez des limites avant de lancer.
-
-<a name="follow-bot"></a>
-<a name="14-follow-bot"></a>
-
-### Mode de suivi : suivre un autre joueur
-
-1. Ouvrez **Bot** et choisissez un joueur proche ou entrez son nom.
-2. Choisissez la distance à garder.
-3. Réglez la touche de déplacement pour qu’elle corresponde à celle du jeu.
-4. Cliquez sur **Démarrer le bot**.
-
-L’esquive, le ramassage et le dégagement lorsque le personnage est coincé sont facultatifs. Configurez-les seulement si nécessaire. Attribuez une touche de bascule pour démarrer et arrêter le suivi sans ouvrir le menu.
+Enregistrez vos configurations récurrentes en modèles.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>
@@ -405,7 +403,7 @@ GGPK Explorer et Example Plugin sont des outils avancés. Ils ne sont pas néces
 
 Utilisez **Paramètres → Paramètres** pour la langue, le thème et la taille de l’interface. Si plusieurs instances du jeu sont ouvertes, **Sélection manuelle du processus** permet de choisir celle utilisée par POEFixer.
 
-Certains réglages de commerce sont verrouillés pendant des recherches ou des achats actifs. Arrêtez-les avant de changer le compte, la ligue, la méthode de capture ou la connexion de commerce.
+Certains réglages de commerce sont verrouillés pendant des recherches ou des achats actifs. Arrêtez-les avant de changer le compte, la ligue, la méthode de scan ou la connexion de commerce.
 
 Lorsqu’une mise à jour est disponible, cliquez sur son avis de version dans la barre supérieure. Cliquez sur **Update**, attendez le téléchargement, puis cliquez sur **Launch New Version**. Suivez les messages demandant une mise à jour avant de continuer.
 

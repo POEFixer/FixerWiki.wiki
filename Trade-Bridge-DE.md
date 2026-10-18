@@ -61,7 +61,7 @@ Klicke nach einem POEFixer-Update erneut auf **Installationshilfe…**, kopiere 
 4. Prüfe, ob das Popup **Host: connected** anzeigt.
 5. Melde dich in diesem Browser auf der offiziellen Handelsseite mit dem Konto an, mit dem du handeln möchtest.
 
-Lasse für **Memory** oder **WGC** das Spiel laufen. Melde dich für [Packages](wiki_de#packages) über POEFixer an; der Spielclient kann geschlossen bleiben.
+Lasse für **Memory** das Spiel laufen. Melde dich für [Packages](wiki_de#packages) über POEFixer an; der Spielclient kann geschlossen bleiben.
 
 <a id="3-use-it"></a>
 <a id="use"></a>

@@ -13,7 +13,7 @@ Choose what you want to do. You do not need to read the whole guide.
 | Trade with the game closed | [Packages](#packages) |
 | Trade with my computer off | [TradeNode](#tradenode) |
 | See maps, routes and rewards | [Maps and overlays](#maps) |
-| Set up flasks, crafting or following | [Automation](#automation) |
+| Set up flasks or crafting | [Automation](#automation) |
 | Track loot, prices and XP | [Plugins](#plugins) |
 | Change prices, language or alerts | [Settings](#settings) |
 | Fix a problem | [Troubleshooting](#help) |
@@ -50,7 +50,7 @@ Before starting automatic purchases, open **Hotkeys** and assign a key to stop t
 
 Trading has two settings in **Configuration → Trade**:
 
-- **Capture / Scan Method** decides how purchases are handled. Choose **Memory (User-Mode)** for trading with PoE 2 open, or **Packages (Packet Snipe)** for trading with the game closed. **WGC** uses the game picture and is a separate option for screen-based trading.
+- **Scan Method** decides how purchases are handled. Choose **Memory (User-Mode)** for trading with PoE 2 open, or **Packages (Packet Snipe)** for trading with the game closed.
 - **Trade data source** connects to the trade website. **Browser extension** uses [Trade Bridge](Trade-Bridge). **Built-in (tls-client)** uses [trade cookies](Trade-Cookies).
 
 The optional **Remote TLS agent** connects to the trade website through a separately configured agent. It is not the hosted TradeNode service.
@@ -76,7 +76,19 @@ Both options can make purchases automatically once started. **Buy ALL Listed** c
 
 Stop a search with its stop button. Each group has its own start and stop buttons; see [Groups, order, export and import](#trade-groups). Stop live searches before using Manual Buy; let Manual Buy finish before starting live searches again.
 
-Open a search's settings to adjust its currency filters and buying options. Open its logs to see that search's results, or use the clipboard button above the searches for the combined history.
+Open a search's settings to adjust its [currency filters](#currency-filters) and buying options. Open its logs to see that search's results, or use the clipboard button above the searches for the combined history.
+
+<a name="currency-filters"></a>
+
+### Currency filters
+
+A search's gear button opens **Search Configuration**. Its **Profit Filters** hold one row per currency:
+
+1. Click **Add currency**, then pick the currency in the row's list. The list shows every currency the game prices items in, with its icon. A currency another row already uses is not offered.
+2. Set **Min** and **Max**: the lowest and highest price in that currency you will pay. 0 means no limit.
+3. Tick **Apply** to use the row. The × button removes the row.
+
+While any row is ticked, the search buys only items priced in a ticked currency within that row's range. With no row ticked, it buys at any price. A search can have up to 8 currency rows.
 
 <a name="trade-groups"></a>
 
@@ -131,7 +143,7 @@ Packages signs your character in from POEFixer. You can close the game, but **PO
 ### Sign in
 
 1. Stop active searches and open **Configuration → Trade**.
-2. Select **Packages (Packet Snipe)** as the capture method.
+2. Select **Packages (Packet Snipe)** as the scan method.
 3. Enter **Account email** and **Password**. Use the game account that matches your trade-site sign-in.
 4. Choose **Remember on this machine** if you want the details remembered for later use.
 5. Press **Sign in**. If asked, enter the emailed code and press **Submit**.
@@ -145,7 +157,7 @@ Only one game session can use the account at a time. Before playing that account
 ### Keep trading running
 
 - **Auto Reconnect** can sign in again after a lost connection. An email-code or character prompt still needs your attention.
-- **Refresh the hideout instance after sign-in** (under **Auto Reconnect**, on by default): after every sign-in the character moves once into a new instance of its own hideout before anything is bought, so purchases start from a game server near the sign-in gateway. Purchases wait a few seconds meanwhile. A character that signs in outside its hideout stays where it is.
+- **Refresh the hideout instance (after sign-in and hourly)** (under **Auto Reconnect**, on by default): after every sign-in the character moves once into a new instance of its own hideout before anything is bought, so purchases start from a game server near the sign-in gateway. Then, once an hour while the character waits in its own hideout, it moves into a new copy of the hideout again, until the copy is on a different game server (at most 10 tries). The hourly refresh waits for a quiet moment and never sends the character home for it. Live searches pause and purchases wait a few seconds meanwhile. A character that signs in outside its hideout stays where it is.
 - **Minimum gold** stops and disconnects Packet Trade when gold is too low. Refill the character's gold before signing in again.
 - **Waiting for gold balance** means POEFixer is waiting for the current balance. Let it finish; it does not mean the gold is zero.
 - **Auto-Stash** and currency refill work without the game window. Set them up as described [above](#auto-stash).
@@ -280,8 +292,6 @@ Each vital has its own settings. With no key assigned, it only displays the valu
 
 Open **Hotkeys**, add a group, then add a hotkey and its actions. Choose whether it runs once, while held or as a toggle. Test a simple action before building a longer sequence.
 
-The **Skills** options add conditions for skill use, including charged skills and target debuffs.
-
 Useful defaults:
 
 | Action | Key |
@@ -309,19 +319,7 @@ Put alternatives in the same group. Every enabled group must be satisfied.
 
 For example, put Life in one group and several acceptable resistances in another. The item must have Life and at least one of those resistances.
 
-Save repeated setups as templates. **Custom Craft** is for longer crafting sequences: start from a template, check each step and set limits before running it.
-
-<a name="follow-bot"></a>
-<a name="14-follow-bot"></a>
-
-### Follow mode: follow another player
-
-1. Open **Bot** and choose a nearby player or enter their name.
-2. Choose how close to follow.
-3. Set the movement key to match the one used in your game.
-4. Press **Start Bot**.
-
-Dodge, item pickup and getting unstuck are optional settings. Configure them only if needed. Assign a toggle key if you want to start and stop following without opening the menu.
+Save repeated setups as templates.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>
@@ -405,7 +403,7 @@ GGPK Explorer and Example Plugin are advanced tools. They are not needed for nor
 
 Use **Configuration → Settings** for language, theme and interface size. If several game instances are open, **Manual process selection** lets you choose the one POEFixer uses.
 
-Some trade settings are locked while searches or purchases are active. Stop them before changing the account, league, capture method or trade connection.
+Some trade settings are locked while searches or purchases are active. Stop them before changing the account, league, scan method or trade connection.
 
 When an update is available, click its version notice in the top bar. Press **Update**, wait for the download, then press **Launch New Version**. Follow any message asking you to update before continuing.
 

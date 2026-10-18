@@ -13,7 +13,7 @@ Wähle aus, was du tun möchtest. Du musst nicht das ganze Handbuch lesen.
 | Bei geschlossenem Spiel handeln | [Packages](#packages) |
 | Bei ausgeschaltetem PC handeln | [TradeNode](#tradenode) |
 | Karten, Routen und Belohnungen sehen | [Karten und Overlays](#maps) |
-| Fläschchen, Herstellung oder Folgen einrichten | [Automatisierung](#automation) |
+| Fläschchen oder Herstellung einrichten | [Automatisierung](#automation) |
 | Beute, Preise und EP verfolgen | [Plugins](#plugins) |
 | Preise, Sprache oder Meldungen ändern | [Einstellungen](#settings) |
 | Ein Problem lösen | [Fehlerbehebung](#help) |
@@ -50,7 +50,7 @@ Wähle für den Handel die passende Einrichtung:
 
 Unter **Konfiguration → Handel** gibt es zwei Einstellungen für den Handel:
 
-- **Erfassungs- / Scanmethode** bestimmt, wie Käufe ausgeführt werden. Wähle **Speicher (User-Mode)** für den Handel mit geöffnetem PoE 2 oder **Pakete (Paket-Snipe)** bei geschlossenem Spiel. **WGC** wertet das Spielbild aus und ist eine eigene Option für bildschirmbasierten Handel.
+- **Scanmethode** bestimmt, wie Käufe ausgeführt werden. Wähle **Speicher (User-Mode)** für den Handel mit geöffnetem PoE 2 oder **Pakete (Paket-Snipe)** bei geschlossenem Spiel.
 - **Handelsdatenquelle** stellt die Verbindung zur Handelsseite her. **Browser-Erweiterung** verwendet [Trade Bridge](Trade-Bridge-DE). **Integriert (tls-client)** verwendet [Handels-Cookies](Trade-Cookies-DE).
 
 Der optionale **Remote-TLS-Agent** verbindet sich über einen separat eingerichteten Agenten mit der Handelsseite. Er ist nicht der gehostete TradeNode-Dienst.
@@ -76,7 +76,19 @@ Beide Optionen können nach dem Start automatisch kaufen. **ALLE Gelisteten kauf
 
 Mit der Stopptaste hältst du eine Suche an. Jede Gruppe hat eigene Start- und Stopptasten; siehe [Gruppen, Reihenfolge, Export und Import](#trade-groups). Stoppe Live-Suchen vor Manual Buy und lasse Manual Buy abschließen, bevor du wieder Live-Suchen startest.
 
-Öffne die Einstellungen einer Suche, um Währungsfilter und Kaufoptionen anzupassen. Ihre Protokolle zeigen die Ergebnisse dieser Suche; die Zwischenablage-Schaltfläche oberhalb der Suchen öffnet den gemeinsamen Verlauf.
+Öffne die Einstellungen einer Suche, um [Währungsfilter](#currency-filters) und Kaufoptionen anzupassen. Ihre Protokolle zeigen die Ergebnisse dieser Suche; die Zwischenablage-Schaltfläche oberhalb der Suchen öffnet den gemeinsamen Verlauf.
+
+<a name="currency-filters"></a>
+
+### Währungsfilter
+
+Die Zahnrad-Schaltfläche einer Suche öffnet **Suchkonfiguration**. Unter **Gewinnfilter** steht je Währung eine Zeile:
+
+1. Klicke auf **Währung hinzufügen** und wähle die Währung in der Liste der Zeile. Die Liste zeigt jede Währung, in der das Spiel Preise angibt, mit ihrem Symbol. Eine Währung, die bereits eine andere Zeile verwendet, wird nicht angeboten.
+2. Lege **Min** und **Max** fest: den niedrigsten und höchsten Preis in dieser Währung, den du zahlst. 0 bedeutet keine Grenze.
+3. Hake **Anwenden** an, damit die Zeile gilt. Die Schaltfläche × entfernt die Zeile.
+
+Solange eine Zeile angehakt ist, kauft die Suche nur Gegenstände mit einem Preis in einer angehakten Währung innerhalb des Bereichs dieser Zeile. Ist keine Zeile angehakt, kauft sie zu jedem Preis. Eine Suche hat bis zu 8 Währungszeilen.
 
 <a name="trade-groups"></a>
 
@@ -131,7 +143,7 @@ Packages meldet deinen Charakter über POEFixer an. Du kannst das Spiel schließ
 ### Anmelden
 
 1. Stoppe aktive Suchen und öffne **Konfiguration → Handel**.
-2. Wähle **Pakete (Paket-Snipe)** als Erfassungsmethode.
+2. Wähle **Pakete (Paket-Snipe)** als Scanmethode.
 3. Trage **Konto-E-Mail** und **Passwort** ein. Verwende dasselbe Spielkonto wie auf der Handelsseite.
 4. Wähle **Auf diesem Rechner merken**, wenn die Daten für spätere Anmeldungen gespeichert werden sollen.
 5. Klicke auf **Anmelden**. Gib bei Aufforderung den per E-Mail erhaltenen Code ein und klicke auf **Senden**.
@@ -145,7 +157,7 @@ Das Konto kann immer nur eine Spielsitzung verwenden. Bevor du es im normalen Sp
 ### Den Handel weiterlaufen lassen
 
 - **Automatische Neuverbindung** kann nach einem Verbindungsabbruch erneut anmelden. Eine Aufforderung zum E-Mail-Code oder zur Charakterauswahl musst du weiterhin selbst bearbeiten.
-- **Versteck-Instanz nach der Anmeldung erneuern** (unter **Automatische Neuverbindung**, standardmäßig eingeschaltet): Nach jeder Anmeldung wechselt der Charakter einmal in eine neue Instanz seines eigenen Verstecks, bevor etwas gekauft wird, sodass Käufe von einem Spielserver nahe dem Anmelde-Gateway starten. Käufe warten währenddessen einige Sekunden. Ein Charakter, der außerhalb seines Verstecks angemeldet wird, bleibt, wo er ist.
+- **Versteck-Instanz erneuern (nach der Anmeldung und stündlich)** (unter **Automatische Neuverbindung**, standardmäßig eingeschaltet): Nach jeder Anmeldung wechselt der Charakter einmal in eine neue Instanz seines eigenen Verstecks, bevor etwas gekauft wird, sodass Käufe von einem Spielserver nahe dem Anmelde-Gateway starten. Danach wechselt er einmal pro Stunde, während er in seinem eigenen Versteck wartet, erneut in eine neue Kopie des Verstecks, bis die Kopie auf einem anderen Spielserver liegt (höchstens 10 Versuche). Die stündliche Erneuerung wartet auf einen ruhigen Moment und schickt den Charakter dafür nie nach Hause. Live-Suchen pausieren und Käufe warten währenddessen einige Sekunden. Ein Charakter, der außerhalb seines Verstecks angemeldet wird, bleibt, wo er ist.
 - **Mindestgold** stoppt und trennt Packet Trade, wenn zu wenig Gold vorhanden ist. Fülle das Gold deines Charakters vor der nächsten Anmeldung auf.
 - **Waiting for gold balance** bedeutet, dass POEFixer auf den aktuellen Goldbestand wartet. Warte ab; es bedeutet nicht, dass du kein Gold hast.
 - **Auto-Stash** und das Auffüllen von Währung funktionieren ohne Spielfenster. Richte sie wie [oben beschrieben](#auto-stash) ein.
@@ -280,8 +292,6 @@ Jeder Wert hat eigene Einstellungen. Ohne zugewiesene Taste wird er nur angezeig
 
 Öffne **Schnelltasten**, füge eine Gruppe und danach eine Tastenkombination mit ihren Aktionen hinzu. Wähle, ob sie einmalig, beim Gedrückthalten oder als Umschalter ausgeführt wird. Teste eine einfache Aktion, bevor du längere Abläufe erstellst.
 
-Die **Skills**-Optionen ergänzen Bedingungen für Fertigkeiten, darunter aufgeladene Fertigkeiten und Schwächungen des Ziels.
-
 Nützliche Standardbelegungen:
 
 | Aktion | Taste |
@@ -309,19 +319,7 @@ Ordne Alternativen derselben Gruppe zu. Jede aktivierte Gruppe muss erfüllt sei
 
 Lege beispielsweise Leben in eine Gruppe und mehrere akzeptable Widerstände in eine zweite. Der Gegenstand muss Leben und mindestens einen dieser Widerstände besitzen.
 
-Speichere wiederkehrende Einstellungen als Vorlagen. **Eigenes Crafting** ist für längere Herstellungsabläufe: Beginne mit einer Vorlage, prüfe jeden Schritt und setze vor dem Start Limits.
-
-<a name="follow-bot"></a>
-<a name="14-follow-bot"></a>
-
-### Folgemodus: einem anderen Spieler folgen
-
-1. Öffne **Bot** und wähle einen Spieler in der Nähe oder gib seinen Namen ein.
-2. Wähle den Folgeabstand.
-3. Stelle die Bewegungstaste passend zu deiner Tastenbelegung im Spiel ein.
-4. Klicke auf **Bot starten**.
-
-Ausweichen, Gegenstände aufheben und Befreien bei Hindernissen sind optionale Einstellungen. Richte sie nur bei Bedarf ein. Weise eine Umschalttaste zu, wenn du das Folgen ohne Menü starten und stoppen möchtest.
+Speichere wiederkehrende Einstellungen als Vorlagen.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>
@@ -405,7 +403,7 @@ GGPK Explorer und Example Plugin sind Werkzeuge für Fortgeschrittene. Für die 
 
 Unter **Konfiguration → Einstellungen** stellst du Sprache, Design und Oberflächengröße ein. Bei mehreren geöffneten Spielinstanzen kannst du mit **Manuelle Prozessauswahl** die von POEFixer verwendete auswählen.
 
-Einige Handelseinstellungen sind während aktiver Suchen oder Käufe gesperrt. Stoppe diese, bevor du Konto, Liga, Erfassungsmethode oder Handelsverbindung änderst.
+Einige Handelseinstellungen sind während aktiver Suchen oder Käufe gesperrt. Stoppe diese, bevor du Konto, Liga, Scanmethode oder Handelsverbindung änderst.
 
 Ist ein Update verfügbar, klicke auf den Versionshinweis in der oberen Leiste. Klicke auf **Update**, warte auf den Download und klicke danach auf **Launch New Version**. Folge Meldungen, die vor dem Fortfahren ein Update verlangen.
 

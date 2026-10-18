@@ -55,7 +55,7 @@ POEFixer 更新后，请再次点击 **辅助安装…**，复制新的 **Firefo
 4. 确认弹窗显示 **Host: connected**。
 5. 在该浏览器的官方交易网站登录要用于交易的账号。
 
-使用 **Memory** 或 **WGC** 时，游戏必须保持运行。[Packages](wiki_zh#packages) 则通过 POEFixer 登录，游戏客户端可以关闭。
+使用 **Memory** 时，游戏必须保持运行。[Packages](wiki_zh#packages) 则通过 POEFixer 登录，游戏客户端可以关闭。
 
 <a id="3-use-it"></a>
 <a id="use"></a>

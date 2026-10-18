@@ -23,7 +23,7 @@ Choose your language. Start with the quick guide, or go straight to the task you
 - [Trade with the game closed](wiki_en#packages)
 - [Trade with your computer off](wiki_en#tradenode)
 - [Maps, routes and rewards](wiki_en#maps)
-- [Flasks, crafting and following](wiki_en#automation)
+- [Flasks and crafting](wiki_en#automation)
 - [Loot, prices and XP](wiki_en#plugins)
 - [Solve a problem](wiki_en#help)
 

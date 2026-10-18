@@ -55,7 +55,7 @@ POEFixer 업데이트 후에는 **설치 도우미…**를 다시 누르고 새 
 4. 팝업에 **Host: connected**가 표시되는지 확인합니다.
 5. 그 브라우저의 공식 거래 사이트에서 거래할 계정으로 로그인합니다.
 
-**Memory** 또는 **WGC**는 게임을 계속 실행해야 합니다. [Packages](wiki_ko#packages)는 POEFixer에서 로그인하므로 게임 클라이언트를 꺼 둘 수 있습니다.
+**Memory**는 게임을 계속 실행해야 합니다. [Packages](wiki_ko#packages)는 POEFixer에서 로그인하므로 게임 클라이언트를 꺼 둘 수 있습니다.
 
 <a id="3-use-it"></a>
 <a id="use"></a>

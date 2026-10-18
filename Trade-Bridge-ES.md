@@ -61,7 +61,7 @@ Después de actualizar POEFixer, pulsa de nuevo **Instalación asistida…**, co
 4. Comprueba que indique **Host: connected**.
 5. Inicia sesión en la web oficial de comercio desde ese navegador con la cuenta que vayas a usar.
 
-Con **Memory** o **WGC**, deja el juego abierto. Con [Packages](wiki_es#packages), inicia sesión desde POEFixer; el cliente del juego puede seguir cerrado.
+Con **Memory**, deja el juego abierto. Con [Packages](wiki_es#packages), inicia sesión desde POEFixer; el cliente del juego puede seguir cerrado.
 
 <a id="3-use-it"></a>
 <a id="use"></a>

@@ -13,7 +13,7 @@ Escolha o que você quer fazer. Não é preciso ler o guia inteiro.
 | Negociar com o jogo fechado | [Packages](#packages) |
 | Negociar com o computador desligado | [TradeNode](#tradenode) |
 | Ver mapas, rotas e recompensas | [Mapas e sobreposições](#maps) |
-| Configurar frascos, criação de itens ou acompanhamento | [Automação](#automation) |
+| Configurar frascos ou criação de itens | [Automação](#automation) |
 | Acompanhar saque, preços e XP | [Plugins](#plugins) |
 | Mudar preços, idioma ou alertas | [Configurações](#settings) |
 | Resolver um problema | [Ajuda](#help) |
@@ -50,7 +50,7 @@ Antes de iniciar compras automáticas, abra **Atalhos** e atribua uma tecla para
 
 Há duas configurações de comércio em **Configuração → Comércio**:
 
-- **Método de Captura / Escaneamento** define como as compras são feitas. Escolha **Memória (Modo Usuário)** para negociar com o PoE 2 aberto, ou **Pacotes (Snipe por pacotes)** para negociar com o jogo fechado. **WGC** usa a imagem do jogo e é uma opção separada para comércio pela tela.
+- **Método de Escaneamento** define como as compras são feitas. Escolha **Memória (Modo Usuário)** para negociar com o PoE 2 aberto, ou **Pacotes (Snipe por pacotes)** para negociar com o jogo fechado.
 - **Fonte de dados do trade** conecta ao site de comércio. **Extensão do navegador** usa o [Trade Bridge](Trade-Bridge-PT). **Integrado (tls-client)** usa [cookies de comércio](Trade-Cookies-PT).
 
 O **Agente TLS remoto** é opcional e acessa o site por um agente configurado separadamente. Ele não é o serviço hospedado TradeNode.
@@ -76,7 +76,19 @@ As duas opções podem comprar automaticamente depois de iniciadas. **Comprar TO
 
 Pare uma busca com seu botão de parada. Cada grupo tem seus próprios botões de iniciar e parar; veja [Grupos, ordem, exportação e importação](#trade-groups). Pare todas as buscas ao vivo antes de usar Manual Buy; aguarde o término de Manual Buy antes de iniciá-las novamente.
 
-Abra as configurações de uma busca para ajustar os filtros de moedas e as opções de compra. O registro dela mostra seus resultados; o botão de prancheta acima das buscas mostra o histórico geral.
+Abra as configurações de uma busca para ajustar os [filtros de moedas](#currency-filters) e as opções de compra. O registro dela mostra seus resultados; o botão de prancheta acima das buscas mostra o histórico geral.
+
+<a name="currency-filters"></a>
+
+### Filtros de moedas
+
+O botão de engrenagem de uma busca abre **Configuração da Busca**. Seus **Filtros de Lucro** têm uma linha por moeda:
+
+1. Clique em **Adicionar moeda** e escolha a moeda na lista da linha. A lista mostra todas as moedas em que o jogo define preços, com seu ícone. Uma moeda que outra linha já usa não é oferecida.
+2. Defina **Mín** e **Máx**: o menor e o maior preço que você paga nessa moeda. 0 significa sem limite.
+3. Marque **Aplicar** para usar a linha. O botão × remove a linha.
+
+Enquanto alguma linha estiver marcada, a busca só compra itens com preço em uma moeda marcada dentro da faixa dessa linha. Sem linha marcada, compra a qualquer preço. Uma busca pode ter até 8 linhas de moedas.
 
 <a name="trade-groups"></a>
 
@@ -131,7 +143,7 @@ Packages conecta seu personagem pelo POEFixer. Você pode fechar o jogo, mas **o
 ### Entre na conta
 
 1. Pare as buscas ativas e abra **Configuração → Comércio**.
-2. Escolha **Pacotes (Snipe por pacotes)** como método de captura.
+2. Escolha **Pacotes (Snipe por pacotes)** como método de escaneamento.
 3. Preencha **E-mail da conta** e **Senha**. Use a mesma conta do jogo em que entrou no site de comércio.
 4. Ative **Lembrar neste computador** se quiser guardar os dados para usar depois.
 5. Pressione **Entrar**. Se solicitado, digite o código recebido por e-mail e pressione **Enviar**.
@@ -145,7 +157,7 @@ Só uma sessão do jogo pode usar a conta de cada vez. Antes de jogar nessa cont
 ### Mantenha o comércio funcionando
 
 - **Reconexão automática** pode entrar novamente após uma desconexão. Pedidos de código por e-mail ou seleção de personagem ainda precisam da sua atenção.
-- **Renovar a instância do esconderijo após o login** (em **Reconexão automática**, ativado por padrão): após cada login, o personagem passa uma vez para uma nova instância do próprio esconderijo antes de qualquer compra, então as compras começam de um servidor de jogo próximo ao gateway de login. Enquanto isso, as compras aguardam alguns segundos. Um personagem que entra fora do esconderijo fica onde está.
+- **Renovar a instância do esconderijo (após o login e a cada hora)** (em **Reconexão automática**, ativado por padrão): após cada login, o personagem passa uma vez para uma nova instância do próprio esconderijo antes de qualquer compra, então as compras começam de um servidor de jogo próximo ao gateway de login. Depois, a cada hora, enquanto o personagem espera no próprio esconderijo, ele passa de novo para uma nova cópia do esconderijo até que a cópia esteja em outro servidor de jogo (no máximo 10 tentativas). A renovação de hora em hora espera um momento tranquilo e nunca manda o personagem para casa por isso. Enquanto isso, as buscas ao vivo ficam pausadas e as compras aguardam alguns segundos. Um personagem que entra fora do esconderijo fica onde está.
 - **Ouro mínimo** para Packet Trade e desconecta a conta quando o ouro está baixo. Reponha o ouro do personagem antes de entrar novamente.
 - **Waiting for gold balance** significa que o POEFixer está aguardando o saldo atual. Espere terminar; isso não significa que o ouro está em zero.
 - **Auto-Stash** e reabastecimento de moedas funcionam sem a janela do jogo. Configure-os como explicado [acima](#auto-stash).
@@ -280,8 +292,6 @@ Cada recurso tem suas próprias opções. Sem uma tecla atribuída, ele apenas m
 
 Abra **Atalhos**, adicione um grupo e depois um atalho com suas ações. Escolha se ele executa uma vez, enquanto a tecla estiver pressionada ou como alternância. Teste uma ação simples antes de criar uma sequência maior.
 
-As opções de **Skills** acrescentam condições para usar habilidades, incluindo habilidades carregadas e penalidades no alvo.
-
 Padrões úteis:
 
 | Ação | Tecla |
@@ -309,19 +319,7 @@ Coloque alternativas no mesmo grupo. Todos os grupos ativados precisam ser atend
 
 Por exemplo, coloque Vida em um grupo e várias resistências aceitáveis em outro. O item precisa ter Vida e pelo menos uma dessas resistências.
 
-Salve configurações repetidas como modelos. **Fabricação personalizada** serve para sequências maiores: comece por um modelo, confira cada etapa e defina limites antes de executar.
-
-<a name="follow-bot"></a>
-<a name="14-follow-bot"></a>
-
-### Modo de acompanhamento: siga outro jogador
-
-1. Abra **Bot** e escolha um jogador próximo ou digite seu nome.
-2. Escolha a distância de acompanhamento.
-3. Defina a tecla de movimento para corresponder à usada no jogo.
-4. Pressione **Iniciar bot**.
-
-Esquiva, coleta de itens e saída de obstáculos são opções adicionais. Configure apenas se precisar. Atribua uma tecla de alternância para iniciar e parar o acompanhamento sem abrir o menu.
+Salve configurações repetidas como modelos.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>
@@ -405,7 +403,7 @@ GGPK Explorer e Example Plugin são ferramentas avançadas. Elas não são neces
 
 Use **Configuração → Configurações** para idioma, tema e tamanho da interface. Se houver várias instâncias do jogo abertas, **Seleção manual de processo** permite escolher a usada pelo POEFixer.
 
-Algumas opções de comércio ficam indisponíveis durante buscas ou compras. Pare essas atividades antes de mudar conta, liga, método de captura ou conexão de comércio.
+Algumas opções de comércio ficam indisponíveis durante buscas ou compras. Pare essas atividades antes de mudar conta, liga, método de escaneamento ou conexão de comércio.
 
 Quando houver atualização, clique no aviso de versão na barra superior. Pressione **Update**, aguarde o download e depois pressione **Launch New Version**. Siga as mensagens que pedirem uma atualização antes de continuar.
 

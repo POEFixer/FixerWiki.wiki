@@ -55,7 +55,7 @@ POEFixer の更新後は、**アシストインストール…** をもう一度
 4. ポップアップに **Host: connected** と表示されることを確認します。
 5. そのブラウザーで公式取引サイトを開き、取引に使うアカウントでログインします。
 
-**Memory** または **WGC** ではゲームを起動したままにします。[Packages](wiki_ja#packages) では POEFixer からログインするため、ゲームクライアントは閉じておけます。
+**Memory** ではゲームを起動したままにします。[Packages](wiki_ja#packages) では POEFixer からログインするため、ゲームクライアントは閉じておけます。
 
 <a id="3-use-it"></a>
 <a id="use"></a>

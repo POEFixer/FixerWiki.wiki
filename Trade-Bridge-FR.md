@@ -61,7 +61,7 @@ Après une mise à jour de POEFixer, cliquez de nouveau sur **Installation assis
 4. Vérifiez qu’elle indique **Host: connected**.
 5. Connectez-vous au site de commerce officiel dans ce navigateur avec le compte utilisé pour commercer.
 
-Avec **Memory** ou **WGC**, laissez le jeu ouvert. Avec [Packages](wiki_fr#packages), connectez-vous depuis POEFixer ; le client du jeu peut rester fermé.
+Avec **Memory**, laissez le jeu ouvert. Avec [Packages](wiki_fr#packages), connectez-vous depuis POEFixer ; le client du jeu peut rester fermé.
 
 <a id="3-use-it"></a>
 <a id="use"></a>

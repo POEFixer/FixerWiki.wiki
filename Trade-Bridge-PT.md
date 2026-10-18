@@ -56,7 +56,7 @@ Após atualizar o POEFixer, clique novamente em **Instalação assistida…**, c
 4. Confira se a janela mostra **Host: connected**.
 5. Entre no site oficial de comércio nesse navegador com a conta que usará para negociar.
 
-Para **Memory** ou **WGC**, mantenha o jogo aberto. Para [Packages](wiki_pt#packages), entre pelo POEFixer; o cliente do jogo pode ficar fechado.
+Para **Memory**, mantenha o jogo aberto. Para [Packages](wiki_pt#packages), entre pelo POEFixer; o cliente do jogo pode ficar fechado.
 
 <a id="3-use-it"></a>
 <a id="use"></a>

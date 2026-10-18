@@ -13,7 +13,7 @@ Elige lo que quieres hacer. No necesitas leer toda la guía.
 | Comerciar con el juego cerrado | [Packages](#packages) |
 | Comerciar con el ordenador apagado | [TradeNode](#tradenode) |
 | Ver mapas, rutas y recompensas | [Mapas y superposiciones](#maps) |
-| Configurar frascos, fabricación o seguimiento | [Automatización](#automation) |
+| Configurar frascos o fabricación | [Automatización](#automation) |
 | Seguir el botín, los precios y la XP | [Plugins](#plugins) |
 | Cambiar precios, idioma o avisos | [Ajustes](#settings) |
 | Resolver un problema | [Solución de problemas](#help) |
@@ -50,7 +50,7 @@ Antes de iniciar compras automáticas, abre **Atajos** y asigna una tecla para d
 
 Hay dos ajustes de comercio en **Configuración → Comercio**:
 
-- **Método de Captura / Escaneo** decide cómo se realizan las compras. Elige **Memoria (Modo Usuario)** para comerciar con PoE 2 abierto, o **Paquetes (Snipe por paquetes)** con el juego cerrado. **WGC** utiliza la imagen del juego y es una opción aparte de comercio mediante análisis de pantalla.
+- **Método de Escaneo** decide cómo se realizan las compras. Elige **Memoria (Modo Usuario)** para comerciar con PoE 2 abierto, o **Paquetes (Snipe por paquetes)** con el juego cerrado.
 - **Fuente de datos de comercio** conecta con la web de comercio. **Extensión del navegador** utiliza [Trade Bridge](Trade-Bridge-ES). **Integrado (tls-client)** utiliza [cookies de comercio](Trade-Cookies-ES).
 
 La opción **Agente TLS remoto** conecta con la web mediante un agente configurado por separado. No es el servicio TradeNode alojado.
@@ -76,7 +76,19 @@ Ambas opciones pueden comprar automáticamente una vez iniciadas. **Comprar TODO
 
 Detén una búsqueda con su botón de parada. Cada grupo tiene sus botones de inicio y parada; consulta [Grupos, orden, exportación e importación](#trade-groups). Detén las búsquedas en directo antes de usar Manual Buy y deja que termine antes de volver a iniciarlas.
 
-Abre los ajustes de una búsqueda para cambiar sus filtros de monedas y opciones de compra. Sus registros muestran sus resultados; el botón del portapapeles encima de las búsquedas abre el historial conjunto.
+Abre los ajustes de una búsqueda para cambiar sus [filtros de monedas](#currency-filters) y opciones de compra. Sus registros muestran sus resultados; el botón del portapapeles encima de las búsquedas abre el historial conjunto.
+
+<a name="currency-filters"></a>
+
+### Filtros de monedas
+
+El botón del engranaje de una búsqueda abre **Configuración de Búsqueda**. Sus **Filtros de Ganancia** tienen una fila por moneda:
+
+1. Haz clic en **Añadir moneda** y elige la moneda en la lista de la fila. La lista muestra todas las monedas en las que el juego pone precios, con su icono. No se ofrece una moneda que ya usa otra fila.
+2. Fija **Mín** y **Máx**: el precio más bajo y más alto que pagas en esa moneda. 0 significa sin límite.
+3. Marca **Aplicar** para usar la fila. El botón × quita la fila.
+
+Mientras haya alguna fila marcada, la búsqueda solo compra objetos con precio en una moneda marcada dentro del rango de esa fila. Sin filas marcadas, compra a cualquier precio. Una búsqueda puede tener hasta 8 filas de monedas.
 
 <a name="trade-groups"></a>
 
@@ -131,7 +143,7 @@ Packages conecta a tu personaje desde POEFixer. Puedes cerrar el juego, pero **P
 ### Iniciar sesión
 
 1. Detén las búsquedas activas y abre **Configuración → Comercio**.
-2. Selecciona **Paquetes (Snipe por paquetes)** como método de captura.
+2. Selecciona **Paquetes (Snipe por paquetes)** como método de escaneo.
 3. Introduce **Correo de la cuenta** y **Contraseña**. Usa la misma cuenta del juego que en la web de comercio.
 4. Elige **Recordar en este equipo** si quieres guardar los datos para utilizarlos después.
 5. Pulsa **Iniciar sesión**. Si se solicita, introduce el código recibido por correo y pulsa **Enviar**.
@@ -145,7 +157,7 @@ Solo una sesión del juego puede usar la cuenta a la vez. Antes de jugar con esa
 ### Mantener el comercio en marcha
 
 - **Reconexión automática** puede volver a iniciar sesión tras una desconexión. Una solicitud de código por correo o de elección de personaje sigue necesitando tu atención.
-- **Renovar la instancia del escondite tras iniciar sesión** (en **Reconexión automática**, activado por defecto): tras cada inicio de sesión, el personaje pasa una vez a una nueva instancia de su propio escondite antes de comprar nada, así que las compras empiezan desde un servidor de juego cercano al gateway de inicio de sesión. Mientras tanto, las compras esperan unos segundos. Un personaje que inicia sesión fuera de su escondite se queda donde está.
+- **Renovar la instancia del escondite (tras iniciar sesión y cada hora)** (en **Reconexión automática**, activado por defecto): tras cada inicio de sesión, el personaje pasa una vez a una nueva instancia de su propio escondite antes de comprar nada, así que las compras empiezan desde un servidor de juego cercano al gateway de inicio de sesión. Después, cada hora, mientras el personaje espera en su propio escondite, vuelve a pasar a una nueva copia del escondite hasta que la copia esté en otro servidor de juego (10 intentos como máximo). La renovación horaria espera a un momento tranquilo y nunca envía al personaje a casa para ello. Mientras tanto, las búsquedas en vivo se pausan y las compras esperan unos segundos. Un personaje que inicia sesión fuera de su escondite se queda donde está.
 - **Oro mínimo** detiene y desconecta Packet Trade cuando queda poco oro. Repón el oro del personaje antes de iniciar sesión de nuevo.
 - **Waiting for gold balance** significa que POEFixer espera el saldo actual. Deja que termine; no significa que tengas cero oro.
 - **Auto-Stash** y la reposición de monedas funcionan sin la ventana del juego. Configúralos como se explica [arriba](#auto-stash).
@@ -280,8 +292,6 @@ Cada recurso tiene sus propios ajustes. Sin una tecla asignada, solo se muestra 
 
 Abre **Atajos**, añade un grupo y después una tecla con sus acciones. Elige si se ejecuta una vez, mientras la mantienes pulsada o como interruptor. Prueba una acción sencilla antes de crear una secuencia larga.
 
-Las opciones **Skills** añaden condiciones para usar habilidades, incluidas las habilidades cargadas y los efectos negativos del objetivo.
-
 Valores predeterminados útiles:
 
 | Acción | Tecla |
@@ -309,19 +319,7 @@ Pon las alternativas en el mismo grupo. Todos los grupos activados deben cumplir
 
 Por ejemplo, pon Vida en un grupo y varias resistencias aceptables en otro. El objeto debe tener Vida y al menos una de esas resistencias.
 
-Guarda como plantillas las configuraciones que repitas. **Fabricación personalizada** sirve para secuencias más largas: empieza con una plantilla, revisa cada paso y establece límites antes de ejecutarla.
-
-<a name="follow-bot"></a>
-<a name="14-follow-bot"></a>
-
-### Modo de seguimiento: seguir a otro jugador
-
-1. Abre **Bot** y elige un jugador cercano o introduce su nombre.
-2. Elige la distancia a la que seguirlo.
-3. Configura la tecla de movimiento para que coincida con la del juego.
-4. Pulsa **Iniciar bot**.
-
-Esquivar, recoger objetos y salir de atascos son opciones. Configúralas solo si las necesitas. Asigna una tecla para activar y desactivar el seguimiento sin abrir el menú.
+Guarda como plantillas las configuraciones que repitas.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>
@@ -405,7 +403,7 @@ GGPK Explorer y Example Plugin son herramientas avanzadas. No hacen falta para l
 
 Usa **Configuración → Configuración** para el idioma, el tema y el tamaño de la interfaz. Si hay varias instancias del juego abiertas, **Selección manual de proceso** permite elegir la que usa POEFixer.
 
-Algunos ajustes de comercio no están disponibles mientras hay búsquedas o compras activas. Detenlas antes de cambiar la cuenta, la liga, el método de captura o la conexión de comercio.
+Algunos ajustes de comercio no están disponibles mientras hay búsquedas o compras activas. Detenlas antes de cambiar la cuenta, la liga, el método de escaneo o la conexión de comercio.
 
 Cuando haya una actualización, pulsa su aviso de versión en la barra superior. Pulsa **Update**, espera la descarga y después pulsa **Launch New Version**. Sigue cualquier mensaje que te pida actualizar antes de continuar.
 

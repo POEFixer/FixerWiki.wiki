@@ -55,7 +55,7 @@ After a POEFixer update, click **Assisted install…** again, copy the new **Fir
 4. Check that the popup says **Host: connected**.
 5. Sign in to the official trade site in that browser with the account you will trade on.
 
-For **Memory** or **WGC**, keep the game running. For [Packages](wiki_en#packages), sign in through POEFixer; the game client can stay closed.
+For **Memory**, keep the game running. For [Packages](wiki_en#packages), sign in through POEFixer; the game client can stay closed.
 
 <a id="3-use-it"></a>
 <a id="use"></a>
