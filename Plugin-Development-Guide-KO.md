@@ -243,6 +243,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### 지역 모드 (`GetAreaMods`)
+
+`GetAreaMods()`는 현재 맵의 지역 정보 패널 줄을 패널 순서대로 반환합니다. 맵 밖에서는 비어 있습니다. 모드는 `statId`(Stats.dat Id)로 매칭하세요: 이 문자열은 패치가 바뀌어도 그대로 유지되지만, `statRowIndex`(게임의 런타임 스탯 키, Stats.dat 행 + 1, `EnumerateSkillStats`와 같은 번호 체계)는 게임 패치가 Stats.dat에 행을 삽입할 때마다 바뀝니다.
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+설명이 두 줄인 모드는 같은 `statId`를 가진 두 개의 항목으로 전달됩니다. 텍스트와 Id는 호스트의 맵 모드 테이블의 같은 행에서 가져오므로 항상 일치합니다. Stats.dat에 행을 삽입하는 게임 패치 이후에는, 호스트가 그 패치에 맞게 업데이트되면 둘 다 올바른 값이 됩니다.
+
 ---
 
 ## 7. 컴포넌트 읽기
@@ -550,9 +565,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// 스탯 id로 키가 지정된 집계 스탯 — 예: 결계석의 아이템 희귀도 (8205),
-// 무리 크기 (8206), 몬스터 희귀도 (8207), 몬스터 효과도 (8208),
-// 결계석 드롭 확률 (8209).
+// 스탯 id로 키가 지정된 집계 스탯 — 예: 결계석의 아이템 희귀도 (8206),
+// 무리 크기 (8207), 몬스터 희귀도 (8208), 몬스터 효과도 (8209),
+// 결계석 드롭 확률 (8210).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // statId를 라벨로 직접 매핑하세요; 값은 부호 있는 백분율입니다
 }
@@ -715,6 +730,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### 생성된 방 (`GetAreaRooms`)
+
+지역은 방(`.arm` 파일)들로 조립됩니다. `GetAreaRooms()`는 현재 지역의 이름 있는 방을 각 방의 경계 및 중심과 함께 나열합니다. 이는 호스트의 내장 레이더가 방 타깃(`Resources/radar/room_targets.json`의 `RoomPattern`)을 매칭할 때 쓰는 것과 같은 목록입니다.
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- 그리드 셀은 `IsWalkable`, 보행 가능 그리드, 엔티티 그리드 위치의 단위입니다.
+- `GridX` / `GridY`는 레이더의 방 타깃이 시작하는 지점입니다. 레이더는 경로를 그리기 전에 이 지점을 보행 가능한 셀로 스냅합니다. 중심 자체는 보행 불가능할 수 있으므로, 그곳으로 경로를 찾기 전에 같은 방식으로 스냅하세요.
+- `IsWalkable(gx, gy)`는 `GetAreaRooms`가 있는 호스트(`Supported == true`)에서 패킹된 보행 가능 그리드를 올바르게 읽습니다. 구버전 호스트는 그 위치에서 잘못된 바이트를 읽습니다. 구버전 호스트도 지원해야 한다면 위에서 보인 것처럼 `GetWalkableGrid()`를 디코딩하세요.
+- `Matches(pattern)`은 레이더의 `RoomPattern` 규칙을 적용합니다: 이름 전체가 일치해야 하고, ASCII 대소문자는 무시되며, `*`는 임의 길이의 문자열과 일치하고, 다른 와일드카드는 없습니다. `"*Ritual*"`은 `.../Rooms/Ritual_02.arm`과 일치하지만 `"Ritual_02.arm"`은 일치하지 않습니다. 빈 패턴은 아무것과도 일치하지 않습니다.
+- 게임 밖, 로딩 중, 그리고 호스트가 아직 새 지역을 읽는 동안에는 `Ready == false`입니다: 이 지역의 방은 아직 알 수 없습니다. 이전 지역의 목록을 재사용하지 말고 이후 프레임에서 다시 요청하세요. 준비된 목록이 비어 있을 수도 있습니다. 구버전 호스트에서는 `Supported == false`입니다.
+- 리소스 경로가 없는 방은 나열되지 않습니다. 모든 맵에서 모든 리그 메커니즘이 별도의 방으로 존재하는 것은 아닙니다.
+
+`GetAreaRooms()`는 모든 방을 복사합니다(방 40개인 일반적인 지역에서 약 2 µs, 200개에서 약 10 µs). 목록이 바뀔 때만 복사하려면 마지막 결과를 보관하고 그 `Revision`을 `GetAreaRoomsRevision()`과 비교하세요. 0이 아닌 리비전은 게시된 목록 하나를 가리키며, 프로그램이 실행되는 동안 다른 목록에 다시 쓰이지 않습니다. 목록이 준비되지 않았을 때 리비전은 항상 0입니다.
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1194,6 +1242,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetGold()` | `int` | 캐릭터 골드 카운터(게임 밖에서는 `0`) |
 | `GetAreaId()` | `std::string` | 현재 존의 원시 WorldArea id(Sekhemas 층 번호를 담고 있음) |
 | `GetHiveblood(out)` | `bool` | Genesis 트리(Hiveblood) 리소스 → `out`; 구버전 호스트 / 게임 밖에서는 `false` |
+| `GetAreaMods()` | `std::vector<AreaMod>` | 현재 맵의 지역 정보 패널 줄, `{statRowIndex, value, text, statId}`; `statId`로 매칭 (Stats.dat Id, 구버전 호스트에서는 빈 값); §6 참고 |
 
 ### EntitiesService
 | 메서드 | 반환 | 목적 |
@@ -1243,7 +1292,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | 호스트 `.csd` 포매터를 통해 스탯 키 + 값(들)의 게임 내 스타일 텍스트로 변환; 설명이 로드되기 전까지는 빈 문자열 반환 |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 같은 텍스트를 게임 언어로 반환 (`"Korean"`, `"ru"`, ...), UTF-8; 선택적인 다섯 번째 인수 `bool* pending`은 해당 언어 로드 중에 설정됨 (나중에 다시 요청); 알 수 없는 언어 또는 347 이전 호스트에서는 빈 문자열 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 기본 방어 수치 (계산된 에너지 실드; 기본 Ward/Armour/Evasion); Armour 컴포넌트 없이는 `Valid` false; WorldItem 컨테이너 자동 해결 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8205 / 무리 크기 8206 / 몬스터 희귀도 8207 / 몬스터 효과도 8208 / 결계석 드롭 확률 8209); WorldItem 컨테이너 자동 해결 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8206 / 무리 크기 8207 / 몬스터 희귀도 8208 / 몬스터 효과도 8209 / 결계석 드롭 확률 8210); WorldItem 컨테이너 자동 해결 |
 
 ### UiService
 | 메서드 | 반환 | 목적 |
@@ -1275,10 +1324,13 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | 타일당 4비트 보행 가능 비트맵에 대한 RAII 핸들 |
 | `GetHeightGrid()` | `HeightGridHandle` | 타일별 지형 높이에 대한 RAII 핸들 |
-| `IsWalkable(gx, gy)` | `bool` | 단일 타일 판정 |
+| `IsWalkable(gx, gy)` | `bool` | 패킹된 보행 가능 그리드의 셀 하나; `GetAreaRooms`가 없는 호스트는 잘못된 바이트를 읽음 (그곳에서는 `GetWalkableGrid()`를 디코딩) |
 | `GetTerrainHeight(gx, gy)` | `float` | 월드 공간 Z 값 |
 | `GetWorldToGridConvertor()` | `float` | 월드 → 그리드 변환 계수 |
 | `EnumerateTgtLocations(cb)` | — | 현재 지역의 모든 TGT 인스턴스 방문 |
+| `GetAreaRooms()` | `AreaRooms` | 레이더가 매칭하는 그대로의 지역 생성 방: `.arm` 경로, 타일 경계, 그리드 중심; `{Supported, Ready, Revision, Rooms}`; §11 참고 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | 현재 방 목록의 리비전, 준비되지 않은 동안은 `0`; 0이 아닌 값은 다른 목록에 다시 쓰이지 않음; `GetAreaRooms()` 전에 하는 저렴한 확인 |
+| `AreaRoom::Matches(pattern)` | `bool` | 레이더의 `RoomPattern` 규칙: 이름 전체, ASCII 대소문자 무시, `*`만 지원 |
 
 ### MemoryService
 | 메서드 | 반환 | 목적 |

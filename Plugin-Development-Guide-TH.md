@@ -243,6 +243,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### Modifier ของพื้นที่ (`GetAreaMods`)
+
+`GetAreaMods()` คืนค่าบรรทัดต่าง ๆ ของแผงข้อมูลพื้นที่ของแผนที่ปัจจุบัน ตามลำดับในแผง และจะว่างเปล่าเมื่ออยู่นอกแผนที่ ให้จับคู่ modifier ด้วย `statId` ซึ่งเป็น Id ของมันใน Stats.dat: สตริงนี้คงเดิมจากแพตช์หนึ่งไปอีกแพตช์หนึ่ง ขณะที่ `statRowIndex` (คีย์สถิติที่เกมใช้ตอนรันไทม์ คือแถวใน Stats.dat + 1 ซึ่งเป็นการนับแบบเดียวกับที่ `EnumerateSkillStats` ใช้) จะเลื่อนไปทุกครั้งที่แพตช์ของเกมแทรกแถวใหม่ลงใน Stats.dat
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+Modifier ที่มีคำอธิบายสองบรรทัดจะมาเป็นสองรายการที่มี `statId` เดียวกัน ข้อความและ Id มาจากแถวเดียวกันในตาราง modifier ของแผนที่ของโฮสต์ ดังนั้นทั้งสองจึงตรงกันเสมอ หลังจากแพตช์ของเกมที่แทรกแถวใหม่ลงใน Stats.dat ทั้งสองจะถูกต้องเมื่อโฮสต์ได้รับการอัปเดตสำหรับแพตช์นั้นแล้ว
+
 ---
 
 ## 7. การอ่าน Component
@@ -550,9 +565,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// สถิติรวมที่ใช้ stat id เป็น key — เช่น Item Rarity ของ waystone (8205),
-// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
-// Waystone Drop Chance (8209)
+// สถิติรวมที่ใช้ stat id เป็น key — เช่น Item Rarity ของ waystone (8206),
+// Pack Size (8207), Monster Rarity (8208), Monster Effectiveness (8209),
+// Waystone Drop Chance (8210)
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // map statId -> label ด้วยตัวเอง; ค่าเป็น signed percentage
 }
@@ -715,6 +730,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### ห้องที่ถูกสร้างขึ้น (`GetAreaRooms`)
+
+พื้นที่หนึ่งประกอบขึ้นจากห้องต่าง ๆ (ไฟล์ `.arm`) `GetAreaRooms()` แสดงรายการห้องที่มีชื่อของพื้นที่ปัจจุบัน: เป็นรายการเดียวกับที่ radar ในตัวของโฮสต์ใช้จับคู่เป้าหมายห้องของมัน (`RoomPattern` ใน `Resources/radar/room_targets.json`) พร้อมขอบเขตและจุดศูนย์กลางของแต่ละห้อง
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- เซลล์ของ grid คือหน่วยของ `IsWalkable` ตาราง walkable และตำแหน่ง grid ของเอนทิตี
+- `GridX` / `GridY` คือจุดที่เป้าหมายห้องของ radar ใช้เป็นจุดเริ่มต้น ก่อนวาดเส้นทาง radar จะขยับจุดนี้ไปยังเซลล์ที่ walkable ส่วนจุดศูนย์กลางเองอาจไม่ walkable ดังนั้นให้ขยับแบบเดียวกันก่อนหาเส้นทางไปยังจุดนั้น
+- `IsWalkable(gx, gy)` อ่านตาราง walkable แบบอัดรวม (packed) ได้ถูกต้องบนโฮสต์ที่มี `GetAreaRooms` (`Supported == true`) โฮสต์รุ่นเก่าจะอ่านไบต์ผิดตัวในจุดนี้ หากคุณจำเป็นต้องรองรับโฮสต์เหล่านั้น ให้ถอดรหัส `GetWalkableGrid()` ตามที่แสดงไว้ด้านบน
+- `Matches(pattern)` ใช้กฎ `RoomPattern` ของ radar: ชื่อทั้งหมดต้องตรงกัน ไม่สนตัวพิมพ์เล็ก/ใหญ่ของ ASCII `*` ตรงกับลำดับอักขระใด ๆ และไม่มี wildcard อื่น `"*Ritual*"` ตรงกับ `.../Rooms/Ritual_02.arm` แต่ `"Ritual_02.arm"` ไม่ตรง pattern ที่ว่างเปล่าไม่ตรงกับอะไรเลย
+- `Ready == false` เมื่อไม่อยู่ในเกม ระหว่างการโหลด และขณะที่โฮสต์ยังอ่านพื้นที่ใหม่อยู่: ยังไม่ทราบห้องของพื้นที่นี้ อย่านำรายการของพื้นที่ก่อนหน้ามาใช้ซ้ำ ให้ถามใหม่ในเฟรมถัด ๆ ไป รายการที่พร้อมแล้วอาจว่างเปล่าได้ `Supported == false` บนโฮสต์รุ่นเก่า
+- ห้องที่ไม่มี resource path จะไม่ถูกแสดงในรายการ ไม่ใช่ทุกกลไกของลีกจะเป็นห้องของตัวเองในทุกแผนที่
+
+`GetAreaRooms()` คัดลอกทุกห้อง (ประมาณ 2 µs สำหรับพื้นที่ทั่วไปที่มี 40 ห้อง และประมาณ 10 µs สำหรับ 200 ห้อง) หากต้องการคัดลอกเฉพาะเมื่อรายการเปลี่ยน ให้เก็บผลลัพธ์ล่าสุดไว้ แล้วเปรียบเทียบ `Revision` ของผลลัพธ์นั้นกับ `GetAreaRoomsRevision()` revision ที่ไม่เป็นศูนย์จะระบุรายการที่เผยแพร่แล้วเพียงรายการเดียว และจะไม่ถูกนำกลับมาใช้กับรายการอื่นตลอดเวลาที่โปรแกรมทำงานอยู่ ส่วน revision จะเป็น 0 ทุกครั้งที่รายการยังไม่พร้อม
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1194,6 +1242,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetGold()` | `int` | ตัวนับทองของตัวละคร (`0` เมื่อไม่อยู่ในเกม) |
 | `GetAreaId()` | `std::string` | id ดิบของ WorldArea ของโซนปัจจุบัน (มีหมายเลขชั้นของ Sekhemas อยู่ด้วย) |
 | `GetHiveblood(out)` | `bool` | ทรัพยากรต้น Genesis (Hiveblood) → `out`; `false` บนโฮสต์รุ่นเก่า / ไม่อยู่ในเกม |
+| `GetAreaMods()` | `std::vector<AreaMod>` | บรรทัดในแผงข้อมูลพื้นที่ของแผนที่ปัจจุบัน `{statRowIndex, value, text, statId}`; จับคู่ด้วย `statId` (Id ใน Stats.dat ว่างบนโฮสต์รุ่นเก่า); ดู §6 |
 
 ### EntitiesService
 | Method | Returns | Purpose |
@@ -1243,7 +1292,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | ข้อความแบบในเกมสำหรับ stat key + ค่า ผ่าน formatter `.csd` ของโฮสต์; คืนค่าว่างจนกว่าคำอธิบายจะโหลด |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | ข้อความเดียวกันในภาษาของเกม (`"Korean"`, `"ru"`, ...) เป็น UTF-8; อาร์กิวเมนต์ตัวที่ 5 ที่ไม่บังคับ `bool* pending` จะถูกตั้งค่าระหว่างที่ภาษานั้นกำลังโหลด (ให้เรียกใหม่ภายหลัง); คืนค่าว่างเมื่อไม่รู้จักภาษา หรือบนโฮสต์ก่อน 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | ค่าป้องกันพื้นฐาน (Energy Shield ที่คำนวณแล้ว; Ward/Armour/Evasion พื้นฐาน); `Valid` เป็น false เมื่อไม่มี Armour component; resolve WorldItem container อัตโนมัติ |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` รวม (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); resolve WorldItem container อัตโนมัติ |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` รวม (waystone Item Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); resolve WorldItem container อัตโนมัติ |
 
 ### UiService
 | Method | Returns | Purpose |
@@ -1275,10 +1324,13 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | handle แบบ RAII ไปยัง bitmap walkable ที่ใช้ 4 บิตต่อ tile |
 | `GetHeightGrid()` | `HeightGridHandle` | handle แบบ RAII ไปยังความสูงภูมิประเทศต่อ tile |
-| `IsWalkable(gx, gy)` | `bool` | predicate สำหรับ tile เดียว |
+| `IsWalkable(gx, gy)` | `bool` | เซลล์เดียวของตาราง walkable แบบอัดรวม (packed); โฮสต์ที่ไม่มี `GetAreaRooms` จะอ่านไบต์ผิดตัว (บนโฮสต์เหล่านั้นให้ถอดรหัส `GetWalkableGrid()` แทน) |
 | `GetTerrainHeight(gx, gy)` | `float` | ค่า Z ในพิกัดโลก |
 | `GetWorldToGridConvertor()` | `float` | ตัวคูณแปลงจากโลก → grid |
 | `EnumerateTgtLocations(cb)` | — | เยี่ยมชมทุก instance ของ TGT ในพื้นที่ปัจจุบัน |
+| `GetAreaRooms()` | `AreaRooms` | ห้องที่ถูกสร้างขึ้นของพื้นที่ในรูปแบบที่ radar ใช้จับคู่: path `.arm`, ขอบเขตเป็น tile, จุดศูนย์กลางบน grid; `{Supported, Ready, Revision, Rooms}`; ดู §11 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | revision ของรายการห้องปัจจุบัน เป็น `0` ขณะที่ยังไม่พร้อม; ค่าที่ไม่เป็นศูนย์จะไม่ถูกนำกลับมาใช้กับรายการอื่น; การตรวจสอบราคาถูกก่อนเรียก `GetAreaRooms()` |
+| `AreaRoom::Matches(pattern)` | `bool` | กฎ `RoomPattern` ของ radar: ทั้งชื่อ ไม่สนตัวพิมพ์เล็ก/ใหญ่ของ ASCII รองรับเฉพาะ `*` |
 
 ### MemoryService
 | Method | Returns | Purpose |

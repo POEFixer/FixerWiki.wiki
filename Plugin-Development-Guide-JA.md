@@ -243,6 +243,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### エリアMod (`GetAreaMods`)
+
+`GetAreaMods()`は現在のマップのエリア情報パネルの行をパネル上の順序で返します。マップの外では空です。Modは`statId` (そのStats.datのId) でマッチさせてください: この文字列はパッチをまたいでも変わりませんが、`statRowIndex` (ゲームのランタイムstatキー、Stats.dat行 + 1、`EnumerateSkillStats`と同じ番号付け) はゲームパッチがStats.datに行を挿入するたびにずれます。
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+説明が2行にわたるModは、同じ`statId`を持つ2つのエントリとして届きます。テキストとIdはホストのマップModテーブルの同じ行から取得されるため、常に一致します。Stats.datに行を挿入するゲームパッチの後は、ホストがそのパッチに合わせて更新されれば、どちらも正しくなります。
+
 ---
 
 ## 7. コンポーネントの読み取り
@@ -550,9 +565,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// statIdをキーとした集計スタット — 例: ウェイストーンのItem Rarity (8205)、
-// Pack Size (8206)、Monster Rarity (8207)、Monster Effectiveness (8208)、
-// Waystone Drop Chance (8209)。
+// statIdをキーとした集計スタット — 例: ウェイストーンのItem Rarity (8206)、
+// Pack Size (8207)、Monster Rarity (8208)、Monster Effectiveness (8209)、
+// Waystone Drop Chance (8210)。
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // statIdを自分でラベルにマッピングする; 値は符号付きパーセント
 }
@@ -715,6 +730,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### 生成された部屋 (`GetAreaRooms`)
+
+エリアは部屋 (`.arm`ファイル) から組み立てられます。`GetAreaRooms()`は現在のエリアの名前付き部屋を、各部屋の範囲と中心とともに列挙します。これはホストのビルトインレーダーが部屋ターゲット (`Resources/radar/room_targets.json`の`RoomPattern`) を照合するのと同じリストです。
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- グリッドセルは`IsWalkable`、歩行可能グリッド、エンティティのグリッド位置で使われる単位です。
+- `GridX` / `GridY`はレーダーの部屋ターゲットの起点となる点です。レーダーはパスを描画する前にこの点を歩行可能なセルにスナップします。中心自体が歩行不可能な場合もあるため、そこへのパスを求める前に同じ方法でスナップしてください。
+- `IsWalkable(gx, gy)`は、`GetAreaRooms`を持つホスト (`Supported == true`) ではパックされた歩行可能グリッドを正しく読み取ります。旧ホストはそこで誤ったバイトを読み取ります。旧ホストもサポートする必要がある場合は、上で示したとおりに`GetWalkableGrid()`をデコードしてください。
+- `Matches(pattern)`はレーダーの`RoomPattern`ルールを適用します: 名前全体が一致する必要があり、ASCIIの大文字小文字は区別されず、`*`は任意の文字の並びに一致し、それ以外のワイルドカードはありません。`"*Ritual*"`は`.../Rooms/Ritual_02.arm`に一致しますが、`"Ritual_02.arm"`は一致しません。空のパターンは何にも一致しません。
+- ゲーム外、ロード中、そしてホストが新しいエリアをまだ読み取っている間は`Ready == false`です: このエリアの部屋はまだ分かっていません。前のエリアのリストを再利用せず、後のフレームで再度問い合わせてください。準備済みのリストが空のこともあります。旧ホストでは`Supported == false`です。
+- リソースパスを持たない部屋は列挙されません。すべてのマップで、すべてのリーグメカニクスがそれ自体の部屋になっているわけではありません。
+
+`GetAreaRooms()`はすべての部屋をコピーします (40部屋の一般的なエリアで約2 µs、200部屋で約10 µs)。リストが変わったときだけコピーするには、最後の結果を保持し、その`Revision`を`GetAreaRoomsRevision()`と比較してください。0以外のリビジョンは公開された1つのリストを指し、プログラムの実行中に別のリストに対して再び使われることはありません。リストの準備ができていないときは、リビジョンは常に0です。
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1194,6 +1242,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetGold()` | `int` | キャラクターのゴールドカウンター (ゲーム外では`0`) |
 | `GetAreaId()` | `std::string` | 現在のゾーンの生のWorldArea id (Sekhemasのフロア番号を含む) |
 | `GetHiveblood(out)` | `bool` | Genesisツリー (Hiveblood) リソース → `out`; 旧ホスト / ゲーム外では`false` |
+| `GetAreaMods()` | `std::vector<AreaMod>` | 現在のマップのエリア情報パネルの行、`{statRowIndex, value, text, statId}`; `statId`でマッチ (Stats.datのId、旧ホストでは空); §6参照 |
 
 ### EntitiesService
 | メソッド | 戻り値 | 用途 |
@@ -1244,7 +1293,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | ホストの`.csd`フォーマッタによるstatキー+値のゲーム内スタイルテキスト; descriptionがロードされるまでは空文字列 |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 同じテキストを指定したゲーム言語で返す (`"Korean"`、`"ru"`、...)、UTF-8; 省略可能な第5引数`bool* pending`はその言語のロード中に設定される (後で再度呼び出す); 不明な言語、または347より前のホストでは空文字列 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | ベース防御値 (計算済みEnergy Shield; ベースWard/Armour/Evasion); Armourコンポーネントがない場合は`Valid` false; WorldItemコンテナを自動解決 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 集計された`{statId, value}` (ウェイストーンのItem Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); WorldItemコンテナを自動解決 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 集計された`{statId, value}` (ウェイストーンのItem Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); WorldItemコンテナを自動解決 |
 
 ### UiService
 | メソッド | 戻り値 | 用途 |
@@ -1276,10 +1325,13 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | タイルあたり4ビット歩行可能ビットマップへのRAIIハンドル |
 | `GetHeightGrid()` | `HeightGridHandle` | タイルごとの地形高さへのRAIIハンドル |
-| `IsWalkable(gx, gy)` | `bool` | 単一タイル述語 |
+| `IsWalkable(gx, gy)` | `bool` | パックされた歩行可能グリッドの1セル; `GetAreaRooms`を持たないホストは誤ったバイトを読み取る (そこでは`GetWalkableGrid()`をデコード) |
 | `GetTerrainHeight(gx, gy)` | `float` | ワールド空間Z |
 | `GetWorldToGridConvertor()` | `float` | ワールド → グリッド変換係数 |
 | `EnumerateTgtLocations(cb)` | — | 現在のエリア内のすべてのTGTインスタンスを訪問 |
+| `GetAreaRooms()` | `AreaRooms` | レーダーが照合するのと同じ、エリアの生成された部屋: `.arm`パス、タイル範囲、グリッド中心; `{Supported, Ready, Revision, Rooms}`; §11参照 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | 現在の部屋リストのリビジョン、準備ができていない間は`0`; 0以外の値が別のリストに再利用されることはない; `GetAreaRooms()`の前の安価なチェック |
+| `AreaRoom::Matches(pattern)` | `bool` | レーダーの`RoomPattern`ルール: 名前全体、ASCIIの大文字小文字を無視、`*`のみ |
 
 ### MemoryService
 | メソッド | 戻り値 | 用途 |

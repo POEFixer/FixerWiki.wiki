@@ -243,6 +243,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### Modificadores de área (`GetAreaMods`)
+
+`GetAreaMods()` devuelve las líneas del panel de información del área del mapa actual, en el orden del panel; fuera de un mapa está vacía. Identifica un modificador por `statId`, su Id de Stats.dat: esa cadena se mantiene igual de un parche a otro, mientras que `statRowIndex` (la clave de stat en tiempo de ejecución del juego, fila de Stats.dat + 1, la numeración que usa `EnumerateSkillStats`) se desplaza cada vez que un parche del juego inserta filas en Stats.dat.
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+Un modificador cuya descripción tiene dos líneas llega como dos entradas con el mismo `statId`. El texto y el Id provienen de la misma fila de la tabla de modificadores de mapa del anfitrión, por lo que siempre concuerdan; tras un parche del juego que inserta filas en Stats.dat, ambos son correctos en cuanto el anfitrión se actualiza para ese parche.
+
 ---
 
 ## 7. Lectura de componentes
@@ -550,9 +565,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Estadísticas agregadas indexadas por id de stat — por ejemplo, Item Rarity (8205),
-// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
-// Waystone Drop Chance (8209) de una piedra guía.
+// Estadísticas agregadas indexadas por id de stat — por ejemplo, Item Rarity (8206),
+// Pack Size (8207), Monster Rarity (8208), Monster Effectiveness (8209),
+// Waystone Drop Chance (8210) de una piedra guía.
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // asigna statId -> etiqueta tú mismo; los valores son porcentajes con signo
 }
@@ -715,6 +730,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### Salas generadas (`GetAreaRooms`)
+
+Un área se compone de salas (archivos `.arm`). `GetAreaRooms()` enumera las salas con nombre del área actual: la misma lista con la que el radar integrado del anfitrión compara sus objetivos de sala (`RoomPattern` en `Resources/radar/room_targets.json`), con los límites y el centro de cada sala.
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- Las celdas de la rejilla son las unidades de `IsWalkable`, de la rejilla de caminabilidad y de las posiciones de las entidades en la rejilla.
+- `GridX` / `GridY` es el punto del que parten los objetivos de sala del radar. El radar lo ajusta a una celda caminable antes de trazar un camino; el centro en sí puede no ser caminable, así que ajústalo de la misma forma antes de calcular un camino hacia él.
+- `IsWalkable(gx, gy)` lee correctamente la rejilla de caminabilidad empaquetada en los anfitriones que tienen `GetAreaRooms` (`Supported == true`). Los anfitriones antiguos leen ahí el byte equivocado; si necesitas darles soporte, decodifica `GetWalkableGrid()` como se muestra arriba.
+- `Matches(pattern)` aplica la regla `RoomPattern` del radar: el nombre completo debe coincidir, se ignoran las mayúsculas y minúsculas ASCII, `*` coincide con cualquier secuencia de caracteres y no hay ningún otro comodín. `"*Ritual*"` coincide con `.../Rooms/Ritual_02.arm`; `"Ritual_02.arm"` no. Un patrón vacío no coincide con nada.
+- `Ready == false` fuera del juego, durante la carga y mientras el anfitrión todavía lee un área nueva: las salas de esta área aún no se conocen. No reutilices la lista del área anterior; vuelve a preguntar en un frame posterior. Una lista preparada puede estar vacía. `Supported == false` en un anfitrión antiguo.
+- Las salas sin ruta de recurso no se enumeran. No todas las mecánicas de liga son una sala propia en cada mapa.
+
+`GetAreaRooms()` copia todas las salas (unos 2 µs para un área típica de 40 salas, unos 10 µs para 200). Para copiar solo cuando la lista cambia, guarda el último resultado y compara su `Revision` con `GetAreaRoomsRevision()`. Una revisión distinta de cero identifica una única lista publicada y nunca vuelve a aparecer para otra lista mientras el programa se ejecuta; la revisión es 0 mientras la lista no esté preparada.
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1194,6 +1242,7 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `GetGold()` | `int` | Contador de oro del personaje (`0` cuando no estás en el juego) |
 | `GetAreaId()` | `std::string` | Id WorldArea en bruto de la zona actual (lleva el número de piso de las Sekhemas) |
 | `GetHiveblood(out)` | `bool` | Recurso del árbol Genesis (Hiveblood) → `out`; `false` en anfitriones antiguos / no en el juego |
+| `GetAreaMods()` | `std::vector<AreaMod>` | Líneas del panel de información del área del mapa actual, `{statRowIndex, value, text, statId}`; identifica por `statId` (Id de Stats.dat, vacío en anfitriones antiguos); ver §6 |
 
 ### EntitiesService
 | Método | Devuelve | Propósito |
@@ -1243,7 +1292,7 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `FormatStat(statKey, v0, v1)` | `std::string` | Texto al estilo del juego para una clave de stat + valor(es) mediante el formateador `.csd` del anfitrión; vacío hasta que carguen las descripciones |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | El mismo texto en un idioma del juego (`"Korean"`, `"ru"`, ...), UTF-8; el 5.º argumento opcional `bool* pending` se activa mientras ese idioma carga (vuelve a pedirlo más tarde); vacío con un idioma desconocido o en un anfitrión anterior a 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Valores defensivos base (Energy Shield calculado; Ward/Armour/Evasion base); `Valid` falso sin componente Armour; resuelve automáticamente contenedores WorldItem |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` agregados (piedra guía Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); resuelve automáticamente contenedores WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` agregados (piedra guía Item Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); resuelve automáticamente contenedores WorldItem |
 
 ### UiService
 | Método | Devuelve | Propósito |
@@ -1275,10 +1324,13 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | Handle RAII al mapa de bits de caminabilidad de 4 bits por tile |
 | `GetHeightGrid()` | `HeightGridHandle` | Handle RAII a las alturas de terreno por tile |
-| `IsWalkable(gx, gy)` | `bool` | Predicado de tile único |
+| `IsWalkable(gx, gy)` | `bool` | Una celda de la rejilla de caminabilidad empaquetada; los anfitriones sin `GetAreaRooms` leen el byte equivocado (decodifica `GetWalkableGrid()` en ellos) |
 | `GetTerrainHeight(gx, gy)` | `float` | Z en espacio del mundo |
 | `GetWorldToGridConvertor()` | `float` | Factor de conversión mundo → rejilla |
 | `EnumerateTgtLocations(cb)` | — | Visita cada instancia TGT en el área actual |
+| `GetAreaRooms()` | `AreaRooms` | Las salas generadas del área tal como las compara el radar: ruta `.arm`, límites en tiles, centro en la rejilla; `{Supported, Ready, Revision, Rooms}`; ver §11 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | Revisión de la lista de salas actual, `0` mientras no esté preparada; un valor distinto de cero nunca se reutiliza para otra lista; comprobación barata antes de `GetAreaRooms()` |
+| `AreaRoom::Matches(pattern)` | `bool` | La regla `RoomPattern` del radar: nombre completo, mayúsculas/minúsculas ASCII ignoradas, solo `*` |
 
 ### MemoryService
 | Método | Devuelve | Propósito |

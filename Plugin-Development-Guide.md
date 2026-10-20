@@ -245,6 +245,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### Area modifiers (`GetAreaMods`)
+
+`GetAreaMods()` returns the lines of the current map's area-info panel, in panel order; it is empty outside a map. Match a modifier on `statId`, its Stats.dat Id: that string stays the same from patch to patch, while `statRowIndex` (the game's runtime stat key, Stats.dat row + 1, the numbering `EnumerateSkillStats` uses) moves whenever a game patch inserts Stats.dat rows.
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+A modifier whose description has two lines arrives as two entries with the same `statId`. The text and the Id come from the same row of the host's map-modifier table, so they always agree; after a game patch that inserts Stats.dat rows, both are right once the host is updated for that patch.
+
 ---
 
 ## 7. Reading components
@@ -586,9 +601,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Aggregated stats keyed by stat id — e.g. a waystone's Item Rarity (8205),
-// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
-// Waystone Drop Chance (8209).
+// Aggregated stats keyed by stat id — e.g. a waystone's Item Rarity (8206),
+// Pack Size (8207), Monster Rarity (8208), Monster Effectiveness (8209),
+// Waystone Drop Chance (8210).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // map statId -> label yourself; values are signed percentages
 }
@@ -799,6 +814,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### Generated rooms (`GetAreaRooms`)
+
+An area is assembled from rooms (`.arm` files). `GetAreaRooms()` lists the current area's named rooms: the same list the host Radar matches its room targets (`RoomPattern` in `Resources/radar/room_targets.json`) against, with each room's bounds and centre.
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- Grid cells are the units of `IsWalkable`, the walkable grid and entity grid positions.
+- `GridX` / `GridY` is the point the Radar's room targets start from. The Radar snaps it to a walkable cell before it draws a path; the centre itself can be unwalkable, so snap it the same way before you path to it.
+- `IsWalkable(gx, gy)` reads the packed walkable grid correctly on hosts that have `GetAreaRooms` (`Supported == true`). Older hosts read the wrong byte there; if you must support them, decode `GetWalkableGrid()` as shown above.
+- `Matches(pattern)` applies the Radar's `RoomPattern` rule: the whole name must match, ASCII case is ignored, `*` matches any run of characters, and there is no other wildcard. `"*Ritual*"` matches `.../Rooms/Ritual_02.arm`; `"Ritual_02.arm"` does not. An empty pattern matches nothing.
+- `Ready == false` while not in game, during loading and while the host is still reading a new area: the rooms of this area are not known yet. Do not reuse the previous area's list; ask again on a later frame. A ready list can be empty. `Supported == false` on an older host.
+- Rooms without a resource path are not listed. Not every league mechanic is a room of its own on every map.
+
+`GetAreaRooms()` copies every room (about 2 µs for a typical area of 40 rooms, about 10 µs for 200). To copy only when the list changes, keep the last result and compare its `Revision` with `GetAreaRoomsRevision()`. A nonzero revision names one published list and never comes back for another list while the program runs; the revision is 0 whenever the list is not ready.
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1278,6 +1326,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `GetGold()` | `int` | Character gold counter (`0` when not in game) |
 | `GetAreaId()` | `std::string` | Raw WorldArea id of the current zone (carries the Sekhemas floor number) |
 | `GetHiveblood(out)` | `bool` | Genesis-tree (Hiveblood) resource → `out`; `false` on older hosts / not in game |
+| `GetAreaMods()` | `std::vector<AreaMod>` | Area-info panel lines of the current map, `{statRowIndex, value, text, statId}`; match on `statId` (Stats.dat Id, empty on older hosts); see §6 |
 
 ### EntitiesService
 | Method | Returns | Purpose |
@@ -1328,7 +1377,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `FormatStat(statKey, v0, v1)` | `std::string` | In-game-style text for a stat key + value(s) via the host `.csd` formatter; empty until descriptions load |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | The same text in a game language (`"Korean"`, `"ru"`, ...), UTF-8; optional 5th argument `bool* pending` is set while that language loads (ask again later); empty for an unknown language or on a host before 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Base defensive values (computed Energy Shield; base Ward/Armour/Evasion); `Valid` false without an Armour component; auto-resolves WorldItem containers |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregated `{statId, value}` (waystone Item Rarity 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); auto-resolves WorldItem containers |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregated `{statId, value}` (waystone Item Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); auto-resolves WorldItem containers |
 
 ### UiService
 | Method | Returns | Purpose |
@@ -1360,10 +1409,13 @@ One-line summary of every public method on every service. Use the prose sections
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | RAII handle to the 4-bit-per-tile walkable bitmap |
 | `GetHeightGrid()` | `HeightGridHandle` | RAII handle to the per-tile terrain heights |
-| `IsWalkable(gx, gy)` | `bool` | Single-tile predicate |
+| `IsWalkable(gx, gy)` | `bool` | One cell of the packed walkable grid; hosts without `GetAreaRooms` read the wrong byte (decode `GetWalkableGrid()` there) |
 | `GetTerrainHeight(gx, gy)` | `float` | World-space Z |
 | `GetWorldToGridConvertor()` | `float` | World → grid conversion factor |
 | `EnumerateTgtLocations(cb)` | — | Visit every TGT instance in the current area |
+| `GetAreaRooms()` | `AreaRooms` | The area's generated rooms as the Radar matches them: `.arm` path, tile bounds, grid centre; `{Supported, Ready, Revision, Rooms}`; see §11 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | Revision of the current room list, `0` while not ready; a nonzero value is never reused for another list; cheap check before `GetAreaRooms()` |
+| `AreaRoom::Matches(pattern)` | `bool` | The Radar's `RoomPattern` rule: whole name, ASCII case ignored, `*` only |
 
 ### MemoryService
 | Method | Returns | Purpose |

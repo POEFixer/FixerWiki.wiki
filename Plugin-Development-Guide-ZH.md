@@ -243,6 +243,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### 区域词缀（`GetAreaMods`）
+
+`GetAreaMods()` 按面板顺序返回当前地图区域信息面板中的各行；在地图之外为空。请按 `statId`（即其 Stats.dat Id）匹配词缀：该字符串在各补丁之间保持不变，而 `statRowIndex`（游戏的运行时属性键，Stats.dat 行 + 1，与 `EnumerateSkillStats` 使用的编号相同）每当游戏补丁在 Stats.dat 中插入行时都会变化。
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+描述有两行的词缀会以两个 `statId` 相同的条目出现。文本与 Id 来自宿主地图词缀表的同一行，因此二者始终一致；在插入了 Stats.dat 行的游戏补丁之后，只要宿主已针对该补丁完成更新，二者就都是正确的。
+
 ---
 
 ## 7. 读取组件
@@ -465,9 +480,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// 以属性 id 为键的聚合属性 —— 例如路径石的物品稀有度（8205）、
-// 怪物包大小（8206）、怪物稀有度（8207）、怪物效力（8208）、
-// 路径石掉落几率（8209）。
+// 以属性 id 为键的聚合属性 —— 例如路径石的物品稀有度（8206）、
+// 怪物包大小（8207）、怪物稀有度（8208）、怪物效力（8209）、
+// 路径石掉落几率（8210）。
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // 自行将 statId 映射到标签；数值为带符号的百分比
 }
@@ -715,6 +730,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### 生成的房间（`GetAreaRooms`）
+
+区域由房间（`.arm` 文件）拼装而成。`GetAreaRooms()` 列出当前区域中已命名的房间，并附带每个房间的边界和中心：这与宿主内置雷达用来匹配其房间目标（`Resources/radar/room_targets.json` 中的 `RoomPattern`）的列表相同。
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- 网格单元是 `IsWalkable`、可行走网格以及实体网格位置所使用的单位。
+- `GridX` / `GridY` 是雷达房间目标的起点。雷达在绘制路径之前会把它吸附到一个可行走的单元上；中心本身可能不可行走，因此在向它寻路之前，请以同样的方式进行吸附。
+- `IsWalkable(gx, gy)` 在具有 `GetAreaRooms` 的宿主上（`Supported == true`）能正确读取打包的可行走网格。旧版宿主在这里读取的是错误的字节；如果必须支持它们，请按上文所示解码 `GetWalkableGrid()`。
+- `Matches(pattern)` 应用雷达的 `RoomPattern` 规则：必须匹配整个名称，忽略 ASCII 大小写，`*` 匹配任意长度的字符序列，没有其他通配符。`"*Ritual*"` 匹配 `.../Rooms/Ritual_02.arm`；`"Ritual_02.arm"` 则不匹配。空模式不匹配任何内容。
+- 不在游戏中、加载期间以及宿主仍在读取新区域时，`Ready == false`：此区域的房间尚不可知。不要复用上一个区域的列表；请在之后的帧中再次请求。已就绪的列表也可能为空。在旧版宿主上 `Supported == false`。
+- 没有资源路径的房间不会被列出。并非每种联盟机制在每张地图上都是独立的房间。
+
+`GetAreaRooms()` 会复制每个房间（40 个房间的典型区域约 2 µs，200 个房间约 10 µs）。若只想在列表变化时复制，请保留上一次的结果，并将其 `Revision` 与 `GetAreaRoomsRevision()` 进行比较。非零修订号对应一个已发布的列表，在程序运行期间绝不会再用于另一个列表；只要列表尚未就绪，修订号就为 0。
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1193,6 +1241,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetGold()` | `int` | 角色金币计数器（不在游戏中时为 `0`） |
 | `GetAreaId()` | `std::string` | 当前区域的原始 WorldArea id（携带 Sekhemas 楼层编号） |
 | `GetHiveblood(out)` | `bool` | Genesis 树（Hiveblood）资源 → `out`；旧版宿主 / 不在游戏中时为 `false` |
+| `GetAreaMods()` | `std::vector<AreaMod>` | 当前地图区域信息面板的各行，`{statRowIndex, value, text, statId}`；按 `statId` 匹配（Stats.dat Id，旧版宿主上为空）；见§6 |
 
 ### EntitiesService
 | 方法 | 返回值 | 用途 |
@@ -1242,7 +1291,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | 通过宿主 `.csd` 格式化器将属性键 + 数值格式化为游戏内风格文本；描述数据加载完成前返回空字符串 |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 以指定游戏语言返回的同样文本（`"Korean"`、`"ru"`、...），UTF-8；可选的第 5 个参数 `bool* pending` 在该语言加载期间被置位（稍后再请求）；语言未知或宿主早于 347 时为空 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 基础防御数值（计算后的能量护盾；基础护灵/护甲/闪避）；无 Armour 组件时 `Valid` 为 false；自动解析 WorldItem 容器 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路径石物品稀有度 8205 / 怪物包大小 8206 / 怪物稀有度 8207 / 怪物效力 8208 / 路径石掉落几率 8209）；自动解析 WorldItem 容器 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路径石物品稀有度 8206 / 怪物包大小 8207 / 怪物稀有度 8208 / 怪物效力 8209 / 路径石掉落几率 8210）；自动解析 WorldItem 容器 |
 
 ### UiService
 | 方法 | 返回值 | 用途 |
@@ -1274,10 +1323,13 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | 每格 4 bit 的可行走位图 RAII 句柄 |
 | `GetHeightGrid()` | `HeightGridHandle` | 每格地形高度的 RAII 句柄 |
-| `IsWalkable(gx, gy)` | `bool` | 单格谓词 |
+| `IsWalkable(gx, gy)` | `bool` | 打包可行走网格中的一个单元；没有 `GetAreaRooms` 的宿主会读取错误的字节（在那里请解码 `GetWalkableGrid()`） |
 | `GetTerrainHeight(gx, gy)` | `float` | 世界空间 Z |
 | `GetWorldToGridConvertor()` | `float` | 世界 → 网格的转换系数 |
 | `EnumerateTgtLocations(cb)` | — | 遍历当前区域内每个 TGT 实例 |
+| `GetAreaRooms()` | `AreaRooms` | 与雷达匹配时相同的区域生成房间：`.arm` 路径、图块边界、网格中心；`{Supported, Ready, Revision, Rooms}`；见§11 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | 当前房间列表的修订号，未就绪时为 `0`；非零值绝不会被另一个列表复用；调用 `GetAreaRooms()` 前的廉价检查 |
+| `AreaRoom::Matches(pattern)` | `bool` | 雷达的 `RoomPattern` 规则：整个名称、忽略 ASCII 大小写、仅支持 `*` |
 
 ### MemoryService
 | 方法 | 返回值 | 用途 |

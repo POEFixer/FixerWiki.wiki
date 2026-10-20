@@ -243,6 +243,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### Gebietsmodifikatoren (`GetAreaMods`)
+
+`GetAreaMods()` liefert die Zeilen des Gebietsinfo-Panels der aktuellen Karte in Panel-Reihenfolge; außerhalb einer Karte ist die Liste leer. Gleichen Sie einen Modifikator über `statId` ab, seine Stats.dat-Id: Dieser String bleibt von Patch zu Patch gleich, während sich `statRowIndex` (der Laufzeit-Stat-Schlüssel des Spiels, Stats.dat-Zeile + 1, dieselbe Nummerierung wie bei `EnumerateSkillStats`) verschiebt, sobald ein Spiel-Patch Zeilen in Stats.dat einfügt.
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+Ein Modifikator, dessen Beschreibung zwei Zeilen hat, kommt als zwei Einträge mit derselben `statId` an. Text und Id stammen aus derselben Zeile der Kartenmodifikator-Tabelle des Hosts und stimmen daher immer überein; nach einem Spiel-Patch, der Zeilen in Stats.dat einfügt, sind beide korrekt, sobald der Host für diesen Patch aktualisiert ist.
+
 ---
 
 ## 7. Komponenten lesen
@@ -550,9 +565,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Aggregierte Stats nach Stat-ID — z. B. Item-Seltenheit eines Wegsteins (8205),
-// Packungsgröße (8206), Monster-Seltenheit (8207), Monster-Effektivität (8208),
-// Wegstein-Dropp-Chance (8209).
+// Aggregierte Stats nach Stat-ID — z. B. Item-Seltenheit eines Wegsteins (8206),
+// Packungsgröße (8207), Monster-Seltenheit (8208), Monster-Effektivität (8209),
+// Wegstein-Dropp-Chance (8210).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // statId selbst einer Beschriftung zuordnen; Werte sind vorzeichenbehaftete Prozentwerte
 }
@@ -715,6 +730,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### Generierte Räume (`GetAreaRooms`)
+
+Ein Gebiet wird aus Räumen (`.arm`-Dateien) zusammengesetzt. `GetAreaRooms()` listet die benannten Räume des aktuellen Gebiets auf – dieselbe Liste, gegen die das eingebaute Radar des Hosts seine Raumziele (`RoomPattern` in `Resources/radar/room_targets.json`) abgleicht –, mit den Grenzen und dem Mittelpunkt jedes Raums.
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- Grid-Zellen sind die Einheiten von `IsWalkable`, des begehbaren Grids und der Grid-Positionen von Entities.
+- `GridX` / `GridY` ist der Punkt, von dem die Raumziele des Radars ausgehen. Das Radar rastet ihn auf eine begehbare Zelle ein, bevor es einen Pfad zeichnet; der Mittelpunkt selbst kann unbegehbar sein, rasten Sie ihn daher auf dieselbe Weise ein, bevor Sie einen Pfad dorthin suchen.
+- `IsWalkable(gx, gy)` liest das gepackte begehbare Grid auf Hosts, die `GetAreaRooms` haben (`Supported == true`), korrekt. Ältere Hosts lesen dort das falsche Byte; wenn Sie diese unterstützen müssen, dekodieren Sie `GetWalkableGrid()` wie oben gezeigt.
+- `Matches(pattern)` wendet die `RoomPattern`-Regel des Radars an: Der ganze Name muss passen, die ASCII-Groß-/Kleinschreibung wird ignoriert, `*` passt auf eine beliebige Zeichenfolge, und es gibt keinen weiteren Platzhalter. `"*Ritual*"` passt auf `.../Rooms/Ritual_02.arm`; `"Ritual_02.arm"` nicht. Ein leeres Muster passt auf nichts.
+- `Ready == false` außerhalb des Spiels, während des Ladens und solange der Host ein neues Gebiet noch einliest: Die Räume dieses Gebiets sind noch nicht bekannt. Verwenden Sie die Liste des vorherigen Gebiets nicht weiter; fragen Sie in einem späteren Frame erneut. Eine bereite Liste kann leer sein. `Supported == false` auf einem älteren Host.
+- Räume ohne Ressourcenpfad werden nicht aufgeführt. Nicht jede Liga-Mechanik ist auf jeder Karte ein eigener Raum.
+
+`GetAreaRooms()` kopiert jeden Raum (etwa 2 µs für ein typisches Gebiet mit 40 Räumen, etwa 10 µs für 200). Um nur dann zu kopieren, wenn sich die Liste ändert, behalten Sie das letzte Ergebnis und vergleichen dessen `Revision` mit `GetAreaRoomsRevision()`. Eine Revision ungleich null bezeichnet genau eine veröffentlichte Liste und kehrt, solange das Programm läuft, nie für eine andere Liste zurück; die Revision ist immer dann 0, wenn die Liste nicht bereit ist.
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1194,6 +1242,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `GetGold()` | `int` | Gold-Zähler des Charakters (`0`, wenn nicht im Spiel) |
 | `GetAreaId()` | `std::string` | Rohe WorldArea-Id der aktuellen Zone (trägt die Sekhemas-Etagennummer) |
 | `GetHiveblood(out)` | `bool` | Genesis-Baum-Ressource (Hiveblood) → `out`; `false` auf älteren Hosts / nicht im Spiel |
+| `GetAreaMods()` | `std::vector<AreaMod>` | Zeilen des Gebietsinfo-Panels der aktuellen Karte, `{statRowIndex, value, text, statId}`; Abgleich über `statId` (Stats.dat-Id, leer auf älteren Hosts); siehe §6 |
 
 ### EntitiesService
 | Methode | Liefert | Zweck |
@@ -1243,7 +1292,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `FormatStat(statKey, v0, v1)` | `std::string` | Mod-Text im Spielstil für einen Stat-Schlüssel + Wert(e) via den Host-`.csd`-Formatierer; leer, bis die Beschreibungen geladen sind |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Derselbe Text in einer Spielsprache (`"Korean"`, `"ru"`, ...), UTF-8; das optionale 5. Argument `bool* pending` wird gesetzt, solange diese Sprache lädt (später erneut anfragen); leer bei unbekannter Sprache oder auf einem Host vor 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Defensive Basiswerte (berechnetes Energy Shield; Basis-Ward/Armour/Evasion); `Valid` false ohne Armour-Komponente; löst WorldItem-Container automatisch auf |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregierte `{statId, value}`-Paare (Wegstein-Item-Seltenheit 8205 / Packungsgröße 8206 / Monster-Seltenheit 8207 / Monster-Effektivität 8208 / Wegstein-Dropp-Chance 8209); löst WorldItem-Container automatisch auf |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregierte `{statId, value}`-Paare (Wegstein-Item-Seltenheit 8206 / Packungsgröße 8207 / Monster-Seltenheit 8208 / Monster-Effektivität 8209 / Wegstein-Dropp-Chance 8210); löst WorldItem-Container automatisch auf |
 
 ### UiService
 | Methode | Liefert | Zweck |
@@ -1275,10 +1324,13 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | RAII-Handle auf die 4-Bit-pro-Kachel-Begehbarkeits-Bitmap |
 | `GetHeightGrid()` | `HeightGridHandle` | RAII-Handle auf die Terrain-Höhen pro Kachel |
-| `IsWalkable(gx, gy)` | `bool` | Einzelkachel-Prädikat |
+| `IsWalkable(gx, gy)` | `bool` | Eine Zelle des gepackten begehbaren Grids; Hosts ohne `GetAreaRooms` lesen das falsche Byte (dort `GetWalkableGrid()` dekodieren) |
 | `GetTerrainHeight(gx, gy)` | `float` | Z-Wert im Weltraum |
 | `GetWorldToGridConvertor()` | `float` | Umrechnungsfaktor Welt → Grid |
 | `EnumerateTgtLocations(cb)` | — | Jede TGT-Instanz im aktuellen Gebiet besuchen |
+| `GetAreaRooms()` | `AreaRooms` | Die generierten Räume des Gebiets, wie das Radar sie abgleicht: `.arm`-Pfad, Grenzen in Kacheln, Mittelpunkt im Grid; `{Supported, Ready, Revision, Rooms}`; siehe §11 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | Revision der aktuellen Raumliste, `0`, solange sie nicht bereit ist; ein Wert ungleich null wird nie für eine andere Liste wiederverwendet; günstige Prüfung vor `GetAreaRooms()` |
+| `AreaRoom::Matches(pattern)` | `bool` | Die `RoomPattern`-Regel des Radars: ganzer Name, ASCII-Groß-/Kleinschreibung ignoriert, nur `*` |
 
 ### MemoryService
 | Methode | Liefert | Zweck |

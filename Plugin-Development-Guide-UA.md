@@ -243,6 +243,21 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
+### Модифікатори локації (`GetAreaMods`)
+
+`GetAreaMods()` повертає рядки панелі інформації про локацію поточної мапи в порядку панелі; поза мапою список порожній. Зіставляйте модифікатор за `statId` — Id стата зі Stats.dat: цей рядок не змінюється від патча до патча, а `statRowIndex` (рантайм-ключ стата гри, рядок Stats.dat + 1, та сама нумерація, що й у `EnumerateSkillStats`) зсувається щоразу, коли патч гри додає рядки до Stats.dat.
+
+```cpp
+for (const auto& mod : ctx()->Game.GetAreaMods()) {
+    // mod.text   "27% increased Rarity of Items found in this Area"
+    // mod.statId "map_item_drop_rarity_+%"  (empty on an older host)
+    // mod.value  27 (raw final value)
+    if (mod.statId == "map_item_drop_rarity_+%") { /* ... */ }
+}
+```
+
+Модифікатор, опис якого займає два рядки, надходить двома записами з однаковим `statId`. Текст і Id беруться з одного й того самого рядка таблиці модифікаторів мапи хоста, тому завжди узгоджені; після патча гри, що додав рядки до Stats.dat, обидва правильні, щойно хост оновлено під цей патч.
+
 ---
 
 ## 7. Читання компонентів
@@ -550,9 +565,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Агреговані статистики за ключем stat id — наприклад, Item Rarity вейстона (8205),
-// Pack Size (8206), Monster Rarity (8207), Monster Effectiveness (8208),
-// Waystone Drop Chance (8209).
+// Агреговані статистики за ключем stat id — наприклад, Item Rarity вейстона (8206),
+// Pack Size (8207), Monster Rarity (8208), Monster Effectiveness (8209),
+// Waystone Drop Chance (8210).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // відобразіть statId -> мітку самостійно; значення є знаковими відсотками
 }
@@ -715,6 +730,39 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
     // loc.Path, loc.TileX, loc.TileY, loc.X, loc.Y
     return true;  // continue
 });
+```
+
+### Згенеровані кімнати (`GetAreaRooms`)
+
+Локація збирається з кімнат (файли `.arm`). `GetAreaRooms()` перелічує іменовані кімнати поточної локації — той самий список, з яким вбудований радар хоста зіставляє свої цілі-кімнати (`RoomPattern` у `Resources/radar/room_targets.json`), — з межами й центром кожної кімнати.
+
+```cpp
+auto rooms = ctx()->Terrain.GetAreaRooms();
+if (rooms.Ready) {
+    for (const auto& room : rooms.Rooms) {
+        // room.Name   "Metadata/Terrain/Gallows/Act1/1_11/Rooms/Ritual_02.arm"
+        // room.GridX, room.GridY      centre in grid cells
+        // room.MinTileX .. MaxTileX,  bounds in tiles; one tile = 23 grid cells,
+        // room.MinTileY .. MaxTileY   so the room covers MinTile * 23 .. MaxTile * 23
+        // room.GraphIndex, room.RoomIndex
+        if (room.Matches("*Ritual*")) { /* the Radar's pattern rule */ }
+    }
+}
+```
+
+- Клітинки сітки — це одиниці `IsWalkable`, сітки прохідності та сіткових позицій сутностей.
+- `GridX` / `GridY` — точка, від якої відштовхуються цілі-кімнати радара. Перед побудовою шляху радар прив'язує її до прохідної клітинки; сам центр може бути непрохідним, тому прив'яжіть його так само, перш ніж будувати до нього шлях.
+- `IsWalkable(gx, gy)` правильно читає упаковану сітку прохідності на хостах, де є `GetAreaRooms` (`Supported == true`). Старіші хости читають у ньому не той байт; якщо потрібно їх підтримувати, розкодовуйте `GetWalkableGrid()`, як показано вище.
+- `Matches(pattern)` застосовує правило `RoomPattern` радара: збігатися має все ім'я цілком, регістр ASCII не враховується, `*` відповідає будь-якій послідовності символів, інших символів підстановки немає. `"*Ritual*"` збігається з `.../Rooms/Ritual_02.arm`, а `"Ritual_02.arm"` — ні. Порожній шаблон не збігається ні з чим.
+- `Ready == false` поза грою, під час завантаження і поки хост ще читає нову локацію: кімнати цієї локації поки невідомі. Не використовуйте список попередньої локації; запитайте знову в одному з наступних кадрів. Готовий список може бути порожнім. `Supported == false` на старішому хості.
+- Кімнати без шляху до ресурсу до списку не потрапляють. Не кожна лігова механіка на кожній мапі є окремою кімнатою.
+
+`GetAreaRooms()` копіює всі кімнати (близько 2 µs для типової локації з 40 кімнат, близько 10 µs для 200). Щоб копіювати лише тоді, коли список змінюється, зберігайте останній результат і порівнюйте його `Revision` з `GetAreaRoomsRevision()`. Ненульова ревізія позначає один опублікований список і ніколи не повторюється для іншого списку, поки програма працює; поки список не готовий, ревізія дорівнює 0.
+
+```cpp
+// PluginSDK::AreaRooms m_rooms;  (a plugin member)
+if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revision)
+    m_rooms = ctx()->Terrain.GetAreaRooms();   // Ready, Revision, Rooms
 ```
 
 ---
@@ -1194,6 +1242,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetGold()` | `int` | Лічильник золота персонажа (`0`, коли не в грі) |
 | `GetAreaId()` | `std::string` | Сирий id WorldArea поточної зони (несе номер поверху Sekhemas) |
 | `GetHiveblood(out)` | `bool` | Ресурс Genesis-дерева (Hiveblood) → `out`; `false` на старіших хостах / не в грі |
+| `GetAreaMods()` | `std::vector<AreaMod>` | Рядки панелі інформації про локацію поточної мапи, `{statRowIndex, value, text, statId}`; зіставляйте за `statId` (Id зі Stats.dat, порожній на старіших хостах); див. §6 |
 
 ### EntitiesService
 | Метод | Повертає | Призначення |
@@ -1244,7 +1293,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | Текст у стилі гри для ключа статистики + значення через форматувальник `.csd` хоста; порожній, поки описи не завантажено |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Той самий текст мовою гри (`"Korean"`, `"ru"`, ...), UTF-8; необов'язковий 5-й аргумент `bool* pending` встановлюється, поки ця мова завантажується (запитайте пізніше); порожній для невідомої мови або на хості до 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Базові захисні значення (обчислений Energy Shield; базові Ward/Armour/Evasion); `Valid` false без компонента Armour; автоматично розв'язує контейнери WorldItem |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агреговані `{statId, value}` (Item Rarity вейстона 8205 / Pack Size 8206 / Monster Rarity 8207 / Monster Effectiveness 8208 / Waystone Drop Chance 8209); автоматично розв'язує контейнери WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агреговані `{statId, value}` (Item Rarity вейстона 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); автоматично розв'язує контейнери WorldItem |
 
 ### UiService
 | Метод | Повертає | Призначення |
@@ -1276,10 +1325,13 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `GetWalkableGrid()` | `WalkableGridHandle` | RAII-хендл до бітмапу прохідності 4 біти/тайл |
 | `GetHeightGrid()` | `HeightGridHandle` | RAII-хендл до висот рельєфу по тайлах |
-| `IsWalkable(gx, gy)` | `bool` | Предикат для одного тайла |
+| `IsWalkable(gx, gy)` | `bool` | Одна клітинка упакованої сітки прохідності; хости без `GetAreaRooms` читають не той байт (там розкодовуйте `GetWalkableGrid()`) |
 | `GetTerrainHeight(gx, gy)` | `float` | Z у світовому просторі |
 | `GetWorldToGridConvertor()` | `float` | Коефіцієнт перетворення world → grid |
 | `EnumerateTgtLocations(cb)` | — | Відвідати кожен TGT-екземпляр у поточній локації |
+| `GetAreaRooms()` | `AreaRooms` | Згенеровані кімнати локації в тому вигляді, в якому їх зіставляє радар: шлях `.arm`, межі в тайлах, центр на сітці; `{Supported, Ready, Revision, Rooms}`; див. §11 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | Ревізія поточного списку кімнат, `0`, поки він не готовий; ненульове значення ніколи не використовується повторно для іншого списку; дешева перевірка перед `GetAreaRooms()` |
+| `AreaRoom::Matches(pattern)` | `bool` | Правило `RoomPattern` радара: ім'я цілком, регістр ASCII не враховується, лише `*` |
 
 ### MemoryService
 | Метод | Повертає | Призначення |
