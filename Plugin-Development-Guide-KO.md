@@ -133,7 +133,7 @@ if (ctx()->ImGuiContext)
 | `void DrawSettings()` | 플러그인 설정 패널이 열려 있는 동안 매 프레임 | 설정용 ImGui 컨트롤 |
 | `void DrawUI()` | 플러그인이 활성화된 동안 매 프레임 | ImGui 오버레이 그리기 (게임 오버레이용으로는 `ImGui::GetBackgroundDrawList()` 사용) |
 | `bool WantsOverlay() const` | 매 프레임 폴링 | 호스트가 오버레이(클릭-스루) 모드이길 원하면 `true` 반환 |
-| `void SaveSettings()` | 주기적(~5초) 및 비활성화 시 | 설정을 디스크에 영구 저장 |
+| `void SaveSettings()` | 60초마다(호스트 자동 저장), 비활성화 시 및 호스트 종료 시 | 설정을 디스크에 영구 저장 |
 | `void OnDisable()` | 사용자가 비활성화하거나 호스트 종료 시 | 리소스 해제, 이벤트 구독 해제 |
 
 `GetName`만 필수이며, 나머지는 안전한 기본값이 있습니다.
@@ -232,14 +232,16 @@ if (snap.IsTown || snap.IsHideout) return;  // safe area
 
 ```cpp
 if (ctx()->Game.IsInGame())       { ... }
-if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsForeground())   { ... }   // the game OR the POEFixer overlay window has focus
 if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
-if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+if (ctx()->Game.IsMenuVisible())  { ... }   // POEFixer's own menu is shown (not a game panel)
 auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
 ```
+
+`IsForeground()`는 POEFixer 오버레이 자체가 포커스를 가진 동안에도 true입니다. 게임에 입력을 보내는 플러그인은 `GetForegroundWindow() == ctx()->Game.GetGameWindow()`도 함께 요구해야 합니다. 게임의 ESC 메뉴는 `snap.IsPaused` / `GameState::Escape`입니다.
 
 `GetHiveblood`는 Genesis 트리(Hiveblood) 리소스 카운터를 읽습니다 — `GameService`를 통해 라우팅되는 host-tail 읽기입니다(`GetGold` / `GetAreaId`와 같은 계열):
 
@@ -266,6 +268,54 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 ```
 
 설명이 두 줄인 모드는 같은 `statId`를 가진 두 개의 항목으로 전달됩니다. 텍스트와 Id는 호스트의 맵 모드 테이블의 같은 행에서 가져오므로 항상 일치합니다. Stats.dat에 행을 삽입하는 게임 패치 이후에는, 호스트가 그 패치에 맞게 업데이트되면 둘 다 올바른 값이 됩니다.
+
+### 호스트 자동화 잠금 (`IsHostAutomationActive`)
+
+`IsHostAutomationActive()`는 호스트의 자동화 잠금이 유지되는 동안 `true`입니다: 호스트 자동화가 게임 입력을 제어하고 있으며, 그동안 호스트는 플러그인 인벤토리 스캔(`Inventory.Scan`)을 건너뜁니다. 자체 입력(클릭, 키)을 보내는 플러그인은 이 값이 `true`인 동안 아무것도 하지 말고 기다려야 합니다. desktop 365보다 오래된 호스트에서는 `HasHostAutomationFlag()`가 `false`이며, 이때 `IsHostAutomationActive()`는 항상 `false`를 반환합니다. 현재 이 잠금을 유지하는 것은 호스트의 제작 자동화입니다.
+
+```cpp
+if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
+```
+
+### 보관함 오브젝트 (`EnumerateStashObjects`)
+
+보관함과 길드 보관함 오브젝트는 `Snapshot.Entities`에서 자주 빠져 있습니다: 게임이 그중 다수를 유효하지 않은 것으로 표시하고, 엔티티 목록은 그것들을 제외하기 때문입니다. 호스트는 자체 보관함 이동을 위해 별도의 보관함 오브젝트 목록을 유지하며, 플러그인 중 하나라도 `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)`(§13)로 요청하는 동안 이를 플러그인에 제공합니다:
+
+```cpp
+ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects);   // e.g. on entering a town / hideout
+// ... a host tick later:
+if (auto objects = ctx()->Game.EnumerateStashObjects()) {
+    for (const auto& o : *objects) {
+        // o.Domain (StashDomain::Own / Guild), o.Rank (2 = the unskinned Stash / GuildStash,
+        // 1 = a skin, an affinity or a pet stash), o.GridX / o.GridY, o.WorldX/Y/Z,
+        // o.EntityId, o.EntityAddress, o.Path
+    }
+}
+ctx()->Overlay.SetEntityScanFlags(0);   // when you no longer need it
+```
+
+오브젝트는 rank 2가 먼저 오므로, 도메인의 첫 번째 오브젝트가 곧 호스트 자체 보관함 이동이 선택할 오브젝트입니다. `std::nullopt`는 "사용할 수 없음"을 뜻합니다: 아무도 목록을 요청하지 않았거나, 호스트가 아직 목록을 만들지 않았거나(요청 후 첫 호스트 틱, 로딩 중, 게임 밖), 호스트가 desktop 365보다 오래된 경우입니다(`HasStashObjects()`가 false). 빈 벡터는 실제 응답입니다: 이 지역에는 보관함 오브젝트가 없습니다. 위치를 알 수 없는 오브젝트는 제외됩니다.
+
+### 보관함 탭 (`EnumerateStashTabs`)
+
+`EnumerateStashTabs(domain)`는 도메인(`StashDomain::Own` 또는 `StashDomain::Guild`)의 **열려 있는** 보관함 패널의 탭을 탭 목록 순서대로, 사용자가 지정한 탭 이름과 클라이언트 픽셀 단위의 클릭 사각형(`ComputeScreenRect`가 사용하는 좌표)과 함께 나열합니다:
+
+```cpp
+auto list = ctx()->Game.EnumerateStashTabs(PluginSDK::StashDomain::Own);
+if (list.IsOpen()) {
+    for (const auto& tab : list.Tabs) {
+        if (tab.Name == "Dump" && tab.OnScreen) {
+            // click (tab.CenterX(), tab.CenterY()), converted with ClientToScreen
+        }
+        // tab.IsActive: 1 selected, 0 not, -1 the host cannot tell
+    }
+}
+```
+
+- `Status`: `>= 0`이면 패널이 열려 있음(탭 개수); `-1`이면 해당 패널이 열려 있지 않음(또는 게임 밖); `-2`이면 도메인이 지원되지 않음(desktop 365보다 오래된 호스트에서도 마찬가지이며, 이때 `Supported`는 false).
+- `OnScreen`은 사각형이 표시되어 있고 그 중심이 화면 안에 있다는 뜻입니다. 탭 목록은 호스트가 읽을 수 있으면 패널의 탭 드롭다운에서, 그렇지 않으면 버튼 스트립에서 가져옵니다. 목록 항목이 숨겨진 탭(접힌 목록)은 보이는 스트립 버튼이 있으면 그 사각형을 사용합니다. 아무도 볼 수 없는 탭은 호스트가 계산한 사각형과 함께 `OnScreen == false`를 보고합니다.
+- `Toggle`은 접힌 탭 목록을 여는 컨트롤입니다. 호스트가 그것을 식별하지 못하는 동안(desktop 365의 경우) `Toggle.OnScreen`은 false입니다.
+- 내 보관함과 길드 보관함은 어느 쪽의 탭 그리드가 실체화되어 있는지(플레이어 인벤토리인지 여부)로 구분하며, 현지화된 헤더로는 절대 구분하지 않습니다.
 
 ---
 
@@ -490,10 +540,12 @@ for (const auto& inv : all) {
     for (const auto& item : inv.Items) {
         ctx()->Log.Info(item.BaseTypeName.c_str());
         // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
-        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
-        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.StackCount, item.IsCurrency
         // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
         // item.Address — entity address for direct lookups below
+        // item.Rarity, ItemLevel, RequiredLevel, IsIdentified, IsCorrupted and
+        // CraftedModCount are always 0 in listings: read them per item with
+        // ReadItemRarity(item.Address) / ReadItemMods(item.Address).
     }
 }
 ```
@@ -512,14 +564,16 @@ if (inv.Grid.Valid) {
 id로 단일 인벤토리를 가져오려면(이미 채워진 `Items`와 함께 동일한 구조체를 반환):
 
 ```cpp
-PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 = MainInventory1, the 12x5 backpack
 ```
 
 또는 래핑 구조체 없이 아이템 벡터만 원한다면:
 
 ```cpp
-std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
+
+자주 쓰는 id: `1` 가방(`MainInventory1`, 12x5), `12` 플라스크 벨트, `13` 커서에 들린 아이템(`Cursor1`), `10002` 열려 있는 길드 보관함 탭(예약 id `PSDK_INVENTORY_ID_GUILD_STASH`). 내 보관함 탭은 해당 패널이 보이는 동안 추가 id로 나타납니다. 목록은 `Scan` 이후에만 갱신됩니다: 한두 프레임(≥ 60 ms) 뒤에 읽고, 호스트의 자동화 잠금이 유지되는 동안(`ctx()->Game.IsHostAutomationActive()`, §6)에는 플러그인 스캔을 건너뛴다는 점을 염두에 두세요.
 
 ### 아이템 모드: 두 API, 두 범위
 
@@ -645,9 +699,34 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-0.5.x 클라이언트에서 `GetStringId`와 `GetText`는 같은 필드를 읽습니다: 요소에 표시되는 텍스트이며, 클라이언트 언어의 UTF-8입니다(영어 클라이언트에서는 `Highlight Items`, 한국어 클라이언트에서는 `아이템 강조하기`). 언어와 무관한 식별자가 아니므로, 비교에 쓰는 ID는 모든 클라이언트 언어에 대해 알고 있어야 합니다. 그렇지 않다면 대신 구조로 요소를 찾으세요.
+0.5.x 클라이언트에서 `GetStringId`와 `GetText`는 같은 필드를 읽습니다: 요소에 표시되는 텍스트이며, 클라이언트 언어의 UTF-8입니다(영어 클라이언트에서는 `Highlight Items`, 한국어 클라이언트에서는 `아이템 강조하기`). 언어와 무관한 식별자가 아니므로, 비교에 쓰는 ID는 모든 클라이언트 언어에 대해 알고 있어야 합니다. 대신 요소의 컨트롤 이름으로 매칭하거나(아래 참고) 구조로 요소를 찾으세요.
 
 > **0.5.x 참고.** `Ui.GetStringId()`는 게임 패치를 따라가며 요소에 표시되는 텍스트, 즉 `GetText()`와 같은 문자열을 반환합니다. (트라이얼 HUD의 필드 리프가 값을 렌더링하는 *숫자* StringId — `GetText()`와는 다른 필드 — 는 `SekhemaHelper`가 `ctx()->Sekhema.GetUiStringId()`로 읽습니다.)
+
+### 컨트롤 이름과 검색 (`GetControlName`, `FindElements`)
+
+많은 UI 요소에는 **컨트롤 이름**도 있습니다: 엔진 내부에서 쓰는 요소 이름(`death_screen`, `respawn_button`, `NPCBuyWindow`)으로, 모든 클라이언트 언어에서 동일합니다. 버튼은 보통 컨트롤 이름은 있지만 텍스트가 없고, 그 자식 레이블은 텍스트는 있지만 컨트롤 이름이 없습니다. 컨트롤 이름이 없는 요소는 `""`를 반환합니다.
+
+```cpp
+std::string name = ctx()->Ui.GetControlName(element);   // "" when the element has none
+```
+
+`FindElements`는 루트 아래를 너비 우선(얕은 것부터)으로 검색하여, 컨트롤 이름이 텍스트와 같은 요소(`UiMatchKind::ControlName`), 컨트롤 이름이 그 텍스트로 시작하는 요소(`UiMatchKind::ControlNamePrefix`), 또는 현지화된 텍스트가 그와 같은 요소(`UiMatchKind::StringId`)를 찾습니다:
+
+```cpp
+using PluginSDK::UiMatchKind;
+// root 0 = GetGameUiRoot(); visibleOnly: the element and every ancestor up to the root must be visible
+auto screens = ctx()->Ui.FindElements(0, "death_screen", UiMatchKind::ControlName, /*maxDepth*/ 12,
+                                      /*visibleOnly*/ true, /*maxResults*/ 1);
+if (!screens.empty()) {
+    auto buttons = ctx()->Ui.FindElements(screens[0], "respawn_at_checkpoint_button",
+                                          UiMatchKind::ControlName, 8, true, 1);
+    float x, y, w, h;
+    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* click its centre */ }
+}
+```
+
+호스트는 모든 호출에 상한을 둡니다: `maxDepth`는 32로 제한되고, 최대 4000개의 요소를 읽으며, 요소당 최대 2048개의 자식을 살펴봅니다. `IsVisible()`은 요소 자신의 플래그만 확인하지만, `FindElements(..., visibleOnly = true)`는 조상 체인 전체를 확인합니다. 알고 있는 가장 작은 루트(한 번 찾아 둔 패널)에서 검색하고, 매 프레임 검색하지 마세요: 트리 전체 검색은 요소마다 메모리 읽기 한 번의 비용이 듭니다. 컨트롤 이름은 실행 중인 게임에서 알아냅니다(요소별 `GetControlName` UI 덤프). 이름이 게임 `.ui` 파일의 요소 id와 같다는 것은 좋은 첫 추측일 뿐 규칙이 아닙니다. desktop 365보다 오래된 호스트에서는 `HasControlNames()` / `HasFindElements()`가 false이며, 두 호출 모두 빈 결과를 반환합니다.
 
 ---
 
@@ -715,7 +794,7 @@ if (h.Valid()) {
 // h is RAII — destructor releases the host reference automatically.
 ```
 
-`HeightGridHandle`은 동일한 형태를 따르지만 타일당 하나의 `float`를 보유합니다(`Data()`는 `const float*`이며, `ElementCount()`와 `SizeBytes()`가 추가됨).
+`Width()`는 셀 수이며 바이트당 두 셀이므로, 한 행은 `Width() / 2`바이트입니다. `HeightGridHandle`은 동일한 형태를 따르지만 타일당 하나의 `float`를 보유합니다(`Data()`는 `const float*`이며, `ElementCount()`와 `SizeBytes()`가 추가됨).
 
 **핸들을 새로 고치기 위해 `OnAreaChange`를 구독하지 마세요.** 이벤트는 호스트 워커가 영역 변경을 감지할 때 발생하지만, 새 보행 가능 그리드가 아직 파싱되지 않았을 수 있습니다 — 한두 프레임 동안 오래된 포인터를 보유하게 됩니다. 대신 `DrawUI`에서 프레임마다 폴링하세요.
 
@@ -844,9 +923,9 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. OverlayService — 입력 캡처 및 수면 엔티티
+## 13. OverlayService — 입력 캡처, Useless 엔티티 및 확장 엔티티 스캔
 
-`ctx()->Overlay`는 오버레이 전체 동작을 변경하는 플러그인별 두 가지 "요청 플래그"를 노출합니다. 호스트는 `this` 포인터로 키링된 플러그인별 상태를 저장하고, 호스트의 자체 내장 플래그(메인 메뉴 가시성, AutoCraft 잠금, 호스트 내장 맵에서 엔티티 추가 피커, 다른 모든 플러그인의 요청)와 OR-집계합니다. 플러그인 비활성화/언로드 시 자동으로 지워집니다 — 충돌하거나 버그가 있는 플러그인이 오버레이를 이상한 상태로 영구적으로 고착시킬 수 없습니다.
+`ctx()->Overlay`는 호스트 전체 동작을 변경하는 플러그인별 세 가지 요청을 노출합니다. 호스트는 `this` 포인터로 키링된 플러그인별 상태를 저장하고, 호스트의 자체 내장 플래그(메인 메뉴 가시성, AutoCraft 잠금, 호스트 내장 맵에서 엔티티 추가 피커, 다른 모든 플러그인의 요청)와 OR-집계합니다. 플러그인 비활성화/언로드 시 자동으로 지워집니다 — 충돌하거나 버그가 있는 플러그인이 오버레이를 이상한 상태로 영구적으로 고착시킬 수 없습니다.
 
 ### SetIncludeSleepingEntities
 
@@ -856,12 +935,29 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ```cpp
 ctx()->Overlay.SetIncludeSleepingEntities(true);
-// 이제 ctx()->Entities.Enumerate도 Useless 엔티티를 볼 수 있습니다.
-// Entity::IsSleeping은 호스트의 별도 SleepingEntities 컬렉션에서
-// 온 것들을 특별히 표시합니다 (EntityState::Useless와 직교).
+// 이제 ctx()->Entities.Enumerate도 Useless 엔티티(죽은 몬스터, 열린 상자 등)를
+// 볼 수 있습니다. 하지만 호스트가 멀리 있는 엔티티를 읽게 하지는 않습니다:
+// 그것은 아래의 SetEntityScanFlags(EntityScan::IncludeSleeping)입니다.
 ```
 
-**비용:** 활성화 중 프레임당 스냅샷 CPU 약 +5–15%. 필요하지 않으면 끄세요.
+이름과 달리 이 요청은 `EntityState::Useless` 상태의 엔티티를 다시 포함시킬 뿐이며, 호스트가 읽는 범위를 넓히지 않습니다. **비용:** 활성화 중 프레임당 스냅샷 CPU 약 +5–15%. 필요하지 않으면 끄세요.
+
+### SetEntityScanFlags
+
+기본적으로 호스트의 엔티티 목록은 게임의 깨어 있는 엔티티 맵(awake map, 대략 플레이어 주변의 네트워크 버블)에 있는 엔티티를 장식 id(`>= 0x40000000`) 없이 담습니다. `SetEntityScanFlags`는 어느 플러그인이든 요청하는 동안 모든 플러그인을 위해 호스트가 읽는 범위를 넓힙니다(desktop 365+; 오래된 호스트에서는 `HasEntityScanFlags()`가 false이고 호출은 아무 효과가 없음):
+
+```cpp
+using PluginSDK::EntityScan;
+ctx()->Overlay.SetEntityScanFlags(EntityScan::IncludeSleeping);  // + sleeping map, decoration ids
+ctx()->Overlay.SetEntityScanFlags(EntityScan::StashObjects);     // keep the stash-object list (§6); implies IncludeSleeping
+ctx()->Overlay.SetEntityScanFlags(0);                            // drop the request
+```
+
+- `IncludeSleeping`: 엔티티 목록에 게임의 수면 엔티티 맵(`Entity::IsSleeping == true`)과 깨어 있는 엔티티 맵의 장식 id도 포함됩니다. Useless 엔티티에는 여전히 `SetIncludeSleepingEntities(true)`가 필요합니다.
+- `StashObjects`: `GameService::EnumerateStashObjects`가 응답합니다(그렇지 않으면 `std::nullopt`를 반환).
+- 알 수 없는 비트는 무시됩니다. 각 호출은 이 플러그인의 이전 플래그를 대체합니다.
+
+**비용:** 수면 엔티티 맵을 읽는 것은 밀집 지역에서 호스트 엔티티 순회 중 가장 비싼 부분이며, 모든 플러그인의 스냅샷도 함께 커집니다. 플래그는 필요한 동안에만 유지하고(예: 마을과 은신처에서의 `StashObjects`), `SetEntityScanFlags(0)`로 해제하세요.
 
 ### SetWantsOverlayInput
 
@@ -963,10 +1059,10 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ### 수명주기 및 집계
 
-- 두 플래그 모두 **멱등적**입니다 — `Set(true)`를 연속으로 두 번 호출하면 두 번째는 no-op이며, 카운터가 두 배로 증가하지 않습니다.
-- 두 플래그 모두 호스트의 자체 상태 및 다른 모든 플러그인의 플래그와 **OR-집계**됩니다. 여러 플러그인이 동시에 피커 모드여도 공존할 수 있습니다.
+- 모든 요청은 **멱등적**입니다 — `Set(true)`를 연속으로 두 번 호출하면 두 번째는 no-op이며, 카운터가 두 배로 증가하지 않습니다.
+- 모든 요청은 호스트의 자체 상태 및 다른 모든 플러그인의 요청과 **OR-집계**됩니다. 여러 플러그인이 동시에 피커 모드여도 공존할 수 있습니다.
 - 호스트는 플러그인이 비활성화될 때(Plugins 탭을 통해, 충돌로 인한 비활성화, 또는 종료) 플러그인의 모든 플래그를 **자동으로 지웁니다**. 프레임 중간의 충돌이 오버레이를 캡처 모드에 영구적으로 고착시키지 않습니다 — 하지만 잘 작동하는 플러그인은 여전히 켜기/끄기 호출을 짝지어서 그 사이에 다른 플러그인과 게임이 반응성을 유지할 수 있도록 합니다.
-- **레이턴시:** Set 호출은 플래그를 동기적으로 업데이트하지만, 실질적인 동작 변경은 다음 호스트 프레임(오버레이 입력) 또는 다음 GameClient 워커 틱(수면 엔티티)에 나타납니다. 서브-프레임으로 관찰할 수 없습니다.
+- **레이턴시:** Set 호출은 플래그를 동기적으로 업데이트하지만, 실질적인 동작 변경은 다음 호스트 프레임(오버레이 입력) 또는 다음 GameClient 워커 틱(엔티티 필터, 엔티티 스캔, 보관함 오브젝트 목록)에 나타납니다. 서브-프레임으로 관찰할 수 없습니다.
 - 모든 메서드는 **어느 스레드에서나 안전하게 호출**할 수 있습니다.
 
 ---
@@ -1242,8 +1338,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetState()` | `GameState` | 열거형: `InGame`, `Login`, `Loading` 등 |
 | `IsAttached()` | `bool` | 게임 프로세스가 연결됨 |
 | `IsInGame()` | `bool` | `State`가 `InGame`인지 여부 |
-| `IsForeground()` | `bool` | 게임 창이 포커스를 가짐 |
-| `IsMenuVisible()` | `bool` | ESC 메뉴 / 설정 창이 열림 |
+| `IsForeground()` | `bool` | 게임 창 또는 POEFixer 오버레이 창이 포커스를 가짐 |
+| `IsMenuVisible()` | `bool` | POEFixer 자체 메뉴가 표시됨 |
 | `IsOverlayMode()` | `bool` | 호스트가 오버레이(클릭-스루) 모드임 |
 | `GetProcessId()` | `DWORD` | 게임 PID |
 | `GetGameWindow()` | `HWND` | 게임 창 핸들 |
@@ -1252,6 +1348,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetAreaId()` | `std::string` | 현재 존의 원시 WorldArea id(Sekhemas 층 번호를 담고 있음) |
 | `GetHiveblood(out)` | `bool` | Genesis 트리(Hiveblood) 리소스 → `out`; 구버전 호스트 / 게임 밖에서는 `false` |
 | `GetAreaMods()` | `std::vector<AreaMod>` | 현재 맵의 지역 정보 패널 줄, `{statRowIndex, value, text, statId}`; `statId`로 매칭 (Stats.dat Id, 구버전 호스트에서는 빈 값); §6 참고 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | 호스트의 자동화 잠금이 유지됨: 자체 입력을 멈추세요(desktop 365+); §6 참고 |
+| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | 지역의 보관함 및 길드 보관함 오브젝트, rank 2 먼저; `EntityScan::StashObjects` 필요; §6 참고 |
+| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | 열려 있는 내 / 길드 보관함 패널의 탭: 이름, 사각형, 선택된 탭; §6 참고 |
 
 ### EntitiesService
 | 메서드 | 반환 | 목적 |
@@ -1318,6 +1417,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetUiRoot()` | `uintptr_t` | 최상위 UI 루트 |
 | `GetCullValue()` | `int` | 호스트의 UI 컬링 임계값 |
 | `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 대상 자손 요소 조회 |
+| `GetControlName(addr)` / `HasControlNames()` | `std::string` | 언어와 무관한 컨트롤 이름, 없으면 `""` (desktop 365+); §9 참고 |
+| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | 컨트롤 이름, 접두사 또는 현지화된 텍스트로 하는 제한된 너비 우선 검색; §9 참고 |
 
 ### RenderService
 | 메서드 | 반환 | 목적 |
@@ -1371,8 +1472,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `SetIncludeSleepingEntities(enable)` | — | `EntitiesService.Enumerate`에서 `EntityState::Useless` 엔티티를 수신하도록 선택 |
 | `SetWantsOverlayInput(enable)` | — | 오버레이가 클릭 통과 대신 마우스 클릭을 캡처하도록 요청 |
+| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | 호스트의 엔티티 스캔 확장(`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
 
-두 메서드 모두 멱등성이 있으며, 플러그인별로 적용되고, 호스트 + 다른 플러그인과 OR 집계되며, Disable/Unload 시 자동으로 초기화됩니다. 전체 패턴(맵 피커 플러그인의 백그라운드 드로우 리스트 주의사항 포함)은 섹션 13을 참고하세요.
+모든 메서드는 멱등성이 있으며, 플러그인별로 적용되고, 호스트 + 다른 플러그인과 OR 집계되며, Disable/Unload 시 자동으로 초기화됩니다. 전체 패턴(맵 피커 플러그인의 백그라운드 드로우 리스트 주의사항 포함)은 섹션 13을 참고하세요.
 
 ### FlasksService
 | 메서드 | 반환 | 목적 |

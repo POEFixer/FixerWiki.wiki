@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 | `void DrawSettings()` | Every frame while the plugin's settings panel is open | ImGui controls for your config |
 | `void DrawUI()` | Every frame while the plugin is enabled | ImGui overlay drawing (use `ImGui::GetBackgroundDrawList()` for game overlay) |
 | `bool WantsOverlay() const` | Polled every frame | Return `true` if you want the host in overlay (click-through) mode |
-| `void SaveSettings()` | Periodically (~5s) and on disable | Persist config to disk |
+| `void SaveSettings()` | Every 60 s (host autosave), on disable and at host shutdown | Persist config to disk |
 | `void OnDisable()` | When the user disables, or on host shutdown | Free resources, unsubscribe events |
 
 Only `GetName` is mandatory; the rest have safe defaults.
@@ -234,14 +234,16 @@ Cheap helpers when you don't need a full snapshot:
 
 ```cpp
 if (ctx()->Game.IsInGame())       { ... }
-if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsForeground())   { ... }   // the game OR the POEFixer overlay window has focus
 if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
-if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+if (ctx()->Game.IsMenuVisible())  { ... }   // POEFixer's own menu is shown (not a game panel)
 auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
 ```
+
+`IsForeground()` is also true while the POEFixer overlay itself has focus. A plugin that sends input to the game should also require `GetForegroundWindow() == ctx()->Game.GetGameWindow()`. The game's escape menu is `snap.IsPaused` / `GameState::Escape`.
 
 `GetHiveblood` reads the Genesis-tree (Hiveblood) resource counter — a host-tail read routed through `GameService` (same family as `GetGold` / `GetAreaId`):
 
@@ -268,6 +270,54 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 ```
 
 A modifier whose description has two lines arrives as two entries with the same `statId`. The text and the Id come from the same row of the host's map-modifier table, so they always agree; after a game patch that inserts Stats.dat rows, both are right once the host is updated for that patch.
+
+### Host automation lock (`IsHostAutomationActive`)
+
+`IsHostAutomationActive()` is `true` while host automation is driving the game's input: the crafting automation, memory-mode trade and Manual Buy, the auto-stash trip (walk, dump, refill), trade recovery and the lobby auto-login. A plugin that sends input of its own (clicks, keys) should hold still while it is `true`. During crafting the host also skips plugin inventory scans (`Inventory.Scan`). `HasHostAutomationFlag()` is `false` on a host older than desktop 365, where `IsHostAutomationActive()` always answers `false`.
+
+```cpp
+if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
+```
+
+### Stash objects (`EnumerateStashObjects`)
+
+Stash and guild-stash objects are often missing from `Snapshot.Entities`: the game marks many of them invalid, and the entity list drops those. The host keeps a separate stash-object list for its own stash walk and serves it to plugins while one of them asks for it with `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)` (§13):
+
+```cpp
+ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects);   // e.g. on entering a town / hideout
+// ... a host tick later:
+if (auto objects = ctx()->Game.EnumerateStashObjects()) {
+    for (const auto& o : *objects) {
+        // o.Domain (StashDomain::Own / Guild), o.Rank (2 = the unskinned Stash / GuildStash,
+        // 1 = a skin, an affinity or a pet stash), o.GridX / o.GridY, o.WorldX/Y/Z,
+        // o.EntityId, o.EntityAddress, o.Path
+    }
+}
+ctx()->Overlay.SetEntityScanFlags(0);   // when you no longer need it
+```
+
+Objects arrive rank 2 first, so the first object of a domain is the one the host's own stash walk would pick. `std::nullopt` means "not available": nobody requests the list, the host has not built it yet (the first host tick after the request, loading, not in game) or the host predates desktop 365 (`HasStashObjects()` false). An empty vector is a real answer: this area has no stash object. Objects without a known position are left out.
+
+### Stash tabs (`EnumerateStashTabs`)
+
+`EnumerateStashTabs(domain)` lists the tabs of the OPEN stash panel of a domain (`StashDomain::Own` or `StashDomain::Guild`), in tab-list order, with the user's tab names and click rects in client pixels (the coordinates `ComputeScreenRect` uses):
+
+```cpp
+auto list = ctx()->Game.EnumerateStashTabs(PluginSDK::StashDomain::Own);
+if (list.IsOpen()) {
+    for (const auto& tab : list.Tabs) {
+        if (tab.Name == "Dump" && tab.OnScreen) {
+            // click (tab.CenterX(), tab.CenterY()), converted with ClientToScreen
+        }
+        // tab.IsActive: 1 selected, 0 not, -1 the host cannot tell
+    }
+}
+```
+
+- `Status`: `>= 0` the panel is open (the tab count); `-1` that panel is not open (or not in game); `-2` the domain is not supported (also on a host older than desktop 365, where `Supported` is false).
+- `OnScreen` means the rect is shown and its centre lies on the screen. The tab list comes from the panel's tab dropdown when the host can read it, else from the button strip. A tab whose list entry is hidden (a collapsed list) takes the rect of its visible strip button when there is one; tabs that nobody can see report `OnScreen == false` with whatever rect the host computed.
+- `Toggle` is the control that opens a collapsed tab list; `Toggle.OnScreen` is false while the host cannot name it (the case on desktop 365).
+- The own stash and the guild stash are told apart by whose tab grid is materialized (a player inventory or not), never by the localized header.
 
 ---
 
@@ -507,10 +557,12 @@ for (const auto& inv : all) {
     for (const auto& item : inv.Items) {
         ctx()->Log.Info(item.BaseTypeName.c_str());
         // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
-        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
-        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.StackCount, item.IsCurrency
         // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
         // item.Address — entity address for direct lookups below
+        // item.Rarity, ItemLevel, RequiredLevel, IsIdentified, IsCorrupted and
+        // CraftedModCount are always 0 in listings: read them per item with
+        // ReadItemRarity(item.Address) / ReadItemMods(item.Address).
     }
 }
 ```
@@ -529,14 +581,16 @@ if (inv.Grid.Valid) {
 To grab a single inventory by id (returns the same struct with `Items` already populated):
 
 ```cpp
-PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 = MainInventory1, the 12x5 backpack
 ```
 
 Or if you only want the item vector without the wrapping struct:
 
 ```cpp
-std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
+
+Common ids: `1` the backpack (`MainInventory1`, 12x5), `12` the flask belt, `13` the item on the cursor (`Cursor1`), `10002` the open guild stash tab (below). Own stash tabs appear as further ids while their panel is visible. Listings refresh only after `Scan`: read them a frame or two (≥ 60 ms) later, and expect plugin scans to be skipped while the host's crafting automation runs (it raises `ctx()->Game.IsHostAutomationActive()`, §6).
 
 ### Guild stash — the reserved id `10002`
 
@@ -729,9 +783,34 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-On 0.5.x clients `GetStringId` and `GetText` read the same field: the element's displayed text, as UTF-8 in the client's language (`Highlight Items` on an English client, `아이템 강조하기` on a Korean one). It is not a language-independent identifier, so an id you match against must be known for every client language, or find the element by structure instead.
+On 0.5.x clients `GetStringId` and `GetText` read the same field: the element's displayed text, as UTF-8 in the client's language (`Highlight Items` on an English client, `아이템 강조하기` on a Korean one). It is not a language-independent identifier, so an id you match against must be known for every client language: match the element's control name instead (below), or find it by structure.
 
 > **0.5.x note.** `Ui.GetStringId()` follows the game's patches and returns the element's displayed text, the same string as `GetText()`. (For the *numeric* StringId that trial-HUD field-leaves render their values into — a different field from `GetText()` — `SekhemaHelper` reads `ctx()->Sekhema.GetUiStringId()`.)
+
+### Control names and search (`GetControlName`, `FindElements`)
+
+Many UI elements also carry a **control name**: the engine's internal name for the element (`death_screen`, `respawn_button`, `NPCBuyWindow`), the same in every client language. A button usually has a control name and no text; its child label has the text and no control name. Elements without one return `""`.
+
+```cpp
+std::string name = ctx()->Ui.GetControlName(element);   // "" when the element has none
+```
+
+`FindElements` searches below a root breadth-first (shallowest first) for elements whose control name equals the text (`UiMatchKind::ControlName`), whose control name starts with it (`UiMatchKind::ControlNamePrefix`) or whose localized text equals it (`UiMatchKind::StringId`):
+
+```cpp
+using PluginSDK::UiMatchKind;
+// root 0 = GetGameUiRoot(); visibleOnly: the element and every ancestor up to the root must be visible
+auto screens = ctx()->Ui.FindElements(0, "death_screen", UiMatchKind::ControlName, /*maxDepth*/ 12,
+                                      /*visibleOnly*/ true, /*maxResults*/ 1);
+if (!screens.empty()) {
+    auto buttons = ctx()->Ui.FindElements(screens[0], "respawn_at_checkpoint_button",
+                                          UiMatchKind::ControlName, 8, true, 1);
+    float x, y, w, h;
+    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* click its centre */ }
+}
+```
+
+The host bounds every call: `maxDepth` is clamped to 32, at most 4000 elements are read, at most 2048 children are looked at per element. `IsVisible()` checks only the element's own flag; `FindElements(..., visibleOnly = true)` checks the whole ancestor chain. Search from the smallest root you know (a panel you found once) and do not search every frame: a whole-tree search costs one memory read per element. Control names are learned live (a UI dump of `GetControlName` per element); that a name equals the element id in the game's `.ui` files is a good first guess, not a rule. `HasControlNames()` / `HasFindElements()` are false on a host older than desktop 365, where both calls return empty results.
 
 ---
 
@@ -799,7 +878,7 @@ if (h.Valid()) {
 // h is RAII — destructor releases the host reference automatically.
 ```
 
-`HeightGridHandle` mirrors the same shape but holds one `float` per tile (`Data()` is `const float*`, plus `ElementCount()` and `SizeBytes()`).
+`Width()` counts cells, two per byte, so a row is `Width() / 2` bytes. `HeightGridHandle` mirrors the same shape but holds one `float` per tile (`Data()` is `const float*`, plus `ElementCount()` and `SizeBytes()`).
 
 **Don't subscribe to `OnAreaChange` to refresh the handle.** The event fires when the host worker detects an area change, but the new walkable grid may not have been parsed yet — you'd hold a stale pointer for one or two frames. Instead, poll per frame in `DrawUI`:
 
@@ -928,9 +1007,9 @@ See `Plugins/ExamplePlugin/examples/ExampleEvents.h` for the full pattern.
 
 ---
 
-## 13. OverlayService — input capture and sleeping entities
+## 13. OverlayService — input capture, Useless entities and the wider entity scan
 
-`ctx()->Overlay` exposes two per-plugin "request flags" that change overlay-wide behavior. The host stores per-plugin state keyed by your `this` pointer and OR-aggregates it with the host's own built-in flags (main menu visibility, AutoCraft lock, host's built-in Add-Entity-from-Map picker, every other plugin's request). Auto-cleared on plugin disable/unload — a crashed or buggy plugin cannot permanently stick the overlay in a weird state.
+`ctx()->Overlay` exposes three per-plugin requests that change host-wide behavior. The host stores per-plugin state keyed by your `this` pointer and OR-aggregates it with the host's own built-in flags (main menu visibility, AutoCraft lock, host's built-in Add-Entity-from-Map picker, every other plugin's request). Auto-cleared on plugin disable/unload — a crashed or buggy plugin cannot permanently stick the overlay in a weird state.
 
 ### SetIncludeSleepingEntities
 
@@ -940,12 +1019,29 @@ For map-picker UIs and debug viewers that need the full entity pool of the area 
 
 ```cpp
 ctx()->Overlay.SetIncludeSleepingEntities(true);
-// Now ctx()->Entities.Enumerate sees Useless entities too.
-// Entity::IsSleeping marks specifically those that came from the host's
-// separate SleepingEntities collection (orthogonal to EntityState::Useless).
+// Now ctx()->Entities.Enumerate sees Useless entities too (dead monsters,
+// opened chests, ...). It does NOT make the host read far-away entities:
+// that is SetEntityScanFlags(EntityScan::IncludeSleeping) below.
 ```
 
-**Cost:** roughly +5–15% snapshot CPU per frame while enabled. Leave OFF unless you need it.
+Despite its name, this request only re-admits entities in the `EntityState::Useless` state; it does not widen what the host reads. **Cost:** roughly +5–15% snapshot CPU per frame while enabled. Leave OFF unless you need it.
+
+### SetEntityScanFlags
+
+By default the host's entity list holds the entities of the game's awake map (roughly the network bubble around the player) without decoration ids (`>= 0x40000000`). `SetEntityScanFlags` widens what the host reads for every plugin while any plugin asks (desktop 365+; `HasEntityScanFlags()` false and the call a no-op on older hosts):
+
+```cpp
+using PluginSDK::EntityScan;
+ctx()->Overlay.SetEntityScanFlags(EntityScan::IncludeSleeping);  // + sleeping map, decoration ids
+ctx()->Overlay.SetEntityScanFlags(EntityScan::StashObjects);     // keep the stash-object list (§6); implies IncludeSleeping
+ctx()->Overlay.SetEntityScanFlags(0);                            // drop the request
+```
+
+- `IncludeSleeping`: the entity list also carries the game's sleeping-entity map (`Entity::IsSleeping == true`) and the awake map's decoration ids. Useless entities still need `SetIncludeSleepingEntities(true)`.
+- `StashObjects`: `GameService::EnumerateStashObjects` answers (it returns `std::nullopt` otherwise).
+- Unknown bits are ignored. Each call replaces this plugin's previous flags.
+
+**Cost:** reading the sleeping map is the most expensive part of the host's entity walk in dense areas, and every plugin's snapshot grows with it. Hold the flags only while you need them (e.g. `StashObjects` in towns and hideouts) and drop them with `SetEntityScanFlags(0)`.
 
 ### SetWantsOverlayInput
 
@@ -1049,10 +1145,10 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ### Lifecycle and aggregation
 
-- Both flags are **idempotent** — calling `Set(true)` twice in a row is a no-op the second time, counter not double-incremented.
-- Both are **OR-aggregated** with the host's own state and every other plugin's flag. Multiple plugins in picker mode simultaneously coexist fine.
+- All requests are **idempotent** — calling `Set(true)` twice in a row is a no-op the second time, counter not double-incremented.
+- All are **OR-aggregated** with the host's own state and every other plugin's request. Multiple plugins in picker mode simultaneously coexist fine.
 - The host **auto-clears** all of a plugin's flags when the plugin is disabled (via Plugins tab, crash-disable, or shutdown). A crash mid-frame won't permanently stick the overlay in capture mode — but well-behaved plugins still pair their on/off calls so other plugins and the game stay responsive in between.
-- **Latency:** a Set call updates the flag synchronously, but the effective behavior change manifests on the next host frame (overlay input) or next GameClient worker tick (sleeping entities). Sub-frame, unobservable.
+- **Latency:** a Set call updates the flag synchronously, but the effective behavior change manifests on the next host frame (overlay input) or next GameClient worker tick (entity filters, entity scan, stash-object list). Sub-frame, unobservable.
 - All methods are **safe to call from any thread**.
 
 ---
@@ -1326,8 +1422,8 @@ One-line summary of every public method on every service. Use the prose sections
 | `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | Game process attached |
 | `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | Game window has focus |
-| `IsMenuVisible()` | `bool` | ESC menu / settings open |
+| `IsForeground()` | `bool` | The game or the POEFixer overlay window has focus |
+| `IsMenuVisible()` | `bool` | POEFixer's own menu is shown |
 | `IsOverlayMode()` | `bool` | Host is in overlay (click-through) |
 | `GetProcessId()` | `DWORD` | Game PID |
 | `GetGameWindow()` | `HWND` | Game window handle |
@@ -1336,6 +1432,9 @@ One-line summary of every public method on every service. Use the prose sections
 | `GetAreaId()` | `std::string` | Raw WorldArea id of the current zone (carries the Sekhemas floor number) |
 | `GetHiveblood(out)` | `bool` | Genesis-tree (Hiveblood) resource → `out`; `false` on older hosts / not in game |
 | `GetAreaMods()` | `std::vector<AreaMod>` | Area-info panel lines of the current map, `{statRowIndex, value, text, statId}`; match on `statId` (Stats.dat Id, empty on older hosts); see §6 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | Host automation drives the game's input: hold your own input (desktop 365+); see §6 |
+| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | Stash and guild-stash objects of the area, rank 2 first; needs `EntityScan::StashObjects`; see §6 |
+| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | Tabs of the open own / guild stash panel: names, rects, selected tab; see §6 |
 
 ### EntitiesService
 | Method | Returns | Purpose |
@@ -1403,6 +1502,8 @@ One-line summary of every public method on every service. Use the prose sections
 | `GetUiRoot()` | `uintptr_t` | Top-level UI root |
 | `GetCullValue()` | `int` | Host's UI cull threshold |
 | `FindPanelByStringId(parent, stringId)` | `uintptr_t` | Targeted descendant lookup |
+| `GetControlName(addr)` / `HasControlNames()` | `std::string` | Locale-independent control name, `""` if none (desktop 365+); see §9 |
+| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | Bounded breadth-first search by control name, prefix or localized text; see §9 |
 
 ### RenderService
 | Method | Returns | Purpose |
@@ -1456,8 +1557,9 @@ One-line summary of every public method on every service. Use the prose sections
 |---|---|---|
 | `SetIncludeSleepingEntities(enable)` | — | Opt into receiving `EntityState::Useless` entities in `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | Ask the overlay to capture mouse clicks instead of being click-through |
+| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | Widen the host's entity scan (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
 
-Both are idempotent, per-plugin, OR-aggregated with host + other plugins, auto-cleared on Disable/Unload. See section 13 for the full pattern (including the background-draw-list caveat for map-picker plugins).
+All are idempotent, per-plugin, OR-aggregated with host + other plugins, auto-cleared on Disable/Unload. See section 13 for the full pattern (including the background-draw-list caveat for map-picker plugins).
 
 ### FlasksService
 | Method | Returns | Purpose |

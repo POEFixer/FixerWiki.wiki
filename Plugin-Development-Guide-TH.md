@@ -133,7 +133,7 @@ if (ctx()->ImGuiContext)
 | `void DrawSettings()` | ทุกเฟรมที่แผงการตั้งค่าของปลั๊กอินเปิดอยู่ | ตัวควบคุม ImGui สำหรับการกำหนดค่า |
 | `void DrawUI()` | ทุกเฟรมที่ปลั๊กอินเปิดใช้งาน | วาด overlay ImGui (ใช้ `ImGui::GetBackgroundDrawList()` สำหรับ overlay ในเกม) |
 | `bool WantsOverlay() const` | สำรวจทุกเฟรม | คืน `true` ถ้าต้องการให้โฮสต์อยู่ในโหมด overlay (click-through) |
-| `void SaveSettings()` | เป็นระยะ (~5 วินาที) และตอนปิดใช้งาน | บันทึกการกำหนดค่าลงดิสก์ |
+| `void SaveSettings()` | ทุก 60 วินาที (การบันทึกอัตโนมัติของโฮสต์) ตอนปิดใช้งาน และตอนโฮสต์ปิดตัว | บันทึกการกำหนดค่าลงดิสก์ |
 | `void OnDisable()` | เมื่อผู้ใช้ปิดใช้งาน หรือตอนโฮสต์ shutdown | ปล่อยทรัพยากร ยกเลิกการรับ event |
 
 มีเพียง `GetName` เท่านั้นที่จำเป็น ส่วนที่เหลือมีค่า default ที่ปลอดภัย
@@ -232,14 +232,16 @@ if (snap.IsTown || snap.IsHideout) return;  // safe area
 
 ```cpp
 if (ctx()->Game.IsInGame())       { ... }
-if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsForeground())   { ... }   // the game OR the POEFixer overlay window has focus
 if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
-if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+if (ctx()->Game.IsMenuVisible())  { ... }   // POEFixer's own menu is shown (not a game panel)
 auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
 ```
+
+`IsForeground()` เป็นจริงด้วยในขณะที่ overlay ของ POEFixer เองมีโฟกัส ปลั๊กอินที่ส่ง input ไปยังเกมควรตรวจ `GetForegroundWindow() == ctx()->Game.GetGameWindow()` ด้วย ส่วนเมนู escape ของเกมคือ `snap.IsPaused` / `GameState::Escape`
 
 `GetHiveblood` อ่านตัวนับทรัพยากรของต้น Genesis (Hiveblood) — เป็นการอ่านแบบ host-tail ที่ส่งผ่าน `GameService` (ตระกูลเดียวกับ `GetGold` / `GetAreaId`):
 
@@ -266,6 +268,54 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 ```
 
 Modifier ที่มีคำอธิบายสองบรรทัดจะมาเป็นสองรายการที่มี `statId` เดียวกัน ข้อความและ Id มาจากแถวเดียวกันในตาราง modifier ของแผนที่ของโฮสต์ ดังนั้นทั้งสองจึงตรงกันเสมอ หลังจากแพตช์ของเกมที่แทรกแถวใหม่ลงใน Stats.dat ทั้งสองจะถูกต้องเมื่อโฮสต์ได้รับการอัปเดตสำหรับแพตช์นั้นแล้ว
+
+### ล็อกระบบอัตโนมัติของโฮสต์ (`IsHostAutomationActive`)
+
+`IsHostAutomationActive()` เป็น `true` ในขณะที่ล็อกระบบอัตโนมัติของโฮสต์ถูกถือไว้: ระบบอัตโนมัติของโฮสต์กำลังควบคุม input ของเกม และโฮสต์จะข้ามการสแกน inventory ของปลั๊กอิน (`Inventory.Scan`) ในระหว่างนั้น ปลั๊กอินที่ส่ง input ของตัวเอง (คลิก, ปุ่มคีย์บอร์ด) ควรหยุดนิ่งไว้ตราบที่ค่านี้เป็น `true` `HasHostAutomationFlag()` เป็น `false` บนโฮสต์ที่เก่ากว่า desktop 365 ซึ่ง `IsHostAutomationActive()` จะตอบ `false` เสมอ ปัจจุบันผู้ถือล็อกนี้คือระบบอัตโนมัติการคราฟต์ของโฮสต์
+
+```cpp
+if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
+```
+
+### ออบเจกต์ stash (`EnumerateStashObjects`)
+
+ออบเจกต์ stash และ guild stash มักไม่ปรากฏใน `Snapshot.Entities`: เกมทำเครื่องหมายหลายตัวว่าไม่ถูกต้อง (invalid) และรายการเอนทิตีจะตัดพวกนั้นทิ้ง โฮสต์เก็บรายการออบเจกต์ stash แยกไว้สำหรับการเดินไปยัง stash ของโฮสต์เอง และให้บริการรายการนี้แก่ปลั๊กอินตราบที่มีปลั๊กอินตัวใดขอด้วย `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)` (§13):
+
+```cpp
+ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects);   // e.g. on entering a town / hideout
+// ... a host tick later:
+if (auto objects = ctx()->Game.EnumerateStashObjects()) {
+    for (const auto& o : *objects) {
+        // o.Domain (StashDomain::Own / Guild), o.Rank (2 = the unskinned Stash / GuildStash,
+        // 1 = a skin, an affinity or a pet stash), o.GridX / o.GridY, o.WorldX/Y/Z,
+        // o.EntityId, o.EntityAddress, o.Path
+    }
+}
+ctx()->Overlay.SetEntityScanFlags(0);   // when you no longer need it
+```
+
+ออบเจกต์จะมาโดยเรียง rank 2 ก่อน ดังนั้นออบเจกต์แรกของแต่ละ domain คือตัวที่การเดินไปยัง stash ของโฮสต์เองจะเลือก `std::nullopt` หมายถึง "ไม่มีให้ใช้": ไม่มีใครขอรายการนี้ โฮสต์ยังไม่ได้สร้างรายการ (tick แรกของโฮสต์หลังการขอ, กำลังโหลด, ไม่ได้อยู่ในเกม) หรือโฮสต์เก่ากว่า desktop 365 (`HasStashObjects()` เป็น false) vector ว่างคือคำตอบจริง: พื้นที่นี้ไม่มีออบเจกต์ stash ออบเจกต์ที่ไม่ทราบตำแหน่งจะถูกตัดออก
+
+### แท็บ stash (`EnumerateStashTabs`)
+
+`EnumerateStashTabs(domain)` แสดงรายการแท็บของแผง stash **ที่เปิดอยู่** ของ domain หนึ่ง (`StashDomain::Own` หรือ `StashDomain::Guild`) ตามลำดับในรายการแท็บ พร้อมชื่อแท็บที่ผู้ใช้ตั้งและสี่เหลี่ยมสำหรับคลิกในหน่วยพิกเซลของ client (พิกัดเดียวกับที่ `ComputeScreenRect` ใช้):
+
+```cpp
+auto list = ctx()->Game.EnumerateStashTabs(PluginSDK::StashDomain::Own);
+if (list.IsOpen()) {
+    for (const auto& tab : list.Tabs) {
+        if (tab.Name == "Dump" && tab.OnScreen) {
+            // click (tab.CenterX(), tab.CenterY()), converted with ClientToScreen
+        }
+        // tab.IsActive: 1 selected, 0 not, -1 the host cannot tell
+    }
+}
+```
+
+- `Status`: `>= 0` แผงเปิดอยู่ (จำนวนแท็บ); `-1` แผงนั้นไม่ได้เปิด (หรือไม่ได้อยู่ในเกม); `-2` ไม่รองรับ domain นี้ (รวมถึงบนโฮสต์ที่เก่ากว่า desktop 365 ซึ่ง `Supported` เป็น false)
+- `OnScreen` หมายถึงสี่เหลี่ยมนั้นแสดงอยู่และจุดกึ่งกลางอยู่บนหน้าจอ รายการแท็บมาจาก dropdown แท็บของแผงเมื่อโฮสต์อ่านได้ มิฉะนั้นมาจากแถบปุ่ม แท็บที่รายการในลิสต์ถูกซ่อน (ลิสต์ที่ถูกยุบ) จะใช้สี่เหลี่ยมของปุ่มในแถบที่มองเห็นได้ถ้ามี ส่วนแท็บที่ไม่มีใครมองเห็นจะรายงาน `OnScreen == false` พร้อมสี่เหลี่ยมใดก็ตามที่โฮสต์คำนวณได้
+- `Toggle` คือ control ที่เปิดรายการแท็บที่ถูกยุบ `Toggle.OnScreen` เป็น false ตราบที่โฮสต์ยังระบุมันไม่ได้ (กรณีของ desktop 365)
+- stash ของตัวเองและ guild stash แยกจากกันด้วยว่ากริดแท็บของฝั่งใดถูกสร้างขึ้นจริง (เป็น inventory ของผู้เล่นหรือไม่) ไม่ใช่จากหัวข้อที่แปลตามภาษา
 
 ---
 
@@ -490,10 +540,12 @@ for (const auto& inv : all) {
     for (const auto& item : inv.Items) {
         ctx()->Log.Info(item.BaseTypeName.c_str());
         // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
-        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
-        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.StackCount, item.IsCurrency
         // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
         // item.Address — entity address for direct lookups below
+        // item.Rarity, ItemLevel, RequiredLevel, IsIdentified, IsCorrupted and
+        // CraftedModCount are always 0 in listings: read them per item with
+        // ReadItemRarity(item.Address) / ReadItemMods(item.Address).
     }
 }
 ```
@@ -512,14 +564,16 @@ if (inv.Grid.Valid) {
 หากต้องการดึง inventory เดี่ยวด้วย id (คืน struct เดิมที่ `Items` ถูกเติมไว้แล้ว):
 
 ```cpp
-PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 = MainInventory1, the 12x5 backpack
 ```
 
 หรือถ้าต้องการเพียง vector ของไอเทมโดยไม่ต้องการ struct ครอบ:
 
 ```cpp
-std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
+
+id ที่ใช้บ่อย: `1` กระเป๋า (`MainInventory1`, 12x5), `12` เข็มขัดขวดยา (flask belt), `13` ไอเทมบนเคอร์เซอร์ (`Cursor1`), `10002` แท็บ guild stash ที่เปิดอยู่ (id สงวน `PSDK_INVENTORY_ID_GUILD_STASH`) แท็บ stash ของตัวเองจะปรากฏเป็น id เพิ่มเติมขณะที่แผงของมันมองเห็นได้ รายการจะรีเฟรชหลัง `Scan` เท่านั้น: ให้อ่านหลังจากนั้นหนึ่งหรือสองเฟรม (≥ 60 ms) และคาดไว้ว่าการสแกนของปลั๊กอินจะถูกข้ามขณะที่ล็อกระบบอัตโนมัติของโฮสต์ถูกถือไว้ (`ctx()->Game.IsHostAutomationActive()`, §6)
 
 ### Mod ของไอเทม: สอง API สองขอบเขต
 
@@ -645,9 +699,34 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-บนไคลเอนต์ 0.5.x `GetStringId` และ `GetText` อ่านฟิลด์เดียวกัน คือข้อความที่แสดงของ element เป็น UTF-8 ในภาษาของไคลเอนต์ (`Highlight Items` บนไคลเอนต์ภาษาอังกฤษ, `아이템 강조하기` บนไคลเอนต์ภาษาเกาหลี) ค่านี้ไม่ใช่ตัวระบุที่ไม่ขึ้นกับภาษา ดังนั้น id ที่คุณใช้เปรียบเทียบต้องรู้ค่าของทุกภาษาของไคลเอนต์ มิฉะนั้นให้หา element จากโครงสร้างแทน
+บนไคลเอนต์ 0.5.x `GetStringId` และ `GetText` อ่านฟิลด์เดียวกัน คือข้อความที่แสดงของ element เป็น UTF-8 ในภาษาของไคลเอนต์ (`Highlight Items` บนไคลเอนต์ภาษาอังกฤษ, `아이템 강조하기` บนไคลเอนต์ภาษาเกาหลี) ค่านี้ไม่ใช่ตัวระบุที่ไม่ขึ้นกับภาษา ดังนั้น id ที่คุณใช้เปรียบเทียบต้องรู้ค่าของทุกภาษาของไคลเอนต์: ให้จับคู่ด้วยชื่อ control ของ element แทน (ด้านล่าง) หรือหา element จากโครงสร้าง
 
 > **หมายเหตุ 0.5.x** `Ui.GetStringId()` ติดตามแพตช์ของเกมและคืนข้อความที่แสดงของ element ซึ่งเป็นสตริงเดียวกับ `GetText()` (สำหรับ StringId แบบ*ตัวเลข*ที่ field-leaf ของ HUD ใน trial เรนเดอร์ค่าลงไป — เป็นคนละฟิลด์กับ `GetText()` — `SekhemaHelper` อ่านผ่าน `ctx()->Sekhema.GetUiStringId()`)
+
+### ชื่อ control และการค้นหา (`GetControlName`, `FindElements`)
+
+UI element จำนวนมากยังมี **ชื่อ control** ด้วย: ชื่อภายในของ element ใน engine (`death_screen`, `respawn_button`, `NPCBuyWindow`) ซึ่งเหมือนกันในทุกภาษาของไคลเอนต์ ปุ่มมักมีชื่อ control แต่ไม่มีข้อความ ส่วน label ลูกของมันมีข้อความแต่ไม่มีชื่อ control element ที่ไม่มีชื่อ control จะคืน `""`
+
+```cpp
+std::string name = ctx()->Ui.GetControlName(element);   // "" when the element has none
+```
+
+`FindElements` ค้นหาใต้ root แบบ breadth-first (ตื้นที่สุดก่อน) เพื่อหา element ที่ชื่อ control ตรงกับข้อความ (`UiMatchKind::ControlName`) ที่ชื่อ control ขึ้นต้นด้วยข้อความนั้น (`UiMatchKind::ControlNamePrefix`) หรือที่ข้อความแปลตามภาษาตรงกับข้อความนั้น (`UiMatchKind::StringId`):
+
+```cpp
+using PluginSDK::UiMatchKind;
+// root 0 = GetGameUiRoot(); visibleOnly: the element and every ancestor up to the root must be visible
+auto screens = ctx()->Ui.FindElements(0, "death_screen", UiMatchKind::ControlName, /*maxDepth*/ 12,
+                                      /*visibleOnly*/ true, /*maxResults*/ 1);
+if (!screens.empty()) {
+    auto buttons = ctx()->Ui.FindElements(screens[0], "respawn_at_checkpoint_button",
+                                          UiMatchKind::ControlName, 8, true, 1);
+    float x, y, w, h;
+    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* click its centre */ }
+}
+```
+
+โฮสต์จำกัดทุกการเรียก: `maxDepth` ถูกจำกัดไว้ที่ 32 อ่าน element ได้สูงสุด 4000 ตัว และดู child ได้สูงสุด 2048 ตัวต่อ element `IsVisible()` ตรวจเฉพาะแฟล็กของ element เอง ส่วน `FindElements(..., visibleOnly = true)` ตรวจทั้งสาย ancestor ให้ค้นหาจาก root ที่เล็กที่สุดที่คุณรู้ (แผงที่คุณเคยหาเจอแล้ว) และอย่าค้นหาทุกเฟรม: การค้นหาทั้งต้นไม้มีต้นทุนเป็นการอ่านหน่วยความจำหนึ่งครั้งต่อ element ชื่อ control ต้องเรียนรู้จากเกมที่กำลังรันจริง (dump UI ด้วย `GetControlName` ของแต่ละ element) การที่ชื่อตรงกับ id ของ element ในไฟล์ `.ui` ของเกมเป็นการเดาแรกที่ดี ไม่ใช่กฎ `HasControlNames()` / `HasFindElements()` เป็น false บนโฮสต์ที่เก่ากว่า desktop 365 ซึ่งทั้งสองการเรียกจะคืนผลลัพธ์ว่าง
 
 ---
 
@@ -715,7 +794,7 @@ if (h.Valid()) {
 // h is RAII — destructor releases the host reference automatically.
 ```
 
-`HeightGridHandle` มีรูปแบบเดียวกันแต่เก็บ `float` หนึ่งค่าต่อ tile (`Data()` เป็น `const float*` พร้อม `ElementCount()` และ `SizeBytes()`)
+`Width()` นับเป็นเซลล์ สองเซลล์ต่อหนึ่ง byte ดังนั้นหนึ่งแถวคือ `Width() / 2` byte `HeightGridHandle` มีรูปแบบเดียวกันแต่เก็บ `float` หนึ่งค่าต่อ tile (`Data()` เป็น `const float*` พร้อม `ElementCount()` และ `SizeBytes()`)
 
 **อย่าสมัครรับ `OnAreaChange` เพื่อรีเฟรช handle** event จะถูก fire เมื่อ worker ของโฮสต์ตรวจพบการเปลี่ยนพื้นที่ แต่ตาราง walkable ใหม่อาจยังไม่ถูก parse — คุณจะถือ pointer เก่าค้างไว้หนึ่งหรือสองเฟรม แทนที่จะเป็นเช่นนั้น ให้สำรวจทุกเฟรมใน `DrawUI`:
 
@@ -844,9 +923,9 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. OverlayService — การจับ input และเอนทิตีที่กำลังหลับ
+## 13. OverlayService — การจับ input, เอนทิตี Useless และการสแกนเอนทิตีแบบขยาย
 
-`ctx()->Overlay` เปิดเผย "แฟล็กการร้องขอ" ต่อปลั๊กอินสองตัวที่เปลี่ยนพฤติกรรมระดับ overlay ทั้งหมด โฮสต์จัดเก็บสถานะต่อปลั๊กอินโดยใช้ตัวชี้ `this` ของคุณเป็นคีย์ และรวมด้วย OR กับแฟล็กบิลต์อินของโฮสต์เอง (การมองเห็นเมนูหลัก, การล็อก AutoCraft, ตัวเลือก Add-Entity-from-Map บิลต์อินของโฮสต์, แฟล็กของปลั๊กอินอื่น ๆ ทุกตัว) ถูกล้างอัตโนมัติเมื่อปลั๊กอินถูกปิดใช้งาน/unload — ปลั๊กอินที่ crash หรือมีบั๊กไม่สามารถทำให้ overlay ติดค้างในสถานะแปลก ๆ อย่างถาวรได้
+`ctx()->Overlay` เปิดเผยการร้องขอต่อปลั๊กอินสามรายการที่เปลี่ยนพฤติกรรมระดับโฮสต์ทั้งหมด โฮสต์จัดเก็บสถานะต่อปลั๊กอินโดยใช้ตัวชี้ `this` ของคุณเป็นคีย์ และรวมด้วย OR กับแฟล็กบิลต์อินของโฮสต์เอง (การมองเห็นเมนูหลัก, การล็อก AutoCraft, ตัวเลือก Add-Entity-from-Map บิลต์อินของโฮสต์, แฟล็กของปลั๊กอินอื่น ๆ ทุกตัว) ถูกล้างอัตโนมัติเมื่อปลั๊กอินถูกปิดใช้งาน/unload — ปลั๊กอินที่ crash หรือมีบั๊กไม่สามารถทำให้ overlay ติดค้างในสถานะแปลก ๆ อย่างถาวรได้
 
 ### SetIncludeSleepingEntities
 
@@ -856,12 +935,29 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ```cpp
 ctx()->Overlay.SetIncludeSleepingEntities(true);
-// ตอนนี้ ctx()->Entities.Enumerate จะเห็นเอนทิตี Useless ด้วย
-// Entity::IsSleeping จะระบุโดยเฉพาะเจาะจงว่าเอนทิตีนั้นมาจาก
-// คอลเลกชัน SleepingEntities แยกต่างหากของโฮสต์ (มุมฉากกับ EntityState::Useless)
+// ตอนนี้ ctx()->Entities.Enumerate จะเห็นเอนทิตี Useless ด้วย (มอนสเตอร์ที่ตายแล้ว
+// หีบที่เปิดแล้ว ...) แต่ไม่ได้ทำให้โฮสต์อ่านเอนทิตีที่อยู่ไกล:
+// นั่นคือ SetEntityScanFlags(EntityScan::IncludeSleeping) ด้านล่าง
 ```
 
-**ต้นทุน:** เพิ่มขึ้นประมาณ +5–15% ของ CPU snapshot ต่อเฟรมในขณะที่เปิดใช้งาน ปิดไว้ เว้นแต่จะจำเป็น
+แม้จะมีชื่อแบบนี้ การร้องขอนี้เพียงรับเอนทิตีในสถานะ `EntityState::Useless` กลับเข้ามา ไม่ได้ขยายสิ่งที่โฮสต์อ่าน **ต้นทุน:** เพิ่มขึ้นประมาณ +5–15% ของ CPU snapshot ต่อเฟรมในขณะที่เปิดใช้งาน ปิดไว้ เว้นแต่จะจำเป็น
+
+### SetEntityScanFlags
+
+โดยค่าเริ่มต้น รายการเอนทิตีของโฮสต์จะเก็บเอนทิตีของ awake map ของเกม (map ของเอนทิตีที่ตื่นอยู่ โดยประมาณคือ network bubble รอบตัวผู้เล่น) โดยไม่รวม decoration id (`>= 0x40000000`) `SetEntityScanFlags` ขยายสิ่งที่โฮสต์อ่านให้กับทุกปลั๊กอินตราบที่มีปลั๊กอินใดร้องขอ (desktop 365+; บนโฮสต์รุ่นเก่า `HasEntityScanFlags()` เป็น false และการเรียกไม่มีผล):
+
+```cpp
+using PluginSDK::EntityScan;
+ctx()->Overlay.SetEntityScanFlags(EntityScan::IncludeSleeping);  // + sleeping map, decoration ids
+ctx()->Overlay.SetEntityScanFlags(EntityScan::StashObjects);     // keep the stash-object list (§6); implies IncludeSleeping
+ctx()->Overlay.SetEntityScanFlags(0);                            // drop the request
+```
+
+- `IncludeSleeping`: รายการเอนทิตีจะมี sleeping map ของเกมด้วย (map ของเอนทิตีที่หลับอยู่, `Entity::IsSleeping == true`) และ decoration id ของ awake map เอนทิตี Useless ยังคงต้องใช้ `SetIncludeSleepingEntities(true)`
+- `StashObjects`: `GameService::EnumerateStashObjects` จะตอบ (มิฉะนั้นจะคืน `std::nullopt`)
+- บิตที่ไม่รู้จักจะถูกละเว้น การเรียกแต่ละครั้งจะแทนที่แฟล็กก่อนหน้าของปลั๊กอินนี้
+
+**ต้นทุน:** การอ่าน sleeping map เป็นส่วนที่แพงที่สุดของการไล่อ่านเอนทิตีของโฮสต์ในพื้นที่ที่หนาแน่น และ snapshot ของทุกปลั๊กอินจะใหญ่ขึ้นตามไปด้วย ให้ถือแฟล็กไว้เฉพาะตอนที่จำเป็น (เช่น `StashObjects` ในเมืองและ hideout) แล้วยกเลิกด้วย `SetEntityScanFlags(0)`
 
 ### SetWantsOverlayInput
 
@@ -963,10 +1059,10 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ### วงจรชีวิตและการรวม
 
-- แฟล็กทั้งสองเป็น **idempotent** — การเรียก `Set(true)` สองครั้งติดต่อกันจะไม่นับเพิ่มซ้ำซ้อน
-- ทั้งสองถูก **รวมด้วย OR** กับสถานะของโฮสต์เองและแฟล็กของปลั๊กอินอื่น ๆ ทุกตัว ปลั๊กอินหลายตัวในโหมด picker พร้อมกันอยู่ร่วมกันได้ดี
+- การร้องขอทั้งหมดเป็น **idempotent** — การเรียก `Set(true)` สองครั้งติดต่อกันจะไม่นับเพิ่มซ้ำซ้อน
+- ทั้งหมดถูก **รวมด้วย OR** กับสถานะของโฮสต์เองและการร้องขอของปลั๊กอินอื่น ๆ ทุกตัว ปลั๊กอินหลายตัวในโหมด picker พร้อมกันอยู่ร่วมกันได้ดี
 - โฮสต์ **ล้างอัตโนมัติ** แฟล็กทั้งหมดของปลั๊กอินเมื่อปลั๊กอินถูกปิดใช้งาน (ผ่านแท็บ Plugins, crash-disable, หรือ shutdown) การ crash กลางเฟรมจะไม่ทำให้ overlay ติดค้างในโหมดจับอย่างถาวร — แต่ปลั๊กอินที่มีพฤติกรรมดียังคงจับคู่การเรียก on/off เพื่อให้ปลั๊กอินอื่น ๆ และเกมยังคงตอบสนองในระหว่างนั้น
-- **ความหน่วง:** การเรียก Set จะอัปเดทแฟล็กแบบซิงโครนัส แต่การเปลี่ยนแปลงพฤติกรรมที่มีผลจะปรากฏในเฟรมโฮสต์ถัดไป (overlay input) หรือ tick ของ GameClient worker ถัดไป (sleeping entities) ต่ำกว่าเฟรม ไม่สังเกตได้
+- **ความหน่วง:** การเรียก Set จะอัปเดทแฟล็กแบบซิงโครนัส แต่การเปลี่ยนแปลงพฤติกรรมที่มีผลจะปรากฏในเฟรมโฮสต์ถัดไป (overlay input) หรือ tick ของ GameClient worker ถัดไป (ตัวกรองเอนทิตี, การสแกนเอนทิตี, รายการออบเจกต์ stash) ต่ำกว่าเฟรม ไม่สังเกตได้
 - ทุกเมธอดปลอดภัย **สำหรับเรียกจาก thread ใดก็ได้**
 
 ---
@@ -1242,8 +1338,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetState()` | `GameState` | ค่า enum: `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | กระบวนการเกมเชื่อมต่ออยู่ |
 | `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | หน้าต่างเกมมีโฟกัส |
-| `IsMenuVisible()` | `bool` | เมนู ESC / การตั้งค่าเปิดอยู่ |
+| `IsForeground()` | `bool` | หน้าต่างเกมหรือหน้าต่าง overlay ของ POEFixer มีโฟกัส |
+| `IsMenuVisible()` | `bool` | เมนูของ POEFixer เองกำลังแสดงอยู่ |
 | `IsOverlayMode()` | `bool` | โฮสต์อยู่ในโหมด overlay (click-through) |
 | `GetProcessId()` | `DWORD` | PID ของเกม |
 | `GetGameWindow()` | `HWND` | handle ของหน้าต่างเกม |
@@ -1252,6 +1348,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetAreaId()` | `std::string` | id ดิบของ WorldArea ของโซนปัจจุบัน (มีหมายเลขชั้นของ Sekhemas อยู่ด้วย) |
 | `GetHiveblood(out)` | `bool` | ทรัพยากรต้น Genesis (Hiveblood) → `out`; `false` บนโฮสต์รุ่นเก่า / ไม่อยู่ในเกม |
 | `GetAreaMods()` | `std::vector<AreaMod>` | บรรทัดในแผงข้อมูลพื้นที่ของแผนที่ปัจจุบัน `{statRowIndex, value, text, statId}`; จับคู่ด้วย `statId` (Id ใน Stats.dat ว่างบนโฮสต์รุ่นเก่า); ดู §6 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | ล็อกระบบอัตโนมัติของโฮสต์ถูกถือไว้: หยุดส่ง input ของคุณเอง (desktop 365+); ดู §6 |
+| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | ออบเจกต์ stash และ guild stash ของพื้นที่ rank 2 มาก่อน; ต้องใช้ `EntityScan::StashObjects`; ดู §6 |
+| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | แท็บของแผง stash ของตัวเอง / guild stash ที่เปิดอยู่: ชื่อ, สี่เหลี่ยม, แท็บที่เลือก; ดู §6 |
 
 ### EntitiesService
 | Method | Returns | Purpose |
@@ -1318,6 +1417,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetUiRoot()` | `uintptr_t` | root ของ UI ระดับบนสุด |
 | `GetCullValue()` | `int` | threshold การ cull UI ของโฮสต์ |
 | `FindPanelByStringId(parent, stringId)` | `uintptr_t` | ค้นหา descendant แบบเจาะจงเป้าหมาย |
+| `GetControlName(addr)` / `HasControlNames()` | `std::string` | ชื่อ control ที่ไม่ขึ้นกับภาษา, `""` ถ้าไม่มี (desktop 365+); ดู §9 |
+| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | ค้นหาแบบ breadth-first ที่มีขอบเขต ด้วยชื่อ control, prefix หรือข้อความแปลตามภาษา; ดู §9 |
 
 ### RenderService
 | Method | Returns | Purpose |
@@ -1371,8 +1472,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `SetIncludeSleepingEntities(enable)` | — | เลือกรับ entity ที่มีสถานะ `EntityState::Useless` ใน `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | ขอให้ overlay รับ mouse click แทนที่จะเป็น click-through |
+| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | ขยายการสแกนเอนทิตีของโฮสต์ (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
 
-ทั้งคู่เป็น idempotent ต่อปลั๊กอิน รวมกันด้วย OR กับโฮสต์และปลั๊กอินอื่น ๆ และล้างอัตโนมัติเมื่อ Disable/Unload ดูส่วนที่ 13 สำหรับรูปแบบเต็ม (รวมถึงข้อควรระวัง background-draw-list สำหรับปลั๊กอิน map-picker)
+ทั้งหมดเป็น idempotent ต่อปลั๊กอิน รวมกันด้วย OR กับโฮสต์และปลั๊กอินอื่น ๆ และล้างอัตโนมัติเมื่อ Disable/Unload ดูส่วนที่ 13 สำหรับรูปแบบเต็ม (รวมถึงข้อควรระวัง background-draw-list สำหรับปลั๊กอิน map-picker)
 
 ### FlasksService
 | Method | Returns | Purpose |

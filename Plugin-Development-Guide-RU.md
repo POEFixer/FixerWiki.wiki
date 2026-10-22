@@ -135,7 +135,7 @@ if (ctx()->ImGuiContext)
 | `void DrawSettings()` | Каждый кадр, пока открыта панель настроек плагина | Элементы управления ImGui для конфига |
 | `void DrawUI()` | Каждый кадр, пока плагин включён | Отрисовка ImGui-оверлея (используйте `ImGui::GetBackgroundDrawList()` для оверлея поверх игры) |
 | `bool WantsOverlay() const` | Опрашивается каждый кадр | Возвращайте `true`, если хочется, чтобы хост был в режиме оверлея (с проходом кликов) |
-| `void SaveSettings()` | Периодически (~5 с) и при выключении | Сохранение конфига на диск |
+| `void SaveSettings()` | Каждые 60 с (автосохранение хоста), при выключении и при завершении работы хоста | Сохранение конфига на диск |
 | `void OnDisable()` | Когда пользователь выключает плагин или при завершении работы хоста | Освобождение ресурсов, отписка от событий |
 
 Обязателен только `GetName`; у остальных есть безопасные значения по умолчанию.
@@ -234,14 +234,16 @@ if (snap.IsTown || snap.IsHideout) return;  // safe area
 
 ```cpp
 if (ctx()->Game.IsInGame())       { ... }
-if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsForeground())   { ... }   // the game OR the POEFixer overlay window has focus
 if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
-if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+if (ctx()->Game.IsMenuVisible())  { ... }   // POEFixer's own menu is shown (not a game panel)
 auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
 ```
+
+`IsForeground()` возвращает true и тогда, когда фокус у самого оверлея POEFixer. Плагину, который отправляет ввод в игру, нужно дополнительно проверять `GetForegroundWindow() == ctx()->Game.GetGameWindow()`. Escape-меню самой игры — это `snap.IsPaused` / `GameState::Escape`.
 
 `GetHiveblood` читает счётчик ресурса Genesis-дерева (Hiveblood) — чтение через хвостовую функцию хоста, маршрутизируемое через `GameService` (то же семейство, что `GetGold` / `GetAreaId`):
 
@@ -268,6 +270,54 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 ```
 
 Модификатор, у которого описание в две строки, приходит двумя записями с одинаковым `statId`. Текст и Id берутся из одной и той же строки таблицы модификаторов карты хоста, поэтому всегда согласованы; после патча игры, добавившего строки в Stats.dat, оба верны, как только хост обновлён под этот патч.
+
+### Блокировка автоматизации хоста (`IsHostAutomationActive`)
+
+`IsHostAutomationActive()` возвращает `true`, пока удерживается блокировка автоматизации хоста: автоматизация хоста управляет вводом в игре, и на это время хост пропускает сканирования инвентаря от плагинов (`Inventory.Scan`). Плагин, который сам отправляет ввод (клики, клавиши), должен ничего не делать, пока значение равно `true`. `HasHostAutomationFlag()` возвращает `false` на хосте до desktop 365 — там `IsHostAutomationActive()` всегда отвечает `false`. Сейчас эту блокировку удерживает автоматизация крафта хоста.
+
+```cpp
+if (ctx()->Game.IsHostAutomationActive()) return;   // дайте хосту сначала закончить
+```
+
+### Объекты тайника (`EnumerateStashObjects`)
+
+Объектов тайника и тайника гильдии часто нет в `Snapshot.Entities`: игра помечает многие из них как невалидные, и список сущностей их отбрасывает. Хост ведёт отдельный список объектов тайника для собственного обхода тайника и отдаёт его плагинам, пока хотя бы один из них запрашивает его через `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)` (§13):
+
+```cpp
+ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects);   // например, при входе в город / убежище
+// ... через тик хоста:
+if (auto objects = ctx()->Game.EnumerateStashObjects()) {
+    for (const auto& o : *objects) {
+        // o.Domain (StashDomain::Own / Guild), o.Rank (2 = Stash / GuildStash без скина,
+        // 1 = скин, affinity-тайник или тайник питомца), o.GridX / o.GridY, o.WorldX/Y/Z,
+        // o.EntityId, o.EntityAddress, o.Path
+    }
+}
+ctx()->Overlay.SetEntityScanFlags(0);   // когда список больше не нужен
+```
+
+Объекты приходят начиная с ранга 2, поэтому первый объект домена — тот, который выбрал бы собственный обход тайника хоста. `std::nullopt` означает «недоступно»: список никто не запрашивает, хост его ещё не построил (первый тик хоста после запроса, загрузка, не в игре) или хост версии до desktop 365 (`HasStashObjects()` равен false). Пустой вектор — настоящий ответ: в этой области нет объектов тайника. Объекты без известной позиции не включаются.
+
+### Вкладки тайника (`EnumerateStashTabs`)
+
+`EnumerateStashTabs(domain)` перечисляет вкладки ОТКРЫТОЙ панели тайника указанного домена (`StashDomain::Own` или `StashDomain::Guild`) в порядке списка вкладок, с пользовательскими именами вкладок и прямоугольниками для клика в клиентских пикселях (в тех же координатах, что использует `ComputeScreenRect`):
+
+```cpp
+auto list = ctx()->Game.EnumerateStashTabs(PluginSDK::StashDomain::Own);
+if (list.IsOpen()) {
+    for (const auto& tab : list.Tabs) {
+        if (tab.Name == "Dump" && tab.OnScreen) {
+            // кликнуть в (tab.CenterX(), tab.CenterY()), переведя координаты через ClientToScreen
+        }
+        // tab.IsActive: 1 выбрана, 0 нет, -1 хост не может определить
+    }
+}
+```
+
+- `Status`: `>= 0` — панель открыта (значение равно числу вкладок); `-1` — эта панель не открыта (или не в игре); `-2` — домен не поддерживается (так же на хосте до desktop 365, где `Supported` равен false).
+- `OnScreen` означает, что прямоугольник показан и его центр лежит на экране. Список вкладок берётся из выпадающего списка вкладок панели, если хост может его прочитать, иначе из полосы кнопок. Вкладка, чей пункт списка скрыт (свёрнутый список), получает прямоугольник своей видимой кнопки на полосе, если такая есть; вкладки, которые никто не видит, сообщают `OnScreen == false` с тем прямоугольником, который вычислил хост.
+- `Toggle` — элемент, раскрывающий свёрнутый список вкладок; `Toggle.OnScreen` равен false, пока хост не может его определить (так на desktop 365).
+- Собственный тайник и тайник гильдии различаются по тому, чья сетка вкладки материализована (инвентарь игрока или нет), и никогда — по локализованному заголовку.
 
 ---
 
@@ -492,10 +542,12 @@ for (const auto& inv : all) {
     for (const auto& item : inv.Items) {
         ctx()->Log.Info(item.BaseTypeName.c_str());
         // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
-        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
-        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.StackCount, item.IsCurrency
         // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
         // item.Address — entity address for direct lookups below
+        // item.Rarity, ItemLevel, RequiredLevel, IsIdentified, IsCorrupted and
+        // CraftedModCount are always 0 in listings: read them per item with
+        // ReadItemRarity(item.Address) / ReadItemMods(item.Address).
     }
 }
 ```
@@ -514,14 +566,16 @@ if (inv.Grid.Valid) {
 Чтобы получить отдельный инвентарь по id (возвращает ту же структуру с уже заполненным `Items`):
 
 ```cpp
-PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 = MainInventory1, рюкзак 12x5
 ```
 
 Или, если нужен только вектор предметов без обёртки:
 
 ```cpp
-std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
+
+Часто используемые id: `1` — рюкзак (`MainInventory1`, 12x5), `12` — пояс с флягами, `13` — предмет на курсоре (`Cursor1`), `10002` — открытая вкладка тайника гильдии (`PSDK_INVENTORY_ID_GUILD_STASH`). Вкладки собственного тайника появляются как дополнительные id, пока их панель видна. Списки обновляются только после `Scan`: читайте их через кадр-другой (≥ 60 мс) и учитывайте, что сканирования плагинов пропускаются, пока удерживается блокировка автоматизации хоста (`ctx()->Game.IsHostAutomationActive()`, §6).
 
 ### Модификаторы предметов: два API, две области применения
 
@@ -695,9 +749,34 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-На клиентах 0.5.x `GetStringId` и `GetText` читают одно и то же поле: отображаемый текст элемента в UTF-8 на языке клиента (`Highlight Items` на английском клиенте, `아이템 강조하기` на корейском). Это не идентификатор, независимый от языка, поэтому id, с которым вы сравниваете, должен быть известен для каждого языка клиента; иначе ищите элемент по структуре.
+На клиентах 0.5.x `GetStringId` и `GetText` читают одно и то же поле: отображаемый текст элемента в UTF-8 на языке клиента (`Highlight Items` на английском клиенте, `아이템 강조하기` на корейском). Это не идентификатор, независимый от языка, поэтому id, с которым вы сравниваете, должен быть известен для каждого языка клиента: вместо этого сравнивайте имя элемента управления (ниже) или ищите элемент по структуре.
 
 > **Заметка про 0.5.x.** `Ui.GetStringId()` следует за патчами игры и возвращает отображаемый текст элемента — ту же строку, что и `GetText()`. (Для *числового* StringId, в который field-листья HUD испытания рендерят свои значения — это другое поле, не `GetText()` — `SekhemaHelper` читает `ctx()->Sekhema.GetUiStringId()`.)
+
+### Имена элементов управления и поиск (`GetControlName`, `FindElements`)
+
+Многие элементы UI несут также **имя элемента управления** (control name): внутреннее имя элемента в движке (`death_screen`, `respawn_button`, `NPCBuyWindow`), одинаковое на всех языках клиента. У кнопки обычно есть имя элемента управления и нет текста; у её дочерней надписи есть текст и нет имени. Элементы без имени возвращают `""`.
+
+```cpp
+std::string name = ctx()->Ui.GetControlName(element);   // "", если у элемента нет имени
+```
+
+`FindElements` ищет под корнем в ширину (сначала ближайшие к корню уровни) элементы, у которых имя элемента управления равно тексту (`UiMatchKind::ControlName`), начинается с него (`UiMatchKind::ControlNamePrefix`) или у которых локализованный текст равен ему (`UiMatchKind::StringId`):
+
+```cpp
+using PluginSDK::UiMatchKind;
+// root 0 = GetGameUiRoot(); visibleOnly: сам элемент и каждый предок до корня должны быть видимы
+auto screens = ctx()->Ui.FindElements(0, "death_screen", UiMatchKind::ControlName, /*maxDepth*/ 12,
+                                      /*visibleOnly*/ true, /*maxResults*/ 1);
+if (!screens.empty()) {
+    auto buttons = ctx()->Ui.FindElements(screens[0], "respawn_at_checkpoint_button",
+                                          UiMatchKind::ControlName, 8, true, 1);
+    float x, y, w, h;
+    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* кликнуть в центр */ }
+}
+```
+
+Хост ограничивает каждый вызов: `maxDepth` обрезается до 32, читается не более 4000 элементов, у каждого элемента просматривается не более 2048 потомков. `IsVisible()` проверяет только собственный флаг элемента; `FindElements(..., visibleOnly = true)` проверяет всю цепочку предков. Ищите от самого маленького известного корня (панели, которую вы уже однажды нашли) и не ищите каждый кадр: поиск по всему дереву стоит одно чтение памяти на элемент. Имена элементов управления узнают вживую (дамп UI с `GetControlName` для каждого элемента); то, что имя совпадает с id элемента в `.ui`-файлах игры, — хорошая первая догадка, а не правило. `HasControlNames()` / `HasFindElements()` равны false на хосте до desktop 365, где оба вызова возвращают пустые результаты.
 
 ---
 
@@ -765,7 +844,7 @@ if (h.Valid()) {
 // h is RAII — destructor releases the host reference automatically.
 ```
 
-`HeightGridHandle` повторяет ту же форму, но хранит по одному `float` на тайл (`Data()` — это `const float*`, плюс `ElementCount()` и `SizeBytes()`).
+`Width()` считает клетки, по две на байт, поэтому строка занимает `Width() / 2` байт. `HeightGridHandle` повторяет ту же форму, но хранит по одному `float` на тайл (`Data()` — это `const float*`, плюс `ElementCount()` и `SizeBytes()`).
 
 **Не подписывайтесь на `OnAreaChange`, чтобы обновить хендл.** Событие срабатывает, когда воркер хоста зафиксировал смену области, но новая сетка проходимости к этому моменту может быть ещё не разобрана — вы получите устаревший указатель на кадр-другой. Вместо этого опрашивайте её каждый кадр в `DrawUI`:
 
@@ -894,9 +973,9 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. OverlayService — захват ввода и спящие entity
+## 13. OverlayService — захват ввода, Useless-entity и расширенное сканирование entity
 
-`ctx()->Overlay` экспонирует два per-plugin «request-флага», влияющих на поведение overlay. Хост хранит per-plugin состояние, ключ — указатель `this` вашего плагина, и OR-агрегирует флаги со встроенным состоянием хоста (видимость главного меню, AutoCraft lock, встроенный пикер Add-Entity-from-Map, запросы других плагинов). Авто-очистка при Disable/Unload плагина — упавший или забывший выключить флаг плагин не залипит overlay в странном состоянии навечно.
+`ctx()->Overlay` экспонирует три per-plugin запроса, влияющих на поведение всего хоста. Хост хранит per-plugin состояние, ключ — указатель `this` вашего плагина, и OR-агрегирует флаги со встроенным состоянием хоста (видимость главного меню, AutoCraft lock, встроенный пикер Add-Entity-from-Map, запросы других плагинов). Авто-очистка при Disable/Unload плагина — упавший или забывший выключить флаг плагин не залипит overlay в странном состоянии навечно.
 
 ### SetIncludeSleepingEntities
 
@@ -906,12 +985,29 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ```cpp
 ctx()->Overlay.SetIncludeSleepingEntities(true);
-// Теперь ctx()->Entities.Enumerate видит и Useless-entity тоже.
-// Entity::IsSleeping помечает именно те, что пришли из отдельной хостовой
-// SleepingEntities-коллекции (ортогонально EntityState::Useless).
+// Теперь ctx()->Entities.Enumerate видит и Useless-entity тоже (мёртвые монстры,
+// открытые сундуки, ...). Это НЕ заставляет хост читать далёкие entity:
+// для этого служит SetEntityScanFlags(EntityScan::IncludeSleeping) ниже.
 ```
 
-**Цена:** примерно +5–15% CPU на снапшот за кадр пока включено. Оставляйте ВЫКЛ если не нужно.
+Вопреки названию, этот запрос лишь возвращает в выдачу entity в состоянии `EntityState::Useless`; он не расширяет то, что читает хост. **Цена:** примерно +5–15% CPU на снапшот за кадр пока включено. Оставляйте ВЫКЛ если не нужно.
+
+### SetEntityScanFlags
+
+По умолчанию список entity хоста содержит entity из игровой коллекции бодрствующих entity (примерно сетевой пузырь вокруг игрока) без декоративных id (`>= 0x40000000`). `SetEntityScanFlags` расширяет то, что читает хост, сразу для всех плагинов, пока об этом просит хотя бы один плагин (desktop 365+; на старых хостах `HasEntityScanFlags()` равен false, а вызов ничего не делает):
+
+```cpp
+using PluginSDK::EntityScan;
+ctx()->Overlay.SetEntityScanFlags(EntityScan::IncludeSleeping);  // + коллекция спящих entity, декоративные id
+ctx()->Overlay.SetEntityScanFlags(EntityScan::StashObjects);     // держать список объектов тайника (§6); включает IncludeSleeping
+ctx()->Overlay.SetEntityScanFlags(0);                            // снять запрос
+```
+
+- `IncludeSleeping`: список entity также содержит игровую коллекцию спящих entity (`Entity::IsSleeping == true`) и декоративные id из коллекции бодрствующих entity. Для Useless-entity по-прежнему нужен `SetIncludeSleepingEntities(true)`.
+- `StashObjects`: `GameService::EnumerateStashObjects` отвечает (без этого флага он возвращает `std::nullopt`).
+- Неизвестные биты игнорируются. Каждый вызов заменяет предыдущие флаги этого плагина.
+
+**Цена:** чтение коллекции спящих entity — самая дорогая часть обхода entity хостом в плотных зонах, и снапшот каждого плагина растёт вместе с ней. Держите флаги только пока они нужны (например, `StashObjects` в городах и убежищах) и снимайте их через `SetEntityScanFlags(0)`.
 
 ### SetWantsOverlayInput
 
@@ -1014,10 +1110,10 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ### Жизненный цикл и агрегация
 
-- Оба флага **идемпотентны** — повторный `Set(true)` подряд — no-op, счётчик не двоится.
-- Оба **OR-агрегируются** со встроенным состоянием хоста и с флагами каждого другого плагина. Несколько плагинов в picker-режиме одновременно сосуществуют без проблем.
+- Все запросы **идемпотентны** — повторный `Set(true)` подряд — no-op, счётчик не двоится.
+- Все **OR-агрегируются** со встроенным состоянием хоста и с запросами каждого другого плагина. Несколько плагинов в picker-режиме одновременно сосуществуют без проблем.
 - Хост **автоматически чистит** все флаги плагина при его отключении (через Plugins-вкладку, crash-disable, или Shutdown). Краш в середине кадра не залипит overlay в captured-режиме навечно — но плагины должны всё равно явно парить on/off-вызовы, чтобы соседние плагины и игра оставались отзывчивыми между этим.
-- **Латентность:** вызов Set обновляет флаг синхронно, но реальное изменение поведения произойдёт на следующем кадре хоста (для overlay input) или следующем тике GameClient worker (для sleeping entities). Sub-frame, незаметно.
+- **Латентность:** вызов Set обновляет флаг синхронно, но реальное изменение поведения произойдёт на следующем кадре хоста (для overlay input) или следующем тике GameClient worker (для фильтров entity, скана entity и списка объектов тайника). Sub-frame, незаметно.
 - Все методы **безопасны для вызова из любого потока**.
 
 ---
@@ -1291,8 +1387,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetState()` | `GameState` | Перечисление: `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | Подключение к процессу игры |
 | `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | Окно игры в фокусе |
-| `IsMenuVisible()` | `bool` | Открыто ESC-меню / настройки |
+| `IsForeground()` | `bool` | В фокусе окно игры или оверлея POEFixer |
+| `IsMenuVisible()` | `bool` | Показано собственное меню POEFixer |
 | `IsOverlayMode()` | `bool` | Хост в режиме оверлея (click-through) |
 | `GetProcessId()` | `DWORD` | PID игры |
 | `GetGameWindow()` | `HWND` | Хендл окна игры |
@@ -1301,6 +1397,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetAreaId()` | `std::string` | Сырой id WorldArea текущей зоны (несёт номер этажа Sekhemas) |
 | `GetHiveblood(out)` | `bool` | Ресурс Genesis-дерева (Hiveblood) → `out`; `false` на старых хостах / не в игре |
 | `GetAreaMods()` | `std::vector<AreaMod>` | Строки панели информации об области текущей карты, `{statRowIndex, value, text, statId}`; сопоставляйте по `statId` (Id из Stats.dat, пустой на старых хостах); см. §6 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | Удерживается блокировка автоматизации хоста: придержите собственный ввод (desktop 365+); см. §6 |
+| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | Объекты тайника и тайника гильдии в области, сначала ранг 2; нужен `EntityScan::StashObjects`; см. §6 |
+| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | Вкладки открытой панели своего / гильдейского тайника: имена, прямоугольники, выбранная вкладка; см. §6 |
 
 ### EntitiesService
 | Метод | Возвращает | Назначение |
@@ -1367,6 +1466,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetUiRoot()` | `uintptr_t` | Самый верхний UI-корень |
 | `GetCullValue()` | `int` | Порог отсечения UI у хоста |
 | `FindPanelByStringId(parent, stringId)` | `uintptr_t` | Целевой поиск потомка |
+| `GetControlName(addr)` / `HasControlNames()` | `std::string` | Имя элемента управления, не зависящее от языка, `""`, если его нет (desktop 365+); см. §9 |
+| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | Ограниченный поиск в ширину по имени элемента управления, префиксу или локализованному тексту; см. §9 |
 
 ### RenderService
 | Метод | Возвращает | Назначение |
@@ -1420,8 +1521,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `SetIncludeSleepingEntities(enable)` | — | Запросить включение entity со state `EntityState::Useless` в `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | Попросить overlay ловить клики мыши вместо click-through |
+| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | Расширить скан entity хоста (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
 
-Оба идемпотентны, per-plugin, OR-агрегируются с хостом + другими плагинами, авто-чистка при Disable/Unload. См. секцию 13 для полного паттерна (включая caveat про background-draw-list для map-picker плагинов).
+Все идемпотентны, per-plugin, OR-агрегируются с хостом + другими плагинами, авто-чистка при Disable/Unload. См. секцию 13 для полного паттерна (включая caveat про background-draw-list для map-picker плагинов).
 
 ### FlasksService
 | Метод | Возвращает | Назначение |

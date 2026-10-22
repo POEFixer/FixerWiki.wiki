@@ -133,7 +133,7 @@ if (ctx()->ImGuiContext)
 | `void DrawSettings()` | 插件设置面板打开时的每一帧 | 配置项的 ImGui 控件 |
 | `void DrawUI()` | 插件启用时的每一帧 | 绘制 ImGui 叠加层（游戏叠加层使用 `ImGui::GetBackgroundDrawList()`）|
 | `bool WantsOverlay() const` | 每帧轮询 | 若需要宿主进入叠加（点击穿透）模式则返回 `true` |
-| `void SaveSettings()` | 定期（约每 5 秒）以及禁用时 | 将配置持久化到磁盘 |
+| `void SaveSettings()` | 每 60 秒（宿主自动保存）、禁用时以及宿主关闭时 | 将配置持久化到磁盘 |
 | `void OnDisable()` | 用户禁用时，或宿主关闭时 | 释放资源、取消订阅事件 |
 
 只有 `GetName` 是必须实现的；其余都有安全的默认实现。
@@ -232,14 +232,16 @@ if (snap.IsTown || snap.IsHideout) return;  // safe area
 
 ```cpp
 if (ctx()->Game.IsInGame())       { ... }
-if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsForeground())   { ... }   // the game OR the POEFixer overlay window has focus
 if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
-if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+if (ctx()->Game.IsMenuVisible())  { ... }   // POEFixer's own menu is shown (not a game panel)
 auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
 ```
+
+当 POEFixer 叠加层自身拥有焦点时，`IsForeground()` 同样为 true。向游戏发送输入的插件还应额外要求 `GetForegroundWindow() == ctx()->Game.GetGameWindow()`。游戏的 Esc 菜单对应 `snap.IsPaused` / `GameState::Escape`。
 
 `GetHiveblood` 读取 Genesis 树（Hiveblood）资源计数器——这是一次经由 `GameService` 路由的 host-tail 读取（与 `GetGold` / `GetAreaId` 同族）：
 
@@ -266,6 +268,54 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 ```
 
 描述有两行的词缀会以两个 `statId` 相同的条目出现。文本与 Id 来自宿主地图词缀表的同一行，因此二者始终一致；在插入了 Stats.dat 行的游戏补丁之后，只要宿主已针对该补丁完成更新，二者就都是正确的。
+
+### 宿主自动化锁（`IsHostAutomationActive`）
+
+宿主持有自动化锁期间，`IsHostAutomationActive()` 为 `true`：宿主的自动化正在驱动游戏输入，期间宿主会跳过插件的背包扫描（`Inventory.Scan`）。自行发送输入（点击、按键）的插件应在其为 `true` 时保持不动。在早于 desktop 365 的宿主上，`HasHostAutomationFlag()` 为 `false`，此时 `IsHostAutomationActive()` 始终返回 `false`。目前持有该锁的是宿主的制作自动化。
+
+```cpp
+if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
+```
+
+### 仓库对象（`EnumerateStashObjects`）
+
+仓库和公会仓库对象经常不在 `Snapshot.Entities` 中：游戏会把其中许多标记为无效，而实体列表会丢弃这些对象。宿主为自己走向仓库的流程单独维护一份仓库对象列表，并在任一插件通过 `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)`（§13）请求期间将其提供给插件：
+
+```cpp
+ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects);   // e.g. on entering a town / hideout
+// ... a host tick later:
+if (auto objects = ctx()->Game.EnumerateStashObjects()) {
+    for (const auto& o : *objects) {
+        // o.Domain (StashDomain::Own / Guild), o.Rank (2 = the unskinned Stash / GuildStash,
+        // 1 = a skin, an affinity or a pet stash), o.GridX / o.GridY, o.WorldX/Y/Z,
+        // o.EntityId, o.EntityAddress, o.Path
+    }
+}
+ctx()->Overlay.SetEntityScanFlags(0);   // when you no longer need it
+```
+
+对象按 rank 2 优先的顺序返回，因此某个域中的第一个对象就是宿主自己走向仓库时会选择的那个。`std::nullopt` 表示"不可用"：没有插件请求该列表、宿主尚未构建它（请求后的第一个宿主节拍、加载中、不在游戏中），或宿主早于 desktop 365（`HasStashObjects()` 为 false）。空 vector 是真实的答案：该区域没有仓库对象。位置未知的对象会被省略。
+
+### 仓库标签页（`EnumerateStashTabs`）
+
+`EnumerateStashTabs(domain)` 按标签列表顺序列出某个域（`StashDomain::Own` 或 `StashDomain::Guild`）**已打开**的仓库面板中的标签页，包括用户设置的标签页名称，以及以客户端像素表示的点击矩形（即 `ComputeScreenRect` 使用的坐标）：
+
+```cpp
+auto list = ctx()->Game.EnumerateStashTabs(PluginSDK::StashDomain::Own);
+if (list.IsOpen()) {
+    for (const auto& tab : list.Tabs) {
+        if (tab.Name == "Dump" && tab.OnScreen) {
+            // click (tab.CenterX(), tab.CenterY()), converted with ClientToScreen
+        }
+        // tab.IsActive: 1 selected, 0 not, -1 the host cannot tell
+    }
+}
+```
+
+- `Status`：`>= 0` 表示面板已打开（值为标签页数量）；`-1` 表示该面板未打开（或不在游戏中）；`-2` 表示不支持该域（在早于 desktop 365 的宿主上也是如此，此时 `Supported` 为 false）。
+- `OnScreen` 表示该矩形正在显示且其中心位于屏幕上。宿主能读取时，标签列表来自面板的标签下拉列表，否则来自按钮条。列表项被隐藏的标签页（列表已折叠）如果有可见的按钮条按钮，就使用该按钮的矩形；没有人能看到的标签页会报告 `OnScreen == false`，矩形为宿主计算出的任意值。
+- `Toggle` 是展开已折叠标签列表的控件；宿主无法识别它时（desktop 365 上即是如此），`Toggle.OnScreen` 为 false。
+- 自己的仓库与公会仓库通过哪一方的标签网格被实例化（是否为玩家背包）来区分，绝不通过本地化的标题区分。
 
 ---
 
@@ -532,10 +582,12 @@ for (const auto& inv : all) {
     for (const auto& item : inv.Items) {
         ctx()->Log.Info(item.BaseTypeName.c_str());
         // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
-        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
-        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.StackCount, item.IsCurrency
         // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
         // item.Address — entity address for direct lookups below
+        // item.Rarity, ItemLevel, RequiredLevel, IsIdentified, IsCorrupted and
+        // CraftedModCount are always 0 in listings: read them per item with
+        // ReadItemRarity(item.Address) / ReadItemMods(item.Address).
     }
 }
 ```
@@ -554,14 +606,16 @@ if (inv.Grid.Valid) {
 按 ID 获取单个背包（返回的结构体中 `Items` 已经填充好）：
 
 ```cpp
-PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 = MainInventory1, the 12x5 backpack
 ```
 
 如果只想要物品列表而不需要包装结构体：
 
 ```cpp
-std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
+
+常用 id：`1` 为主背包（`MainInventory1`，12x5），`12` 为药剂腰带，`13` 为光标上的物品（`Cursor1`），`10002` 为当前打开的公会仓库标签页（保留 id `PSDK_INVENTORY_ID_GUILD_STASH`）。自己的仓库标签页在其面板可见时会以额外的 id 出现。列表仅在 `Scan` 之后刷新：请在一到两帧（≥ 60 ms）之后读取，并预期在宿主持有自动化锁期间（`ctx()->Game.IsHostAutomationActive()`，§6）插件扫描会被跳过。
 
 ### 物品词缀：两套 API，两种范围
 
@@ -645,9 +699,34 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-在 0.5.x 客户端上，`GetStringId` 和 `GetText` 读取同一个字段：元素显示的文本，以客户端语言的 UTF-8 表示（英文客户端上为 `Highlight Items`，韩文客户端上为 `아이템 강조하기`）。它不是与语言无关的标识符，因此你用来匹配的 id 必须对每种客户端语言都已知，否则请改为按结构查找元素。
+在 0.5.x 客户端上，`GetStringId` 和 `GetText` 读取同一个字段：元素显示的文本，以客户端语言的 UTF-8 表示（英文客户端上为 `Highlight Items`，韩文客户端上为 `아이템 강조하기`）。它不是与语言无关的标识符，因此你用来匹配的 id 必须对每种客户端语言都已知：请改为匹配元素的控件名（见下文），或按结构查找元素。
 
 > **0.5.x 说明。** `Ui.GetStringId()` 会跟随游戏补丁更新，返回元素显示的文本，与 `GetText()` 是同一个字符串。（对于试炼 HUD 的字段叶子节点渲染其数值的那个*数字型* StringId——它与 `GetText()` 是不同的字段——`SekhemaHelper` 通过 `ctx()->Sekhema.GetUiStringId()` 读取。）
+
+### 控件名与搜索（`GetControlName`、`FindElements`）
+
+许多 UI 元素还带有一个**控件名**：引擎内部对该元素的命名（`death_screen`、`respawn_button`、`NPCBuyWindow`），在所有客户端语言中都相同。按钮通常有控件名但没有文本；其子标签有文本但没有控件名。没有控件名的元素返回 `""`。
+
+```cpp
+std::string name = ctx()->Ui.GetControlName(element);   // "" when the element has none
+```
+
+`FindElements` 在某个根节点之下按广度优先（由浅到深）搜索以下元素：控件名等于给定文本的（`UiMatchKind::ControlName`）、控件名以该文本开头的（`UiMatchKind::ControlNamePrefix`），或本地化文本等于该文本的（`UiMatchKind::StringId`）：
+
+```cpp
+using PluginSDK::UiMatchKind;
+// root 0 = GetGameUiRoot(); visibleOnly: the element and every ancestor up to the root must be visible
+auto screens = ctx()->Ui.FindElements(0, "death_screen", UiMatchKind::ControlName, /*maxDepth*/ 12,
+                                      /*visibleOnly*/ true, /*maxResults*/ 1);
+if (!screens.empty()) {
+    auto buttons = ctx()->Ui.FindElements(screens[0], "respawn_at_checkpoint_button",
+                                          UiMatchKind::ControlName, 8, true, 1);
+    float x, y, w, h;
+    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* click its centre */ }
+}
+```
+
+宿主为每次调用设置上限：`maxDepth` 被限制为 32，最多读取 4000 个元素，每个元素最多查看 2048 个子元素。`IsVisible()` 只检查元素自身的标志；`FindElements(..., visibleOnly = true)` 会检查整条祖先链。请从你所知的最小根节点（一个你已经找到过的面板）开始搜索，并且不要每帧都搜索：搜索整棵树的代价是每个元素一次内存读取。控件名需要在运行中的游戏里实际获取（对每个元素调用 `GetControlName` 做一次 UI 转储）；名称等于游戏 `.ui` 文件中的元素 id 是一个不错的初步猜测，但不是规则。在早于 desktop 365 的宿主上，`HasControlNames()` / `HasFindElements()` 为 false，两个调用都返回空结果。
 
 ---
 
@@ -715,7 +794,7 @@ if (h.Valid()) {
 // h is RAII — destructor releases the host reference automatically.
 ```
 
-`HeightGridHandle` 具有相同的形状，但每格保存一个 `float`（`Data()` 是 `const float*`，并提供 `ElementCount()` 与 `SizeBytes()`）。
+`Width()` 以格为单位计数，每字节两格，因此一行为 `Width() / 2` 字节。`HeightGridHandle` 具有相同的形状，但每格保存一个 `float`（`Data()` 是 `const float*`，并提供 `ElementCount()` 与 `SizeBytes()`）。
 
 **不要订阅 `OnAreaChange` 来刷新句柄。** 事件在宿主工作线程检测到区域变化时触发，但新的可行走网格可能还未被解析——你会持有过期指针一两帧。正确做法是在 `DrawUI` 中按帧轮询：
 
@@ -844,9 +923,9 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ---
 
-## 13. OverlayService — 输入捕获与休眠实体
+## 13. OverlayService — 输入捕获、Useless 实体与扩展实体扫描
 
-`ctx()->Overlay` 公开两个逐插件的"请求标志"，用于改变整个叠加层的行为。宿主以你的 `this` 指针为键存储每个插件的状态，并将其与宿主自身内置标志（主菜单可见性、AutoCraft 锁定、宿主内置的地图实体拾取器，以及所有其他插件的请求）进行 OR 聚合。这些标志在插件禁用/卸载时自动清除——崩溃或有缺陷的插件无法永久将叠加层卡在异常状态。
+`ctx()->Overlay` 公开三个逐插件的请求，用于改变整个宿主的行为。宿主以你的 `this` 指针为键存储每个插件的状态，并将其与宿主自身内置标志（主菜单可见性、AutoCraft 锁定、宿主内置的地图实体拾取器，以及所有其他插件的请求）进行 OR 聚合。这些标志在插件禁用/卸载时自动清除——崩溃或有缺陷的插件无法永久将叠加层卡在异常状态。
 
 ### SetIncludeSleepingEntities
 
@@ -856,12 +935,29 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 
 ```cpp
 ctx()->Overlay.SetIncludeSleepingEntities(true);
-// 此时 ctx()->Entities.Enumerate 也能看到 Useless 实体。
-// Entity::IsSleeping 专门标记那些来自宿主独立 SleepingEntities 集合的实体
-// （与 EntityState::Useless 正交）。
+// 此时 ctx()->Entities.Enumerate 也能看到 Useless 实体（死亡的怪物、
+// 已打开的箱子等）。它并不会让宿主读取远处的实体：
+// 那是下文的 SetEntityScanFlags(EntityScan::IncludeSleeping)。
 ```
 
-**开销：** 启用期间每帧快照 CPU 约增加 5–15%。除非有需要，请保持关闭。
+尽管名字如此，此请求只会重新纳入处于 `EntityState::Useless` 状态的实体，并不会扩大宿主读取的范围。**开销：** 启用期间每帧快照 CPU 约增加 5–15%。除非有需要，请保持关闭。
+
+### SetEntityScanFlags
+
+默认情况下，宿主的实体列表包含游戏清醒实体表（awake map，大致是玩家周围的网络气泡）中的实体，不含装饰 id（`>= 0x40000000`）。只要有任一插件请求，`SetEntityScanFlags` 就会为所有插件扩大宿主读取的范围（desktop 365+；在旧版宿主上 `HasEntityScanFlags()` 为 false，调用无效果）：
+
+```cpp
+using PluginSDK::EntityScan;
+ctx()->Overlay.SetEntityScanFlags(EntityScan::IncludeSleeping);  // + sleeping map, decoration ids
+ctx()->Overlay.SetEntityScanFlags(EntityScan::StashObjects);     // keep the stash-object list (§6); implies IncludeSleeping
+ctx()->Overlay.SetEntityScanFlags(0);                            // drop the request
+```
+
+- `IncludeSleeping`：实体列表还会包含游戏的休眠实体表（`Entity::IsSleeping == true`）以及清醒实体表中的装饰 id。Useless 实体仍需要 `SetIncludeSleepingEntities(true)`。
+- `StashObjects`：`GameService::EnumerateStashObjects` 会给出结果（否则返回 `std::nullopt`）。
+- 未知位会被忽略。每次调用都会替换该插件之前的标志。
+
+**开销：** 在密集区域，读取休眠实体表是宿主实体遍历中最昂贵的部分，并且每个插件的快照都会随之变大。只在需要时持有这些标志（例如在城镇和藏身处使用 `StashObjects`），并用 `SetEntityScanFlags(0)` 撤销。
 
 ### SetWantsOverlayInput
 
@@ -962,10 +1058,10 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ### 生命周期与聚合
 
-- 两个标志都是**幂等的**——连续调用 `Set(true)` 两次，第二次是空操作，计数器不会重复递增。
-- 两个标志都与宿主自身状态及所有其他插件的标志进行 **OR 聚合**。多个插件同时处于拾取模式可以正常共存。
+- 所有请求都是**幂等的**——连续调用 `Set(true)` 两次，第二次是空操作，计数器不会重复递增。
+- 所有请求都与宿主自身状态及所有其他插件的请求进行 **OR 聚合**。多个插件同时处于拾取模式可以正常共存。
 - 宿主在插件被禁用时（通过 Plugins 选项卡、崩溃禁用或关闭）会**自动清除**该插件的所有标志。帧中途崩溃不会永久将叠加层卡在捕获模式——但行为良好的插件仍应配对开/关调用，以在期间保持其他插件和游戏的响应性。
-- **延迟：** Set 调用会同步更新标志，但实际行为变化将在下一个宿主帧（叠加层输入）或下一个 GameClient 工作线程节拍（休眠实体）时生效。亚帧级别，不可感知。
+- **延迟：** Set 调用会同步更新标志，但实际行为变化将在下一个宿主帧（叠加层输入）或下一个 GameClient 工作线程节拍（实体过滤、实体扫描、仓库对象列表）时生效。亚帧级别，不可感知。
 - 所有方法均可**从任意线程安全调用**。
 
 ---
@@ -1241,8 +1337,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetState()` | `GameState` | 枚举：`InGame`、`Login`、`Loading`、… |
 | `IsAttached()` | `bool` | 是否已附加到游戏进程 |
 | `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | 游戏窗口是否获得焦点 |
-| `IsMenuVisible()` | `bool` | ESC 菜单 / 设置是否打开 |
+| `IsForeground()` | `bool` | 游戏窗口或 POEFixer 叠加层窗口是否获得焦点 |
+| `IsMenuVisible()` | `bool` | POEFixer 自己的菜单是否显示 |
 | `IsOverlayMode()` | `bool` | 宿主是否处于叠加（点击穿透）模式 |
 | `GetProcessId()` | `DWORD` | 游戏 PID |
 | `GetGameWindow()` | `HWND` | 游戏窗口句柄 |
@@ -1251,6 +1347,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetAreaId()` | `std::string` | 当前区域的原始 WorldArea id（携带 Sekhemas 楼层编号） |
 | `GetHiveblood(out)` | `bool` | Genesis 树（Hiveblood）资源 → `out`；旧版宿主 / 不在游戏中时为 `false` |
 | `GetAreaMods()` | `std::vector<AreaMod>` | 当前地图区域信息面板的各行，`{statRowIndex, value, text, statId}`；按 `statId` 匹配（Stats.dat Id，旧版宿主上为空）；见§6 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | 宿主持有自动化锁：暂停你自己的输入（desktop 365+）；见§6 |
+| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | 区域内的仓库与公会仓库对象，rank 2 优先；需要 `EntityScan::StashObjects`；见§6 |
+| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | 已打开的自己 / 公会仓库面板的标签页：名称、矩形、选中的标签页；见§6 |
 
 ### EntitiesService
 | 方法 | 返回值 | 用途 |
@@ -1317,6 +1416,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetUiRoot()` | `uintptr_t` | 顶层 UI 根节点 |
 | `GetCullValue()` | `int` | 宿主的 UI 剔除阈值 |
 | `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 定向后代查找 |
+| `GetControlName(addr)` / `HasControlNames()` | `std::string` | 与语言无关的控件名，没有时为 `""`（desktop 365+）；见§9 |
+| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | 按控件名、前缀或本地化文本进行有界的广度优先搜索；见§9 |
 
 ### RenderService
 | 方法 | 返回值 | 用途 |
@@ -1370,8 +1471,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `SetIncludeSleepingEntities(enable)` | — | 选择接收 `EntitiesService.Enumerate` 中的 `EntityState::Useless` 实体 |
 | `SetWantsOverlayInput(enable)` | — | 请求叠加层捕获鼠标点击而非穿透 |
+| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | 扩大宿主的实体扫描（`EntityScan::IncludeSleeping`、`EntityScan::StashObjects`）；desktop 365+ |
 
-两者均为幂等操作，按插件隔离，与宿主及其他插件进行 OR 聚合，在 Disable/Unload 时自动清除。完整模式（包括地图拾取器插件的背景绘制列表注意事项）见第 13 节。
+所有方法均为幂等操作，按插件隔离，与宿主及其他插件进行 OR 聚合，在 Disable/Unload 时自动清除。完整模式（包括地图拾取器插件的背景绘制列表注意事项）见第 13 节。
 
 ### FlasksService
 | 方法 | 返回值 | 用途 |

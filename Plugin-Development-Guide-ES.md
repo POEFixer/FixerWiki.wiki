@@ -133,7 +133,7 @@ if (ctx()->ImGuiContext)
 | `void DrawSettings()` | Cada frame mientras el panel de configuración del plugin está abierto | Controles ImGui para tu configuración |
 | `void DrawUI()` | Cada frame mientras el plugin está habilitado | Dibujado de superposición ImGui (usa `ImGui::GetBackgroundDrawList()` para superposición del juego) |
 | `bool WantsOverlay() const` | Consultado cada frame | Devuelve `true` si quieres el anfitrión en modo superposición (transparente al click) |
-| `void SaveSettings()` | Periódicamente (~5s) y al deshabilitar | Persistir configuración a disco |
+| `void SaveSettings()` | Cada 60 s (autoguardado del anfitrión), al deshabilitar y al cerrar el anfitrión | Persistir configuración a disco |
 | `void OnDisable()` | Cuando el usuario deshabilita, o al apagar el anfitrión | Liberar recursos, desuscribir eventos |
 
 Solo `GetName` es obligatorio; el resto tiene valores predeterminados seguros.
@@ -232,14 +232,16 @@ Ayudantes económicos para cuando no necesitas un snapshot completo:
 
 ```cpp
 if (ctx()->Game.IsInGame())       { ... }
-if (ctx()->Game.IsForeground())   { ... }   // game window focused
+if (ctx()->Game.IsForeground())   { ... }   // the game OR the POEFixer overlay window has focus
 if (ctx()->Game.IsOverlayMode())  { ... }   // host is in overlay (click-through)
-if (ctx()->Game.IsMenuVisible())  { ... }   // ESC menu, settings, etc.
+if (ctx()->Game.IsMenuVisible())  { ... }   // POEFixer's own menu is shown (not a game panel)
 auto sz = ctx()->Game.GetScreenSize();       // ScreenSize { Width, Height } floats
 HWND hw = ctx()->Game.GetGameWindow();
 DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
 ```
+
+`IsForeground()` también es verdadero mientras la propia superposición de POEFixer tiene el foco. Un plugin que envía entrada al juego debe exigir además `GetForegroundWindow() == ctx()->Game.GetGameWindow()`. El menú de Escape del juego es `snap.IsPaused` / `GameState::Escape`.
 
 `GetHiveblood` lee el contador del recurso del árbol Genesis (Hiveblood) — una lectura host-tail encaminada a través de `GameService` (la misma familia que `GetGold` / `GetAreaId`):
 
@@ -266,6 +268,54 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 ```
 
 Un modificador cuya descripción tiene dos líneas llega como dos entradas con el mismo `statId`. El texto y el Id provienen de la misma fila de la tabla de modificadores de mapa del anfitrión, por lo que siempre concuerdan; tras un parche del juego que inserta filas en Stats.dat, ambos son correctos en cuanto el anfitrión se actualiza para ese parche.
+
+### Bloqueo de automatización del anfitrión (`IsHostAutomationActive`)
+
+`IsHostAutomationActive()` es `true` mientras se mantiene el bloqueo de automatización del anfitrión: la automatización del anfitrión está controlando la entrada del juego y, mientras tanto, el anfitrión omite los escaneos de inventario de los plugins (`Inventory.Scan`). Un plugin que envía su propia entrada (clics, teclas) debe quedarse quieto mientras sea `true`. `HasHostAutomationFlag()` es `false` en un anfitrión anterior a desktop 365, donde `IsHostAutomationActive()` siempre responde `false`. Hoy el bloqueo lo mantiene la automatización de crafteo del anfitrión.
+
+```cpp
+if (ctx()->Game.IsHostAutomationActive()) return;   // deja que el anfitrión termine primero
+```
+
+### Objetos de alijo (`EnumerateStashObjects`)
+
+Los objetos del alijo y del alijo del gremio a menudo faltan en `Snapshot.Entities`: el juego marca muchos de ellos como inválidos y la lista de entidades los descarta. El anfitrión mantiene una lista aparte de objetos de alijo para su propio recorrido hasta el alijo y la sirve a los plugins mientras alguno de ellos la pida con `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)` (§13):
+
+```cpp
+ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects);   // p. ej., al entrar en una ciudad / guarida
+// ... un tick del anfitrión después:
+if (auto objects = ctx()->Game.EnumerateStashObjects()) {
+    for (const auto& o : *objects) {
+        // o.Domain (StashDomain::Own / Guild), o.Rank (2 = el Stash / GuildStash sin skin,
+        // 1 = un skin, un alijo de afinidad o un alijo de mascota), o.GridX / o.GridY, o.WorldX/Y/Z,
+        // o.EntityId, o.EntityAddress, o.Path
+    }
+}
+ctx()->Overlay.SetEntityScanFlags(0);   // cuando ya no la necesites
+```
+
+Los objetos llegan con el rango 2 primero, así que el primer objeto de un dominio es el que elegiría el propio recorrido hasta el alijo del anfitrión. `std::nullopt` significa "no disponible": nadie pide la lista, el anfitrión aún no la ha construido (el primer tick del anfitrión tras la petición, carga, fuera del juego) o el anfitrión es anterior a desktop 365 (`HasStashObjects()` es false). Un vector vacío es una respuesta real: esta área no tiene ningún objeto de alijo. Los objetos sin posición conocida se omiten.
+
+### Pestañas del alijo (`EnumerateStashTabs`)
+
+`EnumerateStashTabs(domain)` enumera las pestañas del panel de alijo ABIERTO de un dominio (`StashDomain::Own` o `StashDomain::Guild`), en el orden de la lista de pestañas, con los nombres que el usuario dio a las pestañas y los rectángulos de clic en píxeles de cliente (las coordenadas que usa `ComputeScreenRect`):
+
+```cpp
+auto list = ctx()->Game.EnumerateStashTabs(PluginSDK::StashDomain::Own);
+if (list.IsOpen()) {
+    for (const auto& tab : list.Tabs) {
+        if (tab.Name == "Dump" && tab.OnScreen) {
+            // haz clic en (tab.CenterX(), tab.CenterY()), convertido con ClientToScreen
+        }
+        // tab.IsActive: 1 seleccionada, 0 no, -1 el anfitrión no puede saberlo
+    }
+}
+```
+
+- `Status`: `>= 0` el panel está abierto (el número de pestañas); `-1` ese panel no está abierto (o fuera del juego); `-2` el dominio no está soportado (también en un anfitrión anterior a desktop 365, donde `Supported` es false).
+- `OnScreen` significa que el rectángulo se muestra y su centro está en la pantalla. La lista de pestañas sale del desplegable de pestañas del panel cuando el anfitrión puede leerlo; si no, de la tira de botones. Una pestaña cuya entrada de la lista está oculta (una lista contraída) toma el rectángulo de su botón visible en la tira, si lo hay; las pestañas que nadie puede ver informan `OnScreen == false` con el rectángulo que haya calculado el anfitrión.
+- `Toggle` es el control que abre una lista de pestañas contraída; `Toggle.OnScreen` es false mientras el anfitrión no pueda identificarlo (el caso en desktop 365).
+- El alijo propio y el alijo del gremio se distinguen según si la cuadrícula de pestaña materializada es un inventario del jugador o no, nunca por el encabezado localizado.
 
 ---
 
@@ -490,10 +540,12 @@ for (const auto& inv : all) {
     for (const auto& item : inv.Items) {
         ctx()->Log.Info(item.BaseTypeName.c_str());
         // item.SlotX, item.SlotY, item.Width, item.Height (grid metrics)
-        // item.Rarity, item.ItemLevel, item.RequiredLevel, item.CraftedModCount
-        // item.IsIdentified, item.IsCorrupted, item.IsCurrency
+        // item.StackCount, item.IsCurrency
         // item.Path (Metadata/Items/...), item.BaseTypeName, item.UniqueName
         // item.Address — entity address for direct lookups below
+        // item.Rarity, ItemLevel, RequiredLevel, IsIdentified, IsCorrupted and
+        // CraftedModCount are always 0 in listings: read them per item with
+        // ReadItemRarity(item.Address) / ReadItemMods(item.Address).
     }
 }
 ```
@@ -512,14 +564,16 @@ if (inv.Grid.Valid) {
 Para obtener un inventario único por id (devuelve la misma estructura con `Items` ya poblado):
 
 ```cpp
-PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/0);
+PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 = MainInventory1, la mochila de 12x5
 ```
 
 O si solo quieres el vector de ítems sin la estructura envolvente:
 
 ```cpp
-std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(0);
+std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
+
+Ids habituales: `1` la mochila (`MainInventory1`, 12x5), `12` el cinturón de frascos, `13` el ítem en el cursor (`Cursor1`), `10002` la pestaña abierta del alijo del gremio (`PSDK_INVENTORY_ID_GUILD_STASH`). Las pestañas del alijo propio aparecen como ids adicionales mientras su panel está visible. Los listados solo se actualizan tras `Scan`: léelos uno o dos frames (≥ 60 ms) después, y cuenta con que los escaneos de plugins se omiten mientras se mantiene el bloqueo de automatización del anfitrión (`ctx()->Game.IsHostAutomationActive()`, §6).
 
 ### Mods de ítems: dos APIs, dos alcances
 
@@ -645,9 +699,34 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-En los clientes 0.5.x, `GetStringId` y `GetText` leen el mismo campo: el texto mostrado del elemento, en UTF-8 y en el idioma del cliente (`Highlight Items` en un cliente en inglés, `아이템 강조하기` en uno en coreano). No es un identificador independiente del idioma, así que un id con el que compares debe conocerse para cada idioma del cliente; si no, busca el elemento por su estructura.
+En los clientes 0.5.x, `GetStringId` y `GetText` leen el mismo campo: el texto mostrado del elemento, en UTF-8 y en el idioma del cliente (`Highlight Items` en un cliente en inglés, `아이템 강조하기` en uno en coreano). No es un identificador independiente del idioma, así que un id con el que compares debe conocerse para cada idioma del cliente: compara en su lugar el nombre de control del elemento (abajo), o búscalo por su estructura.
 
 > **Nota 0.5.x.** `Ui.GetStringId()` sigue los parches del juego y devuelve el texto mostrado del elemento, la misma cadena que `GetText()`. (Para el StringId *numérico* en el que las hojas de campo del HUD del trial renderizan sus valores — un campo distinto de `GetText()` — `SekhemaHelper` lee `ctx()->Sekhema.GetUiStringId()`.)
+
+### Nombres de control y búsqueda (`GetControlName`, `FindElements`)
+
+Muchos elementos de la UI también llevan un **nombre de control** (control name): el nombre interno del elemento en el motor (`death_screen`, `respawn_button`, `NPCBuyWindow`), igual en todos los idiomas del cliente. Un botón suele tener nombre de control y no tener texto; su etiqueta hija tiene el texto y no tiene nombre de control. Los elementos sin uno devuelven `""`.
+
+```cpp
+std::string name = ctx()->Ui.GetControlName(element);   // "" si el elemento no tiene
+```
+
+`FindElements` busca bajo una raíz en anchura (los niveles menos profundos primero) los elementos cuyo nombre de control es igual al texto (`UiMatchKind::ControlName`), empieza por él (`UiMatchKind::ControlNamePrefix`) o cuyo texto localizado es igual a él (`UiMatchKind::StringId`):
+
+```cpp
+using PluginSDK::UiMatchKind;
+// root 0 = GetGameUiRoot(); visibleOnly: el elemento y cada ancestro hasta la raíz deben ser visibles
+auto screens = ctx()->Ui.FindElements(0, "death_screen", UiMatchKind::ControlName, /*maxDepth*/ 12,
+                                      /*visibleOnly*/ true, /*maxResults*/ 1);
+if (!screens.empty()) {
+    auto buttons = ctx()->Ui.FindElements(screens[0], "respawn_at_checkpoint_button",
+                                          UiMatchKind::ControlName, 8, true, 1);
+    float x, y, w, h;
+    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* haz clic en su centro */ }
+}
+```
+
+El anfitrión acota cada llamada: `maxDepth` se limita a 32, se leen como máximo 4000 elementos y se miran como máximo 2048 hijos por elemento. `IsVisible()` comprueba solo el indicador propio del elemento; `FindElements(..., visibleOnly = true)` comprueba toda la cadena de ancestros. Busca desde la raíz más pequeña que conozcas (un panel que ya encontraste una vez) y no busques en cada frame: una búsqueda en todo el árbol cuesta una lectura de memoria por elemento. Los nombres de control se averiguan en vivo (un volcado de la UI con `GetControlName` por elemento); que un nombre coincida con el id del elemento en los archivos `.ui` del juego es una buena primera suposición, no una regla. `HasControlNames()` / `HasFindElements()` son false en un anfitrión anterior a desktop 365, donde ambas llamadas devuelven resultados vacíos.
 
 ---
 
@@ -715,7 +794,7 @@ if (h.Valid()) {
 // h is RAII — destructor releases the host reference automatically.
 ```
 
-`HeightGridHandle` refleja la misma forma pero mantiene un `float` por tile (`Data()` es `const float*`, además de `ElementCount()` y `SizeBytes()`).
+`Width()` cuenta celdas, dos por byte, así que una fila ocupa `Width() / 2` bytes. `HeightGridHandle` refleja la misma forma pero mantiene un `float` por tile (`Data()` es `const float*`, además de `ElementCount()` y `SizeBytes()`).
 
 **No te suscribas a `OnAreaChange` para refrescar el handle.** El evento se dispara cuando el worker del anfitrión detecta un cambio de área, pero la nueva rejilla de caminabilidad puede no haber sido parseada todavía — mantendrías un puntero obsoleto durante uno o dos frames. En su lugar, sondea por frame en `DrawUI`:
 
@@ -844,9 +923,9 @@ Consulta `Plugins/ExamplePlugin/examples/ExampleEvents.h` para el patrón comple
 
 ---
 
-## 13. OverlayService — captura de entrada y entidades durmientes
+## 13. OverlayService — captura de entrada, entidades Useless y escaneo ampliado de entidades
 
-`ctx()->Overlay` expone dos "marcadores de solicitud" por plugin que cambian el comportamiento global de la superposición. El anfitrión almacena el estado por plugin indexado por tu puntero `this` y lo agrega con OR a los propios marcadores integrados del anfitrión (visibilidad del menú principal, bloqueo de AutoCraft, selector integrado de Añadir-Entidad-desde-el-Mapa, la solicitud de cada otro plugin). Se limpia automáticamente al deshabilitar/descargar el plugin — un plugin bloqueado o con errores no puede dejar permanentemente la superposición en un estado extraño.
+`ctx()->Overlay` expone tres solicitudes por plugin que cambian el comportamiento de todo el anfitrión. El anfitrión almacena el estado por plugin indexado por tu puntero `this` y lo agrega con OR a los propios marcadores integrados del anfitrión (visibilidad del menú principal, bloqueo de AutoCraft, selector integrado de Añadir-Entidad-desde-el-Mapa, la solicitud de cada otro plugin). Se limpia automáticamente al deshabilitar/descargar el plugin — un plugin bloqueado o con errores no puede dejar permanentemente la superposición en un estado extraño.
 
 ### SetIncludeSleepingEntities
 
@@ -856,12 +935,29 @@ Para UIs de selector de mapa y visores de depuración que necesitan la reserva c
 
 ```cpp
 ctx()->Overlay.SetIncludeSleepingEntities(true);
-// Ahora ctx()->Entities.Enumerate también ve las entidades Useless.
-// Entity::IsSleeping marca específicamente las que provienen de la colección
-// SleepingEntities separada del anfitrión (ortogonal a EntityState::Useless).
+// Ahora ctx()->Entities.Enumerate también ve las entidades Useless (monstruos muertos,
+// cofres abiertos, ...). NO hace que el anfitrión lea entidades lejanas:
+// para eso está SetEntityScanFlags(EntityScan::IncludeSleeping), más abajo.
 ```
 
-**Costo:** aproximadamente +5–15% de CPU de instantánea por frame mientras está habilitado. Déjalo DESACTIVADO salvo que lo necesites.
+Pese a su nombre, esta solicitud solo vuelve a admitir las entidades en estado `EntityState::Useless`; no amplía lo que lee el anfitrión. **Costo:** aproximadamente +5–15% de CPU de instantánea por frame mientras está habilitado. Déjalo DESACTIVADO salvo que lo necesites.
+
+### SetEntityScanFlags
+
+Por defecto, la lista de entidades del anfitrión contiene las entidades de la colección de entidades despiertas del juego (aproximadamente la burbuja de red alrededor del jugador), sin los ids de decoración (`>= 0x40000000`). `SetEntityScanFlags` amplía lo que lee el anfitrión para todos los plugins mientras algún plugin lo pida (desktop 365+; en anfitriones antiguos `HasEntityScanFlags()` es false y la llamada no hace nada):
+
+```cpp
+using PluginSDK::EntityScan;
+ctx()->Overlay.SetEntityScanFlags(EntityScan::IncludeSleeping);  // + colección durmiente, ids de decoración
+ctx()->Overlay.SetEntityScanFlags(EntityScan::StashObjects);     // mantener la lista de objetos de alijo (§6); implica IncludeSleeping
+ctx()->Overlay.SetEntityScanFlags(0);                            // retirar la solicitud
+```
+
+- `IncludeSleeping`: la lista de entidades también incluye la colección de entidades durmientes del juego (`Entity::IsSleeping == true`) y los ids de decoración de la colección despierta. Las entidades Useless siguen necesitando `SetIncludeSleepingEntities(true)`.
+- `StashObjects`: `GameService::EnumerateStashObjects` responde (si no, devuelve `std::nullopt`).
+- Los bits desconocidos se ignoran. Cada llamada reemplaza los marcadores anteriores de este plugin.
+
+**Costo:** leer la colección durmiente es la parte más cara del recorrido de entidades del anfitrión en áreas densas, y la instantánea de cada plugin crece con ella. Mantén los marcadores solo mientras los necesites (p. ej., `StashObjects` en ciudades y guaridas) y retíralos con `SetEntityScanFlags(0)`.
 
 ### SetWantsOverlayInput
 
@@ -963,10 +1059,10 @@ class RadarPlugin : public PluginSDK::Plugin {
 
 ### Ciclo de vida y agregación
 
-- Ambos marcadores son **idempotentes** — llamar a `Set(true)` dos veces seguidas es una operación nula la segunda vez; el contador no se incrementa dos veces.
-- Ambos se **agregan con OR** con el propio estado del anfitrión y el marcador de cada otro plugin. Varios plugins en modo selector simultáneamente coexisten sin problemas.
+- Todas las solicitudes son **idempotentes** — llamar a `Set(true)` dos veces seguidas es una operación nula la segunda vez; el contador no se incrementa dos veces.
+- Todas se **agregan con OR** con el propio estado del anfitrión y la solicitud de cada otro plugin. Varios plugins en modo selector simultáneamente coexisten sin problemas.
 - El anfitrión **limpia automáticamente** todos los marcadores de un plugin cuando el plugin se deshabilita (mediante la pestaña Plugins, deshabilitación por fallo o apagado). Un fallo a mitad de frame no dejará permanentemente la superposición en modo de captura — pero los plugins bien comportados siguen emparejando sus llamadas on/off para que los demás plugins y el juego permanezcan reactivos en el ínterin.
-- **Latencia:** una llamada a Set actualiza el marcador de forma síncrona, pero el cambio de comportamiento efectivo se manifiesta en el próximo frame del anfitrión (entrada de superposición) o en el próximo tick del worker de GameClient (entidades durmientes). Infrafotograma, inobservable.
+- **Latencia:** una llamada a Set actualiza el marcador de forma síncrona, pero el cambio de comportamiento efectivo se manifiesta en el próximo frame del anfitrión (entrada de superposición) o en el próximo tick del worker de GameClient (filtros de entidades, escaneo de entidades, lista de objetos de alijo). Infrafotograma, inobservable.
 - Todos los métodos son **seguros para llamar desde cualquier hilo**.
 
 ---
@@ -1242,8 +1338,8 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `GetState()` | `GameState` | Enum: `InGame`, `Login`, `Loading`, … |
 | `IsAttached()` | `bool` | Proceso del juego adjuntado |
 | `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | La ventana del juego tiene el foco |
-| `IsMenuVisible()` | `bool` | Menú ESC / ajustes abiertos |
+| `IsForeground()` | `bool` | La ventana del juego o la de la superposición de POEFixer tiene el foco |
+| `IsMenuVisible()` | `bool` | Se muestra el menú propio de POEFixer |
 | `IsOverlayMode()` | `bool` | El anfitrión está en superposición (transparente al click) |
 | `GetProcessId()` | `DWORD` | PID del juego |
 | `GetGameWindow()` | `HWND` | Handle de ventana del juego |
@@ -1252,6 +1348,9 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `GetAreaId()` | `std::string` | Id WorldArea en bruto de la zona actual (lleva el número de piso de las Sekhemas) |
 | `GetHiveblood(out)` | `bool` | Recurso del árbol Genesis (Hiveblood) → `out`; `false` en anfitriones antiguos / no en el juego |
 | `GetAreaMods()` | `std::vector<AreaMod>` | Líneas del panel de información del área del mapa actual, `{statRowIndex, value, text, statId}`; identifica por `statId` (Id de Stats.dat, vacío en anfitriones antiguos); ver §6 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | Se mantiene el bloqueo de automatización del anfitrión: retén tu propia entrada (desktop 365+); ver §6 |
+| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | Objetos de alijo y de alijo del gremio del área, rango 2 primero; requiere `EntityScan::StashObjects`; ver §6 |
+| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | Pestañas del panel abierto del alijo propio / del gremio: nombres, rectángulos, pestaña seleccionada; ver §6 |
 
 ### EntitiesService
 | Método | Devuelve | Propósito |
@@ -1318,6 +1417,8 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `GetUiRoot()` | `uintptr_t` | Raíz UI de nivel superior |
 | `GetCullValue()` | `int` | Umbral de descarte de UI del anfitrión |
 | `FindPanelByStringId(parent, stringId)` | `uintptr_t` | Búsqueda dirigida de descendientes |
+| `GetControlName(addr)` / `HasControlNames()` | `std::string` | Nombre de control independiente del idioma, `""` si no tiene (desktop 365+); ver §9 |
+| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | Búsqueda acotada en anchura por nombre de control, prefijo o texto localizado; ver §9 |
 
 ### RenderService
 | Método | Devuelve | Propósito |
@@ -1371,8 +1472,9 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 |---|---|---|
 | `SetIncludeSleepingEntities(enable)` | — | Activar la recepción de entidades `EntityState::Useless` en `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | Solicitar al overlay que capture clics del ratón en lugar de ser transparente a clics |
+| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | Ampliar el escaneo de entidades del anfitrión (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
 
-Ambos son idempotentes, por plugin, combinados con OR junto al anfitrión y otros plugins, y se limpian automáticamente al desactivar o descargar. Consulta la sección 13 para el patrón completo (incluyendo la advertencia sobre la lista de dibujo en segundo plano para plugins selectores de mapa).
+Todos son idempotentes, por plugin, combinados con OR junto al anfitrión y otros plugins, y se limpian automáticamente al desactivar o descargar. Consulta la sección 13 para el patrón completo (incluyendo la advertencia sobre la lista de dibujo en segundo plano para plugins selectores de mapa).
 
 ### FlasksService
 | Método | Devuelve | Propósito |
