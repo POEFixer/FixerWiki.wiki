@@ -34,7 +34,7 @@ SDK 헤더 위치는 다음과 같습니다.
 - `POEFixer/plugin_sdk/PluginSDK.h` — 플러그인 작성자가 사용하는 C++ 래퍼.
 - `POEFixer/plugin_sdk/PluginAbi.h` — 그 아래의 순수 C ABI.
 
-저장소에 함께 제공되는 참조 플러그인(문서처럼 읽어보세요): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/KillCount/`, `Plugins/NinjaPricer/`.
+저장소에 함께 제공되는 참조 플러그인(문서처럼 읽어보세요): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/FarmCounter/`, `Plugins/NinjaPricer/`. 모두 [github.com/POEFixer](https://github.com/POEFixer)의 공개 저장소입니다.
 
 ---
 
@@ -44,7 +44,8 @@ SDK 헤더 위치는 다음과 같습니다.
 
 ```cpp
 #define PLUGIN_EXPORTS
-#include "POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"
 
 class HelloPlugin : public PluginSDK::Plugin {
 public:
@@ -54,9 +55,16 @@ public:
 
 extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
 extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+
+POEFIXER_PLUGIN_INFO(
+    "Hello",
+    "Hello",
+    "1.0.0",
+    "Your Name",
+    "Writes a greeting to the POEFixer log.")
 ```
 
-`Plugins/Hello/Hello.dll`로 빌드하고, 호스트를 재시작한 다음, **Plugins** 탭에서 활성화합니다.
+`Plugins/Hello/Hello.dll`로 빌드하고 호스트를 다시 시작한 다음, **Plugins** 아래의 해당 플러그인 탭에서 활성화합니다. `POEFIXER_PLUGIN_INFO`는 필수이며, 없으면 POEFixer가 DLL을 거부합니다(§26).
 
 ---
 
@@ -74,11 +82,12 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 - **Output directory:** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
 - **Target name:** 폴더 이름과 일치해야 합니다 (`Plugins/MyPlugin/` → `MyPlugin.dll`)
 
-호스트는 `Plugins/` 내의 각 하위 폴더를 스캔하여 `<FolderName>.dll`을 찾습니다. DLL은 세 가지 심볼을 내보내야 합니다.
+호스트는 `Plugins/` 내의 각 하위 폴더를 스캔하여 `<FolderName>.dll`을 찾습니다. DLL은 네 가지 심볼을 내보내야 합니다.
 
 - `CreatePlugin` — 팩토리; `PluginSDK::Plugin*`을 반환합니다.
 - `DestroyPlugin` — 소멸자; `PluginSDK::Plugin*`을 받습니다.
 - `PluginSDK_AttachHost` — `Context`를 연결합니다. `PluginSDK.h` 내부에 정의되어 있으며, `PLUGIN_EXPORTS`가 설정되면 자동으로 생성됩니다.
+- `PluginSDK_GetInfo` — 플러그인의 id, 표시 이름, 버전, 빌드에 사용한 ImGui 버전. `POEFIXER_PLUGIN_INFO(...)`가 생성합니다(§26).
 
 권장 소스 레이아웃:
 
@@ -95,7 +104,7 @@ Plugins/YourPlugin/
 
 `Directory()`는 호스트 EXE 디렉터리를 기준으로 한 절대 UTF-8 경로를 반환합니다 — EXE 경로를 직접 앞에 붙이지 마세요. 디렉터리 문자열은 `PluginSDK::Plugin` 내부에 값으로 소유되므로, 호스트의 컨테이너 재할당이나 리로드 주기에 영향을 받지 않고 수명이 보장됩니다.
 
-ImGui를 그리려면 `<ClCompile>`에도 다음을 추가하세요(호스트도 이들을 링크하지만, 플러그인 측 ImGui는 DLL별로 분리되어 있습니다).
+모든 플러그인은 `POEFIXER_PLUGIN_INFO` 앞에서 `POEFixer/imgui/imgui.h`를 포함하며, 매크로가 그 버전을 기록합니다. SDK는 `POEFixer/imgui/`에 Dear ImGui **1.93.0**을 포함합니다. 반드시 이 사본을 컴파일하고 다른 ImGui 사본이나 버전은 사용하지 마세요. 호스트는 다른 ImGui 버전으로 빌드된 플러그인을 거부합니다(§26). 그리려면 다음 파일을 `<ClCompile>`에 추가하세요(호스트도 이 파일을 링크하지만 플러그인 쪽 ImGui는 DLL마다 따로 있습니다).
 
 ```
 ..\..\POEFixer\imgui\imgui.cpp
@@ -129,7 +138,7 @@ if (ctx()->ImGuiContext)
 
 `GetName`만 필수이며, 나머지는 안전한 기본값이 있습니다.
 
-호스트는 또한 `CreatePlugin` 직후 `GetSDKVersion()`을 호출하여(베이스에 정의되어 있으며 오버라이드하지 마세요) 플러그인과 호스트의 일치 여부를 확인합니다. 불일치 시 플러그인이 거부됩니다.
+`CreatePlugin` 전에 호스트는 플러그인의 정보 블록(§26)을 읽고, 블록이 없거나 다른 SDK 또는 ImGui 버전용으로 빌드된 DLL을 거부합니다. 호스트는 또한 `CreatePlugin` 직후 `GetSDKVersion()`을 호출하여(베이스에 정의되어 있으며 오버라이드하지 마세요) 플러그인과 호스트의 일치 여부를 확인합니다. 불일치 시 플러그인이 거부됩니다.
 
 ---
 
@@ -1425,6 +1434,8 @@ constexpr int PLUGIN_SDK_VERSION = 6;
 
 로드 시 호스트는 `plugin->GetSDKVersion()`을 호출하여 자신의 `PLUGIN_SDK_VERSION`과 비교합니다. 불일치 시 호스트는 경고를 로그하고 플러그인 로드를 거부합니다.
 
+SDK 버전은 플러그인 자체의 버전이 아닙니다. 플러그인의 `X.Y.Z` 버전은 `POEFIXER_PLUGIN_INFO`에 있으며 업데이트를 결정합니다(§26, §28). `PluginSDK_GetInfo`는 DLL 빌드에 사용한 SDK와 ImGui 버전도 알려 주며, 호스트는 `CreatePlugin` 전에 두 버전을 모두 확인합니다.
+
 호스트는 또한 `PluginSDK_AttachHost` 내부에서 `HostAbi::version`과 `HostAbi::size_bytes`를 확인합니다(`PLUGIN_EXPORTS`가 설정된 경우 `PluginSDK.h`에서 인라인으로 정의됨). 두 필드 중 하나라도 플러그인이 빌드된 것과 일치하지 않으면, `ctx()`는 동작하지 않습니다. 베이스 클래스 접근자 `HostCompatible()`은 이 경우 false를 반환하며, 예의 바른 플러그인이라면 동작을 거부해야 합니다.
 
 ```cpp
@@ -1441,15 +1452,147 @@ void OnEnable(bool) override {
 
 ## 25. 샘플 플러그인
 
-저장소의 네 가지 플러그인은 문서처럼 읽을 수 있도록 설계되었습니다.
+다음 네 플러그인은 문서처럼 읽을 수 있도록 설계되었습니다.
 
 - **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — 광범위 표면 쇼케이스. 거의 모든 서비스를 다루는 단일 플러그인으로, 11개의 `examples/Example*.h` 하위 파일(Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log)과 커버리지 요약 배너로 구성되어 있습니다. 서비스가 문맥 속에서 *어떻게 사용되는지* 보고 싶을 때 읽어보세요.
 
 - **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — 집중된 실제 예시. ~200줄. 공개 SDK만으로 구축된 레이더 오버레이 — 오프셋 없음, 원시 메모리 읽기 없음. `Render.GridToLargeMap`을 통해 보행 가능 맵과 엔티티별 점을 렌더링합니다. 특정 결과를 위한 *최소* 코드를 보고 싶을 때 읽어보세요.
 
-- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — 처치/상자/사망 추적기. SQLite + 스프라이트 아틀라스 + 영역별 상태. 영구 저장, 벤더링된 데이터 파일, 오버레이를 모두 하나의 DLL에 담는 방법을 보여줍니다.
+- **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — 파밍 기록기. 지도 진행, `ctx()->Prices`를 통한 전리품 가치, `ctx()->Game.GetAreaMods`를 통한 지역 모드, 인벤토리 스냅샷, 포함된 SQLite 기록, 오버레이. 영속 데이터와 오버레이를 DLL 하나로 제공하는 방법을 보여 줍니다.
 
 - **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe.ninja 가격 오버레이. HTTP fetch (Exchange API) + 인벤토리 스캔 + 아이템별 가격. 실제 워크플로우에서 네트워크 코드, 서드 파티 데이터 수집, 인벤토리 순회를 보여줍니다.
+
+모든 공식 플러그인은 [github.com/POEFixer](https://github.com/POEFixer)의 공개 저장소입니다. 최신 목록은 플러그인 카탈로그([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog))에 있습니다.
+
+---
+
+## 26. 플러그인 정보와 버전 (필수)
+
+모든 플러그인은 `POEFIXER_PLUGIN_INFO`로 자신을 한 번 설명합니다. 이 매크로는 내보내기 함수 `PluginSDK_GetInfo`를 만들며, POEFixer는 `CreatePlugin` **전에** 이를 호출합니다. 이 함수가 없는 DLL은 로드되지 않습니다.
+
+```cpp
+#define PLUGIN_EXPORTS
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"   // before the macro: it records IMGUI_VERSION_NUM
+
+// ... your plugin class, CreatePlugin, DestroyPlugin ...
+
+POEFIXER_PLUGIN_INFO(
+    "FarmCounter",
+    "Farm Counter",
+    "1.0.0",
+    "POEFixer",
+    "Records your map runs: loot value, map time, kills, gold and XP per hour.")
+```
+
+플러그인마다 정확히 한 번, 하나의 `.cpp` 전역 범위에서 `PluginSDK.h`와 `imgui.h`를 포함한 뒤에 작성합니다. 문자열 리터럴만 사용하고 한 줄에 인수 하나를 둡니다. 게시 도구가 소스에서 매크로를 읽기 때문입니다.
+
+| 필드 | 의미 |
+|---|---|
+| id | 폴더 이름 = DLL 이름(`Plugins/FarmCounter/FarmCounter.dll`). `A-Z a-z 0-9 _`로 된 1~64자. id가 폴더 이름과 달라도 로드되지만 경고가 표시됩니다. |
+| 표시 이름 | UTF-8. 플러그인 탭 제목, 플러그인 관리자, 플러그인 카탈로그에 표시됩니다. 공백이 있는 일반 단어를 사용하세요(`"Farm Counter"`). `GetName()`은 내부 이름으로 남습니다. |
+| 버전 | `X.Y.Z`: X는 0으로 시작하지 않는 1~3자리, Y와 Z는 각각 정확히 한 자리. 접두사와 접미사는 없습니다(`v1.0.0`이나 `1.0.0-beta`가 아니라 `1.0.0`). |
+| 제작자 | UTF-8, 플러그인 관리자에 표시됩니다. |
+| 설명 | 플러그인이 플레이어에게 무엇을 주는지 알려 주는 짧은 한 문장(최대 200바이트). 플러그인 관리자와 카탈로그에 표시됩니다. |
+
+**버전 번호.** 릴리스할 때마다 마지막 자리를 1 올리고, 9는 다음 자리로 올림합니다: `1.0.8` → `1.0.9` → `1.1.0`, `1.9.9` → `2.0.0`. POEFixer는 배포된 버전이 설치된 버전보다 높을 때만 업데이트를 제안하므로 릴리스마다 새 번호가 필요합니다.
+
+매크로는 컴파일할 때 id, 버전 형식, 설명 길이를 확인하므로(`static_assert`) 잘못된 값은 이해하기 쉬운 메시지와 함께 빌드를 실패시킵니다. 플러그인은 자기 블록을 읽을 수 있습니다. 예를 들어 버전을 표시하려면 `PluginSDK_GetInfo()->version`을 사용합니다.
+
+**POEFixer가 거부하는 경우.** 호스트는 `CreatePlugin` 전에 블록을 읽고 다음 경우 DLL을 로드하지 않습니다.
+
+- DLL에 `PluginSDK_GetInfo`가 없음(364보다 오래된 POEFixer용으로 빌드됨)
+- 블록이 손상되었거나 읽는 중에 충돌함
+- `sdk_version`이 호스트의 `PLUGIN_SDK_VERSION`과 다름
+- `imgui_version_num`이 호스트의 `IMGUI_VERSION_NUM`과 다름
+- 버전이나 id가 위 규칙을 어김
+
+거부된 플러그인은 이유와 함께 목록에 남고, 해당 탭과 플러그인 관리자가 업데이트를 제안합니다. ImGui 검사가 있는 이유는 플러그인이 자체 Dear ImGui 사본을 컴파일하지만(§3) 호스트의 ImGui 컨텍스트에 그리기 때문입니다. 컨텍스트 구조는 ImGui 버전마다 바뀌므로, 다른 버전으로 빌드된 플러그인은 호스트의 인터페이스 상태를 망가뜨리거나 오버레이를 중단시킵니다.
+
+---
+
+## 27. 플러그인 UI 키트 (`PluginUi.h`)
+
+`POEFixer/plugin_sdk/PluginUi.h`는 플러그인 설정에 POEFixer 자체 탭(Health Bars, Atlas)과 같은 모양을 제공합니다. 헤더 하나로 되어 있고 `imgui.h`에만 의존합니다. 색상은 호스트가 사용자 테마로 채우는 현재 ImGui 스타일에서 가져오므로, 플러그인은 테마 이름을 몰라도 모든 테마를 따릅니다. 플러그인은 현지화되지 않으므로 직접 텍스트를 넘기세요.
+
+| 도우미 | 제공하는 것 |
+|---|---|
+| `BeginCard(id)` / `EndCard()` | 섹션마다 테두리 있는 카드 하나. 안쪽 여백이 있어 어떤 것도 가장자리에 닿지 않음 |
+| `Heading(icon, title, help)` | 구분선 위에 강조색으로 표시되는 섹션 제목(`icon`은 `nullptr` 가능); 선택 사항인 `help`는 긴 설명이 담긴 `?`를 제목 바로 뒤, 선 앞의 틈에 표시합니다 |
+| `Hint(text)` | 줄 바꿈되는 보조 설명 한 줄 |
+| `Tip(text)`, `HelpMarker(text)` | 마지막 항목(비활성 상태 포함)에 대한 줄 바꿈 여러 줄 툴팁, 컨트롤 옆에 두는, 긴 설명이 있는 `?` 표시(섹션 제목에는 `Heading`의 `help`를 사용) |
+| `Check(label, id, &value, tip)` | 고정된 `###id`와 툴팁이 있는 체크박스 |
+| `LabelColumn`, `Row(label)`, `RowNoWidth(label)` | 왼쪽 레이블 행 블록마다 측정된 레이블 열 하나. `Row`는 적절한 컨트롤 너비도 설정 |
+| `SliderIntRow`, `SliderFloatRow` | 레이블, 범위 제한 슬라이더, 툴팁을 한 번에 |
+| `SubtleButton`, `ButtonWidth`, `AlignRight` | 차분한 보조 버튼, 측정된 버튼 너비, 오른쪽 정렬 |
+| `Swatch`, `Combo`, `InputString`, `InputStringMultiline` | 색상 견본, 항목 id가 고정된 콤보, `std::string`용 텍스트 필드 |
+| `ConfirmPopup(id, text)` | 작은 비모달 확인 창(`ImGui::OpenPopup(id)`으로 열기) |
+| `StatusPill(text, color)` | 작고 둥근 상태 칩("Live", "Off") |
+| `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | 키 지정 버튼: 클릭한 뒤 키나 마우스 버튼(오른쪽, 가운데, 4, 5)을 누릅니다. Esc는 취소, **Clear**는 지정 해제. Windows 가상 키 코드를 저장 |
+| `Disclosure(label, id, open)` | 카드 안에 머무는 조용한 펼침 행(`TreePop` 불필요) |
+| `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | 플러그인의 진단 섹션: 자체 카드이며, 하나뿐인 행(벌레 아이콘, **Diagnostics**)을 누르면 열립니다. 내용을 그리고 `EndDiagnostics()`는 `true`가 반환됐을 때만 호출하세요. `false`이면 카드는 이미 닫혀 있습니다 |
+| `IsCapturingHotkey()` | 키를 지정하는 동안 true: 그동안 자체 단축키를 멈추세요 |
+| `WideEnoughForTwoColumns()` | 두 열이 아직 들어가는지 여부 |
+| `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | 게임 내 오버레이 그리기: 어두운 외곽선이 있는 픽셀 정렬 텍스트, 표준 반투명 패널 |
+
+설정 카드 예:
+
+```cpp
+#include "../../POEFixer/imgui/IconsFontAwesome6.h"
+#include "../../POEFixer/plugin_sdk/PluginUi.h"
+
+void DrawSettings() override {
+    using namespace PluginUi;
+    BeginCard("##display");
+    Heading(ICON_FA_EYE, "Display", "What the plugin draws on screen and where.");
+    Check("Show window", "showWindow", &m_show, "Opens the plugin window.\nIt remembers its position.");
+    const LabelColumn col({ "Opacity", "Hotkey" });
+    col.Row("Opacity");
+    ImGui::SliderFloat("##opacity", &m_alpha, 0.3f, 1.0f, "%.1f");
+    Tip("How see-through the window is.");
+    col.Row("Hotkey");
+    HotkeyCapture("##hotkey", &m_hotkeyVk, "Click, then press a key or mouse button.");
+    EndCard();
+}
+```
+
+레이아웃 규칙:
+
+1. **카드.** 섹션마다 카드 하나, 카드 사이에는 `ImGui::Spacing()`. 텍스트, 입력란, 버튼이 탭, 창, 카드의 가장자리에 닿지 않게 합니다.
+2. **레이블 열.** 한 블록의 왼쪽 레이블 행은 블록의 모든 레이블로 만든 `LabelColumn` 하나를 함께 씁니다. `SameLine(120)`이나 `PushItemWidth(80)`처럼 위치나 너비를 고정값으로 쓰지 마세요.
+3. **툴팁.** 효과가 분명하지 않은 모든 컨트롤에는 `Tip(...)`을 붙입니다. 툴팁은 줄 바꿈(약 30 em)하거나 `\n`으로 나눕니다. 긴 설명은 레이블이 아니라 `?` 뒤에 둡니다. 섹션의 설명은 `Heading(icon, title, help)`에, 컨트롤의 설명은 `HelpMarker`에 넣습니다(제목 뒤의 `HelpMarker`는 그 제목과 같은 줄에 놓이게 됩니다).
+4. **종속 컨트롤**은 `ImGui::BeginDisabled()` / `EndDisabled()`로 흐리게 하고 숨기지 않습니다.
+5. **고정 id.** `Check(label, id, ...)`나 `"Text###id"`를 사용해 레이블이 바뀌어도 컨트롤이 초기화되지 않게 합니다.
+6. **두 열**은 `WideEnoughForTwoColumns()`일 때만 사용하고, 그렇지 않으면 카드를 세로로 쌓습니다.
+7. **단축키**는 `HotkeyCapture`를 사용합니다. 저장된 가상 키 코드는 `GetAsyncKeyState`에 전달할 수 있습니다.
+8. **오버레이 텍스트**는 `TextOutlined`(어떤 배경에서도 읽힘)를, 배경은 `Panel`을 사용합니다.
+9. **`ImGui::BeginPopupModal` 금지:** 오버레이는 모달 배경의 클릭을 처리할 수 없습니다. `ConfirmPopup`이나 `ImGui::BeginPopup`을 사용하세요.
+10. **좁게, 크게 확인.** POEFixer 창을 좁히고 Font Scale을 0.8~1.5로 바꿔 보세요. 겹치거나 잘리는 것이 없어야 합니다.
+11. **Diagnostics**(드라이 런, 스캔 상태, 플러그인이 보는 것)는 맨 마지막에 `BeginDiagnostics` / `EndDiagnostics` 안에 둡니다. 그러면 모든 플러그인에서 똑같이 보입니다.
+
+[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)은 설정 탭에 이 키트를 사용하며 레이아웃의 기준입니다.
+
+---
+
+## 28. 배포와 업데이트
+
+**빌드.** SDK에 포함된 Dear ImGui 1.93.0(`POEFixer/imgui/`, §3)을 컴파일하고 다른 ImGui 사본이나 버전은 사용하지 마세요. 호스트는 다른 `IMGUI_VERSION_NUM`으로 빌드된 플러그인을 거부합니다(§26). 디버그 정보 없이 Release x64로 빌드해 DLL에 PDB 참조나 로컬 폴더 경로가 남지 않게 합니다.
+
+**릴리스.** 각 버전을 GitHub release로 게시합니다.
+
+- 태그 `v<버전>`: `POEFIXER_PLUGIN_INFO`와 같은 번호(`"1.2.3"`이면 `v1.2.3`)
+- 에셋 `<Name>.zip` 하나: `Plugins/<Name>/<Name>.dll`과 플러그인 실행에 필요한 파일을 `Plugins/<Name>/` 아래에 포함(예: `Plugins/SekhemaHelper/resources/`). zip에는 그 밖의 것을 넣으면 안 됩니다. `Plugins/<Name>/` 밖의 항목이 있으면 패키지 전체가 거부됩니다
+- PDB 파일과 로컬 경로가 들어 있는 파일은 넣지 않음
+- 릴리스 노트는 `- ` 글머리 기호 줄로 작성. POEFixer가 "What's new"에 표시합니다
+
+업데이트는 zip에 있는 파일만 교체하고 플러그인 폴더의 다른 파일은 모두 유지합니다. 사용자가 바꾸는 파일(설정, 기록)은 배포하지 말고 실행 중에 만드세요. 그러면 업데이트가 그 파일을 덮어쓰지 않습니다.
+
+**플레이어가 설치하는 방법.**
+
+- **공식 플러그인**은 POEFixer 플러그인 카탈로그([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog))에 있습니다. 플레이어는 **Plugins → Plugin Manager → Available**에서 설치하며, 다운로드는 카탈로그의 SHA-256으로 검증됩니다.
+- **직접 만든 플러그인**은 **Plugins → Plugin Manager → Add from GitHub**에 저장소 주소를 넣어 설치할 수 있습니다. 이를 위해 저장소 이름이 플러그인 id와 같아야 하고, 최신 release의 태그가 `vX.Y.Z`여야 하며, 에셋 이름이 `<Repo>.zip`(최대 64 MiB)이어야 합니다. 공식 카탈로그에 이미 있는 id는 이 방법으로 추가할 수 없습니다. 플레이어에게 신뢰하는 제작자의 플러그인만 추가하라고 안내하세요.
+
+POEFixer는 시작할 때와 플레이어가 고른 간격마다 카탈로그와 추가된 저장소를 확인합니다. 최신 release의 버전이 설치된 버전보다 높으면 업데이트를 제안하고, 업데이트는 다운로드와 검증을 거친 뒤 설정과 켜짐/꺼짐 상태를 유지한 채 플러그인을 그 자리에서 다시 로드합니다. 플러그인 관리자에서 설치한 플러그인은 바로 켜지고, `Plugins/`에 직접 복사한 플러그인은 꺼진 상태로 시작합니다.
 
 ---
 

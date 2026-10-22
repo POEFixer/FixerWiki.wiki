@@ -34,7 +34,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
 - `POEFixer/plugin_sdk/PluginSDK.h` — wrapper C++ ที่ผู้เขียนปลั๊กอินใช้
 - `POEFixer/plugin_sdk/PluginAbi.h` — C ABI ล้วน ๆ ที่อยู่ด้านล่าง
 
-ปลั๊กอินอ้างอิงที่มาพร้อมกับ repo (อ่านได้ในฐานะเอกสารประกอบ): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/KillCount/`, `Plugins/NinjaPricer/`
+ปลั๊กอินอ้างอิงที่มาพร้อมกับ repo (อ่านได้ในฐานะเอกสารประกอบ): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/FarmCounter/`, `Plugins/NinjaPricer/` แต่ละตัวเป็นรีโพซิทอรีสาธารณะที่ [github.com/POEFixer](https://github.com/POEFixer)
 
 ---
 
@@ -44,7 +44,8 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
 
 ```cpp
 #define PLUGIN_EXPORTS
-#include "POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"
 
 class HelloPlugin : public PluginSDK::Plugin {
 public:
@@ -54,9 +55,16 @@ public:
 
 extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
 extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+
+POEFIXER_PLUGIN_INFO(
+    "Hello",
+    "Hello",
+    "1.0.0",
+    "Your Name",
+    "Writes a greeting to the POEFixer log.")
 ```
 
-สร้างเป็น `Plugins/Hello/Hello.dll` รีสตาร์ทโฮสต์ และเปิดใช้จากแท็บ **Plugins**
+บิลด์เป็น `Plugins/Hello/Hello.dll` รีสตาร์ทโฮสต์ แล้วเปิดใช้งานในแท็บของปลั๊กอินภายใต้ **Plugins** โดย `POEFIXER_PLUGIN_INFO` เป็นสิ่งที่ต้องมี หากไม่มี POEFixer จะปฏิเสธ DLL (§26)
 
 ---
 
@@ -74,11 +82,12 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 - **Output directory:** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
 - **Target name:** ต้องตรงกับชื่อโฟลเดอร์ (`Plugins/MyPlugin/` → `MyPlugin.dll`)
 
-โฮสต์จะสแกนแต่ละโฟลเดอร์ย่อยใน `Plugins/` และมองหา `<FolderName>.dll` โดย DLL ต้อง export สัญลักษณ์สามรายการ:
+โฮสต์จะสแกนแต่ละโฟลเดอร์ย่อยใน `Plugins/` และมองหา `<FolderName>.dll` โดย DLL ต้อง export สัญลักษณ์สี่รายการ:
 
 - `CreatePlugin` — โรงงานสร้าง คืนค่าเป็น `PluginSDK::Plugin*`
 - `DestroyPlugin` — destructor รับ `PluginSDK::Plugin*`
 - `PluginSDK_AttachHost` — เชื่อม `Context` เข้ากับปลั๊กอิน ถูกประกาศไว้ใน `PluginSDK.h` และ emit ให้อัตโนมัติเมื่อกำหนด `PLUGIN_EXPORTS`
+- `PluginSDK_GetInfo` — id ของปลั๊กอิน ชื่อที่แสดง เวอร์ชัน และเวอร์ชัน ImGui ที่ใช้บิลด์ สร้างโดย `POEFIXER_PLUGIN_INFO(...)` (§26)
 
 โครงสร้างซอร์สที่แนะนำ:
 
@@ -95,7 +104,7 @@ Plugins/YourPlugin/
 
 `Directory()` คืนค่า path แบบ absolute เข้ารหัส UTF-8 ที่ชี้ไปยังไดเรกทอรีของ EXE โฮสต์ — ไม่ต้อง prepend path ของ EXE เอง สตริงไดเรกทอรีถูกเก็บแบบ by-value ภายใน `PluginSDK::Plugin` จึงคงอยู่ผ่านการ realloc คอนเทนเนอร์ของโฮสต์และวงจรการ reload ได้โดยไม่ต้องกังวลเรื่อง lifetime
 
-หากต้องการวาด ImGui ต้องเพิ่มไฟล์เหล่านี้ใน `<ClCompile>` ด้วย (โฮสต์เชื่อมโยงไฟล์เหล่านี้ไว้แล้ว แต่ ImGui ฝั่งปลั๊กอินเป็นต่อ DLL):
+ทุกปลั๊กอินต้อง include `POEFixer/imgui/imgui.h` ก่อน `POEFIXER_PLUGIN_INFO` ซึ่งจะบันทึกเวอร์ชันไว้ SDK มาพร้อม Dear ImGui **1.93.0** ใน `POEFixer/imgui/` ให้คอมไพล์ชุดนี้เท่านั้น ห้ามใช้ ImGui ชุดอื่นหรือเวอร์ชันอื่น เพราะโฮสต์จะปฏิเสธปลั๊กอินที่บิลด์ด้วย ImGui เวอร์ชันอื่น (§26) หากต้องการวาด ให้เพิ่มไฟล์เหล่านี้ใน `<ClCompile>` (โฮสต์ก็ลิงก์ไฟล์เหล่านี้ด้วย แต่ ImGui ฝั่งปลั๊กอินเป็นของแต่ละ DLL):
 
 ```
 ..\..\POEFixer\imgui\imgui.cpp
@@ -129,7 +138,7 @@ if (ctx()->ImGuiContext)
 
 มีเพียง `GetName` เท่านั้นที่จำเป็น ส่วนที่เหลือมีค่า default ที่ปลอดภัย
 
-โฮสต์ยังเรียก `GetSDKVersion()` (ประกาศไว้ใน base class อย่า override) ทันทีหลัง `CreatePlugin` เพื่อตรวจสอบว่าปลั๊กอินและโฮสต์เข้ากันได้ หากไม่ตรงกัน → ปลั๊กอินจะถูกปฏิเสธ
+ก่อน `CreatePlugin` โฮสต์จะอ่านบล็อกข้อมูลของปลั๊กอิน (§26) และปฏิเสธ DLL ที่ไม่มีบล็อกนี้ หรือบิลด์สำหรับ SDK หรือ ImGui เวอร์ชันอื่น โฮสต์ยังเรียก `GetSDKVersion()` (ประกาศไว้ใน base class อย่า override) ทันทีหลัง `CreatePlugin` เพื่อตรวจสอบว่าปลั๊กอินและโฮสต์เข้ากันได้ หากไม่ตรงกัน → ปลั๊กอินจะถูกปฏิเสธ
 
 ---
 
@@ -1425,6 +1434,8 @@ constexpr int PLUGIN_SDK_VERSION = 6;
 
 ในเวลาโหลด โฮสต์จะเรียก `plugin->GetSDKVersion()` และเปรียบเทียบกับ `PLUGIN_SDK_VERSION` ของตัวเอง หากไม่ตรงกัน → โฮสต์จะ log คำเตือนและปฏิเสธการโหลดปลั๊กอิน
 
+เวอร์ชัน SDK ไม่ใช่เวอร์ชันของปลั๊กอินคุณ เวอร์ชัน `X.Y.Z` ของปลั๊กอินเองอยู่ใน `POEFIXER_PLUGIN_INFO` และใช้ตัดสินการอัปเดต (§26, §28) นอกจากนี้ `PluginSDK_GetInfo` ยังรายงานเวอร์ชัน SDK และ ImGui ที่ใช้บิลด์ DLL และโฮสต์ตรวจทั้งสองค่าก่อน `CreatePlugin`
+
 โฮสต์ยังตรวจสอบ `HostAbi::version` และ `HostAbi::size_bytes` ภายใน `PluginSDK_AttachHost` (ประกาศแบบ inline ใน `PluginSDK.h` เมื่อกำหนด `PLUGIN_EXPORTS`) หาก field ใดไม่ตรงกับสิ่งที่ปลั๊กอินถูกสร้างด้วย `ctx()` จะใช้งานไม่ได้ accessor ของ base class `HostCompatible()` จะรายงานเป็นเท็จในกรณีนั้น และปลั๊กอินที่สุภาพควรปฏิเสธที่จะทำงาน:
 
 ```cpp
@@ -1441,15 +1452,147 @@ void OnEnable(bool) override {
 
 ## 25. ปลั๊กอินตัวอย่าง
 
-ปลั๊กอินสี่ตัวใน repo ถูกออกแบบให้อ่านเป็นเอกสารประกอบ:
+มีปลั๊กอินสี่ตัวที่ออกแบบให้อ่านเป็นเอกสารประกอบได้:
 
 - **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — การแสดงตัวอย่างที่ครอบคลุมกว้าง ปลั๊กอินเดียวที่สัมผัสเกือบทุกบริการ จัดระเบียบเป็นไฟล์ย่อย `examples/Example*.h` 11 ไฟล์ (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) บวกกับแบนเนอร์สรุปความครอบคลุม อ่านเมื่อต้องการเห็นการ *ใช้* บริการในบริบท
 
 - **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — ตัวอย่างที่เน้นการใช้งานจริง ~200 บรรทัด overlay แบบเรดาร์ที่สร้างขึ้นบน public SDK ทั้งหมด — ไม่มี offset ไม่มีการอ่าน memory ดิบ render แผนที่ walkable พร้อมจุดต่อเอนทิตีผ่าน `Render.GridToLargeMap` อ่านเมื่อต้องการดูโค้ด *ขั้นต่ำ* สำหรับผลลัพธ์เฉพาะ
 
-- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — ตัวติดตามการสังหาร/หีบ/ความตาย SQLite + sprite atlas + state ต่อพื้นที่ แสดงวิธีการจัดส่งการ persist, ไฟล์ข้อมูลแบบ vendored และ overlay ทั้งหมดใน DLL เดียว
+- **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — ตัวติดตามการฟาร์ม บันทึกการลงแผนที่ มูลค่าของที่ได้ผ่าน `ctx()->Prices` ม็อดของพื้นที่ผ่าน `ctx()->Game.GetAreaMods` สแนปช็อตช่องเก็บของ ประวัติ SQLite ที่รวมมาในตัว และโอเวอร์เลย์ แสดงวิธีรวมการเก็บข้อมูลถาวรและโอเวอร์เลย์ไว้ใน DLL เดียว
 
 - **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — overlay ราคาของ poe.ninja HTTP fetch (Exchange API) + inventory scan + การตั้งราคาต่อไอเทม แสดงโค้ดเครือข่าย การรับข้อมูลจากบุคคลที่สาม และการ iterate inventory ใน workflow จริง
+
+ปลั๊กอินทางการทุกตัวเป็นรีโพซิทอรีสาธารณะที่ [github.com/POEFixer](https://github.com/POEFixer) รายการล่าสุดอยู่ในแคตตาล็อกปลั๊กอิน ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog))
+
+---
+
+## 26. ข้อมูลปลั๊กอินและเวอร์ชัน (จำเป็น)
+
+ทุกปลั๊กอินต้องอธิบายตัวเองหนึ่งครั้งด้วย `POEFIXER_PLUGIN_INFO` มาโครนี้สร้างฟังก์ชันที่ export ชื่อ `PluginSDK_GetInfo` ซึ่ง POEFixer เรียก **ก่อน** `CreatePlugin` DLL ที่ไม่มีฟังก์ชันนี้จะไม่ถูกโหลด
+
+```cpp
+#define PLUGIN_EXPORTS
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"   // before the macro: it records IMGUI_VERSION_NUM
+
+// ... your plugin class, CreatePlugin, DestroyPlugin ...
+
+POEFIXER_PLUGIN_INFO(
+    "FarmCounter",
+    "Farm Counter",
+    "1.0.0",
+    "POEFixer",
+    "Records your map runs: loot value, map time, kills, gold and XP per hour.")
+```
+
+เขียนมาโครนี้เพียงครั้งเดียวต่อปลั๊กอิน ในขอบเขต global ของไฟล์ `.cpp` ไฟล์เดียว หลัง include `PluginSDK.h` และ `imgui.h` ใช้เฉพาะ string literal และหนึ่งอาร์กิวเมนต์ต่อบรรทัด เพราะเครื่องมือเผยแพร่จะอ่านมาโครจากซอร์สโค้ด
+
+| ฟิลด์ | ความหมาย |
+|---|---|
+| id | ชื่อโฟลเดอร์ = ชื่อ DLL (`Plugins/FarmCounter/FarmCounter.dll`) ยาว 1-64 อักขระจาก `A-Z a-z 0-9 _` หาก id ต่างจากชื่อโฟลเดอร์ ปลั๊กอินยังโหลดได้แต่จะมีคำเตือน |
+| ชื่อที่แสดง | UTF-8 แสดงเป็นชื่อแท็บของปลั๊กอิน ในตัวจัดการปลั๊กอิน และในแคตตาล็อกปลั๊กอิน ใช้คำปกติที่มีช่องว่าง (`"Farm Counter"`) ส่วน `GetName()` ยังเป็นชื่อภายใน |
+| เวอร์ชัน | `X.Y.Z`: X มี 1-3 หลักโดยไม่ขึ้นต้นด้วยศูนย์ Y และ Z มีหลักเดียวพอดี ไม่มีคำนำหน้าหรือคำต่อท้าย (`1.0.0` ไม่ใช่ `v1.0.0` หรือ `1.0.0-beta`) |
+| ผู้พัฒนา | UTF-8 แสดงในตัวจัดการปลั๊กอิน |
+| คำอธิบาย | ประโยคสั้น ๆ หนึ่งประโยค (ไม่เกิน 200 ไบต์) บอกผู้เล่นว่าปลั๊กอินให้อะไร แสดงในตัวจัดการปลั๊กอินและแคตตาล็อก |
+
+**หมายเลขเวอร์ชัน** ทุกรีลีสเพิ่มหลักสุดท้ายทีละหนึ่ง และเลข 9 จะทดไปหลักถัดไป: `1.0.8` → `1.0.9` → `1.1.0`, `1.9.9` → `2.0.0` POEFixer จะเสนออัปเดตก็ต่อเมื่อเวอร์ชันที่เผยแพร่สูงกว่าเวอร์ชันที่ติดตั้งอยู่ ดังนั้นทุกรีลีสต้องมีหมายเลขใหม่
+
+มาโครตรวจ id รูปแบบเวอร์ชัน และความยาวคำอธิบายตอนคอมไพล์ (`static_assert`) ค่าที่ผิดจึงทำให้บิลด์ล้มพร้อมข้อความที่อ่านเข้าใจได้ ปลั๊กอินอ่านบล็อกของตัวเองได้ เช่น เพื่อแสดงเวอร์ชัน: `PluginSDK_GetInfo()->version`
+
+**สิ่งที่ POEFixer ปฏิเสธ** โฮสต์อ่านบล็อกก่อน `CreatePlugin` และจะไม่โหลด DLL เมื่อ:
+
+- DLL ไม่มี `PluginSDK_GetInfo` (บิลด์สำหรับ POEFixer ที่เก่ากว่า 364)
+- บล็อกเสียหาย หรือการอ่านบล็อกทำให้เกิดข้อผิดพลาด
+- `sdk_version` ต่างจาก `PLUGIN_SDK_VERSION` ของโฮสต์
+- `imgui_version_num` ต่างจาก `IMGUI_VERSION_NUM` ของโฮสต์
+- เวอร์ชันหรือ id ผิดกฎข้างต้น
+
+ปลั๊กอินที่ถูกปฏิเสธยังอยู่ในรายการพร้อมเหตุผล และทั้งแท็บของปลั๊กอินและตัวจัดการปลั๊กอินจะเสนอการอัปเดต การตรวจ ImGui มีขึ้นเพราะปลั๊กอินคอมไพล์ Dear ImGui ชุดของตัวเอง (§3) แต่วาดลงในคอนเท็กซ์ ImGui ของโฮสต์ โครงสร้างของคอนเท็กซ์เปลี่ยนไปในแต่ละเวอร์ชันของ ImGui ปลั๊กอินที่บิลด์ด้วยเวอร์ชันอื่นจึงอาจทำให้สถานะอินเทอร์เฟซของโฮสต์เสียหายหรือทำให้โอเวอร์เลย์ล่ม
+
+---
+
+## 27. ชุดเครื่องมือ UI สำหรับปลั๊กอิน (`PluginUi.h`)
+
+`POEFixer/plugin_sdk/PluginUi.h` ทำให้หน้าตั้งค่าของปลั๊กอินดูเหมือนแท็บของ POEFixer เอง (Health Bars, Atlas) เป็น header ไฟล์เดียวและพึ่งพาเพียง `imgui.h` สีมาจากสไตล์ ImGui ปัจจุบันซึ่งโฮสต์เติมจากธีมของผู้ใช้ ปลั๊กอินจึงตามทุกธีมโดยไม่ต้องระบุชื่อธีม ปลั๊กอินไม่มีการแปลภาษา ให้ส่งข้อความของคุณเอง
+
+| ตัวช่วย | สิ่งที่ได้ |
+|---|---|
+| `BeginCard(id)` / `EndCard()` | การ์ดมีกรอบหนึ่งใบต่อหนึ่งส่วน มีระยะขอบด้านในเพื่อไม่ให้อะไรชิดขอบ |
+| `Heading(icon, title, help)` | หัวข้อส่วนด้วยสีเน้นเหนือเส้นคั่น (`icon` เป็น `nullptr` ได้); `help` ที่ไม่บังคับจะวาง `?` พร้อมคำอธิบายยาวไว้ถัดจากชื่อหัวข้อทันที ในช่องว่างก่อนถึงเส้น |
+| `Hint(text)` | บรรทัดคำอธิบายรองที่ตัดบรรทัดอัตโนมัติ |
+| `Tip(text)`, `HelpMarker(text)` | ทูลทิปหลายบรรทัดแบบตัดบรรทัดสำหรับรายการล่าสุด (แม้ถูกปิดใช้งาน) และเครื่องหมาย `?` ข้างตัวควบคุมที่มีคำอธิบายยาว (สำหรับหัวข้อส่วนให้ใช้ `help` ของ `Heading`) |
+| `Check(label, id, &value, tip)` | ช่องทำเครื่องหมายที่มี `###id` คงที่และทูลทิป |
+| `LabelColumn`, `Row(label)`, `RowNoWidth(label)` | คอลัมน์ป้ายกำกับที่วัดขนาดแล้วหนึ่งคอลัมน์ต่อบล็อกของแถวที่มีป้ายด้านซ้าย `Row` ยังตั้งความกว้างของตัวควบคุมให้เหมาะสม |
+| `SliderIntRow`, `SliderFloatRow` | ป้ายกำกับ แถบเลื่อนแบบจำกัดค่า และทูลทิปในการเรียกครั้งเดียว |
+| `SubtleButton`, `ButtonWidth`, `AlignRight` | ปุ่มรองแบบเรียบ ความกว้างปุ่มที่วัดแล้ว การจัดชิดขวา |
+| `Swatch`, `Combo`, `InputString`, `InputStringMultiline` | ช่องสี คอมโบที่ id รายการคงที่ และช่องข้อความสำหรับ `std::string` |
+| `ConfirmPopup(id, text)` | การยืนยันขนาดเล็กแบบไม่ใช่โมดัล (เปิดด้วย `ImGui::OpenPopup(id)`) |
+| `StatusPill(text, color)` | ชิปสถานะขอบมนขนาดเล็ก ("Live", "Off") |
+| `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | ปุ่มกำหนดคีย์: คลิกปุ่มแล้วกดคีย์หรือปุ่มเมาส์ (ขวา กลาง 4 5) Esc ยกเลิก **Clear** ล้างการกำหนด เก็บเป็นรหัส virtual-key ของ Windows |
+| `Disclosure(label, id, open)` | แถวพับ/ขยายแบบเรียบที่อยู่ภายในการ์ด (ไม่ต้องเรียก `TreePop`) |
+| `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | ส่วนวินิจฉัยของปลั๊กอิน: การ์ดของตัวเองที่มีแถวเดียว (ไอคอนแมลง, **Diagnostics**) สำหรับเปิดส่วนนี้ ให้วาดเนื้อหา และเรียก `EndDiagnostics()` เฉพาะเมื่อได้ค่า `true` เท่านั้น ถ้าเป็น `false` การ์ดถูกปิดอยู่แล้ว |
+| `IsCapturingHotkey()` | เป็นจริงขณะกำลังกำหนดปุ่ม: ให้หยุดปุ่มลัดของปลั๊กอินเองระหว่างนั้น |
+| `WideEnoughForTwoColumns()` | ยังพอสำหรับสองคอลัมน์หรือไม่ |
+| `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | การวาดโอเวอร์เลย์ในเกม: ข้อความตรงพิกเซลที่มีขอบเข้ม และแผงโปร่งแสงมาตรฐาน |
+
+ตัวอย่างการ์ดตั้งค่า:
+
+```cpp
+#include "../../POEFixer/imgui/IconsFontAwesome6.h"
+#include "../../POEFixer/plugin_sdk/PluginUi.h"
+
+void DrawSettings() override {
+    using namespace PluginUi;
+    BeginCard("##display");
+    Heading(ICON_FA_EYE, "Display", "What the plugin draws on screen and where.");
+    Check("Show window", "showWindow", &m_show, "Opens the plugin window.\nIt remembers its position.");
+    const LabelColumn col({ "Opacity", "Hotkey" });
+    col.Row("Opacity");
+    ImGui::SliderFloat("##opacity", &m_alpha, 0.3f, 1.0f, "%.1f");
+    Tip("How see-through the window is.");
+    col.Row("Hotkey");
+    HotkeyCapture("##hotkey", &m_hotkeyVk, "Click, then press a key or mouse button.");
+    EndCard();
+}
+```
+
+กฎการจัดวาง:
+
+1. **การ์ด** หนึ่งการ์ดต่อหนึ่งส่วน และ `ImGui::Spacing()` ระหว่างการ์ด ข้อความ ช่องกรอก หรือปุ่มต้องไม่ชิดขอบแท็บ หน้าต่าง หรือการ์ด
+2. **คอลัมน์ป้ายกำกับ** แถวที่มีป้ายด้านซ้ายในบล็อกเดียวกันใช้ `LabelColumn` เดียวที่สร้างจากป้ายทั้งหมดของบล็อก ห้ามกำหนดตำแหน่งหรือความกว้างตายตัว เช่น `SameLine(120)` หรือ `PushItemWidth(80)`
+3. **ทูลทิป** ตัวควบคุมที่ผลไม่ชัดเจนทุกตัวต้องมี `Tip(...)` ทูลทิปต้องตัดบรรทัด (ประมาณ 30 em) หรือแบ่งด้วย `\n` รายละเอียดยาวให้อยู่หลัง `?` ไม่ใช่ในป้าย ของส่วนอยู่ใน `Heading(icon, title, help)` ของตัวควบคุมอยู่ใน `HelpMarker` (`HelpMarker` ที่วางหลังหัวข้อจะไปอยู่บนบรรทัดของหัวข้อนั้น)
+4. **ตัวควบคุมที่ขึ้นกับตัวอื่น** ให้ทำให้จางด้วย `ImGui::BeginDisabled()` / `EndDisabled()` ห้ามซ่อน
+5. **id คงที่** ใช้ `Check(label, id, ...)` หรือ `"Text###id"` เพื่อไม่ให้การเปลี่ยนป้ายรีเซ็ตตัวควบคุม
+6. **สองคอลัมน์** เฉพาะเมื่อ `WideEnoughForTwoColumns()` มิฉะนั้นให้เรียงการ์ดต่อกันลงมา
+7. **ปุ่มลัด** ใช้ `HotkeyCapture` ซึ่งเก็บรหัส virtual-key ที่ส่งให้ `GetAsyncKeyState` ได้
+8. **ข้อความโอเวอร์เลย์** ใช้ `TextOutlined` (อ่านได้บนทุกพื้นหลัง) และใช้ `Panel` เป็นพื้นหลัง
+9. **ห้ามใช้ `ImGui::BeginPopupModal`** เพราะโอเวอร์เลย์ไม่สามารถจัดการการคลิกบนพื้นหลังของโมดัลได้ ให้ใช้ `ConfirmPopup` หรือ `ImGui::BeginPopup`
+10. **ทดสอบแบบแคบและแบบใหญ่** ทำหน้าต่าง POEFixer ให้แคบและลอง Font Scale 0.8 ถึง 1.5 ต้องไม่มีอะไรซ้อนทับหรือถูกตัด
+11. **Diagnostics** (การทดลองรัน สถานะการสแกน สิ่งที่ปลั๊กอินมองเห็น) ให้อยู่ท้ายสุด ภายใน `BeginDiagnostics` / `EndDiagnostics` เพื่อให้หน้าตาเหมือนกันในทุกปลั๊กอิน
+
+[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) ใช้ชุดเครื่องมือนี้ในแท็บตั้งค่าและเป็นเลย์เอาต์อ้างอิง
+
+---
+
+## 28. การแจกจ่ายและการอัปเดต
+
+**การบิลด์** คอมไพล์ Dear ImGui 1.93.0 ชุดของ SDK จาก `POEFixer/imgui/` (§3) ห้ามใช้ ImGui ชุดอื่นหรือเวอร์ชันอื่น เพราะโฮสต์จะปฏิเสธปลั๊กอินที่บิลด์ด้วย `IMGUI_VERSION_NUM` อื่น (§26) บิลด์ Release x64 โดยไม่มีข้อมูลดีบัก เพื่อให้ DLL ไม่มีการอ้างอิง PDB และไม่มีพาธโฟลเดอร์ในเครื่อง
+
+**การเผยแพร่** เผยแพร่แต่ละเวอร์ชันเป็น release บน GitHub:
+
+- แท็ก `v<เวอร์ชัน>` ซึ่งเป็นหมายเลขเดียวกับใน `POEFIXER_PLUGIN_INFO` (`v1.2.3` สำหรับ `"1.2.3"`)
+- asset หนึ่งไฟล์ชื่อ `<Name>.zip` ที่มี `Plugins/<Name>/<Name>.dll` และไฟล์ที่ปลั๊กอินต้องใช้ขณะทำงานใน `Plugins/<Name>/` (เช่น `Plugins/SekhemaHelper/resources/`) ห้ามมีอย่างอื่นใน zip รายการที่อยู่นอก `Plugins/<Name>/` จะทำให้ทั้งแพ็กเกจถูกปฏิเสธ
+- ไม่มีไฟล์ PDB และไม่มีไฟล์ที่มีพาธในเครื่องของคุณ
+- บันทึกรีลีสเป็นบรรทัดหัวข้อย่อย `- ` ซึ่ง POEFixer จะแสดงใน "What's new"
+
+การอัปเดตจะแทนที่เฉพาะไฟล์ใน zip และเก็บไฟล์อื่นทั้งหมดในโฟลเดอร์ปลั๊กอินไว้ อย่าใส่ไฟล์ที่ผู้ใช้แก้ไข (การตั้งค่า ประวัติ) ใน zip ให้สร้างขึ้นขณะทำงาน เพื่อไม่ให้การอัปเดตเขียนทับ
+
+**ผู้เล่นติดตั้งอย่างไร**
+
+- **ปลั๊กอินทางการ** อยู่ในแคตตาล็อกปลั๊กอินของ POEFixer ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)) ผู้เล่นติดตั้งได้จาก **Plugins → Plugin Manager → Available** และไฟล์ที่ดาวน์โหลดจะถูกตรวจกับ SHA-256 ในแคตตาล็อก
+- **ปลั๊กอินของคุณเอง** ติดตั้งได้ด้วย **Plugins → Plugin Manager → Add from GitHub** และที่อยู่รีโพซิทอรีของคุณ โดยชื่อรีโพซิทอรีต้องตรงกับ id ของปลั๊กอิน release ล่าสุดต้องมีแท็ก `vX.Y.Z` และ asset ต้องชื่อ `<Repo>.zip` (ไม่เกิน 64 MiB) id ที่มีอยู่แล้วในแคตตาล็อกทางการเพิ่มด้วยวิธีนี้ไม่ได้ ขอให้ผู้เล่นเพิ่มเฉพาะปลั๊กอินจากผู้พัฒนาที่ไว้ใจ
+
+POEFixer ตรวจแคตตาล็อกและรีโพซิทอรีที่เพิ่มไว้เมื่อเริ่มโปรแกรมและตามช่วงเวลาที่ผู้เล่นเลือก และเสนออัปเดตเมื่อเวอร์ชันของ release ล่าสุดสูงกว่าเวอร์ชันที่ติดตั้ง การอัปเดตจะถูกดาวน์โหลด ตรวจสอบ และโหลดปลั๊กอินใหม่ในที่เดิมโดยคงการตั้งค่าและสถานะเปิด/ปิดไว้ ปลั๊กอินที่ติดตั้งจากตัวจัดการปลั๊กอินจะเปิดใช้งานทันที ส่วนปลั๊กอินที่คัดลอกไปไว้ใน `Plugins/` ด้วยมือจะเริ่มในสถานะปิด
 
 ---
 

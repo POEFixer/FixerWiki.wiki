@@ -34,7 +34,7 @@ Find the SDK headers at:
 - `POEFixer/plugin_sdk/PluginSDK.h` — the C++ wrapper plugin authors use.
 - `POEFixer/plugin_sdk/PluginAbi.h` — the pure-C ABI underneath.
 
-Reference plugins shipped with the repo (read these as documentation): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/KillCount/`, `Plugins/NinjaPricer/`.
+Reference plugins (read these as documentation): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/FarmCounter/`, `Plugins/NinjaPricer/` (§25). Each one is a public repository under [github.com/POEFixer](https://github.com/POEFixer).
 
 ---
 
@@ -44,7 +44,8 @@ Minimal plugin that loads and prints a message in the host log:
 
 ```cpp
 #define PLUGIN_EXPORTS
-#include "POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"
 
 class HelloPlugin : public PluginSDK::Plugin {
 public:
@@ -54,9 +55,16 @@ public:
 
 extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
 extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+
+POEFIXER_PLUGIN_INFO(
+    "Hello",
+    "Hello",
+    "1.0.0",
+    "Your Name",
+    "Writes a greeting to the POEFixer log.")
 ```
 
-Build as `Plugins/Hello/Hello.dll`, restart the host, enable from the **Plugins** tab.
+Build as `Plugins/Hello/Hello.dll`, restart the host, then turn it on with **Enabled** in its tab under **Plugins**. `POEFIXER_PLUGIN_INFO` is required: without it POEFixer refuses the DLL (§26).
 
 ---
 
@@ -74,11 +82,12 @@ Use [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/
 - **Output directory:** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
 - **Target name:** must match the folder name (`Plugins/MyPlugin/` → `MyPlugin.dll`)
 
-The host scans each subfolder in `Plugins/` and looks for `<FolderName>.dll`. The DLL must export three symbols:
+The host scans each subfolder in `Plugins/` and looks for `<FolderName>.dll`. The DLL must export four symbols:
 
 - `CreatePlugin` — factory; returns `PluginSDK::Plugin*`.
 - `DestroyPlugin` — destructor; takes `PluginSDK::Plugin*`.
 - `PluginSDK_AttachHost` — wires up the `Context`. Defined for you inside `PluginSDK.h` and emitted automatically when `PLUGIN_EXPORTS` is set.
+- `PluginSDK_GetInfo` — the plugin's id, display name, version and the ImGui version it was built with. Emitted by `POEFIXER_PLUGIN_INFO(...)` (§26).
 
 Recommended source layout:
 
@@ -97,7 +106,7 @@ Plugins/YourPlugin/
 
 For filesystem operations, prefer **`DirectoryPath()`** over `Directory()`. `DirectoryPath()` returns a `std::filesystem::path` built through an explicit UTF-8→wide conversion. Passing the raw `Directory()` string into `std::filesystem::path` or `std::ifstream` lets the system ANSI codepage reinterpret the bytes, so a host installed under a Cyrillic/CJK user folder produces a mangled path and your config writes land outside the plugin folder. Use `Directory()` for display and logging; use `DirectoryPath()` whenever you build a path or open a file.
 
-If you want to draw ImGui, also add these to `<ClCompile>` (the host links them too, but plugin-side ImGui is per-DLL):
+Every plugin includes `POEFixer/imgui/imgui.h` before `POEFIXER_PLUGIN_INFO`, which records its version. The SDK ships Dear ImGui **1.93.0** in `POEFixer/imgui/`; compile exactly that copy, never another ImGui copy or version, because the host refuses a plugin built with a different ImGui version (§26). To draw, add these to `<ClCompile>` (the host links them too, but plugin-side ImGui is per-DLL):
 
 ```
 ..\..\POEFixer\imgui\imgui.cpp
@@ -131,7 +140,7 @@ if (ctx()->ImGuiContext)
 
 Only `GetName` is mandatory; the rest have safe defaults.
 
-The host also calls `GetSDKVersion()` (defined on the base, do NOT override) immediately after `CreatePlugin` to verify the plugin and host agree. Mismatch → plugin refused.
+Before `CreatePlugin`, the host reads the plugin's info block (§26) and refuses a DLL without one, or one built for another SDK or ImGui version. It also calls `GetSDKVersion()` (defined on the base, do NOT override) immediately after `CreatePlugin` to verify the plugin and host agree. Mismatch → plugin refused.
 
 ---
 
@@ -1511,6 +1520,8 @@ constexpr int PLUGIN_SDK_VERSION = 6;
 
 At load time the host calls `plugin->GetSDKVersion()` and compares against its own `PLUGIN_SDK_VERSION`. Mismatch → the host logs a warning and refuses to load the plugin.
 
+The SDK version is not your plugin's version. Your plugin's own `X.Y.Z` version lives in `POEFIXER_PLUGIN_INFO` and drives updates (§26, §28); `PluginSDK_GetInfo` also reports the SDK and ImGui versions the DLL was built with, and the host checks both before `CreatePlugin`.
+
 The SDK checks `HostAbi::version` and the required `HostAbi::size_bytes` prefix inside `PluginSDK_AttachHost` (defined inline by `PluginSDK.h` when `PLUGIN_EXPORTS` is set). Optional tail callbacks such as the price revision are checked separately by byte extent before access. If the version or required prefix is incompatible, `ctx()` is non-functional. The base class accessor `HostCompatible()` reports false in that case, and plugins should refuse to act:
 
 ```cpp
@@ -1527,15 +1538,147 @@ void OnEnable(bool) override {
 
 ## 25. Sample plugins
 
-Four plugins in the repo are designed to be read as documentation:
+Four plugins are designed to be read as documentation:
 
 - **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — broad-surface showcase. One plugin that touches almost every service, organized as one `examples/*.h` per SDK area (Buffs, Entities, Inventory, Flasks, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log, Skills, and Prices) plus a coverage summary banner. Read this when you want to see how a service is *used*, in context — e.g. the **Prices** tab is the canonical price-fetching demo (§14).
 
 - **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — focused real-world example. ~200 lines. A radar overlay built entirely on the public SDK — no offsets, no raw memory reads. Renders the walkable map plus per-entity dots via `Render.GridToLargeMap`. Read this when you want to see the *minimum* code for a particular outcome.
 
-- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — kill/chest/death tracker. SQLite + sprite atlas + per-area state. Shows how to ship persistence, vendored data files, and an overlay all in one DLL.
+- **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — farm-session tracker. Map runs, loot value through `ctx()->Prices`, area modifiers through `ctx()->Game.GetAreaMods`, inventory snapshots, a vendored SQLite history and an overlay. Shows how to ship persistence and an overlay in one DLL.
 
 - **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe2scout price overlay. Prices inventory + ground items through the shared host price service (`ctx()->Prices`, §14) — no network code of its own — plus a per-Runeshape rewards window (`ctx()->Runeshape`, §15). Shows real-world inventory iteration and pricing built on host data services.
+
+Every official plugin is a public repository under [github.com/POEFixer](https://github.com/POEFixer); the current list is in the plugin catalog ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)).
+
+---
+
+## 26. Plugin information and versions (required)
+
+Every plugin describes itself once with `POEFIXER_PLUGIN_INFO`. The macro emits the exported function `PluginSDK_GetInfo`, which POEFixer calls **before** `CreatePlugin`. A DLL without it is not loaded.
+
+```cpp
+#define PLUGIN_EXPORTS
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"   // before the macro: it records IMGUI_VERSION_NUM
+
+// ... your plugin class, CreatePlugin, DestroyPlugin ...
+
+POEFIXER_PLUGIN_INFO(
+    "FarmCounter",
+    "Farm Counter",
+    "1.0.0",
+    "POEFixer",
+    "Records your map runs: loot value, map time, kills, gold and XP per hour.")
+```
+
+Write it exactly once per plugin, at global scope in one `.cpp`, after including `PluginSDK.h` and `imgui.h`. Use string literals only, one argument per line: the publishing tools read the macro from the source.
+
+| Field | Meaning |
+|---|---|
+| id | Folder name = DLL name (`Plugins/FarmCounter/FarmCounter.dll`). 1-64 characters of `A-Z a-z 0-9 _`. An id that differs from the folder name still loads, with a warning. |
+| display name | UTF-8. Shown as the title of the plugin's tab, in the Plugin Manager and in the plugin catalog. Use normal words with spaces (`"Farm Counter"`); `GetName()` stays the internal name. |
+| version | `X.Y.Z`: X is 1-3 digits without a leading zero, Y and Z are exactly one digit each. No prefix, no suffix (`1.0.0`, not `v1.0.0` or `1.0.0-beta`). |
+| author | UTF-8, shown in the Plugin Manager. |
+| description | One short sentence (at most 200 bytes) telling a player what the plugin gives them. Shown in the Plugin Manager and the catalog. |
+
+**Version numbers.** Every release raises the last digit by one, and a 9 carries over: `1.0.8` → `1.0.9` → `1.1.0`, `1.9.9` → `2.0.0`. POEFixer offers an update only when the released version is higher than the installed one, so every release needs a new number.
+
+The macro checks the id, the version format and the description length at compile time (`static_assert`), so a wrong value fails the build with a readable message. The plugin can read its own block, for example to show its version: `PluginSDK_GetInfo()->version`.
+
+**What POEFixer refuses.** The host reads the block before `CreatePlugin` and does not load the DLL when:
+
+- the DLL has no `PluginSDK_GetInfo` (it was built for a POEFixer older than 364);
+- the block is damaged, or reading it crashes;
+- `sdk_version` differs from the host's `PLUGIN_SDK_VERSION`;
+- `imgui_version_num` differs from the host's `IMGUI_VERSION_NUM`;
+- the version or the id breaks the rules above.
+
+A refused plugin stays in the list with the reason, and its tab and the Plugin Manager offer the update. The ImGui check exists because a plugin compiles its own copy of Dear ImGui (§3) but draws into the host's ImGui context. The context's structures change between ImGui versions, so a plugin built with another version would corrupt the host's interface state or crash the overlay.
+
+---
+
+## 27. Plugin UI kit (`PluginUi.h`)
+
+`POEFixer/plugin_sdk/PluginUi.h` gives plugin settings the same look as POEFixer's own tabs (Health Bars, Atlas). It is header-only and depends only on `imgui.h`. Colours come from the live ImGui style, which the host fills from the user's theme, so a plugin follows every theme without naming one. Plugins are not localized: pass your own text.
+
+| Helper | What it gives |
+|---|---|
+| `BeginCard(id)` / `EndCard()` | One bordered card per section, padded inside so nothing touches an edge |
+| `Heading(icon, title, help)` | Accent-coloured section title over a separator (`icon` may be `nullptr`); the optional `help` puts a `?` with the longer explanation right after the title, in a gap before the line |
+| `Hint(text)` | A wrapped line of secondary explanation |
+| `Tip(text)`, `HelpMarker(text)` | Wrapped multi-line tooltip for the last item (also when it is disabled); a `?` marker beside a control with the longer explanation (for a section title use `Heading`'s `help`) |
+| `Check(label, id, &value, tip)` | Checkbox with a stable `###id` and a tooltip |
+| `LabelColumn`, `Row(label)`, `RowNoWidth(label)` | One measured label column per block of label-left rows; `Row` also sets a sensible control width |
+| `SliderIntRow`, `SliderFloatRow` | Label, clamped slider and tooltip in one call |
+| `SubtleButton`, `ButtonWidth`, `AlignRight` | Quiet secondary button, measured button width, right alignment |
+| `Swatch`, `Combo`, `InputString`, `InputStringMultiline` | Colour swatch, combo with stable item ids, `std::string` text fields |
+| `ConfirmPopup(id, text)` | Small non-modal confirmation (open it with `ImGui::OpenPopup(id)`) |
+| `StatusPill(text, color)` | Small rounded status chip ("Live", "Off") |
+| `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | Key binding button: click it, then press a key or a mouse button (right, middle, 4, 5); Esc cancels, **Clear** unbinds. Stores a Windows virtual-key code |
+| `Disclosure(label, id, open)` | Quiet expandable row that stays inside a card (call no `TreePop`) |
+| `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | The plugin's Diagnostics section: a card of its own whose single row (bug icon, **Diagnostics**) opens it. Draw the content and call `EndDiagnostics()` only when it returned `true`; on `false` the card is already closed |
+| `IsCapturingHotkey()` | True while a key is being bound: pause your own hotkeys meanwhile |
+| `WideEnoughForTwoColumns()` | Whether two columns still fit |
+| `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | In-game overlay drawing: pixel-snapped text with a dark outline, the standard translucent panel |
+
+A settings card:
+
+```cpp
+#include "../../POEFixer/imgui/IconsFontAwesome6.h"
+#include "../../POEFixer/plugin_sdk/PluginUi.h"
+
+void DrawSettings() override {
+    using namespace PluginUi;
+    BeginCard("##display");
+    Heading(ICON_FA_EYE, "Display", "What the plugin draws on screen and where.");
+    Check("Show window", "showWindow", &m_show, "Opens the plugin window.\nIt remembers its position.");
+    const LabelColumn col({ "Opacity", "Hotkey" });
+    col.Row("Opacity");
+    ImGui::SliderFloat("##opacity", &m_alpha, 0.3f, 1.0f, "%.1f");
+    Tip("How see-through the window is.");
+    col.Row("Hotkey");
+    HotkeyCapture("##hotkey", &m_hotkeyVk, "Click, then press a key or mouse button.");
+    EndCard();
+}
+```
+
+Layout rules:
+
+1. **Cards.** One card per section, `ImGui::Spacing()` between cards. No text, field or button touches the edge of the tab, a window or a card.
+2. **Label column.** Label-left rows in a block share one `LabelColumn` built from all of the block's labels. Never hard-code positions or widths such as `SameLine(120)` or `PushItemWidth(80)`.
+3. **Tooltips.** Every control whose effect is not obvious gets a `Tip(...)`. Tooltips are wrapped (about 30 em) or split with `\n`. Longer details go behind a `?`, not into the label: a section's in `Heading(icon, title, help)`, a control's in `HelpMarker` (a `HelpMarker` after a heading would land on its line).
+4. **Dependent controls** are dimmed with `ImGui::BeginDisabled()` / `EndDisabled()`, never hidden.
+5. **Stable ids.** Use `Check(label, id, ...)` or `"Text###id"`, so changing a label never resets the control.
+6. **Two columns** only when `WideEnoughForTwoColumns()`; otherwise stack the cards.
+7. **Hotkeys** use `HotkeyCapture`, which stores a virtual-key code you can pass to `GetAsyncKeyState`.
+8. **Overlay text** uses `TextOutlined` (readable on any ground) and `Panel` for backgrounds.
+9. **No `ImGui::BeginPopupModal`:** the overlay cannot hit-test a modal's backdrop. Use `ConfirmPopup` or `ImGui::BeginPopup`.
+10. **Check narrow and large.** Make the POEFixer window narrow and try Font Scale 0.8 to 1.5: nothing may overlap or be cut off.
+11. **Diagnostics** (dry runs, scan state, what the plugin sees) go last, inside `BeginDiagnostics` / `EndDiagnostics`, so they look the same in every plugin.
+
+[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) uses the kit for its settings tab and is the reference layout.
+
+---
+
+## 28. Distribution and updates
+
+**Build.** Compile the SDK's own Dear ImGui 1.93.0 from `POEFixer/imgui/` (§3), never another ImGui copy or version: the host refuses a plugin built with a different `IMGUI_VERSION_NUM` (§26). Build Release x64 without debug information, so the DLL carries no PDB reference and no local folder paths.
+
+**Release.** Publish each version as a GitHub release:
+
+- tag `v<version>`, the same number as in `POEFIXER_PLUGIN_INFO` (`v1.2.3` for `"1.2.3"`);
+- one asset `<Name>.zip` containing `Plugins/<Name>/<Name>.dll`, plus any runtime files your plugin needs under `Plugins/<Name>/` (for example `Plugins/SekhemaHelper/resources/`). Nothing else may be in the zip: an entry outside `Plugins/<Name>/` rejects the whole package;
+- no PDB files and no files with your local paths;
+- release notes as `- ` bullet lines; POEFixer shows them under "What's new".
+
+An update replaces only the files in the zip and keeps every other file in the plugin folder. Do not ship files your users change (settings, history): create them at run time, so an update never overwrites them.
+
+**How players install it.**
+
+- **Official plugins** are listed in the POEFixer plugin catalog ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)). Players install them from **Plugins → Plugin Manager → Available**; the download is checked against the catalog's SHA-256.
+- **Your own plugin** can be installed with **Plugins → Plugin Manager → Add from GitHub** and your repository address. For that, the repository name must equal the plugin id, the latest release must be tagged `vX.Y.Z`, and its asset must be `<Repo>.zip` (at most 64 MiB). An id that is already in the official catalog cannot be added this way. Ask players to add only plugins from authors they trust.
+
+POEFixer checks the catalog and the added repositories on startup and at the interval the player chooses. It offers an update when the latest release's version is higher than the installed one; the update is downloaded, checked, and the plugin is reloaded in place with its settings and on/off state kept. A plugin installed from the Plugin Manager is turned on right away; a plugin copied into `Plugins/` by hand starts turned off.
 
 ---
 

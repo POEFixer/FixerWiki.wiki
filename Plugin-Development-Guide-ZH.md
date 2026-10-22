@@ -34,7 +34,7 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
 - `POEFixer/plugin_sdk/PluginSDK.h` —— 插件作者使用的 C++ 包装层。
 - `POEFixer/plugin_sdk/PluginAbi.h` —— 底层的纯 C ABI。
 
-仓库中附带的参考插件（可作为文档阅读）：`Plugins/ExamplePlugin/`、`Plugins/Radar/`、`Plugins/KillCount/`、`Plugins/NinjaPricer/`。
+仓库中附带的参考插件（可作为文档阅读）：`Plugins/ExamplePlugin/`、`Plugins/Radar/`、`Plugins/FarmCounter/`、`Plugins/NinjaPricer/`。它们都是 [github.com/POEFixer](https://github.com/POEFixer) 上的公开仓库。
 
 ---
 
@@ -44,7 +44,8 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
 
 ```cpp
 #define PLUGIN_EXPORTS
-#include "POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"
 
 class HelloPlugin : public PluginSDK::Plugin {
 public:
@@ -54,9 +55,16 @@ public:
 
 extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
 extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+
+POEFIXER_PLUGIN_INFO(
+    "Hello",
+    "Hello",
+    "1.0.0",
+    "Your Name",
+    "Writes a greeting to the POEFixer log.")
 ```
 
-构建为 `Plugins/Hello/Hello.dll`，重启宿主，从 **Plugins** 选项卡启用。
+构建为 `Plugins/Hello/Hello.dll`，重启宿主，然后在 **Plugins** 下该插件的选项卡中启用。`POEFIXER_PLUGIN_INFO` 是必需的：没有它，POEFixer 会拒绝该 DLL（§26）。
 
 ---
 
@@ -74,11 +82,12 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 - **输出目录：** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
 - **目标名称：** 必须与文件夹名一致（`Plugins/MyPlugin/` → `MyPlugin.dll`）
 
-宿主会扫描 `Plugins/` 下的每个子文件夹，查找 `<FolderName>.dll`。该 DLL 必须导出三个符号：
+宿主会扫描 `Plugins/` 下的每个子文件夹，查找 `<FolderName>.dll`。该 DLL 必须导出四个符号：
 
 - `CreatePlugin` —— 工厂函数；返回 `PluginSDK::Plugin*`。
 - `DestroyPlugin` —— 析构函数；接受 `PluginSDK::Plugin*`。
 - `PluginSDK_AttachHost` —— 装配 `Context`。在 `PluginSDK.h` 内为你定义好，并在设置 `PLUGIN_EXPORTS` 时自动发出。
+- `PluginSDK_GetInfo` —— 插件的 id、显示名称、版本，以及构建时使用的 ImGui 版本。由 `POEFIXER_PLUGIN_INFO(...)` 生成（§26）。
 
 推荐的源码布局：
 
@@ -95,7 +104,7 @@ Plugins/YourPlugin/
 
 `Directory()` 返回以宿主 EXE 目录为根的绝对 UTF-8 路径——不要自己再在前面拼接 EXE 路径。该目录字符串按值保存在 `PluginSDK::Plugin` 内部，因此可以在宿主容器重新分配和重新加载周期中存活，不存在生命周期问题。
 
-如果你想绘制 ImGui，还要将以下内容添加到 `<ClCompile>`（宿主也会链接它们，但插件侧的 ImGui 是每个 DLL 独立的）：
+每个插件都要在 `POEFIXER_PLUGIN_INFO` 之前包含 `POEFixer/imgui/imgui.h`，宏会记录其版本。SDK 在 `POEFixer/imgui/` 中自带 Dear ImGui **1.93.0**；请只编译这一份，不要使用其他 ImGui 副本或版本，因为宿主会拒绝用其他 ImGui 版本构建的插件（§26）。要绘制界面，请把以下文件加入 `<ClCompile>`（宿主也会链接它们，但插件侧的 ImGui 是每个 DLL 独立的）：
 
 ```
 ..\..\POEFixer\imgui\imgui.cpp
@@ -129,7 +138,7 @@ if (ctx()->ImGuiContext)
 
 只有 `GetName` 是必须实现的；其余都有安全的默认实现。
 
-宿主还会在 `CreatePlugin` 之后立即调用 `GetSDKVersion()`（在基类中定义，请勿重写），用以验证插件与宿主版本一致。不匹配 → 拒绝加载插件。
+在 `CreatePlugin` 之前，宿主会读取插件的信息块（§26），并拒绝没有信息块、或为其他 SDK 或 ImGui 版本构建的 DLL。 宿主还会在 `CreatePlugin` 之后立即调用 `GetSDKVersion()`（在基类中定义，请勿重写），用以验证插件与宿主版本一致。不匹配 → 拒绝加载插件。
 
 ---
 
@@ -1424,6 +1433,8 @@ constexpr int PLUGIN_SDK_VERSION = 6;
 
 加载时宿主调用 `plugin->GetSDKVersion()`，并与自身的 `PLUGIN_SDK_VERSION` 比对。不匹配 → 宿主记录警告并拒绝加载该插件。
 
+SDK 版本不是你的插件版本。插件自己的 `X.Y.Z` 版本写在 `POEFIXER_PLUGIN_INFO` 中，用于决定更新（§26、§28）；`PluginSDK_GetInfo` 还会报告构建该 DLL 时使用的 SDK 和 ImGui 版本，宿主会在 `CreatePlugin` 之前检查这两者。
+
 宿主还会在 `PluginSDK_AttachHost`（设置 `PLUGIN_EXPORTS` 时由 `PluginSDK.h` 内联定义）中检查 `HostAbi::version` 和 `HostAbi::size_bytes`。任一字段与插件构建时不一致，`ctx()` 都将无法工作。基类访问器 `HostCompatible()` 在此情况下返回 false；任何想要规范行事的插件都应拒绝执行：
 
 ```cpp
@@ -1440,15 +1451,147 @@ void OnEnable(bool) override {
 
 ## 25. 示例插件
 
-仓库中有四个插件被设计为可作为文档阅读：
+以下四个插件专为当作文档阅读而设计：
 
 - **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** —— 广覆盖面展示。一个几乎涉及所有服务的插件，组织为 11 个 `examples/Example*.h` 子文件（Area & Vitals、Buffs、Entities、Inventory、Memory、UI Explorer、Component Reader、Render、Terrain、Events、Log），并附带一个覆盖率摘要横幅。当你想了解一个服务在上下文中*如何被使用*时，请阅读它。
 
 - **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** —— 聚焦的实际示例。约 200 行。完全基于公开 SDK 构建的雷达叠加层——无偏移、无原始内存读取。通过 `Render.GridToLargeMap` 渲染可行走地图以及按实体的圆点。当你想了解某一特定结果的*最少*代码时，请阅读它。
 
-- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** —— 击杀 / 箱子 / 死亡追踪器。SQLite + 精灵图集 + 按区域状态。展示如何在一个 DLL 中同时交付持久化、内嵌数据文件和叠加层。
+- **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** —— 刷图记录器。记录地图轮次，通过 `ctx()->Prices` 计算战利品价值，通过 `ctx()->Game.GetAreaMods` 读取区域词缀，使用背包快照、内置的 SQLite 历史和覆盖层。展示如何在一个 DLL 中同时提供持久化和覆盖层。
 
 - **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** —— poe.ninja 价格叠加层。HTTP 拉取（Exchange API）+ 背包扫描 + 按物品定价。展示真实工作流中的网络代码、第三方数据接入和背包遍历。
+
+每个官方插件都是 [github.com/POEFixer](https://github.com/POEFixer) 上的公开仓库；最新列表见插件目录（[`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)）。
+
+---
+
+## 26. 插件信息与版本（必需）
+
+每个插件都要用 `POEFIXER_PLUGIN_INFO` 描述自己一次。该宏会生成导出函数 `PluginSDK_GetInfo`，POEFixer 会在 `CreatePlugin` **之前**调用它。没有该函数的 DLL 不会被加载。
+
+```cpp
+#define PLUGIN_EXPORTS
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"   // before the macro: it records IMGUI_VERSION_NUM
+
+// ... your plugin class, CreatePlugin, DestroyPlugin ...
+
+POEFIXER_PLUGIN_INFO(
+    "FarmCounter",
+    "Farm Counter",
+    "1.0.0",
+    "POEFixer",
+    "Records your map runs: loot value, map time, kills, gold and XP per hour.")
+```
+
+每个插件只写一次，放在某一个 `.cpp` 的全局作用域中，位于包含 `PluginSDK.h` 和 `imgui.h` 之后。只使用字符串字面量，每行一个参数：发布工具会从源码中读取这个宏。
+
+| 字段 | 含义 |
+|---|---|
+| id | 文件夹名 = DLL 名（`Plugins/FarmCounter/FarmCounter.dll`）。由 `A-Z a-z 0-9 _` 组成的 1-64 个字符。id 与文件夹名不同时仍会加载，但会给出警告。 |
+| 显示名称 | UTF-8。显示为插件选项卡的标题，并出现在插件管理器和插件目录中。请使用带空格的普通词语（`"Farm Counter"`）；`GetName()` 仍是内部名称。 |
+| 版本 | `X.Y.Z`：X 为 1-3 位且不以 0 开头，Y 和 Z 各为一位数字。不加前缀或后缀（写 `1.0.0`，不写 `v1.0.0` 或 `1.0.0-beta`）。 |
+| 作者 | UTF-8，显示在插件管理器中。 |
+| 描述 | 一句简短的话（最多 200 字节），告诉玩家插件能带来什么。显示在插件管理器和目录中。 |
+
+**版本号。** 每次发布把最后一位加一，9 会进位：`1.0.8` → `1.0.9` → `1.1.0`，`1.9.9` → `2.0.0`。只有当发布的版本高于已安装版本时，POEFixer 才会提示更新，因此每次发布都需要新的版本号。
+
+宏会在编译时检查 id、版本格式和描述长度（`static_assert`），所以错误的值会以清晰的信息让构建失败。插件可以读取自己的信息块，例如显示版本：`PluginSDK_GetInfo()->version`。
+
+**POEFixer 会拒绝什么。** 宿主在 `CreatePlugin` 之前读取信息块，在以下情况下不加载 DLL：
+
+- DLL 没有 `PluginSDK_GetInfo`（为早于 364 的 POEFixer 构建）；
+- 信息块损坏，或读取时崩溃；
+- `sdk_version` 与宿主的 `PLUGIN_SDK_VERSION` 不同；
+- `imgui_version_num` 与宿主的 `IMGUI_VERSION_NUM` 不同；
+- 版本或 id 违反上述规则。
+
+被拒绝的插件会带着原因留在列表中，其选项卡和插件管理器会提供更新。之所以检查 ImGui，是因为插件编译自己的一份 Dear ImGui（§3），却绘制到宿主的 ImGui 上下文中。上下文的结构会随 ImGui 版本变化，因此用其他版本构建的插件会破坏宿主的界面状态或导致覆盖层崩溃。
+
+---
+
+## 27. 插件 UI 套件（`PluginUi.h`）
+
+`POEFixer/plugin_sdk/PluginUi.h` 让插件设置拥有与 POEFixer 自身选项卡（Health Bars、Atlas）相同的外观。它只有一个头文件，仅依赖 `imgui.h`。颜色取自当前的 ImGui 样式，由宿主根据用户主题填充，因此插件无需指定主题名即可适配所有主题。插件不做本地化：请传入你自己的文字。
+
+| 辅助函数 | 提供的功能 |
+|---|---|
+| `BeginCard(id)` / `EndCard()` | 每个分区一张带边框的卡片，内部留白，任何内容都不贴边 |
+| `Heading(icon, title, help)` | 分隔线上方的强调色分区标题（`icon` 可以为 `nullptr`）；可选的 `help` 会在标题之后、分隔线之前的空隙里放一个带详细说明的 `?` |
+| `Hint(text)` | 一行自动换行的次要说明 |
+| `Tip(text)`, `HelpMarker(text)` | 为上一个控件（即使已禁用）显示自动换行的多行提示；位于控件旁、带详细说明的 `?` 标记（分区标题请使用 `Heading` 的 `help`） |
+| `Check(label, id, &value, tip)` | 带固定 `###id` 和提示的复选框 |
+| `LabelColumn`, `Row(label)`, `RowNoWidth(label)` | 每组“标签在左”的行共用一列经测量的标签列；`Row` 还会设置合适的控件宽度 |
+| `SliderIntRow`, `SliderFloatRow` | 一次调用完成标签、限定范围的滑块和提示 |
+| `SubtleButton`, `ButtonWidth`, `AlignRight` | 低调的次要按钮、测量后的按钮宽度、右对齐 |
+| `Swatch`, `Combo`, `InputString`, `InputStringMultiline` | 颜色块、条目 id 固定的下拉框、`std::string` 文本框 |
+| `ConfirmPopup(id, text)` | 小型非模态确认框（用 `ImGui::OpenPopup(id)` 打开） |
+| `StatusPill(text, color)` | 小型圆角状态标签（"Live"、"Off"） |
+| `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | 按键绑定按钮：点击后按下一个键或鼠标按钮（右键、中键、4、5）；Esc 取消，**Clear** 解除绑定。保存 Windows 虚拟键码 |
+| `Disclosure(label, id, open)` | 留在卡片内的低调可展开行（无需 `TreePop`） |
+| `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | 插件的诊断区：一张独立的卡片，只有一行（虫子图标、**Diagnostics**），点击即可展开。绘制内容，并且只在返回 `true` 时调用 `EndDiagnostics()`；返回 `false` 时卡片已经关闭 |
+| `IsCapturingHotkey()` | 正在绑定按键时为 true：此期间请暂停插件自己的热键 |
+| `WideEnoughForTwoColumns()` | 是否还放得下两列 |
+| `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | 游戏内覆盖层绘制：对齐像素、带深色描边的文字，以及标准的半透明面板 |
+
+一张设置卡片：
+
+```cpp
+#include "../../POEFixer/imgui/IconsFontAwesome6.h"
+#include "../../POEFixer/plugin_sdk/PluginUi.h"
+
+void DrawSettings() override {
+    using namespace PluginUi;
+    BeginCard("##display");
+    Heading(ICON_FA_EYE, "Display", "What the plugin draws on screen and where.");
+    Check("Show window", "showWindow", &m_show, "Opens the plugin window.\nIt remembers its position.");
+    const LabelColumn col({ "Opacity", "Hotkey" });
+    col.Row("Opacity");
+    ImGui::SliderFloat("##opacity", &m_alpha, 0.3f, 1.0f, "%.1f");
+    Tip("How see-through the window is.");
+    col.Row("Hotkey");
+    HotkeyCapture("##hotkey", &m_hotkeyVk, "Click, then press a key or mouse button.");
+    EndCard();
+}
+```
+
+布局规则：
+
+1. **卡片。** 每个分区一张卡片，卡片之间用 `ImGui::Spacing()`。文字、输入框和按钮都不能贴住选项卡、窗口或卡片的边缘。
+2. **标签列。** 同一组“标签在左”的行共用一个由该组全部标签构建的 `LabelColumn`。不要写死位置或宽度，例如 `SameLine(120)` 或 `PushItemWidth(80)`。
+3. **提示。** 每个作用不明显的控件都要有 `Tip(...)`。提示要自动换行（约 30 em）或用 `\n` 分行。较长的细节放在 `?` 后面，而不是写进标签：分区的细节放在 `Heading(icon, title, help)` 中，控件的细节放在 `HelpMarker` 中（标题后面的 `HelpMarker` 会落在该标题所在的那一行）。
+4. **依赖控件**用 `ImGui::BeginDisabled()` / `EndDisabled()` 变暗，不要隐藏。
+5. **固定 id。** 使用 `Check(label, id, ...)` 或 `"Text###id"`，这样修改标签不会重置控件。
+6. **两列**只在 `WideEnoughForTwoColumns()` 时使用；否则把卡片上下排列。
+7. **快捷键**使用 `HotkeyCapture`，它保存的虚拟键码可以直接传给 `GetAsyncKeyState`。
+8. **覆盖层文字**使用 `TextOutlined`（在任何背景上都清晰），背景使用 `Panel`。
+9. **不要用 `ImGui::BeginPopupModal`：** 覆盖层无法处理模态窗口背景上的点击。请使用 `ConfirmPopup` 或 `ImGui::BeginPopup`。
+10. **窄窗口和大字体都要检查。** 把 POEFixer 窗口调窄，并尝试 Font Scale 0.8 到 1.5：不能有任何重叠或被截断的内容。
+11. **Diagnostics**（试运行、扫描状态、插件看到的内容）放在最后，位于 `BeginDiagnostics` / `EndDiagnostics` 之内，这样它们在每个插件中看起来都一致。
+
+[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) 在其设置选项卡中使用了该套件，是布局的参考实现。
+
+---
+
+## 28. 分发与更新
+
+**构建。** 编译 SDK 自带的 Dear ImGui 1.93.0（`POEFixer/imgui/`，§3），不要使用其他 ImGui 副本或版本：宿主会拒绝用不同 `IMGUI_VERSION_NUM` 构建的插件（§26）。以 Release x64 构建且不生成调试信息，使 DLL 不含 PDB 引用和本地文件夹路径。
+
+**发布。** 把每个版本发布为 GitHub release：
+
+- 标签 `v<版本>`，与 `POEFIXER_PLUGIN_INFO` 中的版本号相同（`"1.2.3"` 对应 `v1.2.3`）；
+- 一个名为 `<Name>.zip` 的附件，包含 `Plugins/<Name>/<Name>.dll`，以及插件运行所需、位于 `Plugins/<Name>/` 下的文件（例如 `Plugins/SekhemaHelper/resources/`）。zip 中不能有其他内容：只要有一项位于 `Plugins/<Name>/` 之外，整个包都会被拒绝；
+- 不包含 PDB 文件，也不包含带有你本地路径的文件；
+- 发布说明使用 `- ` 开头的列表行；POEFixer 会在 "What's new" 中显示它们。
+
+更新只替换 zip 中的文件，插件文件夹中的其他文件都会保留。不要分发用户会修改的文件（设置、历史记录）：请在运行时创建它们，这样更新永远不会覆盖它们。
+
+**玩家如何安装。**
+
+- **官方插件**列在 POEFixer 插件目录（[`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)）中。玩家在 **Plugins → Plugin Manager → Available** 中安装；下载内容会用目录中的 SHA-256 校验。
+- **你自己的插件**可以通过 **Plugins → Plugin Manager → Add from GitHub** 输入仓库地址来安装。为此，仓库名必须与插件 id 相同，最新 release 的标签必须是 `vX.Y.Z`，附件名必须是 `<Repo>.zip`（最大 64 MiB）。官方目录中已有的 id 无法用这种方式添加。请提醒玩家只添加他们信任的作者的插件。
+
+POEFixer 会在启动时以及按玩家选择的间隔检查目录和已添加的仓库。当最新 release 的版本高于已安装版本时，它会提示更新；更新会被下载、校验，然后插件就地重新加载，并保留设置和开关状态。从插件管理器安装的插件会立即启用；手动复制到 `Plugins/` 的插件启动时处于关闭状态。
 
 ---
 

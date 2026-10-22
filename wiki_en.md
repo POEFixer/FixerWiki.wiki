@@ -14,7 +14,7 @@ Choose what you want to do. You do not need to read the whole guide.
 | Trade with my computer off | [TradeNode](#tradenode) |
 | See maps, routes and rewards | [Maps and overlays](#maps) |
 | Set up flasks or crafting | [Automation](#automation) |
-| Track loot, prices and XP | [Plugins](#plugins) |
+| Add plugins for loot, prices and more | [Plugins](#plugins) |
 | Change prices, language or alerts | [Settings](#settings) |
 | Fix a problem | [Troubleshooting](#help) |
 
@@ -362,13 +362,42 @@ A Windows user is different from your Path of Exile account.
 
 ## Plugins
 
-Open **Plugins** to see what is installed. Enable a plugin and open its settings to choose what it displays. The available list depends on your installation.
+Plugins add optional tools to POEFixer. You install, update and remove them in **Plugins → Plugin Manager**, the first tab under **Plugins**. Each installed plugin gets its own tab next to it.
+
+<a name="plugin-manager"></a>
+
+### Install and update plugins
+
+1. Open **Plugins → Plugin Manager**.
+2. In **Available**, press **Install** next to the plugin you want. It is downloaded, checked and turned on.
+3. Open the plugin's own tab and choose what it shows. **Enabled** at the top of the tab turns the plugin on or off.
+
+When updates exist, **Updates** at the top of the Plugin Manager shows how many. Press **Update all** to install every update, or **Update** next to one plugin in **Installed**. In a plugin's own tab, its version is shown on the right of **Enabled**; when a newer version exists, the **Update to v…** button appears there.
+
+An update reloads the plugin in place. Its settings and on/off state are kept. **Remove** turns a plugin off and deletes its folder, including its settings.
+
+**Check now** looks for updates at once. Under **Settings** in the Plugin Manager, choose whether POEFixer checks on startup, how often it checks while it runs, and whether updates are installed automatically.
+
+To change the order of the plugin tabs, drag a plugin in **Installed** by the handle on the left of its name and drop it where it should go: the tabs follow the list. Click a plugin's name to open its page on GitHub.
+
+### After updating to POEFixer 364
+
+Plugin builds made for older POEFixer versions are no longer loaded. Their tabs show **Outdated**, and the Plugin Manager marks them **Needs update**. Press **Update all** once in the Plugin Manager. Your plugin settings are kept.
+
+<a name="plugins-from-github"></a>
+
+### Plugins from other authors
+
+1. Open **Plugins → Plugin Manager → Add from GitHub**.
+2. Paste the address of the author's GitHub repository and press **Add**.
+
+The plugin is installed and checked for updates together with the others. The repository appears in **Your sources**. POEFixer does not check plugins from other authors: add only plugins from authors you trust.
 
 <a name="farm-counter"></a>
 
-### FarmCounter: track your farming
+### Farm Counter: track your farming
 
-FarmCounter shows map and session loot, estimated value, kills, gold and XP.
+Farm Counter shows map and session loot, estimated value, kills, gold and XP.
 
 - Use **Statistics** to review runs and sessions, including map modifiers and loot.
 - Choose **Visible item rows** to shorten the on-screen list. The most valuable stacks appear first; hidden rows still count in totals and history.
@@ -382,9 +411,9 @@ Hiveblood and Atziri beacon counters are also available in the overlay settings.
 
 <a name="ninja-pricer"></a>
 
-### NinjaPricer: see estimated prices
+### Ninja Pricer: see estimated prices
 
-Choose the league and provider in **Configuration → Settings → Prices**, then enable the locations you need in NinjaPricer.
+Choose the league and provider in **Configuration → Settings → Prices**, then enable the locations you need in Ninja Pricer.
 
 Prices can appear on ground items, inventory and stash items, Ritual rewards and Runeshape choices. A separate Runeshape window is available if you want to compare rewards beside the game.
 
@@ -394,18 +423,33 @@ The currency you use for display has no price label on its own items. For exampl
 
 Prices are estimates. Check the item and current trade listings before making an expensive decision.
 
-### Other plugins, if installed
+<a name="plugin-list"></a>
+
+### Available plugins
 
 | Plugin | What it helps with |
 |---|---|
-| KillCount | Counts kills, opened chests and deaths |
-| Hiveblood | Shows the current total, map gains and a configurable warning near the cap |
-| ForetoldRewards | Compares reward paths on the Rite reward-selection screen; hover a revealed map and press Ctrl+Alt to choose a start |
-| SekhemaHelper | Suggests Trial paths and shows rewards, afflictions, timers and room markers; it does not complete the Trial for you |
-| WhereAreYouGoing | Shows where units are moving and what they are targeting |
-| Radar plugin | A separate, simpler map display; the main map settings are in the Radar tab |
+| Amanamu Void Alert | Marks Amanamu (Lightless Well) abyss monsters with a ring, a label and an edge arrow; the colour shows whether the monster is still in its void cloud |
+| Auto My Aim | Moves the cursor onto the best monster near you while you hold a key or after a toggle, so skills cast at it; uses line of sight, rarity and life priority |
+| Belt Toggle On Buff | Re-equips your belt automatically (opens the inventory, two clicks, closes it) when a Walker monster dies near you or a new stolen-modifier buff appears |
+| Buff Overlay | Shows chosen buffs and skill states as icons, charges, time left or your own text anywhere on screen, with a live preview and drag-to-place |
+| Example Plugin | A reference for plugin developers; not needed for normal play |
+| Farm Counter | Records map runs: loot value, map time, kills, gold and XP per hour, with history ([details](#farm-counter)) |
+| Foretold Rewards | Shows the priced rewards the Rite of the Nameless can offer on each Atlas map, so you can plan a route; hover a revealed map and press Ctrl+Alt to choose a start |
+| GGPK Explorer | An advanced tool that browses and extracts the game's content files; not needed for normal play |
+| Get Back My Zoom | Restores a much further camera zoom-out, removes Atlas fog, reveals the whole map and enlarges the light radius; undone when switched off |
+| Ground Effects | Draws coloured circles at their real size on dangerous ground effects: shocked, chilled and ignited ground, caustic clouds and your own rules |
+| Ninja Pricer | Shows prices on dropped items, inventory and stash items, in the Ritual shop and on Runeshape rewards ([details](#ninja-pricer)) |
+| Pick My Loot | Picks up the ground items you tick, or anything above a price you set, nearest first, using POEFixer prices; pauses on open panels, near enemies, in town and in the menu |
+| Quick Stash | Moves items from your backpack into the open stash, vendor or trade window in one click, and takes items from the stash by the game's own item search |
+| Radar | A separate, simpler map display of monsters, NPCs, chests, exits and the walkable map; the main map settings are in the **Radar** tab |
+| Ritual Helper | Highlights the Ritual rewards you want in the Favours window, shows their prices and defers them all in one click |
+| Sekhema Helper | Scores every Trial of the Sekhemas room, suggests the best route to the boss and marks it on the map; it does not complete the Trial for you |
+| Skill DPS | Shows the game's own DPS for each skill on your skill-bar icons, plus an optional movable list of every evaluated skill, minions included |
+| Tablet Helper | Highlights Precursor Tablets in your inventory, stash, guild stash and merchant windows, coloured by type and filtered by bonuses, roll values and uses left |
+| Waystone Helper | Marks waystones in your inventory and stash with affix-count, map-stat and affix-group badges, coloured borders by your own rules, and a breakdown on hover |
 
-GGPK Explorer and Example Plugin are advanced tools. They are not needed for normal setup.
+Plugins can change between versions. Each plugin's tab explains its own settings.
 
 <a name="settings"></a>
 <a name="5-settings"></a>

@@ -24,7 +24,7 @@ Choose your language. Start with the quick guide, or go straight to the task you
 - [Trade with your computer off](wiki_en#tradenode)
 - [Maps, routes and rewards](wiki_en#maps)
 - [Flasks and crafting](wiki_en#automation)
-- [Loot, prices and XP](wiki_en#plugins)
+- [Plugins: loot, prices and more](wiki_en#plugins)
 - [Solve a problem](wiki_en#help)
 
 ## Trade setup

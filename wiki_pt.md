@@ -14,7 +14,7 @@ Escolha o que você quer fazer. Não é preciso ler o guia inteiro.
 | Negociar com o computador desligado | [TradeNode](#tradenode) |
 | Ver mapas, rotas e recompensas | [Mapas e sobreposições](#maps) |
 | Configurar frascos ou criação de itens | [Automação](#automation) |
-| Acompanhar saque, preços e XP | [Plugins](#plugins) |
+| Adicionar plugins para saque, preços e mais | [Plugins](#plugins) |
 | Mudar preços, idioma ou alertas | [Configurações](#settings) |
 | Resolver um problema | [Ajuda](#help) |
 
@@ -362,13 +362,42 @@ Um usuário do Windows é diferente da sua conta do Path of Exile.
 
 ## Plugins
 
-Abra **Plugins** para ver o que está instalado. Ative um plugin e abra suas opções para escolher o que ele mostra. A lista disponível depende da instalação.
+Plugins adicionam ferramentas opcionais ao POEFixer. Você os instala, atualiza e remove em **Plugins → Gerenciador de plugins**, a primeira aba de **Plugins**. Cada plugin instalado ganha a própria aba ao lado.
+
+<a name="plugin-manager"></a>
+
+### Instalar e atualizar plugins
+
+1. Abra **Plugins → Gerenciador de plugins**.
+2. Em **Disponíveis**, pressione **Instalar** ao lado do plugin desejado. Ele é baixado, verificado e ativado.
+3. Abra a aba do plugin e escolha o que ele mostra. **Ativado**, no topo da aba, liga ou desliga o plugin.
+
+Quando há atualizações, **Atualizações**, no topo do Gerenciador de plugins, mostra quantas. Pressione **Atualizar todos** para instalar todas, ou **Atualizar** ao lado de um plugin em **Instalados**. Na aba de um plugin, a versão aparece à direita de **Ativado**; quando existe uma versão mais nova, o botão **Atualizar para v…** aparece ali.
+
+Uma atualização recarrega o plugin no lugar. As configurações e o estado ligado/desligado são mantidos. **Remover** desliga o plugin e apaga a pasta dele, incluindo as configurações.
+
+**Verificar agora** procura atualizações na hora. Em **Configurações** do Gerenciador de plugins, escolha se o POEFixer verifica ao iniciar, com que frequência verifica enquanto está aberto e se as atualizações são instaladas automaticamente.
+
+Para mudar a ordem das abas dos plugins, arraste um plugin em **Instalados** pela alça à esquerda do nome dele e solte-o onde ele deve ficar: as abas seguem a lista. Clicar no nome de um plugin abre a página dele no GitHub.
+
+### Depois de atualizar para o POEFixer 364
+
+Versões de plugins feitas para versões antigas do POEFixer não são mais carregadas. As abas delas mostram **Desatualizado**, e o Gerenciador de plugins as marca como **Precisa atualizar**. Pressione **Atualizar todos** uma vez no Gerenciador de plugins. As configurações dos plugins são mantidas.
+
+<a name="plugins-from-github"></a>
+
+### Plugins de outros autores
+
+1. Abra **Plugins → Gerenciador de plugins → Adicionar do GitHub**.
+2. Cole o endereço do repositório do autor no GitHub e pressione **Adicionar**.
+
+O plugin é instalado e verificado quanto a atualizações junto com os demais. O repositório aparece em **Suas fontes**. O POEFixer não verifica plugins de outros autores: adicione apenas plugins de autores em quem você confia.
 
 <a name="farm-counter"></a>
 
-### FarmCounter: acompanhe suas sessões
+### Farm Counter: acompanhe suas sessões
 
-FarmCounter mostra o saque do mapa e da sessão, o valor estimado, mortes de inimigos, ouro e XP.
+Farm Counter mostra o saque do mapa e da sessão, o valor estimado, mortes de inimigos, ouro e XP.
 
 - Use **Statistics** para rever mapas e sessões, incluindo modificadores dos mapas e saque.
 - Escolha **Visible item rows** para encurtar a lista na tela. As pilhas mais valiosas aparecem primeiro; linhas ocultas continuam nos totais e no histórico.
@@ -382,9 +411,9 @@ Os contadores de Hiveblood e de sinalizadores de Atziri também estão disponív
 
 <a name="ninja-pricer"></a>
 
-### NinjaPricer: veja preços estimados
+### Ninja Pricer: veja preços estimados
 
-Escolha a liga e a fonte em **Configuração → Configurações → Preços** e ative os locais desejados no NinjaPricer.
+Escolha a liga e a fonte em **Configuração → Configurações → Preços** e ative os locais desejados no Ninja Pricer.
 
 Os preços podem aparecer em itens no chão, no inventário e no baú, nas recompensas de Ritual e nas opções de Runeshape. Há uma janela separada de Runeshape para comparar recompensas ao lado do jogo.
 
@@ -394,18 +423,33 @@ Itens da própria moeda usada na exibição não recebem etiqueta de preço. Por
 
 Os preços são estimativas. Confira o item e os anúncios atuais antes de uma decisão cara.
 
-### Outros plugins, se instalados
+<a name="plugin-list"></a>
 
-| Plugin | Para que serve |
+### Plugins disponíveis
+
+| Plugin | No que ajuda |
 |---|---|
-| KillCount | Conta mortes de inimigos, baús abertos e mortes do personagem |
-| Hiveblood | Mostra o total atual, os ganhos no mapa e um aviso configurável perto do limite |
-| ForetoldRewards | Compara caminhos de recompensas na tela de seleção do Rite; passe o cursor sobre um mapa revelado e pressione Ctrl+Alt para escolher o início |
-| SekhemaHelper | Sugere caminhos da Provação e mostra recompensas, aflições, temporizadores e marcadores de salas; ele não conclui a Provação por você |
-| WhereAreYouGoing | Mostra para onde as unidades estão se movendo ou qual é o alvo delas |
-| Radar plugin | Uma exibição de mapa separada e mais simples; as opções principais do mapa ficam na aba Radar |
+| Amanamu Void Alert | Marca os monstros do abismo de Amanamu (Lightless Well) com um anel, um rótulo e uma seta na borda da tela; a cor mostra se o monstro ainda está na nuvem de vazio |
+| Auto My Aim | Move o cursor para o melhor monstro perto de você enquanto você segura uma tecla ou depois de ativar, para que as habilidades mirem nele; considera linha de visão, raridade e prioridade por vida |
+| Belt Toggle On Buff | Reequipa o cinto automaticamente (abre o inventário, dois cliques, fecha) quando um monstro Walker morre perto de você ou surge um novo bônus de modificador roubado |
+| Buff Overlay | Mostra bônus e estados de habilidades escolhidos como ícones, cargas, tempo restante ou texto próprio em qualquer lugar da tela, com prévia ao vivo e posicionamento arrastando |
+| Example Plugin | Uma referência para quem desenvolve plugins; não é necessário para jogar normalmente |
+| Farm Counter | Registra as rodadas de mapas: valor do saque, tempo do mapa, abates, ouro e XP por hora, com histórico ([detalhes](#farm-counter)) |
+| Foretold Rewards | Mostra com preços as recompensas que o Rite of the Nameless pode oferecer em cada mapa do Atlas, para planejar uma rota; passe o cursor sobre um mapa revelado e pressione Ctrl+Alt para escolher o início |
+| GGPK Explorer | Uma ferramenta avançada para navegar e extrair os arquivos do jogo; não é necessária para jogar normalmente |
+| Get Back My Zoom | Restaura um afastamento de câmera muito maior, remove a névoa do Atlas, revela o mapa inteiro e aumenta o raio de luz; desfeito ao desligar |
+| Ground Effects | Desenha círculos coloridos em tamanho real sobre efeitos de chão perigosos: chão eletrificado, congelante ou em chamas, nuvens cáusticas e suas próprias regras |
+| Ninja Pricer | Mostra preços em itens no chão, no inventário e no baú, na loja do Ritual e nas recompensas de Runeshape ([detalhes](#ninja-pricer)) |
+| Pick My Loot | Coleta os itens do chão que você marcar, ou tudo acima de um preço definido, começando pelos mais próximos, com os preços do POEFixer; pausa com painéis abertos, inimigos por perto, na cidade e no menu |
+| Quick Stash | Move itens da mochila para o baú, a janela do vendedor ou de troca aberta com um clique, e retira itens do baú pela busca do próprio jogo |
+| Radar | Uma exibição de mapa separada e mais simples, com monstros, NPCs, baús, saídas e a área andável; as configurações principais do mapa ficam na aba **Radar** |
+| Ritual Helper | Destaca as recompensas do Ritual que você quer na janela Favours, mostra os preços e adia todas com um clique |
+| Sekhema Helper | Avalia cada sala da Provação das Sekhemas, sugere a melhor rota até o chefe e a marca no mapa; não completa a Provação por você |
+| Skill DPS | Mostra o DPS calculado pelo próprio jogo para cada habilidade nos ícones da barra de habilidades, além de uma lista móvel opcional de todas as habilidades avaliadas, incluindo lacaios |
+| Tablet Helper | Destaca as tábuas Precursoras no inventário, no baú, no baú da guilda e nas janelas de comerciantes, coloridas por tipo e filtradas por bônus, valores e usos restantes |
+| Waystone Helper | Marca as pedras de passagem no inventário e no baú com selos de número de afixos, atributos do mapa e grupos de afixos, bordas coloridas pelas suas regras e um detalhamento ao passar o cursor |
 
-GGPK Explorer e Example Plugin são ferramentas avançadas. Elas não são necessárias para a configuração normal.
+Os plugins podem mudar de uma versão para outra. A aba de cada plugin explica as próprias configurações.
 
 <a name="settings"></a>
 <a name="5-settings"></a>

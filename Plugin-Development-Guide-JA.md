@@ -34,7 +34,7 @@ SDKヘッダーは以下の場所にあります。
 - `POEFixer/plugin_sdk/PluginSDK.h` — プラグイン作者が使うC++ラッパー。
 - `POEFixer/plugin_sdk/PluginAbi.h` — その下にある純粋なC ABI。
 
-リポジトリに同梱されているリファレンスプラグイン(ドキュメントとして読んでください): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/KillCount/`, `Plugins/NinjaPricer/`。
+リポジトリに同梱されているリファレンスプラグイン(ドキュメントとして読んでください): `Plugins/ExamplePlugin/`, `Plugins/Radar/`, `Plugins/FarmCounter/`, `Plugins/NinjaPricer/`。いずれも [github.com/POEFixer](https://github.com/POEFixer) の公開リポジトリです。
 
 ---
 
@@ -44,7 +44,8 @@ SDKヘッダーは以下の場所にあります。
 
 ```cpp
 #define PLUGIN_EXPORTS
-#include "POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"
 
 class HelloPlugin : public PluginSDK::Plugin {
 public:
@@ -54,9 +55,16 @@ public:
 
 extern "C" PLUGIN_API PluginSDK::Plugin* CreatePlugin()  { return new HelloPlugin(); }
 extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { delete p; }
+
+POEFIXER_PLUGIN_INFO(
+    "Hello",
+    "Hello",
+    "1.0.0",
+    "Your Name",
+    "Writes a greeting to the POEFixer log.")
 ```
 
-`Plugins/Hello/Hello.dll`としてビルドし、ホストを再起動して、**Plugins**タブから有効化します。
+`Plugins/Hello/Hello.dll`としてビルドし、ホストを再起動して、**Plugins**の下にあるそのプラグインのタブで有効化します。`POEFIXER_PLUGIN_INFO`は必須で、これがないとPOEFixerはDLLを拒否します (§26)。
 
 ---
 
@@ -74,11 +82,12 @@ extern "C" PLUGIN_API void               DestroyPlugin(PluginSDK::Plugin* p) { d
 - **出力ディレクトリ:** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
 - **ターゲット名:** フォルダ名と一致させる必要があります (`Plugins/MyPlugin/` → `MyPlugin.dll`)
 
-ホストは`Plugins/`内の各サブフォルダをスキャンし、`<FolderName>.dll`を探します。DLLは次の3つのシンボルをエクスポートする必要があります。
+ホストは`Plugins/`内の各サブフォルダをスキャンし、`<FolderName>.dll`を探します。DLLは次の4つのシンボルをエクスポートする必要があります。
 
 - `CreatePlugin` — ファクトリ。`PluginSDK::Plugin*`を返します。
 - `DestroyPlugin` — デストラクタ。`PluginSDK::Plugin*`を受け取ります。
 - `PluginSDK_AttachHost` — `Context`の配線を行います。`PluginSDK.h`内で定義されており、`PLUGIN_EXPORTS`が設定されると自動的に出力されます。
+- `PluginSDK_GetInfo` — プラグインのid、表示名、バージョン、ビルドに使ったImGuiのバージョン。`POEFIXER_PLUGIN_INFO(...)`が生成します (§26)。
 
 推奨されるソースレイアウト:
 
@@ -95,7 +104,7 @@ Plugins/YourPlugin/
 
 `Directory()`はホストEXEのディレクトリを起点とする絶対UTF-8パスを返します。自分でEXEパスを前置する必要はありません。ディレクトリ文字列は`PluginSDK::Plugin`内で値として保持されているため、ホストのコンテナ再配置やリロードサイクルを経てもライフタイムの懸念なく維持されます。
 
-ImGuiを描画したい場合は、`<ClCompile>`に以下も追加してください(ホストもこれらをリンクしますが、プラグイン側のImGuiはDLLごとに独立しています)。
+すべてのプラグインは`POEFIXER_PLUGIN_INFO`より前に`POEFixer/imgui/imgui.h`をインクルードします。マクロがそのバージョンを記録します。SDKは`POEFixer/imgui/`にDear ImGui **1.93.0**を同梱しています。必ずこのコピーをコンパイルし、別のImGuiのコピーやバージョンは使わないでください。ホストは別のImGuiバージョンでビルドされたプラグインを拒否します (§26)。描画するには、次のファイルを`<ClCompile>`に追加します（ホストもこれらをリンクしますが、プラグイン側のImGuiはDLLごとに独立しています）。
 
 ```
 ..\..\POEFixer\imgui\imgui.cpp
@@ -129,7 +138,7 @@ if (ctx()->ImGuiContext)
 
 必須なのは`GetName`のみです。それ以外は安全なデフォルト実装があります。
 
-ホストは`CreatePlugin`の直後に`GetSDKVersion()` (基底に定義されているのでオーバーライド禁止) を呼び出し、プラグインとホストの一致を検証します。不一致の場合、プラグインは拒否されます。
+`CreatePlugin`の前に、ホストはプラグインの情報ブロック (§26) を読み、それがないDLLや、別のSDKまたはImGuiバージョン向けにビルドされたDLLを拒否します。 ホストは`CreatePlugin`の直後に`GetSDKVersion()` (基底に定義されているのでオーバーライド禁止) を呼び出し、プラグインとホストの一致を検証します。不一致の場合、プラグインは拒否されます。
 
 ---
 
@@ -1426,6 +1435,8 @@ constexpr int PLUGIN_SDK_VERSION = 6;
 
 ロード時にホストは`plugin->GetSDKVersion()`を呼び出し、自身の`PLUGIN_SDK_VERSION`と比較します。不一致 → ホストは警告をログに出力し、プラグインのロードを拒否します。
 
+SDKのバージョンはプラグイン自身のバージョンではありません。プラグインの`X.Y.Z`バージョンは`POEFIXER_PLUGIN_INFO`に書き、更新の判定に使われます (§26, §28)。`PluginSDK_GetInfo`はDLLのビルドに使ったSDKとImGuiのバージョンも報告し、ホストは`CreatePlugin`の前に両方を確認します。
+
 ホストはまた`PluginSDK_AttachHost`内 (`PLUGIN_EXPORTS`が設定されているとき`PluginSDK.h`によりインラインで定義) で`HostAbi::version`と`HostAbi::size_bytes`もチェックします。どちらかのフィールドがプラグインがビルドされたものと一致しない場合、`ctx()`は機能しません。基底クラスアクセサの`HostCompatible()`はその場合falseを返し、行儀よくしたいプラグインは動作を拒否すべきです。
 
 ```cpp
@@ -1442,15 +1453,147 @@ void OnEnable(bool) override {
 
 ## 25. サンプルプラグイン
 
-リポジトリの4つのプラグインはドキュメントとして読むことを想定しています。
+次の4つのプラグインは、ドキュメントとして読めるように設計されています。
 
 - **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** — 広範囲なショーケース。ほぼすべてのサービスに触れる1つのプラグインで、11個の`examples/Example*.h`サブファイル (Area & Vitals, Buffs, Entities, Inventory, Memory, UI Explorer, Component Reader, Render, Terrain, Events, Log) とカバレッジサマリーバナーで構成されます。サービスがコンテキストの中でどのように*使われる*かを見たいときに読んでください。
 
 - **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** — 焦点を絞った実世界の例。約200行。公開SDKのみで構築されたレーダーオーバーレイ — オフセットなし、生のメモリ読み取りなし。`Render.GridToLargeMap`を介して歩行可能マップとエンティティごとのドットを描画します。特定の成果のための*最小*コードを見たいときに読んでください。
 
-- **[`Plugins/KillCount/`](https://github.com/POEFixer/KillCount)** — kill/chest/death トラッカー。SQLite + スプライトアトラス + エリアごとの状態。永続化、ベンダー化されたデータファイル、オーバーレイをすべて1つのDLLに同梱する方法を示します。
+- **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — 周回トラッカー。マップ周回、`ctx()->Prices`による戦利品の価値、`ctx()->Game.GetAreaMods`によるエリアモディファイア、インベントリのスナップショット、同梱のSQLite履歴、オーバーレイ。永続化とオーバーレイを1つのDLLで提供する方法を示します。
 
 - **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe.ninja価格オーバーレイ。HTTP fetch (Exchange API) + インベントリスキャン + アイテムごとの価格設定。実際のワークフローでのネットワークコード、サードパーティのデータ取り込み、インベントリ反復を示します。
+
+公式プラグインはすべて [github.com/POEFixer](https://github.com/POEFixer) の公開リポジトリです。最新の一覧はプラグインカタログ ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)) にあります。
+
+---
+
+## 26. プラグイン情報とバージョン (必須)
+
+すべてのプラグインは`POEFIXER_PLUGIN_INFO`で自身を一度だけ記述します。このマクロはエクスポート関数`PluginSDK_GetInfo`を生成し、POEFixerはそれを`CreatePlugin`の**前に**呼び出します。この関数がないDLLは読み込まれません。
+
+```cpp
+#define PLUGIN_EXPORTS
+#include "../../POEFixer/plugin_sdk/PluginSDK.h"
+#include "../../POEFixer/imgui/imgui.h"   // before the macro: it records IMGUI_VERSION_NUM
+
+// ... your plugin class, CreatePlugin, DestroyPlugin ...
+
+POEFIXER_PLUGIN_INFO(
+    "FarmCounter",
+    "Farm Counter",
+    "1.0.0",
+    "POEFixer",
+    "Records your map runs: loot value, map time, kills, gold and XP per hour.")
+```
+
+プラグインごとにちょうど1回、1つの`.cpp`のグローバルスコープに、`PluginSDK.h`と`imgui.h`をインクルードした後で書きます。文字列リテラルのみを使い、1行に1引数とします。公開ツールはソースからマクロを読み取ります。
+
+| フィールド | 意味 |
+|---|---|
+| id | フォルダ名 = DLL名 (`Plugins/FarmCounter/FarmCounter.dll`)。`A-Z a-z 0-9 _` の1〜64文字。idがフォルダ名と異なる場合も読み込まれますが、警告が出ます。 |
+| 表示名 | UTF-8。プラグインのタブのタイトル、プラグインマネージャー、プラグインカタログに表示されます。スペースを含む普通の言葉を使います (`"Farm Counter"`)。`GetName()`は内部名のままです。 |
+| バージョン | `X.Y.Z`: Xは先頭がゼロでない1〜3桁、YとZはそれぞれちょうど1桁。接頭辞や接尾辞は付けません (`1.0.0`であり、`v1.0.0`や`1.0.0-beta`ではありません)。 |
+| 作者 | UTF-8。プラグインマネージャーに表示されます。 |
+| 説明 | プラグインがプレイヤーに何をもたらすかを伝える短い1文 (200バイト以内)。プラグインマネージャーとカタログに表示されます。 |
+
+**バージョン番号。** リリースごとに最後の桁を1つ上げ、9は繰り上がります: `1.0.8` → `1.0.9` → `1.1.0`、`1.9.9` → `2.0.0`。POEFixerは公開バージョンがインストール済みのものより高い場合にだけ更新を提示するため、リリースごとに新しい番号が必要です。
+
+マクロはid、バージョンの形式、説明の長さをコンパイル時に確認する (`static_assert`) ため、誤った値は分かりやすいメッセージとともにビルドを失敗させます。プラグインは自分のブロックを読むこともでき、たとえばバージョンを表示できます: `PluginSDK_GetInfo()->version`。
+
+**POEFixerが拒否するもの。** ホストは`CreatePlugin`の前にブロックを読み、次の場合はDLLを読み込みません。
+
+- DLLに`PluginSDK_GetInfo`がない (364より前のPOEFixer向けにビルドされた)
+- ブロックが壊れている、または読み取り中にクラッシュする
+- `sdk_version`がホストの`PLUGIN_SDK_VERSION`と異なる
+- `imgui_version_num`がホストの`IMGUI_VERSION_NUM`と異なる
+- バージョンまたはidが上記の規則に違反している
+
+拒否されたプラグインは理由とともに一覧に残り、そのタブとプラグインマネージャーが更新を提示します。ImGuiの確認がある理由は、プラグインが自分のDear ImGuiのコピーをコンパイルする (§3) 一方で、ホストのImGuiコンテキストに描画するためです。コンテキストの構造はImGuiのバージョン間で変わるため、別のバージョンでビルドされたプラグインはホストのインターフェース状態を壊したり、オーバーレイをクラッシュさせたりします。
+
+---
+
+## 27. プラグインUIキット (`PluginUi.h`)
+
+`POEFixer/plugin_sdk/PluginUi.h`は、プラグインの設定をPOEFixer自身のタブ (Health Bars、Atlas) と同じ見た目にします。ヘッダーのみで、`imgui.h`だけに依存します。色はホストがユーザーのテーマから設定する現在のImGuiスタイルから取得されるため、プラグインはテーマ名を知らなくてもすべてのテーマに追従します。プラグインはローカライズされないので、独自のテキストを渡してください。
+
+| ヘルパー | 提供するもの |
+|---|---|
+| `BeginCard(id)` / `EndCard()` | セクションごとの枠付きカード。内側に余白があり、何も端に触れません |
+| `Heading(icon, title, help)` | 区切り線の上にアクセント色で表示するセクション見出し (`icon`は`nullptr`可)。省略可能な`help`を渡すと、長い説明付きの`?`がタイトルのすぐ後ろ、線の手前の隙間に表示されます |
+| `Hint(text)` | 折り返される補足説明の行 |
+| `Tip(text)`, `HelpMarker(text)` | 直前の項目 (無効化されていても) の折り返し複数行ツールチップと、コントロールの横に置く、長い説明付きの`?`マーカー (セクション見出しには`Heading`の`help`を使います) |
+| `Check(label, id, &value, tip)` | 安定した`###id`とツールチップ付きのチェックボックス |
+| `LabelColumn`, `Row(label)`, `RowNoWidth(label)` | ラベルが左にある行のブロックごとに、計測した1つのラベル列。`Row`はコントロールの幅も適切に設定します |
+| `SliderIntRow`, `SliderFloatRow` | ラベル、範囲制限付きスライダー、ツールチップを1回の呼び出しで |
+| `SubtleButton`, `ButtonWidth`, `AlignRight` | 控えめな補助ボタン、計測したボタン幅、右寄せ |
+| `Swatch`, `Combo`, `InputString`, `InputStringMultiline` | カラースウォッチ、項目idが安定したコンボ、`std::string`用のテキスト欄 |
+| `ConfirmPopup(id, text)` | 小さな非モーダルの確認 (`ImGui::OpenPopup(id)`で開く) |
+| `StatusPill(text, color)` | 小さな角丸の状態チップ ("Live"、"Off") |
+| `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | キー割り当てボタン: クリックしてからキーかマウスボタン (右、中、4、5) を押します。Escで取り消し、**Clear**で割り当て解除。Windowsの仮想キーコードを保存します |
+| `Disclosure(label, id, open)` | カード内に収まる控えめな折りたたみ行（`TreePop` 不要） |
+| `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | プラグインの診断セクション: 専用のカードで、唯一の行 (虫のアイコンと**Diagnostics**) を押すと開きます。中身を描画し、`EndDiagnostics()`は`true`が返ったときだけ呼びます。`false`の場合、カードはすでに閉じています |
+| `IsCapturingHotkey()` | キー割り当て中は true：その間は自前のホットキーを止めてください |
+| `WideEnoughForTwoColumns()` | 2列がまだ収まるかどうか |
+| `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | ゲーム内オーバーレイの描画: 暗い縁取り付きでピクセルに揃えたテキスト、標準の半透明パネル |
+
+設定カードの例:
+
+```cpp
+#include "../../POEFixer/imgui/IconsFontAwesome6.h"
+#include "../../POEFixer/plugin_sdk/PluginUi.h"
+
+void DrawSettings() override {
+    using namespace PluginUi;
+    BeginCard("##display");
+    Heading(ICON_FA_EYE, "Display", "What the plugin draws on screen and where.");
+    Check("Show window", "showWindow", &m_show, "Opens the plugin window.\nIt remembers its position.");
+    const LabelColumn col({ "Opacity", "Hotkey" });
+    col.Row("Opacity");
+    ImGui::SliderFloat("##opacity", &m_alpha, 0.3f, 1.0f, "%.1f");
+    Tip("How see-through the window is.");
+    col.Row("Hotkey");
+    HotkeyCapture("##hotkey", &m_hotkeyVk, "Click, then press a key or mouse button.");
+    EndCard();
+}
+```
+
+レイアウトの規則:
+
+1. **カード。** セクションごとに1枚のカードを使い、カードの間に`ImGui::Spacing()`を入れます。テキスト、入力欄、ボタンがタブ、ウィンドウ、カードの端に触れないようにします。
+2. **ラベル列。** ブロック内のラベルが左にある行は、ブロックのすべてのラベルから作った1つの`LabelColumn`を共有します。`SameLine(120)`や`PushItemWidth(80)`のように位置や幅を固定値で書かないでください。
+3. **ツールチップ。** 効果が分かりにくいコントロールにはすべて`Tip(...)`を付けます。ツールチップは折り返す (約30 em) か、`\n`で区切ります。長い説明はラベルではなく`?`の後ろに置きます。セクションの説明は`Heading(icon, title, help)`に、コントロールの説明は`HelpMarker`に書きます (見出しの後ろの`HelpMarker`は、その見出しの行に載ってしまいます)。
+4. **依存するコントロール**は`ImGui::BeginDisabled()` / `EndDisabled()`で淡色表示にし、隠しません。
+5. **安定したid。** `Check(label, id, ...)`または`"Text###id"`を使い、ラベルを変えてもコントロールがリセットされないようにします。
+6. **2列**は`WideEnoughForTwoColumns()`のときだけ。それ以外はカードを縦に並べます。
+7. **ホットキー**は`HotkeyCapture`を使います。保存される仮想キーコードは`GetAsyncKeyState`に渡せます。
+8. **オーバーレイのテキスト**には`TextOutlined` (どの背景でも読める) を、背景には`Panel`を使います。
+9. **`ImGui::BeginPopupModal`は使わない:** オーバーレイはモーダルの背景へのクリックを処理できません。`ConfirmPopup`または`ImGui::BeginPopup`を使ってください。
+10. **狭い幅と大きい文字で確認。** POEFixerのウィンドウを狭くし、Font Scaleを0.8〜1.5で試してください。何も重なったり切れたりしてはいけません。
+11. **Diagnostics** (ドライラン、スキャン状態、プラグインに見えているもの) は最後に、`BeginDiagnostics` / `EndDiagnostics`の中に置きます。どのプラグインでも同じ見た目になります。
+
+[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)は設定タブでこのキットを使っており、レイアウトのお手本です。
+
+---
+
+## 28. 配布と更新
+
+**ビルド。** SDK同梱のDear ImGui 1.93.0 (`POEFixer/imgui/`、§3) をコンパイルし、別のImGuiのコピーやバージョンは使わないでください。ホストは異なる`IMGUI_VERSION_NUM`でビルドされたプラグインを拒否します (§26)。デバッグ情報なしでRelease x64をビルドし、DLLにPDBへの参照やローカルのフォルダパスが含まれないようにします。
+
+**リリース。** 各バージョンをGitHubのreleaseとして公開します。
+
+- タグ`v<バージョン>`。`POEFIXER_PLUGIN_INFO`と同じ番号にします (`"1.2.3"`なら`v1.2.3`)
+- アセットは`<Name>.zip`の1つで、`Plugins/<Name>/<Name>.dll`と、プラグインが実行時に必要とするファイルを`Plugins/<Name>/`の下に含めます (例: `Plugins/SekhemaHelper/resources/`)。zipにはそれ以外を入れないでください。`Plugins/<Name>/`の外にある項目が1つでもあると、パッケージ全体が拒否されます
+- PDBファイルや、ローカルパスを含むファイルは入れない
+- リリースノートは`- `の箇条書き行で書きます。POEFixerはそれを"What's new"に表示します
+
+更新ではzip内のファイルだけが置き換えられ、プラグインフォルダの他のファイルはすべて残ります。ユーザーが変更するファイル (設定、履歴) は配布せず、実行時に作成してください。そうすれば更新で上書きされません。
+
+**プレイヤーのインストール方法。**
+
+- **公式プラグイン**はPOEFixerのプラグインカタログ ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)) に掲載されています。プレイヤーは**Plugins → Plugin Manager → Available**からインストールし、ダウンロードはカタログのSHA-256で検証されます。
+- **自作のプラグイン**は、**Plugins → Plugin Manager → Add from GitHub**にリポジトリのアドレスを入力してインストールできます。そのためには、リポジトリ名がプラグインのidと一致し、最新のreleaseのタグが`vX.Y.Z`で、そのアセット名が`<Repo>.zip` (64 MiB以内) である必要があります。公式カタログにすでにあるidはこの方法では追加できません。信頼できる作者のプラグインだけを追加するようプレイヤーに伝えてください。
+
+POEFixerは起動時と、プレイヤーが選んだ間隔で、カタログと追加されたリポジトリを確認します。最新のreleaseのバージョンがインストール済みより高いと更新を提示し、更新はダウンロード・検証された後、設定とオン/オフの状態を保ったままプラグインがその場で再読み込みされます。プラグインマネージャーからインストールしたプラグインはすぐに有効になり、`Plugins/`に手動でコピーしたプラグインは無効の状態で始まります。
 
 ---
 
