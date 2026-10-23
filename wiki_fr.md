@@ -217,7 +217,7 @@ Ces fonctions s’utilisent avec PoE 2 ouvert. Activez seulement les information
 
 Vous pouvez afficher les chemins praticables et enregistrer des filtres d’objets. Ajoutez une salle comme destination depuis la carte si vous voulez un itinéraire vers une salle plutôt que vers un seul objet.
 
-Dans **Feux follets d'Azmeri**, choisissez les marqueurs de feux follets souhaités. Les options du Wildwood peuvent afficher la lumière restante, les feux follets qui la rechargent, les bombes lumineuses et les chemins vers ces aides. Pour déplacer la jauge de lumière, ouvrez le menu POEFixer et faites-la glisser.
+Dans **Feux follets d'Azmeri**, choisissez les marqueurs de feux follets souhaités. Les options du Wildwood peuvent afficher la lumière restante, les feux follets qui la rechargent, les bombes lumineuses et les chemins vers ces aides. Pour déplacer la jauge de lumière, ouvrez le menu POEFixer et faites-la glisser. La roue dentée de la jauge permet aussi de la verrouiller ou de la sortir du jeu ([Organiser les fenêtres d’information](#info-windows)).
 
 <a name="expedition"></a>
 
@@ -296,6 +296,10 @@ Configurez une action à la fois et vérifiez-la en jeu avant d’en ajouter d�
 Chaque ressource a ses propres réglages. Sans touche attribuée, sa valeur est seulement affichée. Faites un clic droit sur une touche attribuée pour l’effacer.
 
 **Déconnexion auto** est une action facultative distincte. Activez-la seulement si vous voulez déconnecter le compte au seuil choisi.
+
+Pour les boutons de manette, connectez une manette compatible Xbox et activez le mode manette dans le jeu. Gardez la fenêtre du jeu au premier plan et attribuez le même bouton dans AutoPot. Il est inutile de sélectionner une deuxième manette.
+
+La saisie manette devient active lorsque AutoPot ou Hotkeys fonctionne avec une affectation de manette activée. Son état apparaît dans AutoPot et, si des touches de manette sont configurées, dans Hotkeys. Les pressions répétées ont un intervalle minimal de 200 ms ; les intervalles plus courts sont limités à cette valeur.
 
 <a name="hotkeys"></a>
 <a name="12-hotkeys-custom-hotkeys"></a>
@@ -462,6 +466,35 @@ Utilisez **Paramètres → Paramètres** pour la langue, le thème et la taille 
 Certains réglages de commerce sont verrouillés pendant des recherches ou des achats actifs. Arrêtez-les avant de changer le compte, la ligue, la méthode de scan ou la connexion de commerce.
 
 Lorsqu’une mise à jour est disponible, cliquez sur son avis de version dans la barre supérieure. Cliquez sur **Update**, attendez le téléchargement, puis cliquez sur **Launch New Version**. Suivez les messages demandant une mise à jour avant de continuer.
+
+<a name="separate-menu-window"></a>
+
+### Garder le menu dans sa propre fenêtre
+
+**Paramètres → Paramètres → Menu dans une fenêtre séparée** est activé par défaut : le menu s’affiche dans une fenêtre normale en dehors du jeu, par exemple sur un second écran. Le radar, les barres de vie, les superpositions des plugins et les autres affichages en jeu continuent de s’afficher par-dessus le jeu de façon indépendante.
+
+- Déplacez et redimensionnez la fenêtre du menu comme n’importe quelle autre fenêtre. POEFixer retient l’endroit où vous l’avez placée.
+- La touche de menu et l’icône de la zone de notification affichent et masquent la fenêtre du menu. La réduire la masque dans la zone de notification.
+- Pour déplacer une fenêtre de superposition, comme la jauge de lumière du Wildwood ou les barres de signes vitaux, cliquez d’abord dans la fenêtre du menu, puis faites glisser la fenêtre de superposition. Un clic dans le jeu y met fin. Pour la placer en dehors du jeu, utilisez sa roue dentée ([Organiser les fenêtres d’information](#info-windows)).
+- Avec **Toujours au premier plan**, la fenêtre du menu reste au-dessus des autres fenêtres. Pendant que POEFixer clique lui-même dans le jeu (commerce, connexion automatique), une fenêtre de menu placée au-dessus du jeu est masquée, puis revient ensuite.
+- Un plugin conçu pour une ancienne version de POEFixer met sa partie en jeu (sa superposition et tout ce qu’il fait dans le jeu) en pause dans ce mode, jusqu’à sa mise à jour dans le **Gestionnaire de plugins**.
+
+Désactivez l’option pour remettre le menu dans la superposition du jeu.
+
+<a name="info-windows"></a>
+
+### Organiser les fenêtres d’information
+
+Les fenêtres qui affichent des informations ont une roue dentée : le compteur de FPS, la jauge de lumière du Wildwood, les fenêtres des runes et des récompenses d’Expedition, les barres de signes vitaux et les fenêtres des plugins à jour, comme Runeshape, Farm Counter ou Skill DPS. La roue dentée se trouve dans la barre de titre de la fenêtre, ou dans son coin supérieur droit quand vous pointez une fenêtre sans barre de titre. En jeu, elle apparaît tant que vous pouvez cliquer sur la fenêtre, pour la plupart tant que le menu POEFixer est ouvert.
+
+Cliquez sur la roue dentée pour :
+
+- **Verrouiller la fenêtre** : la fenêtre ne peut plus être déplacée ni redimensionnée tant que vous ne la déverrouillez pas.
+- **Mode overlay du jeu** : activé par défaut. Désactivez-le pour sortir la fenêtre du jeu. Elle reste alors au premier plan n’importe où sur vos écrans, par exemple sur un second écran, garde le même aspect qu’en jeu, et vous pouvez la faire glisser à tout moment. Réactivez-le pour remettre la fenêtre dans le jeu.
+- **Réinitialiser la position** : remet la fenêtre à son emplacement par défaut.
+- **Fermer** : masque la fenêtre. Réaffichez-la avec son option d’affichage dans le menu.
+
+Chaque fenêtre mémorise sa position séparément en jeu et en dehors du jeu, même après un redémarrage.
 
 <a name="prices"></a>
 

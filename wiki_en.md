@@ -217,7 +217,7 @@ These features are used with PoE 2 running. Enable only the information you want
 
 You can show walkable paths and save object filters. Add a room target from the map when you want a route to a room rather than a single object.
 
-Under **Azmeri Wisps**, choose the wisp markers you need. The Wildwood options can show remaining light, fuel wisps, light bombs and routes to the helpers. To move the light display, open the POEFixer menu and drag it.
+Under **Azmeri Wisps**, choose the wisp markers you need. The Wildwood options can show remaining light, fuel wisps, light bombs and routes to the helpers. To move the light display, open the POEFixer menu and drag it. Its gear button can also lock it or take it out of the game ([Arrange information windows](#info-windows)).
 
 <a name="expedition"></a>
 
@@ -296,6 +296,10 @@ Set up one action at a time and check it in game before adding more.
 Each vital has its own settings. With no key assigned, it only displays the value. Right-click a binding to clear it.
 
 **Auto-disconnect** is a separate optional action. Enable it only if you want the account disconnected at the chosen threshold.
+
+For controller buttons, connect an Xbox-compatible controller and use controller mode in the game. Keep the game window in front and assign the same button in AutoPot. You do not need to select a second controller.
+
+Controller output becomes active when AutoPot or Hotkeys is running with an enabled controller binding. Its status appears in AutoPot and, for configured controller hotkeys, in Hotkeys. Repeated controller presses have a minimum 200 ms cycle; shorter intervals run at this limit.
 
 <a name="hotkeys"></a>
 <a name="12-hotkeys-custom-hotkeys"></a>
@@ -462,6 +466,35 @@ Use **Configuration → Settings** for language, theme and interface size. If se
 Some trade settings are locked while searches or purchases are active. Stop them before changing the account, league, scan method or trade connection.
 
 When an update is available, click its version notice in the top bar. Press **Update**, wait for the download, then press **Launch New Version**. Follow any message asking you to update before continuing.
+
+<a name="separate-menu-window"></a>
+
+### Keep the menu in its own window
+
+**Configuration → Settings → Separate menu window** is on by default: the menu is a normal window outside the game, for example on a second monitor. The radar, health bars, plugin overlays and the other in-game overlays keep drawing over the game on their own.
+
+- Move and resize the menu window like any other window. POEFixer remembers where you put it.
+- The menu hotkey and the tray icon show and hide the menu window. Minimizing it hides it to the tray.
+- To move an overlay window, such as the Wildwood light display or the vitals bars, click into the menu window first and then drag the overlay window. Clicking the game ends this. To place it outside the game, use its gear button ([Arrange information windows](#info-windows)).
+- With **Always on top**, the menu window stays above other windows. While POEFixer itself clicks in the game (trading, automatic login), a menu window lying over the game is hidden and comes back afterwards.
+- A plugin built for an older POEFixer pauses its in-game part (its overlay and what it does in the game) in this mode until you update it in the **Plugin Manager**.
+
+Turn the option off to have the menu inside the game overlay again.
+
+<a name="info-windows"></a>
+
+### Arrange information windows
+
+Windows that show information have a gear button: the FPS counter, the Wildwood light display, the Expedition rune and reward windows, the vitals bars, and the windows of updated plugins such as Runeshape, Farm Counter or Skill DPS. The gear sits in the window's title bar, or in its top-right corner when you point at a window without one. In the game it shows while you can click the window, for most of them while the POEFixer menu is open.
+
+Click the gear to:
+
+- **Lock window**: the window can no longer be moved or resized until you unlock it.
+- **Game overlay mode**: on by default. Turn it off to take the window out of the game. It then stays on top anywhere on your screens, for example on a second monitor, looks the same as in the game, and you can drag it at any time. Turn it on again to put the window back into the game.
+- **Reset position**: put the window back at its default place.
+- **Close**: hide the window. Turn it on again with its show option in the menu.
+
+Each window remembers its position separately in the game and outside it, also after a restart.
 
 <a name="prices"></a>
 

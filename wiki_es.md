@@ -217,7 +217,7 @@ Estas funciones se utilizan con PoE 2 abierto. Activa solo la información que q
 
 Puedes mostrar caminos transitables y guardar filtros de objetos. Añade una sala como destino desde el mapa si quieres una ruta hacia una sala en vez de hacia un objeto concreto.
 
-En **Fuegos fatuos de Azmeri**, elige los marcadores de fuegos fatuos que necesites. Las opciones de Wildwood pueden mostrar la luz restante, los fuegos fatuos que la reponen, las bombas de luz y rutas hacia estas ayudas. Para mover el indicador de luz, abre el menú de POEFixer y arrástralo.
+En **Fuegos fatuos de Azmeri**, elige los marcadores de fuegos fatuos que necesites. Las opciones de Wildwood pueden mostrar la luz restante, los fuegos fatuos que la reponen, las bombas de luz y rutas hacia estas ayudas. Para mover el indicador de luz, abre el menú de POEFixer y arrástralo. Su engranaje también permite bloquearlo o sacarlo del juego ([Organizar las ventanas de información](#info-windows)).
 
 <a name="expedition"></a>
 
@@ -296,6 +296,10 @@ Configura una acción cada vez y compruébala en el juego antes de añadir más.
 Cada recurso tiene sus propios ajustes. Sin una tecla asignada, solo se muestra su valor. Haz clic derecho en una asignación para borrarla.
 
 **Desconexión auto** es una acción opcional independiente. Actívala solo si quieres desconectar la cuenta al alcanzar el umbral elegido.
+
+Para usar botones del mando, conecta un mando compatible con Xbox y activa el control con mando en el juego. Mantén la ventana del juego en primer plano y asigna el mismo botón en AutoPot. No necesitas seleccionar un segundo mando.
+
+La entrada del mando se activa cuando AutoPot o Hotkeys está funcionando con una asignación de mando habilitada. El estado aparece en AutoPot y, si hay botones del mando configurados, también en Hotkeys. Las pulsaciones repetidas tienen un intervalo mínimo de 200 ms; los intervalos menores se limitan a ese valor.
 
 <a name="hotkeys"></a>
 <a name="12-hotkeys-custom-hotkeys"></a>
@@ -462,6 +466,35 @@ Usa **Configuración → Configuración** para el idioma, el tema y el tamaño d
 Algunos ajustes de comercio no están disponibles mientras hay búsquedas o compras activas. Detenlas antes de cambiar la cuenta, la liga, el método de escaneo o la conexión de comercio.
 
 Cuando haya una actualización, pulsa su aviso de versión en la barra superior. Pulsa **Update**, espera la descarga y después pulsa **Launch New Version**. Sigue cualquier mensaje que te pida actualizar antes de continuar.
+
+<a name="separate-menu-window"></a>
+
+### Mantener el menú en su propia ventana
+
+**Configuración → Configuración → Menú en ventana separada** viene activado por defecto: el menú se muestra en una ventana normal fuera del juego, por ejemplo en un segundo monitor. El radar, las barras de vida, las superposiciones de los plugins y las demás superposiciones dentro del juego siguen dibujándose sobre el juego por su cuenta.
+
+- Mueve y cambia el tamaño de la ventana del menú como cualquier otra ventana. POEFixer recuerda dónde la dejaste.
+- La tecla de menú y el icono de la bandeja del sistema muestran y ocultan la ventana del menú. Si la minimizas, se oculta en la bandeja.
+- Para mover una ventana de superposición, como el indicador de luz de Wildwood o las barras de vitales, haz clic primero en la ventana del menú y luego arrastra la ventana de superposición. Hacer clic en el juego lo cancela. Para colocarla fuera del juego, usa su engranaje ([Organizar las ventanas de información](#info-windows)).
+- Con **Siempre visible**, la ventana del menú se queda por encima de las demás ventanas. Mientras POEFixer hace clic por sí mismo en el juego (comercio, inicio de sesión automático), una ventana de menú situada sobre el juego se oculta y vuelve después.
+- Un plugin creado para una versión anterior de POEFixer pausa su parte dentro del juego (su superposición y lo que hace en el juego) en este modo hasta que lo actualices en el **Gestor de plugins**.
+
+Desactiva la opción para volver a tener el menú dentro de la superposición del juego.
+
+<a name="info-windows"></a>
+
+### Organizar las ventanas de información
+
+Las ventanas que muestran información tienen un engranaje: el contador de FPS, el indicador de luz de Wildwood, las ventanas de runas y recompensas de Expedition, las barras de vitales y las ventanas de los plugins actualizados, como Runeshape, Farm Counter o Skill DPS. El engranaje está en la barra de título de la ventana, o en su esquina superior derecha cuando señalas una ventana que no la tiene. Dentro del juego aparece mientras puedes hacer clic en la ventana; en la mayoría, mientras el menú de POEFixer está abierto.
+
+Haz clic en el engranaje para:
+
+- **Bloquear ventana**: la ventana ya no se puede mover ni cambiar de tamaño hasta que la desbloquees.
+- **Modo overlay del juego**: activado por defecto. Desactívalo para sacar la ventana del juego. Entonces se queda por encima en cualquier punto de tus pantallas, por ejemplo en un segundo monitor, se ve igual que en el juego y puedes arrastrarla en cualquier momento. Actívalo de nuevo para devolver la ventana al juego.
+- **Restablecer posición**: devuelve la ventana a su lugar predeterminado.
+- **Cerrar**: oculta la ventana. Vuelve a mostrarla con su opción de mostrar en el menú.
+
+Cada ventana recuerda su posición por separado dentro y fuera del juego, también tras reiniciar.
 
 <a name="prices"></a>
 

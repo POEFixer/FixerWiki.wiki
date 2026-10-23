@@ -113,7 +113,7 @@ Plugins/YourPlugin/
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-ใน `OnEnable` ให้เชื่อมต่อกับ ImGui context ของโฮสต์:
+ใน `OnEnable`, `DrawUI` และ `DrawSettings` ให้เชื่อมต่อกับ ImGui context ของโฮสต์ (ระหว่าง `DrawUI` กับ `DrawSettings` อาจเป็นคนละ context ดูปัญหาข้อ 7 ใน §22):
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -144,7 +144,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` คืนค่า `const PluginSDK::Context*` ซึ่งเป็นการรวมของบริการทั้ง 16:
+`ctx()` คืนค่า `const PluginSDK::Context*` ซึ่งเป็นการรวมของบริการทั้ง 17:
 
 ```cpp
 struct Context {
@@ -158,12 +158,13 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
-    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
+    GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -189,6 +190,7 @@ struct Context {
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — อุปกรณ์ Expedition2Encounter ที่แก้ไขแล้ว + รางวัลต่ออุปกรณ์ |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — ข้อมูลสดของพาเนล endgame atlas |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / การอ่าน flag ของห้อง — ข้อมูลแผนที่ชั้นของ Trial of the Sekhemas |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — กดปุ่มบนคอนโทรลเลอร์ที่เกมอ่าน (desktop 366+, §13) |
 
 `ctx()` ใช้งานได้ตั้งแต่วินาทีที่โฮสต์เรียก `OnEnable` จนกระทั่ง `OnDisable` คืนค่ากลับ ห้าม cache `ctx()` ข้ามการ hot-reload หรือขอบเขตการ unload DLL
 
@@ -1057,6 +1059,40 @@ class RadarPlugin : public PluginSDK::Plugin {
 };
 ```
 
+### หน้าต่างข้อมูล: `PluginSDK::InfoWindow` (`PluginInfoWindow.h`)
+
+วาดหน้าต่างที่แสดงข้อมูล (ตัวนับ รายการ ตัวจับเวลา) ผ่าน `PluginSDK::InfoWindow` แทน `ImGui::Begin` (desktop 366+) โฮสต์จะมอบปุ่มรูปเฟืองแบบเดียวกับหน้าต่างของโฮสต์เองให้หน้าต่างนั้น ได้แก่ **ล็อกหน้าต่าง**, **โหมดโอเวอร์เลย์ของเกม** (ปิด: หน้าต่างออกจากเกมและวางตรงไหนก็ได้บนหน้าจอของผู้ใช้), **รีเซ็ตตำแหน่ง** และ **ปิด** โฮสต์จำตำแหน่งและขนาดของหน้าต่างแยกกันระหว่างในเกมกับนอกเกม รวมถึงสถานะพับ ไว้ในไฟล์ของตัวเอง โดยใช้ id ของปลั๊กอินและ id ของหน้าต่างเป็นคีย์ ปลั๊กอินของคุณจึงไม่ต้องเก็บตำแหน่งของหน้าต่างนี้เอง ปลั๊กอินที่ใช้หน้าต่างนี้ต้องใช้ desktop 366 (`min_host_version` 366 ใน `tools/plugin_publish/plugins.json`)
+
+```cpp
+#include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
+
+void DrawUI() override {
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+    if (!m_showList) return;
+    PluginSDK::InfoWindowOptions o;
+    o.id = "list";                            // คงที่: 1-48 ตัวอักษรจาก [A-Za-z0-9_.-]
+    o.title = "Skill DPS";                    // nullptr สำหรับหน้าต่างที่ใช้ ImGuiWindowFlags_NoTitleBar
+    o.flags = ImGuiWindowFlags_AlwaysAutoResize;
+    o.defaultPos = ImVec2(40, 200);
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // ตำแหน่งที่คุณเคยบันทึกไว้: ใช้เป็นค่าตั้งต้นของที่เก็บของโฮสต์ครั้งเดียว
+    ImGui::SetNextWindowBgAlpha(0.8f);        // สไตล์ระดับหน้าต่างต้องมาก่อนหน้าต่าง...
+    {
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // ปิด จะล้าง m_showList
+        if (window) ImGui::Text("...");
+    }                                         // ...หน้าต่างจบตรงนี้: pop สไตล์หลังจุดนี้
+    if (!m_showList) SaveSettings();
+}
+```
+
+กฎ:
+
+- เรียกจาก `DrawUI` เท่านั้น จะไม่วาดอะไรเลยเมื่อหน้าต่างถูกปิด พับอยู่ หรือไม่แสดงในเฟรมนี้
+- ห้ามใช้ `SetNextWindowPos` หรือ `SetNextWindowCollapsed` กับหน้าต่างนี้ และใช้ `SetNextWindowSize` เฉพาะหน้าต่างแบบ `AlwaysAutoResize` / `NoResize` เท่านั้น ส่วนที่เหลือโฮสต์เป็นผู้ดูแล
+- push สไตล์ระดับหน้าต่าง (`PushStyleVar`, `PushStyleColor`, `SetNextWindowBgAlpha`, `SetNextWindowSizeConstraints`) ก่อนหน้าต่าง และ pop หลังหน้าต่างจบ ห้ามทำระหว่างกลาง เมื่ออยู่นอกเกม หน้าต่างจะถูกวาดใน ImGui context อีกตัว โฮสต์จะผูกปลั๊กอินของคุณเข้ากับ context นั้นตราบที่หน้าต่างเปิดอยู่ (`ctx()->ImGuiContext` เปลี่ยนตาม) และผูกกลับเมื่อจบ
+- ภายในหน้าต่าง วาดลงในหน้าต่างเท่านั้น (ห้ามใช้ `GetForegroundDrawList()`) และเทียบ `ImGui::GetIO().MousePos` กับตำแหน่งบนหน้าจอเกมเฉพาะเมื่อ `window.Detached()` เป็น false
+- คงแฟล็ก click-through ในเกมของคุณไว้ (`NoInputs` หรือ `NoMove` ขณะที่การตั้งค่าของคุณปิดอยู่) โฮสต์จะปลดแฟล็กเหล่านั้นเฉพาะตอนที่หน้าต่างอยู่นอกเกม
+- บนโฮสต์ที่เก่ากว่า 366 โค้ดเดียวกันจะวาดหน้าต่าง ImGui ธรรมดาที่ `legacyPos` / `defaultPos` โดยไม่มีปุ่มเฟือง
+
 ### วงจรชีวิตและการรวม
 
 - การร้องขอทั้งหมดเป็น **idempotent** — การเรียก `Set(true)` สองครั้งติดต่อกันจะไม่นับเพิ่มซ้ำซ้อน
@@ -1064,6 +1100,46 @@ class RadarPlugin : public PluginSDK::Plugin {
 - โฮสต์ **ล้างอัตโนมัติ** แฟล็กทั้งหมดของปลั๊กอินเมื่อปลั๊กอินถูกปิดใช้งาน (ผ่านแท็บ Plugins, crash-disable, หรือ shutdown) การ crash กลางเฟรมจะไม่ทำให้ overlay ติดค้างในโหมดจับอย่างถาวร — แต่ปลั๊กอินที่มีพฤติกรรมดียังคงจับคู่การเรียก on/off เพื่อให้ปลั๊กอินอื่น ๆ และเกมยังคงตอบสนองในระหว่างนั้น
 - **ความหน่วง:** การเรียก Set จะอัปเดทแฟล็กแบบซิงโครนัส แต่การเปลี่ยนแปลงพฤติกรรมที่มีผลจะปรากฏในเฟรมโฮสต์ถัดไป (overlay input) หรือ tick ของ GameClient worker ถัดไป (ตัวกรองเอนทิตี, การสแกนเอนทิตี, รายการออบเจกต์ stash) ต่ำกว่าเฟรม ไม่สังเกตได้
 - ทุกเมธอดปลอดภัย **สำหรับเรียกจาก thread ใดก็ได้**
+
+### เอาต์พุตคอนโทรลเลอร์ (`ctx()->Gamepad`)
+
+ปลั๊กอินกดปุ่มบนคอนโทรลเลอร์ของเกมเองได้ (desktop 366+) แบบเดียวกับที่ AutoPot และ Hotkeys ของโฮสต์ทำ โฮสต์จะเพิ่มการกดนี้เข้ากับสิ่งที่ผู้เล่นกดอยู่บนคอนโทรลเลอร์ที่เกมเลือกไว้ (XInput) โฮสต์ไม่ติดตั้งคอนโทรลเลอร์เสมือนหรือไดรเวอร์ใด ๆ และการกดจะไปถึงเกมเฉพาะเมื่อเกมอยู่ในโหมดคอนโทรลเลอร์และหน้าต่างของเกมเองอยู่ด้านหน้า
+
+```cpp
+void OnEnable(bool) override {
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // ตราบที่ฟีเจอร์เปิดอยู่
+}
+
+// บน worker thread ของคุณเอง ห้ามเรียกใน DrawUI: Pulse อาจ block ได้หลายร้อยมิลลิวินาที
+void Press() {
+    if (ctx()->Game.IsHostAutomationActive()) return;
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // เช่น KeyboardMode หรือ NotInFront: หน้าต่างอื่นได้รับโฟกัสอยู่
+    switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // กำลังส่งไปยังเกม
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // ยังไม่ได้ตอนนี้ ไม่มีปุ่มใดถูกกด: ลองใหม่ภายหลัง
+    default: break;                                        // NotRequested, HostAutomation, NotEnabled, ...
+    }
+}
+
+void OnDisable() override {
+    ctx()->Gamepad.Cancel();                 // ปล่อยทุกปุ่มที่ยังกดค้างอยู่
+    ctx()->Gamepad.RequestOutput(false);
+}
+```
+
+กฎ:
+
+- **ขอก่อน** เรียก `RequestOutput(true)` ตราบที่ฟีเจอร์ที่กดปุ่มเปิดอยู่ ไม่ใช่เรียกก่อนและหลังการกดแต่ละครั้ง: โฮสต์จะเชื่อมต่อกับคอนโทรลเลอร์ของเกมเฉพาะเมื่อมีผู้ขอ (ปลั๊กอินของคุณ, AutoPot หรือ Hotkeys) และจะตัดการเชื่อมต่อเมื่อผู้ขอรายสุดท้ายหยุด หากไม่มีการร้องขอ `Pulse` จะตอบ `NotRequested` `RequestOutput(false)` จะถอนการขอและปล่อยปุ่มที่ปลั๊กอินของคุณยังกดค้างอยู่ โฮสต์จะทิ้งการร้องขอของคุณเมื่อปลั๊กอินถูกปิดใช้งาน ถูก unload หรือ crash การร้องขอครั้งแรกจะให้ช่องเอาต์พุตหนึ่งใน 16 ช่องแก่ปลั๊กอินของคุณ ช่องนี้จะยังเป็นของปลั๊กอินคุณจนกว่าปลั๊กอินจะถูกปิดใช้งานหรือถูก unload แม้หลังจากถอนการขอแล้วก็ตาม เมื่อไม่มีช่องที่ว่างอยู่ `RequestOutput(true)` จะคืนค่า `false` (ให้ลองใหม่ภายหลัง)
+- **การกดจะจบเอง** `Pulse(button, holdMs, holdLeftTrigger)` กดปุ่มค้างไว้ `holdMs` (100–9950 ms) แล้วปล่อย `holdLeftTrigger` กด LT ค้างไว้เป็นเวลาเท่ากัน (คอมโบ LT + ปุ่ม) `Cancel()` ปล่อยทุกปุ่มที่การกดของปลั๊กอินคุณยังค้างอยู่ และไม่ปล่อยการกดของปลั๊กอินอื่นหรือของโฮสต์เลย
+- **ช่วงห่างของการกดซ้ำ** ปุ่มเดิมกดซ้ำได้เมื่อพ้นเวลากดค้างของมันบวกอีกประมาณ 100 ms นับจากตอนที่การกดได้รับการยอมรับ ปุ่มหนึ่งจึงกดซ้ำได้อย่างมากทุก 200 ms การกดที่เร็วกว่านั้นจะได้คำตอบ `Refused` ขณะที่ `GetState().Status` เป็น `Ready` ช่วงห่างเหล่านี้เป็นของปลั๊กอินคุณเอง
+- **ปุ่มที่กดค้างจะรวมกัน** ปุ่มที่ปลั๊กอินของคุณกดค้างอยู่จะรวมกับปุ่มเดียวกันที่ผู้เล่น, AutoPot, Hotkeys หรือปลั๊กอินอื่นกด: ขณะที่ปุ่มนั้นถูกกดค้าง การกดปุ่มนั้นของพวกเขาจะไม่ทำให้เกิดการกดใหม่ในเกม กดปุ่มค้างไว้เพียงเท่าที่เกมต้องการเท่านั้น
+- **`Refused` ลองใหม่ได้อย่างปลอดภัย**: ไม่มีปุ่มใดถูกกด `Admitted` หมายถึงการกดถูกส่งต่อให้เกมแล้ว ไม่ได้หมายความว่าเกมอ่านมันแล้ว
+- **ไม่ทำงานระหว่างระบบอัตโนมัติของโฮสต์** ขณะที่ระบบอัตโนมัติของโฮสต์ควบคุม input ของเกม (`ctx()->Game.IsHostAutomationActive()`) `Pulse` จะตอบ `HostAutomation` และการกดที่ปลั๊กอินของคุณยังค้างอยู่ตอนที่ระบบอัตโนมัติเริ่มทำงานจะถูกปล่อย
+- **Thread** ทุกการเรียกปลอดภัยต่อ thread เรียก `Pulse` และ `Cancel` จาก worker thread ของคุณเอง ห้ามเรียกจาก `DrawUI`
+- **โหมด input ของเกม** `GetState().ControllerUi` เป็น `1` ขณะที่เกมแสดง UI แบบคอนโทรลเลอร์ เป็น `0` สำหรับ UI แบบเมาส์และคีย์บอร์ด และเป็น `-1` เมื่ออยู่นอกเกม ในโหมดเมาส์และคีย์บอร์ด สถานะจะเป็น `KeyboardMode` และการกดจะถูกปฏิเสธ: ในตอนนั้นให้ส่งคีย์และคลิกของคุณเองแทน
+- **ค่าสถานะ**: `Idle` (ไม่มีผู้ใดขอเอาต์พุต), `WaitingForGame`, `NoController` (เกมไม่ได้เลือกคอนโทรลเลอร์ไว้), `KeyboardMode`, `Ready` (การกดไปถึงเกมได้ในตอนนี้), `NotInFront` (หน้าต่างอื่นได้รับโฟกัสอยู่ รวมถึงหน้าต่างเมนูของ POEFixer เอง: การกดจะถูกปฏิเสธ), `UnsupportedBuild`, `Busy` (POEFixer อีกตัวครอบครองเอาต์พุตคอนโทรลเลอร์ของเกมอยู่), `Error` (กู้คืนได้เอง), `UnsupportedController` (คอนโทรลเลอร์ที่เลือกไม่ใช่ XInput), `ForeignHook` (มีเครื่องมืออื่นแก้ไข input ของคอนโทรลเลอร์), `IncompatibleBridge` (ให้รีสตาร์ทเกม), `Unsupported` (โฮสต์ที่เก่ากว่า 366) `GetState().Port` คือ XInput user index ที่เกมอ่านขณะที่เป็น `Ready` หรือ `NotInFront` มิฉะนั้นเป็น `-1` `ctx()->Game.IsForeground()` นับหน้าต่างของ POEFixer เองว่าเป็นเกมด้วย สำหรับการกดคอนโทรลเลอร์ให้ยึดตาม `GetState().Ready()`
+- **ปุ่ม**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (การกดสติ๊ก), `LT`, `RT` (ทริกเกอร์ กดจนสุด) ส่งปุ่ม Guide ไม่ได้ และสติ๊กจะไม่ถูกขยับเลย
+- บนโฮสต์ที่เก่ากว่า 366 `IsSupported()` เป็น false, `RequestOutput` คืนค่า false, `Pulse` ตอบ `Unsupported` และ `GetState().Status` เป็น `Unsupported` ปลั๊กอินที่กดปุ่มต้องใช้ `min_host_version` 366 (`tools/plugin_publish/plugins.json`)
 
 ---
 
@@ -1321,7 +1397,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 4. **ไอเทมที่ตกบนพื้นอาจไม่มี `EntitySubtype`** หากคุณกรองไอเทมในโลก ให้ใช้ `EntityType == Item || EntityType == Chest` แทนการเช็ค subtype ที่แคบกว่า
 5. **`Directory()` คืน path แบบ absolute** อย่า prepend ไดเรกทอรี EXE เอง — คุณจะได้ `EXEDIR\EXEDIR\Plugins\X` และการเขียน config จะตกลงนอกโฟลเดอร์ปลั๊กอิน
 6. **`ctx()` คืน `const Context*`** เมธอดที่เปลี่ยนแปลงเช่น `EventsService::Subscribe` ต้องใช้ `const_cast` นี่เป็นความตั้งใจ — บริการที่ไม่เปลี่ยนแปลงควรเป็นไปไม่ได้ที่จะเปลี่ยนโดยอุบัติเหตุ
-7. **`ImGui::SetCurrentContext` เป็นต่อ DLL** เรียกที่จุดเข้าทุกจุดที่วาด (`OnEnable`, `DrawUI`, `DrawSettings`) เพราะปลั๊กอิน DLL มี state ของ ImGui ของตัวเองโดย default
+7. **`ImGui::SetCurrentContext` เป็นต่อ DLL** เรียกที่จุดเข้าทุกจุดที่วาด (`OnEnable`, `DrawUI`, `DrawSettings`) เพราะปลั๊กอิน DLL มี state ของ ImGui ของตัวเองโดย default ตั้งแต่ POEFixer 366 โฮสต์ยังเชื่อมต่อ context ให้คุณโดยอัตโนมัติก่อนเรียก `DrawUI` และ `DrawSettings` ทุกครั้ง (export `PluginSDK_BindImGui` ที่ `POEFIXER_PLUGIN_INFO` สร้างให้ ต้องบิลด์ใหม่กับ SDK ปัจจุบันจึงจะมี) เมื่อเปิด **เมนูในหน้าต่างแยก** `DrawUI` (overlay ในเกม) และ `DrawSettings` (หน้าต่างเมนู) จะทำงานใน **ImGui context สองตัวที่ต่างกัน** อย่างละหนึ่งครั้งต่อเฟรมของโฮสต์ ห้ามเปรียบเทียบค่า `ImGui::GetFrameCount()` / `GetTime()` หรือเก็บ `ImGuiID` / พอยน์เตอร์ของหน้าต่างข้ามระหว่างสองตัวนี้ และห้ามใช้ `io.DisplaySize` ใน `DrawSettings` เป็นขนาดของเกม — ให้ใช้ `ctx()->Game.GetScreenSize()` แทน ปลั๊กอินที่บิลด์ก่อน 366 จะไม่ถูกเชื่อมต่อใหม่ เมื่อเปิด **เมนูในหน้าต่างแยก** `DrawUI` ของมันจะไม่ถูกเรียกขณะที่ overlay ในเกมทำงานอยู่ (แท็บของมันแจ้งไว้) ดังนั้นให้บิลด์ใหม่กับ SDK ปัจจุบัน
 8. **ตัวช่วยอำนวยความสะดวกจะอ่าน component ใหม่ทุกครั้ง** `GetHealthPercent(addr)` จะทำ `ReadLife(addr)` ใหม่ภายใน หากคุณมี struct `Life` จากการเรียกก่อนหน้านี้แล้ว ให้เข้าถึง field โดยตรงแทน
 
 ---
@@ -1473,6 +1549,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `SetIncludeSleepingEntities(enable)` | — | เลือกรับ entity ที่มีสถานะ `EntityState::Useless` ใน `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | ขอให้ overlay รับ mouse click แทนที่จะเป็น click-through |
 | `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | ขยายการสแกนเอนทิตีของโฮสต์ (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
+| `HasInfoWindows()`; `PluginSDK::InfoWindow` (`PluginInfoWindow.h`) | — | หน้าต่างข้อมูลพร้อมเมนูรูปเฟืองของโฮสต์ (ล็อก นำออกจากเกม รีเซ็ตตำแหน่ง ปิด) และตำแหน่งที่โฮสต์จำไว้; desktop 366+ |
 
 ทั้งหมดเป็น idempotent ต่อปลั๊กอิน รวมกันด้วย OR กับโฮสต์และปลั๊กอินอื่น ๆ และล้างอัตโนมัติเมื่อ Disable/Unload ดูส่วนที่ 13 สำหรับรูปแบบเต็ม (รวมถึงข้อควรระวัง background-draw-list สำหรับปลั๊กอิน map-picker)
 
@@ -1523,6 +1600,17 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetRoomUsedFlag(sm)` | `int` | `1`=ใช้แล้ว, `0`=ยังใช้งาน, `-1`=อ่านไม่ได้ |
 | `GetStateMachineValue(sm, i, out)` | `bool` | ค่า shared-state หนึ่งค่า (ตามลำดับการประกาศ) |
 | `GetUiStringId(uiAddress)` | `std::string` | `StringId` ของ UI element เป็น UTF-8 (ฟิลด์ตัวเลขของ HUD) |
+
+### GamepadService
+| Method | Returns | Purpose |
+|---|---|---|
+| `IsSupported()` | `bool` | โฮสต์มีเอาต์พุตคอนโทรลเลอร์สำหรับปลั๊กอิน (desktop 366+) |
+| `RequestOutput(enable)` | `bool` | ขอหรือถอนการขอเอาต์พุตคอนโทรลเลอร์ (การถอนการขอจะปล่อยปุ่มที่ปลั๊กอินนี้ยังกดค้างอยู่); `false` บนโฮสต์รุ่นเก่า, สำหรับปลั๊กอินที่ไม่ได้เปิดใช้งาน หรือเมื่อช่องเอาต์พุตทั้ง 16 ช่องไม่มีช่องใดว่างเลย |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | กดปุ่ม 100–9950 ms: `Admitted`, `Refused`, `NotRequested`, `HostAutomation`, `NotEnabled`, `BadArgument`, `Unsupported` |
+| `Cancel()` | — | ปล่อยทุกปุ่มที่การกดของปลั๊กอินนี้ยังค้างอยู่ (ไม่ปล่อยของผู้อื่นเลย) |
+| `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
+
+การร้องขอเป็นแบบต่อปลั๊กอินและถูกทิ้งเมื่อ Disable/Unload ดูส่วนที่ 13 ("เอาต์พุตคอนโทรลเลอร์") สำหรับกฎ
 
 ---
 

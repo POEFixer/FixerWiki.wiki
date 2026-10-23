@@ -217,7 +217,7 @@ Diese Funktionen benötigen ein laufendes PoE 2. Aktiviere nur die Informationen
 
 Du kannst begehbare Wege anzeigen und Objektfilter speichern. Füge auf der Karte ein Raumziel hinzu, wenn du zu einem Raum statt zu einem einzelnen Objekt geführt werden möchtest.
 
-Wähle unter **Azmeri-Irrlichter** die gewünschten Irrlichtmarkierungen. Die Wildwood-Optionen können verbleibendes Licht, lichtauffüllende Irrlichter, Lichtbomben und Wege zu diesen Hilfen anzeigen. Öffne das POEFixer-Menü und ziehe die Lichtanzeige, um sie zu verschieben.
+Wähle unter **Azmeri-Irrlichter** die gewünschten Irrlichtmarkierungen. Die Wildwood-Optionen können verbleibendes Licht, lichtauffüllende Irrlichter, Lichtbomben und Wege zu diesen Hilfen anzeigen. Öffne das POEFixer-Menü und ziehe die Lichtanzeige, um sie zu verschieben. Über ihr Zahnrad kannst du sie auch fixieren oder aus dem Spiel nehmen ([Informationsfenster anordnen](#info-windows)).
 
 <a name="expedition"></a>
 
@@ -296,6 +296,10 @@ Richte jeweils eine Aktion ein und prüfe sie im Spiel, bevor du weitere hinzuf�
 Jeder Wert hat eigene Einstellungen. Ohne zugewiesene Taste wird er nur angezeigt. Ein Rechtsklick auf die Tastenbelegung löscht sie.
 
 **Auto-Trennen** ist eine eigene optionale Aktion. Aktiviere sie nur, wenn das Konto beim gewählten Schwellwert getrennt werden soll.
+
+Verbinde für Controller-Tasten einen Xbox-kompatiblen Controller und aktiviere die Controller-Steuerung im Spiel. Halte das Spielfenster im Vordergrund und weise in AutoPot dieselbe Taste zu. Du musst keinen zweiten Controller auswählen.
+
+Die Controller-Eingabe wird aktiv, wenn AutoPot oder Hotkeys mit einer aktivierten Controller-Belegung läuft. Der Status erscheint in AutoPot und bei eingerichteten Controller-Tasten auch in Hotkeys. Wiederholte Controller-Tastendrücke haben einen Mindestabstand von 200 ms; kürzere Intervalle werden auf diese Grenze begrenzt.
 
 <a name="hotkeys"></a>
 <a name="12-hotkeys-custom-hotkeys"></a>
@@ -462,6 +466,35 @@ Unter **Konfiguration → Einstellungen** stellst du Sprache, Design und Oberfl�
 Einige Handelseinstellungen sind während aktiver Suchen oder Käufe gesperrt. Stoppe diese, bevor du Konto, Liga, Scanmethode oder Handelsverbindung änderst.
 
 Ist ein Update verfügbar, klicke auf den Versionshinweis in der oberen Leiste. Klicke auf **Update**, warte auf den Download und klicke danach auf **Launch New Version**. Folge Meldungen, die vor dem Fortfahren ein Update verlangen.
+
+<a name="separate-menu-window"></a>
+
+### Das Menü in einem eigenen Fenster anzeigen
+
+**Konfiguration → Einstellungen → Menü in separatem Fenster** ist standardmäßig aktiviert: Das Menü erscheint in einem normalen Fenster außerhalb des Spiels, zum Beispiel auf einem zweiten Monitor. Radar, Lebensbalken, Plugin-Overlays und die übrigen Ingame-Overlays werden weiterhin eigenständig über dem Spiel gezeichnet.
+
+- Verschiebe das Menüfenster und ändere seine Größe wie jedes andere Fenster. POEFixer merkt sich, wo du es platziert hast.
+- Die Menütaste und das Symbol im Infobereich blenden das Menüfenster ein und aus. Minimierst du es, wird es im Infobereich versteckt.
+- Um ein Overlay-Fenster zu verschieben, etwa die Wildwood-Lichtanzeige oder die Vitalwerte-Balken, klicke zuerst in das Menüfenster und ziehe dann das Overlay-Fenster. Ein Klick ins Spiel beendet das. Um es außerhalb des Spiels zu platzieren, nutze sein Zahnrad ([Informationsfenster anordnen](#info-windows)).
+- Mit **Immer im Vordergrund** bleibt das Menüfenster über anderen Fenstern. Während POEFixer selbst im Spiel klickt (Handel, automatische Anmeldung), wird ein Menüfenster über dem Spiel ausgeblendet und danach wieder angezeigt.
+- Ein Plugin, das für ein älteres POEFixer gebaut wurde, pausiert in diesem Modus seinen Ingame-Teil (sein Overlay und alles, was es im Spiel tut), bis du es im **Plugin-Manager** aktualisierst.
+
+Deaktiviere die Option, um das Menü wieder im Spiel-Overlay anzuzeigen.
+
+<a name="info-windows"></a>
+
+### Informationsfenster anordnen
+
+Fenster, die Informationen anzeigen, haben ein Zahnrad: der FPS-Zähler, die Wildwood-Lichtanzeige, die Expedition-Fenster für Runen und Belohnungen, die Vitalwerte-Balken und die Fenster aktualisierter Plugins wie Runeshape, Farm Counter oder Skill DPS. Das Zahnrad sitzt in der Titelleiste des Fensters, bei einem Fenster ohne Titelleiste in der oberen rechten Ecke, sobald du mit der Maus darauf zeigst. Im Spiel erscheint es, solange du das Fenster anklicken kannst, bei den meisten also, solange das POEFixer-Menü geöffnet ist.
+
+Klicke auf das Zahnrad, um:
+
+- **Fenster fixieren**: Das Fenster lässt sich nicht mehr verschieben oder in der Größe ändern, bis du es wieder löst.
+- **Spiel-Overlay-Modus**: standardmäßig an. Schalte ihn aus, um das Fenster aus dem Spiel zu nehmen. Es bleibt dann überall auf deinen Bildschirmen im Vordergrund, zum Beispiel auf einem zweiten Monitor, sieht aus wie im Spiel und lässt sich jederzeit ziehen. Schalte ihn wieder ein, um das Fenster zurück ins Spiel zu holen.
+- **Position zurücksetzen**: Setzt das Fenster an seine Standardposition zurück.
+- **Schließen**: Blendet das Fenster aus. Mit seiner Anzeigeoption im Menü blendest du es wieder ein.
+
+Jedes Fenster merkt sich seine Position im Spiel und außerhalb getrennt, auch nach einem Neustart.
 
 <a name="prices"></a>
 

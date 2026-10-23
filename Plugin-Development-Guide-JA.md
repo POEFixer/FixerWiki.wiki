@@ -113,7 +113,7 @@ Plugins/YourPlugin/
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-`OnEnable`では、ホストのImGuiコンテキストにアタッチします。
+`OnEnable`、`DrawUI`、`DrawSettings`では、ホストのImGuiコンテキストにアタッチします。コンテキストは`DrawUI`と`DrawSettings`で異なる場合があります (§22の落とし穴7を参照)。
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -144,7 +144,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()`は`const PluginSDK::Context*`を返し、16個のサービスの集合体です。
+`ctx()`は`const PluginSDK::Context*`を返し、17個のサービスの集合体です。
 
 ```cpp
 struct Context {
@@ -158,12 +158,13 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
-    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
+    GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -189,6 +190,7 @@ struct Context {
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — 解決済みのExpedition2Encounterデバイス + デバイスごとの報酬 |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — エンドゲームアトラスパネルのライブデータ |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 部屋フラグの読み取り — Trial of the Sekhemasのフロアマップデータ |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — ゲームが読み取るコントローラーのボタンを押す (desktop 366+、§13) |
 
 `ctx()`はホストが`OnEnable`を呼んだ瞬間から`OnDisable`が戻るまで有効です。ホットリロードやDLLアンロード境界をまたいで`ctx()`をキャッシュしないでください。
 
@@ -1057,6 +1059,40 @@ class RadarPlugin : public PluginSDK::Plugin {
 };
 ```
 
+### 情報ウィンドウ: `PluginSDK::InfoWindow` (`PluginInfoWindow.h`)
+
+情報 (カウンター、リスト、タイマーなど) を表示するウィンドウは、`ImGui::Begin` の代わりに `PluginSDK::InfoWindow` で描画します (desktop 366+)。すると、ホストが自身のウィンドウと同じ歯車ボタンを付けます: **ウィンドウを固定**、**ゲームオーバーレイモード** (オフ: ウィンドウがゲームの外に出て、ユーザーの画面上の好きな場所に置けます)、**位置をリセット**、**閉じる**。ホストはウィンドウの位置とサイズをゲーム内とゲーム外で別々に、さらに折りたたみ状態も、専用ファイルへプラグインIDとウィンドウIDをキーにして記憶します。そのため、プラグイン側でこのウィンドウの位置を保存する必要はありません。これを使うプラグインには desktop 366 が必要です (`tools/plugin_publish/plugins.json` の `min_host_version` 366)。
+
+```cpp
+#include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
+
+void DrawUI() override {
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+    if (!m_showList) return;
+    PluginSDK::InfoWindowOptions o;
+    o.id = "list";                            // 固定値: [A-Za-z0-9_.-] の1〜48文字
+    o.title = "Skill DPS";                    // ImGuiWindowFlags_NoTitleBar のウィンドウでは nullptr
+    o.flags = ImGuiWindowFlags_AlwaysAutoResize;
+    o.defaultPos = ImVec2(40, 200);
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // 以前に保存した位置: ホストのストアを1度だけ初期化します
+    ImGui::SetNextWindowBgAlpha(0.8f);        // ウィンドウ単位のスタイルはウィンドウの前に置きます...
+    {
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // 閉じるで m_showList がクリアされます
+        if (window) ImGui::Text("...");
+    }                                         // ...ウィンドウはここで終わり: スタイルはこの後で pop します
+    if (!m_showList) SaveSettings();
+}
+```
+
+ルール:
+
+- `DrawUI` からのみ呼び出してください。ウィンドウが閉じている、折りたたまれている、またはそのフレームで表示されない場合は何も描画しません。
+- このウィンドウに対して `SetNextWindowPos` や `SetNextWindowCollapsed` を呼ばないでください。`SetNextWindowSize` は `AlwaysAutoResize` / `NoResize` のウィンドウにのみ使えます。それ以外はホストが管理します。
+- ウィンドウ単位のスタイル (`PushStyleVar`、`PushStyleColor`、`SetNextWindowBgAlpha`、`SetNextWindowSizeConstraints`) はウィンドウの前に設定し、ウィンドウが終わった後で戻してください。途中では行わないでください。ゲームの外ではウィンドウは別の ImGui コンテキストで描画されます。ウィンドウが開いている間、ホストはプラグインをそのコンテキストに結び付け (`ctx()->ImGuiContext` も追従します)、終了時に元へ戻します。
+- ウィンドウ内では、そのウィンドウにだけ描画してください (`GetForegroundDrawList()` は使いません)。`ImGui::GetIO().MousePos` をゲーム画面上の位置と比較するのは、`window.Detached()` が false の間だけです。
+- ゲーム内のクリックスルー用フラグ (`NoInputs`、または設定を閉じている間の `NoMove`) はそのまま残してください。ホストは、ウィンドウがゲームの外にある間だけそれらを外します。
+- 366 より古いホストでは、同じコードが `legacyPos` / `defaultPos` に通常の ImGui ウィンドウを描画します。歯車ボタンはありません。
+
 ### ライフサイクルと集約
 
 - すべてのリクエストは**冪等**です — `Set(true)` を連続して2回呼んでも2回目はno-opで、カウンタは二重インクリメントされません。
@@ -1064,6 +1100,46 @@ class RadarPlugin : public PluginSDK::Plugin {
 - ホストはプラグインが無効化されたとき (Pluginsタブ、クラッシュ無効化、またはシャットダウン) にそのプラグインのフラグをすべて**自動クリア**します。フレーム途中のクラッシュでオーバーレイがキャプチャモードに永続的に固定されることはありません — ただし、行儀の良いプラグインはon/off呼び出しを対称にして、他のプラグインとゲームが途中でも反応できるようにします。
 - **レイテンシー:** Set呼び出しはフラグを同期的に更新しますが、実際の挙動変化は次のホストフレーム (オーバーレイ入力) または次のGameClientワーカーティック (エンティティフィルター、エンティティスキャン、スタッシュオブジェクトリスト) で現れます。サブフレームで、観察できません。
 - すべてのメソッドは**どのスレッドからでも安全に呼び出せます**。
+
+### コントローラー出力 (`ctx()->Gamepad`)
+
+プラグインは、ホストの AutoPot や Hotkeys と同じように、ゲーム自身のコントローラーのボタンを押せます (desktop 366+)。ホストは、ゲームが選択しているコントローラー (XInput) でプレイヤーが押している入力に、その押下を加えます。仮想コントローラーやドライバーはインストールしません。押下がゲームに届くのは、ゲームがコントローラーモードで、ゲーム自身のウィンドウが前面にある間だけです。
+
+```cpp
+void OnEnable(bool) override {
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // 機能がオンの間
+}
+
+// DrawUI ではなく、自分のワーカースレッドで呼びます: Pulse は数百ミリ秒ブロックすることがあります。
+void Press() {
+    if (ctx()->Game.IsHostAutomationActive()) return;
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // 例: KeyboardMode、または NotInFront: 別のウィンドウにフォーカスがある
+    switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // ゲームへ送られた
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // 今は不可、何も押されていない: 後で再試行
+    default: break;                                        // NotRequested, HostAutomation, NotEnabled, ...
+    }
+}
+
+void OnDisable() override {
+    ctx()->Gamepad.Cancel();                 // まだ押されているボタンをすべて離す
+    ctx()->Gamepad.RequestOutput(false);
+}
+```
+
+ルール:
+
+- **まず要求します。** 押下を行う機能がオンの間は `RequestOutput(true)` を呼んでください。押下のたびに呼ぶものではありません: ホストは、何か (このプラグイン、AutoPot、Hotkeys) が要求している間だけゲームのコントローラーにアタッチし、最後の要求が止まるとデタッチします。要求がない場合、`Pulse` は `NotRequested` を返します。`RequestOutput(false)` は要求を取り下げ、プラグインがまだ押しているボタンを離します。プラグインが無効化、アンロード、またはクラッシュすると、ホストはそのリクエストを破棄します。最初の要求でプラグインには16個の出力スロットのうち1つが割り当てられ、そのスロットは取り下げた後も、プラグインが無効化またはアンロードされるまでそのプラグインのものです。空いているスロットがない場合、`RequestOutput(true)` は `false` を返します (後でもう一度試してください)。
+- **押下は自動で終わります。** `Pulse(button, holdMs, holdLeftTrigger)` はボタンを `holdMs` (100–9950 ms) の間押し続け、その後離します。`holdLeftTrigger` は同じ時間 LT を押し続けます (LT + ボタンの組み合わせ)。`Cancel()` は、このプラグインの押下がまだ押しているボタンをすべて離し、他のプラグインやホストの押下を離すことは決してありません。
+- **繰り返しの間隔。** 同じボタンを再び押せるのは、押下が受け付けられてから、そのホールド時間に約100 msを加えた時間が経った後です。そのため、1つのボタンの繰り返しは最短でも200 msごとになります。それより早い押下は、`GetState().Status` が `Ready` の間は `Refused` を返します。これらの間隔はこのプラグイン独自のものです。
+- **押しているボタンは合成されます。** このプラグインが押しているボタンは、プレイヤー、AutoPot、Hotkeys、または別のプラグインが押す同じボタンと合成されます: そのボタンを押している間、それらによるそのボタンの押下はゲーム内で新しい押下になりません。ボタンは、ゲームが必要とする間だけ押してください。
+- **`Refused` は安全に再試行できます**: 何も押されていません。`Admitted` は押下がゲームに渡されたことを意味し、ゲームがそれを読み取ったことは意味しません。
+- **ホストの自動化中は押せません。** ホストの自動化がゲームの入力を操作している間 (`ctx()->Game.IsHostAutomationActive()`)、`Pulse` は `HostAutomation` を返し、自動化が始まった時点でこのプラグインがまだ押している押下は離されます。
+- **スレッド。** すべての呼び出しはスレッドセーフです。`Pulse` と `Cancel` は自分のワーカースレッドから呼び、`DrawUI` からは決して呼ばないでください。
+- **ゲームの入力モード。** `GetState().ControllerUi` は、ゲームがコントローラーUIを表示している間は `1`、マウスとキーボードのUIでは `0`、ゲーム外では `-1` です。マウスとキーボードのモードではステータスが `KeyboardMode` になり、押下は拒否されます: その場合は独自のキーとクリックを送ってください。
+- **ステータス値**: `Idle` (出力を要求しているものがない)、`WaitingForGame`、`NoController` (ゲームがコントローラーを選択していない)、`KeyboardMode`、`Ready` (今、押下がゲームに届く)、`NotInFront` (別のウィンドウにフォーカスがある。POEFixer自身のメニューウィンドウも含む: 押下は拒否されます)、`UnsupportedBuild`、`Busy` (別のPOEFixerがゲームのコントローラー出力を所有している)、`Error` (自動的に回復します)、`UnsupportedController` (選択されたコントローラーがXInputではない)、`ForeignHook` (別のツールがコントローラー入力を変更している)、`IncompatibleBridge` (ゲームを再起動してください)、`Unsupported` (366より古いホスト)。`GetState().Port` は、`Ready` または `NotInFront` の間はゲームが読み取るXInputのユーザーインデックスで、それ以外は `-1` です。`ctx()->Game.IsForeground()` はPOEFixer自身のウィンドウもゲームとして数えます。コントローラーの押下については `GetState().Ready()` に従ってください。
+- **ボタン**: `A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS` (スティックの押し込み)、`LT`、`RT` (トリガー、完全に押し込み)。Guideボタンは送信できず、スティックが動かされることはありません。
+- 366より古いホストでは、`IsSupported()` はfalse、`RequestOutput` はfalseを返し、`Pulse` は `Unsupported` を返し、`GetState().Status` は `Unsupported` です。押下を行うプラグインには `min_host_version` 366 が必要です (`tools/plugin_publish/plugins.json`)。
 
 ---
 
@@ -1321,7 +1397,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 4. **地面に落ちたアイテムは`EntitySubtype`を持たない場合があります。** ワールド内のアイテムをフィルタリングするなら、狭いsubtypeチェックよりも`EntityType == Item || EntityType == Chest`を優先してください。
 5. **`Directory()`は絶対パスを返します。** EXEディレクトリを自分で前置しないでください — そうしないと`EXEDIR\EXEDIR\Plugins\X`になり、configの書き込みがプラグインフォルダの外側に着地します。
 6. **`ctx()`は`const Context*`を返します。** `EventsService::Subscribe`のような変更を伴うメソッドは`const_cast`が必要です。これは意図的なものです — 変更すべきでないサービスは、誤って変更できないようになっています。
-7. **`ImGui::SetCurrentContext`はDLLごとです。** 描画するすべてのエントリポイント (`OnEnable`, `DrawUI`, `DrawSettings`) で呼び出してください。プラグインDLLはデフォルトで独自のImGui状態を持つためです。
+7. **`ImGui::SetCurrentContext`はDLLごとです。** 描画するすべてのエントリポイント (`OnEnable`, `DrawUI`, `DrawSettings`) で呼び出してください。プラグインDLLはデフォルトで独自のImGui状態を持つためです。POEFixer 366以降は、ホストが`DrawUI`と`DrawSettings`の直前にもコンテキストをバインドします (`POEFIXER_PLUGIN_INFO`が生成する`PluginSDK_BindImGui`エクスポート。これを得るには現在のSDKで再ビルドしてください)。**メニューを別ウィンドウで表示**をオンにすると、`DrawUI` (ゲーム内オーバーレイ) と`DrawSettings` (メニューウィンドウ) は**2つの異なるImGuiコンテキスト**で、ホストのフレームごとに1回ずつ実行されます。両者の間で`ImGui::GetFrameCount()` / `GetTime()`の値を比較したり、`ImGuiID`やウィンドウポインタを保持したりしないでください。また`DrawSettings`内で`io.DisplaySize`をゲームのサイズとして使わず、`ctx()->Game.GetScreenSize()`を使ってください。366より前にビルドされたプラグインは再バインドされません。**メニューを別ウィンドウで表示**をオンにすると、ゲーム内オーバーレイの実行中はそのプラグインの`DrawUI`が呼び出されません (タブにその旨が表示されます)。現在のSDKで再ビルドしてください。
 8. **便利ヘルパーは呼び出しのたびにコンポーネントを再読込します。** `GetHealthPercent(addr)`は内部で新たに`ReadLife(addr)`を行います。すでに以前の呼び出しから`Life`構造体を持っている場合は、代わりにそのフィールドに直接アクセスしてください。
 
 ---
@@ -1474,6 +1550,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `SetIncludeSleepingEntities(enable)` | — | `EntitiesService.Enumerate`で`EntityState::Useless`のエンティティも受け取るようにオプトイン |
 | `SetWantsOverlayInput(enable)` | — | クリックスルーの代わりに、オーバーレイがマウスクリックをキャプチャするよう要求 |
 | `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | ホストのエンティティスキャンを拡張 (`EntityScan::IncludeSleeping`、`EntityScan::StashObjects`); desktop 365+ |
+| `HasInfoWindows()`; `PluginSDK::InfoWindow` (`PluginInfoWindow.h`) | — | ホストの歯車メニュー (固定、ゲームの外へ、位置のリセット、閉じる) とホストが記憶する位置を備えた情報ウィンドウ; desktop 366+ |
 
 すべてのメソッドは冪等であり、プラグインごとに管理され、ホストおよび他プラグインとOR集約され、Disable/Unload時に自動クリアされます。セクション13でフルパターン（マップピッカープラグイン向けのバックグラウンドDrawListに関する注意事項を含む）を参照してください。
 
@@ -1524,6 +1601,17 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetRoomUsedFlag(sm)` | `int` | `1`=使用済み, `0`=アクティブ, `-1`=読み取り不能 |
 | `GetStateMachineValue(sm, i, out)` | `bool` | shared-state値を1つ (定義順) |
 | `GetUiStringId(uiAddress)` | `std::string` | UI要素の`StringId`をUTF-8で (数値のHUDフィールド) |
+
+### GamepadService
+| メソッド | 戻り値 | 用途 |
+|---|---|---|
+| `IsSupported()` | `bool` | ホストがプラグイン向けのコントローラー出力を持つ (desktop 366+) |
+| `RequestOutput(enable)` | `bool` | コントローラー出力を要求または取り下げ (取り下げると、このプラグインが押しているものを離します); 旧ホスト、有効化されていないプラグイン、または16個の出力スロットのどれも空いていない場合は`false` |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | ボタンを100–9950 ms押す: `Admitted`、`Refused`、`NotRequested`、`HostAutomation`、`NotEnabled`、`BadArgument`、`Unsupported` |
+| `Cancel()` | — | このプラグインの押下がまだ押しているボタンをすべて離す (他者のものは決して離さない) |
+| `GetState()` | `GamepadState` | `Status`、`Port`、`ControllerUi`、`Requested`、`Ready()` |
+
+リクエストはプラグインごとで、Disable/Unload時に破棄されます。ルールについてはセクション13（「コントローラー出力」）を参照してください。
 
 ---
 

@@ -113,7 +113,7 @@ Plugins/YourPlugin/
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-在 `OnEnable` 中，连接到宿主的 ImGui 上下文：
+在 `OnEnable`、`DrawUI` 和 `DrawSettings` 中，连接到宿主的 ImGui 上下文（`DrawUI` 与 `DrawSettings` 之间它可能不同，参见 §22 中的陷阱 7）：
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -144,7 +144,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context 上下文
 
-`ctx()` 返回 `const PluginSDK::Context*`，这是 16 个服务的聚合体：
+`ctx()` 返回 `const PluginSDK::Context*`，这是 17 个服务的聚合体：
 
 ```cpp
 struct Context {
@@ -158,12 +158,13 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
-    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
+    GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -189,6 +190,7 @@ struct Context {
 | `RuneshapeService`  | `Runeshapes` / `Rewards`——已解析的 Expedition2Encounter 设备及每设备奖励 |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights`——终局 Atlas 面板的实时数据 |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 房间标志读取——Trial of the Sekhemas 楼层地图数据 |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState`——在游戏读取的手柄上按下按钮（desktop 366+，§13） |
 
 `ctx()` 从宿主调用 `OnEnable` 起到 `OnDisable` 返回之前一直有效。不要在热重载或 DLL 卸载边界之间缓存 `ctx()`。
 
@@ -1056,6 +1058,40 @@ class RadarPlugin : public PluginSDK::Plugin {
 };
 ```
 
+### 信息窗口：`PluginSDK::InfoWindow`（`PluginInfoWindow.h`）
+
+显示信息的窗口（计数器、列表、计时器）请通过 `PluginSDK::InfoWindow` 绘制，而不是 `ImGui::Begin`（desktop 366+）。宿主会为它加上与宿主自身窗口相同的齿轮按钮：**锁定窗口**、**游戏覆盖层模式**（关闭后窗口离开游戏，可放在用户屏幕上的任意位置）、**重置位置**和**关闭**。宿主会在自己的文件中分别记住窗口在游戏内和游戏外的位置与大小，以及是否折叠，以你的插件 id 和窗口 id 为键，因此你的插件无需为它保存任何位置。使用它的插件需要 desktop 366（`tools/plugin_publish/plugins.json` 中的 `min_host_version` 366）。
+
+```cpp
+#include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
+
+void DrawUI() override {
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+    if (!m_showList) return;
+    PluginSDK::InfoWindowOptions o;
+    o.id = "list";                            // 保持稳定：由 [A-Za-z0-9_.-] 组成的 1-48 个字符
+    o.title = "Skill DPS";                    // 无标题栏窗口（ImGuiWindowFlags_NoTitleBar）时为 nullptr
+    o.flags = ImGuiWindowFlags_AlwaysAutoResize;
+    o.defaultPos = ImVec2(40, 200);
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // 你之前保存的位置：仅一次性写入宿主的存储
+    ImGui::SetNextWindowBgAlpha(0.8f);        // 窗口级样式放在窗口之前……
+    {
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // 关闭按钮会清除 m_showList
+        if (window) ImGui::Text("...");
+    }                                         // ……窗口到此结束：此处之后再 pop 样式
+    if (!m_showList) SaveSettings();
+}
+```
+
+规则：
+
+- 只在 `DrawUI` 中调用。窗口已关闭、已折叠或本帧不显示时，它不会绘制任何内容。
+- 切勿对它调用 `SetNextWindowPos` 或 `SetNextWindowCollapsed`；`SetNextWindowSize` 只用于 `AlwaysAutoResize` / `NoResize` 窗口：其余均由宿主管理。
+- 窗口级样式（`PushStyleVar`、`PushStyleColor`、`SetNextWindowBgAlpha`、`SetNextWindowSizeConstraints`）要在窗口之前压入，并在窗口结束之后弹出，不要夹在两者之间。在游戏之外，窗口绘制在另一个 ImGui 上下文中：窗口打开期间，宿主会把你的插件绑定到该上下文（`ctx()->ImGuiContext` 随之改变），结束时再绑定回来。
+- 在窗口内只往窗口本身绘制（不要用 `GetForegroundDrawList()`），并且只有在 `window.Detached()` 为 false 时，才把 `ImGui::GetIO().MousePos` 与游戏屏幕上的位置比较。
+- 保留你在游戏内使用的鼠标穿透标志（`NoInputs`，或设置关闭时的 `NoMove`）：宿主只在窗口处于游戏之外时才解除它们。
+- 在早于 366 的宿主上，同样的代码会在 `legacyPos` / `defaultPos` 处绘制一个普通的 ImGui 窗口，没有齿轮按钮。
+
 ### 生命周期与聚合
 
 - 所有请求都是**幂等的**——连续调用 `Set(true)` 两次，第二次是空操作，计数器不会重复递增。
@@ -1063,6 +1099,46 @@ class RadarPlugin : public PluginSDK::Plugin {
 - 宿主在插件被禁用时（通过 Plugins 选项卡、崩溃禁用或关闭）会**自动清除**该插件的所有标志。帧中途崩溃不会永久将叠加层卡在捕获模式——但行为良好的插件仍应配对开/关调用，以在期间保持其他插件和游戏的响应性。
 - **延迟：** Set 调用会同步更新标志，但实际行为变化将在下一个宿主帧（叠加层输入）或下一个 GameClient 工作线程节拍（实体过滤、实体扫描、仓库对象列表）时生效。亚帧级别，不可感知。
 - 所有方法均可**从任意线程安全调用**。
+
+### 手柄输出（`ctx()->Gamepad`）
+
+插件可以在游戏自己的手柄上按下按钮（desktop 366+），方式与宿主的 AutoPot 和 Hotkeys 相同。宿主把这次按键叠加到玩家在游戏所选手柄（XInput）上的按键之上。它不安装任何虚拟手柄或驱动；只有当游戏处于手柄模式且游戏自己的窗口位于前台时，按键才会到达游戏。
+
+```cpp
+void OnEnable(bool) override {
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // 在该功能开启期间
+}
+
+// 在你自己的工作线程上调用，切勿在 DrawUI 中调用：Pulse 可能阻塞几百毫秒。
+void Press() {
+    if (ctx()->Game.IsHostAutomationActive()) return;
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // 例如 KeyboardMode，或 NotInFront：焦点在另一个窗口上
+    switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // 正在送往游戏
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // 现在不行，没有按下任何按钮：稍后再试
+    default: break;                                        // NotRequested、HostAutomation、NotEnabled……
+    }
+}
+
+void OnDisable() override {
+    ctx()->Gamepad.Cancel();                 // 松开仍按住的所有按钮
+    ctx()->Gamepad.RequestOutput(false);
+}
+```
+
+规则：
+
+- **先请求。** 在负责按键的功能开启期间调用 `RequestOutput(true)`，而不是在每次按键前后调用：只有当有一方请求时（你的插件、AutoPot 或 Hotkeys），宿主才会附加到游戏的手柄，并在最后一个请求停止时分离。没有请求时，`Pulse` 返回 `NotRequested`。`RequestOutput(false)` 会撤回请求，并松开你的插件仍按住的按钮。插件被禁用、卸载或崩溃时，宿主会丢弃你的请求。第一次请求会为你的插件分配 16 个输出槽位中的一个，该槽位在插件被禁用或卸载之前一直归你的插件所有，撤回请求后也是如此；没有空闲槽位时，`RequestOutput(true)` 返回 `false`（请稍后重试）。
+- **按键会自行结束。** `Pulse(button, holdMs, holdLeftTrigger)` 按住按钮 `holdMs`（100–9950 ms），然后松开。`holdLeftTrigger` 在同样的时间内按住 LT（LT + 按钮组合）。`Cancel()` 会松开你的插件的按键仍按住的所有按钮，且绝不会松开其他插件或宿主的按键。
+- **重复间隔。** 同一个按钮被接纳后，要经过它的按住时间再加约 100 ms 才能再次按下，因此一个按钮最多每 200 ms 重复一次。在 `GetState().Status` 为 `Ready` 时，过早的按键会返回 `Refused`。这些间隔只属于你的插件。
+- **按住的按钮会合并。** 你的插件按住的按钮会与玩家、AutoPot、Hotkeys 或其他插件按下的同一按钮合并：在它被按住期间，他们对该按钮的按键不会在游戏中产生新的按键。只在游戏需要的时间内按住按钮。
+- **`Refused` 可以安全重试**：没有按下任何按钮。`Admitted` 表示按键已交给游戏，而不是游戏已经读取了它。
+- **宿主自动化期间不可用。** 宿主的自动化驱动游戏输入期间（`ctx()->Game.IsHostAutomationActive()`），`Pulse` 返回 `HostAutomation`，并且在它开始时你的插件仍按住的按键会被松开。
+- **线程。** 所有调用都是线程安全的。请从你自己的工作线程调用 `Pulse` 和 `Cancel`，切勿从 `DrawUI` 调用。
+- **游戏的输入模式。** 游戏显示手柄界面时 `GetState().ControllerUi` 为 `1`，显示鼠标和键盘界面时为 `0`，不在游戏中时为 `-1`。在鼠标和键盘模式下，状态为 `KeyboardMode`，按键会被拒绝：这时请发送你自己的按键和点击。
+- **状态值**：`Idle`（没有任何一方请求输出）、`WaitingForGame`、`NoController`（游戏没有选择手柄）、`KeyboardMode`、`Ready`（按键现在可以到达游戏）、`NotInFront`（焦点在另一个窗口上，包括 POEFixer 自己的菜单窗口：按键会被拒绝）、`UnsupportedBuild`、`Busy`（另一个 POEFixer 占用了游戏的手柄输出）、`Error`（会自行恢复）、`UnsupportedController`（所选手柄不是 XInput）、`ForeignHook`（另一个工具在修改手柄输入）、`IncompatibleBridge`（请重启游戏）、`Unsupported`（早于 366 的宿主）。`Ready` 或 `NotInFront` 时 `GetState().Port` 是游戏读取的 XInput 用户索引，否则为 `-1`。`ctx()->Game.IsForeground()` 也会把 POEFixer 自己的窗口算作游戏；对于手柄按键，请以 `GetState().Ready()` 为准。
+- **按钮**：`A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS`（摇杆按下）、`LT`、`RT`（扳机，完全按下）。Guide 按钮无法发送，摇杆也永远不会被移动。
+- 在早于 366 的宿主上，`IsSupported()` 为 false，`RequestOutput` 返回 false，`Pulse` 返回 `Unsupported`，`GetState().Status` 为 `Unsupported`。发送按键的插件需要 `min_host_version` 366（`tools/plugin_publish/plugins.json`）。
 
 ---
 
@@ -1320,7 +1396,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 4. **掉落到地面上的物品可能缺少 `EntitySubtype`。** 如果你要过滤世界中的物品，更倾向使用 `EntityType == Item || EntityType == Chest`，而不是更窄的子类型检查。
 5. **`Directory()` 返回绝对路径。** 不要自己在前面拼接 EXE 目录——你会得到 `EXEDIR\EXEDIR\Plugins\X`，配置写入会落到插件文件夹之外。
 6. **`ctx()` 返回 `const Context*`。** 像 `EventsService::Subscribe` 这种会修改状态的方法需要 `const_cast`。这是有意为之——不需要修改的服务应该不可能被意外修改。
-7. **`ImGui::SetCurrentContext` 是按 DLL 设置的。** 在每个进行绘制的入口（`OnEnable`、`DrawUI`、`DrawSettings`）都要调用它，因为插件 DLL 默认拥有自己独立的 ImGui 状态。
+7. **`ImGui::SetCurrentContext` 是按 DLL 设置的。** 在每个进行绘制的入口（`OnEnable`、`DrawUI`、`DrawSettings`）都要调用它，因为插件 DLL 默认拥有自己独立的 ImGui 状态。 自 POEFixer 366 起，宿主还会在每次 `DrawUI` 和 `DrawSettings` 之前为你绑定上下文（即 `POEFIXER_PLUGIN_INFO` 生成的 `PluginSDK_BindImGui` 导出；请针对当前 SDK 重新构建以获得它）。启用 **菜单使用独立窗口** 后，`DrawUI`（游戏内叠加层）与 `DrawSettings`（菜单窗口）运行在**两个不同的 ImGui 上下文**中，每个宿主帧各执行一次：切勿比较两者之间的 `ImGui::GetFrameCount()` / `GetTime()` 值，也不要在两者之间保留 `ImGuiID` / 窗口指针；切勿在 `DrawSettings` 中把 `io.DisplaySize` 当作游戏尺寸使用——请使用 `ctx()->Game.GetScreenSize()`。在 366 之前构建的插件不会被重新绑定：启用 **菜单使用独立窗口** 后，游戏内叠加层运行期间不会调用其 `DrawUI`（其标签页会有提示），因此请针对当前 SDK 重新构建。
 8. **便捷辅助函数每次调用都会重新读取组件。** `GetHealthPercent(addr)` 内部会执行一次全新的 `ReadLife(addr)`。如果你已经从之前的调用中持有 `Life` 结构体，请直接访问其字段。
 
 ---
@@ -1472,6 +1548,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `SetIncludeSleepingEntities(enable)` | — | 选择接收 `EntitiesService.Enumerate` 中的 `EntityState::Useless` 实体 |
 | `SetWantsOverlayInput(enable)` | — | 请求叠加层捕获鼠标点击而非穿透 |
 | `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | 扩大宿主的实体扫描（`EntityScan::IncludeSleeping`、`EntityScan::StashObjects`）；desktop 365+ |
+| `HasInfoWindows()`；`PluginSDK::InfoWindow`（`PluginInfoWindow.h`） | — | 带有宿主齿轮菜单（锁定、移出游戏、重置位置、关闭）和宿主所记忆位置的信息窗口；desktop 366+ |
 
 所有方法均为幂等操作，按插件隔离，与宿主及其他插件进行 OR 聚合，在 Disable/Unload 时自动清除。完整模式（包括地图拾取器插件的背景绘制列表注意事项）见第 13 节。
 
@@ -1522,6 +1599,17 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetRoomUsedFlag(sm)` | `int` | `1`=已用，`0`=激活中，`-1`=不可读 |
 | `GetStateMachineValue(sm, i, out)` | `bool` | 单个 shared-state 值（按定义顺序） |
 | `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）（数字 HUD 字段） |
+
+### GamepadService
+| 方法 | 返回值 | 用途 |
+|---|---|---|
+| `IsSupported()` | `bool` | 宿主为插件提供手柄输出（desktop 366+） |
+| `RequestOutput(enable)` | `bool` | 请求或撤回手柄输出（撤回会松开此插件仍按住的按钮）；在旧版宿主上、对未启用的插件，或 16 个输出槽位都没有空闲时返回 `false` |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | 按下按钮 100–9950 ms：`Admitted`、`Refused`、`NotRequested`、`HostAutomation`、`NotEnabled`、`BadArgument`、`Unsupported` |
+| `Cancel()` | — | 松开此插件的按键仍按住的所有按钮（绝不松开其他任何一方的按键） |
+| `GetState()` | `GamepadState` | `Status`、`Port`、`ControllerUi`、`Requested`、`Ready()` |
+
+请求按插件区分，在 Disable/Unload 时丢弃。规则见第 13 节（"手柄输出"）。
 
 ---
 

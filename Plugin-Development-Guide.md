@@ -115,7 +115,7 @@ Every plugin includes `POEFixer/imgui/imgui.h` before `POEFIXER_PLUGIN_INFO`, wh
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-In `OnEnable`, attach to the host's ImGui context:
+In `OnEnable`, `DrawUI` and `DrawSettings`, attach to the host's ImGui context (it can differ between `DrawUI` and `DrawSettings`, see pitfall 7 in §22):
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -146,7 +146,7 @@ Before `CreatePlugin`, the host reads the plugin's info block (§26) and refuses
 
 ## 5. The Context
 
-`ctx()` returns `const PluginSDK::Context*`, an aggregate of 16 services:
+`ctx()` returns `const PluginSDK::Context*`, an aggregate of 17 services:
 
 ```cpp
 struct Context {
@@ -160,12 +160,13 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
-    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
+    GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -191,6 +192,7 @@ At a glance — what each service is for:
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — resolved Expedition2Encounter devices + per-device rewards |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — live endgame-atlas panel data |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / room-flag reads — Trial-of-the-Sekhemas floor-map data |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — press buttons on the controller the game reads (desktop 366+, §13) |
 
 `ctx()` is valid from the moment the host calls `OnEnable` until `OnDisable` returns. Do not cache `ctx()` across hot-reloads or DLL unload boundaries.
 
@@ -1143,6 +1145,40 @@ class RadarPlugin : public PluginSDK::Plugin {
 };
 ```
 
+### Informational windows: `PluginSDK::InfoWindow` (`PluginInfoWindow.h`)
+
+Draw a window that shows information (a counter, a list, a timer) through `PluginSDK::InfoWindow` instead of `ImGui::Begin` (desktop 366+). The host then gives it the same gear button as its own windows: **Lock window**, **Game overlay mode** (off: the window leaves the game and can be placed anywhere on the user's screens), **Reset position** and **Close**. The host remembers the window's position and size separately in and out of the game, and whether it is collapsed, in its own file keyed by your plugin id and the window id, so your plugin stores no position for it. Plugins that use it need desktop 366 (`min_host_version` 366 in `tools/plugin_publish/plugins.json`).
+
+```cpp
+#include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
+
+void DrawUI() override {
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+    if (!m_showList) return;
+    PluginSDK::InfoWindowOptions o;
+    o.id = "list";                            // stable: 1-48 characters of [A-Za-z0-9_.-]
+    o.title = "Skill DPS";                    // nullptr for a window with ImGuiWindowFlags_NoTitleBar
+    o.flags = ImGuiWindowFlags_AlwaysAutoResize;
+    o.defaultPos = ImVec2(40, 200);
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // a position you saved before: seeds the host's store once
+    ImGui::SetNextWindowBgAlpha(0.8f);        // window-level style goes before the window...
+    {
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // Close clears m_showList
+        if (window) ImGui::Text("...");
+    }                                         // ...the window ends here: pop styles after this point
+    if (!m_showList) SaveSettings();
+}
+```
+
+Rules:
+
+- Call it from `DrawUI` only. It draws nothing when the window is closed, collapsed or not shown this frame.
+- Never `SetNextWindowPos` or `SetNextWindowCollapsed` for it, and `SetNextWindowSize` only for an `AlwaysAutoResize` / `NoResize` window: the host owns the rest.
+- Push window-level style (`PushStyleVar`, `PushStyleColor`, `SetNextWindowBgAlpha`, `SetNextWindowSizeConstraints`) before the window and pop it after the window ends, never in between. Out of the game the window is drawn in another ImGui context: the host binds your plugin to it while the window is open (`ctx()->ImGuiContext` follows) and binds it back at the end.
+- Inside the window draw only into the window (no `GetForegroundDrawList()`), and compare `ImGui::GetIO().MousePos` with positions on the game screen only while `window.Detached()` is false.
+- Keep your in-game click-through flags (`NoInputs`, or `NoMove` while your settings are closed): the host lifts them only while the window is out of the game.
+- On a host older than 366 the same code draws a plain ImGui window at `legacyPos` / `defaultPos`, without the gear.
+
 ### Lifecycle and aggregation
 
 - All requests are **idempotent** — calling `Set(true)` twice in a row is a no-op the second time, counter not double-incremented.
@@ -1150,6 +1186,46 @@ class RadarPlugin : public PluginSDK::Plugin {
 - The host **auto-clears** all of a plugin's flags when the plugin is disabled (via Plugins tab, crash-disable, or shutdown). A crash mid-frame won't permanently stick the overlay in capture mode — but well-behaved plugins still pair their on/off calls so other plugins and the game stay responsive in between.
 - **Latency:** a Set call updates the flag synchronously, but the effective behavior change manifests on the next host frame (overlay input) or next GameClient worker tick (entity filters, entity scan, stash-object list). Sub-frame, unobservable.
 - All methods are **safe to call from any thread**.
+
+### Controller output (`ctx()->Gamepad`)
+
+A plugin can press buttons on the game's own controller (desktop 366+), the way the host's AutoPot and Hotkeys do. The host adds the press to what the player presses on the controller the game has selected (XInput). It installs no virtual controller or driver, and a press reaches the game only while the game is in controller mode and the game's own window is in front.
+
+```cpp
+void OnEnable(bool) override {
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // while the feature is on
+}
+
+// On your own worker thread, never in DrawUI: Pulse can block for a few hundred milliseconds.
+void Press() {
+    if (ctx()->Game.IsHostAutomationActive()) return;
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // e.g. KeyboardMode, or NotInFront: another window has the focus
+    switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // on its way to the game
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // not now, nothing was pressed: try again later
+    default: break;                                        // NotRequested, HostAutomation, NotEnabled, ...
+    }
+}
+
+void OnDisable() override {
+    ctx()->Gamepad.Cancel();                 // release whatever is still held
+    ctx()->Gamepad.RequestOutput(false);
+}
+```
+
+Rules:
+
+- **Ask first.** Call `RequestOutput(true)` while the feature that presses is on, not around each press: the host attaches to the game's controller only while something asks for it (your plugin, AutoPot or Hotkeys) and detaches when the last one stops. Without a request `Pulse` answers `NotRequested`. `RequestOutput(false)` withdraws and releases the buttons your plugin still holds. The host drops your request when the plugin is disabled, unloaded or crashes. The first request gives your plugin one of 16 output slots, which stays yours until the plugin is disabled or unloaded, also after a withdrawal; when no slot is free, `RequestOutput(true)` returns `false` (try again later).
+- **A press ends by itself.** `Pulse(button, holdMs, holdLeftTrigger)` holds the button for `holdMs` (100–9950 ms) and then releases it. `holdLeftTrigger` holds LT for the same time (LT + button combinations). `Cancel()` releases every button your plugin's presses still hold, and never another plugin's or the host's presses.
+- **Repeat gap.** The same button can be pressed again from its hold time plus about 100 ms after it was admitted, so one button repeats at most every 200 ms. An earlier press answers `Refused` while `GetState().Status` is `Ready`. These gaps are your plugin's own.
+- **Held buttons merge.** A button your plugin holds merges with the same button pressed by the player, AutoPot, Hotkeys or another plugin: while it is held, their presses of that button make no new press in the game. Hold a button only as long as the game needs it.
+- **`Refused` is safe to retry**: nothing was pressed. `Admitted` means the press was handed to the game, not that the game has read it.
+- **Not during host automation.** While host automation drives the game's input (`ctx()->Game.IsHostAutomationActive()`), `Pulse` answers `HostAutomation`, and a press your plugin still holds when it begins is released.
+- **Threads.** Every call is thread-safe. Call `Pulse` and `Cancel` from your own worker thread, never from `DrawUI`.
+- **The game's input mode.** `GetState().ControllerUi` is `1` while the game shows its controller UI, `0` for its mouse and keyboard UI and `-1` out of the game. In mouse and keyboard mode the status is `KeyboardMode` and presses are refused: send your own keys and clicks then.
+- **Status values**: `Idle` (nothing asks for output), `WaitingForGame`, `NoController` (the game has no controller selected), `KeyboardMode`, `Ready` (a press can reach the game now), `NotInFront` (another window has the focus, POEFixer's own menu window included: presses are refused), `UnsupportedBuild`, `Busy` (another POEFixer owns the game's controller output), `Error` (it recovers by itself), `UnsupportedController` (the selected controller is not XInput), `ForeignHook` (another tool modifies controller input), `IncompatibleBridge` (restart the game), `Unsupported` (a host older than 366). `GetState().Port` is the XInput user index the game reads while `Ready` or `NotInFront`, else `-1`. `ctx()->Game.IsForeground()` also counts POEFixer's own windows as the game; for controller presses go by `GetState().Ready()`.
+- **Buttons**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (stick clicks), `LT`, `RT` (triggers, fully pressed). The Guide button cannot be sent and the sticks are never moved.
+- On a host older than 366, `IsSupported()` is false, `RequestOutput` returns false, `Pulse` answers `Unsupported` and `GetState().Status` is `Unsupported`. A plugin that presses needs `min_host_version` 366 (`tools/plugin_publish/plugins.json`).
 
 ---
 
@@ -1405,7 +1481,7 @@ A short list of things plugin authors hit when first integrating. Most of these 
 4. **Items dropped on the ground can lack `EntitySubtype`.** If you're filtering for items in the world, prefer `EntityType == Item || EntityType == Chest` over a narrower subtype check.
 5. **`Directory()` returns an absolute path.** Don't prepend the EXE directory yourself — you'll get `EXEDIR\EXEDIR\Plugins\X` and your config writes will land outside the plugin folder.
 6. **`ctx()` returns `const Context*`.** Mutating methods like `EventsService::Subscribe` require `const_cast`. This is intentional — services that don't mutate should be impossible to mutate by accident.
-7. **`ImGui::SetCurrentContext` is per-DLL.** Call it at every entry point that draws (`OnEnable`, `DrawUI`, `DrawSettings`) because the plugin DLL has its own ImGui state by default.
+7. **`ImGui::SetCurrentContext` is per-DLL.** Call it at every entry point that draws (`OnEnable`, `DrawUI`, `DrawSettings`) because the plugin DLL has its own ImGui state by default. Since POEFixer 366 the host also binds it for you right before each `DrawUI` and `DrawSettings` (the `PluginSDK_BindImGui` export that `POEFIXER_PLUGIN_INFO` emits; rebuild against the current SDK to get it). With **Separate menu window** on, `DrawUI` (the in-game overlay) and `DrawSettings` (the menu window) run in **two different ImGui contexts**, each once per host frame: never compare `ImGui::GetFrameCount()` / `GetTime()` values or keep `ImGuiID` / window pointers between the two, and never use `io.DisplaySize` inside `DrawSettings` as the game's size — use `ctx()->Game.GetScreenSize()`. A plugin built before 366 is never re-bound: with **Separate menu window** on, its `DrawUI` is not called while the in-game overlay runs (its tab says so), so rebuild it against the current SDK.
 8. **The convenience helpers re-read the component each call.** `GetHealthPercent(addr)` does a fresh `ReadLife(addr)` internally. If you already have the `Life` struct from a prior call, access its fields directly instead.
 
 ---
@@ -1558,6 +1634,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `SetIncludeSleepingEntities(enable)` | — | Opt into receiving `EntityState::Useless` entities in `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | Ask the overlay to capture mouse clicks instead of being click-through |
 | `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | Widen the host's entity scan (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
+| `HasInfoWindows()`; `PluginSDK::InfoWindow` (`PluginInfoWindow.h`) | — | An informational window with the host's gear menu (lock, out of the game, reset position, close) and positions the host remembers; desktop 366+ |
 
 All are idempotent, per-plugin, OR-aggregated with host + other plugins, auto-cleared on Disable/Unload. See section 13 for the full pattern (including the background-draw-list caveat for map-picker plugins).
 
@@ -1609,6 +1686,17 @@ See section 8 ("Flasks & charms") for the `Flask` / `Charm` field tables and the
 | `GetRoomUsedFlag(sm)` | `int` | `1`=used, `0`=active, `-1`=unreadable |
 | `GetStateMachineValue(sm, i, out)` | `bool` | One shared-state value (define order) |
 | `GetUiStringId(uiAddress)` | `std::string` | UI element `StringId` as UTF-8 (numeric HUD field) |
+
+### GamepadService
+| Method | Returns | Purpose |
+|---|---|---|
+| `IsSupported()` | `bool` | The host has controller output for plugins (desktop 366+) |
+| `RequestOutput(enable)` | `bool` | Ask for or withdraw controller output (a withdrawal releases what this plugin holds); `false` on an older host, for a plugin that is not enabled, or when none of the 16 output slots is free |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | Press a button for 100–9950 ms: `Admitted`, `Refused`, `NotRequested`, `HostAutomation`, `NotEnabled`, `BadArgument`, `Unsupported` |
+| `Cancel()` | — | Release every button this plugin's presses still hold (never anyone else's) |
+| `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
+
+The request is per plugin and dropped on Disable/Unload. See section 13 ("Controller output") for the rules.
 
 ---
 

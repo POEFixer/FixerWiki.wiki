@@ -217,7 +217,7 @@ Essas funções são usadas com o PoE 2 aberto. Ative somente as informações q
 
 Você pode mostrar caminhos transitáveis e salvar filtros de objetos. Adicione uma sala como destino no mapa quando quiser uma rota até ela, em vez de até um objeto.
 
-Em **Fogos-fátuos de Azmeri**, escolha os marcadores de wisps desejados. As opções de Wildwood podem mostrar a luz restante, wisps que repõem luz, bombas de luz e rotas até os ajudantes. Para mover o indicador de luz, abra o menu do POEFixer e arraste-o.
+Em **Fogos-fátuos de Azmeri**, escolha os marcadores de wisps desejados. As opções de Wildwood podem mostrar a luz restante, wisps que repõem luz, bombas de luz e rotas até os ajudantes. Para mover o indicador de luz, abra o menu do POEFixer e arraste-o. A engrenagem dele também permite travá-lo ou tirá-lo do jogo ([Organizar as janelas de informações](#info-windows)).
 
 <a name="expedition"></a>
 
@@ -296,6 +296,10 @@ Configure uma ação de cada vez e confira no jogo antes de adicionar outras.
 Cada recurso tem suas próprias opções. Sem uma tecla atribuída, ele apenas mostra o valor. Clique com o botão direito na tecla vinculada para removê-la.
 
 **Desconexão automática** é uma ação separada e opcional. Ative-a somente se quiser desconectar a conta no limite escolhido.
+
+Para usar botões do controle, conecte um controle compatível com Xbox e ative o modo de controle no jogo. Mantenha a janela do jogo em primeiro plano e atribua o mesmo botão no AutoPot. Não é necessário selecionar um segundo controle.
+
+A entrada do controle é ativada quando AutoPot ou Hotkeys está em execução com uma tecla de controle habilitada. O status aparece no AutoPot e, quando há botões de controle configurados, no Hotkeys. As repetições têm um intervalo mínimo de 200 ms; intervalos menores ficam limitados a esse valor.
 
 <a name="hotkeys"></a>
 <a name="12-hotkeys-custom-hotkeys"></a>
@@ -462,6 +466,35 @@ Use **Configuração → Configurações** para idioma, tema e tamanho da interf
 Algumas opções de comércio ficam indisponíveis durante buscas ou compras. Pare essas atividades antes de mudar conta, liga, método de escaneamento ou conexão de comércio.
 
 Quando houver atualização, clique no aviso de versão na barra superior. Pressione **Update**, aguarde o download e depois pressione **Launch New Version**. Siga as mensagens que pedirem uma atualização antes de continuar.
+
+<a name="separate-menu-window"></a>
+
+### Manter o menu em uma janela própria
+
+**Configuração → Configurações → Menu em janela separada** vem ativado por padrão: o menu aparece em uma janela normal fora do jogo, por exemplo em um segundo monitor. O radar, as barras de vida, os overlays de plugins e os demais overlays do jogo continuam sendo desenhados sobre o jogo por conta própria.
+
+- Mova e redimensione a janela do menu como qualquer outra janela. O POEFixer lembra onde você a colocou.
+- A tecla de menu e o ícone na bandeja do sistema mostram e ocultam a janela do menu. Minimizá-la a oculta na bandeja.
+- Para mover uma janela de overlay, como o indicador de luz do Wildwood ou as barras de sinais vitais, clique primeiro na janela do menu e depois arraste a janela de overlay. Clicar no jogo encerra isso. Para colocá-la fora do jogo, use a engrenagem dela ([Organizar as janelas de informações](#info-windows)).
+- Com **Sempre no topo**, a janela do menu fica acima das outras janelas. Enquanto o próprio POEFixer clica no jogo (comércio, login automático), uma janela de menu sobre o jogo é ocultada e volta depois.
+- Um plugin criado para uma versão mais antiga do POEFixer pausa sua parte no jogo (seu overlay e o que ele faz no jogo) neste modo até você atualizá-lo no **Gerenciador de plugins**.
+
+Desative a opção para ter o menu de volta dentro do overlay do jogo.
+
+<a name="info-windows"></a>
+
+### Organizar as janelas de informações
+
+As janelas que mostram informações têm uma engrenagem: o contador de FPS, o indicador de luz do Wildwood, as janelas de runas e recompensas da Expedição, as barras de sinais vitais e as janelas de plugins atualizados, como Runeshape, Farm Counter ou Skill DPS. A engrenagem fica na barra de título da janela ou, quando você aponta para uma janela sem barra de título, no canto superior direito dela. No jogo, ela aparece enquanto você pode clicar na janela; na maioria, enquanto o menu do POEFixer está aberto.
+
+Clique na engrenagem para:
+
+- **Travar janela**: a janela não pode mais ser movida nem redimensionada até você destravá-la.
+- **Modo overlay do jogo**: ativado por padrão. Desative para tirar a janela do jogo. Ela passa a ficar no topo em qualquer lugar das suas telas, por exemplo em um segundo monitor, tem a mesma aparência que no jogo e pode ser arrastada a qualquer momento. Ative de novo para colocar a janela de volta no jogo.
+- **Redefinir posição**: coloca a janela de volta no lugar padrão.
+- **Fechar**: oculta a janela. Mostre-a de novo com a opção de exibição dela no menu.
+
+Cada janela lembra a posição dela separadamente no jogo e fora dele, inclusive após reiniciar.
 
 <a name="prices"></a>
 

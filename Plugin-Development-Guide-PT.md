@@ -113,7 +113,7 @@ Todo plugin inclui `POEFixer/imgui/imgui.h` antes de `POEFIXER_PLUGIN_INFO`, que
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-No `OnEnable`, anexe ao contexto ImGui do host:
+No `OnEnable`, no `DrawUI` e no `DrawSettings`, anexe ao contexto ImGui do host (ele pode ser diferente entre `DrawUI` e `DrawSettings`, veja a armadilha 7 no §22):
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -144,7 +144,7 @@ Antes de `CreatePlugin`, o host lê o bloco de informações do plugin (§26) e 
 
 ## 5. O Context
 
-`ctx()` retorna `const PluginSDK::Context*`, um agregado de 16 serviços:
+`ctx()` retorna `const PluginSDK::Context*`, um agregado de 17 serviços:
 
 ```cpp
 struct Context {
@@ -158,12 +158,13 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
-    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
+    GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -189,6 +190,7 @@ Em resumo — para que serve cada serviço:
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — dispositivos Expedition2Encounter resolvidos + recompensas por dispositivo |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — dados ao vivo do painel do atlas de endgame |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / leituras de flags de sala — dados do mapa de andar do Trial of the Sekhemas |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — pressionar botões no controle que o jogo lê (desktop 366+, §13) |
 
 `ctx()` é válido a partir do momento em que o host chama `OnEnable` até `OnDisable` retornar. Não armazene `ctx()` em cache através de hot-reloads ou limites de descarregamento de DLL.
 
@@ -1057,6 +1059,40 @@ class RadarPlugin : public PluginSDK::Plugin {
 };
 ```
 
+### Janelas de informações: `PluginSDK::InfoWindow` (`PluginInfoWindow.h`)
+
+Desenhe uma janela que mostra informações (um contador, uma lista, um temporizador) por meio de `PluginSDK::InfoWindow` em vez de `ImGui::Begin` (desktop 366+). O host então dá a ela o mesmo botão de engrenagem das janelas dele: **Travar janela**, **Modo overlay do jogo** (desativado: a janela sai do jogo e pode ser colocada em qualquer lugar das telas do usuário), **Redefinir posição** e **Fechar**. O host lembra a posição e o tamanho da janela separadamente dentro e fora do jogo, além de se ela está recolhida, em um arquivo próprio, com chave formada pelo id do seu plugin e pelo id da janela, então o seu plugin não guarda posição nenhuma para ela. Os plugins que a usam precisam do desktop 366 (`min_host_version` 366 em `tools/plugin_publish/plugins.json`).
+
+```cpp
+#include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
+
+void DrawUI() override {
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+    if (!m_showList) return;
+    PluginSDK::InfoWindowOptions o;
+    o.id = "list";                            // estável: 1-48 caracteres de [A-Za-z0-9_.-]
+    o.title = "Skill DPS";                    // nullptr para uma janela com ImGuiWindowFlags_NoTitleBar
+    o.flags = ImGuiWindowFlags_AlwaysAutoResize;
+    o.defaultPos = ImVec2(40, 200);
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // uma posição que você salvou antes: alimenta o armazenamento do host uma única vez
+    ImGui::SetNextWindowBgAlpha(0.8f);        // o estilo de nível de janela vem antes da janela...
+    {
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // Fechar zera m_showList
+        if (window) ImGui::Text("...");
+    }                                         // ...a janela termina aqui: desempilhe os estilos depois deste ponto
+    if (!m_showList) SaveSettings();
+}
+```
+
+Regras:
+
+- Chame-a apenas de `DrawUI`. Ela não desenha nada quando a janela está fechada, recolhida ou não é exibida neste frame.
+- Nunca chame `SetNextWindowPos` nem `SetNextWindowCollapsed` para ela, e `SetNextWindowSize` apenas para uma janela `AlwaysAutoResize` / `NoResize`: o host cuida do resto.
+- Empilhe o estilo de nível de janela (`PushStyleVar`, `PushStyleColor`, `SetNextWindowBgAlpha`, `SetNextWindowSizeConstraints`) antes da janela e desempilhe-o depois que ela terminar, nunca entre as duas. Fora do jogo, a janela é desenhada em outro contexto do ImGui: enquanto a janela está aberta, o host associa o seu plugin a ele (`ctx()->ImGuiContext` acompanha) e o associa de volta ao original no fim.
+- Dentro da janela, desenhe apenas na própria janela (sem `GetForegroundDrawList()`) e compare `ImGui::GetIO().MousePos` com posições da tela do jogo apenas enquanto `window.Detached()` for false.
+- Mantenha as suas flags de clique-através no jogo (`NoInputs`, ou `NoMove` enquanto as suas configurações estão fechadas): o host só as remove enquanto a janela está fora do jogo.
+- Em um host anterior à 366, o mesmo código desenha uma janela ImGui comum em `legacyPos` / `defaultPos`, sem a engrenagem.
+
 ### Ciclo de vida e agregação
 
 - Todos os requests são **idempotentes** — chamar `Set(true)` duas vezes seguidas é uma no-op na segunda vez, o contador não é incrementado duas vezes.
@@ -1064,6 +1100,46 @@ class RadarPlugin : public PluginSDK::Plugin {
 - O host **limpa automaticamente** todos os flags de um plugin quando ele é desativado (via aba Plugins, desativação por crash ou encerramento). Um crash no meio de um frame não vai fixar permanentemente o overlay em modo de captura — mas plugins bem-comportados ainda emparelham suas chamadas de ativação/desativação para que outros plugins e o jogo permaneçam responsivos entre elas.
 - **Latência:** uma chamada Set atualiza o flag de forma síncrona, mas a mudança de comportamento efetiva se manifesta no próximo frame do host (entrada do overlay) ou no próximo tick do worker do GameClient (filtros de entidades, varredura de entidades, lista de objetos de stash). Subframe, imperceptível.
 - Todos os métodos são **seguros para chamar de qualquer thread**.
+
+### Saída do controle (`ctx()->Gamepad`)
+
+Um plugin pode pressionar botões no próprio controle do jogo (desktop 366+), como fazem o AutoPot e o Hotkeys do host. O host soma o pressionamento ao que o jogador pressiona no controle que o jogo selecionou (XInput). Ele não instala nenhum controle virtual nem driver, e um pressionamento só chega ao jogo enquanto o jogo está no modo de controle e a própria janela do jogo está em primeiro plano.
+
+```cpp
+void OnEnable(bool) override {
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // enquanto o recurso estiver ativado
+}
+
+// Na sua própria thread de trabalho, nunca em DrawUI: Pulse pode bloquear por algumas centenas de milissegundos.
+void Press() {
+    if (ctx()->Game.IsHostAutomationActive()) return;
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // p. ex. KeyboardMode, ou NotInFront: outra janela tem o foco
+    switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // a caminho do jogo
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // agora não, nada foi pressionado: tente de novo mais tarde
+    default: break;                                        // NotRequested, HostAutomation, NotEnabled, ...
+    }
+}
+
+void OnDisable() override {
+    ctx()->Gamepad.Cancel();                 // solta o que ainda estiver pressionado
+    ctx()->Gamepad.RequestOutput(false);
+}
+```
+
+Regras:
+
+- **Peça primeiro.** Chame `RequestOutput(true)` enquanto o recurso que pressiona estiver ativado, e não em torno de cada pressionamento: o host se conecta ao controle do jogo apenas enquanto algo pede isso (o seu plugin, o AutoPot ou o Hotkeys) e se desconecta quando o último para de pedir. Sem uma solicitação, `Pulse` responde `NotRequested`. `RequestOutput(false)` retira a solicitação e solta os botões que o seu plugin ainda mantém. O host descarta a sua solicitação quando o plugin é desativado, descarregado ou sofre um crash. A primeira solicitação dá ao seu plugin um dos 16 slots de saída, que continua sendo seu até o plugin ser desativado ou descarregado, também depois de uma retirada; quando nenhum slot está livre, `RequestOutput(true)` retorna `false` (tente novamente mais tarde).
+- **Um pressionamento termina sozinho.** `Pulse(button, holdMs, holdLeftTrigger)` mantém o botão pressionado por `holdMs` (100–9950 ms) e depois o solta. `holdLeftTrigger` mantém LT pressionado pelo mesmo tempo (combinações LT + botão). `Cancel()` solta todos os botões que os pressionamentos do seu plugin ainda mantêm, e nunca os pressionamentos de outro plugin ou do host.
+- **Intervalo de repetição.** O mesmo botão pode ser pressionado de novo a partir do tempo de pressionamento dele mais cerca de 100 ms depois de ter sido admitido, então um botão se repete no máximo a cada 200 ms. Um pressionamento anterior a isso responde `Refused` enquanto `GetState().Status` for `Ready`. Esses intervalos são próprios do seu plugin.
+- **Botões mantidos se combinam.** Um botão que o seu plugin mantém pressionado se combina com o mesmo botão pressionado pelo jogador, pelo AutoPot, pelo Hotkeys ou por outro plugin: enquanto ele está pressionado, os pressionamentos desse botão feitos por eles não geram nenhum pressionamento novo no jogo. Mantenha um botão pressionado apenas pelo tempo que o jogo precisar.
+- **`Refused` pode ser repetido com segurança**: nada foi pressionado. `Admitted` significa que o pressionamento foi entregue ao jogo, não que o jogo já o leu.
+- **Não durante a automação do host.** Enquanto a automação do host controla a entrada do jogo (`ctx()->Game.IsHostAutomationActive()`), `Pulse` responde `HostAutomation`, e um pressionamento que o seu plugin ainda mantenha quando a automação começa é solto.
+- **Threads.** Todas as chamadas são seguras de qualquer thread. Chame `Pulse` e `Cancel` da sua própria thread de trabalho, nunca de `DrawUI`.
+- **O modo de entrada do jogo.** `GetState().ControllerUi` é `1` enquanto o jogo mostra a interface de controle, `0` com a interface de mouse e teclado e `-1` fora do jogo. No modo mouse e teclado o status é `KeyboardMode` e os pressionamentos são recusados: nesse caso, envie as suas próprias teclas e cliques.
+- **Valores de status**: `Idle` (nada pede saída), `WaitingForGame`, `NoController` (o jogo não tem nenhum controle selecionado), `KeyboardMode`, `Ready` (um pressionamento pode chegar ao jogo agora), `NotInFront` (outra janela tem o foco, incluindo a própria janela de menu do POEFixer: os pressionamentos são recusados), `UnsupportedBuild`, `Busy` (outro POEFixer já detém a saída do controle do jogo), `Error` (se recupera sozinho), `UnsupportedController` (o controle selecionado não é XInput), `ForeignHook` (outra ferramenta modifica a entrada do controle), `IncompatibleBridge` (reinicie o jogo), `Unsupported` (um host anterior à 366). `GetState().Port` é o índice de usuário XInput que o jogo lê enquanto o status é `Ready` ou `NotInFront`; caso contrário, `-1`. `ctx()->Game.IsForeground()` também conta as próprias janelas do POEFixer como o jogo; para pressionamentos do controle, oriente-se por `GetState().Ready()`.
+- **Botões**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (cliques dos analógicos), `LT`, `RT` (gatilhos, totalmente pressionados). O botão Guide não pode ser enviado e os analógicos nunca são movidos.
+- Em um host anterior à 366, `IsSupported()` é false, `RequestOutput` retorna false, `Pulse` responde `Unsupported` e `GetState().Status` é `Unsupported`. Um plugin que pressiona botões precisa de `min_host_version` 366 (`tools/plugin_publish/plugins.json`).
 
 ---
 
@@ -1321,7 +1397,7 @@ Uma lista curta de coisas que autores de plugins encontram ao integrar pela prim
 4. **Itens dropados no chão podem não ter `EntitySubtype`.** Se você está filtrando por itens no mundo, prefira `EntityType == Item || EntityType == Chest` em vez de uma checagem de subtipo mais estreita.
 5. **`Directory()` retorna um caminho absoluto.** Não acrescente o diretório do EXE você mesmo — você obterá `EXEDIR\EXEDIR\Plugins\X` e suas escritas de configuração cairão fora da pasta do plugin.
 6. **`ctx()` retorna `const Context*`.** Métodos mutantes como `EventsService::Subscribe` requerem `const_cast`. Isso é intencional — serviços que não mutam devem ser impossíveis de mutar por acidente.
-7. **`ImGui::SetCurrentContext` é por DLL.** Chame-o em cada ponto de entrada que desenha (`OnEnable`, `DrawUI`, `DrawSettings`) porque a DLL do plugin tem seu próprio estado ImGui por padrão.
+7. **`ImGui::SetCurrentContext` é por DLL.** Chame-o em cada ponto de entrada que desenha (`OnEnable`, `DrawUI`, `DrawSettings`) porque a DLL do plugin tem seu próprio estado ImGui por padrão. Desde o POEFixer 366, o host também vincula o contexto para você, logo antes de cada `DrawUI` e `DrawSettings` (a exportação `PluginSDK_BindImGui` que `POEFIXER_PLUGIN_INFO` emite; recompile com o SDK atual para obtê-la). Com **Menu em janela separada** ativado, `DrawUI` (o overlay no jogo) e `DrawSettings` (a janela do menu) rodam em **dois contextos ImGui diferentes**, cada um uma vez por frame do host: nunca compare valores de `ImGui::GetFrameCount()` / `GetTime()` nem mantenha `ImGuiID` / ponteiros de janela entre os dois, e nunca use `io.DisplaySize` dentro de `DrawSettings` como o tamanho do jogo — use `ctx()->Game.GetScreenSize()`. Um plugin compilado antes de 366 nunca é vinculado novamente: com **Menu em janela separada** ativado, o `DrawUI` dele não é chamado enquanto o overlay no jogo está em execução (a aba dele avisa isso), então recompile-o com o SDK atual.
 8. **Os helpers de conveniência releem o componente a cada chamada.** `GetHealthPercent(addr)` faz um novo `ReadLife(addr)` internamente. Se você já tem o struct `Life` de uma chamada anterior, acesse seus campos diretamente em vez disso.
 
 ---
@@ -1473,6 +1549,7 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 | `SetIncludeSleepingEntities(enable)` | — | Opta por receber entidades `EntityState::Useless` em `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | Solicita ao overlay que capture cliques do mouse em vez de ser click-through |
 | `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | Amplia a varredura de entidades do host (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
+| `HasInfoWindows()`; `PluginSDK::InfoWindow` (`PluginInfoWindow.h`) | — | Uma janela de informações com o menu de engrenagem do host (travar, tirar do jogo, redefinir posição, fechar) e posições que o host lembra; desktop 366+ |
 
 Todos são idempotentes, por plugin, agregados por OR com o host + outros plugins, e limpos automaticamente no Disable/Unload. Veja a seção 13 para o padrão completo (incluindo a ressalva da background-draw-list para plugins de seleção de mapa).
 
@@ -1523,6 +1600,17 @@ Veja a seção 8 ("Frascos & amuletos") para as tabelas de campos de `Flask` / `
 | `GetRoomUsedFlag(sm)` | `int` | `1`=usada, `0`=ativa, `-1`=ilegível |
 | `GetStateMachineValue(sm, i, out)` | `bool` | Um valor de shared-state (ordem de definição) |
 | `GetUiStringId(uiAddress)` | `std::string` | `StringId` de elemento de UI como UTF-8 (campo numérico do HUD) |
+
+### GamepadService
+| Método | Retorna | Propósito |
+|---|---|---|
+| `IsSupported()` | `bool` | O host oferece saída do controle para plugins (desktop 366+) |
+| `RequestOutput(enable)` | `bool` | Pede ou retira a saída do controle (uma retirada solta o que este plugin mantém); `false` em um host mais antigo, para um plugin que não está ativado ou quando nenhum dos 16 slots de saída está livre |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | Pressiona um botão por 100–9950 ms: `Admitted`, `Refused`, `NotRequested`, `HostAutomation`, `NotEnabled`, `BadArgument`, `Unsupported` |
+| `Cancel()` | — | Solta todos os botões que os pressionamentos deste plugin ainda mantêm (nunca os de mais ninguém) |
+| `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
+
+A solicitação é por plugin e descartada no Disable/Unload. Veja a seção 13 ("Saída do controle") para as regras.
 
 ---
 

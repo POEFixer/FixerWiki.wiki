@@ -115,7 +115,7 @@ Plugins/YourPlugin/
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-В `OnEnable` подключитесь к ImGui-контексту хоста:
+В `OnEnable`, `DrawUI` и `DrawSettings` подключайтесь к ImGui-контексту хоста (в `DrawUI` и `DrawSettings` он может различаться, см. пункт 7 в §22):
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -146,7 +146,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 16 сервисов:
+`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 17 сервисов:
 
 ```cpp
 struct Context {
@@ -160,12 +160,13 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
-    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // фляги жизни/маны + талисманы: заряды, usable, active
     PricesService     Prices;       // цены предметов с poe2scout (грузятся хостом один раз, общие)
     RuneshapeService  Runeshape;    // устройства Expedition2Encounter + награды по каждому
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
+    GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -191,6 +192,7 @@ struct Context {
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — найденные устройства Expedition2Encounter + награды по каждому |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — живые данные панели атласа эндгейма |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / чтение флагов комнат — данные карты этажа Trial of the Sekhemas |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — нажатия кнопок на контроллере, который читает игра (desktop 366+, §13) |
 
 `ctx()` валиден с момента вызова хостом `OnEnable` до возврата из `OnDisable`. Не кэшируйте `ctx()` между горячими перезагрузками или выгрузками DLL.
 
@@ -1108,6 +1110,40 @@ class RadarPlugin : public PluginSDK::Plugin {
 };
 ```
 
+### Информационные окна: `PluginSDK::InfoWindow` (`PluginInfoWindow.h`)
+
+Окно, которое показывает информацию (счётчик, список, таймер), рисуйте через `PluginSDK::InfoWindow` вместо `ImGui::Begin` (desktop 366+). Тогда хост даёт ему ту же кнопку с шестерёнкой, что и своим окнам: **Закрепить окно**, **Режим оверлея игры** (выключен: окно покидает игру, и его можно поставить в любое место на экранах пользователя), **Сбросить положение** и **Закрыть**. Хост запоминает положение и размер окна отдельно в игре и вне её, а также свёрнуто ли оно, в собственном файле по ключу из id вашего плагина и id окна, поэтому плагину не нужно хранить для него никакого положения. Плагинам, которые его используют, нужен desktop 366 (`min_host_version` 366 в `tools/plugin_publish/plugins.json`).
+
+```cpp
+#include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
+
+void DrawUI() override {
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+    if (!m_showList) return;
+    PluginSDK::InfoWindowOptions o;
+    o.id = "list";                            // постоянный: 1-48 символов из [A-Za-z0-9_.-]
+    o.title = "Skill DPS";                    // nullptr для окна с ImGuiWindowFlags_NoTitleBar
+    o.flags = ImGuiWindowFlags_AlwaysAutoResize;
+    o.defaultPos = ImVec2(40, 200);
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // ранее сохранённая вами позиция: один раз заполняет хранилище хоста
+    ImGui::SetNextWindowBgAlpha(0.8f);        // стиль уровня окна задаётся до окна...
+    {
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // кнопка Закрыть сбрасывает m_showList
+        if (window) ImGui::Text("...");
+    }                                         // ...здесь окно заканчивается: стили снимайте после этого места
+    if (!m_showList) SaveSettings();
+}
+```
+
+Правила:
+
+- Вызывайте его только из `DrawUI`. Окно ничего не рисует, если оно закрыто, свёрнуто или в этом кадре не показывается.
+- Никогда не вызывайте для него `SetNextWindowPos` или `SetNextWindowCollapsed`, а `SetNextWindowSize` — только для окна с `AlwaysAutoResize` / `NoResize`: всё остальное принадлежит хосту.
+- Стиль уровня окна (`PushStyleVar`, `PushStyleColor`, `SetNextWindowBgAlpha`, `SetNextWindowSizeConstraints`) задавайте до окна, а снимайте после его завершения, но никогда между ними. Вне игры окно рисуется в другом ImGui-контексте: пока окно открыто, хост привязывает к нему ваш плагин (`ctx()->ImGuiContext` следует за ним), а в конце привязывает обратно.
+- Внутри окна рисуйте только в самом окне (без `GetForegroundDrawList()`), а `ImGui::GetIO().MousePos` сравнивайте с позициями на экране игры только пока `window.Detached()` равно false.
+- Оставьте свои внутриигровые флаги click-through (`NoInputs` или `NoMove`, пока ваши настройки закрыты): хост снимает их только пока окно находится вне игры.
+- На хосте старше 366 тот же код рисует обычное окно ImGui в позиции `legacyPos` / `defaultPos`, без шестерёнки.
+
 ### Жизненный цикл и агрегация
 
 - Все запросы **идемпотентны** — повторный `Set(true)` подряд — no-op, счётчик не двоится.
@@ -1115,6 +1151,46 @@ class RadarPlugin : public PluginSDK::Plugin {
 - Хост **автоматически чистит** все флаги плагина при его отключении (через Plugins-вкладку, crash-disable, или Shutdown). Краш в середине кадра не залипит overlay в captured-режиме навечно — но плагины должны всё равно явно парить on/off-вызовы, чтобы соседние плагины и игра оставались отзывчивыми между этим.
 - **Латентность:** вызов Set обновляет флаг синхронно, но реальное изменение поведения произойдёт на следующем кадре хоста (для overlay input) или следующем тике GameClient worker (для фильтров entity, скана entity и списка объектов тайника). Sub-frame, незаметно.
 - Все методы **безопасны для вызова из любого потока**.
+
+### Вывод на контроллер (`ctx()->Gamepad`)
+
+Плагин может нажимать кнопки на контроллере самой игры (desktop 366+) так же, как это делают AutoPot и Hotkeys хоста. Хост добавляет нажатие к тому, что игрок нажимает на контроллере, выбранном в игре (XInput). Он не устанавливает виртуальный контроллер или драйвер, а нажатие доходит до игры, только пока игра в режиме контроллера и на переднем плане собственное окно игры.
+
+```cpp
+void OnEnable(bool) override {
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // пока функция включена
+}
+
+// В собственном рабочем потоке, никогда в DrawUI: Pulse может блокироваться на несколько сотен миллисекунд.
+void Press() {
+    if (ctx()->Game.IsHostAutomationActive()) return;
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // например, KeyboardMode или NotInFront: фокус у другого окна
+    switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // уже на пути в игру
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // не сейчас, ничего не нажато: повторите позже
+    default: break;                                        // NotRequested, HostAutomation, NotEnabled, ...
+    }
+}
+
+void OnDisable() override {
+    ctx()->Gamepad.Cancel();                 // отпустить всё, что ещё удерживается
+    ctx()->Gamepad.RequestOutput(false);
+}
+```
+
+Правила:
+
+- **Сначала запросите вывод.** Вызывайте `RequestOutput(true)`, пока включена функция, которая нажимает кнопки, а не вокруг каждого нажатия: хост подключается к контроллеру игры, только пока его кто-то запрашивает (ваш плагин, AutoPot или Hotkeys), и отключается, когда останавливается последний из них. Без запроса `Pulse` отвечает `NotRequested`. `RequestOutput(false)` отзывает запрос и отпускает кнопки, которые ваш плагин ещё удерживает. Хост снимает ваш запрос, когда плагин выключается, выгружается или падает. Первый запрос выделяет вашему плагину один из 16 слотов вывода, который остаётся за ним, пока плагин не будет выключен или выгружен, в том числе после отзыва запроса; когда свободного слота нет, `RequestOutput(true)` возвращает `false` (попробуйте позже).
+- **Нажатие заканчивается само.** `Pulse(button, holdMs, holdLeftTrigger)` удерживает кнопку `holdMs` (100–9950 мс), а затем отпускает её. `holdLeftTrigger` удерживает LT столько же (комбинации LT + кнопка). `Cancel()` отпускает все кнопки, которые ещё удерживают нажатия вашего плагина, и никогда не отпускает нажатия другого плагина или хоста.
+- **Интервал повтора.** Ту же кнопку можно нажать снова, когда после принятия нажатия пройдёт время удержания плюс примерно 100 мс, поэтому одна кнопка повторяется не чаще чем раз в 200 мс. Нажатие раньше этого срока отвечает `Refused`, пока `GetState().Status` равно `Ready`. Эти интервалы относятся только к вашему плагину.
+- **Удерживаемые кнопки объединяются.** Кнопка, которую удерживает ваш плагин, объединяется с той же кнопкой, нажатой игроком, AutoPot, Hotkeys или другим плагином: пока она удерживается, их нажатия этой кнопки не создают в игре нового нажатия. Удерживайте кнопку только столько, сколько нужно игре.
+- **`Refused` можно безопасно повторить**: ничего не было нажато. `Admitted` означает, что нажатие передано игре, а не что игра его прочитала.
+- **Не во время автоматизации хоста.** Пока автоматизация хоста управляет вводом в игре (`ctx()->Game.IsHostAutomationActive()`), `Pulse` отвечает `HostAutomation`, а нажатие, которое ваш плагин ещё удерживает в момент её начала, отпускается.
+- **Потоки.** Любой вызов потокобезопасен. Вызывайте `Pulse` и `Cancel` из собственного рабочего потока, никогда из `DrawUI`.
+- **Режим ввода игры.** `GetState().ControllerUi` равно `1`, пока игра показывает интерфейс для контроллера, `0` — для интерфейса мыши и клавиатуры и `-1` вне игры. В режиме мыши и клавиатуры статус равен `KeyboardMode`, и нажатия отклоняются: тогда отправляйте собственные клавиши и клики.
+- **Значения статуса**: `Idle` (никто не запрашивает вывод), `WaitingForGame`, `NoController` (в игре не выбран контроллер), `KeyboardMode`, `Ready` (нажатие может дойти до игры сейчас), `NotInFront` (фокус у другого окна, в том числе у собственного окна меню POEFixer: нажатия отклоняются), `UnsupportedBuild`, `Busy` (вывод на контроллер игры занят другим POEFixer), `Error` (восстанавливается сам), `UnsupportedController` (выбранный контроллер — не XInput), `ForeignHook` (ввод контроллера изменяет другая программа), `IncompatibleBridge` (перезапустите игру), `Unsupported` (хост до 366). `GetState().Port` — индекс пользователя XInput, который читает игра, пока статус `Ready` или `NotInFront`, иначе `-1`. `ctx()->Game.IsForeground()` также считает игрой собственные окна POEFixer; для нажатий на контроллере ориентируйтесь на `GetState().Ready()`.
+- **Кнопки**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (нажатия стиков), `LT`, `RT` (триггеры, нажатые до конца). Кнопку Guide отправить нельзя, а стики никогда не двигаются.
+- На хосте до 366 `IsSupported()` равно false, `RequestOutput` возвращает false, `Pulse` отвечает `Unsupported`, а `GetState().Status` равно `Unsupported`. Плагину, который нажимает кнопки, нужен `min_host_version` 366 (`tools/plugin_publish/plugins.json`).
 
 ---
 
@@ -1370,7 +1446,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 4. **У предметов, лежащих на земле, может отсутствовать `EntitySubtype`.** Если фильтруете предметы в мире, предпочитайте `EntityType == Item || EntityType == Chest` более узкой проверке по подтипу.
 5. **`Directory()` возвращает абсолютный путь.** Не приклеивайте к нему путь EXE сами — получите `EXEDIR\EXEDIR\Plugins\X`, и запись конфига окажется вне папки плагина.
 6. **`ctx()` возвращает `const Context*`.** Мутирующие методы вроде `EventsService::Subscribe` требуют `const_cast`. Это сделано намеренно — сервисы, которые не мутируют, нельзя случайно изменить.
-7. **`ImGui::SetCurrentContext` ставится для каждого DLL отдельно.** Вызывайте его в каждой точке входа, где идёт отрисовка (`OnEnable`, `DrawUI`, `DrawSettings`), потому что у DLL плагина по умолчанию своё состояние ImGui.
+7. **`ImGui::SetCurrentContext` ставится для каждого DLL отдельно.** Вызывайте его в каждой точке входа, где идёт отрисовка (`OnEnable`, `DrawUI`, `DrawSettings`), потому что у DLL плагина по умолчанию своё состояние ImGui. Начиная с POEFixer 366 хост также привязывает контекст за вас прямо перед каждым `DrawUI` и `DrawSettings` (экспорт `PluginSDK_BindImGui`, который генерирует `POEFIXER_PLUGIN_INFO`; пересоберите плагин с актуальным SDK, чтобы он появился). При включённой опции **Меню в отдельном окне** `DrawUI` (внутриигровой оверлей) и `DrawSettings` (окно меню) работают в **двух разных ImGui-контекстах**, каждый по одному разу за кадр хоста: никогда не сравнивайте значения `ImGui::GetFrameCount()` / `GetTime()` и не храните `ImGuiID` / указатели на окна между ними, а `io.DisplaySize` внутри `DrawSettings` никогда не используйте как размер игры — берите `ctx()->Game.GetScreenSize()`. Плагин, собранный до 366, никогда не привязывается заново: при включённой опции **Меню в отдельном окне** его `DrawUI` не вызывается, пока работает внутриигровой оверлей (об этом сказано на его вкладке), поэтому пересоберите его с актуальным SDK.
 8. **Удобные хелперы перечитывают компонент при каждом вызове.** `GetHealthPercent(addr)` внутри делает свежий `ReadLife(addr)`. Если структура `Life` у вас уже есть из предыдущего вызова, обращайтесь к её полям напрямую.
 
 ---
@@ -1522,6 +1598,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `SetIncludeSleepingEntities(enable)` | — | Запросить включение entity со state `EntityState::Useless` в `EntitiesService.Enumerate` |
 | `SetWantsOverlayInput(enable)` | — | Попросить overlay ловить клики мыши вместо click-through |
 | `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | Расширить скан entity хоста (`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
+| `HasInfoWindows()`; `PluginSDK::InfoWindow` (`PluginInfoWindow.h`) | — | Информационное окно с меню-шестерёнкой хоста (закрепить, вынести из игры, сбросить положение, закрыть) и положениями, которые запоминает хост; desktop 366+ |
 
 Все идемпотентны, per-plugin, OR-агрегируются с хостом + другими плагинами, авто-чистка при Disable/Unload. См. секцию 13 для полного паттерна (включая caveat про background-draw-list для map-picker плагинов).
 
@@ -1573,6 +1650,17 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetRoomUsedFlag(sm)` | `int` | `1`=использована, `0`=активна, `-1`=не читается |
 | `GetStateMachineValue(sm, i, out)` | `bool` | Одно значение shared-state (в порядке объявления) |
 | `GetUiStringId(uiAddress)` | `std::string` | `StringId` UI-элемента как UTF-8 (числовое поле HUD) |
+
+### GamepadService
+| Метод | Возвращает | Назначение |
+|---|---|---|
+| `IsSupported()` | `bool` | Хост поддерживает вывод на контроллер для плагинов (desktop 366+) |
+| `RequestOutput(enable)` | `bool` | Запросить или отозвать вывод на контроллер (отзыв отпускает то, что удерживает этот плагин); `false` на более старом хосте, для плагина, который не включён, или когда ни один из 16 слотов вывода не свободен |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | Нажать кнопку на 100–9950 мс: `Admitted`, `Refused`, `NotRequested`, `HostAutomation`, `NotEnabled`, `BadArgument`, `Unsupported` |
+| `Cancel()` | — | Отпустить все кнопки, которые ещё удерживают нажатия этого плагина (никогда чужие) |
+| `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
+
+Запрос отдельный для каждого плагина и снимается при Disable/Unload. Правила см. в разделе 13 («Вывод на контроллер»).
 
 ---
 

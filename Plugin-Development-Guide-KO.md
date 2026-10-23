@@ -113,7 +113,7 @@ Plugins/YourPlugin/
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-`OnEnable`에서 호스트의 ImGui 컨텍스트에 연결합니다.
+`OnEnable`, `DrawUI`, `DrawSettings`에서 호스트의 ImGui 컨텍스트에 연결합니다. 이 컨텍스트는 `DrawUI`와 `DrawSettings` 사이에서 다를 수 있습니다(§22의 함정 7 참고).
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -144,7 +144,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()`는 `const PluginSDK::Context*`를 반환하며, 16개의 서비스를 집합한 것입니다.
+`ctx()`는 `const PluginSDK::Context*`를 반환하며, 17개의 서비스를 집합한 것입니다.
 
 ```cpp
 struct Context {
@@ -158,12 +158,13 @@ struct Context {
     MemoryService     Memory;      // direct memory primitives (last resort)
     LogService        Log;         // Debug/Info/Warn/Error
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
-    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput
+    OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
     PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
+    GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -189,6 +190,7 @@ struct Context {
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — 해결된 Expedition2Encounter 장치 + 장치별 보상 |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — 엔드게임 아틀라스 패널의 라이브 데이터 |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 방 플래그 읽기 — Trial of the Sekhemas 층 맵 데이터 |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — 게임이 읽는 컨트롤러의 버튼 누르기 (desktop 366+, §13) |
 
 `ctx()`는 호스트가 `OnEnable`을 호출하는 순간부터 `OnDisable`이 반환될 때까지 유효합니다. 핫 리로드나 DLL 언로드 경계를 넘어 `ctx()`를 캐시하지 마세요.
 
@@ -1057,6 +1059,40 @@ class RadarPlugin : public PluginSDK::Plugin {
 };
 ```
 
+### 정보 창: `PluginSDK::InfoWindow` (`PluginInfoWindow.h`)
+
+정보를 보여 주는 창(카운터, 목록, 타이머)은 `ImGui::Begin` 대신 `PluginSDK::InfoWindow`로 그리세요(desktop 366+). 그러면 호스트가 자체 창과 같은 톱니바퀴 버튼을 붙여 줍니다: **창 고정**, **게임 오버레이 모드**(끄면 창이 게임 밖으로 나가 사용자의 화면 어디에나 둘 수 있습니다), **위치 초기화**, **닫기**. 호스트는 창의 위치와 크기를 게임 안과 밖에서 따로, 그리고 접힘 여부도 자체 파일에 플러그인 id와 창 id를 키로 기억하므로, 플러그인은 이 창의 위치를 따로 저장하지 않습니다. 이를 사용하는 플러그인에는 desktop 366이 필요합니다(`tools/plugin_publish/plugins.json`의 `min_host_version` 366).
+
+```cpp
+#include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
+
+void DrawUI() override {
+    ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
+    if (!m_showList) return;
+    PluginSDK::InfoWindowOptions o;
+    o.id = "list";                            // 고정값: [A-Za-z0-9_.-] 문자 1~48자
+    o.title = "Skill DPS";                    // ImGuiWindowFlags_NoTitleBar 창에는 nullptr
+    o.flags = ImGuiWindowFlags_AlwaysAutoResize;
+    o.defaultPos = ImVec2(40, 200);
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // 이전에 저장해 둔 위치: 호스트 저장소를 한 번만 채웁니다
+    ImGui::SetNextWindowBgAlpha(0.8f);        // 창 수준 스타일은 창 앞에 둡니다...
+    {
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // 닫기는 m_showList를 해제합니다
+        if (window) ImGui::Text("...");
+    }                                         // ...창은 여기서 끝납니다: 스타일은 이 지점 뒤에서 pop 하세요
+    if (!m_showList) SaveSettings();
+}
+```
+
+규칙:
+
+- `DrawUI`에서만 호출하세요. 창이 닫혀 있거나 접혀 있거나 이번 프레임에 표시되지 않으면 아무것도 그리지 않습니다.
+- 이 창에 `SetNextWindowPos`나 `SetNextWindowCollapsed`를 호출하지 마세요. `SetNextWindowSize`는 `AlwaysAutoResize` / `NoResize` 창에만 사용하세요. 나머지는 호스트가 관리합니다.
+- 창 수준 스타일(`PushStyleVar`, `PushStyleColor`, `SetNextWindowBgAlpha`, `SetNextWindowSizeConstraints`)은 창 앞에서 설정하고 창이 끝난 뒤에 되돌리세요. 그 사이에서는 하지 마세요. 게임 밖에서는 창이 다른 ImGui 컨텍스트에 그려집니다. 창이 열려 있는 동안 호스트가 플러그인을 그 컨텍스트에 연결하고(`ctx()->ImGuiContext`도 따라갑니다), 끝나면 다시 원래대로 연결합니다.
+- 창 안에서는 그 창에만 그리고(`GetForegroundDrawList()` 사용 금지), `ImGui::GetIO().MousePos`를 게임 화면의 위치와 비교하는 것은 `window.Detached()`가 false인 동안에만 하세요.
+- 게임 안의 클릭-스루 플래그(`NoInputs`, 또는 설정이 닫혀 있는 동안의 `NoMove`)는 그대로 두세요. 호스트는 창이 게임 밖에 있는 동안에만 이를 해제합니다.
+- 366보다 오래된 호스트에서는 같은 코드가 `legacyPos` / `defaultPos`에 일반 ImGui 창을 그리며, 톱니바퀴는 없습니다.
+
 ### 수명주기 및 집계
 
 - 모든 요청은 **멱등적**입니다 — `Set(true)`를 연속으로 두 번 호출하면 두 번째는 no-op이며, 카운터가 두 배로 증가하지 않습니다.
@@ -1064,6 +1100,46 @@ class RadarPlugin : public PluginSDK::Plugin {
 - 호스트는 플러그인이 비활성화될 때(Plugins 탭을 통해, 충돌로 인한 비활성화, 또는 종료) 플러그인의 모든 플래그를 **자동으로 지웁니다**. 프레임 중간의 충돌이 오버레이를 캡처 모드에 영구적으로 고착시키지 않습니다 — 하지만 잘 작동하는 플러그인은 여전히 켜기/끄기 호출을 짝지어서 그 사이에 다른 플러그인과 게임이 반응성을 유지할 수 있도록 합니다.
 - **레이턴시:** Set 호출은 플래그를 동기적으로 업데이트하지만, 실질적인 동작 변경은 다음 호스트 프레임(오버레이 입력) 또는 다음 GameClient 워커 틱(엔티티 필터, 엔티티 스캔, 보관함 오브젝트 목록)에 나타납니다. 서브-프레임으로 관찰할 수 없습니다.
 - 모든 메서드는 **어느 스레드에서나 안전하게 호출**할 수 있습니다.
+
+### 컨트롤러 출력 (`ctx()->Gamepad`)
+
+플러그인은 호스트의 AutoPot과 Hotkeys처럼 게임 자체 컨트롤러의 버튼을 누를 수 있습니다(desktop 366+). 호스트는 게임이 선택한 컨트롤러(XInput)에서 플레이어가 누르는 입력에 그 누름을 더합니다. 가상 컨트롤러나 드라이버는 설치하지 않으며, 누름은 게임이 컨트롤러 모드이고 게임 자체 창이 앞에 있는 동안에만 게임에 전달됩니다.
+
+```cpp
+void OnEnable(bool) override {
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // 기능이 켜져 있는 동안
+}
+
+// DrawUI가 아니라 자체 워커 스레드에서 호출하세요: Pulse는 수백 밀리초 동안 블록될 수 있습니다.
+void Press() {
+    if (ctx()->Game.IsHostAutomationActive()) return;
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // 예: KeyboardMode 또는 NotInFront: 다른 창에 포커스가 있음
+    switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // 게임으로 전달되는 중
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // 지금은 안 됨, 아무것도 눌리지 않음: 나중에 다시 시도
+    default: break;                                        // NotRequested, HostAutomation, NotEnabled, ...
+    }
+}
+
+void OnDisable() override {
+    ctx()->Gamepad.Cancel();                 // 아직 눌려 있는 버튼을 모두 놓음
+    ctx()->Gamepad.RequestOutput(false);
+}
+```
+
+규칙:
+
+- **먼저 요청하세요.** 누를 때마다가 아니라 누르는 기능이 켜져 있는 동안 `RequestOutput(true)`를 호출하세요: 호스트는 무언가(이 플러그인, AutoPot 또는 Hotkeys)가 요청하는 동안에만 게임의 컨트롤러에 연결하고, 마지막 요청이 멈추면 연결을 해제합니다. 요청이 없으면 `Pulse`는 `NotRequested`를 반환합니다. `RequestOutput(false)`는 요청을 철회하고 플러그인이 아직 누르고 있는 버튼을 놓습니다. 플러그인이 비활성화되거나 언로드되거나 충돌하면 호스트가 그 요청을 삭제합니다. 첫 요청 시 플러그인은 16개의 출력 슬롯 중 하나를 받으며, 그 슬롯은 철회한 후에도 플러그인이 비활성화되거나 언로드될 때까지 그 플러그인의 것으로 유지됩니다. 빈 슬롯이 없으면 `RequestOutput(true)`가 `false`를 반환합니다(나중에 다시 시도하세요).
+- **누름은 저절로 끝납니다.** `Pulse(button, holdMs, holdLeftTrigger)`는 버튼을 `holdMs`(100–9950 ms) 동안 누르고 있다가 놓습니다. `holdLeftTrigger`는 같은 시간 동안 LT를 누르고 있습니다(LT + 버튼 조합). `Cancel()`은 이 플러그인의 누름이 아직 누르고 있는 모든 버튼을 놓으며, 다른 플러그인이나 호스트의 누름은 절대 놓지 않습니다.
+- **반복 간격.** 같은 버튼은 누름이 수락된 뒤 그 유지 시간에 약 100 ms를 더한 시점부터 다시 누를 수 있으므로, 한 버튼은 최소 200 ms 간격으로만 반복됩니다. 그보다 이른 누름은 `GetState().Status`가 `Ready`인 동안 `Refused`를 반환합니다. 이 간격은 이 플러그인만의 것입니다.
+- **누르고 있는 버튼은 합쳐집니다.** 이 플러그인이 누르고 있는 버튼은 플레이어, AutoPot, Hotkeys 또는 다른 플러그인이 누른 같은 버튼과 합쳐집니다: 그 버튼을 누르고 있는 동안에는 그들이 그 버튼을 눌러도 게임에서 새로운 누름이 생기지 않습니다. 버튼은 게임에 필요한 동안만 누르고 있도록 하세요.
+- **`Refused`는 안전하게 재시도할 수 있습니다**: 아무것도 눌리지 않았습니다. `Admitted`는 누름이 게임에 전달되었다는 뜻이지, 게임이 그것을 읽었다는 뜻은 아닙니다.
+- **호스트 자동화 중에는 누를 수 없습니다.** 호스트 자동화가 게임 입력을 제어하는 동안(`ctx()->Game.IsHostAutomationActive()`) `Pulse`는 `HostAutomation`을 반환하며, 자동화가 시작될 때 이 플러그인이 아직 누르고 있던 누름은 놓아집니다.
+- **스레드.** 모든 호출은 스레드 안전합니다. `Pulse`와 `Cancel`은 자체 워커 스레드에서 호출하고, `DrawUI`에서는 절대 호출하지 마세요.
+- **게임의 입력 모드.** `GetState().ControllerUi`는 게임이 컨트롤러 UI를 표시하는 동안 `1`, 마우스와 키보드 UI에서는 `0`, 게임 밖에서는 `-1`입니다. 마우스와 키보드 모드에서는 상태가 `KeyboardMode`이며 누름이 거부됩니다: 그때는 자체 키와 클릭을 보내세요.
+- **상태 값**: `Idle`(출력을 요청하는 것이 없음), `WaitingForGame`, `NoController`(게임에 선택된 컨트롤러가 없음), `KeyboardMode`, `Ready`(지금 누름이 게임에 전달될 수 있음), `NotInFront`(POEFixer 자체 메뉴 창을 포함해 다른 창에 포커스가 있음: 누름이 거부됨), `UnsupportedBuild`, `Busy`(다른 POEFixer가 게임의 컨트롤러 출력을 소유함), `Error`(저절로 복구됨), `UnsupportedController`(선택된 컨트롤러가 XInput이 아님), `ForeignHook`(다른 도구가 컨트롤러 입력을 변경함), `IncompatibleBridge`(게임을 다시 시작하세요), `Unsupported`(366보다 오래된 호스트). `GetState().Port`는 `Ready` 또는 `NotInFront`인 동안 게임이 읽는 XInput 사용자 인덱스이며, 그 외에는 `-1`입니다. `ctx()->Game.IsForeground()`는 POEFixer 자체 창도 게임으로 간주합니다. 컨트롤러 누름에는 `GetState().Ready()`를 기준으로 하세요.
+- **버튼**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS`(스틱 클릭), `LT`, `RT`(트리거, 끝까지 누름). Guide 버튼은 보낼 수 없으며 스틱은 절대 움직이지 않습니다.
+- 366보다 오래된 호스트에서는 `IsSupported()`가 false이고, `RequestOutput`은 false를 반환하며, `Pulse`는 `Unsupported`를 반환하고, `GetState().Status`는 `Unsupported`입니다. 누르는 플러그인에는 `min_host_version` 366이 필요합니다(`tools/plugin_publish/plugins.json`).
 
 ---
 
@@ -1321,7 +1397,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 4. **땅에 드롭된 아이템은 `EntitySubtype`이 없을 수 있습니다.** 월드의 아이템을 필터링한다면, 더 좁은 subtype 체크보다 `EntityType == Item || EntityType == Chest`를 선호하세요.
 5. **`Directory()`는 절대 경로를 반환합니다.** EXE 디렉터리를 직접 앞에 붙이지 마세요 — `EXEDIR\EXEDIR\Plugins\X`가 되어 설정 파일이 플러그인 폴더 밖에 저장됩니다.
 6. **`ctx()`는 `const Context*`를 반환합니다.** `EventsService::Subscribe` 같은 변경 메서드는 `const_cast`가 필요합니다. 이는 의도적입니다 — 변경하지 않는 서비스는 실수로 변경할 수 없어야 합니다.
-7. **`ImGui::SetCurrentContext`는 DLL별로 호출해야 합니다.** 플러그인 DLL은 기본적으로 자체 ImGui 상태를 가지므로, 그리기를 하는 모든 진입점(`OnEnable`, `DrawUI`, `DrawSettings`)에서 호출하세요.
+7. **`ImGui::SetCurrentContext`는 DLL별로 호출해야 합니다.** 플러그인 DLL은 기본적으로 자체 ImGui 상태를 가지므로, 그리기를 하는 모든 진입점(`OnEnable`, `DrawUI`, `DrawSettings`)에서 호출하세요. POEFixer 366부터는 호스트가 매번 `DrawUI`와 `DrawSettings` 직전에 컨텍스트를 대신 연결해 줍니다(`POEFIXER_PLUGIN_INFO`가 생성하는 `PluginSDK_BindImGui` 익스포트이며, 이를 받으려면 현재 SDK로 다시 빌드하세요). **메뉴를 별도 창으로 표시**를 켜면 `DrawUI`(게임 내 오버레이)와 `DrawSettings`(메뉴 창)는 호스트 프레임마다 한 번씩 **서로 다른 두 ImGui 컨텍스트**에서 실행됩니다. 두 곳 사이에서 `ImGui::GetFrameCount()` / `GetTime()` 값을 비교하거나 `ImGuiID` / 창 포인터를 유지하지 마세요. 또한 `DrawSettings` 안에서 `io.DisplaySize`를 게임 크기로 쓰지 말고 `ctx()->Game.GetScreenSize()`를 사용하세요. 366 이전에 빌드된 플러그인은 다시 연결되지 않습니다. **메뉴를 별도 창으로 표시**를 켜면 게임 내 오버레이가 실행되는 동안 해당 플러그인의 `DrawUI`가 호출되지 않으므로(탭에 그렇게 표시됩니다) 현재 SDK로 다시 빌드하세요.
 8. **편의 헬퍼는 호출할 때마다 컴포넌트를 다시 읽습니다.** `GetHealthPercent(addr)`는 내부적으로 새로운 `ReadLife(addr)`를 수행합니다. 이전 호출에서 이미 `Life` 구조체를 가지고 있다면, 그 필드에 직접 접근하세요.
 
 ---
@@ -1473,6 +1549,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `SetIncludeSleepingEntities(enable)` | — | `EntitiesService.Enumerate`에서 `EntityState::Useless` 엔티티를 수신하도록 선택 |
 | `SetWantsOverlayInput(enable)` | — | 오버레이가 클릭 통과 대신 마우스 클릭을 캡처하도록 요청 |
 | `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | 호스트의 엔티티 스캔 확장(`EntityScan::IncludeSleeping`, `EntityScan::StashObjects`); desktop 365+ |
+| `HasInfoWindows()`; `PluginSDK::InfoWindow` (`PluginInfoWindow.h`) | — | 호스트의 톱니바퀴 메뉴(고정, 게임 밖으로, 위치 초기화, 닫기)와 호스트가 기억하는 위치를 갖춘 정보 창; desktop 366+ |
 
 모든 메서드는 멱등성이 있으며, 플러그인별로 적용되고, 호스트 + 다른 플러그인과 OR 집계되며, Disable/Unload 시 자동으로 초기화됩니다. 전체 패턴(맵 피커 플러그인의 백그라운드 드로우 리스트 주의사항 포함)은 섹션 13을 참고하세요.
 
@@ -1523,6 +1600,17 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetRoomUsedFlag(sm)` | `int` | `1`=사용됨, `0`=활성, `-1`=읽기 불가 |
 | `GetStateMachineValue(sm, i, out)` | `bool` | shared-state 값 하나(정의 순서) |
 | `GetUiStringId(uiAddress)` | `std::string` | UI 요소의 `StringId`를 UTF-8로(숫자 HUD 필드) |
+
+### GamepadService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `IsSupported()` | `bool` | 호스트가 플러그인용 컨트롤러 출력을 제공함 (desktop 366+) |
+| `RequestOutput(enable)` | `bool` | 컨트롤러 출력 요청 또는 철회(철회하면 이 플러그인이 누르고 있는 것을 놓음); 구버전 호스트, 활성화되지 않은 플러그인, 또는 16개의 출력 슬롯 중 빈 슬롯이 없을 때는 `false` |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | 버튼을 100–9950 ms 동안 누름: `Admitted`, `Refused`, `NotRequested`, `HostAutomation`, `NotEnabled`, `BadArgument`, `Unsupported` |
+| `Cancel()` | — | 이 플러그인의 누름이 아직 누르고 있는 모든 버튼을 놓음 (다른 누구의 것도 놓지 않음) |
+| `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
+
+요청은 플러그인별로 적용되며 Disable/Unload 시 삭제됩니다. 규칙은 섹션 13("컨트롤러 출력")을 참고하세요.
 
 ---
 
