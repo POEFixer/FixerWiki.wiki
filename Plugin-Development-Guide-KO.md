@@ -104,6 +104,8 @@ Plugins/YourPlugin/
 
 `Directory()`는 호스트 EXE 디렉터리를 기준으로 한 절대 UTF-8 경로를 반환합니다 — EXE 경로를 직접 앞에 붙이지 마세요. 디렉터리 문자열은 `PluginSDK::Plugin` 내부에 값으로 소유되므로, 호스트의 컨테이너 재할당이나 리로드 주기에 영향을 받지 않고 수명이 보장됩니다.
 
+파일 시스템 작업에는 `Directory()`보다 **`DirectoryPath()`** 사용을 권장합니다. `DirectoryPath()`는 명시적인 UTF-8→와이드 문자 변환을 거쳐 만든 `std::filesystem::path`를 반환합니다. `Directory()` 문자열을 그대로 `std::filesystem::path`나 `std::ifstream`에 전달하면 시스템 ANSI 코드 페이지가 그 바이트를 다르게 해석하므로, 키릴 문자/CJK 이름의 사용자 폴더 아래에 설치된 호스트에서는 경로가 깨지고 설정 파일이 플러그인 폴더 밖에 저장됩니다. 표시와 로깅에는 `Directory()`를 쓰고, 경로를 만들거나 파일을 열 때는 항상 `DirectoryPath()`를 쓰세요.
+
 모든 플러그인은 `POEFIXER_PLUGIN_INFO` 앞에서 `POEFixer/imgui/imgui.h`를 포함하며, 매크로가 그 버전을 기록합니다. SDK는 `POEFixer/imgui/`에 Dear ImGui **1.93.0**을 포함합니다. 반드시 이 사본을 컴파일하고 다른 ImGui 사본이나 버전은 사용하지 마세요. 호스트는 다른 ImGui 버전으로 빌드된 플러그인을 거부합니다(§26). 그리려면 다음 파일을 `<ClCompile>`에 추가하세요(호스트도 이 파일을 링크하지만 플러그인 쪽 ImGui는 DLL마다 따로 있습니다).
 
 ```
@@ -144,7 +146,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()`는 `const PluginSDK::Context*`를 반환하며, 17개의 서비스를 집합한 것입니다.
+`ctx()`는 `const PluginSDK::Context*`를 반환하며, 18개의 서비스를 집합한 것입니다.
 
 ```cpp
 struct Context {
@@ -165,6 +167,7 @@ struct Context {
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
+    LanguageService   Lang;         // program and game language, kit texts, game-data revisions (desktop 371+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -191,8 +194,103 @@ struct Context {
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — 엔드게임 아틀라스 패널의 라이브 데이터 |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 방 플래그 읽기 — Trial of the Sekhemas 층 맵 데이터 |
 | `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — 게임이 읽는 컨트롤러의 버튼 누르기 (desktop 366+, §13) |
+| `LanguageService`   | `UiLanguage` / `GameLanguage` / `GameString` / `GameDataRevision` — 프로그램과 게임의 언어 (desktop 371+, 아래) |
 
 `ctx()`는 호스트가 `OnEnable`을 호출하는 순간부터 `OnDisable`이 반환될 때까지 유효합니다. 핫 리로드나 DLL 언로드 경계를 넘어 `ctx()`를 캐시하지 마세요.
+
+### 프로그램 언어와 게임 언어 (`ctx()->Lang`)
+
+POEFixer는 두 가지 언어로 동작하며(desktop 371+), 플러그인은 각 언어를 알맞은 곳에서 따릅니다:
+
+- **프로그램 언어**(**구성 → 설정 → 언어**)는 POEFixer 메뉴의 언어입니다. 플러그인 자체의 텍스트(레이블, 툴팁, 메시지)는 이 언어를 따르며, `PluginI18n.h`가 이를 대신 처리합니다(다음 하위 섹션).
+- **게임 언어**(같은 페이지의 **게임 언어**; 플레이어가 직접 고르지 않으면 게임에서 감지)는 Path of Exile 2 클라이언트가 실행되는 언어입니다. 표시하거나 매칭하는 게임 텍스트(아이템 이름, 모드 줄, UI 트리에서 읽은 텍스트)는 이 언어로 되어 있습니다. 프로그램 언어와 다를 수 있습니다: 플레이어가 POEFixer는 영어로, 게임은 러시아어로 실행할 수도 있습니다.
+
+```cpp
+const PluginSDK::GameLanguageInfo game = ctx()->Lang.GameLanguage();
+// game.gameCode "ru", game.csdName "Russian"; English with game.known == false on an older host
+std::string line = ctx()->Inventory.FormatStatLocalized(statKey, value, 0.0f, game.csdName.c_str());
+std::string ok   = ctx()->Lang.GameString("OK");   // the game's own "OK" text, in the game language
+```
+
+| 호출 | 반환 |
+|---|---|
+| `UiLanguage(&revision)` | 프로그램 코드로 된 프로그램 언어: `en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`. `revision`은 호스트가 언어를 로드할 때마다 바뀝니다. `PluginI18n.h`가 대신 읽습니다 |
+| `GameLanguage()` | `GameLanguageInfo`: `gameCode`(게임 자체의 코드: `en`, `fr`, `de`, `pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko-KR`, `ja-JP`), `csdName`(`English`, `Russian`, `Simplified Chinese`, ...: `FormatStatLocalized`의 `language` 인수, §8), `revision`(게임 언어가 바뀔 때만 바뀜), `known` |
+| `GameString(id, gameCode)` | `id`(`"OK"`, `"ItemPopupCorrupted"`, ...)에 대한 게임 자체의 UI 텍스트(ClientStrings)를 게임이 표시하는 그대로, `gameCode`의 언어로 반환합니다(`nullptr` = 현재 게임 언어); id나 언어를 알 수 없으면 `""` |
+| `GameDataRevision(group)` | 호스트가 실행 중에 설치하고 업데이트하는 게임 데이터의 세대: `PSDK_GAMEDATA_GROUP_RADAR_ICONS`(`Resources/radar/icons.png`)와 `PSDK_GAMEDATA_GROUP_DAT_SCHEMA`(`Resources/dat-schema/schema.min.json`). 값이 바뀌면 파일을 다시 읽고 그 파일로 만든 것을 다시 구성하세요. `0`은 아직 데이터가 없음(처음 실행할 때는 플러그인이 시작된 뒤에 파일이 도착할 수 있으니 계속 확인하세요) 또는 알 수 없는 그룹을 뜻합니다 |
+| `HostText(key)` | 프로그램 언어로 된 `plugin_kit_*` 키에 대한 호스트의 텍스트: `PluginUi.h`가 직접 그리는 레이블(다음 하위 섹션). 다른 키에는 `""` |
+| `IsSupported()` | 호스트가 프로그램 및 게임 언어, 키트 텍스트, 게임 데이터 리비전에 응답함 |
+
+규칙:
+
+- **게임 텍스트를 영어 리터럴과 비교하지 마세요.** 러시아어 클라이언트는 러시아어 이름과 버튼을 표시합니다. 언어에 따라 변하지 않는 것으로 식별하세요: 엔티티와 아이템 경로, id, 컨트롤 이름(`GetControlName`, §9), 또는 현재 언어의 게임 자체 텍스트(`GameString`). 아이템 가격은 읽은 이름이 아니라 아이템의 정체성으로 조회하세요(`LookupPriceByItem`, §14).
+- **오래된 호스트.** 이 호출들과 `LookupPriceByItem`(§14)은 `gamepad_get_status` 뒤에 `HostAbi`에 추가된 여섯 함수(desktop 371)를 사용합니다: `get_ui_language`, `get_game_language`, `get_host_text`, `get_game_data_revision`, `lookup_price_by_item`, `get_game_string`. 모든 SDK 호출은 호출하기 전에 호스트의 `size_bytes`가 해당 함수를 포함하는지와 포인터가 설정되어 있는지 확인하므로 오래된 호스트에서도 오류가 나지 않습니다: `UiLanguage`는 `"en"`을, `GameLanguage`는 `known == false`인 영어를, `GameString`과 `HostText`는 `""`를, `GameDataRevision`은 `0`을 반환합니다. 이런 호스트를 위해 영어 경로를 유지하세요. `min_host_version` 371은 필요하지 않습니다. 원시 ABI를 호출하는 코드도 같은 확인을 합니다: `size_bytes >= offsetof(HostAbi, <field>) + sizeof(<field>)`.
+- **스레드.** 모든 호출은 스레드 안전합니다. 게임 언어에서 데이터를 파생한다면 `GameLanguage().revision`이 바뀔 때 다시 만드세요.
+
+### 현지화 (`PluginI18n.h`)
+
+플러그인 자체의 텍스트는 `PluginSDK.h`가 포함하는 `PluginI18n.h`를 통해 프로그램 언어를 따릅니다. 프로그램 언어마다 평면 JSON 파일 하나를 DLL 옆에 두고, 사용자에게 보이는 모든 텍스트를 `I18n::Tr`로 그리세요.
+
+**파일.** `Plugins/<Name>/lang/`에는 프로그램 언어마다 파일이 하나씩, 모두 열 개 있습니다: `en.json`, `pt_BR.json`, `ru.json`, `th.json`, `de.json`, `fr.json`, `es.json`, `ja.json`, `ko.json`, `zh_TW.json`(번체 중국어). 각 파일은 값이 모두 문자열인 JSON 객체 하나이며, UTF-8(바이트 순서 표식은 허용)이고, 최대 1 MiB이며, 모든 파일의 키가 같아야 합니다:
+
+```json
+{
+  "settings_show_monsters": "Show monsters",
+  "status_found": "{count} items found"
+}
+```
+
+키는 텍스트가 나타나는 위치에 따라 snake_case로 이름 짓습니다(`settings_show_monsters`). `lang/`을 릴리스 zip에 DLL 옆에 함께 넣으세요(`Plugins/<Name>/lang/*.json`, §28).
+
+**내장 영어.** `en.json`은 DLL에 컴파일되어 들어가므로 영어는 파일에 의존하지 않습니다. `python tools/plugin_i18n/gen.py Plugins/<Name>`은 이를 `src/lang_en.generated.h`로 씁니다(플러그인에 `src/` 폴더가 없으면 프로젝트 옆의 `lang_en.generated.h`). 이 헤더는 `PluginSDK.h` 뒤에 한 `.cpp`에서 한 번만 포함하고, `en.json`이 바뀔 때마다 도구를 다시 실행하세요. 헤더에는 키 순으로 정렬된 선언 두 개가 들어 있습니다:
+
+```cpp
+inline constexpr PluginSDK::I18n::Entry kPluginLangEn[] = {
+    { "settings_show_monsters", "Show monsters" },
+    { "status_found", "{count} items found" },
+};
+inline const PluginSDK::I18n::EmbeddedEnglish g_pluginLangEn{ kPluginLangEn, std::size(kPluginLangEn) };
+```
+
+**텍스트 그리기.**
+
+```cpp
+using namespace PluginSDK;
+
+ImGui::TextUnformatted(I18n::Tr("status_ready"));                         // a text
+ImGui::Checkbox(I18n::TrId("settings_show_monsters"), &m_show);           // a label that is its ImGui id
+const std::string count = std::to_string(n);
+ImGui::TextUnformatted(I18n::TrF("status_found", { { "count", count } }).c_str());   // "{count} items found"
+// The kit's Check takes its own id, so its label takes Tr:
+PluginUi::Check(I18n::Tr("settings_show_monsters"), "showMonsters", &m_show, I18n::Tr("settings_show_monsters_tip"));
+```
+
+| 호출 | 반환 |
+|---|---|
+| `I18n::Tr(key)` | 프로그램 언어로 된 키의 텍스트: 그 언어의 파일, 없으면 내장 영어, 그것도 없으면 키 자체. 포인터는 언어를 전환한 뒤에도 DLL 수명 동안 유효합니다 |
+| `I18n::TrF(key, { { "name", value }, ... })` | `{name}` 자리 표시자를 채운 `Tr(key)`를 `std::string`으로. 텍스트가 쓰지 않는 이름의 인수는 무시되고, 인수가 없는 자리 표시자는 `{name}`으로 남습니다 |
+| `I18n::TrId(key)` | `"<text>###<key>"`: ImGui id가 언어에 따라 바뀌면 안 되는 위젯의 레이블 |
+| `I18n::Language()` | `Tr`이 제공하는 언어: 프로그램 코드, 또는 플러그인에 프로그램 언어의 파일이 없으면 `"en"` |
+| `I18n::Revision()` | 호스트가 프로그램 언어를 로드할 때마다 바뀌는 숫자: 바뀌면 `Tr`로 캐시한 것을 다시 만드세요 |
+
+규칙(아래의 번역 게이트가 파일을 검사합니다):
+
+- **바뀌지 않는 id.** 레이블이 곧 ImGui id인 모든 위젯은 `TrId`를 사용합니다: `Checkbox`, `Button`, `TreeNode`, `BeginTabItem`, `Selectable`, `CollapsingHeader`, `MenuItem`, `Combo`. id는 모든 언어에서 키 그대로이므로 열림/닫힘 상태, 선택된 탭, 저장된 레이아웃이 언어를 바꿔도 유지됩니다. 별도의 id를 받는 키트 헬퍼(`Check(label, id, ...)`, `Combo(id, value, items)`, `Disclosure(label, id)`)는 텍스트에 `Tr`을 사용합니다.
+- **printf 형식 금지.** 텍스트는 절대 형식 문자열이 아닙니다: 값에 `%d`나 `%s`를 쓰지 말고, 텍스트는 `Text`가 아니라 `TextUnformatted`에 전달하세요. 숫자는 코드에서 서식을 맞춘 뒤 이름 있는 자리 표시자(`{count}`)로 `TrF`에 전달하세요. 번역에서 자리 표시자의 위치는 옮길 수 있지만 이름은 같아야 합니다. 값에 `###`도 넣지 마세요: `TrId`가 id를 붙입니다.
+- **`static`에서 번역하지 마세요.** `Tr`로 초기화한 `static`은 처음의 언어를 영구히 유지합니다. 그리는 곳에서 `Tr`을 호출하거나, 캐시한 레이블 배열(콤보 항목, 열 머리글)을 `I18n::Revision()`이 바뀔 때 다시 만드세요.
+- **리터럴 키.** `Tr("settings_show_monsters")`처럼 쓰고, 실행 중에 만든 키는 절대 쓰지 마세요: 게이트가 소스에서 모든 `Tr`, `TrF`, `TrId` 키를 찾아 `en.json`에 있을 것을 요구합니다.
+- **더 긴 텍스트.** 번역은 영어보다 길어지는 경우가 많습니다. 고정 너비가 아니라 측정된 너비(`LabelColumn`, §27)로 배치하고, 독일어처럼 긴 언어에서 탭을 확인하세요.
+- **영어로 유지되는 것:** 로그 줄(`ctx()->Log`), 파일 이름, 설정 키, id. 게임 이름(아이템, 지역, 모드)은 번역할 대상이 아닙니다: 게임 자체의 텍스트를 표시하세요(이전 하위 섹션).
+
+**번역 게이트.** `python tools/plugin_i18n/gen.py --gate Plugins/<Name>`은 문제마다 한 줄씩 보고하며 다음의 경우 실패합니다: `lang/<code>.json`이 없는 프로그램 언어, `lang/`에 있는 불필요한 파일, SDK가 거부할 파일, 어떤 언어에서 빠졌거나 더 많은 키, 영어와 다른 `{name}` 집합, 값의 printf 변환이나 `###`, 소스의 `Tr` / `TrF` / `TrId` 키 중 `en.json`에 없는 것. `--check`는 더 이상 `en.json`과 일치하지 않는 내장 영어 헤더를 보고합니다. 공식 플러그인은 둘 다 통과해야만 게시됩니다.
+
+**언어가 플러그인에 전달되는 방법.** SDK는 호스트가 ImGui 컨텍스트를 바인딩할 때마다(`DrawUI`와 `DrawSettings` 전) 그리고 위 호출들에서 최대 250 ms마다 호스트에 프로그램 언어를 물어보므로, `Tr`은 여러분의 코드 없이도 언어 전환을 따릅니다. 어떤 언어의 파일은 플러그인이 그 언어를 처음 만났을 때 한 번 읽으며, 읽은 모든 테이블은 DLL 수명 동안 로드된 채로 유지됩니다(최대 열 개). SDK가 거부한 파일(문자열로 이루어진 평면 객체 하나가 아니거나 1 MiB보다 큰 것)은 POEFixer 로그에 한 번 기록되고, 그 언어에서는 플러그인이 영어로 유지됩니다. 어떤 언어에 빠진 키는 영어 텍스트로 표시됩니다. 모든 호출은 어느 스레드에서나 동작합니다.
+
+**오래된 호스트.** 371보다 오래되어 자신의 언어를 알려 줄 수 없는 호스트에서는 `Tr`이 영어를 반환하고 `Revision()`은 `0`으로 유지됩니다. 같은 DLL이 거기서 영어로 실행됩니다: 현지화에는 더 높은 `min_host_version`이 필요하지 않습니다.
+
+**키트 텍스트.** `PluginUi.h`는 몇 가지 레이블을 직접 그립니다: **Diagnostics**, `ConfirmPopup`의 기본 **Yes** / **Cancel**, 단축키 버튼의 "Press a key..." 안내, **Clear**와 그 툴팁, 그리고 `KeyName`의 마우스 버튼, 수정 키, **None**, "Key {code}". 이것들은 호스트에서 프로그램 언어로 제공되며(`ctx()->Lang.HostText`), 오래된 호스트에서는 영어입니다. 키보드 키 이름은 영어로 유지됩니다. 키트에 전달하는 텍스트만 번역하세요.
+
+**실제 예제.** [`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)은 이런 방식으로 현지화되어 있습니다: `lang/` 폴더에 열 개 언어가 모두 들어 있고, 탭의 모든 텍스트가 `Tr`, `TrF`, `TrId`를 거칩니다.
 
 ---
 
@@ -273,7 +371,7 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 
 ### 호스트 자동화 잠금 (`IsHostAutomationActive`)
 
-`IsHostAutomationActive()`는 호스트의 자동화 잠금이 유지되는 동안 `true`입니다: 호스트 자동화가 게임 입력을 제어하고 있으며, 그동안 호스트는 플러그인 인벤토리 스캔(`Inventory.Scan`)을 건너뜁니다. 자체 입력(클릭, 키)을 보내는 플러그인은 이 값이 `true`인 동안 아무것도 하지 말고 기다려야 합니다. desktop 365보다 오래된 호스트에서는 `HasHostAutomationFlag()`가 `false`이며, 이때 `IsHostAutomationActive()`는 항상 `false`를 반환합니다. 현재 이 잠금을 유지하는 것은 호스트의 제작 자동화입니다.
+`IsHostAutomationActive()`는 호스트 자동화가 게임 입력을 제어하는 동안 `true`입니다: 제작 자동화, 메모리 모드 거래와 Manual Buy, Auto-Stash 과정(이동, 보관, 보충), 거래 복구, 로비 자동 로그인이 여기에 해당합니다. 자체 입력(클릭, 키)을 보내는 플러그인은 이 값이 `true`인 동안 아무것도 하지 말고 기다려야 합니다. 제작 중에는 호스트가 플러그인 인벤토리 스캔(`Inventory.Scan`)도 건너뜁니다. desktop 365보다 오래된 호스트에서는 `HasHostAutomationFlag()`가 `false`이며, 이때 `IsHostAutomationActive()`는 항상 `false`를 반환합니다.
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
@@ -346,6 +444,7 @@ auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            /
 auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
 auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
 auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+auto mmods  = ctx()->Components.EnumerateMonsterMods(e.Components.OMP);        // std::vector<MonsterMod>
 ```
 
 편의용 헬퍼(원샷 — 내부적으로 `Read*`를 호출합니다):
@@ -362,6 +461,20 @@ bool  open   = ctx()->Components.IsChestOpened(e.Components.Chest);
 std::string name = ctx()->Components.GetPlayerName(e.Components.Player);
 float wx, wy, wz;
 if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
+```
+
+**스폰 시 몬스터 모드 감지** — `EnumerateMonsterMods`는 몬스터에 굴려진 모드를 `ObjectMagicProperties` 컴포넌트(`Components.OMP`)에서 직접 읽으므로, 관련 버프(예: `abyss_lightless_well_immune_XX`)가 적용되기 *전에*, 몬스터가 나타나는 즉시 식별할 수 있습니다. 반환되는 각 `MonsterMod`는 `Id` / `Name` / `Metadata`(Mods.dat의 열)와 `Hash16` / `Hash32`를 제공합니다:
+
+```cpp
+bool HasAmanamuMod(const PluginSDK::Entity& e) {
+    if (!e.Components.HasOMP()) return false;
+    for (const auto& mod : ctx()->Components.EnumerateMonsterMods(e.Components.OMP)) {
+        if (mod.Id == "MonsterAbyssLightlessFaction1") return true;   // 가장 안정적인 키
+        if (mod.Hash32 == 0xBFDA2A36) return true;
+        if (mod.Metadata == "Metadata/Monsters/MonsterMods/LeagueAbyss/LightlessWells") return true;
+    }
+    return false;
+}
 ```
 
 반환되는 모든 구조체에 `Valid` 플래그가 있어 예외 없이 "컴포넌트 주소가 0이었거나 / 읽기 실패" 상황을 처리할 수 있습니다. 이미 상위 구조체(`Life`, `Mods`, …)를 가지고 있다면 헬퍼를 다시 호출하지 말고 그 필드에 직접 접근하세요 — 헬퍼는 매번 컴포넌트를 다시 읽습니다.
@@ -575,7 +688,26 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-자주 쓰는 id: `1` 가방(`MainInventory1`, 12x5), `12` 플라스크 벨트, `13` 커서에 들린 아이템(`Cursor1`), `10002` 열려 있는 길드 보관함 탭(예약 id `PSDK_INVENTORY_ID_GUILD_STASH`). 내 보관함 탭은 해당 패널이 보이는 동안 추가 id로 나타납니다. 목록은 `Scan` 이후에만 갱신됩니다: 한두 프레임(≥ 60 ms) 뒤에 읽고, 호스트의 자동화 잠금이 유지되는 동안(`ctx()->Game.IsHostAutomationActive()`, §6)에는 플러그인 스캔을 건너뛴다는 점을 염두에 두세요.
+자주 쓰는 id: `1` 가방(`MainInventory1`, 12x5), `12` 플라스크 벨트, `13` 커서에 들린 아이템(`Cursor1`), `10002` 열려 있는 길드 보관함 탭(아래 참조). 내 보관함 탭은 해당 패널이 보이는 동안 추가 id로 나타납니다. 목록은 `Scan` 이후에만 갱신됩니다: 한두 프레임(≥ 60 ms) 뒤에 읽고, 호스트의 제작 자동화가 실행되는 동안(이때 `ctx()->Game.IsHostAutomationActive()`가 `true`가 됩니다, §6)에는 플러그인 스캔을 건너뛴다는 점을 염두에 두세요.
+
+### 길드 보관함 — 예약 id `10002`
+
+현재 열려 있는 **길드 보관함 탭**은 예약 id `PSDK_INVENTORY_ID_GUILD_STASH`(`10002`)로 합성된 별도의 인벤토리로 게시되며, `GetName()`은 `"GuildStash1"`을 반환합니다. 길드 탭은 게임 자체의 플레이어 인벤토리 목록에 존재하지 않으므로 이것이 길드 탭에 접근하는 유일한 방법이며, 입금하거나 출금하기 전에 길드 보관함과 플레이어의 내 보관함 탭을 구별하는 방법이기도 합니다.
+
+```cpp
+for (const auto& inv : ctx()->Inventory.GetAll()) {
+    if (PluginSDK::IsGuildStashInventory(inv)) {
+        // The OPEN guild tab: full grid + items, same layout as any other inventory.
+    }
+}
+```
+
+계약 세부 사항:
+
+- **하나의 id가 길드 보관함 전체를 포괄합니다.** 게임은 *선택된* 길드 탭만 실체화하므로, 탭을 전환하면 id `10002`가 새 탭의 그리드와 아이템으로 다시 게시되고, 패널을 닫으면 `GetAll()`/`Get()`에서 완전히 사라집니다.
+- 그리드 배치, 아이템별 화면 사각형(통화/결계석 같은 길드 특수 탭 포함), 그리고 모든 아이템별 헬퍼는 내 보관함 탭과 똑같이 작동합니다.
+- 길드 통화는 플레이어의 것이 아니므로 스냅샷의 통화 합계에서 의도적으로 **제외**됩니다.
+- 이는 데이터 수준의 계약입니다(ABI 변경 없음, SDK는 v6 유지). 길드 게시 기능이 없는 이전 호스트에서는 이 id가 나타나지 않을 뿐입니다. 숫자를 직접 코드에 넣기보다 `PluginSDK::IsGuildStashInventoryId(id)` / `"GuildStash"` 이름 접두사를 사용하세요.
 
 ### 아이템 모드: 두 API, 두 범위
 
@@ -621,7 +753,7 @@ std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 // 게임이 표시하는 방식으로 모드를 렌더링합니다 ("19% increased Monster Damage").
 for (const auto& m : im.ExplicitMods) {
     std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
-    if (!text.empty()) { /* `text`를 그립니다 */ }
+    if (!text.empty()) { /* draw `text` */ }
 }
 
 // 아이템 기본 방어 수치. EnergyShield는 게임 내 (계산된) 수치이며;
@@ -655,7 +787,55 @@ if (pending) {
 }
 ```
 
-언어: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese`(대소문자 무관), 또는 짧은 코드 `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""`, `"English"`는 `FormatStat`의 텍스트를 반환합니다. 호스트의 `.csd` 세트가 로드된 뒤 어떤 언어를 처음 요청하면, 그 언어를 백그라운드에서 1초보다 훨씬 짧은 시간 안에 파싱합니다. 그때까지 호출은 빈 문자열을 반환하고 `pending`을 설정합니다. 호스트는 이미 다운로드하는 `.csd` 파일에서 텍스트를 가져오며, 이 파일에는 모든 언어가 들어 있으므로 추가로 다운로드하는 것은 없습니다. 게임이 번역하지 않은 스탯은 게임 내와 마찬가지로 영어 텍스트를 유지합니다. `stat_descriptions.csd`를 읽을 수 없는 호스트는 모든 스탯을 영어로 반환합니다. 호스트는 클라이언트의 언어를 감지하지 않습니다: 필요한 언어를 전달하세요. 예를 들어 Highlight Items 라벨을 이미 인식하는 플러그인은 클라이언트가 어떤 언어를 쓰는지 알고 있습니다.
+언어: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese`(대소문자 무관), 또는 짧은 코드 `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""`, `"English"`는 `FormatStat`의 텍스트를 반환합니다. 호스트의 `.csd` 세트가 로드된 뒤 어떤 언어를 처음 요청하면, 그 언어를 백그라운드에서 1초보다 훨씬 짧은 시간 안에 파싱합니다. 그때까지 호출은 빈 문자열을 반환하고 `pending`을 설정합니다. 호스트는 이미 다운로드하는 `.csd` 파일에서 텍스트를 가져오며, 이 파일에는 모든 언어가 들어 있으므로 추가로 다운로드하는 것은 없습니다. 게임이 번역하지 않은 스탯은 게임 내와 마찬가지로 영어 텍스트를 유지합니다. `stat_descriptions.csd`를 읽을 수 없는 호스트는 모든 스탯을 영어로 반환합니다. desktop 371부터 클라이언트의 언어는 `ctx()->Lang.GameLanguage().csdName`입니다(§5, "프로그램 언어와 게임 언어"). 오래된 호스트는 이를 감지하지 않습니다: 필요한 언어를 전달하세요. 예를 들어 Highlight Items 라벨을 이미 인식하는 플러그인은 클라이언트가 어떤 언어를 쓰는지 알고 있습니다.
+
+### 플라스크 & 장신구
+
+`ctx()->Flasks`는 유틸리티 벨트(`Inventory[12]`)에 대한 편의 뷰입니다. 각 플라스크/장신구의 충전량, 활성 상태, 사용당 비용을 한데 묶어 제공하므로, Charges 컴포넌트와 플레이어의 Buffs, 인벤토리 그리드를 직접 이어 붙일 필요가 없습니다.
+
+```cpp
+// Life flask = slot 0, mana flask = slot 1.
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    ctx()->Log.Info((f->Name + " " +
+        std::to_string(f->ChargesCurrent) + "/" +
+        std::to_string(f->PerUseEffective) +
+        (f->Usable ? " [usable]" : " [empty]") +
+        (f->Active ? " [active]" : "")).c_str());
+}
+
+// Charms = slots 0..2.
+for (const auto& c : ctx()->Flasks.AllCharms()) {
+    if (!c.Valid) continue;            // empty belt slot
+    // c.Name, c.ChargesCurrent, c.Active, ...
+}
+```
+
+`GetFlask(slot)` / `GetCharm(slot)`는 범위를 벗어났거나 게임 안이 아닐 때 `std::nullopt`를 반환하며, 장착되었지만 비어 있는 슬롯은 `Valid == false`인 값을 반환합니다. `AllFlasks()` / `AllCharms()`는 빈 슬롯을 포함해 항상 `FlaskSlotCount()` / `CharmSlotCount()`개(POE2에서는 2 / 3)의 항목을 반환하므로 벨트 위치로 인덱싱할 수 있습니다.
+
+| `Flask` 필드 | 의미 |
+|---|---|
+| `ChargesCurrent`  | 현재 저장된 충전량 |
+| `PerUseBase`      | 한 번 사용할 때 드는 충전량 (원시 값) |
+| `PerUseEffective` | 플라스크 자체의 "충전 사용량 증가" 모드를 적용한 뒤의 `PerUseBase` |
+| `Usable`          | `PerUseBase > 0 && ChargesCurrent >= PerUseEffective` |
+| `Active`          | 플라스크의 버프가 현재 활성 상태 (플레이어의 Buffs 기준) |
+| `IsLife` / `IsMana` | 플라스크 종류 (둘 다 false = 향후의 유틸리티 플라스크) |
+| `Name` / `BaseType` / `Path` | 표시 이름 (고유 이름 → 기본 타입 순으로 폴백), 기본 타입, 메타데이터 경로 |
+| `EntityAddress`   | 아이템 엔티티 — 모드 목록을 보려면 `ReadItemMods`에 전달 |
+| `ModCount`        | 아이템이 가진 모드 수에 대한 힌트 |
+
+`Charm`은 `PerUseEffective`, `Usable`, `IsLife`, `IsMana`를 제외하고 같은 필드를 가집니다.
+
+**모드 목록 읽기.** 플라스크/장신구 모드는 인라인으로 들어 있지 않으며 `ModCount`는 힌트일 뿐입니다. 실제 접사를 보려면 앞 하위 절의 인벤토리 모드 리더에 `EntityAddress`를 전달하세요.
+
+```cpp
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    PluginSDK::ItemMods mods = ctx()->Inventory.ReadItemMods(f->EntityAddress);
+    for (const auto& m : mods.ExplicitMods) { /* m.AffixName, m.StatKey, m.Value0 */ }
+}
+```
+
+**제한 사항.** `PerUseEffective`는 플라스크 *자체*의 "충전 사용량 증가" 모드만 적용합니다. 플레이어 전체 패시브 스탯 `flask_charges_used_positive_percentage`는 아직 반영되지 않았으므로, 패시브가 충전 사용량을 늘리는 경우 `PerUseEffective`가 실제보다 적게 계산될 수 있습니다. `ChargesCurrent`, `Active`, 모드 목록은 정확합니다.
 
 ---
 
@@ -1103,7 +1283,7 @@ void DrawUI() override {
 
 ### 컨트롤러 출력 (`ctx()->Gamepad`)
 
-플러그인은 호스트의 AutoPot과 Hotkeys처럼 게임 자체 컨트롤러의 버튼을 누를 수 있습니다(desktop 366+). 호스트는 게임이 선택한 컨트롤러(XInput)에서 플레이어가 누르는 입력에 그 누름을 더합니다. 가상 컨트롤러나 드라이버는 설치하지 않으며, 누름은 게임이 컨트롤러 모드이고 게임 자체 창이 앞에 있는 동안에만 게임에 전달됩니다.
+플러그인은 호스트의 AutoPot과 Hotkeys처럼 게임 자체 컨트롤러의 버튼을 누를 수 있습니다(desktop 366+). 호스트는 게임이 선택한 컨트롤러(XInput 또는 지원되는 네이티브 입력)에서 플레이어가 누르는 입력에 그 누름을 더합니다. 가상 컨트롤러나 드라이버는 설치하지 않으며, 누름은 게임이 컨트롤러 모드이고 게임 자체 창이 앞에 있는 동안에만 게임에 전달됩니다.
 
 ```cpp
 void OnEnable(bool) override {
@@ -1137,7 +1317,9 @@ void OnDisable() override {
 - **호스트 자동화 중에는 누를 수 없습니다.** 호스트 자동화가 게임 입력을 제어하는 동안(`ctx()->Game.IsHostAutomationActive()`) `Pulse`는 `HostAutomation`을 반환하며, 자동화가 시작될 때 이 플러그인이 아직 누르고 있던 누름은 놓아집니다.
 - **스레드.** 모든 호출은 스레드 안전합니다. `Pulse`와 `Cancel`은 자체 워커 스레드에서 호출하고, `DrawUI`에서는 절대 호출하지 마세요.
 - **게임의 입력 모드.** `GetState().ControllerUi`는 게임이 컨트롤러 UI를 표시하는 동안 `1`, 마우스와 키보드 UI에서는 `0`, 게임 밖에서는 `-1`입니다. 마우스와 키보드 모드에서는 상태가 `KeyboardMode`이며 누름이 거부됩니다: 그때는 자체 키와 클릭을 보내세요.
-- **상태 값**: `Idle`(출력을 요청하는 것이 없음), `WaitingForGame`, `NoController`(게임에 선택된 컨트롤러가 없음), `KeyboardMode`, `Ready`(지금 누름이 게임에 전달될 수 있음), `NotInFront`(POEFixer 자체 메뉴 창을 포함해 다른 창에 포커스가 있음: 누름이 거부됨), `UnsupportedBuild`, `Busy`(다른 POEFixer가 게임의 컨트롤러 출력을 소유함), `Error`(저절로 복구됨), `UnsupportedController`(선택된 컨트롤러가 XInput이 아님), `ForeignHook`(다른 도구가 컨트롤러 입력을 변경함), `IncompatibleBridge`(게임을 다시 시작하세요), `Unsupported`(366보다 오래된 호스트). `GetState().Port`는 `Ready` 또는 `NotInFront`인 동안 게임이 읽는 XInput 사용자 인덱스이며, 그 외에는 `-1`입니다. `ctx()->Game.IsForeground()`는 POEFixer 자체 창도 게임으로 간주합니다. 컨트롤러 누름에는 `GetState().Ready()`를 기준으로 하세요.
+- **상태 값**: `Idle`(출력을 요청하는 것이 없음), `WaitingForGame`, `NoController`(게임에 선택된 컨트롤러가 없음), `KeyboardMode`, `Ready`(지금 누름이 게임에 전달될 수 있음), `NotInFront`(POEFixer 자체 메뉴 창을 포함해 다른 창에 포커스가 있음: 누름이 거부됨), `UnsupportedBuild`, `Busy`(다른 POEFixer가 게임의 컨트롤러 출력을 소유함), `Error`(저절로 복구됨), `UnsupportedController`(선택된 컨트롤러가 지원되지 않음), `ForeignHook`(다른 도구가 컨트롤러 입력을 변경함), `IncompatibleBridge`(게임을 다시 시작하세요), `Unsupported`(366보다 오래된 호스트). `GetState().Port`는 `Ready` 또는 `NotInFront`인 동안 게임이 읽는 XInput 사용자 인덱스이며, 그 외에는 `-1`입니다. `ctx()->Game.IsForeground()`는 POEFixer 자체 창도 게임으로 간주합니다. 컨트롤러 누름에는 `GetState().Ready()`를 기준으로 하세요.
+
+네이티브 컨트롤러에는 XInput 인덱스가 없으므로 출력이 준비되어도 `GetState().Port`는 `-1`입니다. 준비 여부는 `Port`가 아니라 `GetState().Ready()` 또는 `Status`로 확인하세요. 네이티브 지원 여부는 호스트와 게임 버전에 따라 달라집니다.
 - **버튼**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS`(스틱 클릭), `LT`, `RT`(트리거, 끝까지 누름). Guide 버튼은 보낼 수 없으며 스틱은 절대 움직이지 않습니다.
 - 366보다 오래된 호스트에서는 `IsSupported()`가 false이고, `RequestOutput`은 false를 반환하며, `Pulse`는 `Unsupported`를 반환하고, `GetState().Status`는 `Unsupported`입니다. 누르는 플러그인에는 `min_host_version` 366이 필요합니다(`tools/plugin_publish/plugins.json`).
 
@@ -1171,6 +1353,30 @@ if (p.found) {
 | `divine`   | `float`       | Divine Orb 기준 동일 가격 |
 | `exalt`    | `float`       | Exalted Orb 기준 동일 가격 |
 | `category` | `std::string` | 매칭된 poe2scout 카테고리 (currency / fragments / runes / … / 고유 카테고리) |
+
+### 아이템 조회 (`LookupPriceByItem`)
+
+`LookupPrice`는 이름을 매칭하므로 그 답은 전달하는 이름에 따라 달라집니다: 영어 이름은 항상 동작하지만, 게임에서 읽은 이름은 게임 언어로 제공됩니다(§8). `LookupPriceByItem`(desktop 371+)은 아이템 자체를 정체성(희귀도, 고유 이름, 기본 아이템 경로)으로 조회하므로 모든 게임 언어에서 같은 가격을 반환합니다. 미확인 고유 아이템은 아트를 기준으로 가격이 책정됩니다.
+
+```cpp
+for (const PluginSDK::InventoryItem& item : ctx()->Inventory.GetItems(1)) {   // backpack
+    PluginSDK::PriceResult p;
+    std::string english;
+    if (ctx()->Prices.CanLookupByItem())
+        p = ctx()->Prices.LookupPriceByItem(item.Address, &english);   // english: "Chaos Orb", ...
+    else
+        p = ctx()->Prices.LookupPrice(item.UniqueName.empty() ? item.BaseTypeName : item.UniqueName);   // older host
+    if (p.found) {
+        // p.chaos, p.divine, p.exalt, p.category as with LookupPrice
+    }
+}
+```
+
+- `item`은 아이템 엔티티 주소입니다: 인벤토리 아이템의 `Address`, 또는 바닥에 있는 WorldItem 엔티티의 `Address`(호스트가 그 안의 아이템을 읽습니다).
+- `englishName`(선택)은 가격을 조회할 때 쓴 영어 이름을 받으며, 아이템에 가격이 없을 때도 받습니다. 직접 만든 영어 아이템 목록과 맞춰 보거나, 게임 언어에 따라 바뀌지 않는 캐시 키로 사용하세요.
+- 호출할 때마다 호출한 스레드에서 게임 메모리로부터 아이템을 다시 읽습니다. 매 프레임 호출하지 말고 아이템마다 한 번 호출한 뒤 영어 이름을 엔티티 id별로 캐시하세요.
+- 영어 이름과 함께 `found == false`: 아이템은 알려져 있지만 가격이 없습니다. `""`와 함께 `found == false`: 아이템을 읽을 수 없었습니다(예: 더 이상 그곳에 없음).
+- 371보다 오래된 호스트에서는 `CanLookupByItem()`이 `false`이고 `LookupPriceByItem`은 `found == false`와 `""`로 답합니다: 거기서는 이름으로 가격을 조회하세요.
 
 ### 환율 및 로드 상태
 
@@ -1289,7 +1495,7 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 
 ## 18. 설정 영구 저장
 
-규칙: `<plugin directory>/config/settings.json`. `Directory()`는 플러그인 폴더의 절대 UTF-8 경로를 반환합니다.
+규칙: `<plugin directory>/config/settings.json`. `Directory()`는 플러그인 폴더의 절대 UTF-8 경로를 반환합니다. 파일 작업에는 `DirectoryPath()`(UTF-8 안전한 `std::filesystem::path` — §3 참고)를 사용하세요.
 
 사소한 설정의 경우, 직접 작성한 JSON writer가 잘 작동하며 DLL을 자체 완결적으로 유지합니다. 작동 예시는 `Plugins/Radar/src/RadarSettings.h`를 참고하세요. 스켈레톤:
 
@@ -1298,9 +1504,8 @@ struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::string& directory) const {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Save(const std::filesystem::path& dir) const {
+        std::filesystem::path p = dir / "config" / "settings.json";
         std::error_code ec;
         std::filesystem::create_directories(p.parent_path(), ec);
         std::ofstream out(p);
@@ -1311,17 +1516,16 @@ struct MySettings {
         out << "}\n";
     }
 
-    void Load(const std::string& directory) {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Load(const std::filesystem::path& dir) {
+        std::filesystem::path p = dir / "config" / "settings.json";
         if (!std::filesystem::exists(p)) return;
         // ... parse ...
     }
 };
 
-// In your plugin:
-void OnEnable(bool) override   { m_settings.Load(Directory()); }
-void SaveSettings() override   { m_settings.Save(Directory()); }
+// 플러그인 안에서 — Directory()가 아니라 DirectoryPath()(UTF-8 안전한 fs::path)를 전달하세요:
+void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
+void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
 ```
 
 구조화된 데이터(중첩 객체, 배열)의 경우 플러그인 폴더에 실제 JSON 라이브러리를 벤더링하세요. 호스트는 선택을 강제하지 않습니다.
@@ -1424,7 +1628,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetAreaId()` | `std::string` | 현재 존의 원시 WorldArea id(Sekhemas 층 번호를 담고 있음) |
 | `GetHiveblood(out)` | `bool` | Genesis 트리(Hiveblood) 리소스 → `out`; 구버전 호스트 / 게임 밖에서는 `false` |
 | `GetAreaMods()` | `std::vector<AreaMod>` | 현재 맵의 지역 정보 패널 줄, `{statRowIndex, value, text, statId}`; `statId`로 매칭 (Stats.dat Id, 구버전 호스트에서는 빈 값); §6 참고 |
-| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | 호스트의 자동화 잠금이 유지됨: 자체 입력을 멈추세요(desktop 365+); §6 참고 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | 호스트 자동화가 게임 입력을 제어함: 자체 입력을 멈추세요(desktop 365+); §6 참고 |
 | `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | 지역의 보관함 및 길드 보관함 오브젝트, rank 2 먼저; `EntityScan::StashObjects` 필요; §6 참고 |
 | `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | 열려 있는 내 / 길드 보관함 패널의 탭: 이름, 사각형, 선택된 탭; §6 참고 |
 
@@ -1449,6 +1653,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 단 하나의 스킬에 대해 평가된 스탯 세트 (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat 행 + 1) — 세트 0은 현재 컨텍스트이며 스킬 패널 DPS (692, ×100)를 포함; §7 참고 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | 아이템 + 버프에서 비롯된 스탯 |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods` 컴포넌트로부터 도달 가능한 모드 |
+| `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | `ObjectMagicProperties` 컴포넌트(`Components.OMP`)의 몬스터 모드 — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; 어떤 버프보다 먼저 스폰 시점에 감지 |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | `VisibleServerGroundEffect` 엔티티에서 지면 효과 유형 + 반경 — 엔티티 주소를 전달; `TypeId`로 매칭 (`ShockedGround`/`IgnitedGround`/…). 하나의 엔티티 경로를 공유하는 효과들을 구분함 |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | 편의용 퍼센트(%) 헬퍼 |
 | `IsAlive(addr)` | `bool` | `Health`가 0보다 큼 |
@@ -1569,6 +1774,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | 메서드 | 반환 | 목적 |
 |---|---|---|
 | `LookupPrice(name)` | `PriceResult` | 표시 이름으로 호스트 측 가격 퍼지 조회 (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `LookupPriceByItem(item, &englishName)` | `PriceResult` | 아이템 정체성(희귀도, 고유 이름, 기본 경로)으로 조회한 가격으로 모든 게임 언어에서 같음; `englishName`(선택)은 조회에 쓴 영어 이름을 받음; 371보다 오래된 호스트에서는 `found == false`와 `""`; §14 참고 |
+| `CanLookupByItem()` | `bool` | 호스트가 아이템을 정체성으로 가격 책정함 (desktop 371+) |
 | `GetRates()` | `PriceRates` | 신성한 / 고귀한 → 카오스 변환율 |
 | `GetStatus()` | `PriceStatus` | `loaded` 게이트 + 카테고리별 카운트 (`catsOk` / `catsPending` / `catsFailed`) |
 
@@ -1611,6 +1818,18 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
 
 요청은 플러그인별로 적용되며 Disable/Unload 시 삭제됩니다. 규칙은 섹션 13("컨트롤러 출력")을 참고하세요.
+
+### LanguageService
+| 메서드 | 반환 | 목적 |
+|---|---|---|
+| `IsSupported()` | `bool` | 호스트가 프로그램 및 게임 언어, 키트 텍스트, 게임 데이터 리비전에 응답함 (desktop 371+) |
+| `UiLanguage(&revision)` | `std::string` | 프로그램 코드로 된 프로그램 언어(`en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`); `revision`(선택)은 호스트가 언어를 로드할 때마다 바뀜; 오래된 호스트에서는 `"en"`과 `0` |
+| `GameLanguage()` | `GameLanguageInfo` | 게임 클라이언트의 언어: `gameCode`(`en`, `ru`, `pt-BR`, `zh-TW`, `ko-KR`, ...), `csdName`(`English`, `Russian`, ...: `FormatStatLocalized`의 language 인수), `revision`(바뀔 때만 바뀜), `known`(오래된 호스트에서는 `false`와 영어) |
+| `GameString(id, gameCode = nullptr)` | `std::string` | 게임 언어(`nullptr` = 현재 언어)로 된 `id`에 대한 게임 자체의 UI 텍스트(ClientStrings); 알 수 없거나 오래된 호스트에서는 `""` |
+| `GameDataRevision(group)` | `uint64_t` | 설치된 게임 데이터 그룹의 세대(`PSDK_GAMEDATA_GROUP_RADAR_ICONS`, `PSDK_GAMEDATA_GROUP_DAT_SCHEMA`): 바뀌면 그로부터 파생한 것을 다시 로드하세요; `0` = 아직 데이터 없음, 알 수 없는 그룹 또는 오래된 호스트 |
+| `HostText(key)` | `std::string` | 프로그램 언어로 된 `plugin_kit_*` 키에 대한 호스트의 텍스트(`PluginUi.h`가 직접 그리는 레이블); 다른 키이거나 오래된 호스트에서는 `""` |
+
+플러그인 자체의 텍스트는 `PluginSDK::I18n::Tr` / `TrF` / `TrId` / `Language()` / `Revision()`(`PluginI18n.h`)을 거칩니다. 섹션 5("프로그램 언어와 게임 언어", "현지화")를 참고하세요.
 
 ---
 
@@ -1703,7 +1922,7 @@ POEFIXER_PLUGIN_INFO(
 
 ## 27. 플러그인 UI 키트 (`PluginUi.h`)
 
-`POEFixer/plugin_sdk/PluginUi.h`는 플러그인 설정에 POEFixer 자체 탭(Health Bars, Atlas)과 같은 모양을 제공합니다. 헤더 하나로 되어 있고 `imgui.h`에만 의존합니다. 색상은 호스트가 사용자 테마로 채우는 현재 ImGui 스타일에서 가져오므로, 플러그인은 테마 이름을 몰라도 모든 테마를 따릅니다. 플러그인은 현지화되지 않으므로 직접 텍스트를 넘기세요.
+`POEFixer/plugin_sdk/PluginUi.h`는 플러그인 설정에 POEFixer 자체 탭(Health Bars, Atlas)과 같은 모양을 제공합니다. 헤더 하나로 되어 있고 `imgui.h`와 `PluginI18n.h`에만 의존합니다. 색상은 호스트가 사용자 테마로 채우는 현재 ImGui 스타일에서 가져오므로, 플러그인은 테마 이름을 몰라도 모든 테마를 따릅니다. 플러그인 자체의 텍스트는 `I18n::Tr`로 전달하세요(§5, "현지화"). 키트 자체의 몇몇 레이블은 이미 프로그램 언어를 따릅니다.
 
 | 도우미 | 제공하는 것 |
 |---|---|
@@ -1786,30 +2005,21 @@ POEFixer는 시작할 때와 플레이어가 고른 간격마다 카탈로그와
 
 ---
 
-## Inventory snapshots (SDK v6, 2026-09-13)
+## 인벤토리 스냅샷 (SDK v6, 2026-09-13)
 
-`ctx()->Inventory.ReadSnapshot(inventoryId)` returns one coherent
-`PluginSDK::InventorySnapshot`:
+`ctx()->Inventory.ReadSnapshot(inventoryId)`는 일관된 하나의 `PluginSDK::InventorySnapshot`을 반환합니다.
 
-| Field | Meaning |
-| --- | --- |
-| `Supported` | The host provides this optional SDK v6 callback. |
-| `Ready` | The requested inventory has a real item scan belonging to the retained publication's current area. |
-| `ScanStamp` | Opaque token identifying that inventory's completed scan; zero when unavailable. Compare equality only. |
-| `AreaChangeCounter` | Area token of that retained publication; compare with the game snapshot used by your consumer. |
-| `Value` | Inventory metadata and owned item/string copies from the same publication; empty when not ready. |
+| 필드 | 의미 |
+|---|---|
+| `Supported` | 호스트가 이 선택적 SDK v6 콜백을 제공합니다. |
+| `Ready` | 요청한 인벤토리에, 보관 중인 게시본의 현재 지역에 속하는 실제 아이템 스캔이 있습니다. |
+| `ScanStamp` | 해당 인벤토리의 완료된 스캔을 식별하는 불투명 토큰이며, 사용할 수 없으면 0입니다. 동등성만 비교하세요. |
+| `AreaChangeCounter` | 보관 중인 게시본의 지역 토큰입니다. 소비 측에서 사용하는 게임 스냅샷과 비교하세요. |
+| `Value` | 같은 게시본에서 가져온 인벤토리 메타데이터와 소유권이 있는 아이템/문자열 사본입니다. 준비되지 않았으면 비어 있습니다. |
 
-A ready result with `Value.Items.empty()` proves an empty inventory. An unread,
-missing, detached, stale-area, or incomplete result has `Ready == false`; do
-not treat it as empty. The call reads a cache: `Scan(id)` remains an asynchronous
-request, and repeated reads of the same completed scan return the same
-`ScanStamp`. Consumers requiring two agreeing scans must wait for two different
-nonzero stamps. Do not interpret the stamp as a clock or apply an age conversion.
+`Value.Items.empty()`인 준비된(`Ready`) 결과는 인벤토리가 비어 있음을 증명합니다. 읽지 않았거나, 없거나, 게임에서 분리되었거나, 지역이 오래되었거나, 불완전한 결과는 `Ready == false`이며, 이를 빈 인벤토리로 취급하지 마세요. 이 호출은 캐시를 읽습니다. `Scan(id)`는 계속 비동기 요청이며, 완료된 같은 스캔을 반복해서 읽으면 같은 `ScanStamp`가 반환됩니다. 서로 일치하는 스캔 두 번이 필요한 소비 측은 서로 다른 0이 아닌 스탬프 두 개를 기다려야 합니다. 스탬프를 시계로 해석하거나 경과 시간으로 환산하지 마세요.
 
-The inventory publication can be newer than a separately acquired game snapshot.
-Before attributing a scan to a map or session, require its `AreaChangeCounter` to
-match that game snapshot. Reject a mismatch without consuming its `ScanStamp`.
-This check also applies to session-reset peeks performed before the next game frame.
+인벤토리 게시본은 별도로 얻은 게임 스냅샷보다 더 최신일 수 있습니다. 스캔을 특정 맵이나 세션에 귀속시키기 전에 그 `AreaChangeCounter`가 해당 게임 스냅샷과 일치하는지 확인하세요. 일치하지 않으면 `ScanStamp`를 소비하지 말고 거부하세요. 이 확인은 다음 게임 프레임 전에 수행하는 세션 초기화용 peek에도 똑같이 적용됩니다.
 
 ```cpp
 const auto frame = ctx()->Game.GetSnapshot();
@@ -1827,11 +2037,7 @@ for (const auto& item : snapshot.Value.Items) {
 }
 ```
 
-The ABI adds only `HostAbi::read_inventory_snapshot` at the tail; the SDK checks
-the complete `size_bytes` extent before reading its pointer. SDK version remains
-6. `InventoryAbi`, `InventoryServiceAbi`, and existing `Get`, `GetAll`,
-`GetItems`, and `Scan` behavior remain unchanged. No caller should combine a
-separate readiness check with legacy enumeration to reconstruct this guarantee.
+ABI는 끝에 `HostAbi::read_inventory_snapshot`만 추가하며, SDK는 그 포인터를 읽기 전에 전체 `size_bytes` 범위를 확인합니다. SDK 버전은 6으로 유지됩니다. `InventoryAbi`, `InventoryServiceAbi`와 기존 `Get`, `GetAll`, `GetItems`, `Scan`의 동작은 변경되지 않습니다. 어떤 호출자도 별도의 준비 상태 확인과 레거시 열거를 조합해 이 보장을 재구성해서는 안 됩니다.
 
 
 ---

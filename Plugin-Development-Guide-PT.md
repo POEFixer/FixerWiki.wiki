@@ -104,6 +104,8 @@ Plugins/YourPlugin/
 
 `Directory()` retorna um caminho absoluto em UTF-8 enraizado no diretório do EXE do host — não acrescente o caminho do EXE você mesmo. A string do diretório é mantida por valor dentro de `PluginSDK::Plugin`, então ela sobrevive a realocações de containers do host e ciclos de recarregamento sem preocupações de tempo de vida.
 
+Para operações no sistema de arquivos, prefira **`DirectoryPath()`** a `Directory()`. `DirectoryPath()` retorna um `std::filesystem::path` construído por uma conversão explícita de UTF-8 para wide. Passar a string bruta de `Directory()` para `std::filesystem::path` ou `std::ifstream` deixa a página de código ANSI do sistema reinterpretar os bytes, então um host instalado em uma pasta de usuário com caracteres cirílicos/CJK produz um caminho corrompido e as suas escritas de configuração caem fora da pasta do plugin. Use `Directory()` para exibição e logging; use `DirectoryPath()` sempre que montar um caminho ou abrir um arquivo.
+
 Todo plugin inclui `POEFixer/imgui/imgui.h` antes de `POEFIXER_PLUGIN_INFO`, que registra a versão dele. O SDK traz o Dear ImGui **1.93.0** em `POEFixer/imgui/`; compile exatamente essa cópia, nunca outra cópia ou versão do ImGui, porque o host recusa um plugin compilado com outra versão do ImGui (§26). Para desenhar, adicione também estes arquivos ao `<ClCompile>` (o host também os linka, mas o ImGui do lado do plugin é por DLL):
 
 ```
@@ -144,7 +146,7 @@ Antes de `CreatePlugin`, o host lê o bloco de informações do plugin (§26) e 
 
 ## 5. O Context
 
-`ctx()` retorna `const PluginSDK::Context*`, um agregado de 17 serviços:
+`ctx()` retorna `const PluginSDK::Context*`, um agregado de 18 serviços:
 
 ```cpp
 struct Context {
@@ -165,6 +167,7 @@ struct Context {
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
+    LanguageService   Lang;         // program and game language, kit texts, game-data revisions (desktop 371+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -191,8 +194,103 @@ Em resumo — para que serve cada serviço:
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — dados ao vivo do painel do atlas de endgame |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / leituras de flags de sala — dados do mapa de andar do Trial of the Sekhemas |
 | `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — pressionar botões no controle que o jogo lê (desktop 366+, §13) |
+| `LanguageService`   | `UiLanguage` / `GameLanguage` / `GameString` / `GameDataRevision` — o idioma do programa e o do jogo (desktop 371+, abaixo) |
 
 `ctx()` é válido a partir do momento em que o host chama `OnEnable` até `OnDisable` retornar. Não armazene `ctx()` em cache através de hot-reloads ou limites de descarregamento de DLL.
+
+### Idioma do programa e do jogo (`ctx()->Lang`)
+
+O POEFixer trabalha com dois idiomas (desktop 371+), e um plugin segue cada um deles onde ele se aplica:
+
+- O **idioma do programa** (**Configuração → Configurações → Idioma**) é o idioma dos menus do POEFixer. Os textos do seu próprio plugin (rótulos, tooltips, mensagens) o acompanham, e o `PluginI18n.h` faz isso por você (próxima subseção).
+- O **idioma do jogo** (**Idioma do jogo** na mesma página; detectado a partir do jogo, a menos que o jogador escolha um) é o idioma em que o cliente do Path of Exile 2 roda. O texto do jogo que você exibe ou compara (nomes de itens, linhas de mods, textos lidos da árvore de UI) está nesse idioma. Ele pode diferir do idioma do programa: um jogador pode usar o POEFixer em inglês e o jogo em russo.
+
+```cpp
+const PluginSDK::GameLanguageInfo game = ctx()->Lang.GameLanguage();
+// game.gameCode "ru", game.csdName "Russian"; English with game.known == false on an older host
+std::string line = ctx()->Inventory.FormatStatLocalized(statKey, value, 0.0f, game.csdName.c_str());
+std::string ok   = ctx()->Lang.GameString("OK");   // the game's own "OK" text, in the game language
+```
+
+| Chamada | Retorna |
+|---|---|
+| `UiLanguage(&revision)` | O idioma do programa como código do programa: `en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`. `revision` muda toda vez que o host carrega um idioma. O `PluginI18n.h` o lê por você |
+| `GameLanguage()` | `GameLanguageInfo`: `gameCode` (o código do próprio jogo: `en`, `fr`, `de`, `pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko-KR`, `ja-JP`), `csdName` (`English`, `Russian`, `Simplified Chinese`, ...: o argumento `language` de `FormatStatLocalized`, §8), `revision` (muda apenas quando o idioma do jogo muda) e `known` |
+| `GameString(id, gameCode)` | O texto de UI do próprio jogo (ClientStrings) para `id` (`"OK"`, `"ItemPopupCorrupted"`, ...) como o jogo o exibe, no idioma de `gameCode` (`nullptr` = o idioma atual do jogo); `""` quando o id ou o idioma é desconhecido |
+| `GameDataRevision(group)` | A geração dos dados do jogo que o host instala e atualiza enquanto roda: `PSDK_GAMEDATA_GROUP_RADAR_ICONS` (`Resources/radar/icons.png`) e `PSDK_GAMEDATA_GROUP_DAT_SCHEMA` (`Resources/dat-schema/schema.min.json`). Quando muda, leia o arquivo de novo e reconstrua o que você criou a partir dele. `0` significa ainda sem dados (na primeira execução o arquivo pode chegar depois que o seu plugin iniciou: continue verificando) ou um grupo desconhecido |
+| `HostText(key)` | O texto do host para uma chave `plugin_kit_*` no idioma do programa: os rótulos que o `PluginUi.h` desenha por conta própria (próxima subseção). `""` para qualquer outra chave |
+| `IsSupported()` | O host responde o idioma do programa e do jogo, os textos do kit e as revisões dos dados do jogo |
+
+Regras:
+
+- **Nunca compare texto do jogo com um literal em inglês.** Um cliente em russo mostra nomes e botões em russo. Reconheça as coisas pelo que não muda com o idioma: caminhos de entidades e de itens, ids, nomes de controle (`GetControlName`, §9) ou o próprio texto do jogo no idioma atual (`GameString`). Precifique os itens pela identidade deles (`LookupPriceByItem`, §14), não pelo nome que você lê.
+- **Hosts mais antigos.** Essas chamadas e `LookupPriceByItem` (§14) usam as seis funções acrescentadas ao `HostAbi` depois de `gamepad_get_status` (desktop 371): `get_ui_language`, `get_game_language`, `get_host_text`, `get_game_data_revision`, `lookup_price_by_item` e `get_game_string`. Toda chamada do SDK verifica se o `size_bytes` do host cobre a função e se o ponteiro está definido antes de chamá-la, então nada causa falha em um host mais antigo: `UiLanguage` responde `"en"`, `GameLanguage` inglês com `known == false`, `GameString` e `HostText` `""`, `GameDataRevision` `0`. Mantenha um caminho em inglês para esses hosts; você não precisa de `min_host_version` 371. O código que chama a ABI bruta faz a mesma verificação: `size_bytes >= offsetof(HostAbi, <field>) + sizeof(<field>)`.
+- **Threads.** Toda chamada é segura de qualquer thread. Se você deriva dados do idioma do jogo, reconstrua-os quando `GameLanguage().revision` mudar.
+
+### Localização (`PluginI18n.h`)
+
+Os textos do seu próprio plugin acompanham o idioma do programa por meio do `PluginI18n.h`, que o `PluginSDK.h` inclui. Mantenha um arquivo JSON plano por idioma do programa ao lado da sua DLL e desenhe todo texto visível ao usuário com `I18n::Tr`.
+
+**Arquivos.** `Plugins/<Name>/lang/` contém um arquivo por idioma do programa, dez no total: `en.json`, `pt_BR.json`, `ru.json`, `th.json`, `de.json`, `fr.json`, `es.json`, `ja.json`, `ko.json` e `zh_TW.json` (chinês tradicional). Cada arquivo é um único objeto JSON cujos valores são todos strings, em UTF-8 (uma marca de ordem de bytes é tolerada), com no máximo 1 MiB, e com as mesmas chaves em todos os arquivos:
+
+```json
+{
+  "settings_show_monsters": "Show monsters",
+  "status_found": "{count} items found"
+}
+```
+
+Nomeie as chaves em snake_case conforme o lugar onde o texto aparece (`settings_show_monsters`). Inclua `lang/` no seu zip de lançamento, ao lado da DLL (`Plugins/<Name>/lang/*.json`, §28).
+
+**O inglês embutido.** O `en.json` é compilado dentro da DLL, então o inglês nunca depende de um arquivo. `python tools/plugin_i18n/gen.py Plugins/<Name>` o grava como `src/lang_en.generated.h` (como `lang_en.generated.h` ao lado do projeto quando o plugin não tem pasta `src/`). Inclua esse header uma vez, em um único `.cpp`, depois de `PluginSDK.h`, e execute a ferramenta de novo sempre que o `en.json` mudar. O header contém duas declarações, ordenadas por chave:
+
+```cpp
+inline constexpr PluginSDK::I18n::Entry kPluginLangEn[] = {
+    { "settings_show_monsters", "Show monsters" },
+    { "status_found", "{count} items found" },
+};
+inline const PluginSDK::I18n::EmbeddedEnglish g_pluginLangEn{ kPluginLangEn, std::size(kPluginLangEn) };
+```
+
+**Desenhando textos.**
+
+```cpp
+using namespace PluginSDK;
+
+ImGui::TextUnformatted(I18n::Tr("status_ready"));                         // a text
+ImGui::Checkbox(I18n::TrId("settings_show_monsters"), &m_show);           // a label that is its ImGui id
+const std::string count = std::to_string(n);
+ImGui::TextUnformatted(I18n::TrF("status_found", { { "count", count } }).c_str());   // "{count} items found"
+// The kit's Check takes its own id, so its label takes Tr:
+PluginUi::Check(I18n::Tr("settings_show_monsters"), "showMonsters", &m_show, I18n::Tr("settings_show_monsters_tip"));
+```
+
+| Chamada | Retorna |
+|---|---|
+| `I18n::Tr(key)` | O texto da chave no idioma do programa: o arquivo desse idioma, senão o inglês embutido, senão a própria chave. O ponteiro permanece válido durante toda a vida da DLL, também depois de uma troca de idioma |
+| `I18n::TrF(key, { { "name", value }, ... })` | `Tr(key)` com os seus placeholders `{name}` preenchidos, como `std::string`. Um argumento que o texto não nomeia é ignorado; um placeholder sem argumento permanece `{name}` |
+| `I18n::TrId(key)` | `"<text>###<key>"`: o rótulo de um widget cujo id do ImGui não pode mudar com o idioma |
+| `I18n::Language()` | O idioma que `Tr` serve: um código do programa, ou `"en"` quando o seu plugin não tem arquivo para o idioma do programa |
+| `I18n::Revision()` | Um número que muda sempre que o host carrega um idioma do programa: reconstrua o que você guardou em cache a partir de `Tr` quando ele mudar |
+
+Regras (o gate de tradução abaixo verifica os arquivos):
+
+- **Ids que nunca mudam.** Todo widget cujo rótulo é o seu id do ImGui usa `TrId`: `Checkbox`, `Button`, `TreeNode`, `BeginTabItem`, `Selectable`, `CollapsingHeader`, `MenuItem`, `Combo`. O id continua sendo o da chave em todos os idiomas, então o estado aberto e fechado, a aba selecionada e os layouts salvos sobrevivem a uma troca de idioma. Os helpers do kit que recebem um id separado (`Check(label, id, ...)`, `Combo(id, value, items)`, `Disclosure(label, id)`) usam `Tr` para os textos deles.
+- **Sem formatos printf.** Um texto nunca é um formato: nada de `%d` ou `%s` em um valor, e passe os textos a `TextUnformatted`, não a `Text`. Formate os números no seu código e passe-os a `TrF` como placeholders nomeados (`{count}`); uma tradução pode mover um placeholder, mas mantém os mesmos nomes. Também nada de `###` em um valor: o `TrId` acrescenta o id.
+- **Nada traduzido em um `static`.** Um `static` inicializado a partir de `Tr` mantém o primeiro idioma para sempre. Chame `Tr` onde você desenha, ou reconstrua os arrays de rótulos em cache (itens de combo, cabeçalhos de coluna) quando `I18n::Revision()` mudar.
+- **Chaves literais.** Escreva `Tr("settings_show_monsters")`, nunca uma chave montada em tempo de execução: o gate encontra toda chave de `Tr`, `TrF` e `TrId` no seu código-fonte e exige que ela exista em `en.json`.
+- **Textos mais longos.** As traduções costumam ser mais longas que o inglês. Faça o layout com larguras medidas (`LabelColumn`, §27), nunca fixas, e confira a sua aba em um idioma longo como o alemão.
+- **O que continua em inglês:** as suas linhas de log (`ctx()->Log`), nomes de arquivo, chaves de configuração e ids. Os nomes do jogo (itens, áreas, mods) não são seus para traduzir: mostre o próprio texto do jogo (subseção anterior).
+
+**O gate de tradução.** `python tools/plugin_i18n/gen.py --gate Plugins/<Name>` falha, uma linha por problema, quando há: um idioma do programa sem o seu `lang/<code>.json`, um arquivo extra em `lang/`, um arquivo que o SDK recusaria, uma chave ausente ou extra em um idioma, um conjunto de `{name}` diferente do inglês, uma conversão printf ou `###` em um valor, e uma chave `Tr` / `TrF` / `TrId` no seu código-fonte que o `en.json` não tem. `--check` informa um header de inglês embutido que não corresponde mais ao `en.json`. Um plugin oficial só é publicado quando ambos passam.
+
+**Como o idioma chega ao seu plugin.** O SDK pergunta ao host o idioma do programa sempre que o host vincula o seu contexto ImGui (antes de `DrawUI` e `DrawSettings`) e, no máximo a cada 250 ms, a partir das chamadas acima, então o `Tr` acompanha uma troca de idioma sem nenhum código seu. O arquivo de um idioma é lido uma vez, na primeira vez que o seu plugin encontra esse idioma, e toda tabela lida permanece carregada durante a vida da DLL (dez no máximo). Um arquivo que o SDK recusa (que não seja um único objeto plano de strings, ou que seja maior que 1 MiB) é registrado uma vez no log do POEFixer, e o seu plugin continua em inglês nesse idioma. Uma chave ausente em um idioma mostra o texto em inglês dela. Toda chamada funciona de qualquer thread.
+
+**Hosts mais antigos.** Em um host anterior ao 371, que não sabe informar o próprio idioma, o `Tr` responde em inglês e `Revision()` permanece `0`. A mesma DLL roda ali em inglês: a localização não exige um `min_host_version` mais alto.
+
+**Textos do kit.** O `PluginUi.h` desenha alguns rótulos próprios: **Diagnostics**, os **Yes** / **Cancel** padrão do `ConfirmPopup`, o prompt "Press a key..." do botão de atalho, **Clear** e o tooltip dele, e, em `KeyName`, os botões do mouse, as teclas modificadoras, **None** e "Key {code}". Eles vêm do host no idioma do programa (`ctx()->Lang.HostText`), em inglês em um host mais antigo; os nomes das teclas do teclado continuam em inglês. Traduza apenas os textos que você passa ao kit.
+
+**Exemplo prático.** [`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) é localizado dessa forma: a pasta `lang/` dele contém os dez idiomas, e todo texto das suas abas passa por `Tr`, `TrF` ou `TrId`.
 
 ---
 
@@ -273,7 +371,7 @@ Um modificador cuja descrição tem duas linhas chega como duas entradas com o m
 
 ### Bloqueio de automação do host (`IsHostAutomationActive`)
 
-`IsHostAutomationActive()` é `true` enquanto o bloqueio de automação do host estiver ativo: a automação do host está controlando a entrada do jogo, e o host pula as varreduras de inventário dos plugins (`Inventory.Scan`) nesse meio-tempo. Um plugin que envia entrada própria (cliques, teclas) deve ficar parado enquanto ele for `true`. `HasHostAutomationFlag()` é `false` em um host anterior ao desktop 365, onde `IsHostAutomationActive()` sempre responde `false`. Hoje, quem mantém o bloqueio é a automação de crafting do host.
+`IsHostAutomationActive()` é `true` enquanto a automação do host está controlando a entrada do jogo: a automação de crafting, o trade em modo de memória e o Manual Buy, o percurso do auto-stash (caminhada, depósito, reabastecimento), a recuperação do trade e o login automático no lobby. Um plugin que envia entrada própria (cliques, teclas) deve ficar parado enquanto ele for `true`. Durante o crafting, o host também pula as varreduras de inventário dos plugins (`Inventory.Scan`). `HasHostAutomationFlag()` é `false` em um host anterior ao desktop 365, onde `IsHostAutomationActive()` sempre responde `false`.
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
@@ -346,6 +444,7 @@ auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            /
 auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
 auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
 auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+auto mmods  = ctx()->Components.EnumerateMonsterMods(e.Components.OMP);        // std::vector<MonsterMod>
 ```
 
 Helpers de conveniência (one-shot — eles chamam `Read*` internamente para você):
@@ -362,6 +461,20 @@ bool  open   = ctx()->Components.IsChestOpened(e.Components.Chest);
 std::string name = ctx()->Components.GetPlayerName(e.Components.Player);
 float wx, wy, wz;
 if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
+```
+
+**Detectando os modificadores de um monstro no spawn** — `EnumerateMonsterMods` lê os mods sorteados de um monstro diretamente do seu componente `ObjectMagicProperties` (`Components.OMP`), de modo que você consegue identificá-lo no instante em que ele aparece, *antes* de qualquer buff relacionado (por exemplo `abyss_lightless_well_immune_XX`) ser aplicado. Cada `MonsterMod` expõe `Id` / `Name` / `Metadata` (as colunas de Mods.dat) mais `Hash16` / `Hash32`:
+
+```cpp
+bool HasAmanamuMod(const PluginSDK::Entity& e) {
+    if (!e.Components.HasOMP()) return false;
+    for (const auto& mod : ctx()->Components.EnumerateMonsterMods(e.Components.OMP)) {
+        if (mod.Id == "MonsterAbyssLightlessFaction1") return true;   // chave mais estável
+        if (mod.Hash32 == 0xBFDA2A36) return true;
+        if (mod.Metadata == "Metadata/Monsters/MonsterMods/LeagueAbyss/LightlessWells") return true;
+    }
+    return false;
+}
 ```
 
 Uma flag `Valid` em cada struct retornado permite tratar "endereço do componente era 0 / leitura falhou" sem exceções. Se você já possui o struct pai (`Life`, `Mods`, …), acesse seus campos diretamente em vez de chamar o helper novamente — o helper relê o componente a cada vez.
@@ -575,7 +688,26 @@ Ou se você só quer o vetor de itens sem o struct envoltório:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Ids comuns: `1` a mochila (`MainInventory1`, 12x5), `12` o cinto de frascos, `13` o item no cursor (`Cursor1`), `10002` a aba aberta do stash da guilda (o id reservado `PSDK_INVENTORY_ID_GUILD_STASH`). As abas do stash próprio aparecem como ids adicionais enquanto o seu painel está visível. As listagens só são atualizadas depois de `Scan`: leia-as um ou dois frames (≥ 60 ms) depois e espere que as varreduras de plugins sejam puladas enquanto o bloqueio de automação do host estiver ativo (`ctx()->Game.IsHostAutomationActive()`, §6).
+Ids comuns: `1` a mochila (`MainInventory1`, 12x5), `12` o cinto de frascos, `13` o item no cursor (`Cursor1`), `10002` a aba aberta do stash da guilda (abaixo). As abas do stash próprio aparecem como ids adicionais enquanto o seu painel está visível. As listagens só são atualizadas depois de `Scan`: leia-as um ou dois frames (≥ 60 ms) depois e espere que as varreduras de plugins sejam puladas enquanto a automação de crafting do host estiver em execução (ela ativa `ctx()->Game.IsHostAutomationActive()`, §6).
+
+### Stash da guilda — o id reservado `10002`
+
+A **aba do stash da guilda** atualmente aberta é publicada como um inventário sintetizado próprio, sob o id reservado `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), com `GetName()` retornando `"GuildStash1"`. A aba da guilda não existe na lista de inventários do jogador do próprio jogo, então esta é a única forma de alcançá-la — e a forma de distinguir o armazenamento da guilda das abas de stash pessoais do jogador antes de depositar ou sacar:
+
+```cpp
+for (const auto& inv : ctx()->Inventory.GetAll()) {
+    if (PluginSDK::IsGuildStashInventory(inv)) {
+        // The OPEN guild tab: full grid + items, same layout as any other inventory.
+    }
+}
+```
+
+Detalhes do contrato:
+
+- **Um id cobre todo o stash da guilda.** O jogo materializa apenas a aba da guilda *selecionada*, então trocar de aba republica o id `10002` com a grade e os itens da nova aba, e fechar o painel o remove por completo de `GetAll()`/`Get()`.
+- A geometria da grade, os retângulos de tela por item (incluindo abas especiais da guilda, como as de moeda e de pedras do caminho) e todos os helpers por item funcionam exatamente como nas abas pessoais.
+- A moeda da guilda é deliberadamente **excluída** dos totais de moeda do snapshot — ela não é do jogador.
+- Este é um contrato em nível de dados (sem mudança de ABI, o SDK continua v6): em hosts anteriores ao publicador da guilda, o id simplesmente nunca aparece. Prefira `PluginSDK::IsGuildStashInventoryId(id)` / o prefixo de nome `"GuildStash"` a fixar o número no código.
 
 ### Mods de item: duas APIs, dois escopos
 
@@ -621,7 +753,7 @@ Se você precisar dos endereços de componentes do item interno diretamente (por
 // Renderiza um mod da forma que o jogo faz ("19% increased Monster Damage").
 for (const auto& m : im.ExplicitMods) {
     std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
-    if (!text.empty()) { /* desenha `text` */ }
+    if (!text.empty()) { /* draw `text` */ }
 }
 
 // Valores defensivos base do item. EnergyShield é o valor calculado pelo jogo;
@@ -655,7 +787,55 @@ if (pending) {
 }
 ```
 
-Idiomas: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (sem diferenciar maiúsculas e minúsculas), ou os códigos curtos `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` e `"English"` retornam o texto de `FormatStat`. A primeira solicitação de um idioma, depois que o conjunto `.csd` do host carregou, analisa esse idioma em segundo plano em bem menos de um segundo; até lá, a chamada retorna uma string vazia com `pending` definido. O host tira o texto dos arquivos `.csd` que já baixa, que contêm todos os idiomas, então nada extra é baixado. Um stat que o jogo nunca traduziu mantém o texto em inglês, como no jogo; um host que não consegue ler seu `stat_descriptions.csd` responde todo stat em inglês. O host não detecta o idioma do cliente: passe o idioma de que você precisa. Por exemplo, um plugin que já reconhece o rótulo Highlight Items sabe qual idioma o cliente usa.
+Idiomas: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (sem diferenciar maiúsculas e minúsculas), ou os códigos curtos `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` e `"English"` retornam o texto de `FormatStat`. A primeira solicitação de um idioma, depois que o conjunto `.csd` do host carregou, analisa esse idioma em segundo plano em bem menos de um segundo; até lá, a chamada retorna uma string vazia com `pending` definido. O host tira o texto dos arquivos `.csd` que já baixa, que contêm todos os idiomas, então nada extra é baixado. Um stat que o jogo nunca traduziu mantém o texto em inglês, como no jogo; um host que não consegue ler seu `stat_descriptions.csd` responde todo stat em inglês. A partir do desktop 371, o idioma do cliente é `ctx()->Lang.GameLanguage().csdName` (§5, "Idioma do programa e do jogo"). Um host mais antigo não o detecta: passe o idioma de que você precisa. Por exemplo, um plugin que já reconhece o rótulo Highlight Items sabe qual idioma o cliente usa.
+
+### Frascos & amuletos
+
+`ctx()->Flasks` é uma visão de conveniência sobre o cinto de utilitários (`Inventory[12]`) — ela reúne as cargas, o estado ativo e o custo por uso de cada frasco/amuleto, para que você não precise juntar por conta própria o componente Charges, os Buffs do jogador e a grade do inventário.
+
+```cpp
+// Life flask = slot 0, mana flask = slot 1.
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    ctx()->Log.Info((f->Name + " " +
+        std::to_string(f->ChargesCurrent) + "/" +
+        std::to_string(f->PerUseEffective) +
+        (f->Usable ? " [usable]" : " [empty]") +
+        (f->Active ? " [active]" : "")).c_str());
+}
+
+// Charms = slots 0..2.
+for (const auto& c : ctx()->Flasks.AllCharms()) {
+    if (!c.Valid) continue;            // empty belt slot
+    // c.Name, c.ChargesCurrent, c.Active, ...
+}
+```
+
+`GetFlask(slot)` / `GetCharm(slot)` retornam `std::nullopt` quando o slot está fora do intervalo ou o jogador não está no jogo; um slot equipado, mas vazio, retorna um valor com `Valid == false`. `AllFlasks()` / `AllCharms()` sempre retornam `FlaskSlotCount()` / `CharmSlotCount()` entradas (2 / 3 no POE2), incluindo as vazias, de modo que você pode indexar pela posição no cinto.
+
+| Campo `Flask` | Significado |
+|---|---|
+| `ChargesCurrent`  | Cargas atualmente armazenadas |
+| `PerUseBase`      | Cargas que um único uso custa (bruto) |
+| `PerUseEffective` | `PerUseBase` depois dos mods "increased charges used" do próprio frasco |
+| `Usable`          | `PerUseBase > 0 && ChargesCurrent >= PerUseEffective` |
+| `Active`          | O buff do frasco está ativo no momento (obtido dos Buffs do jogador) |
+| `IsLife` / `IsMana` | Tipo de frasco (ambos false = um futuro frasco utilitário) |
+| `Name` / `BaseType` / `Path` | Nome de exibição (único → base como alternativa), tipo base, caminho de metadados |
+| `EntityAddress`   | Entidade do item — passe-o para `ReadItemMods` para obter a lista de mods |
+| `ModCount`        | Dica de quantos mods o item carrega |
+
+`Charm` tem os mesmos campos, menos `PerUseEffective`, `Usable`, `IsLife` e `IsMana`.
+
+**Lendo a lista de mods.** Os mods de frascos/amuletos não vêm embutidos — `ModCount` é apenas uma dica. Para os afixos reais, passe `EntityAddress` para o leitor de mods do inventário da subseção anterior:
+
+```cpp
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    PluginSDK::ItemMods mods = ctx()->Inventory.ReadItemMods(f->EntityAddress);
+    for (const auto& m : mods.ExplicitMods) { /* m.AffixName, m.StatKey, m.Value0 */ }
+}
+```
+
+**Limitação.** `PerUseEffective` aplica apenas os mods "increased charges used" do *próprio* frasco. O stat passivo global do jogador `flask_charges_used_positive_percentage` ainda não é incorporado, então `PerUseEffective` pode subestimar o custo quando uma passiva aumenta as cargas usadas. `ChargesCurrent`, `Active` e a lista de mods são exatos.
 
 ---
 
@@ -1103,7 +1283,7 @@ Regras:
 
 ### Saída do controle (`ctx()->Gamepad`)
 
-Um plugin pode pressionar botões no próprio controle do jogo (desktop 366+), como fazem o AutoPot e o Hotkeys do host. O host soma o pressionamento ao que o jogador pressiona no controle que o jogo selecionou (XInput). Ele não instala nenhum controle virtual nem driver, e um pressionamento só chega ao jogo enquanto o jogo está no modo de controle e a própria janela do jogo está em primeiro plano.
+Um plugin pode pressionar botões no próprio controle do jogo (desktop 366+), como fazem o AutoPot e o Hotkeys do host. O host soma o pressionamento ao que o jogador pressiona no controle que o jogo selecionou (XInput ou entrada nativa compatível). Ele não instala nenhum controle virtual nem driver, e um pressionamento só chega ao jogo enquanto o jogo está no modo de controle e a própria janela do jogo está em primeiro plano.
 
 ```cpp
 void OnEnable(bool) override {
@@ -1137,7 +1317,9 @@ Regras:
 - **Não durante a automação do host.** Enquanto a automação do host controla a entrada do jogo (`ctx()->Game.IsHostAutomationActive()`), `Pulse` responde `HostAutomation`, e um pressionamento que o seu plugin ainda mantenha quando a automação começa é solto.
 - **Threads.** Todas as chamadas são seguras de qualquer thread. Chame `Pulse` e `Cancel` da sua própria thread de trabalho, nunca de `DrawUI`.
 - **O modo de entrada do jogo.** `GetState().ControllerUi` é `1` enquanto o jogo mostra a interface de controle, `0` com a interface de mouse e teclado e `-1` fora do jogo. No modo mouse e teclado o status é `KeyboardMode` e os pressionamentos são recusados: nesse caso, envie as suas próprias teclas e cliques.
-- **Valores de status**: `Idle` (nada pede saída), `WaitingForGame`, `NoController` (o jogo não tem nenhum controle selecionado), `KeyboardMode`, `Ready` (um pressionamento pode chegar ao jogo agora), `NotInFront` (outra janela tem o foco, incluindo a própria janela de menu do POEFixer: os pressionamentos são recusados), `UnsupportedBuild`, `Busy` (outro POEFixer já detém a saída do controle do jogo), `Error` (se recupera sozinho), `UnsupportedController` (o controle selecionado não é XInput), `ForeignHook` (outra ferramenta modifica a entrada do controle), `IncompatibleBridge` (reinicie o jogo), `Unsupported` (um host anterior à 366). `GetState().Port` é o índice de usuário XInput que o jogo lê enquanto o status é `Ready` ou `NotInFront`; caso contrário, `-1`. `ctx()->Game.IsForeground()` também conta as próprias janelas do POEFixer como o jogo; para pressionamentos do controle, oriente-se por `GetState().Ready()`.
+- **Valores de status**: `Idle` (nada pede saída), `WaitingForGame`, `NoController` (o jogo não tem nenhum controle selecionado), `KeyboardMode`, `Ready` (um pressionamento pode chegar ao jogo agora), `NotInFront` (outra janela tem o foco, incluindo a própria janela de menu do POEFixer: os pressionamentos são recusados), `UnsupportedBuild`, `Busy` (outro POEFixer já detém a saída do controle do jogo), `Error` (se recupera sozinho), `UnsupportedController` (o controle selecionado não é compatível), `ForeignHook` (outra ferramenta modifica a entrada do controle), `IncompatibleBridge` (reinicie o jogo), `Unsupported` (um host anterior à 366). `GetState().Port` é o índice de usuário XInput que o jogo lê enquanto o status é `Ready` ou `NotInFront`; caso contrário, `-1`. `ctx()->Game.IsForeground()` também conta as próprias janelas do POEFixer como o jogo; para pressionamentos do controle, oriente-se por `GetState().Ready()`.
+
+Um controle nativo não tem índice XInput: `GetState().Port` permanece em `-1` mesmo quando a saída está pronta. Verifique `GetState().Ready()` ou `Status`, não `Port`, para saber se está pronta. O suporte nativo depende da versão do host e do jogo.
 - **Botões**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (cliques dos analógicos), `LT`, `RT` (gatilhos, totalmente pressionados). O botão Guide não pode ser enviado e os analógicos nunca são movidos.
 - Em um host anterior à 366, `IsSupported()` é false, `RequestOutput` retorna false, `Pulse` responde `Unsupported` e `GetState().Status` é `Unsupported`. Um plugin que pressiona botões precisa de `min_host_version` 366 (`tools/plugin_publish/plugins.json`).
 
@@ -1171,6 +1353,30 @@ if (p.found) {
 | `divine`   | `float`       | Mesmo preço expresso em Divine Orbs |
 | `exalt`    | `float`       | Mesmo preço expresso em Exalted Orbs |
 | `category` | `std::string` | Categoria do poe2scout que correspondeu (currency / fragments / runes / … / uma categoria de único) |
+
+### Consultando um item (`LookupPriceByItem`)
+
+`LookupPrice` faz correspondência por nome, então a resposta depende do nome que você passa: nomes em inglês sempre funcionam, mas os nomes que você lê do jogo vêm no idioma do jogo (§8). `LookupPriceByItem` (desktop 371+) precifica o próprio item, pela identidade dele (raridade, nome único, caminho do item base), então dá o mesmo preço em qualquer idioma do jogo. Um item único não identificado é precificado pela arte dele.
+
+```cpp
+for (const PluginSDK::InventoryItem& item : ctx()->Inventory.GetItems(1)) {   // backpack
+    PluginSDK::PriceResult p;
+    std::string english;
+    if (ctx()->Prices.CanLookupByItem())
+        p = ctx()->Prices.LookupPriceByItem(item.Address, &english);   // english: "Chaos Orb", ...
+    else
+        p = ctx()->Prices.LookupPrice(item.UniqueName.empty() ? item.BaseTypeName : item.UniqueName);   // older host
+    if (p.found) {
+        // p.chaos, p.divine, p.exalt, p.category as with LookupPrice
+    }
+}
+```
+
+- `item` é o endereço de uma entidade de item: o `Address` de um item do inventário, ou o `Address` de uma entidade WorldItem no chão (o host lê o item dentro dela).
+- `englishName` (opcional) recebe o nome em inglês pelo qual o preço foi consultado, também quando o item não tem preço. Use-o para corresponder às suas próprias listas de itens em inglês, ou como chave de cache que não muda com o idioma do jogo.
+- Cada chamada lê o item novamente da memória do jogo, na sua thread: chame-a uma vez por item e guarde em cache o nome em inglês por id de entidade em vez de chamá-la a cada frame.
+- `found == false` com um nome em inglês: o item é conhecido, mas não tem preço. `found == false` com `""`: o item não pôde ser lido (por exemplo, não está mais lá).
+- Em um host anterior ao 371, `CanLookupByItem()` é `false` e `LookupPriceByItem` responde `found == false` e `""`: consulte o preço pelo nome nesse caso.
 
 ### Taxas de conversão e status de carregamento
 
@@ -1289,7 +1495,7 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 
 ## 18. Persistência de configurações
 
-Convenção: `<plugin directory>/config/settings.json`. `Directory()` retorna o caminho absoluto em UTF-8 da pasta do seu plugin.
+Convenção: `<plugin directory>/config/settings.json`. `Directory()` retorna o caminho absoluto em UTF-8 da pasta do seu plugin; para operações com arquivos, use `DirectoryPath()` (um `std::filesystem::path` seguro para UTF-8 — ver §3).
 
 Para configurações triviais, um writer JSON feito à mão funciona bem e mantém a DLL autocontida. Veja `Plugins/Radar/src/RadarSettings.h` para um exemplo funcional. O esqueleto:
 
@@ -1298,9 +1504,8 @@ struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::string& directory) const {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Save(const std::filesystem::path& dir) const {
+        std::filesystem::path p = dir / "config" / "settings.json";
         std::error_code ec;
         std::filesystem::create_directories(p.parent_path(), ec);
         std::ofstream out(p);
@@ -1311,17 +1516,16 @@ struct MySettings {
         out << "}\n";
     }
 
-    void Load(const std::string& directory) {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Load(const std::filesystem::path& dir) {
+        std::filesystem::path p = dir / "config" / "settings.json";
         if (!std::filesystem::exists(p)) return;
         // ... parse ...
     }
 };
 
-// In your plugin:
-void OnEnable(bool) override   { m_settings.Load(Directory()); }
-void SaveSettings() override   { m_settings.Save(Directory()); }
+// No seu plugin — passe DirectoryPath() (fs::path seguro para UTF-8), NÃO Directory():
+void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
+void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
 ```
 
 Para dados estruturados (objetos aninhados, arrays), inclua uma biblioteca JSON real na pasta do seu plugin. O host não impõe uma escolha.
@@ -1424,7 +1628,7 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 | `GetAreaId()` | `std::string` | Id WorldArea bruto da zona atual (carrega o número do andar das Sekhemas) |
 | `GetHiveblood(out)` | `bool` | Recurso da árvore Genesis (Hiveblood) → `out`; `false` em hosts antigos / fora do jogo |
 | `GetAreaMods()` | `std::vector<AreaMod>` | Linhas do painel de informações da área do mapa atual, `{statRowIndex, value, text, statId}`; compare pelo `statId` (Id de Stats.dat, vazio em hosts antigos); ver §6 |
-| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | O bloqueio de automação do host está ativo: suspenda a sua própria entrada (desktop 365+); ver §6 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | A automação do host está controlando a entrada do jogo: suspenda a sua própria entrada (desktop 365+); ver §6 |
 | `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | Objetos de stash e de stash da guilda da área, rank 2 primeiro; requer `EntityScan::StashObjects`; ver §6 |
 | `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | Abas do painel aberto de stash próprio / da guilda: nomes, retângulos, aba selecionada; ver §6 |
 
@@ -1449,6 +1653,7 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Conjuntos de stats avaliadas de UMA skill (`{SetIndex, StatId, Value}`, `StatId` = linha de Stats.dat + 1) — o conjunto 0 é o contexto atual, incl. o DPS do painel de skills (692, ×100); ver §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Stats originadas de itens + buffs |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods acessíveis a partir de um componente `Mods` |
+| `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Mods de monstro de um componente `ObjectMagicProperties` (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; detecte no spawn, antes de qualquer buff |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | Tipo de efeito de chão + raio de uma entidade `VisibleServerGroundEffect` — passe o endereço da ENTIDADE; compare com `TypeId` (`ShockedGround`/`IgnitedGround`/…). Distingue efeitos que compartilham um único caminho de entidade |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Helpers de conveniência de % |
 | `IsAlive(addr)` | `bool` | Health > 0 |
@@ -1569,6 +1774,8 @@ Veja a seção 8 ("Frascos & amuletos") para as tabelas de campos de `Flask` / `
 | Método | Retorna | Propósito |
 |---|---|---|
 | `LookupPrice(name)` | `PriceResult` | Busca de preço fuzzy pelo lado do host por nome de exibição (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `LookupPriceByItem(item, &englishName)` | `PriceResult` | Preço pela identidade do item (raridade, nome único, caminho base), o mesmo em qualquer idioma do jogo; `englishName` (opcional) recebe o nome em inglês pelo qual foi consultado; `found == false` e `""` em um host anterior ao 371; veja §14 |
+| `CanLookupByItem()` | `bool` | O host precifica itens pela identidade (desktop 371+) |
 | `GetRates()` | `PriceRates` | Taxas de conversão Divino / Exaltado → Caos |
 | `GetStatus()` | `PriceStatus` | Gate `loaded` + contagens por categoria (`catsOk` / `catsPending` / `catsFailed`) |
 
@@ -1611,6 +1818,18 @@ Veja a seção 8 ("Frascos & amuletos") para as tabelas de campos de `Flask` / `
 | `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
 
 A solicitação é por plugin e descartada no Disable/Unload. Veja a seção 13 ("Saída do controle") para as regras.
+
+### LanguageService
+| Método | Retorna | Propósito |
+|---|---|---|
+| `IsSupported()` | `bool` | O host responde o idioma do programa e do jogo, os textos do kit e as revisões dos dados do jogo (desktop 371+) |
+| `UiLanguage(&revision)` | `std::string` | O idioma do programa como código do programa (`en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`); `revision` (opcional) muda toda vez que o host carrega um idioma; `"en"` e `0` em um host mais antigo |
+| `GameLanguage()` | `GameLanguageInfo` | O idioma do cliente do jogo: `gameCode` (`en`, `ru`, `pt-BR`, `zh-TW`, `ko-KR`, ...), `csdName` (`English`, `Russian`, ...: o argumento de idioma de `FormatStatLocalized`), `revision` (muda apenas quando ele muda), `known` (`false` e inglês em um host mais antigo) |
+| `GameString(id, gameCode = nullptr)` | `std::string` | O texto de UI do próprio jogo (ClientStrings) para `id` em um idioma do jogo (`nullptr` = o atual); `""` quando desconhecido ou em um host mais antigo |
+| `GameDataRevision(group)` | `uint64_t` | Geração de um grupo de dados do jogo instalado (`PSDK_GAMEDATA_GROUP_RADAR_ICONS`, `PSDK_GAMEDATA_GROUP_DAT_SCHEMA`): recarregue o que você derivou dele quando ele mudar; `0` = ainda sem dados, um grupo desconhecido ou um host mais antigo |
+| `HostText(key)` | `std::string` | O texto do host para uma chave `plugin_kit_*` no idioma do programa (os rótulos que o `PluginUi.h` desenha por conta própria); `""` para qualquer outra chave ou em um host mais antigo |
+
+Os textos do seu próprio plugin passam por `PluginSDK::I18n::Tr` / `TrF` / `TrId` / `Language()` / `Revision()` (`PluginI18n.h`). Veja a seção 5 ("Idioma do programa e do jogo", "Localização").
 
 ---
 
@@ -1703,7 +1922,7 @@ Um plugin recusado continua na lista com o motivo, e a aba dele e o Gerenciador 
 
 ## 27. Kit de interface para plugins (`PluginUi.h`)
 
-`POEFixer/plugin_sdk/PluginUi.h` dá às configurações do plugin a mesma aparência das abas do próprio POEFixer (Health Bars, Atlas). É um único header e depende apenas de `imgui.h`. As cores vêm do estilo atual do ImGui, que o host preenche a partir do tema do usuário, então o plugin acompanha qualquer tema sem citá-lo. Plugins não são localizados: passe o seu próprio texto.
+`POEFixer/plugin_sdk/PluginUi.h` dá às configurações do plugin a mesma aparência das abas do próprio POEFixer (Health Bars, Atlas). É um único header e depende apenas de `imgui.h` e `PluginI18n.h`. As cores vêm do estilo atual do ImGui, que o host preenche a partir do tema do usuário, então o plugin acompanha qualquer tema sem citá-lo. Passe os seus próprios textos por `I18n::Tr` (§5, "Localização"); os poucos rótulos do próprio kit já acompanham o idioma do programa.
 
 | Função | O que oferece |
 |---|---|
@@ -1786,30 +2005,21 @@ O POEFixer verifica o catálogo e os repositórios adicionados ao iniciar e no i
 
 ---
 
-## Inventory snapshots (SDK v6, 2026-09-13)
+## Snapshots de inventário (SDK v6, 2026-09-13)
 
-`ctx()->Inventory.ReadSnapshot(inventoryId)` returns one coherent
-`PluginSDK::InventorySnapshot`:
+`ctx()->Inventory.ReadSnapshot(inventoryId)` retorna um único `PluginSDK::InventorySnapshot` coerente:
 
-| Field | Meaning |
+| Campo | Significado |
 | --- | --- |
-| `Supported` | The host provides this optional SDK v6 callback. |
-| `Ready` | The requested inventory has a real item scan belonging to the retained publication's current area. |
-| `ScanStamp` | Opaque token identifying that inventory's completed scan; zero when unavailable. Compare equality only. |
-| `AreaChangeCounter` | Area token of that retained publication; compare with the game snapshot used by your consumer. |
-| `Value` | Inventory metadata and owned item/string copies from the same publication; empty when not ready. |
+| `Supported` | O host fornece este callback opcional do SDK v6. |
+| `Ready` | O inventário solicitado tem uma varredura real de itens que pertence à área atual da publicação retida. |
+| `ScanStamp` | Token opaco que identifica a varredura concluída desse inventário; zero quando indisponível. Compare apenas a igualdade. |
+| `AreaChangeCounter` | Token de área dessa publicação retida; compare com o snapshot do jogo usado pelo seu consumidor. |
+| `Value` | Metadados do inventário e cópias próprias dos itens/strings da mesma publicação; vazio quando não está pronto. |
 
-A ready result with `Value.Items.empty()` proves an empty inventory. An unread,
-missing, detached, stale-area, or incomplete result has `Ready == false`; do
-not treat it as empty. The call reads a cache: `Scan(id)` remains an asynchronous
-request, and repeated reads of the same completed scan return the same
-`ScanStamp`. Consumers requiring two agreeing scans must wait for two different
-nonzero stamps. Do not interpret the stamp as a clock or apply an age conversion.
+Um resultado pronto com `Value.Items.empty()` prova que o inventário está vazio. Um resultado não lido, ausente, desanexado, de área obsoleta ou incompleto tem `Ready == false`; não o trate como vazio. A chamada lê um cache: `Scan(id)` continua sendo uma solicitação assíncrona, e leituras repetidas da mesma varredura concluída retornam o mesmo `ScanStamp`. Consumidores que exigem duas varreduras concordantes devem esperar por dois stamps diferentes e não nulos. Não interprete o stamp como um relógio nem aplique uma conversão de idade.
 
-The inventory publication can be newer than a separately acquired game snapshot.
-Before attributing a scan to a map or session, require its `AreaChangeCounter` to
-match that game snapshot. Reject a mismatch without consuming its `ScanStamp`.
-This check also applies to session-reset peeks performed before the next game frame.
+A publicação do inventário pode ser mais nova do que um snapshot do jogo obtido separadamente. Antes de atribuir uma varredura a um mapa ou a uma sessão, exija que o seu `AreaChangeCounter` coincida com esse snapshot do jogo. Rejeite uma divergência sem consumir o seu `ScanStamp`. Esta verificação também vale para as consultas (peeks) de reinício de sessão feitas antes do próximo frame do jogo.
 
 ```cpp
 const auto frame = ctx()->Game.GetSnapshot();
@@ -1827,11 +2037,7 @@ for (const auto& item : snapshot.Value.Items) {
 }
 ```
 
-The ABI adds only `HostAbi::read_inventory_snapshot` at the tail; the SDK checks
-the complete `size_bytes` extent before reading its pointer. SDK version remains
-6. `InventoryAbi`, `InventoryServiceAbi`, and existing `Get`, `GetAll`,
-`GetItems`, and `Scan` behavior remain unchanged. No caller should combine a
-separate readiness check with legacy enumeration to reconstruct this guarantee.
+A ABI adiciona apenas `HostAbi::read_inventory_snapshot` no final; o SDK verifica toda a extensão de `size_bytes` antes de ler o seu ponteiro. A versão do SDK continua sendo 6. `InventoryAbi`, `InventoryServiceAbi` e o comportamento existente de `Get`, `GetAll`, `GetItems` e `Scan` permanecem inalterados. Nenhum chamador deve combinar uma verificação de prontidão separada com a enumeração legada para reconstruir essa garantia.
 
 
 ---

@@ -9,10 +9,9 @@
 - [Español](wiki_es)
 - [Português (Brasil)](wiki_pt)
 - [ไทย](wiki_th)
-- [Українська](wiki_ua)
 - [日本語](wiki_ja)
 - [한국어](wiki_ko)
-- [简体中文](wiki_zh)
+- [繁體中文](wiki_zh)
 
 **English shortcuts**
 

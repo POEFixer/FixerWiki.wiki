@@ -146,7 +146,7 @@ Before `CreatePlugin`, the host reads the plugin's info block (§26) and refuses
 
 ## 5. The Context
 
-`ctx()` returns `const PluginSDK::Context*`, an aggregate of 17 services:
+`ctx()` returns `const PluginSDK::Context*`, an aggregate of 18 services:
 
 ```cpp
 struct Context {
@@ -167,6 +167,7 @@ struct Context {
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
+    LanguageService   Lang;         // program and game language, kit texts, game-data revisions (desktop 371+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -193,8 +194,103 @@ At a glance — what each service is for:
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — live endgame-atlas panel data |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / room-flag reads — Trial-of-the-Sekhemas floor-map data |
 | `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — press buttons on the controller the game reads (desktop 366+, §13) |
+| `LanguageService`   | `UiLanguage` / `GameLanguage` / `GameString` / `GameDataRevision` — the program's and the game's language (desktop 371+, below) |
 
 `ctx()` is valid from the moment the host calls `OnEnable` until `OnDisable` returns. Do not cache `ctx()` across hot-reloads or DLL unload boundaries.
+
+### Program and game language (`ctx()->Lang`)
+
+POEFixer works with two languages (desktop 371+), and a plugin follows each one where it belongs:
+
+- The **program language** (**Configuration → Settings → Language**) is the language of POEFixer's menus. Your plugin's own texts (labels, tooltips, messages) follow it, and `PluginI18n.h` does that for you (next subsection).
+- The **game language** (**Game language** on the same page; detected from the game unless the player picks one) is the language the Path of Exile 2 client runs in. Game text you show or match (item names, mod lines, texts read from the UI tree) is in this language. It can differ from the program language: a player may run POEFixer in English and the game in Russian.
+
+```cpp
+const PluginSDK::GameLanguageInfo game = ctx()->Lang.GameLanguage();
+// game.gameCode "ru", game.csdName "Russian"; English with game.known == false on an older host
+std::string line = ctx()->Inventory.FormatStatLocalized(statKey, value, 0.0f, game.csdName.c_str());
+std::string ok   = ctx()->Lang.GameString("OK");   // the game's own "OK" text, in the game language
+```
+
+| Call | Gives |
+|---|---|
+| `UiLanguage(&revision)` | The program language as a program code: `en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`. `revision` moves every time the host loads a language. `PluginI18n.h` reads it for you |
+| `GameLanguage()` | `GameLanguageInfo`: `gameCode` (the game's own code: `en`, `fr`, `de`, `pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko-KR`, `ja-JP`), `csdName` (`English`, `Russian`, `Simplified Chinese`, ...: the `language` argument of `FormatStatLocalized`, §8), `revision` (moves only when the game language changes) and `known` |
+| `GameString(id, gameCode)` | The game's own UI text (ClientStrings) for `id` (`"OK"`, `"ItemPopupCorrupted"`, ...) as the game shows it, in the language of `gameCode` (`nullptr` = the current game language); `""` when the id or the language is unknown |
+| `GameDataRevision(group)` | The generation of game data the host installs and updates while it runs: `PSDK_GAMEDATA_GROUP_RADAR_ICONS` (`Resources/radar/icons.png`) and `PSDK_GAMEDATA_GROUP_DAT_SCHEMA` (`Resources/dat-schema/schema.min.json`). When it moves, read the file again and rebuild what you made from it. `0` means no data yet (on a first run the file can arrive after your plugin started: keep checking) or an unknown group |
+| `HostText(key)` | The host's text for a `plugin_kit_*` key in the program language: the labels `PluginUi.h` draws itself (next subsection). `""` for any other key |
+| `IsSupported()` | The host answers the program and game language, the kit texts and the game-data revisions |
+
+Rules:
+
+- **Never compare game text with an English literal.** A Russian client shows Russian names and buttons. Recognise things by what does not change with the language: entity and item paths, ids, control names (`GetControlName`, §9), or the game's own text in the current language (`GameString`). Price items by their identity (`LookupPriceByItem`, §14), not by the name you read.
+- **Older hosts.** These calls and `LookupPriceByItem` (§14) use the six functions appended to `HostAbi` after `gamepad_get_status` (desktop 371): `get_ui_language`, `get_game_language`, `get_host_text`, `get_game_data_revision`, `lookup_price_by_item` and `get_game_string`. Every SDK call checks that the host's `size_bytes` covers its function and that the pointer is set before it calls, so nothing faults on an older host: `UiLanguage` answers `"en"`, `GameLanguage` English with `known == false`, `GameString` and `HostText` `""`, `GameDataRevision` `0`. Keep an English path for those hosts; you need no `min_host_version` 371. Code that calls the raw ABI makes the same check: `size_bytes >= offsetof(HostAbi, <field>) + sizeof(<field>)`.
+- **Threads.** Every call is thread-safe. If you derive data from the game language, rebuild it when `GameLanguage().revision` moves.
+
+### Localization (`PluginI18n.h`)
+
+Your plugin's own texts follow the program language through `PluginI18n.h`, which `PluginSDK.h` includes. Keep one flat JSON file per program language next to your DLL and draw every user-visible text through `I18n::Tr`.
+
+**Files.** `Plugins/<Name>/lang/` holds one file per program language, ten in all: `en.json`, `pt_BR.json`, `ru.json`, `th.json`, `de.json`, `fr.json`, `es.json`, `ja.json`, `ko.json` and `zh_TW.json` (Traditional Chinese). Each file is one JSON object whose values are all strings, in UTF-8 (a byte order mark is tolerated), at most 1 MiB, with the same keys in every file:
+
+```json
+{
+  "settings_show_monsters": "Show monsters",
+  "status_found": "{count} items found"
+}
+```
+
+Name the keys in snake_case after where the text appears (`settings_show_monsters`). Ship `lang/` in your release zip next to the DLL (`Plugins/<Name>/lang/*.json`, §28).
+
+**The embedded English.** `en.json` is compiled into the DLL, so English never depends on a file. `python tools/plugin_i18n/gen.py Plugins/<Name>` writes it as `src/lang_en.generated.h` (as `lang_en.generated.h` next to the project when the plugin has no `src/` folder). Include that header once, in one `.cpp`, after `PluginSDK.h`, and run the tool again whenever `en.json` changes. The header holds two declarations, sorted by key:
+
+```cpp
+inline constexpr PluginSDK::I18n::Entry kPluginLangEn[] = {
+    { "settings_show_monsters", "Show monsters" },
+    { "status_found", "{count} items found" },
+};
+inline const PluginSDK::I18n::EmbeddedEnglish g_pluginLangEn{ kPluginLangEn, std::size(kPluginLangEn) };
+```
+
+**Drawing texts.**
+
+```cpp
+using namespace PluginSDK;
+
+ImGui::TextUnformatted(I18n::Tr("status_ready"));                         // a text
+ImGui::Checkbox(I18n::TrId("settings_show_monsters"), &m_show);           // a label that is its ImGui id
+const std::string count = std::to_string(n);
+ImGui::TextUnformatted(I18n::TrF("status_found", { { "count", count } }).c_str());   // "{count} items found"
+// The kit's Check takes its own id, so its label takes Tr:
+PluginUi::Check(I18n::Tr("settings_show_monsters"), "showMonsters", &m_show, I18n::Tr("settings_show_monsters_tip"));
+```
+
+| Call | Gives |
+|---|---|
+| `I18n::Tr(key)` | The key's text in the program language: that language's file, else the embedded English, else the key itself. The pointer stays valid for the DLL's lifetime, also after a language switch |
+| `I18n::TrF(key, { { "name", value }, ... })` | `Tr(key)` with its `{name}` placeholders filled, as a `std::string`. An argument the text does not name is ignored; a placeholder without an argument stays `{name}` |
+| `I18n::TrId(key)` | `"<text>###<key>"`: the label of a widget whose ImGui id must not change with the language |
+| `I18n::Language()` | The language `Tr` serves: a program code, or `"en"` when your plugin has no file for the program language |
+| `I18n::Revision()` | A number that moves whenever the host loads a program language: rebuild what you cached from `Tr` when it moves |
+
+Rules (the translation gate below checks the files):
+
+- **Ids that never change.** Every widget whose label is its ImGui id takes `TrId`: `Checkbox`, `Button`, `TreeNode`, `BeginTabItem`, `Selectable`, `CollapsingHeader`, `MenuItem`, `Combo`. The id stays the key's in every language, so open and closed state, the selected tab and saved layouts survive a language switch. Kit helpers that take a separate id (`Check(label, id, ...)`, `Combo(id, value, items)`, `Disclosure(label, id)`) take `Tr` for their texts.
+- **No printf formats.** A text is never a format: no `%d` or `%s` in a value, and pass texts to `TextUnformatted`, not `Text`. Format numbers in your code and pass them to `TrF` as named placeholders (`{count}`); a translation may move a placeholder but keeps the same names. No `###` in a value either: `TrId` adds the id.
+- **Nothing translated in a `static`.** A `static` initialised from `Tr` keeps the first language for good. Call `Tr` where you draw, or rebuild cached label arrays (combo items, column headers) when `I18n::Revision()` moves.
+- **Literal keys.** Write `Tr("settings_show_monsters")`, never a key built at run time: the gate finds every `Tr`, `TrF` and `TrId` key in your sources and requires it in `en.json`.
+- **Longer texts.** Translations often run longer than English. Lay out with measured widths (`LabelColumn`, §27), never fixed ones, and check your tab in a long language such as German.
+- **What stays English:** your log lines (`ctx()->Log`), file names, settings keys and ids. Game names (items, areas, mods) are not yours to translate: show the game's own text (previous subsection).
+
+**The translation gate.** `python tools/plugin_i18n/gen.py --gate Plugins/<Name>` fails, one line per problem, on: a program language without its `lang/<code>.json`, an extra file in `lang/`, a file the SDK would refuse, a key missing from or extra in a language, a `{name}` set other than English's, a printf conversion or `###` in a value, and a `Tr` / `TrF` / `TrId` key in your sources that `en.json` lacks. `--check` reports an embedded English header that no longer matches `en.json`. An official plugin is published only when both pass.
+
+**How the language reaches your plugin.** The SDK asks the host for the program language whenever the host binds your ImGui context (before `DrawUI` and `DrawSettings`) and, at most every 250 ms, from the calls above, so `Tr` follows a language switch without any code of yours. A language's file is read once, the first time your plugin meets that language, and every table read stays loaded for the DLL's lifetime (ten at most). A file the SDK refuses (not one flat object of strings, larger than 1 MiB) is logged once in the POEFixer log, and your plugin stays English in that language. A key missing from a language shows its English text. Every call works from any thread.
+
+**Older hosts.** On a host older than 371, which cannot tell its language, `Tr` answers English and `Revision()` stays `0`. The same DLL runs there in English: localization needs no higher `min_host_version`.
+
+**Kit texts.** `PluginUi.h` draws a few labels of its own: **Diagnostics**, `ConfirmPopup`'s default **Yes** / **Cancel**, the hotkey button's "Press a key..." prompt, **Clear** and its tooltip, and in `KeyName` the mouse buttons, the modifier keys, **None** and "Key {code}". They come from the host in the program language (`ctx()->Lang.HostText`), in English on an older host; keyboard key names stay English. Translate only the texts you pass to the kit.
+
+**Worked example.** [`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) is localized this way: its `lang/` folder holds all ten languages, and every text of its tabs goes through `Tr`, `TrF` or `TrId`.
 
 ---
 
@@ -691,7 +787,7 @@ if (pending) {
 }
 ```
 
-Languages: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (any letter case), or the short codes `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` and `"English"` return `FormatStat`'s text. The first request for a language, once the host's `.csd` set has loaded, parses that language in the background in well under a second; until then the call returns an empty string with `pending` set. The host takes the text from the `.csd` files it already downloads, which contain every language, so nothing extra is downloaded. A stat the game never translated keeps its English text, as it does in game; a host that cannot read its `stat_descriptions.csd` answers every stat in English. The host does not detect the client's language: pass the one you need. For example, a plugin that already recognises the Highlight Items label knows which language the client uses.
+Languages: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (any letter case), or the short codes `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` and `"English"` return `FormatStat`'s text. The first request for a language, once the host's `.csd` set has loaded, parses that language in the background in well under a second; until then the call returns an empty string with `pending` set. The host takes the text from the `.csd` files it already downloads, which contain every language, so nothing extra is downloaded. A stat the game never translated keeps its English text, as it does in game; a host that cannot read its `stat_descriptions.csd` answers every stat in English. From desktop 371 the client's language is `ctx()->Lang.GameLanguage().csdName` (§5, "Program and game language"). An older host does not detect it: pass the one you need. For example, a plugin that already recognises the Highlight Items label knows which language the client uses.
 
 ### Flasks & charms
 
@@ -1189,7 +1285,7 @@ Rules:
 
 ### Controller output (`ctx()->Gamepad`)
 
-A plugin can press buttons on the game's own controller (desktop 366+), the way the host's AutoPot and Hotkeys do. The host adds the press to what the player presses on the controller the game has selected (XInput). It installs no virtual controller or driver, and a press reaches the game only while the game is in controller mode and the game's own window is in front.
+A plugin can press buttons on the game's own controller (desktop 366+), the way the host's AutoPot and Hotkeys do. The host adds the press to what the player presses on the controller the game has selected (XInput or supported native input). It installs no virtual controller or driver, and a press reaches the game only while the game is in controller mode and the game's own window is in front.
 
 ```cpp
 void OnEnable(bool) override {
@@ -1223,7 +1319,9 @@ Rules:
 - **Not during host automation.** While host automation drives the game's input (`ctx()->Game.IsHostAutomationActive()`), `Pulse` answers `HostAutomation`, and a press your plugin still holds when it begins is released.
 - **Threads.** Every call is thread-safe. Call `Pulse` and `Cancel` from your own worker thread, never from `DrawUI`.
 - **The game's input mode.** `GetState().ControllerUi` is `1` while the game shows its controller UI, `0` for its mouse and keyboard UI and `-1` out of the game. In mouse and keyboard mode the status is `KeyboardMode` and presses are refused: send your own keys and clicks then.
-- **Status values**: `Idle` (nothing asks for output), `WaitingForGame`, `NoController` (the game has no controller selected), `KeyboardMode`, `Ready` (a press can reach the game now), `NotInFront` (another window has the focus, POEFixer's own menu window included: presses are refused), `UnsupportedBuild`, `Busy` (another POEFixer owns the game's controller output), `Error` (it recovers by itself), `UnsupportedController` (the selected controller is not XInput), `ForeignHook` (another tool modifies controller input), `IncompatibleBridge` (restart the game), `Unsupported` (a host older than 366). `GetState().Port` is the XInput user index the game reads while `Ready` or `NotInFront`, else `-1`. `ctx()->Game.IsForeground()` also counts POEFixer's own windows as the game; for controller presses go by `GetState().Ready()`.
+- **Status values**: `Idle` (nothing asks for output), `WaitingForGame`, `NoController` (the game has no controller selected), `KeyboardMode`, `Ready` (a press can reach the game now), `NotInFront` (another window has the focus, POEFixer's own menu window included: presses are refused), `UnsupportedBuild`, `Busy` (another POEFixer owns the game's controller output), `Error` (it recovers by itself), `UnsupportedController` (the selected controller is not supported), `ForeignHook` (another tool modifies controller input), `IncompatibleBridge` (restart the game), `Unsupported` (a host older than 366). `GetState().Port` is the XInput user index the game reads while `Ready` or `NotInFront`, else `-1`. `ctx()->Game.IsForeground()` also counts POEFixer's own windows as the game; for controller presses go by `GetState().Ready()`.
+
+A native controller has no XInput index: `GetState().Port` remains `-1` even when output is ready. Check `GetState().Ready()` or `Status`, not `Port`, for readiness. Native controller availability depends on the host and game build.
 - **Buttons**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (stick clicks), `LT`, `RT` (triggers, fully pressed). The Guide button cannot be sent and the sticks are never moved.
 - On a host older than 366, `IsSupported()` is false, `RequestOutput` returns false, `Pulse` answers `Unsupported` and `GetState().Status` is `Unsupported`. A plugin that presses needs `min_host_version` 366 (`tools/plugin_publish/plugins.json`).
 
@@ -1257,6 +1355,30 @@ if (p.found) {
 | `divine`   | `float`       | Same price expressed in Divine Orbs |
 | `exalt`    | `float`       | Same price expressed in Exalted Orbs |
 | `category` | `std::string` | poe2scout category that matched (currency / fragments / runes / … / a unique category) |
+
+### Looking up an item (`LookupPriceByItem`)
+
+`LookupPrice` matches a name, so its answer depends on the name you pass: English names always work, but the names you read from the game come in the game language (§8). `LookupPriceByItem` (desktop 371+) prices the item itself, by its identity (rarity, unique name, base item path), so it gives the same price in every game language. An unidentified unique is priced from its art.
+
+```cpp
+for (const PluginSDK::InventoryItem& item : ctx()->Inventory.GetItems(1)) {   // backpack
+    PluginSDK::PriceResult p;
+    std::string english;
+    if (ctx()->Prices.CanLookupByItem())
+        p = ctx()->Prices.LookupPriceByItem(item.Address, &english);   // english: "Chaos Orb", ...
+    else
+        p = ctx()->Prices.LookupPrice(item.UniqueName.empty() ? item.BaseTypeName : item.UniqueName);   // older host
+    if (p.found) {
+        // p.chaos, p.divine, p.exalt, p.category as with LookupPrice
+    }
+}
+```
+
+- `item` is an item entity address: an inventory item's `Address`, or the `Address` of a WorldItem entity on the ground (the host reads the item inside it).
+- `englishName` (optional) receives the English name the price was looked up by, also when the item has no price. Use it to match your own English item lists, or as a cache key that does not change with the game language.
+- Each call reads the item from game memory again, on your thread: call it once per item and cache the English name per entity id instead of calling it on every frame.
+- `found == false` with an English name: the item is known but has no price. `found == false` with `""`: the item could not be read (for example, it is no longer there).
+- On a host older than 371, `CanLookupByItem()` is `false` and `LookupPriceByItem` answers `found == false` and `""`: look the price up by name there.
 
 ### Rates and load status
 
@@ -1654,6 +1776,8 @@ See section 8 ("Flasks & charms") for the `Flask` / `Charm` field tables and the
 | Method | Returns | Purpose |
 |---|---|---|
 | `LookupPrice(name)` | `PriceResult` | Fuzzy host-side price lookup by display name (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `LookupPriceByItem(item, &englishName)` | `PriceResult` | Price by item identity (rarity, unique name, base path), the same in every game language; `englishName` (optional) receives the English name it was looked up by; `found == false` and `""` on a host older than 371; see §14 |
+| `CanLookupByItem()` | `bool` | The host prices items by identity (desktop 371+) |
 | `GetRates()` | `PriceRates` | Divine / Exalted → Chaos conversion rates |
 | `GetStatus()` | `PriceStatus` | `loaded` gate + category status counts (`catsOk` / `catsPending` / `catsFailed`) |
 | `GetRevision()` | `uint64_t` | Price snapshot/selection/override revision; invalidate price and rendered-tag caches when a nonzero revision changes, even if conversion rates are unchanged. Returns `0` when an older host does not provide the optional callback. |
@@ -1697,6 +1821,18 @@ See section 8 ("Flasks & charms") for the `Flask` / `Charm` field tables and the
 | `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
 
 The request is per plugin and dropped on Disable/Unload. See section 13 ("Controller output") for the rules.
+
+### LanguageService
+| Method | Returns | Purpose |
+|---|---|---|
+| `IsSupported()` | `bool` | The host answers the program and game language, the kit texts and the game-data revisions (desktop 371+) |
+| `UiLanguage(&revision)` | `std::string` | The program language as a program code (`en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`); `revision` (optional) moves every time the host loads a language; `"en"` and `0` on an older host |
+| `GameLanguage()` | `GameLanguageInfo` | The game client's language: `gameCode` (`en`, `ru`, `pt-BR`, `zh-TW`, `ko-KR`, ...), `csdName` (`English`, `Russian`, ...: the language argument of `FormatStatLocalized`), `revision` (moves only when it changes), `known` (`false` and English on an older host) |
+| `GameString(id, gameCode = nullptr)` | `std::string` | The game's own UI text (ClientStrings) for `id` in a game language (`nullptr` = the current one); `""` when unknown or on an older host |
+| `GameDataRevision(group)` | `uint64_t` | Generation of an installed game-data group (`PSDK_GAMEDATA_GROUP_RADAR_ICONS`, `PSDK_GAMEDATA_GROUP_DAT_SCHEMA`): reload what you derived from it when it moves; `0` = no data yet, an unknown group or an older host |
+| `HostText(key)` | `std::string` | The host's text for a `plugin_kit_*` key in the program language (the labels `PluginUi.h` draws itself); `""` for any other key or on an older host |
+
+Your plugin's own texts go through `PluginSDK::I18n::Tr` / `TrF` / `TrId` / `Language()` / `Revision()` (`PluginI18n.h`). See section 5 ("Program and game language", "Localization").
 
 ---
 
@@ -1789,7 +1925,7 @@ A refused plugin stays in the list with the reason, and its tab and the Plugin M
 
 ## 27. Plugin UI kit (`PluginUi.h`)
 
-`POEFixer/plugin_sdk/PluginUi.h` gives plugin settings the same look as POEFixer's own tabs (Health Bars, Atlas). It is header-only and depends only on `imgui.h`. Colours come from the live ImGui style, which the host fills from the user's theme, so a plugin follows every theme without naming one. Plugins are not localized: pass your own text.
+`POEFixer/plugin_sdk/PluginUi.h` gives plugin settings the same look as POEFixer's own tabs (Health Bars, Atlas). It is header-only and depends only on `imgui.h` and `PluginI18n.h`. Colours come from the live ImGui style, which the host fills from the user's theme, so a plugin follows every theme without naming one. Pass your own texts through `I18n::Tr` (§5, "Localization"); the kit's own few labels already follow the program language.
 
 | Helper | What it gives |
 |---|---|

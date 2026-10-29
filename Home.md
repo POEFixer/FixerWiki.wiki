@@ -11,10 +11,9 @@ Choose your language. Start with the quick guide, or go straight to the task you
 | Español | [Empieza aquí](wiki_es) |
 | Português (Brasil) | [Comece aqui](wiki_pt) |
 | ไทย | [เริ่มที่นี่](wiki_th) |
-| Українська | [Почати тут](wiki_ua) |
 | 日本語 | [はじめに](wiki_ja) |
 | 한국어 | [시작하기](wiki_ko) |
-| 简体中文 | [从这里开始](wiki_zh) |
+| 繁體中文 | [從這裡開始](wiki_zh) |
 
 ## Quick links in English
 
@@ -40,6 +39,6 @@ Each user guide links to these instructions in the same language.
 <details>
 <summary>Developer guides in other languages</summary>
 
-[Русский](Plugin-Development-Guide-RU) · [Deutsch](Plugin-Development-Guide-DE) · [Français](Plugin-Development-Guide-FR) · [Español](Plugin-Development-Guide-ES) · [Português](Plugin-Development-Guide-PT) · [ไทย](Plugin-Development-Guide-TH) · [Українська](Plugin-Development-Guide-UA) · [日本語](Plugin-Development-Guide-JA) · [한국어](Plugin-Development-Guide-KO) · [简体中文](Plugin-Development-Guide-ZH)
+[Русский](Plugin-Development-Guide-RU) · [Deutsch](Plugin-Development-Guide-DE) · [Français](Plugin-Development-Guide-FR) · [Español](Plugin-Development-Guide-ES) · [Português](Plugin-Development-Guide-PT) · [ไทย](Plugin-Development-Guide-TH) · [日本語](Plugin-Development-Guide-JA) · [한국어](Plugin-Development-Guide-KO) · [繁體中文](Plugin-Development-Guide-ZH)
 
 </details>

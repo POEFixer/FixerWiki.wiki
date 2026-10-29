@@ -2,15 +2,15 @@
 
 ---
 
-# 插件开发指南
+# 外掛開發指南
 
-POEFixer 插件是原生 C++ DLL，在运行时从 `Plugins/<PluginName>/<PluginName>.dll` 加载。它们读取实时游戏状态、绘制 ImGui 叠加层、持久化自身设置，并订阅宿主事件。
+POEFixer 外掛是原生 C++ DLL，在執行階段從 `Plugins/<PluginName>/<PluginName>.dll` 載入。它們讀取即時遊戲狀態、繪製 ImGui 疊加層、持久化自身設定，並訂閱宿主事件。
 
 ---
 
 ## 1. 概述
 
-插件 SDK 采用三层架构：
+外掛 SDK 採用三層架構：
 
 ```
 Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::string/vector/function)
@@ -25,22 +25,22 @@ Plugin DLL  ───►  PluginSDK.h  (header-only C++ wrapper, owns std::strin
                    GameClient + GameLibrary
 ```
 
-- 插件作者只需包含一个头文件：`POEFixer/plugin_sdk/PluginSDK.h`。
-- 该头文件声明 `PluginSDK::` 命名空间中的全部内容，并在底层引入 `PluginAbi.h` 中的 C ABI。你可以知道后者的存在，但几乎不需要去看它。
-- 所有 `std::*` 容器都保留在插件 DLL 内部。只有 POD 类型可以跨越宿主边界。这意味着用某个工具链版本构建的插件不会与宿主的 STL 纠缠在一起——双方共享的类型只有整数、浮点数、指针和小型结构体。
+- 外掛作者只需包含一個標頭檔：`POEFixer/plugin_sdk/PluginSDK.h`。
+- 該標頭檔宣告 `PluginSDK::` 命名空間中的全部內容，並在底層引入 `PluginAbi.h` 中的 C ABI。你可以知道後者的存在，但幾乎不需要去看它。
+- 所有 `std::*` 容器都保留在外掛 DLL 內部。只有 POD 型別可以跨越宿主邊界。這意味著用某個工具鏈版本建置的外掛不會與宿主的 STL 糾纏在一起——雙方共享的型別只有整數、浮點數、指標和小型結構。
 
-可以在以下位置找到 SDK 头文件：
+可以在以下位置找到 SDK 標頭檔：
 
-- `POEFixer/plugin_sdk/PluginSDK.h` —— 插件作者使用的 C++ 包装层。
-- `POEFixer/plugin_sdk/PluginAbi.h` —— 底层的纯 C ABI。
+- `POEFixer/plugin_sdk/PluginSDK.h` —— 外掛作者使用的 C++ 包裝層。
+- `POEFixer/plugin_sdk/PluginAbi.h` —— 底層的純 C ABI。
 
-仓库中附带的参考插件（可作为文档阅读）：`Plugins/ExamplePlugin/`、`Plugins/Radar/`、`Plugins/FarmCounter/`、`Plugins/NinjaPricer/`。它们都是 [github.com/POEFixer](https://github.com/POEFixer) 上的公开仓库。
+儲存庫中附帶的參考外掛（可作為文件閱讀）：`Plugins/ExamplePlugin/`、`Plugins/Radar/`、`Plugins/FarmCounter/`、`Plugins/NinjaPricer/`。它們都是 [github.com/POEFixer](https://github.com/POEFixer) 上的公開儲存庫。
 
 ---
 
-## 2. Hello-world 插件
+## 2. Hello-world 外掛
 
-一个能够加载并在宿主日志中打印消息的最小插件：
+一個能夠載入並在宿主日誌中輸出訊息的最小外掛：
 
 ```cpp
 #define PLUGIN_EXPORTS
@@ -64,32 +64,32 @@ POEFIXER_PLUGIN_INFO(
     "Writes a greeting to the POEFixer log.")
 ```
 
-构建为 `Plugins/Hello/Hello.dll`，重启宿主，然后在 **Plugins** 下该插件的选项卡中启用。`POEFIXER_PLUGIN_INFO` 是必需的：没有它，POEFixer 会拒绝该 DLL（§26）。
+建置為 `Plugins/Hello/Hello.dll`，重新啟動宿主，然後在 **外掛** 下該外掛的分頁中啟用。`POEFIXER_PLUGIN_INFO` 是必需的：沒有它，POEFixer 會拒絕該 DLL（§26）。
 
 ---
 
-## 3. 项目设置
+## 3. 專案設定
 
-使用 [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj) 作为标准模板。关键设置如下：
+使用 [`Plugins/ExamplePlugin/ExamplePlugin.vcxproj`](https://github.com/POEFixer/ExamplePlugin/blob/master/ExamplePlugin.vcxproj) 作為標準模板。關鍵設定如下：
 
-- **配置类型：** DynamicLibrary
+- **組態類型：** DynamicLibrary
 - **平台工具集：** v143（Visual Studio 2022）
-- **字符集：** Unicode
-- **语言标准：** `stdcpp20`
-- **运行库：** `MultiThreadedDLL`（Release）/ `MultiThreadedDebugDLL`（Debug）。必须与宿主一致。
-- **预处理器定义：** `PLUGIN_EXPORTS;NDEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS`
-- **附加包含目录：** `$(SolutionDir)POEFixer`
-- **输出目录：** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
-- **目标名称：** 必须与文件夹名一致（`Plugins/MyPlugin/` → `MyPlugin.dll`）
+- **字元集：** Unicode
+- **語言標準：** `stdcpp20`
+- **執行階段程式庫：** `MultiThreadedDLL`（Release）/ `MultiThreadedDebugDLL`（Debug）。必須與宿主一致。
+- **前置處理器定義：** `PLUGIN_EXPORTS;NDEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS`
+- **其他包含目錄：** `$(SolutionDir)POEFixer`
+- **輸出目錄：** `$(SolutionDir)x64\Release\Plugins\<YourPlugin>\`
+- **目標名稱：** 必須與資料夾名一致（`Plugins/MyPlugin/` → `MyPlugin.dll`）
 
-宿主会扫描 `Plugins/` 下的每个子文件夹，查找 `<FolderName>.dll`。该 DLL 必须导出四个符号：
+宿主會掃描 `Plugins/` 下的每個子資料夾，尋找 `<FolderName>.dll`。該 DLL 必須匯出四個符號：
 
-- `CreatePlugin` —— 工厂函数；返回 `PluginSDK::Plugin*`。
-- `DestroyPlugin` —— 析构函数；接受 `PluginSDK::Plugin*`。
-- `PluginSDK_AttachHost` —— 装配 `Context`。在 `PluginSDK.h` 内为你定义好，并在设置 `PLUGIN_EXPORTS` 时自动发出。
-- `PluginSDK_GetInfo` —— 插件的 id、显示名称、版本，以及构建时使用的 ImGui 版本。由 `POEFIXER_PLUGIN_INFO(...)` 生成（§26）。
+- `CreatePlugin` —— 工廠函式；傳回 `PluginSDK::Plugin*`。
+- `DestroyPlugin` —— 解構函式；接受 `PluginSDK::Plugin*`。
+- `PluginSDK_AttachHost` —— 裝配 `Context`。在 `PluginSDK.h` 內為你定義好，並在設定 `PLUGIN_EXPORTS` 時自動發出。
+- `PluginSDK_GetInfo` —— 外掛的 id、顯示名稱、版本，以及建置時使用的 ImGui 版本。由 `POEFIXER_PLUGIN_INFO(...)` 生成（§26）。
 
-推荐的源码布局：
+推薦的原始碼佈局：
 
 ```
 Plugins/YourPlugin/
@@ -102,9 +102,11 @@ Plugins/YourPlugin/
     settings.json
 ```
 
-`Directory()` 返回以宿主 EXE 目录为根的绝对 UTF-8 路径——不要自己再在前面拼接 EXE 路径。该目录字符串按值保存在 `PluginSDK::Plugin` 内部，因此可以在宿主容器重新分配和重新加载周期中存活，不存在生命周期问题。
+`Directory()` 傳回以宿主 EXE 目錄為根的絕對 UTF-8 路徑——不要自己再在前面串接 EXE 路徑。該目錄字串按值儲存在 `PluginSDK::Plugin` 內部，因此可以在宿主容器重新分配和重新載入週期中存活，不存在生命週期問題。
 
-每个插件都要在 `POEFIXER_PLUGIN_INFO` 之前包含 `POEFixer/imgui/imgui.h`，宏会记录其版本。SDK 在 `POEFixer/imgui/` 中自带 Dear ImGui **1.93.0**；请只编译这一份，不要使用其他 ImGui 副本或版本，因为宿主会拒绝用其他 ImGui 版本构建的插件（§26）。要绘制界面，请把以下文件加入 `<ClCompile>`（宿主也会链接它们，但插件侧的 ImGui 是每个 DLL 独立的）：
+進行檔案系統操作時，請優先使用 **`DirectoryPath()`** 而不是 `Directory()`。`DirectoryPath()` 傳回一個經由明確的 UTF-8→寬字元轉換建構的 `std::filesystem::path`。若把原始的 `Directory()` 字串直接傳給 `std::filesystem::path` 或 `std::ifstream`，系統的 ANSI 字碼頁會重新解讀這些位元組，因此安裝在西里爾字母/CJK 使用者資料夾下的宿主會產生錯亂的路徑，你的設定也會寫到外掛資料夾之外。`Directory()` 用於顯示和記錄日誌；凡是要建構路徑或開啟檔案，請使用 `DirectoryPath()`。
+
+每個外掛都要在 `POEFIXER_PLUGIN_INFO` 之前包含 `POEFixer/imgui/imgui.h`，巨集會記錄其版本。SDK 在 `POEFixer/imgui/` 中自帶 Dear ImGui **1.93.0**；請只編譯這一份，不要使用其他 ImGui 副本或版本，因為宿主會拒絕用其他 ImGui 版本建置的外掛（§26）。要繪製介面，請把以下檔案加入 `<ClCompile>`（宿主也會連結它們，但外掛側的 ImGui 是每個 DLL 獨立的）：
 
 ```
 ..\..\POEFixer\imgui\imgui.cpp
@@ -113,7 +115,7 @@ Plugins/YourPlugin/
 ..\..\POEFixer\imgui\imgui_widgets.cpp
 ```
 
-在 `OnEnable`、`DrawUI` 和 `DrawSettings` 中，连接到宿主的 ImGui 上下文（`DrawUI` 与 `DrawSettings` 之间它可能不同，参见 §22 中的陷阱 7）：
+在 `OnEnable`、`DrawUI` 和 `DrawSettings` 中，連接到宿主的 ImGui 上下文（`DrawUI` 與 `DrawSettings` 之間它可能不同，參見 §22 中的陷阱 7）：
 
 ```cpp
 if (ctx()->ImGuiContext)
@@ -122,29 +124,29 @@ if (ctx()->ImGuiContext)
 
 ---
 
-## 4. 生命周期钩子
+## 4. 生命週期掛鉤
 
-`PluginSDK::Plugin` 是一个虚基类。在你的插件中重写以下方法（按大致调用顺序排列）：
+`PluginSDK::Plugin` 是一個虛擬基底類別。在你的外掛中覆寫以下方法（按大致呼叫順序排列）：
 
-| 方法 | 调用时机 | 典型用途 |
+| 方法 | 呼叫時機 | 典型用途 |
 |---|---|---|
-| `const char* GetName() const` | 构造完成后调用一次 | 返回你的插件显示名称 |
-| `void OnEnable(bool isGameAttached)` | 用户启用插件时（或启动时若已持久化） | 加载设置、订阅事件、连接 ImGui 上下文 |
-| `void DrawSettings()` | 插件设置面板打开时的每一帧 | 配置项的 ImGui 控件 |
-| `void DrawUI()` | 插件启用时的每一帧 | 绘制 ImGui 叠加层（游戏叠加层使用 `ImGui::GetBackgroundDrawList()`）|
-| `bool WantsOverlay() const` | 每帧轮询 | 若需要宿主进入叠加（点击穿透）模式则返回 `true` |
-| `void SaveSettings()` | 每 60 秒（宿主自动保存）、禁用时以及宿主关闭时 | 将配置持久化到磁盘 |
-| `void OnDisable()` | 用户禁用时，或宿主关闭时 | 释放资源、取消订阅事件 |
+| `const char* GetName() const` | 建構完成後呼叫一次 | 傳回你的外掛顯示名稱 |
+| `void OnEnable(bool isGameAttached)` | 使用者啟用外掛時（或啟動時若已持久化） | 載入設定、訂閱事件、連接 ImGui 上下文 |
+| `void DrawSettings()` | 外掛設定面板開啟時的每一幀 | 組態項目的 ImGui 控制項 |
+| `void DrawUI()` | 外掛啟用時的每一幀 | 繪製 ImGui 疊加層（遊戲疊加層使用 `ImGui::GetBackgroundDrawList()`）|
+| `bool WantsOverlay() const` | 每幀輪詢 | 若需要宿主進入疊加（點擊穿透）模式則傳回 `true` |
+| `void SaveSettings()` | 每 60 秒（宿主自動儲存）、停用時以及宿主關閉時 | 將組態持久化到磁碟 |
+| `void OnDisable()` | 使用者停用時，或宿主關閉時 | 釋放資源、取消訂閱事件 |
 
-只有 `GetName` 是必须实现的；其余都有安全的默认实现。
+只有 `GetName` 是必須實作的；其餘都有安全的預設實作。
 
-在 `CreatePlugin` 之前，宿主会读取插件的信息块（§26），并拒绝没有信息块、或为其他 SDK 或 ImGui 版本构建的 DLL。 宿主还会在 `CreatePlugin` 之后立即调用 `GetSDKVersion()`（在基类中定义，请勿重写），用以验证插件与宿主版本一致。不匹配 → 拒绝加载插件。
+在 `CreatePlugin` 之前，宿主會讀取外掛的資訊區塊（§26），並拒絕沒有資訊區塊、或為其他 SDK 或 ImGui 版本建置的 DLL。 宿主還會在 `CreatePlugin` 之後立即呼叫 `GetSDKVersion()`（在基底類別中定義，請勿覆寫），用以驗證外掛與宿主版本一致。不符 → 拒絕載入外掛。
 
 ---
 
 ## 5. Context 上下文
 
-`ctx()` 返回 `const PluginSDK::Context*`，这是 17 个服务的聚合体：
+`ctx()` 傳回 `const PluginSDK::Context*`，這是 18 個服務的聚合體：
 
 ```cpp
 struct Context {
@@ -165,48 +167,144 @@ struct Context {
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
+    LanguageService   Lang;         // program and game language, kit texts, game-data revisions (desktop 371+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
 ```
 
-一眼看懂——每个服务的用途：
+一眼看懂——每個服務的用途：
 
-| 服务 | 用途 |
+| 服務 | 用途 |
 |---|---|
-| `GameService`       | 快照、状态标志、屏幕与窗口信息 |
-| `EntitiesService`   | 枚举、按 ID 查找、关注生命周期 |
-| `ComponentsService` | 21 个读取器 + 4 个枚举器 + 约 10 个便捷辅助函数 |
-| `InventoryService`  | 扫描、枚举、按物品读取词缀 |
-| `UiService`         | 树遍历、`FindPanelByStringId`、`ComputeScreenRect` |
-| `RenderService`     | `WorldToScreen`、`GridTo{Large,Mini}Map`、各种变换 |
-| `TerrainService`    | 可行走网格 + 高度网格（RAII）、TGT 位置 |
-| `MemoryService`     | RPM 原语——只在没有更高层调用时使用 |
+| `GameService`       | 快照、狀態旗標、螢幕與視窗資訊 |
+| `EntitiesService`   | 列舉、按 ID 查詢、關注生命週期 |
+| `ComponentsService` | 21 個讀取器 + 4 個列舉器 + 約 10 個便利輔助函式 |
+| `InventoryService`  | 掃描、列舉、按物品讀取詞綴 |
+| `UiService`         | 樹走訪、`FindPanelByStringId`、`ComputeScreenRect` |
+| `RenderService`     | `WorldToScreen`、`GridTo{Large,Mini}Map`、各種變換 |
+| `TerrainService`    | 可行走網格 + 高度網格（RAII）、TGT 位置 |
+| `MemoryService`     | RPM 基元——只在沒有更高層呼叫時使用 |
 | `LogService`        | `Debug` / `Info` / `Warn` / `Error` |
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
-| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput`——地图拾取器友好 |
-| `FlasksService`     | 生命/魔力药瓶 + 护符——充能数、`Usable`、`Active`、每次使用量、词缀数量 |
-| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus`——宿主加载的 poe2scout 价格，所有插件共享 |
-| `RuneshapeService`  | `Runeshapes` / `Rewards`——已解析的 Expedition2Encounter 设备及每设备奖励 |
-| `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights`——终局 Atlas 面板的实时数据 |
-| `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 房间标志读取——Trial of the Sekhemas 楼层地图数据 |
-| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState`——在游戏读取的手柄上按下按钮（desktop 366+，§13） |
+| `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput`——對地圖拾取器友善 |
+| `FlasksService`     | 生命/魔力藥劑 + 護符——充能數、`Usable`、`Active`、每次使用量、詞綴數量 |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus`——宿主載入的 poe2scout 價格，所有外掛共享 |
+| `RuneshapeService`  | `Runeshapes` / `Rewards`——已解析的 Expedition2Encounter 裝置及每裝置獎勵 |
+| `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights`——終局輿圖面板的即時資料 |
+| `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 房間旗標讀取——絲克瑪試煉樓層地圖資料 |
+| `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState`——在遊戲讀取的手把上按下按鈕（desktop 366+，§13） |
+| `LanguageService`   | `UiLanguage` / `GameLanguage` / `GameString` / `GameDataRevision`——介面語言與遊戲語言（desktop 371+，見下文） |
 
-`ctx()` 从宿主调用 `OnEnable` 起到 `OnDisable` 返回之前一直有效。不要在热重载或 DLL 卸载边界之间缓存 `ctx()`。
+`ctx()` 從宿主呼叫 `OnEnable` 起到 `OnDisable` 傳回之前一直有效。不要在熱重新載入或 DLL 卸載邊界之間快取 `ctx()`。
+
+### 介面語言與遊戲語言（`ctx()->Lang`）
+
+POEFixer 同時使用兩種語言（desktop 371+），外掛會在各自適用的地方跟隨它們：
+
+- **介面語言**（**組態 → 設定 → 語言**）是 POEFixer 選單所用的語言。你的外掛自己的文字（標籤、提示、訊息）跟隨它，`PluginI18n.h` 會替你完成這件事（見下一小節）。
+- **遊戲語言**（同一頁面上的**遊戲語言**；除非玩家自行選擇，否則由遊戲偵測）是 Path of Exile 2 用戶端執行時所用的語言。你顯示或比對的遊戲文字（物品名稱、詞綴行、從 UI 樹讀取的文字）都使用這種語言。它可以與介面語言不同：玩家可能以英文執行 POEFixer，而遊戲使用俄文。
+
+```cpp
+const PluginSDK::GameLanguageInfo game = ctx()->Lang.GameLanguage();
+// game.gameCode "ru", game.csdName "Russian"; English with game.known == false on an older host
+std::string line = ctx()->Inventory.FormatStatLocalized(statKey, value, 0.0f, game.csdName.c_str());
+std::string ok   = ctx()->Lang.GameString("OK");   // the game's own "OK" text, in the game language
+```
+
+| 呼叫 | 傳回內容 |
+|---|---|
+| `UiLanguage(&revision)` | 介面語言，以 POEFixer 自己的語言代碼表示：`en`、`pt_BR`、`ru`、`th`、`de`、`fr`、`es`、`ja`、`ko`、`zh_TW`。每當宿主載入一種語言，`revision` 就會變化。`PluginI18n.h` 會替你讀取它 |
+| `GameLanguage()` | `GameLanguageInfo`：`gameCode`（遊戲自己的代碼：`en`、`fr`、`de`、`pt-BR`、`ru`、`th`、`zh-TW`、`zh-CN`、`es`、`ko-KR`、`ja-JP`）、`csdName`（`English`、`Russian`、`Simplified Chinese`、...：`FormatStatLocalized` 的 `language` 參數，§8）、`revision`（僅在遊戲語言變化時才變化）以及 `known` |
+| `GameString(id, gameCode)` | `id`（`"OK"`、`"ItemPopupCorrupted"`、...）對應的遊戲自己的 UI 文字（ClientStrings），與遊戲顯示的形式相同，使用 `gameCode` 所指的語言（`nullptr` = 目前的遊戲語言）；id 或語言未知時為 `""` |
+| `GameDataRevision(group)` | 宿主在執行期間安裝並更新的遊戲資料的世代：`PSDK_GAMEDATA_GROUP_RADAR_ICONS`（`Resources/radar/icons.png`）和 `PSDK_GAMEDATA_GROUP_DAT_SCHEMA`（`Resources/dat-schema/schema.min.json`）。它變化時，請重新讀取該檔案，並重建由它產生的內容。`0` 表示尚無資料（首次執行時，檔案可能在你的外掛啟動之後才到達：請持續檢查）或群組未知 |
+| `HostText(key)` | 宿主對 `plugin_kit_*` 鍵以介面語言提供的文字：`PluginUi.h` 自己繪製的標籤（見下一小節）。其他任何鍵為 `""` |
+| `IsSupported()` | 宿主能回答介面語言和遊戲語言、套件文字以及遊戲資料的修訂號 |
+
+規則：
+
+- **切勿拿遊戲文字與英文字面值比較。** 俄文用戶端顯示的是俄文名稱和按鈕。請依不隨語言改變的內容來辨識事物：實體和物品路徑、id、控制項名稱（`GetControlName`，§9），或遊戲在目前語言中的自身文字（`GameString`）。請依物品的身分為其定價（`LookupPriceByItem`，§14），而不是依你讀到的名稱。
+- **舊版宿主。** 這些呼叫以及 `LookupPriceByItem`（§14）使用 `gamepad_get_status` 之後附加到 `HostAbi` 的六個函式（desktop 371）：`get_ui_language`、`get_game_language`、`get_host_text`、`get_game_data_revision`、`lookup_price_by_item` 和 `get_game_string`。SDK 的每個呼叫在呼叫之前，都會檢查宿主的 `size_bytes` 是否涵蓋該函式、指標是否已設定，因此在舊版宿主上不會出錯：`UiLanguage` 回答 `"en"`，`GameLanguage` 回答英文且 `known == false`，`GameString` 與 `HostText` 回答 `""`，`GameDataRevision` 回答 `0`。請為這些宿主保留一條英文路徑；你不需要 `min_host_version` 371。直接呼叫原始 ABI 的程式碼也要做同樣的檢查：`size_bytes >= offsetof(HostAbi, <field>) + sizeof(<field>)`。
+- **執行緒。** 所有呼叫都是執行緒安全的。如果你根據遊戲語言衍生資料，請在 `GameLanguage().revision` 變化時重建它。
+
+### 在地化（`PluginI18n.h`）
+
+你的外掛自己的文字透過 `PluginI18n.h`（`PluginSDK.h` 會包含它）跟隨介面語言。請在 DLL 旁為每種介面語言各放一個扁平的 JSON 檔案，並讓每個使用者可見的文字都經由 `I18n::Tr` 取得。
+
+**檔案。** `Plugins/<Name>/lang/` 為每種介面語言放一個檔案，共十個：`en.json`、`pt_BR.json`、`ru.json`、`th.json`、`de.json`、`fr.json`、`es.json`、`ja.json`、`ko.json` 和 `zh_TW.json`（繁體中文）。每個檔案是一個 JSON 物件，其值全部為字串，使用 UTF-8（容許位元組順序標記），最大 1 MiB，且每個檔案的鍵都相同：
+
+```json
+{
+  "settings_show_monsters": "Show monsters",
+  "status_found": "{count} items found"
+}
+```
+
+請依文字出現的位置，以 snake_case 命名鍵（`settings_show_monsters`）。把 `lang/` 與 DLL 一起放進發行 zip（`Plugins/<Name>/lang/*.json`，§28）。
+
+**內嵌英文。** `en.json` 會被編譯進 DLL，因此英文從不依賴檔案。`python tools/plugin_i18n/gen.py Plugins/<Name>` 會把它寫成 `src/lang_en.generated.h`（外掛沒有 `src/` 資料夾時，則寫成專案旁的 `lang_en.generated.h`）。請在 `PluginSDK.h` 之後，於某一個 `.cpp` 中包含該標頭檔一次；每當 `en.json` 變動，就再執行一次此工具。該標頭檔包含兩個宣告，依鍵排序：
+
+```cpp
+inline constexpr PluginSDK::I18n::Entry kPluginLangEn[] = {
+    { "settings_show_monsters", "Show monsters" },
+    { "status_found", "{count} items found" },
+};
+inline const PluginSDK::I18n::EmbeddedEnglish g_pluginLangEn{ kPluginLangEn, std::size(kPluginLangEn) };
+```
+
+**顯示文字。**
+
+```cpp
+using namespace PluginSDK;
+
+ImGui::TextUnformatted(I18n::Tr("status_ready"));                         // a text
+ImGui::Checkbox(I18n::TrId("settings_show_monsters"), &m_show);           // a label that is its ImGui id
+const std::string count = std::to_string(n);
+ImGui::TextUnformatted(I18n::TrF("status_found", { { "count", count } }).c_str());   // "{count} items found"
+// The kit's Check takes its own id, so its label takes Tr:
+PluginUi::Check(I18n::Tr("settings_show_monsters"), "showMonsters", &m_show, I18n::Tr("settings_show_monsters_tip"));
+```
+
+| 呼叫 | 傳回內容 |
+|---|---|
+| `I18n::Tr(key)` | 該鍵在介面語言中的文字：先取該語言的檔案，其次是內嵌英文，最後是鍵本身。指標在 DLL 的整個生命週期內都有效，語言切換之後亦然 |
+| `I18n::TrF(key, { { "name", value }, ... })` | 填入 `{name}` 佔位符的 `Tr(key)`，型別為 `std::string`。文字中沒有提到的引數會被忽略；沒有對應引數的佔位符保持為 `{name}` |
+| `I18n::TrId(key)` | `"<text>###<key>"`：用於 ImGui id 不得隨語言變化的控制項的標籤 |
+| `I18n::Language()` | `Tr` 所提供的語言：程式的語言代碼；如果你的外掛沒有該介面語言的檔案，則為 `"en"` |
+| `I18n::Revision()` | 每當宿主載入一種介面語言就會變化的數字：它變化時，請重建你從 `Tr` 快取的內容 |
+
+規則（下文的翻譯門控會檢查這些檔案）：
+
+- **不變的 id。** 每個以標籤作為 ImGui id 的控制項都使用 `TrId`：`Checkbox`、`Button`、`TreeNode`、`BeginTabItem`、`Selectable`、`CollapsingHeader`、`MenuItem`、`Combo`。id 在每種語言中都保持為該鍵，因此展開與收合狀態、選中的分頁和已儲存的版面配置，在切換語言後依然保留。接受獨立 id 的套件輔助函式（`Check(label, id, ...)`、`Combo(id, value, items)`、`Disclosure(label, id)`）則對它們的文字使用 `Tr`。
+- **不使用 printf 格式。** 文字絕不是格式字串：值中不得出現 `%d` 或 `%s`，並且要把文字傳給 `TextUnformatted`，而不是 `Text`。請在你的程式碼中格式化數字，並以具名佔位符（`{count}`）傳給 `TrF`；翻譯可以移動佔位符，但名稱必須相同。值中同樣不得出現 `###`：`TrId` 會加上 id。
+- **不要在 `static` 中放翻譯過的內容。** 以 `Tr` 初始化的 `static` 會永遠停在第一種語言。請在繪製的地方呼叫 `Tr`，或在 `I18n::Revision()` 變化時重建快取的標籤陣列（下拉式選單項目、欄標題）。
+- **字面值鍵。** 請寫 `Tr("settings_show_monsters")`，絕不要在執行時組出鍵：門控會找出你原始碼中的每個 `Tr`、`TrF` 和 `TrId` 鍵，並要求它們都在 `en.json` 中。
+- **較長的文字。** 翻譯往往比英文更長。請用測量過的寬度（`LabelColumn`，§27）排版，而不是固定寬度，並用德文這類較長的語言檢查你的分頁。
+- **保持英文的內容：** 你的日誌行（`ctx()->Log`）、檔案名稱、設定鍵和 id。遊戲名稱（物品、區域、詞綴）不由你翻譯：請顯示遊戲自己的文字（上一小節）。
+
+**翻譯門控。** `python tools/plugin_i18n/gen.py --gate Plugins/<Name>` 在以下情況會失敗，每個問題一行：某個介面語言缺少其 `lang/<code>.json`、`lang/` 中有多餘的檔案、SDK 會拒絕的檔案、某種語言缺少或多出一個鍵、`{name}` 集合與英文的不同、值中含有 printf 轉換或 `###`，以及你的原始碼中有 `en.json` 所沒有的 `Tr` / `TrF` / `TrId` 鍵。`--check` 會回報與 `en.json` 不再相符的內嵌英文標頭檔。官方外掛只有在兩項都通過時才會發布。
+
+**語言如何傳到你的外掛。** 每當宿主連接你的 ImGui 上下文時（在 `DrawUI` 和 `DrawSettings` 之前），以及透過上述呼叫（最多每 250 ms 一次），SDK 都會向宿主詢問介面語言，因此 `Tr` 無需你寫任何程式碼就能跟隨語言切換。某種語言的檔案只在你的外掛第一次遇到該語言時讀取一次，且每個已讀取的表都會在 DLL 的整個生命週期內保持載入（最多十個）。SDK 拒絕的檔案（不是由字串組成的單一扁平物件，或大於 1 MiB）會在 POEFixer 日誌中記錄一次，你的外掛在該語言下維持英文。某種語言缺少的鍵會顯示其英文文字。每個呼叫都可在任何執行緒上運作。
+
+**舊版宿主。** 在早於 371、無法得知自己語言的宿主上，`Tr` 回答英文，`Revision()` 保持為 `0`。同一個 DLL 在那裡以英文執行：在地化不需要更高的 `min_host_version`。
+
+**套件文字。** `PluginUi.h` 會繪製一些自己的標籤：**Diagnostics**、`ConfirmPopup` 預設的 **Yes** / **Cancel**、熱鍵按鈕的 "Press a key..." 提示、**Clear** 及其提示，以及 `KeyName` 中的滑鼠按鈕、修飾鍵、**None** 和 "Key {code}"。它們由宿主以介面語言提供（`ctx()->Lang.HostText`），在舊版宿主上為英文；鍵盤按鍵名稱保持英文。只需翻譯你傳給套件的文字。
+
+**完整範例。** [`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) 就是這樣在地化的：其 `lang/` 資料夾包含全部十種語言，其分頁的每個文字都經由 `Tr`、`TrF` 或 `TrId`。
 
 ---
 
-## 6. 读取游戏状态
+## 6. 讀取遊戲狀態
 
-`ctx()->Game.GetSnapshot()` 返回按值传递的 `Snapshot`——当前帧的完整不可变视图。`GetSnapshot()` 会遍历 `abi->entities.enumerate` 并在返回前填充 `snap.Entities`，因此开销随附近实体数量而增长。每帧只调用一次并复用结果。
+`ctx()->Game.GetSnapshot()` 傳回按值傳遞的 `Snapshot`——目前幀的完整不可變檢視。`GetSnapshot()` 會走訪 `abi->entities.enumerate` 並在傳回前填充 `snap.Entities`，因此開銷隨附近實體數量而增長。每幀只呼叫一次並複用結果。
 
-如果只需要一种实体类型，可以传入 `EntityType` 筛选条件：
+如果只需要一種實體型別，可以傳入 `EntityType` 篩選條件：
 
 ```cpp
 auto monsters = ctx()->Game.GetSnapshot(PluginSDK::EntityType::Monster);
 ```
 
-`monsters.Entities` 中只包含怪物；`Player`、区域数据、地图和生命状态等信息仍会填充。SDK 仍然遍历主程序的 ABI 条目，但会在转换前跳过其他实体类型，从而避免为其字符串分配内存和进行复制。不传参数的 `GetSnapshot()` 仍然包含所有实体。要使用筛选功能，请用更新后的 SDK 重新构建插件；现有兼容的 v6 主程序无需更新，ABI 布局和版本也保持不变。
+`monsters.Entities` 中只包含怪物；`Player`、區域資料、地圖和生命狀態等資訊仍會填充。SDK 仍然走訪主程式的 ABI 項目，但會在轉換前跳過其他實體型別，從而避免為其字串分配記憶體和進行複製。不傳引數的 `GetSnapshot()` 仍然包含所有實體。要使用篩選功能，請用更新後的 SDK 重新建置外掛；現有相容的 v6 主程式無需更新，ABI 佈局和版本也保持不變。
 
 ```cpp
 PluginSDK::Snapshot snap = ctx()->Game.GetSnapshot();
@@ -222,15 +320,15 @@ if (snap.IsTown || snap.IsHideout) return;  // safe area
 // snap.AreaChangeCounter — increments each portal transition
 ```
 
-快照本身直接携带的内容（无需进一步调用服务）：
-- 状态与标志：`State`、`IsAttached`、`IsWindowValid`、`GameWindowForeground`、`IsTown`、`IsHideout`、`IsPaused`、`IsSkillTreeVisible`。
-- 区域：`CurrentAreaName`、`CurrentAreaHash`、`CurrentAreaLevel`、`AreaChangeCounter`。
+快照本身直接攜帶的內容（無需進一步呼叫服務）：
+- 狀態與旗標：`State`、`IsAttached`、`IsWindowValid`、`GameWindowForeground`、`IsTown`、`IsHideout`、`IsPaused`、`IsSkillTreeVisible`。
+- 區域：`CurrentAreaName`、`CurrentAreaHash`、`CurrentAreaLevel`、`AreaChangeCounter`。
 - 世界：`Player`（完整 `Entity`）、`Entities`（完整 `std::vector<Entity>`）、`Vitals`、`LargeMap`、`MiniMap`、`WorldToScreenMatrix[16]`。
-- 窗口：`ScreenWidth`、`ScreenHeight`、`ProcessId`、`GameWindow`、`LastUpdateTime`、`WorldToGridConvertor`。
+- 視窗：`ScreenWidth`、`ScreenHeight`、`ProcessId`、`GameWindow`、`LastUpdateTime`、`WorldToGridConvertor`。
 
-快照中**不**包含的内容——需通过服务获取：背包内容（`InventoryService`）、增益（`ComponentsService::EnumerateBuffs`）、按物品的词缀列表（`InventoryService::ReadItemMods`）、UI 面板（`UiService`）。
+快照中**不**包含的內容——需透過服務取得：背包內容（`InventoryService`）、增益（`ComponentsService::EnumerateBuffs`）、按物品的詞綴清單（`InventoryService::ReadItemMods`）、UI 面板（`UiService`）。
 
-当你不需要完整快照时可用的轻量辅助函数：
+當你不需要完整快照時可用的輕量輔助函式：
 
 ```cpp
 if (ctx()->Game.IsInGame())       { ... }
@@ -243,9 +341,9 @@ DWORD pid = ctx()->Game.GetProcessId();
 PluginSDK::GameState st = ctx()->Game.GetState();
 ```
 
-当 POEFixer 叠加层自身拥有焦点时，`IsForeground()` 同样为 true。向游戏发送输入的插件还应额外要求 `GetForegroundWindow() == ctx()->Game.GetGameWindow()`。游戏的 Esc 菜单对应 `snap.IsPaused` / `GameState::Escape`。
+當 POEFixer 疊加層自身擁有焦點時，`IsForeground()` 同樣為 true。向遊戲傳送輸入的外掛還應額外要求 `GetForegroundWindow() == ctx()->Game.GetGameWindow()`。遊戲的 Esc 選單對應 `snap.IsPaused` / `GameState::Escape`。
 
-`GetHiveblood` 读取 Genesis 树（Hiveblood）资源计数器——这是一次经由 `GameService` 路由的 host-tail 读取（与 `GetGold` / `GetAreaId` 同族）：
+`GetHiveblood` 讀取 Genesis 樹（Hiveblood）資源計數器——這是一次經由 `GameService` 路由的 host-tail 讀取（與 `GetGold` / `GetAreaId` 同族）：
 
 ```cpp
 int32_t hiveblood = 0;
@@ -256,9 +354,9 @@ if (ctx()->Game.GetHiveblood(hiveblood)) {
 // is broken, or the host predates the tail function — always gate on the return.
 ```
 
-### 区域词缀（`GetAreaMods`）
+### 區域詞綴（`GetAreaMods`）
 
-`GetAreaMods()` 按面板顺序返回当前地图区域信息面板中的各行；在地图之外为空。请按 `statId`（即其 Stats.dat Id）匹配词缀：该字符串在各补丁之间保持不变，而 `statRowIndex`（游戏的运行时属性键，Stats.dat 行 + 1，与 `EnumerateSkillStats` 使用的编号相同）每当游戏补丁在 Stats.dat 中插入行时都会变化。
+`GetAreaMods()` 按面板順序傳回目前地圖區域資訊面板中的各行；在地圖之外為空。請按 `statId`（即其 Stats.dat Id）比對詞綴：該字串在各修補程式之間保持不變，而 `statRowIndex`（遊戲的執行階段屬性鍵，Stats.dat 行 + 1，與 `EnumerateSkillStats` 使用的編號相同）每當遊戲修補程式在 Stats.dat 中插入行時都會變化。
 
 ```cpp
 for (const auto& mod : ctx()->Game.GetAreaMods()) {
@@ -269,19 +367,19 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 }
 ```
 
-描述有两行的词缀会以两个 `statId` 相同的条目出现。文本与 Id 来自宿主地图词缀表的同一行，因此二者始终一致；在插入了 Stats.dat 行的游戏补丁之后，只要宿主已针对该补丁完成更新，二者就都是正确的。
+描述有兩行的詞綴會以兩個 `statId` 相同的項目出現。文字與 Id 來自宿主地圖詞綴表的同一行，因此二者始終一致；在插入了 Stats.dat 行的遊戲修補程式之後，只要宿主已針對該修補程式完成更新，二者就都是正確的。
 
-### 宿主自动化锁（`IsHostAutomationActive`）
+### 宿主自動化鎖（`IsHostAutomationActive`）
 
-宿主持有自动化锁期间，`IsHostAutomationActive()` 为 `true`：宿主的自动化正在驱动游戏输入，期间宿主会跳过插件的背包扫描（`Inventory.Scan`）。自行发送输入（点击、按键）的插件应在其为 `true` 时保持不动。在早于 desktop 365 的宿主上，`HasHostAutomationFlag()` 为 `false`，此时 `IsHostAutomationActive()` 始终返回 `false`。目前持有该锁的是宿主的制作自动化。
+宿主的自動化正在驅動遊戲輸入時，`IsHostAutomationActive()` 為 `true`：包括製作自動化、記憶體模式交易與 Manual Buy、Auto-Stash 行程（走路、存放、補充）、交易恢復，以及大廳自動登入。自行傳送輸入（點擊、按鍵）的外掛應在其為 `true` 時保持不動。製作期間，宿主還會跳過外掛的背包掃描（`Inventory.Scan`）。在早於 desktop 365 的宿主上，`HasHostAutomationFlag()` 為 `false`，此時 `IsHostAutomationActive()` 始終傳回 `false`。
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
 ```
 
-### 仓库对象（`EnumerateStashObjects`）
+### 倉庫物件（`EnumerateStashObjects`）
 
-仓库和公会仓库对象经常不在 `Snapshot.Entities` 中：游戏会把其中许多标记为无效，而实体列表会丢弃这些对象。宿主为自己走向仓库的流程单独维护一份仓库对象列表，并在任一插件通过 `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)`（§13）请求期间将其提供给插件：
+倉庫和公會倉庫物件經常不在 `Snapshot.Entities` 中：遊戲會把其中許多標記為無效，而實體清單會丟棄這些物件。宿主為自己走向倉庫的流程單獨維護一份倉庫物件清單，並在任一外掛透過 `ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects)`（§13）請求期間將其提供給外掛：
 
 ```cpp
 ctx()->Overlay.SetEntityScanFlags(PluginSDK::EntityScan::StashObjects);   // e.g. on entering a town / hideout
@@ -296,11 +394,11 @@ if (auto objects = ctx()->Game.EnumerateStashObjects()) {
 ctx()->Overlay.SetEntityScanFlags(0);   // when you no longer need it
 ```
 
-对象按 rank 2 优先的顺序返回，因此某个域中的第一个对象就是宿主自己走向仓库时会选择的那个。`std::nullopt` 表示"不可用"：没有插件请求该列表、宿主尚未构建它（请求后的第一个宿主节拍、加载中、不在游戏中），或宿主早于 desktop 365（`HasStashObjects()` 为 false）。空 vector 是真实的答案：该区域没有仓库对象。位置未知的对象会被省略。
+物件按 rank 2 優先的順序傳回，因此某個域中的第一個物件就是宿主自己走向倉庫時會選擇的那個。`std::nullopt` 表示"不可用"：沒有外掛請求該清單、宿主尚未建立它（請求後的第一個宿主節拍、載入中、不在遊戲中），或宿主早於 desktop 365（`HasStashObjects()` 為 false）。空 vector 是真實的答案：該區域沒有倉庫物件。位置未知的物件會被省略。
 
-### 仓库标签页（`EnumerateStashTabs`）
+### 倉庫頁（`EnumerateStashTabs`）
 
-`EnumerateStashTabs(domain)` 按标签列表顺序列出某个域（`StashDomain::Own` 或 `StashDomain::Guild`）**已打开**的仓库面板中的标签页，包括用户设置的标签页名称，以及以客户端像素表示的点击矩形（即 `ComputeScreenRect` 使用的坐标）：
+`EnumerateStashTabs(domain)` 按標籤清單順序列出某個域（`StashDomain::Own` 或 `StashDomain::Guild`）**已開啟**的倉庫面板中的標籤頁，包括使用者設定的標籤頁名稱，以及以用戶端像素表示的點擊矩形（即 `ComputeScreenRect` 使用的座標）：
 
 ```cpp
 auto list = ctx()->Game.EnumerateStashTabs(PluginSDK::StashDomain::Own);
@@ -314,16 +412,16 @@ if (list.IsOpen()) {
 }
 ```
 
-- `Status`：`>= 0` 表示面板已打开（值为标签页数量）；`-1` 表示该面板未打开（或不在游戏中）；`-2` 表示不支持该域（在早于 desktop 365 的宿主上也是如此，此时 `Supported` 为 false）。
-- `OnScreen` 表示该矩形正在显示且其中心位于屏幕上。宿主能读取时，标签列表来自面板的标签下拉列表，否则来自按钮条。列表项被隐藏的标签页（列表已折叠）如果有可见的按钮条按钮，就使用该按钮的矩形；没有人能看到的标签页会报告 `OnScreen == false`，矩形为宿主计算出的任意值。
-- `Toggle` 是展开已折叠标签列表的控件；宿主无法识别它时（desktop 365 上即是如此），`Toggle.OnScreen` 为 false。
-- 自己的仓库与公会仓库通过哪一方的标签网格被实例化（是否为玩家背包）来区分，绝不通过本地化的标题区分。
+- `Status`：`>= 0` 表示面板已開啟（值為標籤頁數量）；`-1` 表示該面板未開啟（或不在遊戲中）；`-2` 表示不支援該域（在早於 desktop 365 的宿主上也是如此，此時 `Supported` 為 false）。
+- `OnScreen` 表示該矩形正在顯示且其中心位於螢幕上。宿主能讀取時，標籤清單來自面板的標籤下拉選單，否則來自按鈕條。清單項被隱藏的標籤頁（清單已摺疊）如果有可見的按鈕條按鈕，就使用該按鈕的矩形；沒有人能看到的標籤頁會報告 `OnScreen == false`，矩形為宿主計算出的任意值。
+- `Toggle` 是展開已摺疊標籤清單的控制項；宿主無法識別它時（desktop 365 上即是如此），`Toggle.OnScreen` 為 false。
+- 自己的倉庫與公會倉庫透過哪一方的標籤網格被實例化（是否為玩家背包）來區分，絕不透過在地化的標題區分。
 
 ---
 
-## 7. 读取组件
+## 7. 讀取元件
 
-实体通过 `entity.Components` 暴露其组件——一个由 `uintptr_t` 地址构成的 `ComponentAddresses` 结构体。将每个地址传给对应的 `ComponentsService::Read*` 即可获得按值返回的快照。
+實體透過 `entity.Components` 暴露其元件——一個由 `uintptr_t` 位址構成的 `ComponentAddresses` 結構。將每個位址傳給對應的 `ComponentsService::Read*` 即可取得按值傳回的快照。
 
 ```cpp
 for (const auto& e : snap.Entities) {
@@ -335,20 +433,21 @@ for (const auto& e : snap.Entities) {
 }
 ```
 
-共有 **21 个组件读取器**：`ReadLife`、`ReadRender`、`ReadPositioned`、`ReadTargetable`、`ReadChest`、`ReadShrine`、`ReadStack`、`ReadCharges`、`ReadPlayer`、`ReadAnimated`、`ReadTransitionable`、`ReadTriggerableBlockage`、`ReadMinimapIcon`、`ReadStateMachine`、`ReadBase`、`ReadMods`、`ReadStats`、`ReadBuffs`、`ReadActor`、`ReadNpc`、`ReadDiesAfterTime`。
+共有 **21 個元件讀取器**：`ReadLife`、`ReadRender`、`ReadPositioned`、`ReadTargetable`、`ReadChest`、`ReadShrine`、`ReadStack`、`ReadCharges`、`ReadPlayer`、`ReadAnimated`、`ReadTransitionable`、`ReadTriggerableBlockage`、`ReadMinimapIcon`、`ReadStateMachine`、`ReadBase`、`ReadMods`、`ReadStats`、`ReadBuffs`、`ReadActor`、`ReadNpc`、`ReadDiesAfterTime`。
 
-`ComponentAddresses` 本身包含 24 个槽位：上述 21 个加上三个标记位（`Buffs`、`WorldItem`、`AreaTransition`）以及 `OMP`（宿主内部使用）。`Buffs` 是一个存在性标记——实际的增益列表来自 `EnumerateBuffs`。`WorldItem` / `AreaTransition` 是实体类型标记，而非真正的组件。所有槽位都在 `ComponentAddresses` 上有对应的 `HasX()` 谓词。
+`ComponentAddresses` 本身包含 24 個槽位：上述 21 個加上三個標記位元（`Buffs`、`WorldItem`、`AreaTransition`）以及 `OMP`（宿主內部使用）。`Buffs` 是一個存在性標記——實際的增益清單來自 `EnumerateBuffs`。`WorldItem` / `AreaTransition` 是實體型別標記，而非真正的元件。所有槽位都在 `ComponentAddresses` 上有對應的 `HasX()` 述詞。
 
-针对变长数据组件的集合式读取器：
+針對可變長度資料元件的集合式讀取器：
 
 ```cpp
 auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            // std::vector<Buff>
 auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
 auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
 auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+auto mmods  = ctx()->Components.EnumerateMonsterMods(e.Components.OMP);        // std::vector<MonsterMod>
 ```
 
-便捷辅助函数（一次性使用——内部会为你调用 `Read*`）：
+便利輔助函式（一次性使用——內部會為你呼叫 `Read*`）：
 
 ```cpp
 float hpPct  = ctx()->Components.GetHealthPercent(e.Components.Life);
@@ -364,9 +463,23 @@ float wx, wy, wz;
 if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
 ```
 
-每个返回结构体上的 `Valid` 标志让你无需异常即可处理"组件地址为 0 / 读取失败"的情况。如果你已经获得了父结构体（`Life`、`Mods` 等），请直接访问其字段，而不要再调用辅助函数——辅助函数每次都会重新读取组件。
+**在生成時偵測怪物的詞綴** —— `EnumerateMonsterMods` 直接從怪物的 `ObjectMagicProperties` 元件（`Components.OMP`）讀取其骰出的詞綴，因此你可以在怪物出現的瞬間就辨識它——在任何相關增益（例如 `abyss_lightless_well_immune_XX`）被套用*之前*。每個 `MonsterMod` 提供 `Id` / `Name` / `Metadata`（Mods.dat 的欄位）以及 `Hash16` / `Hash32`：
 
-**区分地面效果** —— 许多地面效果共用同一个实体路径 `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`，因此仅凭路径无法区分「感电地面」和「燃烧地面」。`ReadGroundEffect` 解析该实体的 `GroundEffect` 组件及其 `groundeffects.datc64` 行。传入**实体地址**（`GroundEffect` 组件不在 `Components` 中，宿主会替你解析——与 `ReadPathfinding` 的惯例相同），然后通过 `TypeId` 进行匹配，这是稳定的、与补丁无关的键：
+```cpp
+bool HasAmanamuMod(const PluginSDK::Entity& e) {
+    if (!e.Components.HasOMP()) return false;
+    for (const auto& mod : ctx()->Components.EnumerateMonsterMods(e.Components.OMP)) {
+        if (mod.Id == "MonsterAbyssLightlessFaction1") return true;   // 最穩定的鍵
+        if (mod.Hash32 == 0xBFDA2A36) return true;
+        if (mod.Metadata == "Metadata/Monsters/MonsterMods/LeagueAbyss/LightlessWells") return true;
+    }
+    return false;
+}
+```
+
+每個傳回結構上的 `Valid` 旗標讓你無需例外即可處理"元件位址為 0 / 讀取失敗"的情況。如果你已經取得了父結構（`Life`、`Mods` 等），請直接存取其欄位，而不要再呼叫輔助函式——輔助函式每次都會重新讀取元件。
+
+**區分地面效果** —— 許多地面效果共用同一個實體路徑 `Metadata/Effects/Spells/ground_effects/VisibleServerGroundEffect`，因此僅憑路徑無法區分「感電地面」和「燃燒地面」。`ReadGroundEffect` 解析該實體的 `GroundEffect` 元件及其 `groundeffects.datc64` 行。傳入**實體位址**（`GroundEffect` 元件不在 `Components` 中，宿主會替你解析——與 `ReadPathfinding` 的慣例相同），然後透過 `TypeId` 進行比對，這是穩定的、與修補程式無關的鍵：
 
 ```cpp
 for (const auto& e : snap.Entities) {
@@ -381,46 +494,46 @@ for (const auto& e : snap.Entities) {
 }
 ```
 
-`GroundEffect` 结构体：
+`GroundEffect` 結構：
 
-| 字段 | 含义 |
+| 欄位 | 含義 |
 |---|---|
-| `Valid` | 若实体没有 `GroundEffect` 组件或读取失败则为 `false` |
-| `TypeId` | `groundeffecttypes` Id —— 用于匹配的稳定键（如 `ShockedGround`） |
-| `Radius` | 效果半径（世界单位）；变体未设置时为 `0` |
-| `EndEffect` | 结束行为：`fadeout` / `close` / `end` |
-| `BuffVisual1` | `buffvisuals` Id（如 `ground_fire_burn_white`）；未设置时为空 |
-| `BuffVisual2` | `buffdefinitions` Name（如 `ground_tar_gold`）；未设置时为空 |
-| `AoFile` | 首个 `.ao`/`.aoc` 视觉路径；无时为空 |
-| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | 原始 dat 行指针（会话内稳定），用于高级交叉引用 |
+| `Valid` | 若實體沒有 `GroundEffect` 元件或讀取失敗則為 `false` |
+| `TypeId` | `groundeffecttypes` Id —— 用於比對的穩定鍵（如 `ShockedGround`） |
+| `Radius` | 效果半徑（世界單位）；變體未設定時為 `0` |
+| `EndEffect` | 結束行為：`fadeout` / `close` / `end` |
+| `BuffVisual1` | `buffvisuals` Id（如 `ground_fire_burn_white`）；未設定時為空 |
+| `BuffVisual2` | `buffdefinitions` Name（如 `ground_tar_gold`）；未設定時為空 |
+| `AoFile` | 首個 `.ao`/`.aoc` 視覺路徑；無時為空 |
+| `GroundEffectsRowAddr` / `GroundEffectTypesRowAddr` | 原始 dat 行指標（工作階段內穩定），用於進階交叉引用 |
 
-效果的世界坐标来自实体本身（`Entity.WorldX/Y/Z`，或 `Render`/`Positioned` 组件），因此不在结构体中重复存储。`ReadGroundEffect` 每次调用都会重新读取，请按扫描间隔缓存结果。在此 API 加入之前构建的宿主上，该函数返回无效的 `GroundEffect`（它位于 SDK v6 只增尾部，已做空值检查）。
+效果的世界座標來自實體本身（`Entity.WorldX/Y/Z`，或 `Render`/`Positioned` 元件），因此不在結構中重複儲存。`ReadGroundEffect` 每次呼叫都會重新讀取，請按掃描間隔快取結果。在此 API 加入之前建置的宿主上，該函式傳回無效的 `GroundEffect`（它位於 SDK v6 只增尾部，已做空值檢查）。
 
-### ActiveSkill 字段
+### ActiveSkill 欄位
 
-`EnumerateActiveSkills(actorAddr)` 为实体 `Actor` 上每个已授予/已镶嵌的技能各返回一个 `ActiveSkill`。除 `Name` 外，该结构体还携带冷却状态以及一个已解码的宝石/插槽描述符：
+`EnumerateActiveSkills(actorAddr)` 為實體 `Actor` 上每個已授予/已鑲嵌的技能各傳回一個 `ActiveSkill`。除 `Name` 外，該結構還攜帶冷卻狀態以及一個已解碼的寶石/插槽描述符：
 
-| 字段 | 含义 |
+| 欄位 | 含義 |
 |---|---|
-| `Name` | 技能内部名称 |
-| `CurrentSize` / `TotalUses` / `UseStage` | 阶段/使用次数计数器（原始值） |
-| `CastType` | 原始施法类型 id |
-| `TotalCooldownMs` | 完整冷却时长，单位毫秒 |
-| `CanBeUsed` | 宿主的"当前可用"标志 |
-| `MaxUses` | 该技能拥有的冷却充能数（`0` = 不受冷却约束） |
-| `TotalActiveCooldowns` | 当前处于冷却中的充能数。当 `MaxUses > 0` 时，**剩余可用次数 = `MaxUses - TotalActiveCooldowns`**。 |
-| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | 原始 DAT 行地址——传给 `ctx()->Memory.Read*` 以获取更深层的技能数据。 |
-| `EquipmentInfoPacked` | 原始的宝石/插槽打包字（解码结果见下方 `Equipment`）。 |
+| `Name` | 技能內部名稱 |
+| `CurrentSize` / `TotalUses` / `UseStage` | 階段/使用次數計數器（原始值） |
+| `CastType` | 原始施法型別 id |
+| `TotalCooldownMs` | 完整冷卻時長，單位毫秒 |
+| `CanBeUsed` | 宿主的"目前可用"旗標 |
+| `MaxUses` | 該技能擁有的冷卻充能數（`0` = 不受冷卻約束） |
+| `TotalActiveCooldowns` | 目前處於冷卻中的充能數。當 `MaxUses > 0` 時，**剩餘可用次數 = `MaxUses - TotalActiveCooldowns`**。 |
+| `GrantedEffectsPerLevelAddr`, `ActiveSkillsDatAddr`, `GrantedEffectStatSetsPerLevelAddr`, `SkillDetailsAddr` | 原始 DAT 行位址——傳給 `ctx()->Memory.Read*` 以取得更深層的技能資料。 |
+| `EquipmentInfoPacked` | 原始的寶石/插槽打包字（解碼結果見下方 `Equipment`）。 |
 
-该打包字已为你解码进 `skill.Equipment`：
+該打包字已為你解碼進 `skill.Equipment`：
 
-| `Equipment` 字段 | 含义 |
+| `Equipment` 欄位 | 含義 |
 |---|---|
-| `GemNameHash` | 高 16 位——宝石身份哈希 |
-| `InventorySlot` | 宝石所在的装备槽位（从 1 开始编号） |
-| `LinkIndex` | 该物品内的连接组索引 |
-| `SocketIndex` | 该连接组内的插槽索引 |
-| `UnknownFlag` / `CanBeOnPlayerItem` | 剩余标志位（位布局见 `PluginSDK.h`） |
+| `GemNameHash` | 高 16 位——寶石身份雜湊 |
+| `InventorySlot` | 寶石所在的裝備槽位（從 1 開始編號） |
+| `LinkIndex` | 該物品內的連結組索引 |
+| `SocketIndex` | 該連結組內的插槽索引 |
+| `UnknownFlag` / `CanBeOnPlayerItem` | 剩餘旗標位元（位元佈局見 `PluginSDK.h`） |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);
@@ -430,31 +543,31 @@ for (const auto& s : skills) {
         ctx()->Log.Info((s.Name + ": " + std::to_string(remaining) +
                          "/" + std::to_string(s.MaxUses) + " charges").c_str());
     }
-    // s.Equipment.LinkIndex / s.Equipment.SocketIndex —— 宝石所在的位置
+    // s.Equipment.LinkIndex / s.Equipment.SocketIndex —— 寶石所在的位置
 }
 ```
 
-### 单个技能的已评估属性与 DPS（`EnumerateSkillStats`）
+### 單個技能的已評估屬性與 DPS（`EnumerateSkillStats`）
 
-`EnumerateSkillStats(skillDetailsAddr)` 暴露的是游戏引擎自身对单个技能的已评估属性容器——包括游戏内技能面板所显示的 DPS 系列属性。请传入**同一帧**内某次 `EnumerateActiveSkills` 结果中的 `ActiveSkill::SkillDetailsAddr`（技能地址会在跨帧/跨区域切换后过期；过期地址会安全地返回空向量，在此 API 加入之前构建的宿主上同样如此）。
+`EnumerateSkillStats(skillDetailsAddr)` 暴露的是遊戲引擎自身對單個技能的已評估屬性容器——包括遊戲內技能面板所顯示的 DPS 系列屬性。請傳入**同一幀**內某次 `EnumerateActiveSkills` 結果中的 `ActiveSkill::SkillDetailsAddr`（技能位址會在跨幀/跨區域切換後過期；過期位址會安全地傳回空向量，在此 API 加入之前建置的宿主上同樣如此）。
 
-每个返回的 `SkillStatEntry` 为 `{SetIndex, StatId, Value}`：
+每個傳回的 `SkillStatEntry` 為 `{SetIndex, StatId, Value}`：
 
-- **`SetIndex 0` 是该技能的当前上下文属性集**——每个技能都有，具有持久性（面板关闭后依旧保留），是技能面板 DPS 行数据的准确来源。
-- 后续的集合是该技能按部分划分的属性集——对于召唤/指挥类技能，随从一侧的属性就存放在这里。
-- `StatId` 是 **Stats.dat 行索引 + 1**（引擎运行时使用的属性键；`0` 是游戏用于表示"无属性"的哨兵值）。属性名称需要通过导出 `Stats.dat` 来解析。
-- `Value` 是原始 `int32`；许多 DPS 系列属性采用 ×100 定点数表示。
+- **`SetIndex 0` 是該技能的目前上下文屬性集**——每個技能都有，具有持久性（面板關閉後依舊保留），是技能面板 DPS 行資料的準確來源。
+- 後續的集合是該技能按部分劃分的屬性集——對於召喚/指揮類技能，隨從一側的屬性就存放在這裡。
+- `StatId` 是 **Stats.dat 行索引 + 1**（引擎在執行階段使用的屬性鍵；`0` 是遊戲用於表示"無屬性"的哨兵值）。屬性名稱需要透過匯出 `Stats.dat` 來解析。
+- `Value` 是原始 `int32`；許多 DPS 系列屬性採用 ×100 定點數表示。
 
-常用的运行时 id：
+常用的執行階段 id：
 
-| StatId | 属性（Stats.dat 行 + 1） | 缩放 |
+| StatId | 屬性（Stats.dat 行 + 1） | 縮放 |
 |---|---|---|
 | 691 | `hundred_times_attacks_per_second` | ×100 |
 | 692 | `hundred_times_damage_per_second` | ×100 |
 | 695 | `hundred_times_casts_per_second` | ×100 |
 | 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
 | 694 | `base_spell_cast_time_ms` | ms |
-| 2079 | `skill_show_average_damage_instead_of_dps` | 标志 |
+| 2079 | `skill_show_average_damage_instead_of_dps` | 旗標 |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
@@ -468,29 +581,29 @@ for (const auto& s : skills) {
 }
 ```
 
-需要注意的几点：
+需要注意的幾點：
 
-- **DPS 系列属性是虚拟的。** 引擎通过回调计算这些属性（`DPS = rate/100 × avg damage`），并且只为它实际显示过的上下文保存结果。当前上下文属性集携带的是游戏本身最后一次评估出的数值；其他上下文（灌注提示页签、武器切换预览等）只在鼠标悬停时临时评估，无法持久读取。因此在拥有动态伤害增益的怪物身上，数值可能会比实时提示框滞后几个百分点——游戏自身的技能列表和提示框之间也是同样的不一致。
-- **随从的 DPS 记录在随从自己身上。** 召唤类技能自身的属性集只描述召唤物本身；提示框中"Basic Attack"数值来自随从实体的 `Actor` 组件——需遍历实体列表找到友方怪物，再对其攻击技能调用 `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)`。
-- `EnumerateActiveSkills` 对每个技能名都会返回**两条记录**（对应不同的评估上下文，例如武器组）——如果你要查找特定属性，两条都需要查询。
+- **DPS 系列屬性是虛擬的。** 引擎透過回呼計算這些屬性（`DPS = rate/100 × avg damage`），並且只為它實際顯示過的上下文儲存結果。目前上下文屬性集攜帶的是遊戲本身最後一次評估出的數值；其他上下文（灌注提示頁籤、武器切換預覽等）只在滑鼠懸停時臨時評估，無法持久讀取。因此在擁有動態傷害增益的怪物身上，數值可能會比即時提示框落後幾個百分點——遊戲自身的技能清單和提示框之間也是同樣的不一致。
+- **隨從的 DPS 記錄在隨從自己身上。** 召喚類技能自身的屬性集只描述召喚物本身；提示框中"Basic Attack"數值來自隨從實體的 `Actor` 元件——需走訪實體清單找到友方怪物，再對其攻擊技能呼叫 `EnumerateActiveSkills(minion.Components.Actor)` → `EnumerateSkillStats(...)`。
+- `EnumerateActiveSkills` 對每個技能名都會傳回**兩條記錄**（對應不同的評估上下文，例如武器組）——如果你要查詢特定屬性，兩條都需要查詢。
 
-### 实体字段
+### 實體欄位
 
-每个 `Entity`（包括 `snap.Player` 以及 `snap.Entities` 中的成员）都携带相同的字段集合：
+每個 `Entity`（包括 `snap.Player` 以及 `snap.Entities` 中的成員）都攜帶相同的欄位集合：
 
-| 分组 | 字段 |
+| 群組 | 欄位 |
 |---|---|
 | Identity | `Id`、`Address`、`EntityDetailsAddress`、`RenderComponentAddress`、`IsValid` |
 | Classification | `EntityType`、`EntitySubtype`、`EntityState`、`Rarity`、`Reaction`、`Zone`（`NearbyZone`：InnerCircle≈60 / OuterCircle≈120 / Far）|
 | Position | `GridPositionX`、`GridPositionY`、`TerrainHeight`、`WorldX/Y/Z`、`ModelBoundsZ` |
-| Quick vitals | `CurrentHP`、`MaxHP`、`CurrentES`、`MaxES`（当你只需要总量时，可避免一次 `ReadLife`）|
-| Strings | `Path`（`std::wstring`，`Metadata/...`）、`PlayerName`（`std::wstring`）、`TgtPath`（`std::string`，资源路径）|
+| Quick vitals | `CurrentHP`、`MaxHP`、`CurrentES`、`MaxES`（當你只需要總量時，可避免一次 `ReadLife`）|
+| Strings | `Path`（`std::wstring`，`Metadata/...`）、`PlayerName`（`std::wstring`）、`TgtPath`（`std::string`，資源路徑）|
 | State | `IsSleeping`、`IsChestOpened` |
-| Components | `Components`（`ComponentAddresses` 子结构体）|
+| Components | `Components`（`ComponentAddresses` 子結構）|
 
-### 关注特定实体
+### 關注特定實體
 
-如果你需要跨帧追踪某一个实体（例如玩家正在打开的箱子），并且不想每帧扫描完整的实体列表，可以注册一个关注：
+如果你需要跨幀追蹤某一個實體（例如玩家正在開啟的箱子），並且不想每幀掃描完整的實體清單，可以註冊一個關注：
 
 ```cpp
 ctx()->Entities.Watch(entityId);
@@ -503,13 +616,13 @@ bool active = ctx()->Entities.IsWatched(entityId);
 ctx()->Entities.Unwatch(entityId);
 ```
 
-`FindById(id)` 用于一次性查找，返回 `std::optional<Entity>`；`GetPlayer()` 始终返回本地玩家。
+`FindById(id)` 用於一次性查詢，傳回 `std::optional<Entity>`；`GetPlayer()` 始終傳回本地玩家。
 
 ### 地面物品（WorldItem 容器）
 
-掉落在地面上的物品在 `snap.Entities` 中以路径 `Metadata/MiscellaneousObjects/WorldItem` 的 `EntityType::Item` 实体形式出现。它们是**容器实体** — 它们不直接携带 `Mods` / `Base` / `Stack` / `Sockets`。真实的物品实体位于一次间接引用之外。
+掉落在地面上的物品在 `snap.Entities` 中以路徑 `Metadata/MiscellaneousObjects/WorldItem` 的 `EntityType::Item` 實體形式出現。它們是**容器實體** — 它們不直接攜帶 `Mods` / `Base` / `Stack` / `Sockets`。真實的物品實體位於一次間接引用之外。
 
-要将内部物品实体作为常规 `Entity` 快照获取，请使用 `Entities.GetWorldItemInner`：
+要將內部物品實體作為常規 `Entity` 快照取得，請使用 `Entities.GetWorldItemInner`：
 
 ```cpp
 for (const auto& e : snap.Entities) {
@@ -524,55 +637,13 @@ for (const auto& e : snap.Entities) {
 }
 ```
 
-`GetWorldItemInner` 仅对真正的 WorldItem 容器成功 — 使用背包物品地址调用会返回 `std::nullopt`。如果您希望获得与背包物品相同的数据形态（无需手动遍历组件），下一节中的 `Inventory.ReadItem*` 系列会透明地自动解析 WorldItem 容器。
-
-**游戏内风格的词缀文本 + 基础 / 聚合属性（v6，2026-06-24）。** 将任意属性键格式化为游戏内提示框中显示的相同文本，并读取物品的基础防御数值以及聚合的地图/路径石属性：
-
-```cpp
-// 以游戏呈现的方式渲染词缀（"19% increased Monster Damage"）。
-for (const auto& m : im.ExplicitMods) {
-    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
-    if (!text.empty()) { /* draw `text` */ }
-}
-
-// 物品基础防御数值。EnergyShield 是游戏内（计算后）的数值；
-// Ward/Armour/Evasion 是物品的基础数值。当物品
-// 没有 Armour 组件时（货币、宝石、珠宝、路径石等），Valid == false。
-PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
-if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
-
-// 以属性 id 为键的聚合属性 —— 例如路径石的物品稀有度（8206）、
-// 怪物包大小（8207）、怪物稀有度（8208）、怪物效力（8209）、
-// 路径石掉落几率（8210）。
-for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
-    // 自行将 statId 映射到标签；数值为带符号的百分比
-}
-```
-
-`FormatStat` 使用宿主的 `.csd` 属性描述集（首次使用时下载），因此在该数据准备好之前会返回空字符串——此时可回退到原始 `Mod` 字段。`ReadItemBaseStats` / `ReadItemAggregatedStats` 均接受背包物品或 WorldItem 容器地址。
-
-**本地化的物品文本（宿主 347+）。** 物品和词缀名称以游戏客户端的语言返回，编码为 UTF-8：`InventoryItem.BaseTypeName` / `UniqueName`、`ReadItemBaseTypeName` / `ReadItemUniqueName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.Name` / `Flask.BaseType`、`Charm.Name` / `Charm.BaseType`、`Player.Name` 和 `MonsterMod.Name`。在韩语客户端上，Seal Relic 显示为 `인장 유물`，而不是 `Seal Relic`。347 之前的宿主会把每个非 ASCII 字符都变成 `?`（`?? ??`）。`Path`、`Mod.Name`、`Mod.StatKey` 和 `Mod.Id` 仍是 ASCII 标识符。未鉴定的传奇物品按其美术图命名，使用英文。请逐字节比较这些字符串，或只对 ASCII 字母做不区分大小写的比较：对普通 `char` 调用 `std::tolower` 无法处理 UTF-8。`Ui.FindPanelByStringId` 同样比较 UTF-8 形式的 id，与 `Ui.GetText` / `Ui.GetStringId` 返回的形式相同。
-
-`FormatStat` 始终返回英文。`FormatStatLocalized` 以你选择的游戏语言返回同样的文本，这样插件就能与玩家在游戏中看到的内容对应：
-
-```cpp
-// "Korean", "Russian", "Simplified Chinese", ... 或 "ko", "ru", "zh-CN", ...
-bool pending = false;
-std::string ko = ctx()->Inventory.FormatStatLocalized(m.StatKey, m.Value0, m.Value1, "Korean", &pending);
-if (pending) {
-    // 宿主仍在加载该语言：请在之后的帧中再次请求，不要缓存空结果。
-} else if (ko.empty()) {
-    // 没有文本：语言或属性未知、宿主的 .csd 描述集加载失败，或宿主早于 347。
-}
-```
-
-语言：`English`、`French`、`German`、`Portuguese`、`Russian`、`Thai`、`Traditional Chinese`、`Simplified Chinese`、`Spanish`、`Korean`、`Japanese`（不区分大小写），或短代码 `en`、`fr`、`de`、`pt`/`pt-BR`、`ru`、`th`、`zh-TW`、`zh-CN`、`es`、`ko`、`ja`。`nullptr`、`""` 和 `"English"` 返回 `FormatStat` 的文本。宿主的 `.csd` 描述集加载完成后，对某种语言的首次请求会在后台解析该语言，耗时远低于一秒；在此之前，调用返回空字符串并设置 `pending`。宿主从它已经下载的 `.csd` 文件中取文本，这些文件包含所有语言，因此不会额外下载任何内容。游戏从未翻译过的属性保留英文文本，与游戏内一致；无法读取其 `stat_descriptions.csd` 的宿主对所有属性都返回英文。宿主不会检测客户端的语言：请传入你需要的语言。例如，一个已经能识别 Highlight Items 标签的插件知道客户端使用哪种语言。
+`GetWorldItemInner` 僅對真正的 WorldItem 容器成功 — 使用背包物品位址呼叫會傳回 `std::nullopt`。如果您希望取得與背包物品相同的資料形態（無需手動走訪元件），下一節中的 `Inventory.ReadItem*` 系列會透明地自動解析 WorldItem 容器。
 
 ---
 
 ## 8. 背包
 
-`ctx()->Inventory.Scan(inventoryId)` 触发宿主侧的重新扫描。使用 `-1` 扫描所有背包。
+`ctx()->Inventory.Scan(inventoryId)` 觸發宿主側的重新掃描。使用 `-1` 掃描所有背包。
 
 ```cpp
 ctx()->Inventory.Scan(-1);
@@ -594,7 +665,7 @@ for (const auto& inv : all) {
 }
 ```
 
-每个 `Inventory` 同时暴露一个 `Grid` 结构体，描述该背包在屏幕上的绘制位置：
+每個 `Inventory` 同時暴露一個 `Grid` 結構，描述該背包在螢幕上的繪製位置：
 
 ```cpp
 if (inv.Grid.Valid) {
@@ -605,25 +676,44 @@ if (inv.Grid.Valid) {
 }
 ```
 
-按 ID 获取单个背包（返回的结构体中 `Items` 已经填充好）：
+按 ID 取得單個背包（回傳的結構中 `Items` 已經填充好）：
 
 ```cpp
 PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 = MainInventory1, the 12x5 backpack
 ```
 
-如果只想要物品列表而不需要包装结构体：
+如果只想要物品清單而不需要包裝結構：
 
 ```cpp
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-常用 id：`1` 为主背包（`MainInventory1`，12x5），`12` 为药剂腰带，`13` 为光标上的物品（`Cursor1`），`10002` 为当前打开的公会仓库标签页（保留 id `PSDK_INVENTORY_ID_GUILD_STASH`）。自己的仓库标签页在其面板可见时会以额外的 id 出现。列表仅在 `Scan` 之后刷新：请在一到两帧（≥ 60 ms）之后读取，并预期在宿主持有自动化锁期间（`ctx()->Game.IsHostAutomationActive()`，§6）插件扫描会被跳过。
+常用 id：`1` 為主背包（`MainInventory1`，12x5），`12` 為藥劑腰帶，`13` 為游標上的物品（`Cursor1`），`10002` 為當前開啟的公會倉庫頁（見下文）。自己的倉庫頁在其面板可見時會以額外的 id 出現。清單僅在 `Scan` 之後重新整理：請在一到兩幀（≥ 60 ms）之後讀取，並預期在宿主的製作自動化執行期間外掛掃描會被跳過（它會使 `ctx()->Game.IsHostAutomationActive()` 為 true，§6）。
 
-### 物品词缀：两套 API，两种范围
+### 公會倉庫——保留 id `10002`
 
-`ComponentsService::ReadMods(addr)` 仅返回汇总标志（`IsCorrupted`、`IsRelic`、`IsSplit`、`IsMirrored`、`IsSynthesised`、`IsIdentified`、`Rarity`、`ItemLevel`、`RequiredLevel`、`CraftedModCount`），**不**包含按类别的词缀列表。
+目前開啟的**公會倉庫頁**會以保留 id `PSDK_INVENTORY_ID_GUILD_STASH`（`10002`）發布為一個單獨合成的背包，其 `GetName()` 傳回 `"GuildStash1"`。遊戲自己的玩家背包清單中並不存在公會倉庫頁，因此這是存取它的唯一途徑，也是在存入或取出之前，把公會儲存空間與玩家個人倉庫頁區分開來的方法：
 
-要获取完整信息（汇总 + 词缀列表），请使用 `InventoryService::ReadItemMods(entityAddr)`：
+```cpp
+for (const auto& inv : ctx()->Inventory.GetAll()) {
+    if (PluginSDK::IsGuildStashInventory(inv)) {
+        // The OPEN guild tab: full grid + items, same layout as any other inventory.
+    }
+}
+```
+
+約定細節：
+
+- **一個 id 涵蓋整個公會倉庫。** 遊戲只會實體化*被選中*的公會倉庫頁，因此切換標籤頁時，id `10002` 會以新標籤頁的網格和物品重新發布；關閉面板則會把它從 `GetAll()`/`Get()` 中完全移除。
+- 網格幾何、每個物品的螢幕矩形（包括公會特殊倉庫頁，如通貨 / 路徑石）以及所有按物品的輔助函式，與個人倉庫頁的行為完全一致。
+- 公會通貨被刻意**排除**在快照的通貨總計之外——它不屬於玩家。
+- 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）：在早於公會發布機制的宿主上，該 id 就是永遠不會出現。請優先使用 `PluginSDK::IsGuildStashInventoryId(id)` / `"GuildStash"` 名稱前綴，而不要寫死該數字。
+
+### 物品詞綴：兩套 API，兩種範圍
+
+`ComponentsService::ReadMods(addr)` 僅回傳彙總旗標（`IsCorrupted`、`IsRelic`、`IsSplit`、`IsMirrored`、`IsSynthesised`、`IsIdentified`、`Rarity`、`ItemLevel`、`RequiredLevel`、`CraftedModCount`），**不**包含按類別的詞綴清單。
+
+要取得完整資訊（彙總 + 詞綴清單），請使用 `InventoryService::ReadItemMods(entityAddr)`：
 
 ```cpp
 PluginSDK::ItemMods im = ctx()->Inventory.ReadItemMods(item.Address);
@@ -636,7 +726,7 @@ for (const auto& m : im.HellscapeMods) { ... }
 for (const auto& m : im.CrucibleMods)  { ... }
 ```
 
-其他按实体的直接读取（当你已经持有物品地址时，比重新扫描更省）：
+其他按實體的直接讀取（當你已經持有物品位址時，比重新掃描更省）：
 
 ```cpp
 int          rarity = ctx()->Inventory.ReadItemRarity(item.Address);
@@ -646,7 +736,7 @@ std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
 
-**通过背包 API 读取地面物品。** 以上所有七个 `Inventory.ReadItem*` 读取（以及 `ReadItemMods`）同时接受背包物品地址和 WorldItem 容器地址。容器地址在读取前会自动解析为内部物品，因此同一份插件代码路径既适用于背包中的物品也适用于地面上的物品：
+**透過背包 API 讀取地面物品。** 以上所有七個 `Inventory.ReadItem*` 讀取（以及 `ReadItemMods`）同時接受背包物品位址和 WorldItem 容器位址。容器位址在讀取前會自動解析為內部物品，因此同一份外掛程式碼路徑既適用於背包中的物品也適用於地面上的物品：
 
 ```cpp
 // `addr` may be either an inventory item address or a WorldItem container.
@@ -655,15 +745,105 @@ int          rarity   = ctx()->Inventory.ReadItemRarity(addr);
 std::string  baseName = ctx()->Inventory.ReadItemBaseTypeName(addr);
 ```
 
-如果您需要直接获取内部物品的组件地址（例如调用 `ctx()->Components.ReadStack(...)` 或遍历插槽），请改用第 7 节中的 `Entities.GetWorldItemInner`。
+如果您需要直接取得內部物品的元件位址（例如呼叫 `ctx()->Components.ReadStack(...)` 或走訪插槽），請改用第 7 節中的 `Entities.GetWorldItemInner`。
+
+**遊戲內風格的詞綴文字 + 基礎 / 聚合屬性（v6，2026-06-24）。** 將任意屬性鍵格式化為遊戲內提示框中顯示的相同文字，並讀取物品的基礎防禦數值以及聚合的地圖/路徑石屬性：
+
+```cpp
+// 以遊戲呈現的方式渲染詞綴（"19% increased Monster Damage"）。
+for (const auto& m : im.ExplicitMods) {
+    std::string text = ctx()->Inventory.FormatStat(m.StatKey, m.Value0, m.Value1);
+    if (!text.empty()) { /* draw `text` */ }
+}
+
+// 物品基礎防禦數值。EnergyShield 是遊戲內（計算後）的數值；
+// Ward/Armour/Evasion 是物品的基礎數值。當物品
+// 沒有 Armour 元件時（通貨、寶石、珠寶、路徑石等），Valid == false。
+PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
+if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
+
+// 以屬性 id 為鍵的聚合屬性 —— 例如路徑石的物品稀有度（8206）、
+// 怪物群大小（8207）、怪物稀有度（8208）、怪物效力（8209）、
+// 路徑石掉落機率（8210）。
+for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
+    // 自行將 statId 對映到標籤；數值為帶符號的百分比
+}
+```
+
+`FormatStat` 使用宿主的 `.csd` 屬性描述集（首次使用時下載），因此在該資料準備好之前會傳回空字串——此時可改用原始 `Mod` 欄位。`ReadItemBaseStats` / `ReadItemAggregatedStats` 均接受背包物品或 WorldItem 容器位址。
+
+**在地化的物品文字（宿主 347+）。** 物品和詞綴名稱以遊戲用戶端的語言傳回，編碼為 UTF-8：`InventoryItem.BaseTypeName` / `UniqueName`、`ReadItemBaseTypeName` / `ReadItemUniqueName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.Name` / `Flask.BaseType`、`Charm.Name` / `Charm.BaseType`、`Player.Name` 和 `MonsterMod.Name`。在韓語用戶端上，Seal Relic 顯示為 `인장 유물`，而不是 `Seal Relic`。347 之前的宿主會把每個非 ASCII 字元都變成 `?`（`?? ??`）。`Path`、`Mod.Name`、`Mod.StatKey` 和 `Mod.Id` 仍是 ASCII 識別字。未鑑定的傳奇物品按其美術圖命名，使用英文。請逐位元組比較這些字串，或只對 ASCII 字母做不區分大小寫的比較：對普通 `char` 呼叫 `std::tolower` 無法處理 UTF-8。`Ui.FindPanelByStringId` 同樣比較 UTF-8 形式的 id，與 `Ui.GetText` / `Ui.GetStringId` 傳回的形式相同。
+
+`FormatStat` 始終傳回英文。`FormatStatLocalized` 以你選擇的遊戲語言傳回同樣的文字，這樣外掛就能與玩家在遊戲中看到的內容對應：
+
+```cpp
+// "Korean", "Russian", "Simplified Chinese", ... 或 "ko", "ru", "zh-CN", ...
+bool pending = false;
+std::string ko = ctx()->Inventory.FormatStatLocalized(m.StatKey, m.Value0, m.Value1, "Korean", &pending);
+if (pending) {
+    // 宿主仍在載入該語言：請在之後的幀中再次請求，不要快取空結果。
+} else if (ko.empty()) {
+    // 沒有文字：語言或屬性未知、宿主的 .csd 描述集載入失敗，或宿主早於 347。
+}
+```
+
+語言：`English`、`French`、`German`、`Portuguese`、`Russian`、`Thai`、`Traditional Chinese`、`Simplified Chinese`、`Spanish`、`Korean`、`Japanese`（不區分大小寫），或短代碼 `en`、`fr`、`de`、`pt`/`pt-BR`、`ru`、`th`、`zh-TW`、`zh-CN`、`es`、`ko`、`ja`。`nullptr`、`""` 和 `"English"` 傳回 `FormatStat` 的文字。宿主的 `.csd` 描述集載入完成後，對某種語言的首次請求會在背景解析該語言，耗時遠低於一秒；在此之前，呼叫傳回空字串並設定 `pending`。宿主從它已經下載的 `.csd` 檔案中取文字，這些檔案包含所有語言，因此不會額外下載任何內容。遊戲從未翻譯過的屬性保留英文文字，與遊戲內一致；無法讀取其 `stat_descriptions.csd` 的宿主對所有屬性都傳回英文。從 desktop 371 起，用戶端的語言是 `ctx()->Lang.GameLanguage().csdName`（§5，"介面語言與遊戲語言"）。較舊的宿主不會偵測它：請傳入你需要的語言。例如，一個已經能識別 Highlight Items 標籤的外掛知道用戶端使用哪種語言。
+
+### 藥劑與護符
+
+`ctx()->Flasks` 是對功能腰帶（`Inventory[12]`）的便利檢視——它把每個藥劑/護符的充能數、啟用狀態和每次使用的消耗量打包在一起，這樣你就不必自己把 Charges 元件、玩家的 Buffs 和背包網格拼湊起來。
+
+```cpp
+// Life flask = slot 0, mana flask = slot 1.
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    ctx()->Log.Info((f->Name + " " +
+        std::to_string(f->ChargesCurrent) + "/" +
+        std::to_string(f->PerUseEffective) +
+        (f->Usable ? " [usable]" : " [empty]") +
+        (f->Active ? " [active]" : "")).c_str());
+}
+
+// Charms = slots 0..2.
+for (const auto& c : ctx()->Flasks.AllCharms()) {
+    if (!c.Valid) continue;            // empty belt slot
+    // c.Name, c.ChargesCurrent, c.Active, ...
+}
+```
+
+`GetFlask(slot)` / `GetCharm(slot)` 在超出範圍或不在遊戲中時傳回 `std::nullopt`；腰帶上已裝備但為空的槽位會傳回 `Valid == false` 的值。`AllFlasks()` / `AllCharms()` 始終傳回 `FlaskSlotCount()` / `CharmSlotCount()` 個項目（POE2 上分別為 2 / 3），包含空槽，因此可以按腰帶位置索引。
+
+| `Flask` 欄位 | 含義 |
+|---|---|
+| `ChargesCurrent`  | 目前儲存的充能數 |
+| `PerUseBase`      | 單次使用消耗的充能數（原始值） |
+| `PerUseEffective` | 套用藥劑自身「增加充能使用量」詞綴後的 `PerUseBase` |
+| `Usable`          | `PerUseBase > 0 && ChargesCurrent >= PerUseEffective` |
+| `Active`          | 藥劑的增益目前生效中（來自玩家的 Buffs） |
+| `IsLife` / `IsMana` | 藥劑類型（兩者皆為 false = 未來的功能型藥劑） |
+| `Name` / `BaseType` / `Path` | 顯示名稱（傳奇名稱優先，退回基底類型）、基底類型、中繼資料路徑 |
+| `EntityAddress`   | 物品實體——傳給 `ReadItemMods` 以取得詞綴清單 |
+| `ModCount`        | 提示物品攜帶多少條詞綴 |
+
+`Charm` 的欄位與其相同，但沒有 `PerUseEffective`、`Usable`、`IsLife`、`IsMana`。
+
+**讀取詞綴清單。** 藥劑/護符的詞綴不會內嵌——`ModCount` 只是提示。要取得實際詞綴，請把 `EntityAddress` 傳給上一小節的背包詞綴讀取器：
+
+```cpp
+if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
+    PluginSDK::ItemMods mods = ctx()->Inventory.ReadItemMods(f->EntityAddress);
+    for (const auto& m : mods.ExplicitMods) { /* m.AffixName, m.StatKey, m.Value0 */ }
+}
+```
+
+**限制。** `PerUseEffective` 只套用藥劑*自身*的「增加充能使用量」詞綴。玩家全域的被動屬性 `flask_charges_used_positive_percentage` 尚未計入，因此當被動技能提高充能使用量時，`PerUseEffective` 可能偏低。`ChargesCurrent`、`Active` 和詞綴清單都是精確的。
 
 ---
 
-## 9. UI 树
+## 9. UI 樹
 
-游戏的 UI 树以 `uintptr_t` 元素地址的形式暴露。从一个根节点开始，遍历子节点，读取元素字段。
+遊戲的 UI 樹以 `uintptr_t` 元素位址的形式暴露。從一個根節點開始，走訪子節點，讀取元素欄位。
 
-通过 `StringId` 查找已知面板的简洁方式：
+透過 `StringId` 查詢已知面板的簡潔方式：
 
 ```cpp
 uintptr_t gameUiRoot = ctx()->Ui.GetGameUiRoot();
@@ -673,7 +853,7 @@ if (invPanel && ctx()->Ui.IsVisible(invPanel)) {
 }
 ```
 
-不知道 StringId 时的手动树遍历：
+不知道 StringId 時的手動樹走訪：
 
 ```cpp
 uintptr_t root = ctx()->Ui.GetUiRoot();
@@ -701,19 +881,19 @@ std::string label = ctx()->Ui.GetText(child);
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-在 0.5.x 客户端上，`GetStringId` 和 `GetText` 读取同一个字段：元素显示的文本，以客户端语言的 UTF-8 表示（英文客户端上为 `Highlight Items`，韩文客户端上为 `아이템 강조하기`）。它不是与语言无关的标识符，因此你用来匹配的 id 必须对每种客户端语言都已知：请改为匹配元素的控件名（见下文），或按结构查找元素。
+在 0.5.x 用戶端上，`GetStringId` 和 `GetText` 讀取同一個欄位：元素顯示的文字，以用戶端語言的 UTF-8 表示（英文用戶端上為 `Highlight Items`，韓文用戶端上為 `아이템 강조하기`）。它不是與語言無關的識別符號，因此你用來比對的 id 必須對每種用戶端語言都已知：請改為比對元素的控制項名稱（見下文），或按結構查詢元素。
 
-> **0.5.x 说明。** `Ui.GetStringId()` 会跟随游戏补丁更新，返回元素显示的文本，与 `GetText()` 是同一个字符串。（对于试炼 HUD 的字段叶子节点渲染其数值的那个*数字型* StringId——它与 `GetText()` 是不同的字段——`SekhemaHelper` 通过 `ctx()->Sekhema.GetUiStringId()` 读取。）
+> **0.5.x 說明。** `Ui.GetStringId()` 會隨遊戲更新檔而更新，回傳元素顯示的文字，與 `GetText()` 是同一個字串。（對於試煉 HUD 的欄位葉節點渲染其數值的那個*數字型* StringId——它與 `GetText()` 是不同的欄位——`SekhemaHelper` 透過 `ctx()->Sekhema.GetUiStringId()` 讀取。）
 
-### 控件名与搜索（`GetControlName`、`FindElements`）
+### 控制項名稱與搜尋（`GetControlName`、`FindElements`）
 
-许多 UI 元素还带有一个**控件名**：引擎内部对该元素的命名（`death_screen`、`respawn_button`、`NPCBuyWindow`），在所有客户端语言中都相同。按钮通常有控件名但没有文本；其子标签有文本但没有控件名。没有控件名的元素返回 `""`。
+許多 UI 元素還帶有一個**控制項名稱**：引擎內部對該元素的命名（`death_screen`、`respawn_button`、`NPCBuyWindow`），在所有用戶端語言中都相同。按鈕通常有控制項名稱但沒有文字；其子標籤有文字但沒有控制項名稱。沒有控制項名稱的元素回傳 `""`。
 
 ```cpp
 std::string name = ctx()->Ui.GetControlName(element);   // "" when the element has none
 ```
 
-`FindElements` 在某个根节点之下按广度优先（由浅到深）搜索以下元素：控件名等于给定文本的（`UiMatchKind::ControlName`）、控件名以该文本开头的（`UiMatchKind::ControlNamePrefix`），或本地化文本等于该文本的（`UiMatchKind::StringId`）：
+`FindElements` 在某個根節點之下按廣度優先（由淺到深）搜尋以下元素：控制項名稱等於給定文字的（`UiMatchKind::ControlName`）、控制項名稱以該文字開頭的（`UiMatchKind::ControlNamePrefix`），或本地化文字等於該文字的（`UiMatchKind::StringId`）：
 
 ```cpp
 using PluginSDK::UiMatchKind;
@@ -728,15 +908,15 @@ if (!screens.empty()) {
 }
 ```
 
-宿主为每次调用设置上限：`maxDepth` 被限制为 32，最多读取 4000 个元素，每个元素最多查看 2048 个子元素。`IsVisible()` 只检查元素自身的标志；`FindElements(..., visibleOnly = true)` 会检查整条祖先链。请从你所知的最小根节点（一个你已经找到过的面板）开始搜索，并且不要每帧都搜索：搜索整棵树的代价是每个元素一次内存读取。控件名需要在运行中的游戏里实际获取（对每个元素调用 `GetControlName` 做一次 UI 转储）；名称等于游戏 `.ui` 文件中的元素 id 是一个不错的初步猜测，但不是规则。在早于 desktop 365 的宿主上，`HasControlNames()` / `HasFindElements()` 为 false，两个调用都返回空结果。
+宿主為每次呼叫設定上限：`maxDepth` 被限制為 32，最多讀取 4000 個元素，每個元素最多檢視 2048 個子元素。`IsVisible()` 只檢查元素自身的旗標；`FindElements(..., visibleOnly = true)` 會檢查整條祖先鏈。請從你所知的最小根節點（一個你已經找到過的面板）開始搜尋，並且不要每幀都搜尋：搜尋整棵樹的代價是每個元素一次記憶體讀取。控制項名稱需要在執行中的遊戲裡實際取得（對每個元素呼叫 `GetControlName` 做一次 UI 傾印）；名稱等於遊戲 `.ui` 檔案中的元素 id 是一個不錯的初步猜測，但不是規則。在早於 desktop 365 的宿主上，`HasControlNames()` / `HasFindElements()` 為 false，兩個呼叫都回傳空結果。
 
 ---
 
-## 10. 渲染与投影
+## 10. 渲染與投影
 
-三个投影辅助函数，两个坐标系统。
+三個投影輔助函式，兩個座標系統。
 
-**透视（3D 世界 → 屏幕）** —— 与游戏在世界中绘制物体所用的投影一致。适合名牌、调试标记、目标指示器：
+**透視（3D 世界 → 螢幕）** —— 與遊戲在世界中繪製物體所用的投影一致。適合名牌、除錯標記、目標指示器：
 
 ```cpp
 float sx, sy;
@@ -745,7 +925,7 @@ if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
 }
 ```
 
-**等距投影（网格 → 小地图）** —— 用于绘制在大地图或小地图上的雷达式叠加层。这些投影会遵循当前可见地图的缩放、平移和旋转：
+**等距投影（網格 → 小地圖）** —— 用於繪製在大地圖或小地圖上的雷達式疊加層。這些投影會遵循當前可見地圖的縮放、平移和旋轉：
 
 ```cpp
 if (!snap.LargeMap.IsVisible) return;
@@ -758,7 +938,7 @@ for (const auto& e : snap.Entities) {
 // Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
 ```
 
-对于批量计算（避免按实体调用函数），一次性取得变换矩阵后内联投影：
+對於批次計算（避免按實體呼叫函式），一次性取得變換矩陣後內嵌投影：
 
 ```cpp
 PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
@@ -770,13 +950,13 @@ if (t.IsVisible) {
 // And ctx()->Render.GetMiniMapTransform() for the minimap.
 ```
 
-参阅 `Plugins/Radar/src/Radar.cpp` 获取完全基于这些调用构建的雷达可运行示例。
+參閱 `Plugins/Radar/src/Radar.cpp` 以取得完全基於這些呼叫建構的雷達可執行範例。
 
 ---
 
-## 11. 地形与可行走网格
+## 11. 地形與可行走網格
 
-可行走网格是每格 4 bit 的位图，标记玩家可踏入的地形单元。宿主在每次区域切换时更新它；插件接收一个稳定的句柄，该句柄会一直存在直到插件释放它（通过 RAII）。
+可行走網格是每格 4 bit 的位元圖，標記玩家可踏入的地形單元。宿主在每次區域切換時更新它；外掛接收一個穩定的控制代碼，該控制代碼會一直存在直到外掛釋放它（透過 RAII）。
 
 ```cpp
 PluginSDK::WalkableGridHandle h = ctx()->Terrain.GetWalkableGrid();
@@ -796,9 +976,9 @@ if (h.Valid()) {
 // h is RAII — destructor releases the host reference automatically.
 ```
 
-`Width()` 以格为单位计数，每字节两格，因此一行为 `Width() / 2` 字节。`HeightGridHandle` 具有相同的形状，但每格保存一个 `float`（`Data()` 是 `const float*`，并提供 `ElementCount()` 与 `SizeBytes()`）。
+`Width()` 以格為單位計數，每位元組兩格，因此一行為 `Width() / 2` 位元組。`HeightGridHandle` 具有相同的形狀，但每格儲存一個 `float`（`Data()` 是 `const float*`，並提供 `ElementCount()` 與 `SizeBytes()`）。
 
-**不要订阅 `OnAreaChange` 来刷新句柄。** 事件在宿主工作线程检测到区域变化时触发，但新的可行走网格可能还未被解析——你会持有过期指针一两帧。正确做法是在 `DrawUI` 中按帧轮询：
+**不要訂閱 `OnAreaChange` 來重新整理控制代碼。** 事件在宿主工作執行緒偵測到區域變化時觸發，但新的可行走網格可能還未被解析——你會持有過期指標一兩幀。正確做法是在 `DrawUI` 中按幀輪詢：
 
 ```cpp
 auto current = ctx()->Terrain.GetWalkableGrid();
@@ -807,9 +987,9 @@ if (current.Data() != m_walkable.Data()) {
 }
 ```
 
-这非常廉价（一次 ABI 调用 + 一次指针比较）。参阅 `Plugins/Radar/src/Radar.cpp` 获取生产版本。
+這非常輕量（一次 ABI 呼叫 + 一次指標比較）。參閱 `Plugins/Radar/src/Radar.cpp` 以取得正式版本。
 
-其他地形访问器：
+其他地形存取器：
 
 ```cpp
 bool  ok        = ctx()->Terrain.IsWalkable(gx, gy);
@@ -822,9 +1002,9 @@ ctx()->Terrain.EnumerateTgtLocations([](const PluginSDK::TgtLocation& loc) {
 });
 ```
 
-### 生成的房间（`GetAreaRooms`）
+### 產生的房間（`GetAreaRooms`）
 
-区域由房间（`.arm` 文件）拼装而成。`GetAreaRooms()` 列出当前区域中已命名的房间，并附带每个房间的边界和中心：这与宿主内置雷达用来匹配其房间目标（`Resources/radar/room_targets.json` 中的 `RoomPattern`）的列表相同。
+區域由房間（`.arm` 檔案）拼裝而成。`GetAreaRooms()` 列出當前區域中已命名的房間，並附帶每個房間的邊界和中心：這與宿主內建雷達用來比對其房間目標（`Resources/radar/room_targets.json` 中的 `RoomPattern`）的清單相同。
 
 ```cpp
 auto rooms = ctx()->Terrain.GetAreaRooms();
@@ -840,14 +1020,14 @@ if (rooms.Ready) {
 }
 ```
 
-- 网格单元是 `IsWalkable`、可行走网格以及实体网格位置所使用的单位。
-- `GridX` / `GridY` 是雷达房间目标的起点。雷达在绘制路径之前会把它吸附到一个可行走的单元上；中心本身可能不可行走，因此在向它寻路之前，请以同样的方式进行吸附。
-- `IsWalkable(gx, gy)` 在具有 `GetAreaRooms` 的宿主上（`Supported == true`）能正确读取打包的可行走网格。旧版宿主在这里读取的是错误的字节；如果必须支持它们，请按上文所示解码 `GetWalkableGrid()`。
-- `Matches(pattern)` 应用雷达的 `RoomPattern` 规则：必须匹配整个名称，忽略 ASCII 大小写，`*` 匹配任意长度的字符序列，没有其他通配符。`"*Ritual*"` 匹配 `.../Rooms/Ritual_02.arm`；`"Ritual_02.arm"` 则不匹配。空模式不匹配任何内容。
-- 不在游戏中、加载期间以及宿主仍在读取新区域时，`Ready == false`：此区域的房间尚不可知。不要复用上一个区域的列表；请在之后的帧中再次请求。已就绪的列表也可能为空。在旧版宿主上 `Supported == false`。
-- 没有资源路径的房间不会被列出。并非每种联盟机制在每张地图上都是独立的房间。
+- 網格單元是 `IsWalkable`、可行走網格以及實體網格位置所使用的單位。
+- `GridX` / `GridY` 是雷達房間目標的起點。雷達在繪製路徑之前會把它吸附到一個可行走的單元上；中心本身可能不可行走，因此在向它尋路之前，請以同樣的方式進行吸附。
+- `IsWalkable(gx, gy)` 在具有 `GetAreaRooms` 的宿主上（`Supported == true`）能正確讀取打包的可行走網格。舊版宿主在這裡讀取的是錯誤的位元組；如果必須支援它們，請按上文所示解碼 `GetWalkableGrid()`。
+- `Matches(pattern)` 套用雷達的 `RoomPattern` 規則：必須符合整個名稱，忽略 ASCII 大小寫，`*` 符合任意長度的字元序列，沒有其他萬用字元。`"*Ritual*"` 符合 `.../Rooms/Ritual_02.arm`；`"Ritual_02.arm"` 則不符合。空模式不符合任何內容。
+- 不在遊戲中、載入期間以及宿主仍在讀取新區域時，`Ready == false`：此區域的房間尚不可知。不要重複使用上一個區域的清單；請在之後的幀中再次請求。已就緒的清單也可能為空。在舊版宿主上 `Supported == false`。
+- 沒有資源路徑的房間不會被列出。並非每種聯盟機制在每張地圖上都是獨立的房間。
 
-`GetAreaRooms()` 会复制每个房间（40 个房间的典型区域约 2 µs，200 个房间约 10 µs）。若只想在列表变化时复制，请保留上一次的结果，并将其 `Revision` 与 `GetAreaRoomsRevision()` 进行比较。非零修订号对应一个已发布的列表，在程序运行期间绝不会再用于另一个列表；只要列表尚未就绪，修订号就为 0。
+`GetAreaRooms()` 會複製每個房間（40 個房間的典型區域約 2 µs，200 個房間約 10 µs）。若只想在清單變化時複製，請保留上一次的結果，並將其 `Revision` 與 `GetAreaRoomsRevision()` 進行比較。非零修訂編號對應一個已發布的清單，在程式執行期間絕不會再用於另一個清單；只要清單尚未就緒，修訂編號就為 0。
 
 ```cpp
 // PluginSDK::AreaRooms m_rooms;  (a plugin member)
@@ -859,7 +1039,7 @@ if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revis
 
 ## 12. 事件
 
-订阅宿主发出的事件。每次 `Subscribe` 返回一个 `Token`，之后可以传给 `Unsubscribe`。`EventsService` 的析构函数（在插件禁用或卸载时触发）会自动释放所有未结清的订阅——因此你严格来说**不必**手动取消订阅，但这样做更礼貌。
+訂閱宿主發出的事件。每次 `Subscribe` 回傳一個 `Token`，之後可以傳給 `Unsubscribe`。`EventsService` 的解構函式（在外掛停用或解除安裝時觸發）會自動釋放所有未結清的訂閱——因此你嚴格來說**不必**手動取消訂閱，但這樣做更禮貌。
 
 ```cpp
 class MyPlugin : public PluginSDK::Plugin {
@@ -890,13 +1070,13 @@ public:
 };
 ```
 
-四种事件类型为 `AreaChange`、`Frame`、`GameAttached`、`GameDetached`。如果你更愿意构建一张分发表，也可以使用通用的 `Subscribe(EventKind, callback)`。
+四種事件型別為 `AreaChange`、`Frame`、`GameAttached`、`GameDetached`。如果你更願意建立一張分派表，也可以使用通用的 `Subscribe(EventKind, callback)`。
 
-需要 `const_cast` 是因为 `Events` 会改变其内部 token 映射。基类返回 `const Context*` 是为了防止意外修改其他服务。
+需要 `const_cast` 是因為 `Events` 會改變其內部 token 對映。基底類別回傳 `const Context*` 是為了防止意外修改其他服務。
 
-### 分组管理订阅
+### 分組管理訂閱
 
-如果你的插件拥有多个订阅，`ExamplePlugin` 模式是保持启用/禁用对称的一种简洁方式——将 token 和计数器打包成单个状态结构体，然后将所有操作集中到一对 `SubscribeAll/UnsubscribeAll` 中：
+如果你的外掛擁有多個訂閱，`ExamplePlugin` 模式是保持啟用/停用對稱的一種簡潔方式——將 token 和計數器打包成單個狀態結構，然後將所有操作集中到一對 `SubscribeAll/UnsubscribeAll` 中：
 
 ```cpp
 struct EventsDemoState {
@@ -921,32 +1101,32 @@ void UnsubscribeAll(const PluginSDK::Context* ctx, EventsDemoState& s) {
 }
 ```
 
-完整模式参阅 `Plugins/ExamplePlugin/examples/ExampleEvents.h`。
+完整模式參閱 `Plugins/ExamplePlugin/examples/ExampleEvents.h`。
 
 ---
 
-## 13. OverlayService — 输入捕获、Useless 实体与扩展实体扫描
+## 13. OverlayService — 輸入擷取、Useless 實體與擴充實體掃描
 
-`ctx()->Overlay` 公开三个逐插件的请求，用于改变整个宿主的行为。宿主以你的 `this` 指针为键存储每个插件的状态，并将其与宿主自身内置标志（主菜单可见性、AutoCraft 锁定、宿主内置的地图实体拾取器，以及所有其他插件的请求）进行 OR 聚合。这些标志在插件禁用/卸载时自动清除——崩溃或有缺陷的插件无法永久将叠加层卡在异常状态。
+`ctx()->Overlay` 公開三個逐外掛的請求，用於改變整個宿主的行為。宿主以你的 `this` 指標為鍵儲存每個外掛的狀態，並將其與宿主自身內建旗標（主選單可見性、AutoCraft 鎖定、宿主內建的地圖實體拾取器，以及所有其他外掛的請求）進行 OR 聚合。這些旗標在外掛停用/解除安裝時自動清除——崩潰或有缺陷的外掛無法永久將疊加層卡在異常狀態。
 
 ### SetIncludeSleepingEntities
 
-默认情况下，`EntitiesService.Enumerate` 和 `Snapshot.Entities` 会隐藏具有 `EntityState::Useless` 状态的实体（宿主的"休眠"过滤器，用于丢弃远处的休眠怪物/NPC/箱子）。这可以将每帧快照的开销控制在合理范围内——通常一个区域内有数百个插件不关心的 Useless 实体。
+預設情況下，`EntitiesService.Enumerate` 和 `Snapshot.Entities` 會隱藏具有 `EntityState::Useless` 狀態的實體（宿主的"休眠"過濾器，用於丟棄遠處的休眠怪物/NPC/箱子）。這可以將每幀快照的開銷控制在合理範圍內——通常一個區域內有數百個外掛不關心的 Useless 實體。
 
-对于需要完整实体池的地图拾取 UI 和调试查看器（以便用户能够点击尚未激活的实体），可以关闭此过滤器：
+對於需要完整實體池的地圖拾取 UI 和除錯檢視器（以便使用者能夠點選尚未啟用的實體），可以關閉此過濾器：
 
 ```cpp
 ctx()->Overlay.SetIncludeSleepingEntities(true);
-// 此时 ctx()->Entities.Enumerate 也能看到 Useless 实体（死亡的怪物、
-// 已打开的箱子等）。它并不会让宿主读取远处的实体：
+// 此時 ctx()->Entities.Enumerate 也能看到 Useless 實體（死亡的怪物、
+// 已開啟的箱子等）。它並不會讓宿主讀取遠處的實體：
 // 那是下文的 SetEntityScanFlags(EntityScan::IncludeSleeping)。
 ```
 
-尽管名字如此，此请求只会重新纳入处于 `EntityState::Useless` 状态的实体，并不会扩大宿主读取的范围。**开销：** 启用期间每帧快照 CPU 约增加 5–15%。除非有需要，请保持关闭。
+儘管名字如此，此請求只會重新納入處於 `EntityState::Useless` 狀態的實體，並不會擴大宿主讀取的範圍。**開銷：** 啟用期間每幀快照 CPU 約增加 5–15%。除非有需要，請保持關閉。
 
 ### SetEntityScanFlags
 
-默认情况下，宿主的实体列表包含游戏清醒实体表（awake map，大致是玩家周围的网络气泡）中的实体，不含装饰 id（`>= 0x40000000`）。只要有任一插件请求，`SetEntityScanFlags` 就会为所有插件扩大宿主读取的范围（desktop 365+；在旧版宿主上 `HasEntityScanFlags()` 为 false，调用无效果）：
+預設情況下，宿主的實體清單包含遊戲清醒實體表（awake map，大致是玩家周圍的網路氣泡）中的實體，不含裝飾 id（`>= 0x40000000`）。只要有任一外掛請求，`SetEntityScanFlags` 就會為所有外掛擴大宿主讀取的範圍（desktop 365+；在舊版宿主上 `HasEntityScanFlags()` 為 false，呼叫無效果）：
 
 ```cpp
 using PluginSDK::EntityScan;
@@ -955,38 +1135,38 @@ ctx()->Overlay.SetEntityScanFlags(EntityScan::StashObjects);     // keep the sta
 ctx()->Overlay.SetEntityScanFlags(0);                            // drop the request
 ```
 
-- `IncludeSleeping`：实体列表还会包含游戏的休眠实体表（`Entity::IsSleeping == true`）以及清醒实体表中的装饰 id。Useless 实体仍需要 `SetIncludeSleepingEntities(true)`。
-- `StashObjects`：`GameService::EnumerateStashObjects` 会给出结果（否则返回 `std::nullopt`）。
-- 未知位会被忽略。每次调用都会替换该插件之前的标志。
+- `IncludeSleeping`：實體清單還會包含遊戲的休眠實體表（`Entity::IsSleeping == true`）以及清醒實體表中的裝飾 id。Useless 實體仍需要 `SetIncludeSleepingEntities(true)`。
+- `StashObjects`：`GameService::EnumerateStashObjects` 會給出結果（否則回傳 `std::nullopt`）。
+- 未知位會被忽略。每次呼叫都會替換該外掛之前的旗標。
 
-**开销：** 在密集区域，读取休眠实体表是宿主实体遍历中最昂贵的部分，并且每个插件的快照都会随之变大。只在需要时持有这些标志（例如在城镇和藏身处使用 `StashObjects`），并用 `SetEntityScanFlags(0)` 撤销。
+**開銷：** 在密集區域，讀取休眠實體表是宿主實體走訪中最昂貴的部分，並且每個外掛的快照都會隨之變大。只在需要時持有這些旗標（例如在城鎮和藏身處使用 `StashObjects`），並用 `SetEntityScanFlags(0)` 撤銷。
 
 ### SetWantsOverlayInput
 
-叠加层窗口默认是**穿透点击**（`WS_EX_TRANSPARENT`）的：所有鼠标点击都直接传递给下方的游戏。对于只读叠加层（雷达、血量条、DPS 显示）来说这是正确的默认行为——玩家可以正常操作游戏，感觉不到叠加层的存在。
+疊加層視窗預設是**穿透點選**（`WS_EX_TRANSPARENT`）的：所有滑鼠點選都直接傳遞給下方的遊戲。對於唯讀疊加層（雷達、血量條、DPS 顯示）來說這是正確的預設行為——玩家可以正常操作遊戲，感覺不到疊加層的存在。
 
-一旦你的插件需要用户**在叠加层内点击某处**——确认弹窗、在地图上选择实体、拖动标记——默认行为就会出问题。`SetWantsOverlayInput(true)` 请求宿主开始拦截光标所在 ImGui 窗口上的鼠标点击：
+一旦你的外掛需要使用者**在疊加層內點選某處**——確認彈出視窗、在地圖上選擇實體、拖曳標記——預設行為就會出問題。`SetWantsOverlayInput(true)` 請求宿主開始攔截游標所在 ImGui 視窗上的滑鼠點選：
 
 ```cpp
 ctx()->Overlay.SetWantsOverlayInput(true);
 // ...
-// 完成后（用户已选择、关闭弹窗或按下 Escape）：
+// 完成後（使用者已選擇、關閉彈出視窗或按下 Escape）：
 ctx()->Overlay.SetWantsOverlayInput(false);
 ```
 
-宿主每帧逻辑**仅**在光标位于可见 ImGui 窗口上时才拦截点击——其他位置仍保持穿透，玩家依然可以在你的弹窗周围移动/攻击/拾取。
+宿主每幀邏輯**僅**在游標位於可見 ImGui 視窗上時才攔截點選——其他位置仍保持穿透，玩家依然可以在你的彈出視窗周圍移動/攻擊/拾取。
 
-**作用范围（重要）：**
+**作用範圍（重要）：**
 
-- **鼠标按键（LMB/RMB）：** 是——受此标志控制。
-- **鼠标位置 / 悬停：** 始终有效，与此标志无关。悬停提示无需该标志。
-- **键盘：** 始终通过宿主的 WindowProc 传达给插件，与此标志无关。`ImGui::IsKeyPressed(ImGuiKey_Escape)` 在任何情况下均可工作。
+- **滑鼠按鍵（LMB/RMB）：** 是——受此旗標控制。
+- **滑鼠位置 / 懸停：** 始終有效，與此旗標無關。懸停提示無需該旗標。
+- **鍵盤：** 始終透過宿主的 WindowProc 傳達給外掛，與此旗標無關。`ImGui::IsKeyPressed(ImGuiKey_Escape)` 在任何情況下均可工作。
 
-### 背景绘制列表注意事项——地图拾取插件请务必阅读
+### 背景繪製清單注意事項——地圖拾取外掛請務必閱讀
 
-如果你通过 `ImGui::GetBackgroundDrawList()` 绘制可点击标记（雷达/大地图叠加层的常见做法），背景绘制列表没有 ImGui 窗口作为支撑。宿主的命中测试遍历 `ctx->Windows`，在光标下方找不到任何内容，从而重新启用穿透——你的标记可见但无法被点击。
+如果你透過 `ImGui::GetBackgroundDrawList()` 繪製可點選標記（雷達/大地圖疊加層的常見做法），背景繪製清單沒有 ImGui 視窗作為支撐。宿主的命中測試走訪 `ctx->Windows`，在游標下方找不到任何內容，從而重新啟用穿透——你的標記可見但無法被點選。
 
-解决方案：打开一个覆盖拾取区域的真实 ImGui 窗口，并在其中放置一个 `ImGui::InvisibleButton`。窗口是宿主命中测试的目标；InvisibleButton 为你提供用于检测点击的 `ImGui::IsItemClicked()`。示意代码：
+解決方案：開啟一個覆蓋拾取區域的真實 ImGui 視窗，並在其中放置一個 `ImGui::InvisibleButton`。視窗是宿主命中測試的目標；InvisibleButton 為你提供用於偵測點選的 `ImGui::IsItemClicked()`。示意程式碼：
 
 ```cpp
 auto snap = ctx()->Game.GetSnapshot();
@@ -1002,7 +1182,7 @@ ImGui::Begin("##picker", nullptr,
 ImGui::InvisibleButton("##picker_hit", screenSize);
 bool clickedThisFrame = ImGui::IsItemClicked();
 
-// 通过 ImGui::GetForegroundDrawList()（或 GetWindowDrawList()）绘制标记：
+// 透過 ImGui::GetForegroundDrawList()（或 GetWindowDrawList()）繪製標記：
 ImDrawList* dl = ImGui::GetForegroundDrawList();
 ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
     float sx, sy;
@@ -1011,7 +1191,7 @@ ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
         bool hovered = std::hypot(mp.x - sx, mp.y - sy) < 12.f;
         dl->AddCircleFilled({sx, sy}, 8.f, hovered ? 0xFF00FFFF : 0xFFFFFF00);
         if (clickedThisFrame && hovered) {
-            // 用户选中了此 POI
+            // 使用者選中了此 POI
         }
     }
     return true;
@@ -1019,9 +1199,9 @@ ctx()->Terrain.EnumerateTgtLocations([&](const auto& tgt) {
 ImGui::End();
 ```
 
-仅覆盖拾取区域的较小窗口同样有效——宿主不关心窗口大小，只要光标下方有窗口即可。
+僅覆蓋拾取區域的較小視窗同樣有效——宿主不關心視窗大小，只要游標下方有視窗即可。
 
-### 完整示例——从地图添加 POI
+### 完整範例——從地圖新增 POI
 
 ```cpp
 class RadarPlugin : public PluginSDK::Plugin {
@@ -1031,8 +1211,8 @@ class RadarPlugin : public PluginSDK::Plugin {
         if (!ctx()->Game.IsInGame()) return;
         ImGui::SetCurrentContext((ImGuiContext*)ctx()->ImGuiContext);
 
-        // 快捷键切换。键盘无论捕获状态如何都会传达给插件，
-        // 因此即使叠加层是穿透状态，此处也能正常工作。
+        // 熱鍵切換。鍵盤無論擷取狀態如何都會傳達給外掛，
+        // 因此即使疊加層是穿透狀態，此處也能正常工作。
         if (ImGui::IsKeyPressed(ImGuiKey_F8, /*repeat=*/false)) {
             m_pickerMode = !m_pickerMode;
             ctx()->Overlay.SetIncludeSleepingEntities(m_pickerMode);
@@ -1045,22 +1225,22 @@ class RadarPlugin : public PluginSDK::Plugin {
         }
 
         if (!m_pickerMode) return;
-        // ... 拾取 UI（有关 ImGui::Begin + InvisibleButton 模式，
-        //     请参阅上方"背景绘制列表注意事项"）
+        // ... 拾取 UI（有關 ImGui::Begin + InvisibleButton 模式，
+        //     請參閱上方"背景繪製清單注意事項"）
     }
 
     void OnDisable() override {
-        // 双保险。宿主在禁用时也会清除标志，但显式清理可确保状态一致，
-        // 即便在 OnDisable 与 PluginManager 内务处理之间有同步帧触发。
+        // 雙保險。宿主在停用時也會清除旗標，但明確清理可確保狀態一致，
+        // 即便在 OnDisable 與 PluginManager 內務處理之間有同步幀觸發。
         ctx()->Overlay.SetIncludeSleepingEntities(false);
         ctx()->Overlay.SetWantsOverlayInput     (false);
     }
 };
 ```
 
-### 信息窗口：`PluginSDK::InfoWindow`（`PluginInfoWindow.h`）
+### 資訊視窗：`PluginSDK::InfoWindow`（`PluginInfoWindow.h`）
 
-显示信息的窗口（计数器、列表、计时器）请通过 `PluginSDK::InfoWindow` 绘制，而不是 `ImGui::Begin`（desktop 366+）。宿主会为它加上与宿主自身窗口相同的齿轮按钮：**锁定窗口**、**游戏覆盖层模式**（关闭后窗口离开游戏，可放在用户屏幕上的任意位置）、**重置位置**和**关闭**。宿主会在自己的文件中分别记住窗口在游戏内和游戏外的位置与大小，以及是否折叠，以你的插件 id 和窗口 id 为键，因此你的插件无需为它保存任何位置。使用它的插件需要 desktop 366（`tools/plugin_publish/plugins.json` 中的 `min_host_version` 366）。
+顯示資訊的視窗（計數器、清單、計時器）請透過 `PluginSDK::InfoWindow` 繪製，而不是 `ImGui::Begin`（desktop 366+）。宿主會為它加上與宿主自身視窗相同的齒輪按鈕：**鎖定視窗**、**遊戲覆蓋層模式**（關閉後視窗離開遊戲，可放在使用者螢幕上的任意位置）、**重設位置**和**關閉**。宿主會在自己的檔案中分別記住視窗在遊戲內和遊戲外的位置與大小，以及是否摺疊，以你的外掛 id 和視窗 id 為鍵，因此你的外掛無需為它儲存任何位置。使用它的外掛需要 desktop 366（`tools/plugin_publish/plugins.json` 中的 `min_host_version` 366）。
 
 ```cpp
 #include "../../POEFixer/plugin_sdk/PluginInfoWindow.h"
@@ -1069,172 +1249,198 @@ void DrawUI() override {
     ImGui::SetCurrentContext(static_cast<ImGuiContext*>(ctx()->ImGuiContext));
     if (!m_showList) return;
     PluginSDK::InfoWindowOptions o;
-    o.id = "list";                            // 保持稳定：由 [A-Za-z0-9_.-] 组成的 1-48 个字符
-    o.title = "Skill DPS";                    // 无标题栏窗口（ImGuiWindowFlags_NoTitleBar）时为 nullptr
+    o.id = "list";                            // 保持穩定：由 [A-Za-z0-9_.-] 組成的 1-48 個字元
+    o.title = "Skill DPS";                    // 無標題欄視窗（ImGuiWindowFlags_NoTitleBar）時為 nullptr
     o.flags = ImGuiWindowFlags_AlwaysAutoResize;
     o.defaultPos = ImVec2(40, 200);
-    o.legacyPos = ImVec2(m_oldX, m_oldY);     // 你之前保存的位置：仅一次性写入宿主的存储
-    ImGui::SetNextWindowBgAlpha(0.8f);        // 窗口级样式放在窗口之前……
+    o.legacyPos = ImVec2(m_oldX, m_oldY);     // 你之前儲存的位置：僅一次性寫入宿主的儲存
+    ImGui::SetNextWindowBgAlpha(0.8f);        // 視窗級樣式放在視窗之前……
     {
-        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // 关闭按钮会清除 m_showList
+        PluginSDK::InfoWindow window(ctx()->Overlay, o, &m_showList);   // 關閉按鈕會清除 m_showList
         if (window) ImGui::Text("...");
-    }                                         // ……窗口到此结束：此处之后再 pop 样式
+    }                                         // ……視窗到此結束：此處之後再 pop 樣式
     if (!m_showList) SaveSettings();
 }
 ```
 
-规则：
+規則：
 
-- 只在 `DrawUI` 中调用。窗口已关闭、已折叠或本帧不显示时，它不会绘制任何内容。
-- 切勿对它调用 `SetNextWindowPos` 或 `SetNextWindowCollapsed`；`SetNextWindowSize` 只用于 `AlwaysAutoResize` / `NoResize` 窗口：其余均由宿主管理。
-- 窗口级样式（`PushStyleVar`、`PushStyleColor`、`SetNextWindowBgAlpha`、`SetNextWindowSizeConstraints`）要在窗口之前压入，并在窗口结束之后弹出，不要夹在两者之间。在游戏之外，窗口绘制在另一个 ImGui 上下文中：窗口打开期间，宿主会把你的插件绑定到该上下文（`ctx()->ImGuiContext` 随之改变），结束时再绑定回来。
-- 在窗口内只往窗口本身绘制（不要用 `GetForegroundDrawList()`），并且只有在 `window.Detached()` 为 false 时，才把 `ImGui::GetIO().MousePos` 与游戏屏幕上的位置比较。
-- 保留你在游戏内使用的鼠标穿透标志（`NoInputs`，或设置关闭时的 `NoMove`）：宿主只在窗口处于游戏之外时才解除它们。
-- 在早于 366 的宿主上，同样的代码会在 `legacyPos` / `defaultPos` 处绘制一个普通的 ImGui 窗口，没有齿轮按钮。
+- 只在 `DrawUI` 中呼叫。視窗已關閉、已摺疊或本幀不顯示時，它不會繪製任何內容。
+- 切勿對它呼叫 `SetNextWindowPos` 或 `SetNextWindowCollapsed`；`SetNextWindowSize` 只用於 `AlwaysAutoResize` / `NoResize` 視窗：其餘均由宿主管理。
+- 視窗級樣式（`PushStyleVar`、`PushStyleColor`、`SetNextWindowBgAlpha`、`SetNextWindowSizeConstraints`）要在視窗之前推入，並在視窗結束之後彈出，不要夾在兩者之間。在遊戲之外，視窗繪製在另一個 ImGui 上下文中：視窗開啟期間，宿主會把你的外掛繫結到該上下文（`ctx()->ImGuiContext` 隨之改變），結束時再繫結回來。
+- 在視窗內只往視窗本身繪製（不要用 `GetForegroundDrawList()`），並且只有在 `window.Detached()` 為 false 時，才把 `ImGui::GetIO().MousePos` 與遊戲螢幕上的位置比較。
+- 保留你在遊戲內使用的滑鼠穿透旗標（`NoInputs`，或設定關閉時的 `NoMove`）：宿主只在視窗處於遊戲之外時才解除它們。
+- 在早於 366 的宿主上，同樣的程式碼會在 `legacyPos` / `defaultPos` 處繪製一個普通的 ImGui 視窗，沒有齒輪按鈕。
 
-### 生命周期与聚合
+### 生命週期與聚合
 
-- 所有请求都是**幂等的**——连续调用 `Set(true)` 两次，第二次是空操作，计数器不会重复递增。
-- 所有请求都与宿主自身状态及所有其他插件的请求进行 **OR 聚合**。多个插件同时处于拾取模式可以正常共存。
-- 宿主在插件被禁用时（通过 Plugins 选项卡、崩溃禁用或关闭）会**自动清除**该插件的所有标志。帧中途崩溃不会永久将叠加层卡在捕获模式——但行为良好的插件仍应配对开/关调用，以在期间保持其他插件和游戏的响应性。
-- **延迟：** Set 调用会同步更新标志，但实际行为变化将在下一个宿主帧（叠加层输入）或下一个 GameClient 工作线程节拍（实体过滤、实体扫描、仓库对象列表）时生效。亚帧级别，不可感知。
-- 所有方法均可**从任意线程安全调用**。
+- 所有請求都是**冪等的**——連續呼叫 `Set(true)` 兩次，第二次是空操作，計數器不會重複遞增。
+- 所有請求都與宿主自身狀態及所有其他外掛的請求進行 **OR 聚合**。多個外掛同時處於拾取模式可以正常共存。
+- 宿主在外掛被停用時（透過 Plugins 分頁、崩潰停用或關閉）會**自動清除**該外掛的所有旗標。幀中途崩潰不會永久將疊加層卡在擷取模式——但行為良好的外掛仍應配對開/關呼叫，以在期間保持其他外掛和遊戲的響應性。
+- **延遲：** Set 呼叫會同步更新旗標，但實際行為變化將在下一個宿主幀（疊加層輸入）或下一個 GameClient 工作執行緒節拍（實體過濾、實體掃描、倉庫物件清單）時生效。子幀等級，不可感知。
+- 所有方法均可**從任意執行緒安全呼叫**。
 
-### 手柄输出（`ctx()->Gamepad`）
+### 手把輸出（`ctx()->Gamepad`）
 
-插件可以在游戏自己的手柄上按下按钮（desktop 366+），方式与宿主的 AutoPot 和 Hotkeys 相同。宿主把这次按键叠加到玩家在游戏所选手柄（XInput）上的按键之上。它不安装任何虚拟手柄或驱动；只有当游戏处于手柄模式且游戏自己的窗口位于前台时，按键才会到达游戏。
+外掛可以在遊戲自己的手把上按下按鈕（desktop 366+），方式與宿主的 AutoPot 和 Hotkeys 相同。宿主把這次按鍵疊加到玩家在遊戲所選手把（XInput 或支援的原生輸入）上的按鍵之上。它不安裝任何虛擬手把或驅動；只有當遊戲處於手把模式且遊戲自己的視窗位於前景時，按鍵才會到達遊戲。
 
 ```cpp
 void OnEnable(bool) override {
-    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // 在该功能开启期间
+    if (ctx()->Gamepad.IsSupported()) ctx()->Gamepad.RequestOutput(true);   // 在該功能開啟期間
 }
 
-// 在你自己的工作线程上调用，切勿在 DrawUI 中调用：Pulse 可能阻塞几百毫秒。
+// 在你自己的工作執行緒上呼叫，切勿在 DrawUI 中呼叫：Pulse 可能阻塞幾百毫秒。
 void Press() {
     if (ctx()->Game.IsHostAutomationActive()) return;
-    if (!ctx()->Gamepad.GetState().Ready()) return;   // 例如 KeyboardMode，或 NotInFront：焦点在另一个窗口上
+    if (!ctx()->Gamepad.GetState().Ready()) return;   // 例如 KeyboardMode，或 NotInFront：焦點在另一個視窗上
     switch (ctx()->Gamepad.Pulse(PluginSDK::GamepadButton::X, 120)) {
-    case PluginSDK::GamepadPulseResult::Admitted: break;   // 正在送往游戏
-    case PluginSDK::GamepadPulseResult::Refused:  break;   // 现在不行，没有按下任何按钮：稍后再试
+    case PluginSDK::GamepadPulseResult::Admitted: break;   // 正在送往遊戲
+    case PluginSDK::GamepadPulseResult::Refused:  break;   // 現在不行，沒有按下任何按鈕：稍後再試
     default: break;                                        // NotRequested、HostAutomation、NotEnabled……
     }
 }
 
 void OnDisable() override {
-    ctx()->Gamepad.Cancel();                 // 松开仍按住的所有按钮
+    ctx()->Gamepad.Cancel();                 // 鬆開仍按住的所有按鈕
     ctx()->Gamepad.RequestOutput(false);
 }
 ```
 
-规则：
+規則：
 
-- **先请求。** 在负责按键的功能开启期间调用 `RequestOutput(true)`，而不是在每次按键前后调用：只有当有一方请求时（你的插件、AutoPot 或 Hotkeys），宿主才会附加到游戏的手柄，并在最后一个请求停止时分离。没有请求时，`Pulse` 返回 `NotRequested`。`RequestOutput(false)` 会撤回请求，并松开你的插件仍按住的按钮。插件被禁用、卸载或崩溃时，宿主会丢弃你的请求。第一次请求会为你的插件分配 16 个输出槽位中的一个，该槽位在插件被禁用或卸载之前一直归你的插件所有，撤回请求后也是如此；没有空闲槽位时，`RequestOutput(true)` 返回 `false`（请稍后重试）。
-- **按键会自行结束。** `Pulse(button, holdMs, holdLeftTrigger)` 按住按钮 `holdMs`（100–9950 ms），然后松开。`holdLeftTrigger` 在同样的时间内按住 LT（LT + 按钮组合）。`Cancel()` 会松开你的插件的按键仍按住的所有按钮，且绝不会松开其他插件或宿主的按键。
-- **重复间隔。** 同一个按钮被接纳后，要经过它的按住时间再加约 100 ms 才能再次按下，因此一个按钮最多每 200 ms 重复一次。在 `GetState().Status` 为 `Ready` 时，过早的按键会返回 `Refused`。这些间隔只属于你的插件。
-- **按住的按钮会合并。** 你的插件按住的按钮会与玩家、AutoPot、Hotkeys 或其他插件按下的同一按钮合并：在它被按住期间，他们对该按钮的按键不会在游戏中产生新的按键。只在游戏需要的时间内按住按钮。
-- **`Refused` 可以安全重试**：没有按下任何按钮。`Admitted` 表示按键已交给游戏，而不是游戏已经读取了它。
-- **宿主自动化期间不可用。** 宿主的自动化驱动游戏输入期间（`ctx()->Game.IsHostAutomationActive()`），`Pulse` 返回 `HostAutomation`，并且在它开始时你的插件仍按住的按键会被松开。
-- **线程。** 所有调用都是线程安全的。请从你自己的工作线程调用 `Pulse` 和 `Cancel`，切勿从 `DrawUI` 调用。
-- **游戏的输入模式。** 游戏显示手柄界面时 `GetState().ControllerUi` 为 `1`，显示鼠标和键盘界面时为 `0`，不在游戏中时为 `-1`。在鼠标和键盘模式下，状态为 `KeyboardMode`，按键会被拒绝：这时请发送你自己的按键和点击。
-- **状态值**：`Idle`（没有任何一方请求输出）、`WaitingForGame`、`NoController`（游戏没有选择手柄）、`KeyboardMode`、`Ready`（按键现在可以到达游戏）、`NotInFront`（焦点在另一个窗口上，包括 POEFixer 自己的菜单窗口：按键会被拒绝）、`UnsupportedBuild`、`Busy`（另一个 POEFixer 占用了游戏的手柄输出）、`Error`（会自行恢复）、`UnsupportedController`（所选手柄不是 XInput）、`ForeignHook`（另一个工具在修改手柄输入）、`IncompatibleBridge`（请重启游戏）、`Unsupported`（早于 366 的宿主）。`Ready` 或 `NotInFront` 时 `GetState().Port` 是游戏读取的 XInput 用户索引，否则为 `-1`。`ctx()->Game.IsForeground()` 也会把 POEFixer 自己的窗口算作游戏；对于手柄按键，请以 `GetState().Ready()` 为准。
-- **按钮**：`A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS`（摇杆按下）、`LT`、`RT`（扳机，完全按下）。Guide 按钮无法发送，摇杆也永远不会被移动。
-- 在早于 366 的宿主上，`IsSupported()` 为 false，`RequestOutput` 返回 false，`Pulse` 返回 `Unsupported`，`GetState().Status` 为 `Unsupported`。发送按键的插件需要 `min_host_version` 366（`tools/plugin_publish/plugins.json`）。
+- **先請求。** 在負責按鍵的功能開啟期間呼叫 `RequestOutput(true)`，而不是在每次按鍵前後呼叫：只有當有一方請求時（你的外掛、AutoPot 或 Hotkeys），宿主才會附加到遊戲的手把，並在最後一個請求停止時分離。沒有請求時，`Pulse` 回傳 `NotRequested`。`RequestOutput(false)` 會撤回請求，並鬆開你的外掛仍按住的按鈕。外掛被停用、解除安裝或崩潰時，宿主會丟棄你的請求。第一次請求會為你的外掛分配 16 個輸出槽位中的一個，該槽位在外掛被停用或解除安裝之前一直歸你的外掛所有，撤回請求後也是如此；沒有空閒槽位時，`RequestOutput(true)` 回傳 `false`（請稍後重試）。
+- **按鍵會自行結束。** `Pulse(button, holdMs, holdLeftTrigger)` 按住按鈕 `holdMs`（100–9950 ms），然後鬆開。`holdLeftTrigger` 在同樣的時間內按住 LT（LT + 按鈕組合）。`Cancel()` 會鬆開你的外掛的按鍵仍按住的所有按鈕，且絕不會鬆開其他外掛或宿主的按鍵。
+- **重複間隔。** 同一個按鈕被接納後，要經過它的按住時間再加約 100 ms 才能再次按下，因此一個按鈕最多每 200 ms 重複一次。在 `GetState().Status` 為 `Ready` 時，過早的按鍵會回傳 `Refused`。這些間隔只屬於你的外掛。
+- **按住的按鈕會合並。** 你的外掛按住的按鈕會與玩家、AutoPot、Hotkeys 或其他外掛按下的同一按鈕合併：在它被按住期間，他們對該按鈕的按鍵不會在遊戲中產生新的按鍵。只在遊戲需要的時間內按住按鈕。
+- **`Refused` 可以安全重試**：沒有按下任何按鈕。`Admitted` 表示按鍵已交給遊戲，而不是遊戲已經讀取了它。
+- **宿主自動化期間不可用。** 宿主的自動化驅動遊戲輸入期間（`ctx()->Game.IsHostAutomationActive()`），`Pulse` 回傳 `HostAutomation`，並且在它開始時你的外掛仍按住的按鍵會被鬆開。
+- **執行緒。** 所有呼叫都是執行緒安全的。請從你自己的工作執行緒呼叫 `Pulse` 和 `Cancel`，切勿從 `DrawUI` 呼叫。
+- **遊戲的輸入模式。** 遊戲顯示手把介面時 `GetState().ControllerUi` 為 `1`，顯示滑鼠和鍵盤介面時為 `0`，不在遊戲中時為 `-1`。在滑鼠和鍵盤模式下，狀態為 `KeyboardMode`，按鍵會被拒絕：這時請傳送你自己的按鍵和點選。
+- **狀態值**：`Idle`（沒有任何一方請求輸出）、`WaitingForGame`、`NoController`（遊戲沒有選擇手把）、`KeyboardMode`、`Ready`（按鍵現在可以到達遊戲）、`NotInFront`（焦點在另一個視窗上，包括 POEFixer 自己的選單視窗：按鍵會被拒絕）、`UnsupportedBuild`、`Busy`（另一個 POEFixer 佔用了遊戲的手把輸出）、`Error`（會自行恢復）、`UnsupportedController`（不支援所選手把）、`ForeignHook`（另一個工具在修改手把輸入）、`IncompatibleBridge`（請重新啟動遊戲）、`Unsupported`（早於 366 的宿主）。`Ready` 或 `NotInFront` 時 `GetState().Port` 是遊戲讀取的 XInput 使用者索引，否則為 `-1`。`ctx()->Game.IsForeground()` 也會把 POEFixer 自己的視窗算作遊戲；對於手把按鍵，請以 `GetState().Ready()` 為準。
+
+原生手把沒有 XInput 索引，因此即使輸出已就緒，`GetState().Port` 仍為 `-1`。請透過 `GetState().Ready()` 或 `Status` 判斷就緒狀態，不要依賴 `Port`。原生手把支援取決於宿主和遊戲版本。
+- **按鈕**：`A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS`（搖桿按下）、`LT`、`RT`（扳機，完全按下）。Guide 按鈕無法傳送，搖桿也永遠不會被移動。
+- 在早於 366 的宿主上，`IsSupported()` 為 false，`RequestOutput` 回傳 false，`Pulse` 回傳 `Unsupported`，`GetState().Status` 為 `Unsupported`。傳送按鍵的外掛需要 `min_host_version` 366（`tools/plugin_publish/plugins.json`）。
 
 ---
 
-## 14. Prices — 宿主加载的物品价格
+## 14. Prices — 宿主載入的物品價格
 
-宿主在每次会话中**从 [poe2scout](https://poe2scout.com) 后台线程加载一次**市场价格，并通过 `ctx()->Prices` 向所有插件公开。插件**不需要**自行获取价格——内置雷达、宿主叠加层和所有插件共享同一个价格数据库，因此该 API 只被调用一次，而非每个消费者各调用一次。
+宿主在每次工作階段中**從 [poe2scout](https://poe2scout.com) 背景執行緒載入一次**市場價格，並透過 `ctx()->Prices` 向所有外掛公開。外掛**不需要**自行取得價格——內建雷達、宿主疊加層和所有外掛共享同一個價格資料庫，因此該 API 只被呼叫一次，而非每個消費者各呼叫一次。
 
-- 价格**联赛**由用户在**配置 → 设置**中选择（默认为 *Runes of Aldur*），并持久化在宿主端。插件始终读取用户选择的联赛，不能自行指定。
-- 加载是**触发一次，按类别回退**的（失败后依次在 1 → 5 → 10 → 20 → 30 → 60 分钟后重试，然后放弃，直到应用重启）。**没有定期刷新**——价格在整个会话期间保持稳定。
-- 所有价格均以**混沌石计价**。如果需要以其他单位显示，可通过 `GetRates()` 获取神圣石/崇高石的换算率。
+- 價格**聯盟**由使用者在**組態 → 設定**中選擇（預設為 *Runes of Aldur*），並持久化在宿主端。外掛始終讀取使用者選擇的聯盟，不能自行指定。
+- 載入是**觸發一次，按類別回退**的（失敗後依次在 1 → 5 → 10 → 20 → 30 → 60 分鐘後重試，然後放棄，直到應用程式重新啟動）。**沒有定期重新整理**——價格在整個工作階段期間保持穩定。
+- 所有價格均以**混沌石計價**。如果需要以其他單位顯示，可透過 `GetRates()` 取得神聖石/崇高石的換算率。
 
-### 查询价格
+### 查詢價格
 
 ```cpp
 PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
 if (p.found) {
     ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
-    // p.category — 匹配到的 poe2scout 分类（currency、fragments、runes……
-    // 或某个传奇物品分类）。适合用于区分货币与传奇物品的逻辑分支。
+    // p.category — 比對到的 poe2scout 分類（currency、fragments、runes……
+    // 或某個傳奇物品分類）。適合用於區分通貨與傳奇物品的邏輯分支。
 }
 ```
 
-`LookupPrice` 接受物品的**显示名称**（货币名称、传奇名称或基础类型），在所有已加载分类中进行模糊宿主端匹配。未匹配时返回 `found == false`，所有价格字段均为零。
+`LookupPrice` 接受物品的**顯示名稱**（通貨名稱、傳奇名稱或基底類型），在所有已載入分類中進行模糊宿主端比對。未比對到時回傳 `found == false`，所有價格欄位均為零。
 
-| `PriceResult` 字段 | 类型 | 含义 |
+| `PriceResult` 欄位 | 型別 | 含義 |
 |---|---|---|
-| `found`    | `bool`        | 是否匹配到价格 |
-| `chaos`    | `float`       | 以混沌石计的价格（规范单位） |
-| `divine`   | `float`       | 以神圣石计的同等价格 |
-| `exalt`    | `float`       | 以崇高石计的同等价格 |
-| `category` | `std::string` | 匹配到的 poe2scout 分类（currency / fragments / runes / … / 某个传奇分类） |
+| `found`    | `bool`        | 是否比對到價格 |
+| `chaos`    | `float`       | 以混沌石計的價格（規範單位） |
+| `divine`   | `float`       | 以神聖石計的同等價格 |
+| `exalt`    | `float`       | 以崇高石計的同等價格 |
+| `category` | `std::string` | 比對到的 poe2scout 分類（currency / fragments / runes / … / 某個傳奇分類） |
 
-### 汇率与加载状态
+### 查詢物品（`LookupPriceByItem`）
+
+`LookupPrice` 比對的是名稱，因此它的答案取決於你傳入的名稱：英文名稱始終有效，但你從遊戲讀到的名稱是遊戲語言的（§8）。`LookupPriceByItem`（desktop 371+）依物品自身的身分（稀有度、傳奇名稱、基底物品路徑）為其定價，因此在每種遊戲語言下給出相同的價格。未鑑定的傳奇物品依其美術圖定價。
+
+```cpp
+for (const PluginSDK::InventoryItem& item : ctx()->Inventory.GetItems(1)) {   // backpack
+    PluginSDK::PriceResult p;
+    std::string english;
+    if (ctx()->Prices.CanLookupByItem())
+        p = ctx()->Prices.LookupPriceByItem(item.Address, &english);   // english: "Chaos Orb", ...
+    else
+        p = ctx()->Prices.LookupPrice(item.UniqueName.empty() ? item.BaseTypeName : item.UniqueName);   // older host
+    if (p.found) {
+        // p.chaos, p.divine, p.exalt, p.category as with LookupPrice
+    }
+}
+```
+
+- `item` 是物品實體位址：背包物品的 `Address`，或地面上 WorldItem 實體的 `Address`（宿主會讀取其中的物品）。
+- `englishName`（可選）接收查價所用的英文名稱，即使該物品沒有價格也是如此。可用它比對你自己的英文物品清單，或作為不隨遊戲語言變化的快取鍵。
+- 每次呼叫都會在您的執行緒上重新從遊戲記憶體讀取物品：每個物品只呼叫一次，並依實體 id 快取英文名稱，而不是每一幀都呼叫。
+- `found == false` 且帶有英文名稱：物品已知，但沒有價格。`found == false` 且為 `""`：無法讀取該物品（例如它已不在原處）。
+- 在早於 371 的宿主上，`CanLookupByItem()` 為 `false`，`LookupPriceByItem` 回答 `found == false` 和 `""`：在那裡請按名稱查價。
+
+### 匯率與載入狀態
 
 ```cpp
 PluginSDK::PriceRates  r = ctx()->Prices.GetRates();   // divineInChaos, exaltedInChaos
 PluginSDK::PriceStatus s = ctx()->Prices.GetStatus();
 if (!s.loaded) {
-    // 尚未就绪（仍在加载，或所有分类均失败）。
-    // s.catsOk / s.catsPending / s.catsFailed 显示加载器的进度。
+    // 尚未就緒（仍在載入，或所有分類均失敗）。
+    // s.catsOk / s.catsPending / s.catsFailed 顯示載入器的進度。
 }
 ```
 
-`GetStatus().loaded` 是显示价格前应检查的门控条件——仅当换算率及至少第一个分类都已到达时，才会翻转为 true。在此之前，应渲染"正在加载价格…"状态而非零值。
+`GetStatus().loaded` 是顯示價格前應檢查的門控條件——僅當換算率及至少第一個分類都已到達時，才會翻轉為 true。在此之前，應渲染"正在載入價格…"狀態而非零值。
 
 ---
 
-## 15. Runeshape 设备
+## 15. Runeshape 裝置
 
-`ctx()->Runeshape` 公开宿主在当前区域解析到的 **Expedition2Encounter**（"Runeshape"）设备，以及每个配方可获得的奖励。宿主负责完成设备链遍历和离线配方匹配，插件只需读取结果。这正是内置雷达奖励标签和 NinjaPricer 的 Runeshape 窗口的数据来源——第三方插件也可以渲染相同的数据。
+`ctx()->Runeshape` 公開宿主在目前區域解析到的 **Expedition2Encounter**（"Runeshape"）裝置，以及每個配方可取得的獎勵。宿主負責完成裝置鏈遍歷和離線配方比對，外掛只需讀取結果。這正是內建雷達獎勵標籤和 NinjaPricer 的 Runeshape 視窗的資料來源——第三方外掛也可以渲染相同的資料。
 
 ```cpp
 for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
-    // rs.color 为每个设备提供独特颜色（可用于分组/染色）。
-    // rs.bestIndex 是价格最高奖励的索引（若无则为 -1）。
+    // rs.color 為每個裝置提供獨特顏色（可用於分組/染色）。
+    // rs.bestIndex 是價格最高獎勵的索引（若無則為 -1）。
     for (const PluginSDK::RuneshapeReward& rw : ctx()->Runeshape.Rewards(rs.entityId)) {
         if (rw.priced)
             ctx()->Log.Info((rw.name + " x" + std::to_string(rw.count) +
                              " = " + std::to_string(rw.totalChaos) + "c").c_str());
-        if (rw.propagatingCount > 0)   // 0.5.4：延续到下一个遗迹的符文
+        if (rw.propagatingCount > 0)   // 0.5.4：延續到下一個遺蹟的符文
             ctx()->Log.Info(("  propagates: " + rw.propagatingRunes).c_str());
     }
 }
 ```
 
-| `Runeshape` 字段 | 类型 | 含义 |
+| `Runeshape` 欄位 | 型別 | 含義 |
 |---|---|---|
-| `entityId`    | `uint64_t`    | 设备实体 id——传给 `Rewards()` |
-| `color`       | `uint32_t`    | 打包 RGBA，每个设备稳定不变（用于分组/染色） |
-| `isUnique`    | `bool`        | 该设备提供稀有物品配方 |
-| `holeCount`   | `int`         | 锚点上的符文孔数 |
-| `anchorName`  | `std::string` | 锚点符文名称 |
-| `rewardCount` | `int`         | 奖励槽数量 |
-| `bestIndex`   | `int`         | `totalChaos` 最高奖励的索引，若无则为 `-1` |
-| `propagatingSlots` | `std::vector<int>` | 符文孔槽索引列表，该槽中的符文会**传递**到下一个遗迹（0.5.4 延续机制）；通常为 1 个，偶尔为 2 个 |
+| `entityId`    | `uint64_t`    | 裝置實體 id——傳給 `Rewards()` |
+| `color`       | `uint32_t`    | 打包 RGBA，每個裝置穩定不變（用於分組/染色） |
+| `isUnique`    | `bool`        | 該裝置提供稀有物品配方 |
+| `holeCount`   | `int`         | 錨點上的符文孔數 |
+| `anchorName`  | `std::string` | 錨點符文名稱 |
+| `rewardCount` | `int`         | 獎勵槽數量 |
+| `bestIndex`   | `int`         | `totalChaos` 最高獎勵的索引，若無則為 `-1` |
+| `propagatingSlots` | `std::vector<int>` | 符文孔槽索引列表，該槽中的符文會**傳遞**到下一個遺蹟（0.5.4 延續機制）；通常為 1 個，偶爾為 2 個 |
 
-| `RuneshapeReward` 字段 | 类型 | 含义 |
+| `RuneshapeReward` 欄位 | 型別 | 含義 |
 |---|---|---|
-| `name`       | `std::string` | 奖励物品名称 |
-| `count`      | `int`         | 奖励数量 |
-| `unitChaos`  | `float`       | 单件混沌石价格（来自 Prices 服务） |
+| `name`       | `std::string` | 獎勵物品名稱 |
+| `count`      | `int`         | 獎勵數量 |
+| `unitChaos`  | `float`       | 單件混沌石價格（來自 Prices 服務） |
 | `totalChaos` | `float`       | `unitChaos × count` |
-| `priced`     | `bool`        | 已找到该奖励的价格 |
-| `propagatingRunes`   | `std::string` | 此配方传递槽中的符文——完成配方后会延续的符文；例如 `"Power"` 或 `"Cold, Time"`；若配方未覆盖该槽则为空 |
-| `propagatingCount`   | `int`         | 此奖励的传递符文数量 |
-| `propagatingHasRare` | `bool`        | 任一传递符文为稀有（"紫色"/高价值） |
+| `priced`     | `bool`        | 已找到該獎勵的價格 |
+| `propagatingRunes`   | `std::string` | 此配方傳遞槽中的符文——完成配方後會延續的符文；例如 `"Power"` 或 `"Cold, Time"`；若配方未覆蓋該槽則為空 |
+| `propagatingCount`   | `int`         | 此獎勵的傳遞符文數量 |
+| `propagatingHasRare` | `bool`        | 任一傳遞符文為稀有（"紫色"/高價值） |
 
-奖励价格来自同一个 `ctx()->Prices` 数据库，因此未定价的奖励（`priced == false`）通常只是意味着价格尚未加载，或该物品未在 poe2scout 上架。
+獎勵價格來自同一個 `ctx()->Prices` 資料庫，因此未定價的獎勵（`priced == false`）通常只是意味著價格尚未載入，或該物品未在 poe2scout 上架。
 
-**符文传递（0.5.4）。** 每个遗迹随机选择一个符文*槽*，使该槽中的符文**延续**到下一个遗迹（游戏内：Runeshape Combinations 列表中高亮显示的金冠标记）。`Runeshape::propagatingSlots` 是原始槽位列表；由于它是槽*位置*，传递的符文因配方而异，因此 `RuneshapeReward::propagatingRunes` 会为每个奖励单独解析。这正是 NinjaPricer 黄色槽位点和每奖励标记的数据来源。
+**符文傳遞（0.5.4）。** 每個遺蹟隨機選擇一個符文*槽*，使該槽中的符文**延續**到下一個遺蹟（遊戲內：Runeshape Combinations 列表中醒目顯示的金冠標記）。`Runeshape::propagatingSlots` 是原始槽位列表；由於它是槽*位置*，傳遞的符文因配方而異，因此 `RuneshapeReward::propagatingRunes` 會為每個獎勵單獨解析。這正是 NinjaPricer 黃色槽位點和每獎勵標記的資料來源。
 
 ---
 
-## 16. Atlas 面板数据
+## 16. 輿圖面板資料
 
-`ctx()->Atlas` 公开实时的**终局 Atlas** 面板——地图节点、每个锚点的邻接关系、当前的 Rite 选择以及原始资格权重——这些都由宿主侧通过 GameLibrary 的 Atlas 偏移读取。这正是内置 Atlas 叠加层和参考插件 **ForetoldRewards** 的数据来源。一切都以 `GetPanel()` 为起点：`0` 表示 Atlas UI 尚未构建（不在游戏中 / 面板已关闭）。
+`ctx()->Atlas` 公開即時的**終局輿圖** 面板——地圖節點、每個錨點的鄰接關係、目前的 Rite 選擇以及原始資格權重——這些都由宿主側透過 GameLibrary 的輿圖偏移讀取。這正是內建輿圖疊加層和參考外掛 **ForetoldRewards** 的資料來源。一切都以 `GetPanel()` 為起點：`0` 表示 輿圖 UI 尚未建立（不在遊戲中 / 面板已關閉）。
 
 ```cpp
 if (!ctx()->Atlas.GetPanel()) return;                     // atlas UI absent
@@ -1245,23 +1451,23 @@ for (const PluginSDK::AtlasNode& n : ctx()->Atlas.Nodes()) {
 uint32_t seed = ctx()->Atlas.GetLineSeed();               // 0 = no Rite line
 ```
 
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `GetPanel()` | `uintptr_t` | Atlas 面板地址；`0` = 面板不存在 |
-| `Nodes(detail)` | `std::vector<AtlasNode>` | 所有 Atlas 节点（`gridX/Y`、`uiAddress`、`marker`、`flags`、`biome`、`mapState`）；默认 `detail` 跳过名称——通过 `GetNodeName()` 解析 |
-| `Connections()` | `std::vector<AtlasConnection>` | 每个锚点的邻接关系（`x/y` + 最多 5 个 `neighbors`）；依赖视口 |
-| `Selection(which)` | `std::vector<AtlasGridPoint>` | `which=0` 为已揭示的 Rite 线路地图，`which=1` 为已选锚点（按选择顺序） |
-| `GetLineSeed()` | `uint32_t` | Rite 奖励选择种子；`0` = 无 Rite 线路 / 面板不存在 |
-| `Weights()` | `std::vector<AtlasWeight>` | 原始资格权重行（`key`、`value`） |
-| `GetNodeName(uiAddress)` | `std::string` | 节点 `uiAddress` 对应的显示名称（未解析时为 `""`） |
+| `GetPanel()` | `uintptr_t` | Atlas 面板位址；`0` = 面板不存在 |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | 所有 Atlas 節點（`gridX/Y`、`uiAddress`、`marker`、`flags`、`biome`、`mapState`）；預設 `detail` 跳過名稱——透過 `GetNodeName()` 解析 |
+| `Connections()` | `std::vector<AtlasConnection>` | 每個錨點的鄰接關係（`x/y` + 最多 5 個 `neighbors`）；依賴檢視區 |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `which=0` 為已揭露的 Rite 線路地圖，`which=1` 為已選錨點（按選擇順序） |
+| `GetLineSeed()` | `uint32_t` | Rite 獎勵選擇種子；`0` = 無 Rite 線路 / 面板不存在 |
+| `Weights()` | `std::vector<AtlasWeight>` | 原始資格權重行（`key`、`value`） |
+| `GetNodeName(uiAddress)` | `std::string` | 節點 `uiAddress` 對應的顯示名稱（未解析時為 `""`） |
 
-按值传递的 `AtlasServiceAbi` 已冻结（其后已追加了另一个 HostAbi 成员），因此未来任何新的 Atlas 读取都必须以新的 HostAbi 尾部函数形式落地——绝不能作为新的 `AtlasServiceAbi` 成员。
+按值傳遞的 `AtlasServiceAbi` 已凍結（其後已追加了另一個 HostAbi 成員），因此未來任何新的 Atlas 讀取都必須以新的 HostAbi 尾部函式形式落地——絕不能作為新的 `AtlasServiceAbi` 成員。
 
 ---
 
-## 17. Sekhema 试炼数据
+## 17. 絲克瑪試煉資料
 
-`ctx()->Sekhema` 公开 **Trial of the Sekhemas** 的楼层地图数据——静态房间图、本次挑战的选择以及每个房间的内容 FK 行——外加试炼房间所需的 StateMachine 标志读取。图相关的调用需要显式传入试炼面板的 UI 地址：从 `GetPanel()`（宿主的直接子索引解析）开始，或使用低开销的 `ProbeFloor()` 预筛选自行运行 UI 树 BFS。这正是参考插件 **SekhemaHelper** 的数据来源。
+`ctx()->Sekhema` 公開 **絲克瑪試煉** 的樓層地圖資料——靜態房間圖、本次挑戰的選擇以及每個房間的內容 FK 行——外加試煉房間所需的 StateMachine 旗標讀取。圖相關的呼叫需要明確傳入試煉面板的 UI 位址：從 `GetPanel()`（宿主的直接子索引解析）開始，或使用低成本的 `ProbeFloor()` 預篩選自行執行 UI 樹 BFS。這正是參考外掛 **SekhemaHelper** 的資料來源。
 
 ```cpp
 uintptr_t panel = ctx()->Sekhema.GetPanel();
@@ -1273,33 +1479,32 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 }
 ```
 
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `GetPanel()` | `uintptr_t` | 宿主解析出的试炼面板；`0` = 不存在 / 手柄模式 / 不在游戏中 |
-| `ProbeFloor(uiAddress)` | `int` | `uiAddress` 处 FloorData 的层数，`0` = 不是试炼楼层（低开销的 BFS 预筛选） |
-| `GetFloor(panel)` | `SekhemaFloor` | 楼层头部：`layerCount`、`roomCounts`、`choices`（每层已选索引，`0xFF`=无）、`counter` |
-| `Rooms(panel)` | `std::vector<SekhemaRoom>` | 按 `(layer, index)` 顺序的静态房间图；每个房间的 `connections` 指向下一层 |
-| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每个房间的内容 FK 行，解析为 `rowId` / `rowName`（按 `tablePath` 分派） |
-| `GetRoomUsedFlag(sm)` | `int` | StateMachine 已用/已关闭标志：`1`=已用，`0`=激活中，`-1`=不可读 |
-| `GetStateMachineValue(sm, i, out)` | `bool` | 单个 shared-state 值（每条 `define_shared_state` 记录 8 字节，按定义顺序） |
-| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）——试炼 HUD 叶子节点渲染数值的那个数字字段（不是 `Ui.GetText`） |
+| `GetPanel()` | `uintptr_t` | 宿主解析出的試煉面板；`0` = 不存在 / 手把模式 / 不在遊戲中 |
+| `ProbeFloor(uiAddress)` | `int` | `uiAddress` 處 FloorData 的層數，`0` = 不是試煉樓層（低成本的 BFS 預篩選） |
+| `GetFloor(panel)` | `SekhemaFloor` | 樓層頭部：`layerCount`、`roomCounts`、`choices`（每層已選索引，`0xFF`=無）、`counter` |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | 按 `(layer, index)` 順序的靜態房間圖；每個房間的 `connections` 指向下一層 |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每個房間的內容 FK 行，解析為 `rowId` / `rowName`（按 `tablePath` 分派） |
+| `GetRoomUsedFlag(sm)` | `int` | StateMachine 已用/已關閉旗標：`1`=已用，`0`=啟用中，`-1`=不可讀 |
+| `GetStateMachineValue(sm, i, out)` | `bool` | 單個 shared-state 值（每條 `define_shared_state` 記錄 8 位元組，按定義順序） |
+| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）——試煉 HUD 葉子節點渲染數值的那個數字欄位（不是 `Ui.GetText`） |
 
 ---
 
-## 18. 设置持久化
+## 18. 設定持久化
 
-约定：`<plugin directory>/config/settings.json`。`Directory()` 返回插件文件夹的绝对 UTF-8 路径。
+慣例：`<plugin directory>/config/settings.json`。`Directory()` 回傳外掛資料夾的絕對 UTF-8 路徑；進行檔案操作時請使用 `DirectoryPath()`（UTF-8 安全的 `std::filesystem::path`，見 §3）。
 
-对于简单的设置，手写一个 JSON 序列化器即可，能保持 DLL 自包含。参阅 `Plugins/Radar/src/RadarSettings.h` 获取可运行示例。骨架代码：
+對於簡單的設定，手寫一個 JSON 序列化器即可，能保持 DLL 自包含。參閱 `Plugins/Radar/src/RadarSettings.h` 取得可執行範例。骨架程式碼：
 
 ```cpp
 struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::string& directory) const {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Save(const std::filesystem::path& dir) const {
+        std::filesystem::path p = dir / "config" / "settings.json";
         std::error_code ec;
         std::filesystem::create_directories(p.parent_path(), ec);
         std::ofstream out(p);
@@ -1310,26 +1515,25 @@ struct MySettings {
         out << "}\n";
     }
 
-    void Load(const std::string& directory) {
-        std::filesystem::path p =
-            std::filesystem::path(directory) / "config" / "settings.json";
+    void Load(const std::filesystem::path& dir) {
+        std::filesystem::path p = dir / "config" / "settings.json";
         if (!std::filesystem::exists(p)) return;
         // ... parse ...
     }
 };
 
-// In your plugin:
-void OnEnable(bool) override   { m_settings.Load(Directory()); }
-void SaveSettings() override   { m_settings.Save(Directory()); }
+// 在你的外掛中 —— 傳入 DirectoryPath()（UTF-8 安全的 fs::path），而不是 Directory()：
+void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
+void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
 ```
 
-对于结构化数据（嵌套对象、数组），可在插件文件夹中内嵌一个真正的 JSON 库。宿主不强制选择哪一个。
+對於結構化資料（巢狀物件、陣列），可在外掛資料夾中內嵌一個真正的 JSON 程式庫。宿主不強制選擇哪一個。
 
-`SaveSettings` 会被定期调用（约每 5 秒），以及在禁用时调用；你不需要自己调用它。
+`SaveSettings` 會被定期呼叫（約每 5 秒），以及在停用時呼叫；你不需要自己呼叫它。
 
 ---
 
-## 19. 日志
+## 19. 日誌
 
 ```cpp
 ctx()->Log.Debug("verbose detail");
@@ -1339,15 +1543,15 @@ ctx()->Log.Error("operation failed");
 ctx()->Log.Log  ("custom-level", "message");
 ```
 
-所有四个等级都会路由到宿主的中央日志器。消息会出现在宿主的 Logs 选项卡以及磁盘日志文件中。请在调用前自行格式化；宿主不接受 printf 风格的可变参数。
+所有四個等級都會路由到宿主的中央日誌器。訊息會出現在宿主的 Logs 標籤頁以及磁碟日誌檔案中。請在呼叫前自行格式化；宿主不接受 printf 風格的可變引數。
 
-在内部，便捷方法发出的字符串是 `"Debug"`、`"Info"`、`"Warning"` 和 `"Error"`（`Warn` 映射到 `"Warning"`）。宿主桥接层做大小写不敏感匹配，因此插件调用 `Log("warn", "msg")` 仍可正确路由——但便捷方法更清晰。
+在內部，便利方法發出的字串是 `"Debug"`、`"Info"`、`"Warning"` 和 `"Error"`（`Warn` 對映到 `"Warning"`）。宿主橋接層做大小寫不敏感比對，因此外掛呼叫 `Log("warn", "msg")` 仍可正確路由——但便利方法更清晰。
 
 ---
 
-## 20. 内存（高级用法）
+## 20. 記憶體（高階用法）
 
-直接内存原语。**只要可能就优先使用高层服务**——它们了解偏移、能处理 ABI 变化，并且是 SEH 安全的。直接内存读取只在没有更高层调用能满足需求时才合适。
+直接記憶體原語。**只要可能就優先使用高層服務**——它們了解偏移、能處理 ABI 變化，並且是 SEH 安全的。直接記憶體讀取只在沒有更高層呼叫能滿足需求時才合適。
 
 ```cpp
 // Read a fixed-size value:
@@ -1372,260 +1576,275 @@ uintptr_t sz   = ctx()->Memory.GetModuleSize();
 uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a named pattern
 ```
 
-如果你发现自己频繁使用这些接口，请反问一下：你需要的数据是否本应属于更高层的服务。
+如果你發現自己頻繁使用這些介面，請反問一下：你需要的資料是否本應屬於更高層的服務。
 
 ---
 
-## 21. 桥接层 / SEH 安全
+## 21. 橋接層 / SEH 安全
 
-宿主与插件之间的每一次跨 DLL 调用，在宿主侧都运行在 `__try / __except` 块中。一个行为异常的插件——解引用过期指针、除零、或在 SDK 调用内部以其他方式触发故障——会得到一条错误日志，但宿主进程**不**会崩溃，游戏继续运行，用户也可以继续使用其他插件。
+宿主與外掛之間的每一次跨 DLL 呼叫，在宿主側都執行在 `__try / __except` 區塊中。一個行為異常的外掛——解參考過期指標、除零、或在 SDK 呼叫內部以其他方式觸發故障——會得到一條錯誤日誌，但宿主處理程序**不**會崩潰，遊戲繼續執行，使用者也可以繼續使用其他外掛。
 
-但这并不意味着插件可以马虎。SEH 捕获的是症状而非根因。如果你的插件每一帧都触发故障，用户就会看到大量错误日志，并且你的数据实际上无法使用。请处理 SDK 调用的空返回，检查组件数据上的 `Valid` 标志，并且不要直接解引用 `uintptr_t` 地址——通过已经正确封装了 RPM 的 `ComponentsService` / `Ui` / `Memory` 调用来处理它们。
+但這並不意味著外掛可以馬虎。SEH 捕獲的是症狀而非根因。如果你的外掛每一幀都觸發故障，使用者就會看到大量錯誤日誌，並且你的資料實際上無法使用。請處理 SDK 呼叫的空回傳值，檢查元件資料上的 `Valid` 旗標，並且不要直接解參考 `uintptr_t` 位址——透過已經正確封裝了 RPM 的 `ComponentsService` / `Ui` / `Memory` 呼叫來處理它們。
 
-宿主能应付一个有 bug 的插件。但它无法应付一个挂起的插件 DLL——`DrawSettings` 耗时 100ms 就会阻塞整个 UI 线程。请保持每帧工作的开销低廉。
-
----
-
-## 22. 常见陷阱
-
-插件作者初次集成时容易踩到的若干问题。其中大多数已在上文中就地说明；此处汇总为一份清单。
-
-1. **`OnAreaChange` 在可行走网格被重新解析之前就触发了。** 不要从事件中刷新 `WalkableGridHandle`——在 `DrawUI` 中按帧轮询，并在 `Data()` 变化时交换。（§11）
-2. **`Entity::Zone` 对本地玩家始终为 `None`。** 这是相对于玩家的距离分类，因此玩家按定义就处于距离零。不要在玩家信息展示中显示它。
-3. **`Components.ReadMods()` 只返回汇总标志——不包含词缀列表。** 要按类别获取词缀列表，请调用 `Inventory.ReadItemMods(entityAddr)`。（§8）
-4. **掉落到地面上的物品可能缺少 `EntitySubtype`。** 如果你要过滤世界中的物品，更倾向使用 `EntityType == Item || EntityType == Chest`，而不是更窄的子类型检查。
-5. **`Directory()` 返回绝对路径。** 不要自己在前面拼接 EXE 目录——你会得到 `EXEDIR\EXEDIR\Plugins\X`，配置写入会落到插件文件夹之外。
-6. **`ctx()` 返回 `const Context*`。** 像 `EventsService::Subscribe` 这种会修改状态的方法需要 `const_cast`。这是有意为之——不需要修改的服务应该不可能被意外修改。
-7. **`ImGui::SetCurrentContext` 是按 DLL 设置的。** 在每个进行绘制的入口（`OnEnable`、`DrawUI`、`DrawSettings`）都要调用它，因为插件 DLL 默认拥有自己独立的 ImGui 状态。 自 POEFixer 366 起，宿主还会在每次 `DrawUI` 和 `DrawSettings` 之前为你绑定上下文（即 `POEFIXER_PLUGIN_INFO` 生成的 `PluginSDK_BindImGui` 导出；请针对当前 SDK 重新构建以获得它）。启用 **菜单使用独立窗口** 后，`DrawUI`（游戏内叠加层）与 `DrawSettings`（菜单窗口）运行在**两个不同的 ImGui 上下文**中，每个宿主帧各执行一次：切勿比较两者之间的 `ImGui::GetFrameCount()` / `GetTime()` 值，也不要在两者之间保留 `ImGuiID` / 窗口指针；切勿在 `DrawSettings` 中把 `io.DisplaySize` 当作游戏尺寸使用——请使用 `ctx()->Game.GetScreenSize()`。在 366 之前构建的插件不会被重新绑定：启用 **菜单使用独立窗口** 后，游戏内叠加层运行期间不会调用其 `DrawUI`（其标签页会有提示），因此请针对当前 SDK 重新构建。
-8. **便捷辅助函数每次调用都会重新读取组件。** `GetHealthPercent(addr)` 内部会执行一次全新的 `ReadLife(addr)`。如果你已经从之前的调用中持有 `Life` 结构体，请直接访问其字段。
+宿主能應付一個有 bug 的外掛。但它無法應付一個卡住的外掛 DLL——`DrawSettings` 耗時 100ms 就會阻塞整個 UI 執行緒。請保持每幀工作的成本低廉。
 
 ---
 
-## 23. 服务速查表
+## 22. 常見陷阱
 
-每个服务每个公共方法的一行摘要。完整的类型签名和使用说明请参阅上文的章节。
+外掛作者初次整合時容易踩到的若干問題。其中大多數已在上文中就地說明；此處彙總為一份清單。
+
+1. **`OnAreaChange` 在可行走網格被重新解析之前就觸發了。** 不要從事件中重新整理 `WalkableGridHandle`——在 `DrawUI` 中按幀輪詢，並在 `Data()` 變化時交換。（§11）
+2. **`Entity::Zone` 對本地玩家始終為 `None`。** 這是相對於玩家的距離分類，因此玩家按定義就處於距離零。不要在玩家資訊展示中顯示它。
+3. **`Components.ReadMods()` 只回傳彙總旗標——不包含詞綴列表。** 要按類別取得詞綴列表，請呼叫 `Inventory.ReadItemMods(entityAddr)`。（§8）
+4. **掉落到地面上的物品可能缺少 `EntitySubtype`。** 如果你要過濾世界中的物品，更傾向使用 `EntityType == Item || EntityType == Chest`，而不是更窄的子類型檢查。
+5. **`Directory()` 回傳絕對路徑。** 不要自己在前面拼接 EXE 目錄——你會得到 `EXEDIR\EXEDIR\Plugins\X`，配置寫入會落到外掛資料夾之外。
+6. **`ctx()` 回傳 `const Context*`。** 像 `EventsService::Subscribe` 這種會修改狀態的方法需要 `const_cast`。這是有意為之——不需要修改的服務應該不可能被意外修改。
+7. **`ImGui::SetCurrentContext` 是按 DLL 設定的。** 在每個進行繪製的入口（`OnEnable`、`DrawUI`、`DrawSettings`）都要呼叫它，因為外掛 DLL 預設擁有自己獨立的 ImGui 狀態。 自 POEFixer 366 起，宿主還會在每次 `DrawUI` 和 `DrawSettings` 之前為你繫結上下文（即 `POEFIXER_PLUGIN_INFO` 產生的 `PluginSDK_BindImGui` 匯出；請針對目前 SDK 重新建置以取得它）。啟用 **選單使用獨立視窗** 後，`DrawUI`（遊戲內疊加層）與 `DrawSettings`（選單視窗）執行在**兩個不同的 ImGui 上下文**中，每個宿主幀各執行一次：切勿比較兩者之間的 `ImGui::GetFrameCount()` / `GetTime()` 值，也不要在兩者之間保留 `ImGuiID` / 視窗指標；切勿在 `DrawSettings` 中把 `io.DisplaySize` 當作遊戲尺寸使用——請使用 `ctx()->Game.GetScreenSize()`。在 366 之前建置的外掛不會被重新繫結：啟用 **選單使用獨立視窗** 後，遊戲內疊加層執行期間不會呼叫其 `DrawUI`（其標籤頁會有提示），因此請針對目前 SDK 重新建置。
+8. **便利輔助函式每次呼叫都會重新讀取元件。** `GetHealthPercent(addr)` 內部會執行一次全新的 `ReadLife(addr)`。如果你已經從之前的呼叫中持有 `Life` 結構，請直接存取其欄位。
+
+---
+
+## 23. 服務速查表
+
+每個服務每個公共方法的一行摘要。完整的型別簽章和使用說明請參閱上文的章節。
 
 ### GameService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `GetSnapshot()` | `Snapshot` | 完整的每帧视图，含 `Entities` |
-| `GetSnapshot(entityType)` | `Snapshot` | 在转换前按 `EntityType` 筛选 `Entities`；快照的其他字段仍会填充 |
-| `GetState()` | `GameState` | 枚举：`InGame`、`Login`、`Loading`、… |
-| `IsAttached()` | `bool` | 是否已附加到游戏进程 |
+| `GetSnapshot()` | `Snapshot` | 完整的每幀檢視，含 `Entities` |
+| `GetSnapshot(entityType)` | `Snapshot` | 在轉換前按 `EntityType` 篩選 `Entities`；快照的其他欄位仍會填充 |
+| `GetState()` | `GameState` | 列舉：`InGame`、`Login`、`Loading`、… |
+| `IsAttached()` | `bool` | 是否已附加到遊戲處理程序 |
 | `IsInGame()` | `bool` | State == InGame |
-| `IsForeground()` | `bool` | 游戏窗口或 POEFixer 叠加层窗口是否获得焦点 |
-| `IsMenuVisible()` | `bool` | POEFixer 自己的菜单是否显示 |
-| `IsOverlayMode()` | `bool` | 宿主是否处于叠加（点击穿透）模式 |
-| `GetProcessId()` | `DWORD` | 游戏 PID |
-| `GetGameWindow()` | `HWND` | 游戏窗口句柄 |
-| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` 浮点数 |
-| `GetGold()` | `int` | 角色金币计数器（不在游戏中时为 `0`） |
-| `GetAreaId()` | `std::string` | 当前区域的原始 WorldArea id（携带 Sekhemas 楼层编号） |
-| `GetHiveblood(out)` | `bool` | Genesis 树（Hiveblood）资源 → `out`；旧版宿主 / 不在游戏中时为 `false` |
-| `GetAreaMods()` | `std::vector<AreaMod>` | 当前地图区域信息面板的各行，`{statRowIndex, value, text, statId}`；按 `statId` 匹配（Stats.dat Id，旧版宿主上为空）；见§6 |
-| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | 宿主持有自动化锁：暂停你自己的输入（desktop 365+）；见§6 |
-| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | 区域内的仓库与公会仓库对象，rank 2 优先；需要 `EntityScan::StashObjects`；见§6 |
-| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | 已打开的自己 / 公会仓库面板的标签页：名称、矩形、选中的标签页；见§6 |
+| `IsForeground()` | `bool` | 遊戲視窗或 POEFixer 疊加層視窗是否取得焦點 |
+| `IsMenuVisible()` | `bool` | POEFixer 自己的選單是否顯示 |
+| `IsOverlayMode()` | `bool` | 宿主是否處於疊加（點選穿透）模式 |
+| `GetProcessId()` | `DWORD` | 遊戲 PID |
+| `GetGameWindow()` | `HWND` | 遊戲視窗控制代碼 |
+| `GetScreenSize()` | `ScreenSize` | `{Width, Height}` 浮點數 |
+| `GetGold()` | `int` | 角色金幣計數器（不在遊戲中時為 `0`） |
+| `GetAreaId()` | `std::string` | 目前區域的原始 WorldArea id（攜帶 Sekhemas 樓層編號） |
+| `GetHiveblood(out)` | `bool` | Genesis 樹（Hiveblood）資源 → `out`；舊版宿主 / 不在遊戲中時為 `false` |
+| `GetAreaMods()` | `std::vector<AreaMod>` | 目前地圖區域資訊面板的各行，`{statRowIndex, value, text, statId}`；按 `statId` 比對（Stats.dat Id，舊版宿主上為空）；見§6 |
+| `IsHostAutomationActive()` / `HasHostAutomationFlag()` | `bool` | 宿主的自動化正在驅動遊戲輸入：暫停你自己的輸入（desktop 365+）；見§6 |
+| `EnumerateStashObjects()` / `HasStashObjects()` | `std::optional<std::vector<StashObject>>` | 區域內的倉庫與公會倉庫物件，rank 2 優先；需要 `EntityScan::StashObjects`；見§6 |
+| `EnumerateStashTabs(domain)` / `HasStashTabs()` | `StashTabList` | 已開啟的自己 / 公會倉庫面板的標籤頁：名稱、矩形、選中的標籤頁；見§6 |
 
 ### EntitiesService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `Enumerate(cb)` | — | 遍历每个附近实体（返回 `false` 停止） |
-| `GetPlayer()` | `Entity` | 本地玩家实体 |
-| `FindById(id)` | `std::optional<Entity>` | 按实体 ID 查找 |
-| `GetWorldItemInner(addr)` | `std::optional<Entity>` | WorldItem 容器的内部物品实体（地面物品） |
-| `Watch(id)` | — | 关注实体，使其组件保持可读 |
-| `Unwatch(id)` | — | 释放关注 |
-| `IsWatched(id)` | `bool` | 关注状态 |
-| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | 读取已关注的组件 |
+| `Enumerate(cb)` | — | 遍歷每個附近實體（回傳 `false` 停止） |
+| `GetPlayer()` | `Entity` | 本地玩家實體 |
+| `FindById(id)` | `std::optional<Entity>` | 按實體 ID 查詢 |
+| `GetWorldItemInner(addr)` | `std::optional<Entity>` | WorldItem 容器的內部物品實體（地面物品） |
+| `Watch(id)` | — | 關注實體，使其元件保持可讀 |
+| `Unwatch(id)` | — | 釋放關注 |
+| `IsWatched(id)` | `bool` | 關注狀態 |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | 讀取已關注的元件 |
 
 ### ComponentsService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | 组件结构体 | 21 个读取器，每个组件类型一个 |
-| `EnumerateBuffs(addr)` | `std::vector<Buff>` | 实体上的活跃增益 |
-| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | 来自 `Actor` 组件的技能（`ActiveSkill` 字段表见§7） |
-| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 单个技能的已评估属性集（`{SetIndex, StatId, Value}`，`StatId` = Stats.dat 行 + 1）——集合 0 为当前上下文，含技能面板 DPS（692，×100）；见§7 |
-| `EnumerateStats(addr)` | `std::vector<StatEntry>` | 物品 + 增益来源的属性 |
-| `EnumerateItemMods(addr)` | `std::vector<Mod>` | 从 `Mods` 组件可达的词缀 |
-| `ReadGroundEffect(entityAddr)` | `GroundEffect` | 从 `VisibleServerGroundEffect` 实体读取地面效果类型与半径——传入实体地址；通过 `TypeId`（`ShockedGround`/`IgnitedGround`/…）进行匹配。可区分共用同一实体路径的多种效果 |
-| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | 便捷的百分比辅助函数 |
+| `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | 元件結構 | 21 個讀取器，每個元件類型一個 |
+| `EnumerateBuffs(addr)` | `std::vector<Buff>` | 實體上的活躍增益 |
+| `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | 來自 `Actor` 元件的技能（`ActiveSkill` 欄位表見§7） |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 單個技能的已評估屬性集（`{SetIndex, StatId, Value}`，`StatId` = Stats.dat 行 + 1）——集合 0 為目前上下文，含技能面板 DPS（692，×100）；見§7 |
+| `EnumerateStats(addr)` | `std::vector<StatEntry>` | 物品 + 增益來源的屬性 |
+| `EnumerateItemMods(addr)` | `std::vector<Mod>` | 從 `Mods` 元件可達的詞綴 |
+| `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | 從 `ObjectMagicProperties` 元件（`Components.OMP`）取得怪物詞綴——`Id` / `Name` / `Metadata` + `Hash16` / `Hash32`；可在生成時、任何增益出現之前就偵測 |
+| `ReadGroundEffect(entityAddr)` | `GroundEffect` | 從 `VisibleServerGroundEffect` 實體讀取地面效果類型與半徑——傳入實體位址；透過 `TypeId`（`ShockedGround`/`IgnitedGround`/…）進行比對。可區分共用同一實體路徑的多種效果 |
+| `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | 便利的百分比輔助函式 |
 | `IsAlive(addr)` | `bool` | Health > 0 |
-| `GetItemRarity(addr)` | `int` | 来自 `Mods` 组件的稀有度 |
-| `IsItemIdentified(addr)` | `bool` | 鉴定标志 |
-| `GetStackCount(addr)` | `int` | 当前堆叠数 |
-| `IsChestOpened(addr)` | `bool` | 箱子是否打开 |
-| `GetPlayerName(addr)` | `std::string` | 来自 `Player` 组件的玩家名 |
-| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | 世界坐标的便捷访问 |
+| `GetItemRarity(addr)` | `int` | 來自 `Mods` 元件的稀有度 |
+| `IsItemIdentified(addr)` | `bool` | 鑑定旗標 |
+| `GetStackCount(addr)` | `int` | 目前堆疊數 |
+| `IsChestOpened(addr)` | `bool` | 箱子是否開啟 |
+| `GetPlayerName(addr)` | `std::string` | 來自 `Player` 元件的玩家名 |
+| `GetWorldPosition(renderAddr, x, y, z)` | `bool` | 世界座標的便利存取 |
 
 ### InventoryService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `Scan(inventoryId)` | — | 触发宿主侧重新扫描（`-1` = 全部） |
-| `Get(inventoryId)` | `Inventory` | 单个背包，物品已填充 |
-| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | 仅物品 |
-| `GetAll()` | `std::vector<Inventory>` | 所有已扫描的背包 |
-| `GetName(inventoryId)` | `const char*` | 显示名称（`"Backpack"`、`"Stash"`、…） |
-| `ReadItemRarity(addr)` | `int` | 按实体的稀有度（自动解析 WorldItem 容器） |
-| `ReadItemStackCount(addr)` | `int` | 按实体的堆叠数（自动解析 WorldItem 容器） |
-| `ReadItemBaseTypeName(addr)` | `std::string` | 基础类型（本地化 UTF-8），自动解析 WorldItem 容器 |
-| `ReadItemUniqueName(addr)` | `std::string` | 唯一名称（本地化 UTF-8），自动解析 WorldItem 容器 |
-| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 路径，自动解析 WorldItem 容器 |
-| `ReadItemMods(addr)` | `ItemMods` | 汇总标志 + 5 个按类别的词缀向量，自动解析 WorldItem 容器 |
-| `FormatStat(statKey, v0, v1)` | `std::string` | 通过宿主 `.csd` 格式化器将属性键 + 数值格式化为游戏内风格文本；描述数据加载完成前返回空字符串 |
-| `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 以指定游戏语言返回的同样文本（`"Korean"`、`"ru"`、...），UTF-8；可选的第 5 个参数 `bool* pending` 在该语言加载期间被置位（稍后再请求）；语言未知或宿主早于 347 时为空 |
-| `ReadItemBaseStats(addr)` | `ItemBaseStats` | 基础防御数值（计算后的能量护盾；基础护灵/护甲/闪避）；无 Armour 组件时 `Valid` 为 false；自动解析 WorldItem 容器 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路径石物品稀有度 8206 / 怪物包大小 8207 / 怪物稀有度 8208 / 怪物效力 8209 / 路径石掉落几率 8210）；自动解析 WorldItem 容器 |
+| `Scan(inventoryId)` | — | 觸發宿主側重新掃描（`-1` = 全部） |
+| `Get(inventoryId)` | `Inventory` | 單個背包，物品已填充 |
+| `GetItems(inventoryId)` | `std::vector<InventoryItem>` | 僅物品 |
+| `GetAll()` | `std::vector<Inventory>` | 所有已掃描的背包 |
+| `GetName(inventoryId)` | `const char*` | 顯示名稱（`"Backpack"`、`"Stash"`、…） |
+| `ReadItemRarity(addr)` | `int` | 按實體的稀有度（自動解析 WorldItem 容器） |
+| `ReadItemStackCount(addr)` | `int` | 按實體的堆疊數（自動解析 WorldItem 容器） |
+| `ReadItemBaseTypeName(addr)` | `std::string` | 基底類型（本地化 UTF-8），自動解析 WorldItem 容器 |
+| `ReadItemUniqueName(addr)` | `std::string` | 唯一名稱（本地化 UTF-8），自動解析 WorldItem 容器 |
+| `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 路徑，自動解析 WorldItem 容器 |
+| `ReadItemMods(addr)` | `ItemMods` | 彙總旗標 + 5 個按類別的詞綴向量，自動解析 WorldItem 容器 |
+| `FormatStat(statKey, v0, v1)` | `std::string` | 透過宿主 `.csd` 格式化器將屬性鍵 + 數值格式化為遊戲內風格文字；描述資料載入完成前回傳空字串 |
+| `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 以指定遊戲語言回傳的同樣文字（`"Korean"`、`"ru"`、...），UTF-8；可選的第 5 個引數 `bool* pending` 在該語言載入期間被設定（稍後再請求）；語言未知或宿主早於 347 時為空 |
+| `ReadItemBaseStats(addr)` | `ItemBaseStats` | 基礎防禦數值（計算後的能量護盾；基礎護靈/護甲/閃避）；無 Armour 元件時 `Valid` 為 false；自動解析 WorldItem 容器 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路徑石物品稀有度 8206 / 怪物包大小 8207 / 怪物稀有度 8208 / 怪物效力 8209 / 路徑石掉落機率 8210）；自動解析 WorldItem 容器 |
 
 ### UiService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `Read(addr)` | `UiElement` | 元素字段（矩形、标志、子节点数） |
-| `GetChildren(addr)` | `std::vector<uintptr_t>` | 子元素地址 |
-| `GetChildAt(addr, index)` | `uintptr_t` | 按索引取单个子节点 |
-| `FollowPath(root, indices, count)` | `uintptr_t` | 沿已知索引路径遍历 |
-| `IsVisible(addr)` | `bool` | 元素是否在屏幕上 |
-| `GetStringId(addr)` | `std::string` | 元素显示的文本，本地化的 UTF-8（在 0.5.x 上与 `GetText` 是同一字段） |
-| `GetText(addr)` | `std::string` | 渲染的文本 |
-| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | 最终屏幕空间矩形 |
-| `GetGameUiRoot()` | `uintptr_t` | 游戏内 UI 的根节点 |
-| `GetUiRoot()` | `uintptr_t` | 顶层 UI 根节点 |
-| `GetCullValue()` | `int` | 宿主的 UI 剔除阈值 |
-| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 定向后代查找 |
-| `GetControlName(addr)` / `HasControlNames()` | `std::string` | 与语言无关的控件名，没有时为 `""`（desktop 365+）；见§9 |
-| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | 按控件名、前缀或本地化文本进行有界的广度优先搜索；见§9 |
+| `Read(addr)` | `UiElement` | 元素欄位（矩形、旗標、子節點數） |
+| `GetChildren(addr)` | `std::vector<uintptr_t>` | 子元素位址 |
+| `GetChildAt(addr, index)` | `uintptr_t` | 按索引取單個子節點 |
+| `FollowPath(root, indices, count)` | `uintptr_t` | 沿已知索引路徑遍歷 |
+| `IsVisible(addr)` | `bool` | 元素是否在螢幕上 |
+| `GetStringId(addr)` | `std::string` | 元素顯示的文字，本地化的 UTF-8（在 0.5.x 上與 `GetText` 是同一欄位） |
+| `GetText(addr)` | `std::string` | 渲染的文字 |
+| `ComputeScreenRect(addr, x, y, w, h)` | `bool` | 最終螢幕空間矩形 |
+| `GetGameUiRoot()` | `uintptr_t` | 遊戲內 UI 的根節點 |
+| `GetUiRoot()` | `uintptr_t` | 頂層 UI 根節點 |
+| `GetCullValue()` | `int` | 宿主的 UI 剔除閾值 |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 定向後代查詢 |
+| `GetControlName(addr)` / `HasControlNames()` | `std::string` | 與語言無關的控制項名，沒有時為 `""`（desktop 365+）；見§9 |
+| `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | 按控制項名、字首或本地化文字進行有界的廣度優先搜尋；見§9 |
 
 ### RenderService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | 透视投影 |
-| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | 投影到大地图叠加层 |
-| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | 投影到小地图 |
-| `GetLargeMapTransform()` | `MapTransform` | 用于批量计算的预乘变换 |
-| `GetMiniMapTransform()` | `MapTransform` | 同上，用于小地图 |
+| `WorldToScreen(wx, wy, wz, sx, sy)` | `bool` | 透視投影 |
+| `GridToLargeMap(gx, gy, worldZ, sx, sy)` | `bool` | 投影到大地圖疊加層 |
+| `GridToMiniMap(gx, gy, worldZ, sx, sy)` | `bool` | 投影到小地圖 |
+| `GetLargeMapTransform()` | `MapTransform` | 用於批次計算的預乘變換 |
+| `GetMiniMapTransform()` | `MapTransform` | 同上，用於小地圖 |
 
 ### TerrainService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `GetWalkableGrid()` | `WalkableGridHandle` | 每格 4 bit 的可行走位图 RAII 句柄 |
-| `GetHeightGrid()` | `HeightGridHandle` | 每格地形高度的 RAII 句柄 |
-| `IsWalkable(gx, gy)` | `bool` | 打包可行走网格中的一个单元；没有 `GetAreaRooms` 的宿主会读取错误的字节（在那里请解码 `GetWalkableGrid()`） |
-| `GetTerrainHeight(gx, gy)` | `float` | 世界空间 Z |
-| `GetWorldToGridConvertor()` | `float` | 世界 → 网格的转换系数 |
-| `EnumerateTgtLocations(cb)` | — | 遍历当前区域内每个 TGT 实例 |
-| `GetAreaRooms()` | `AreaRooms` | 与雷达匹配时相同的区域生成房间：`.arm` 路径、图块边界、网格中心；`{Supported, Ready, Revision, Rooms}`；见§11 |
-| `GetAreaRoomsRevision(&ready)` | `uint64_t` | 当前房间列表的修订号，未就绪时为 `0`；非零值绝不会被另一个列表复用；调用 `GetAreaRooms()` 前的廉价检查 |
-| `AreaRoom::Matches(pattern)` | `bool` | 雷达的 `RoomPattern` 规则：整个名称、忽略 ASCII 大小写、仅支持 `*` |
+| `GetWalkableGrid()` | `WalkableGridHandle` | 每格 4 bit 的可行走點陣圖 RAII 控制代碼 |
+| `GetHeightGrid()` | `HeightGridHandle` | 每格地形高度的 RAII 控制代碼 |
+| `IsWalkable(gx, gy)` | `bool` | 打包可行走網格中的一個單元；沒有 `GetAreaRooms` 的宿主會讀取錯誤的位元組（在那裡請解碼 `GetWalkableGrid()`） |
+| `GetTerrainHeight(gx, gy)` | `float` | 世界空間 Z |
+| `GetWorldToGridConvertor()` | `float` | 世界 → 網格的轉換系數 |
+| `EnumerateTgtLocations(cb)` | — | 遍歷目前區域內每個 TGT 實例 |
+| `GetAreaRooms()` | `AreaRooms` | 與雷達比對時相同的區域產生房間：`.arm` 路徑、圖塊邊界、網格中心；`{Supported, Ready, Revision, Rooms}`；見§11 |
+| `GetAreaRoomsRevision(&ready)` | `uint64_t` | 目前房間列表的修訂號，未就緒時為 `0`；非零值絕不會被另一個列表複用；呼叫 `GetAreaRooms()` 前的廉價檢查 |
+| `AreaRoom::Matches(pattern)` | `bool` | 雷達的 `RoomPattern` 規則：整個名稱、忽略 ASCII 大小寫、僅支援 `*` |
 
 ### MemoryService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
 | `Read(addr, buf, size)` | `bool` | 原始 RPM |
-| `ReadString(addr)` | `std::string` | 以空字符结尾的窄字符串 |
-| `ReadWString(addr)` | `std::wstring` | 以空字符结尾的宽字符串 |
-| `ReadStdWString(addr)` | `std::wstring` | 读取游戏侧的 `std::wstring` 容器（处理 SSO） |
-| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | 原始字节；按你的类型重解释 |
-| `GetBaseAddress()` | `uintptr_t` | 游戏模块基址 |
-| `GetModuleSize()` | `uintptr_t` | 游戏模块大小 |
-| `GetPatternAddress(name)` | `uintptr_t` | 命名特征码查找 |
+| `ReadString(addr)` | `std::string` | 以空字元結尾的窄字串 |
+| `ReadWString(addr)` | `std::wstring` | 以空字元結尾的寬字串 |
+| `ReadStdWString(addr)` | `std::wstring` | 讀取遊戲側的 `std::wstring` 容器（處理 SSO） |
+| `ReadStdVector(addr, elemSize, maxElems)` | `std::vector<uint8_t>` | 原始位元組；按你的型別重解釋 |
+| `GetBaseAddress()` | `uintptr_t` | 遊戲模組基底位址 |
+| `GetModuleSize()` | `uintptr_t` | 遊戲模組大小 |
+| `GetPatternAddress(name)` | `uintptr_t` | 命名特徵碼查詢 |
 
 ### LogService
 | 方法 | 用途 |
 |---|---|
-| `Debug / Info / Warn / Error(msg)` | 以对应等级输出 |
-| `Log(level, msg)` | 自定义等级字符串 |
+| `Debug / Info / Warn / Error(msg)` | 以對應等級輸出 |
+| `Log(level, msg)` | 自訂等級字串 |
 
 ### EventsService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `Subscribe(kind, cb)` | `Token` | 通用分发 |
-| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 一行式订阅辅助 |
-| `Unsubscribe(token)` | — | 手动释放（析构函数也会自动释放） |
+| `Subscribe(kind, cb)` | `Token` | 通用分派 |
+| `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 一行式訂閱輔助 |
+| `Unsubscribe(token)` | — | 手動釋放（解構函式也會自動釋放） |
 
 ### OverlayService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `SetIncludeSleepingEntities(enable)` | — | 选择接收 `EntitiesService.Enumerate` 中的 `EntityState::Useless` 实体 |
-| `SetWantsOverlayInput(enable)` | — | 请求叠加层捕获鼠标点击而非穿透 |
-| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | 扩大宿主的实体扫描（`EntityScan::IncludeSleeping`、`EntityScan::StashObjects`）；desktop 365+ |
-| `HasInfoWindows()`；`PluginSDK::InfoWindow`（`PluginInfoWindow.h`） | — | 带有宿主齿轮菜单（锁定、移出游戏、重置位置、关闭）和宿主所记忆位置的信息窗口；desktop 366+ |
+| `SetIncludeSleepingEntities(enable)` | — | 選擇接收 `EntitiesService.Enumerate` 中的 `EntityState::Useless` 實體 |
+| `SetWantsOverlayInput(enable)` | — | 請求疊加層擷取滑鼠點選而非穿透 |
+| `SetEntityScanFlags(flags)` / `HasEntityScanFlags()` | — | 擴大宿主的實體掃描（`EntityScan::IncludeSleeping`、`EntityScan::StashObjects`）；desktop 365+ |
+| `HasInfoWindows()`；`PluginSDK::InfoWindow`（`PluginInfoWindow.h`） | — | 帶有宿主齒輪選單（鎖定、移出遊戲、重設位置、關閉）和宿主所記憶位置的資訊視窗；desktop 366+ |
 
-所有方法均为幂等操作，按插件隔离，与宿主及其他插件进行 OR 聚合，在 Disable/Unload 时自动清除。完整模式（包括地图拾取器插件的背景绘制列表注意事项）见第 13 节。
+所有方法均為冪等操作，按外掛隔離，與宿主及其他外掛進行 OR 聚合，在 Disable/Unload 時自動清除。完整模式（包括地圖拾取器外掛的背景繪製列表注意事項）見第 13 節。
 
 ### FlasksService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `GetFlask(slot)` | `std::optional<Flask>` | 按腰带槽位获取生命/魔力药瓶（0=生命，1=魔力）；超出范围或不在游戏中返回 `nullopt` |
-| `GetCharm(slot)` | `std::optional<Charm>` | 按腰带槽位获取护符（0..2）；超出范围或不在游戏中返回 `nullopt` |
-| `AllFlasks()` | `std::vector<Flask>` | 所有药瓶槽位，包含空槽（`FlaskSlotCount()` 个条目） |
-| `AllCharms()` | `std::vector<Charm>` | 所有护符槽位，包含空槽（`CharmSlotCount()` 个条目） |
-| `FlaskSlotCount()` | `int32_t` | 药瓶槽位数量（POE2 为 2） |
-| `CharmSlotCount()` | `int32_t` | 护符槽位数量（POE2 为 3） |
+| `GetFlask(slot)` | `std::optional<Flask>` | 按腰帶槽位取得生命/魔力藥瓶（0=生命，1=魔力）；超出範圍或不在遊戲中回傳 `nullopt` |
+| `GetCharm(slot)` | `std::optional<Charm>` | 按腰帶槽位取得護符（0..2）；超出範圍或不在遊戲中回傳 `nullopt` |
+| `AllFlasks()` | `std::vector<Flask>` | 所有藥瓶槽位，包含空槽（`FlaskSlotCount()` 個項目） |
+| `AllCharms()` | `std::vector<Charm>` | 所有護符槽位，包含空槽（`CharmSlotCount()` 個項目） |
+| `FlaskSlotCount()` | `int32_t` | 藥瓶槽位數量（POE2 為 2） |
+| `CharmSlotCount()` | `int32_t` | 護符槽位數量（POE2 為 3） |
 
-`Flask` / `Charm` 字段表及 `PerUseEffective` 限制说明见第 8 节（"Flasks & charms"）。
+`Flask` / `Charm` 欄位表及 `PerUseEffective` 限制說明見第 8 節（"藥劑與護符"）。
 
 ### PricesService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `LookupPrice(name)` | `PriceResult` | 按显示名称进行宿主端模糊价格查找（`found`、`chaos`、`divine`、`exalt`、`category`） |
-| `GetRates()` | `PriceRates` | 神圣石 / 崇高石 → 混沌石汇率 |
-| `GetStatus()` | `PriceStatus` | `loaded` 门控 + 各分类计数（`catsOk` / `catsPending` / `catsFailed`） |
+| `LookupPrice(name)` | `PriceResult` | 按顯示名稱進行宿主端模糊價格查詢（`found`、`chaos`、`divine`、`exalt`、`category`） |
+| `LookupPriceByItem(item, &englishName)` | `PriceResult` | 依物品身分（稀有度、傳奇名稱、基底路徑）查價，在每種遊戲語言下結果相同；`englishName`（可選）接收查價所用的英文名稱；在早於 371 的宿主上為 `found == false` 和 `""`；見§14 |
+| `CanLookupByItem()` | `bool` | 宿主依物品身分定價（desktop 371+） |
+| `GetRates()` | `PriceRates` | 神聖石 / 崇高石 → 混沌石匯率 |
+| `GetStatus()` | `PriceStatus` | `loaded` 門控 + 各分類計數（`catsOk` / `catsPending` / `catsFailed`） |
 
 ### RuneshapeService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `Runeshapes()` | `std::vector<Runeshape>` | 所有已解析的 Expedition2Encounter 设备（id、颜色、锚点、`bestIndex`） |
-| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | 每台设备的奖励槽位，各槽位通过 Prices 服务定价 |
+| `Runeshapes()` | `std::vector<Runeshape>` | 所有已解析的 Expedition2Encounter 裝置（id、顏色、錨點、`bestIndex`） |
+| `Rewards(entityId)` | `std::vector<RuneshapeReward>` | 每台裝置的獎勵槽位，各槽位透過 Prices 服務定價 |
 
 ### AtlasService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `GetPanel()` | `uintptr_t` | Atlas 面板地址；`0` = 不存在 |
-| `Nodes(detail)` | `std::vector<AtlasNode>` | 所有 Atlas 节点（网格坐标、`marker`、`mapState`） |
-| `Connections()` | `std::vector<AtlasConnection>` | 每个锚点的邻接关系（依赖视口） |
-| `Selection(which)` | `std::vector<AtlasGridPoint>` | `0` = 已揭示的 Rite 线路地图，`1` = 已选锚点 |
-| `GetLineSeed()` | `uint32_t` | Rite 奖励选择种子（`0` = 无） |
-| `Weights()` | `std::vector<AtlasWeight>` | 原始资格权重行（`key`、`value`） |
-| `GetNodeName(uiAddress)` | `std::string` | 节点显示名称（未解析时为 `""`） |
+| `GetPanel()` | `uintptr_t` | Atlas 面板位址；`0` = 不存在 |
+| `Nodes(detail)` | `std::vector<AtlasNode>` | 所有 Atlas 節點（網格座標、`marker`、`mapState`） |
+| `Connections()` | `std::vector<AtlasConnection>` | 每個錨點的鄰接關係（依賴檢視區） |
+| `Selection(which)` | `std::vector<AtlasGridPoint>` | `0` = 已揭露的 Rite 線路地圖，`1` = 已選錨點 |
+| `GetLineSeed()` | `uint32_t` | Rite 獎勵選擇種子（`0` = 無） |
+| `Weights()` | `std::vector<AtlasWeight>` | 原始資格權重行（`key`、`value`） |
+| `GetNodeName(uiAddress)` | `std::string` | 節點顯示名稱（未解析時為 `""`） |
 
 ### SekhemaService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `GetPanel()` | `uintptr_t` | 宿主解析出的试炼面板；`0` = 不存在 |
-| `ProbeFloor(uiAddress)` | `int` | FloorData 的层数（`0` = 不是试炼楼层）；低开销预筛选 |
-| `GetFloor(panel)` | `SekhemaFloor` | 楼层头部（`layerCount`、`roomCounts`、`choices`、`counter`） |
-| `Rooms(panel)` | `std::vector<SekhemaRoom>` | 按 `(layer, index)` 顺序的静态房间图 |
-| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每个房间的内容 FK 行（`rowId` / `rowName`） |
-| `GetRoomUsedFlag(sm)` | `int` | `1`=已用，`0`=激活中，`-1`=不可读 |
-| `GetStateMachineValue(sm, i, out)` | `bool` | 单个 shared-state 值（按定义顺序） |
-| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）（数字 HUD 字段） |
+| `GetPanel()` | `uintptr_t` | 宿主解析出的試煉面板；`0` = 不存在 |
+| `ProbeFloor(uiAddress)` | `int` | FloorData 的層數（`0` = 不是試煉樓層）；低成本預篩選 |
+| `GetFloor(panel)` | `SekhemaFloor` | 樓層頭部（`layerCount`、`roomCounts`、`choices`、`counter`） |
+| `Rooms(panel)` | `std::vector<SekhemaRoom>` | 按 `(layer, index)` 順序的靜態房間圖 |
+| `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每個房間的內容 FK 行（`rowId` / `rowName`） |
+| `GetRoomUsedFlag(sm)` | `int` | `1`=已用，`0`=啟用中，`-1`=不可讀 |
+| `GetStateMachineValue(sm, i, out)` | `bool` | 單個 shared-state 值（按定義順序） |
+| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）（數字 HUD 欄位） |
 
 ### GamepadService
-| 方法 | 返回值 | 用途 |
+| 方法 | 回傳值 | 用途 |
 |---|---|---|
-| `IsSupported()` | `bool` | 宿主为插件提供手柄输出（desktop 366+） |
-| `RequestOutput(enable)` | `bool` | 请求或撤回手柄输出（撤回会松开此插件仍按住的按钮）；在旧版宿主上、对未启用的插件，或 16 个输出槽位都没有空闲时返回 `false` |
-| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | 按下按钮 100–9950 ms：`Admitted`、`Refused`、`NotRequested`、`HostAutomation`、`NotEnabled`、`BadArgument`、`Unsupported` |
-| `Cancel()` | — | 松开此插件的按键仍按住的所有按钮（绝不松开其他任何一方的按键） |
+| `IsSupported()` | `bool` | 宿主為外掛提供手把輸出（desktop 366+） |
+| `RequestOutput(enable)` | `bool` | 請求或撤回手把輸出（撤回會鬆開此外掛仍按住的按鈕）；在舊版宿主上、對未啟用的外掛，或 16 個輸出槽位都沒有空閒時回傳 `false` |
+| `Pulse(button, holdMs = 100, holdLeftTrigger = false)` | `GamepadPulseResult` | 按下按鈕 100–9950 ms：`Admitted`、`Refused`、`NotRequested`、`HostAutomation`、`NotEnabled`、`BadArgument`、`Unsupported` |
+| `Cancel()` | — | 鬆開此外掛的按鍵仍按住的所有按鈕（絕不鬆開其他任何一方的按鍵） |
 | `GetState()` | `GamepadState` | `Status`、`Port`、`ControllerUi`、`Requested`、`Ready()` |
 
-请求按插件区分，在 Disable/Unload 时丢弃。规则见第 13 节（"手柄输出"）。
+請求按外掛區分，在 Disable/Unload 時丟棄。規則見第 13 節（"手把輸出"）。
+
+### LanguageService
+| 方法 | 回傳值 | 用途 |
+|---|---|---|
+| `IsSupported()` | `bool` | 宿主能回答介面語言和遊戲語言、套件文字以及遊戲資料的修訂號（desktop 371+） |
+| `UiLanguage(&revision)` | `std::string` | 介面語言，以 POEFixer 自己的語言代碼表示（`en`、`pt_BR`、`ru`、`th`、`de`、`fr`、`es`、`ja`、`ko`、`zh_TW`）；`revision`（可選）每當宿主載入一種語言就會變化；在舊版宿主上為 `"en"` 和 `0` |
+| `GameLanguage()` | `GameLanguageInfo` | 遊戲用戶端的語言：`gameCode`（`en`、`ru`、`pt-BR`、`zh-TW`、`ko-KR`、...）、`csdName`（`English`、`Russian`、...：`FormatStatLocalized` 的語言參數）、`revision`（僅在它變化時才變化）、`known`（在舊版宿主上為 `false`，語言為英文） |
+| `GameString(id, gameCode = nullptr)` | `std::string` | `id` 在某種遊戲語言（`nullptr` = 目前的語言）下對應的遊戲自己的 UI 文字（ClientStrings）；未知或在舊版宿主上為 `""` |
+| `GameDataRevision(group)` | `uint64_t` | 已安裝的遊戲資料群組（`PSDK_GAMEDATA_GROUP_RADAR_ICONS`、`PSDK_GAMEDATA_GROUP_DAT_SCHEMA`）的世代：它變化時，請重新載入由它衍生的內容；`0` = 尚無資料、群組未知或舊版宿主 |
+| `HostText(key)` | `std::string` | 宿主對 `plugin_kit_*` 鍵以介面語言提供的文字（`PluginUi.h` 自己繪製的標籤）；其他任何鍵或在舊版宿主上為 `""` |
+
+你的外掛自己的文字透過 `PluginSDK::I18n::Tr` / `TrF` / `TrId` / `Language()` / `Revision()`（`PluginI18n.h`）處理。見第 5 節（"介面語言與遊戲語言"、"在地化"）。
 
 ---
 
 ## 24. 版本管理
 
-`PluginAbi.h` 中定义：
+`PluginAbi.h` 中定義：
 
 ```cpp
 constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-加载时宿主调用 `plugin->GetSDKVersion()`，并与自身的 `PLUGIN_SDK_VERSION` 比对。不匹配 → 宿主记录警告并拒绝加载该插件。
+載入時宿主呼叫 `plugin->GetSDKVersion()`，並與自身的 `PLUGIN_SDK_VERSION` 比對。不匹配 → 宿主記錄警告並拒絕載入該外掛。
 
-SDK 版本不是你的插件版本。插件自己的 `X.Y.Z` 版本写在 `POEFIXER_PLUGIN_INFO` 中，用于决定更新（§26、§28）；`PluginSDK_GetInfo` 还会报告构建该 DLL 时使用的 SDK 和 ImGui 版本，宿主会在 `CreatePlugin` 之前检查这两者。
+SDK 版本不是你的外掛版本。外掛自己的 `X.Y.Z` 版本寫在 `POEFIXER_PLUGIN_INFO` 中，用於決定更新（§26、§28）；`PluginSDK_GetInfo` 還會回報建置該 DLL 時使用的 SDK 和 ImGui 版本，宿主會在 `CreatePlugin` 之前檢查這兩者。
 
-宿主还会在 `PluginSDK_AttachHost`（设置 `PLUGIN_EXPORTS` 时由 `PluginSDK.h` 内联定义）中检查 `HostAbi::version` 和 `HostAbi::size_bytes`。任一字段与插件构建时不一致，`ctx()` 都将无法工作。基类访问器 `HostCompatible()` 在此情况下返回 false；任何想要规范行事的插件都应拒绝执行：
+宿主還會在 `PluginSDK_AttachHost`（設定 `PLUGIN_EXPORTS` 時由 `PluginSDK.h` 內嵌定義）中檢查 `HostAbi::version` 和 `HostAbi::size_bytes`。任一欄位與外掛建置時不一致，`ctx()` 都將無法運作。基底類別存取器 `HostCompatible()` 在此情況下回傳 false；任何想要規範行事的外掛都應拒絕執行：
 
 ```cpp
 void OnEnable(bool) override {
@@ -1639,25 +1858,25 @@ void OnEnable(bool) override {
 
 ---
 
-## 25. 示例插件
+## 25. 範例外掛
 
-以下四个插件专为当作文档阅读而设计：
+以下四個外掛專為當作文件閱讀而設計：
 
-- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** —— 广覆盖面展示。一个几乎涉及所有服务的插件，组织为 11 个 `examples/Example*.h` 子文件（Area & Vitals、Buffs、Entities、Inventory、Memory、UI Explorer、Component Reader、Render、Terrain、Events、Log），并附带一个覆盖率摘要横幅。当你想了解一个服务在上下文中*如何被使用*时，请阅读它。
+- **[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin)** —— 廣覆蓋面展示。一個幾乎涉及所有服務的外掛，組織為 11 個 `examples/Example*.h` 子檔案（Area & Vitals、Buffs、Entities、Inventory、Memory、UI Explorer、Component Reader、Render、Terrain、Events、Log），並附帶一個覆蓋率摘要橫幅。當你想了解一個服務在實際情境中*如何被使用*時，請閱讀它。
 
-- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** —— 聚焦的实际示例。约 200 行。完全基于公开 SDK 构建的雷达叠加层——无偏移、无原始内存读取。通过 `Render.GridToLargeMap` 渲染可行走地图以及按实体的圆点。当你想了解某一特定结果的*最少*代码时，请阅读它。
+- **[`Plugins/Radar/`](https://github.com/POEFixer/Radar)** —— 聚焦的實際範例。約 200 行。完全基於公開 SDK 建置的雷達疊加層——無偏移、無原始記憶體讀取。透過 `Render.GridToLargeMap` 繪製可行走地圖以及逐實體的圓點。當你想了解某一特定結果的*最少*程式碼時，請閱讀它。
 
-- **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** —— 刷图记录器。记录地图轮次，通过 `ctx()->Prices` 计算战利品价值，通过 `ctx()->Game.GetAreaMods` 读取区域词缀，使用背包快照、内置的 SQLite 历史和覆盖层。展示如何在一个 DLL 中同时提供持久化和覆盖层。
+- **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** —— 刷圖紀錄器。記錄地圖輪次，透過 `ctx()->Prices` 計算戰利品價值，透過 `ctx()->Game.GetAreaMods` 讀取區域詞綴，使用背包快照、內建的 SQLite 歷史和覆蓋層。展示如何在一個 DLL 中同時提供持久化和覆蓋層。
 
-- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** —— poe.ninja 价格叠加层。HTTP 拉取（Exchange API）+ 背包扫描 + 按物品定价。展示真实工作流中的网络代码、第三方数据接入和背包遍历。
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** —— poe.ninja 價格疊加層。HTTP 擷取（Exchange API）+ 背包掃描 + 逐物品定價。展示真實工作流程中的網路程式碼、第三方資料接入和背包走訪。
 
-每个官方插件都是 [github.com/POEFixer](https://github.com/POEFixer) 上的公开仓库；最新列表见插件目录（[`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)）。
+每個官方外掛都是 [github.com/POEFixer](https://github.com/POEFixer) 上的公開儲存庫；最新清單見外掛目錄（[`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)）。
 
 ---
 
-## 26. 插件信息与版本（必需）
+## 26. 外掛資訊與版本（必要）
 
-每个插件都要用 `POEFIXER_PLUGIN_INFO` 描述自己一次。该宏会生成导出函数 `PluginSDK_GetInfo`，POEFixer 会在 `CreatePlugin` **之前**调用它。没有该函数的 DLL 不会被加载。
+每個外掛都要用 `POEFIXER_PLUGIN_INFO` 描述自己一次。該巨集會產生匯出函式 `PluginSDK_GetInfo`，POEFixer 會在 `CreatePlugin` **之前**呼叫它。沒有該函式的 DLL 不會被載入。
 
 ```cpp
 #define PLUGIN_EXPORTS
@@ -1674,57 +1893,57 @@ POEFIXER_PLUGIN_INFO(
     "Records your map runs: loot value, map time, kills, gold and XP per hour.")
 ```
 
-每个插件只写一次，放在某一个 `.cpp` 的全局作用域中，位于包含 `PluginSDK.h` 和 `imgui.h` 之后。只使用字符串字面量，每行一个参数：发布工具会从源码中读取这个宏。
+每個外掛只寫一次，放在某一個 `.cpp` 的全域範圍中，位於包含 `PluginSDK.h` 和 `imgui.h` 之後。只使用字串常值，每行一個參數：發布工具會從原始碼中讀取這個巨集。
 
-| 字段 | 含义 |
+| 欄位 | 含義 |
 |---|---|
-| id | 文件夹名 = DLL 名（`Plugins/FarmCounter/FarmCounter.dll`）。由 `A-Z a-z 0-9 _` 组成的 1-64 个字符。id 与文件夹名不同时仍会加载，但会给出警告。 |
-| 显示名称 | UTF-8。显示为插件选项卡的标题，并出现在插件管理器和插件目录中。请使用带空格的普通词语（`"Farm Counter"`）；`GetName()` 仍是内部名称。 |
-| 版本 | `X.Y.Z`：X 为 1-3 位且不以 0 开头，Y 和 Z 各为一位数字。不加前缀或后缀（写 `1.0.0`，不写 `v1.0.0` 或 `1.0.0-beta`）。 |
-| 作者 | UTF-8，显示在插件管理器中。 |
-| 描述 | 一句简短的话（最多 200 字节），告诉玩家插件能带来什么。显示在插件管理器和目录中。 |
+| id | 資料夾名稱 = DLL 名稱（`Plugins/FarmCounter/FarmCounter.dll`）。由 `A-Z a-z 0-9 _` 組成的 1-64 個字元。id 與資料夾名稱不同時仍會載入，但會顯示警告。 |
+| 顯示名稱 | UTF-8。顯示為外掛分頁的標題，並出現在外掛管理員和外掛目錄中。請使用帶空格的一般詞語（`"Farm Counter"`）；`GetName()` 仍是內部名稱。 |
+| 版本 | `X.Y.Z`：X 為 1-3 位且不以 0 開頭，Y 和 Z 各為一位數字。不加前綴或後綴（寫 `1.0.0`，不寫 `v1.0.0` 或 `1.0.0-beta`）。 |
+| 作者 | UTF-8，顯示在外掛管理員中。 |
+| 描述 | 一句簡短的話（最多 200 位元組），告訴玩家外掛能帶來什麼。顯示在外掛管理員和目錄中。 |
 
-**版本号。** 每次发布把最后一位加一，9 会进位：`1.0.8` → `1.0.9` → `1.1.0`，`1.9.9` → `2.0.0`。只有当发布的版本高于已安装版本时，POEFixer 才会提示更新，因此每次发布都需要新的版本号。
+**版本號碼。** 每次發布把最後一位加一，9 會進位：`1.0.8` → `1.0.9` → `1.1.0`，`1.9.9` → `2.0.0`。只有當發布的版本高於已安裝版本時，POEFixer 才會提示更新，因此每次發布都需要新的版本號碼。
 
-宏会在编译时检查 id、版本格式和描述长度（`static_assert`），所以错误的值会以清晰的信息让构建失败。插件可以读取自己的信息块，例如显示版本：`PluginSDK_GetInfo()->version`。
+巨集會在編譯時檢查 id、版本格式和描述長度（`static_assert`），所以錯誤的值會以清楚的訊息讓建置失敗。外掛可以讀取自己的資訊區塊，例如顯示版本：`PluginSDK_GetInfo()->version`。
 
-**POEFixer 会拒绝什么。** 宿主在 `CreatePlugin` 之前读取信息块，在以下情况下不加载 DLL：
+**POEFixer 會拒絕什麼。** 宿主在 `CreatePlugin` 之前讀取資訊區塊，在以下情況下不載入 DLL：
 
-- DLL 没有 `PluginSDK_GetInfo`（为早于 364 的 POEFixer 构建）；
-- 信息块损坏，或读取时崩溃；
-- `sdk_version` 与宿主的 `PLUGIN_SDK_VERSION` 不同；
-- `imgui_version_num` 与宿主的 `IMGUI_VERSION_NUM` 不同；
-- 版本或 id 违反上述规则。
+- DLL 沒有 `PluginSDK_GetInfo`（為早於 364 的 POEFixer 建置）；
+- 資訊區塊損毀，或讀取時當機；
+- `sdk_version` 與宿主的 `PLUGIN_SDK_VERSION` 不同；
+- `imgui_version_num` 與宿主的 `IMGUI_VERSION_NUM` 不同；
+- 版本或 id 違反上述規則。
 
-被拒绝的插件会带着原因留在列表中，其选项卡和插件管理器会提供更新。之所以检查 ImGui，是因为插件编译自己的一份 Dear ImGui（§3），却绘制到宿主的 ImGui 上下文中。上下文的结构会随 ImGui 版本变化，因此用其他版本构建的插件会破坏宿主的界面状态或导致覆盖层崩溃。
+被拒絕的外掛會帶著原因留在清單中，其分頁和外掛管理員會提供更新。之所以檢查 ImGui，是因為外掛編譯自己的一份 Dear ImGui（§3），卻繪製到宿主的 ImGui 上下文中。上下文的結構會隨 ImGui 版本變化，因此用其他版本建置的外掛會破壞宿主的介面狀態或導致覆蓋層當機。
 
 ---
 
-## 27. 插件 UI 套件（`PluginUi.h`）
+## 27. 外掛 UI 套件（`PluginUi.h`）
 
-`POEFixer/plugin_sdk/PluginUi.h` 让插件设置拥有与 POEFixer 自身选项卡（Health Bars、Atlas）相同的外观。它只有一个头文件，仅依赖 `imgui.h`。颜色取自当前的 ImGui 样式，由宿主根据用户主题填充，因此插件无需指定主题名即可适配所有主题。插件不做本地化：请传入你自己的文字。
+`POEFixer/plugin_sdk/PluginUi.h` 讓外掛設定擁有與 POEFixer 自身分頁（Health Bars、Atlas）相同的外觀。它只有一個標頭檔，僅依賴 `imgui.h` 和 `PluginI18n.h`。顏色取自目前的 ImGui 樣式，由宿主根據使用者佈景主題填入，因此外掛無需指定主題名稱即可適配所有主題。請透過 `I18n::Tr` 傳入你自己的文字（§5，"在地化"）；套件自己的少數標籤已經跟隨介面語言。
 
-| 辅助函数 | 提供的功能 |
+| 輔助函式 | 提供的功能 |
 |---|---|
-| `BeginCard(id)` / `EndCard()` | 每个分区一张带边框的卡片，内部留白，任何内容都不贴边 |
-| `Heading(icon, title, help)` | 分隔线上方的强调色分区标题（`icon` 可以为 `nullptr`）；可选的 `help` 会在标题之后、分隔线之前的空隙里放一个带详细说明的 `?` |
-| `Hint(text)` | 一行自动换行的次要说明 |
-| `Tip(text)`, `HelpMarker(text)` | 为上一个控件（即使已禁用）显示自动换行的多行提示；位于控件旁、带详细说明的 `?` 标记（分区标题请使用 `Heading` 的 `help`） |
-| `Check(label, id, &value, tip)` | 带固定 `###id` 和提示的复选框 |
-| `LabelColumn`, `Row(label)`, `RowNoWidth(label)` | 每组“标签在左”的行共用一列经测量的标签列；`Row` 还会设置合适的控件宽度 |
-| `SliderIntRow`, `SliderFloatRow` | 一次调用完成标签、限定范围的滑块和提示 |
-| `SubtleButton`, `ButtonWidth`, `AlignRight` | 低调的次要按钮、测量后的按钮宽度、右对齐 |
-| `Swatch`, `Combo`, `InputString`, `InputStringMultiline` | 颜色块、条目 id 固定的下拉框、`std::string` 文本框 |
-| `ConfirmPopup(id, text)` | 小型非模态确认框（用 `ImGui::OpenPopup(id)` 打开） |
-| `StatusPill(text, color)` | 小型圆角状态标签（"Live"、"Off"） |
-| `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | 按键绑定按钮：点击后按下一个键或鼠标按钮（右键、中键、4、5）；Esc 取消，**Clear** 解除绑定。保存 Windows 虚拟键码 |
-| `Disclosure(label, id, open)` | 留在卡片内的低调可展开行（无需 `TreePop`） |
-| `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | 插件的诊断区：一张独立的卡片，只有一行（虫子图标、**Diagnostics**），点击即可展开。绘制内容，并且只在返回 `true` 时调用 `EndDiagnostics()`；返回 `false` 时卡片已经关闭 |
-| `IsCapturingHotkey()` | 正在绑定按键时为 true：此期间请暂停插件自己的热键 |
-| `WideEnoughForTwoColumns()` | 是否还放得下两列 |
-| `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | 游戏内覆盖层绘制：对齐像素、带深色描边的文字，以及标准的半透明面板 |
+| `BeginCard(id)` / `EndCard()` | 每個分區一張帶邊框的卡片，內部留白，任何內容都不貼邊 |
+| `Heading(icon, title, help)` | 分隔線上方的強調色分區標題（`icon` 可以為 `nullptr`）；可選的 `help` 會在標題之後、分隔線之前的空隙裡放一個帶詳細說明的 `?` |
+| `Hint(text)` | 一行自動換行的次要說明 |
+| `Tip(text)`, `HelpMarker(text)` | 為上一個控制項（即使已停用）顯示自動換行的多行提示；位於控制項旁、帶詳細說明的 `?` 標記（分區標題請使用 `Heading` 的 `help`） |
+| `Check(label, id, &value, tip)` | 帶固定 `###id` 和提示的核取方塊 |
+| `LabelColumn`, `Row(label)`, `RowNoWidth(label)` | 每組「標籤在左」的列共用一欄經測量的標籤欄；`Row` 還會設定合適的控制項寬度 |
+| `SliderIntRow`, `SliderFloatRow` | 一次呼叫完成標籤、限定範圍的滑桿和提示 |
+| `SubtleButton`, `ButtonWidth`, `AlignRight` | 低調的次要按鈕、測量後的按鈕寬度、靠右對齊 |
+| `Swatch`, `Combo`, `InputString`, `InputStringMultiline` | 色塊、項目 id 固定的下拉式選單、`std::string` 文字方塊 |
+| `ConfirmPopup(id, text)` | 小型非強制回應確認方塊（用 `ImGui::OpenPopup(id)` 開啟） |
+| `StatusPill(text, color)` | 小型圓角狀態標籤（"Live"、"Off"） |
+| `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | 按鍵綁定按鈕：點擊後按下一個鍵或滑鼠按鈕（右鍵、中鍵、4、5）；Esc 取消，**Clear** 解除綁定。儲存 Windows 虛擬鍵碼 |
+| `Disclosure(label, id, open)` | 留在卡片內的低調可展開列（無需 `TreePop`） |
+| `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | 外掛的診斷區：一張獨立的卡片，只有一列（蟲子圖示、**Diagnostics**），點擊即可展開。繪製內容，並且只在回傳 `true` 時呼叫 `EndDiagnostics()`；回傳 `false` 時卡片已經關閉 |
+| `IsCapturingHotkey()` | 正在綁定按鍵時為 true：此期間請暫停外掛自己的熱鍵 |
+| `WideEnoughForTwoColumns()` | 是否還放得下兩欄 |
+| `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | 遊戲內覆蓋層繪製：對齊像素、帶深色描邊的文字，以及標準的半透明面板 |
 
-一张设置卡片：
+一張設定卡片：
 
 ```cpp
 #include "../../POEFixer/imgui/IconsFontAwesome6.h"
@@ -1745,70 +1964,61 @@ void DrawSettings() override {
 }
 ```
 
-布局规则：
+版面配置規則：
 
-1. **卡片。** 每个分区一张卡片，卡片之间用 `ImGui::Spacing()`。文字、输入框和按钮都不能贴住选项卡、窗口或卡片的边缘。
-2. **标签列。** 同一组“标签在左”的行共用一个由该组全部标签构建的 `LabelColumn`。不要写死位置或宽度，例如 `SameLine(120)` 或 `PushItemWidth(80)`。
-3. **提示。** 每个作用不明显的控件都要有 `Tip(...)`。提示要自动换行（约 30 em）或用 `\n` 分行。较长的细节放在 `?` 后面，而不是写进标签：分区的细节放在 `Heading(icon, title, help)` 中，控件的细节放在 `HelpMarker` 中（标题后面的 `HelpMarker` 会落在该标题所在的那一行）。
-4. **依赖控件**用 `ImGui::BeginDisabled()` / `EndDisabled()` 变暗，不要隐藏。
-5. **固定 id。** 使用 `Check(label, id, ...)` 或 `"Text###id"`，这样修改标签不会重置控件。
-6. **两列**只在 `WideEnoughForTwoColumns()` 时使用；否则把卡片上下排列。
-7. **快捷键**使用 `HotkeyCapture`，它保存的虚拟键码可以直接传给 `GetAsyncKeyState`。
-8. **覆盖层文字**使用 `TextOutlined`（在任何背景上都清晰），背景使用 `Panel`。
-9. **不要用 `ImGui::BeginPopupModal`：** 覆盖层无法处理模态窗口背景上的点击。请使用 `ConfirmPopup` 或 `ImGui::BeginPopup`。
-10. **窄窗口和大字体都要检查。** 把 POEFixer 窗口调窄，并尝试 Font Scale 0.8 到 1.5：不能有任何重叠或被截断的内容。
-11. **Diagnostics**（试运行、扫描状态、插件看到的内容）放在最后，位于 `BeginDiagnostics` / `EndDiagnostics` 之内，这样它们在每个插件中看起来都一致。
+1. **卡片。** 每個分區一張卡片，卡片之間用 `ImGui::Spacing()`。文字、輸入框和按鈕都不能貼住分頁、視窗或卡片的邊緣。
+2. **標籤欄。** 同一組「標籤在左」的列共用一個由該組全部標籤建構的 `LabelColumn`。不要寫死位置或寬度，例如 `SameLine(120)` 或 `PushItemWidth(80)`。
+3. **提示。** 每個作用不明顯的控制項都要有 `Tip(...)`。提示要自動換行（約 30 em）或用 `\n` 分行。較長的細節放在 `?` 後面，而不是寫進標籤：分區的細節放在 `Heading(icon, title, help)` 中，控制項的細節放在 `HelpMarker` 中（標題後面的 `HelpMarker` 會落在該標題所在的那一行）。
+4. **相依的控制項**用 `ImGui::BeginDisabled()` / `EndDisabled()` 變暗，不要隱藏。
+5. **固定 id。** 使用 `Check(label, id, ...)` 或 `"Text###id"`，這樣修改標籤不會重置控制項。
+6. **兩欄**只在 `WideEnoughForTwoColumns()` 時使用；否則把卡片上下排列。
+7. **熱鍵**使用 `HotkeyCapture`，它儲存的虛擬鍵碼可以直接傳給 `GetAsyncKeyState`。
+8. **覆蓋層文字**使用 `TextOutlined`（在任何背景上都清晰），背景使用 `Panel`。
+9. **不要用 `ImGui::BeginPopupModal`：** 覆蓋層無法處理強制回應視窗背景上的點擊。請使用 `ConfirmPopup` 或 `ImGui::BeginPopup`。
+10. **窄視窗和大字型都要檢查。** 把 POEFixer 視窗調窄，並嘗試 Font Scale 0.8 到 1.5：不能有任何重疊或被截斷的內容。
+11. **Diagnostics**（試執行、掃描狀態、外掛看到的內容）放在最後，位於 `BeginDiagnostics` / `EndDiagnostics` 之內，這樣它們在每個外掛中看起來都一致。
 
-[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) 在其设置选项卡中使用了该套件，是布局的参考实现。
-
----
-
-## 28. 分发与更新
-
-**构建。** 编译 SDK 自带的 Dear ImGui 1.93.0（`POEFixer/imgui/`，§3），不要使用其他 ImGui 副本或版本：宿主会拒绝用不同 `IMGUI_VERSION_NUM` 构建的插件（§26）。以 Release x64 构建且不生成调试信息，使 DLL 不含 PDB 引用和本地文件夹路径。
-
-**发布。** 把每个版本发布为 GitHub release：
-
-- 标签 `v<版本>`，与 `POEFIXER_PLUGIN_INFO` 中的版本号相同（`"1.2.3"` 对应 `v1.2.3`）；
-- 一个名为 `<Name>.zip` 的附件，包含 `Plugins/<Name>/<Name>.dll`，以及插件运行所需、位于 `Plugins/<Name>/` 下的文件（例如 `Plugins/SekhemaHelper/resources/`）。zip 中不能有其他内容：只要有一项位于 `Plugins/<Name>/` 之外，整个包都会被拒绝；
-- 不包含 PDB 文件，也不包含带有你本地路径的文件；
-- 发布说明使用 `- ` 开头的列表行；POEFixer 会在 "What's new" 中显示它们。
-
-更新只替换 zip 中的文件，插件文件夹中的其他文件都会保留。不要分发用户会修改的文件（设置、历史记录）：请在运行时创建它们，这样更新永远不会覆盖它们。
-
-**玩家如何安装。**
-
-- **官方插件**列在 POEFixer 插件目录（[`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)）中。玩家在 **Plugins → Plugin Manager → Available** 中安装；下载内容会用目录中的 SHA-256 校验。
-- **你自己的插件**可以通过 **Plugins → Plugin Manager → Add from GitHub** 输入仓库地址来安装。为此，仓库名必须与插件 id 相同，最新 release 的标签必须是 `vX.Y.Z`，附件名必须是 `<Repo>.zip`（最大 64 MiB）。官方目录中已有的 id 无法用这种方式添加。请提醒玩家只添加他们信任的作者的插件。
-
-POEFixer 会在启动时以及按玩家选择的间隔检查目录和已添加的仓库。当最新 release 的版本高于已安装版本时，它会提示更新；更新会被下载、校验，然后插件就地重新加载，并保留设置和开关状态。从插件管理器安装的插件会立即启用；手动复制到 `Plugins/` 的插件启动时处于关闭状态。
+[`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) 在其設定分頁中使用了該套件，是版面配置的參考實作。
 
 ---
 
-## Inventory snapshots (SDK v6, 2026-09-13)
+## 28. 發行與更新
 
-`ctx()->Inventory.ReadSnapshot(inventoryId)` returns one coherent
-`PluginSDK::InventorySnapshot`:
+**建置。** 編譯 SDK 自帶的 Dear ImGui 1.93.0（`POEFixer/imgui/`，§3），不要使用其他 ImGui 副本或版本：宿主會拒絕用不同 `IMGUI_VERSION_NUM` 建置的外掛（§26）。以 Release x64 建置且不產生偵錯資訊，使 DLL 不含 PDB 參照和本機資料夾路徑。
 
-| Field | Meaning |
+**發布。** 把每個版本發布為 GitHub release：
+
+- 標籤 `v<版本>`，與 `POEFIXER_PLUGIN_INFO` 中的版本號碼相同（`"1.2.3"` 對應 `v1.2.3`）；
+- 一個名為 `<Name>.zip` 的附件，包含 `Plugins/<Name>/<Name>.dll`，以及外掛執行所需、位於 `Plugins/<Name>/` 下的檔案（例如 `Plugins/SekhemaHelper/resources/`）。zip 中不能有其他內容：只要有一項位於 `Plugins/<Name>/` 之外，整個套件都會被拒絕；
+- 不包含 PDB 檔案，也不包含帶有你本機路徑的檔案；
+- 發布說明使用 `- ` 開頭的清單行；POEFixer 會在 "What's new" 中顯示它們。
+
+更新只替換 zip 中的檔案，外掛資料夾中的其他檔案都會保留。不要隨附使用者會修改的檔案（設定、歷史記錄）：請在執行階段建立它們，這樣更新永遠不會覆寫它們。
+
+**玩家如何安裝。**
+
+- **官方外掛**列在 POEFixer 外掛目錄（[`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)）中。玩家在 **外掛 → 外掛管理員 → 可用** 中安裝；下載內容會用目錄中的 SHA-256 驗證。
+- **你自己的外掛**可以透過 **外掛 → 外掛管理員 → 從 GitHub 新增** 輸入儲存庫位址來安裝。為此，儲存庫名稱必須與外掛 id 相同，最新 release 的標籤必須是 `vX.Y.Z`，附件名稱必須是 `<Repo>.zip`（最大 64 MiB）。官方目錄中已有的 id 無法用這種方式新增。請提醒玩家只新增他們信任的作者的外掛。
+
+POEFixer 會在啟動時以及按玩家選擇的間隔檢查目錄和已新增的儲存庫。當最新 release 的版本高於已安裝版本時，它會提示更新；更新會被下載、驗證，然後外掛就地重新載入，並保留設定和開關狀態。從外掛管理員安裝的外掛會立即啟用；手動複製到 `Plugins/` 的外掛啟動時處於關閉狀態。
+
+---
+
+## 背包快照（SDK v6，2026-09-13）
+
+`ctx()->Inventory.ReadSnapshot(inventoryId)` 傳回一個一致的 `PluginSDK::InventorySnapshot`：
+
+| 欄位 | 含義 |
 | --- | --- |
-| `Supported` | The host provides this optional SDK v6 callback. |
-| `Ready` | The requested inventory has a real item scan belonging to the retained publication's current area. |
-| `ScanStamp` | Opaque token identifying that inventory's completed scan; zero when unavailable. Compare equality only. |
-| `AreaChangeCounter` | Area token of that retained publication; compare with the game snapshot used by your consumer. |
-| `Value` | Inventory metadata and owned item/string copies from the same publication; empty when not ready. |
+| `Supported` | 宿主提供了這個可選的 SDK v6 回呼。 |
+| `Ready` | 所請求的背包有一次真實的物品掃描，且它屬於所保留發布內容的當前區域。 |
+| `ScanStamp` | 標識該背包已完成掃描的不透明權杖；不可用時為零。只比較是否相等。 |
+| `AreaChangeCounter` | 該保留發布內容的區域權杖；請與你的取用方所使用的遊戲快照比較。 |
+| `Value` | 來自同一次發布的背包中繼資料以及物品/字串的自有副本；未就緒時為空。 |
 
-A ready result with `Value.Items.empty()` proves an empty inventory. An unread,
-missing, detached, stale-area, or incomplete result has `Ready == false`; do
-not treat it as empty. The call reads a cache: `Scan(id)` remains an asynchronous
-request, and repeated reads of the same completed scan return the same
-`ScanStamp`. Consumers requiring two agreeing scans must wait for two different
-nonzero stamps. Do not interpret the stamp as a clock or apply an age conversion.
+就緒的結果若 `Value.Items.empty()`，即證明背包為空。未讀取、缺失、已分離、區域已過期或不完整的結果其 `Ready == false`；不要把它視為空。該呼叫讀取的是快取：`Scan(id)` 仍是非同步請求，對同一次已完成掃描的重複讀取會傳回相同的 `ScanStamp`。需要兩次一致掃描的取用方，必須等待兩個不同的非零戳記。不要把該戳記解讀為時鐘，也不要套用任何時間換算。
 
-The inventory publication can be newer than a separately acquired game snapshot.
-Before attributing a scan to a map or session, require its `AreaChangeCounter` to
-match that game snapshot. Reject a mismatch without consuming its `ScanStamp`.
-This check also applies to session-reset peeks performed before the next game frame.
+背包發布內容可能比另行取得的遊戲快照更新。在把某次掃描歸屬到某張地圖或某個工作階段之前，要求其 `AreaChangeCounter` 與該遊戲快照一致。不一致時予以拒絕，且不要消耗它的 `ScanStamp`。這項檢查同樣適用於在下一個遊戲幀之前執行的工作階段重設窺視讀取。
 
 ```cpp
 const auto frame = ctx()->Game.GetSnapshot();
@@ -1826,11 +2036,7 @@ for (const auto& item : snapshot.Value.Items) {
 }
 ```
 
-The ABI adds only `HostAbi::read_inventory_snapshot` at the tail; the SDK checks
-the complete `size_bytes` extent before reading its pointer. SDK version remains
-6. `InventoryAbi`, `InventoryServiceAbi`, and existing `Get`, `GetAll`,
-`GetItems`, and `Scan` behavior remain unchanged. No caller should combine a
-separate readiness check with legacy enumeration to reconstruct this guarantee.
+ABI 只在尾部新增 `HostAbi::read_inventory_snapshot`；SDK 在讀取其指標之前會檢查完整的 `size_bytes` 範圍。SDK 版本仍為 6。`InventoryAbi`、`InventoryServiceAbi` 以及現有的 `Get`、`GetAll`、`GetItems` 和 `Scan` 的行為都保持不變。任何呼叫方都不應把單獨的就緒檢查與舊式列舉結合起來，以重建這項保證。
 
 
 ---

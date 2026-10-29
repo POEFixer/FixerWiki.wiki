@@ -24,11 +24,12 @@ Ce guide concerne Path of Exile 2. Certaines fonctions nécessitent une licence 
 
 ## Démarrage rapide
 
-1. Ouvrez POEFixer. Vérifiez le temps de licence restant dans la barre d’état supérieure et installez la mise à jour proposée.
-2. Ouvrez **Paramètres → Paramètres** pour choisir la langue et régler la taille de l’interface.
-3. Pour les cartes, les barres de vie et les autres affichages en jeu, lancez PoE 2 et entrez en jeu avec votre personnage.
-4. Appuyez sur **Insert** pour afficher ou masquer le menu de POEFixer, sauf si vous avez changé cette touche.
-5. Activez la fonction souhaitée. Commencez avec les réglages par défaut et ne modifiez que ce dont vous avez besoin.
+1. Ouvrez POEFixer et installez la mise à jour proposée. Tant qu’une mise à jour est disponible, la version à l’extrémité droite de la rangée d’onglets devient un bouton de mise à jour.
+2. Après votre connexion, POEFixer télécharge les données du jeu dont il a besoin. Le premier démarrage les télécharge une fois ; un bandeau au-dessus des onglets montre la progression ([Données du jeu](#game-data)).
+3. Ouvrez **Paramètres → Paramètres** pour choisir la langue du programme et régler la taille de l’interface. POEFixer détecte lui-même la langue du jeu ([Langue du programme et du jeu](#languages)).
+4. Pour les cartes, les barres de vie et les autres affichages en jeu, lancez PoE 2 et entrez en jeu avec votre personnage.
+5. Appuyez sur **Insert** pour afficher ou masquer le menu de POEFixer, sauf si vous avez changé cette touche.
+6. Activez la fonction souhaitée. Commencez avec les réglages par défaut et ne modifiez que ce dont vous avez besoin.
 
 Pour le commerce, choisissez la configuration qui vous convient :
 
@@ -297,7 +298,7 @@ Chaque ressource a ses propres réglages. Sans touche attribuée, sa valeur est 
 
 **Déconnexion auto** est une action facultative distincte. Activez-la seulement si vous voulez déconnecter le compte au seuil choisi.
 
-Pour les boutons de manette, connectez une manette compatible Xbox et activez le mode manette dans le jeu. Gardez la fenêtre du jeu au premier plan et attribuez le même bouton dans AutoPot. Il est inutile de sélectionner une deuxième manette.
+Pour les boutons de manette, connectez une manette prise en charge par le jeu et activez le mode manette. Gardez le jeu au premier plan. Dans AutoPot ou Hotkeys, choisissez le bouton dans la liste des boutons de manette ; la capture habituelle des touches du clavier et des boutons Xbox reste disponible. Les équivalents Xbox et PlayStation sont affichés ensemble. Une deuxième manette est inutile. La prise en charge native dépend des versions du programme et du jeu.
 
 La saisie manette devient active lorsque AutoPot ou Hotkeys fonctionne avec une affectation de manette activée. Son état apparaît dans AutoPot et, si des touches de manette sont configurées, dans Hotkeys. Les pressions répétées ont un intervalle minimal de 200 ms ; les intervalles plus courts sont limités à cette valeur.
 
@@ -330,6 +331,8 @@ Les touches peuvent être modifiées dans les réglages. Ctrl+Alt sert aussi sur
 3. Choisissez la monnaie de fabrication et fixez une limite de consommation.
 4. Ajoutez les modificateurs souhaités, avec leurs valeurs minimales ou leurs paliers.
 5. Vérifiez les cibles, puis cliquez sur **DÉMARRER LA FABRICATION**. Appuyez sur **Esc** pour arrêter.
+
+La recherche de modificateurs accepte aussi le texte des modificateurs et les noms d’affixes dans la langue de votre jeu ; la liste affiche alors les modificateurs dans cette langue, avec le texte anglais dans l’infobulle.
 
 Placez les alternatives dans le même groupe. Chaque groupe activé doit être satisfait.
 
@@ -375,6 +378,8 @@ Les plugins ajoutent des outils facultatifs à POEFixer. Vous les installez, les
 1. Ouvrez **Plugins → Gestionnaire de plugins**.
 2. Dans **Disponibles**, appuyez sur **Installer** à côté du plugin voulu. Il est téléchargé, vérifié et activé.
 3. Ouvrez l’onglet du plugin et choisissez ce qu’il affiche. **Activé** en haut de l’onglet active ou désactive le plugin.
+
+Les plugins affichent leur texte dans la langue du programme que vous choisissez dans **Paramètres → Paramètres**.
 
 Quand des mises à jour existent, **Mises à jour** en haut du Gestionnaire de plugins indique leur nombre. Appuyez sur **Tout mettre à jour** pour toutes les installer, ou sur **Mettre à jour** à côté d’un plugin dans **Installés**. Dans l’onglet d’un plugin, sa version s’affiche à droite de **Activé** ; quand une version plus récente existe, le bouton **Mettre à jour vers v…** apparaît à cet endroit.
 
@@ -465,7 +470,87 @@ Utilisez **Paramètres → Paramètres** pour la langue, le thème et la taille 
 
 Certains réglages de commerce sont verrouillés pendant des recherches ou des achats actifs. Arrêtez-les avant de changer le compte, la ligue, la méthode de scan ou la connexion de commerce.
 
-Lorsqu’une mise à jour est disponible, cliquez sur son avis de version dans la barre supérieure. Cliquez sur **Update**, attendez le téléchargement, puis cliquez sur **Launch New Version**. Suivez les messages demandant une mise à jour avant de continuer.
+La version de POEFixer est affichée à l’extrémité droite de la rangée d’onglets. Survolez-la pour voir quelle version vous utilisez : **Version gratuite**, **Version payante** ou **Version payante + commerce par paquets**. Avec une clé payante, l’infobulle indique aussi le temps restant de la clé.
+
+Lorsqu’une mise à jour est disponible, POEFixer ouvre la fenêtre de mise à jour. Cliquez sur **Update**, attendez le téléchargement, puis cliquez sur **Launch New Version**. Si vous avez fermé la fenêtre, la version à l’extrémité droite de la rangée d’onglets est devenue un bouton de mise à jour jaune : cliquez dessus pour rouvrir la fenêtre. Suivez les messages demandant une mise à jour avant de continuer.
+
+<a name="languages"></a>
+
+### Langue du programme et du jeu
+
+POEFixer propose les dix langues de Path of Exile 2 : anglais, portugais brésilien, russe, thaï, allemand, français, espagnol, japonais, coréen et chinois traditionnel. Choisissez la langue du programme sous **Paramètres → Paramètres → Langue et apparence**. Si vous utilisiez auparavant l’ukrainien ou le chinois simplifié, POEFixer est passé au russe ou au chinois traditionnel et vous l’a signalé une fois.
+
+**Langue du jeu** est la langue dans laquelle votre jeu s’exécute. Les textes du jeu que POEFixer affiche, comme les noms de buffs, le contenu de l’Atlas, les noms de compétences et de modificateurs, l’utilisent. **Automatique** la détecte à partir du jeu, et la ligne en dessous indique ce qui a été trouvé, par exemple **Détectée : Français (d'après le fichier de paramètres du jeu)**. Ne choisissez une langue vous-même que si la détection est incorrecte. Les deux langues peuvent différer : les menus de POEFixer suivent la langue du programme, et les textes du jeu suivent la langue du jeu.
+
+<a name="game-data"></a>
+
+### Données du jeu
+
+Après votre connexion, POEFixer télécharge les données du jeu dont ses fonctions ont besoin : icônes de carte et de buffs, données de l’Atlas et de Runeshape, listes de modificateurs et descriptions des statistiques, textes du jeu dans la langue de votre jeu et données de compatibilité de l’onglet Affichage. Le premier démarrage télécharge tout une fois ; les démarrages suivants ne vérifient que les changements. Chaque téléchargement est vérifié avant d’être installé.
+
+Un bandeau au-dessus des onglets affiche **Vérification des données du jeu…**, puis **Téléchargement des données du jeu** avec les parties, la taille et la vitesse, puis **Installation des données du jeu…**, et disparaît à la fin. Quand les données du jeu changent plus tard, par exemple après un patch du jeu, POEFixer les télécharge et les applique pendant qu’il tourne, sans mise à jour du programme ni redémarrage.
+
+Tant que ses données ne sont pas arrivées, une fonction affiche **En attente des données du jeu**. Si le téléchargement échoue, le bandeau indique **Impossible de télécharger les données du jeu** avec la raison et un bouton **Réessayer** :
+
+- **aucune connexion au serveur** : vérifiez votre connexion internet, votre pare-feu ou votre VPN, puis appuyez sur **Réessayer**.
+- **la vérification des données téléchargées a échoué** : rien n’a été installé ; appuyez sur **Réessayer**.
+- **impossible d'écrire les fichiers** : vérifiez l’espace disque libre et que le dossier de POEFixer est accessible en écriture.
+- **le serveur a répondu par une erreur** : POEFixer réessaie automatiquement.
+
+<a name="mtx-changer"></a>
+
+### Essayer les MTX localement
+
+Ouvrez **Affichage → MTX Changer** et activez **Activer** ; survolez le **?** à côté pour une courte explication. Ouvrez un MTX dans la boutique du jeu et appuyez sur **EQUIP** pour appliquer son aperçu local. La ligne sous l’interrupteur indique l’état, par exemple **Prêt — utilisez EQUIP dans le jeu**, **En attente des données du jeu** jusqu’à l’arrivée de ses [données du jeu](#game-data), ou **Indisponible pour cette version du jeu** si la version du jeu n’est pas prise en charge. Le Cursor Pack n’a pas de bouton **EQUIP** : choisissez plutôt ses curseurs dans la liste **Curseur**. Ce choix est temporaire, et **Curseur du jeu** rétablit le curseur choisi dans le jeu. Désactivez l’option pour retrouver l’apparence précédente. Cela n’achète aucun cosmétique et n’en ajoute pas à votre compte.
+
+<a name="effect-removal"></a>
+
+### Masquer les effets visuels
+
+Ouvrez **Affichage → Masquer les effets**. Sous **Effets à masquer**, cochez les effets que vous ne voulez pas voir, puis activez **Activer**. **Compétences actuelles** liste les compétences de votre personnage et de ses créatures actuellement chargées ; **Tous les effets** liste chaque effet par catégorie, avec **Rechercher** et un tri par les en-têtes de colonne. Les deux listes partagent une seule sélection. **Tout sélectionner** et **Tout désélectionner** s’appliquent aux résultats affichés avec la recherche et les filtres actuels ; **Effacer la sélection** décoche tout. Les effets ne sont masqués que sur votre écran et les fichiers du jeu ne sont pas modifiés ; un effet partagé par plusieurs compétences est masqué pour tous les personnages. Votre sélection est conservée tant que l’option est désactivée. La ligne sous l’interrupteur indique l’état, par exemple **Prêt**, **Masquage des effets actif**, **En attente des données du jeu** ou **Indisponible pour cette version du jeu**.
+
+<a name="game-graphics"></a>
+
+### Réduire les graphismes du jeu
+
+Ouvrez **Affichage → Jeu**. Sous **Préréglage de qualité**, le curseur propose six modes, de **Original** à **Sans image**, qui masque le monde et l'interface du jeu ; tout mode autre que **Original** active **Activer la réduction graphique**. Sous **Monde**, **Éclairage et écran** et **Interface**, vous pouvez aussi choisir séparément : masquer le monde ou seulement les particules, traînées, décalcomanies ou le terrain, figer les ombres, désactiver les effets d'écran ou l’anticrénelage SMAA, ou masquer l'interface du jeu. Désactivez **Activer la réduction graphique** pour retrouver les graphismes d’origine ; vos choix sont conservés. POEFixer reste visible ; **Rétablir l'original** désactive la réduction et efface les choix de cet onglet. Les paramètres Windows restent inchangés. Le gain de FPS dépend du matériel et de la scène.
+
+<a name="game-text-editor"></a>
+
+### Modifier les textes du jeu
+
+Ouvrez **Affichage → Éditeur de texte**, entre **Jeu** et **Autres**, et activez **Activer les modifications**. Choisissez une catégorie comme **Tous les textes**, **Modificateurs**, **Objets**, **Compétences**, **Interface**, **Quêtes et dialogues** ou **Monde**, puis trouvez un texte avec **Rechercher un texte du jeu**, ou utilisez **Ajouter un texte exact** pour le saisir exactement comme le jeu l’affiche. Sélectionnez-le et réglez **Couleur du texte**, **Gras**, **Italique**, **Souligné**, **Ajustement de taille**, **Police** ou **Couleur du contour**, ou saisissez une nouvelle formulation dans **Remplacer le texte** ; conservez les marqueurs numériques tels que `{0}` là où l’original en contient. **Aperçu** montre le contenu et la couleur ; la police, la taille et la mise en page du jeu peuvent différer. Appuyez sur **Appliquer** pour utiliser vos modifications ; **Annuler le brouillon** abandonne les modifications que vous n’avez pas encore appliquées.
+
+Une modification s’applique partout où le même texte apparaît. **Vos modifications** liste ce que vous avez changé : **Réinitialiser ce texte** supprime une modification et **Tout réinitialiser** les supprime toutes. La liste de textes suit la langue du jeu, et une modification faite dans une langue du jeu s’applique aussi au même texte dans une autre langue ; une modification sans équivalent dans cette langue est suspendue. Les changements n’affectent que ce que vous voyez ; les fichiers du jeu ne sont pas modifiés.
+
+<a name="game-others"></a>
+
+### Autres réglages du jeu
+
+Ouvrez **Affichage → Autres**, juste après **Éditeur de texte**. Les options sont regroupées sous **Delirium**, **Atlas**, **Monstres**, **Carte de la zone**, **Météo** et **Ramassage automatique**. Les interrupteurs visuels ci-dessous sont désactivés par défaut et n’agissent que dans le jeu ; les paramètres Windows restent inchangés.
+
+- **Supprimer le brouillard de Delirium** masque le brouillard pendant Delirium.
+- **Couper la musique de Delirium** coupe uniquement la musique de Delirium. Les autres musiques et effets sonores restent audibles.
+- **Supprimer le brouillard de l’Atlas** masque le brouillard de l’Atlas tout en gardant les nœuds de la carte et l’interface visibles.
+- **Afficher les barres de vie de tous les monstres** affiche les barres de vie des monstres vivants, y compris les alliés et les invocations, en conservant les règles de visibilité du jeu et la distinction entre alliés et ennemis.
+- **Révéler la carte de la zone** — Les zones inexplorées apparaissent plus sombres. La limite bleue indique toujours les endroits déjà explorés.
+- **Retirer les effets météo** masque la pluie, la neige et les effets météo atmosphériques. Le brouillard de Delirium a sa propre option.
+
+Ces options sont indépendantes des sélections dans **Masquer les effets** et du préréglage graphique de **Jeu**. Désactivez une option pour que cet onglet cesse de l’appliquer, ou utilisez **Tout réinitialiser** pour restaurer les réglages par défaut de cet onglet. Les réglages des autres onglets sont conservés.
+
+<a name="auto-loot"></a>
+
+#### Ramassage automatique
+
+Activez **Ramasser les objets automatiquement** dans **Affichage → Autres → Ramassage automatique** ; cette fonction est désactivée par défaut. Le **Rayon de ramassage** va de **1–200** cases de la grille du jeu, avec une valeur par défaut de **100**. Les objets masqués par le filtre de butin ne sont jamais ramassés, même si **Alt** affiche leurs étiquettes.
+
+**Ignorer les objets que j’ai jetés** est activé par défaut. Cette option protège les nouveaux objets jetés par votre personnage que POEFixer observe après sa connexion au jeu. Les objets déjà au sol peuvent toujours être ramassés. Si des objets du même type ne peuvent pas être distingués ou si le suivi manque d’informations, les objets incertains restent au sol tant que cette option est active.
+
+Attribuez une touche dans **Raccourcis → Raccourcis système**. Aucune touche n’est attribuée par défaut ; elle fonctionne uniquement en jeu avec le menu de POEFixer fermé.
+
+**Tentatives de ramassage** définit la limite par objet de **1–20**, avec une valeur par défaut de **3**. Si ce nombre de tentatives est envoyé et que l’objet reste au sol, un message d’inventaire plein apparaît en jeu pendant **5 secondes**. Cet objet est ignoré dans la zone actuelle ; les autres continuent d’être ramassés. Le ramassage peut faire déplacer votre personnage vers l’objet.
+
+Appuyez sur **Configurer l’avis** pour garder un aperçu visible tant que le menu de POEFixer est ouvert. Faites glisser le message pour le déplacer et utilisez son engrenage pour modifier son apparence ; ces réglages sont enregistrés. Choisissez **Fermer** dans l’engrenage ou fermez le menu de POEFixer pour masquer l’aperçu. Cela ne désactive pas le ramassage automatique ; les messages ordinaires durent toujours **5 secondes**.
 
 <a name="separate-menu-window"></a>
 
@@ -526,6 +611,8 @@ Choisissez vos alertes sur le bureau. Si votre licence permet les notifications 
 | Le menu POEFixer n’apparaît pas | Appuyez sur Insert ou sur votre touche de menu. |
 | Une fonction est verrouillée | Vérifiez que votre licence est active et inclut cette fonction. |
 | La superposition de la carte, les barres de vie ou un plugin n’affichent rien | Entrez en jeu avec votre personnage dans PoE 2, activez la fonction et vérifiez l’instance sélectionnée. Packages seul ne fournit pas les affichages dans la fenêtre du jeu. |
+| Une fonction affiche **En attente des données du jeu** | Attendez que le bandeau au-dessus des onglets ait terminé après votre connexion. S’il affiche une erreur, suivez sa raison et appuyez sur **Réessayer** ([Données du jeu](#game-data)). |
+| Les textes du jeu sont dans la mauvaise langue | Vérifiez **Langue du jeu** dans **Paramètres → Paramètres** ([Langue du programme et du jeu](#languages)). |
 | Un réglage ne peut pas être changé | Arrêtez les recherches et achats actifs, puis réessayez. |
 | Trade Bridge est déconnecté ou pas prêt | Gardez le navigateur et POEFixer ouverts, connectez-vous au site et consultez le [guide Bridge](Trade-Bridge-FR#help). |
 | Le commerce signale une session invalide ou un accès refusé | Reconnectez-vous au site. Si vous utilisez des cookies, [copiez des valeurs récentes](Trade-Cookies-FR). |

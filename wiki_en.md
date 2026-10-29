@@ -24,11 +24,12 @@ This guide is for Path of Exile 2. Some features require a particular license. T
 
 ## Quick start
 
-1. Open POEFixer. Check the license time in the top status bar and install an offered update.
-2. Open **Configuration → Settings** to choose your language and adjust the interface size.
-3. For maps, health bars and other features shown in game, start PoE 2 and enter your character.
-4. Press **Insert** to show or hide the POEFixer menu, unless you have changed that key.
-5. Turn on the feature you need. Start with its default settings and adjust only what you want to change.
+1. Open POEFixer and install an offered update. While one is available, the version at the right end of the tab row is an update button.
+2. After you sign in, POEFixer downloads the game data it needs. The first start downloads it once; a strip above the tabs shows the progress ([Game data](#game-data)).
+3. Open **Configuration → Settings** to choose the program language and adjust the interface size. POEFixer detects the game's language by itself ([Program and game language](#languages)).
+4. For maps, health bars and other features shown in game, start PoE 2 and enter your character.
+5. Press **Insert** to show or hide the POEFixer menu, unless you have changed that key.
+6. Turn on the feature you need. Start with its default settings and adjust only what you want to change.
 
 For trading, choose the setup that fits you:
 
@@ -297,7 +298,7 @@ Each vital has its own settings. With no key assigned, it only displays the valu
 
 **Auto-disconnect** is a separate optional action. Enable it only if you want the account disconnected at the chosen threshold.
 
-For controller buttons, connect an Xbox-compatible controller and use controller mode in the game. Keep the game window in front and assign the same button in AutoPot. You do not need to select a second controller.
+For controller buttons, connect a controller supported by the game and use controller mode. Keep the game window in front. In AutoPot or Hotkeys, choose the matching button from the controller button picker; existing keyboard and Xbox button capture still works. Xbox and PlayStation equivalents are shown together. You do not need to select a second controller. Native controller availability depends on the program and game build.
 
 Controller output becomes active when AutoPot or Hotkeys is running with an enabled controller binding. Its status appears in AutoPot and, for configured controller hotkeys, in Hotkeys. Repeated controller presses have a minimum 200 ms cycle; shorter intervals run at this limit.
 
@@ -330,6 +331,8 @@ Keys can change in settings. Ctrl+Alt also has actions on Atlas screens, so use 
 3. Choose the crafting currency and set a limit on its use.
 4. Add the modifiers you want, including their minimum values or tiers.
 5. Check the targets, then press **START CRAFT**. Press **Esc** to stop.
+
+The modifier search also accepts modifier text and affix names in your game's language; the list then shows the modifiers in that language, with the English text in the tooltip.
 
 Put alternatives in the same group. Every enabled group must be satisfied.
 
@@ -375,6 +378,8 @@ Plugins add optional tools to POEFixer. You install, update and remove them in *
 1. Open **Plugins → Plugin Manager**.
 2. In **Available**, press **Install** next to the plugin you want. It is downloaded, checked and turned on.
 3. Open the plugin's own tab and choose what it shows. **Enabled** at the top of the tab turns the plugin on or off.
+
+Plugins show their text in the program language you choose in **Configuration → Settings**.
 
 When updates exist, **Updates** at the top of the Plugin Manager shows how many. Press **Update all** to install every update, or **Update** next to one plugin in **Installed**. In a plugin's own tab, its version is shown on the right of **Enabled**; when a newer version exists, the **Update to v…** button appears there.
 
@@ -465,7 +470,87 @@ Use **Configuration → Settings** for language, theme and interface size. If se
 
 Some trade settings are locked while searches or purchases are active. Stop them before changing the account, league, scan method or trade connection.
 
-When an update is available, click its version notice in the top bar. Press **Update**, wait for the download, then press **Launch New Version**. Follow any message asking you to update before continuing.
+The POEFixer version is shown at the right end of the tab row. Hover it to see which version you use: **Free version**, **Paid version** or **Paid version + packet trade**. With a paid key the tooltip also shows how much time the key has left.
+
+When an update is available, POEFixer opens the update window. Press **Update**, wait for the download, then press **Launch New Version**. If you closed the window, the version at the right end of the tab row is now a yellow update button: click it to open the window again. Follow any message asking you to update before continuing.
+
+<a name="languages"></a>
+
+### Program and game language
+
+POEFixer offers the ten languages of Path of Exile 2: English, Brazilian Portuguese, Russian, Thai, German, French, Spanish, Japanese, Korean and Traditional Chinese. Choose the program language under **Configuration → Settings → Language & Appearance**. If you used Ukrainian or Simplified Chinese before, POEFixer switched to Russian or Traditional Chinese and told you once.
+
+**Game language** is the language your game runs in. Game text that POEFixer shows, such as buff names, Atlas content, skill and modifier names, uses it. **Automatic** detects it from the game, and the line below shows what was found, for example **Detected: English (from the game's settings file)**. Choose a language yourself only if the detection is wrong. The two languages may differ: POEFixer's menus follow the program language, and game text follows the game language.
+
+<a name="game-data"></a>
+
+### Game data
+
+After you sign in, POEFixer downloads the game data its features need: map and buff icons, Atlas and Runeshape data, modifier lists and stat descriptions, game text in your game's language and the Visuals compatibility data. The first start downloads everything once; later starts only check for changes. Every download is verified before it is installed.
+
+A strip above the tabs shows **Checking game data…**, then **Downloading game data** with the parts, size and speed, then **Installing game data…**, and disappears when it is done. When the game data changes later, for example after a game patch, POEFixer downloads and applies it while it runs, without a program update or restart.
+
+Until its data arrives, a feature shows **Waiting for game data**. If the download fails, the strip says **Game data could not be downloaded** with the reason and a **Retry** button:
+
+- **no connection to the server**: check your internet connection, firewall or VPN, then press **Retry**.
+- **the downloaded data failed verification**: nothing was installed; press **Retry**.
+- **the files could not be written**: check the free disk space and that POEFixer's folder can be written to.
+- **the server answered with an error**: POEFixer tries again by itself.
+
+<a name="mtx-changer"></a>
+
+### Preview MTX locally
+
+Open **Visuals → MTX Changer** and turn on **Enable**; hover the **?** next to it for a short explanation. Open an MTX in the game's shop and press **EQUIP** to apply its local preview. The line under the switch shows the state, for example **Ready — use EQUIP in the game**, **Waiting for game data** until its [game data](#game-data) arrives, or **Unavailable for this game version** when the game version is not supported. The Cursor Pack has no **EQUIP** button: choose its cursors in the **Cursor** list instead. This choice is temporary, and **Game cursor** returns to the cursor selected in the game. Turn the option off to restore the previous appearance. This does not purchase cosmetics or add them to your account.
+
+<a name="effect-removal"></a>
+
+### Remove visual effects
+
+Open **Visuals → Effect Removal**. Under **Effects to hide**, tick the effects you do not want to see, then turn on **Enable**. **Current Skills** lists the skills of your character and its currently loaded creatures; **All Effects** lists every effect by category, with **Search** and sorting by the column headers. Both lists share one selection. **Select all** and **Deselect all** apply to the results shown with the current search and filters; **Clear selections** unticks everything. Effects are hidden on your screen only and game files are not changed; an effect that several skills share is hidden for every character. Your selection is kept while the option is off. The line under the switch shows the state, such as **Ready**, **Effect removal active**, **Waiting for game data** or **Unavailable for this game version**.
+
+<a name="game-graphics"></a>
+
+### Reduce game graphics
+
+Open **Visuals → Game**. Under **Quality preset**, the slider offers six modes, from **Original** to **No image**, which hides the world and game interface; any mode other than **Original** turns on **Enable graphics reduction**. Under **World**, **Lighting and screen** and **Interface** you can also choose individually: hide the world or only its particles, trails, decals or terrain, freeze shadow updates, disable screen effects or SMAA anti-aliasing, or hide the game UI. Turn off **Enable graphics reduction** to see the original graphics; your choices are kept. POEFixer remains visible; **Restore original** turns the reduction off and clears this tab's choices. Windows settings are unaffected. FPS gains depend on your hardware and the scene.
+
+<a name="game-text-editor"></a>
+
+### Edit game text
+
+Open **Visuals → Text Editor**, between **Game** and **Others**, and turn on **Enable text edits**. Choose a category such as **All Text**, **Modifiers**, **Items**, **Skills**, **Interface**, **Quests & Dialogue** or **World**, then find a text with **Search game text**, or use **Add exact text** to enter it exactly as the game shows it. Select it and set **Text color**, **Bold**, **Italic**, **Underline**, **Size adjustment**, **Font** or **Outline color**, or type new wording in **Replace text**; keep number placeholders such as `{0}` where the original has them. **Preview** shows the content and color; the game's font, size and layout may differ. Press **Apply** to use your changes; **Revert draft** drops changes you have not applied yet.
+
+An edit applies everywhere the same text appears. **Your edits** lists what you changed: **Reset this text** removes one edit and **Reset all** removes them all. The text list follows the game language, and an edit you made in one game language also applies to the same text in another; an edit with no counterpart there is paused. Changes affect only what you see; game files are not changed.
+
+<a name="game-others"></a>
+
+### Other game visuals
+
+Open **Visuals → Others**, immediately after **Text Editor**. The options are grouped under **Delirium**, **Atlas**, **Monsters**, **Area map**, **Weather** and **Auto loot**. The visual switches below are off by default and affect only the game; Windows settings are unchanged.
+
+- **Remove Delirium fog** hides the fog during Delirium.
+- **Mute Delirium music** mutes only Delirium music. Other music and sound effects keep playing.
+- **Remove Atlas fog** hides Atlas fog while keeping map nodes and the interface visible.
+- **Show all monster health bars** shows bars for living monsters, including allies and summons, while keeping the game's visibility rules and ally/enemy distinction.
+- **Reveal area map** — Unexplored areas appear dimmer. The blue boundary still shows where you have explored.
+- **Remove weather effects** hides rain, snow and atmospheric weather effects. Delirium fog has its own option.
+
+These options are independent of **Effect Removal** selections and the **Game** graphics preset. Turn individual options off to stop applying them from this tab, or use **Restore defaults** to restore this tab's defaults. Your settings in the other tabs are preserved.
+
+<a name="auto-loot"></a>
+
+#### Auto loot
+
+Turn on **Pick up items automatically** in **Visuals → Others → Auto loot**; it is off by default. **Pickup radius** is measured in game grid cells, from **1–200**, with a default of **100**. Items hidden by your loot filter are never picked up, even when **Alt** displays their labels.
+
+**Ignore items I dropped** is on by default. It protects new drops from your character that POEFixer observes after connecting to the game. Items already on the ground when tracking starts can still be picked up. If matching items cannot be distinguished, or tracking misses information, uncertain items are left alone while this option is on.
+
+Choose a toggle key in **Hotkeys → System hotkeys**. No key is assigned by default; the toggle works only during gameplay with the POEFixer menu closed.
+
+**Pickup attempts** sets the limit per item from **1–20**, with a default of **3**. If that many attempts are sent and the item remains on the ground, an inventory-full notice appears in the game for **5 seconds**. That item is skipped for the current area; pickup continues for other items. Picking up an item may make your character move toward it.
+
+Press **Configure notification** to keep a preview visible while the POEFixer menu is open. Drag the message to move it and use its gear to change its appearance; these settings are saved. Choose **Close** in the gear menu or close the POEFixer menu to hide the preview. Closing the preview does not turn off auto loot; ordinary notices still last **5 seconds**.
 
 <a name="separate-menu-window"></a>
 
@@ -526,6 +611,8 @@ Choose which desktop alerts you want. If remote notifications are available with
 | I cannot see the POEFixer menu | Press Insert, or your chosen menu key. |
 | A feature is locked | Check that your license is active and includes this feature. |
 | The map overlay, health bars or a plugin show nothing | Enter your character in PoE 2, enable the feature and check the selected game instance. Packages alone does not provide the game-window overlays. |
+| A feature shows **Waiting for game data** | Wait until the strip above the tabs has finished after you sign in. If it shows an error, follow its reason and press **Retry** ([Game data](#game-data)). |
+| Game text is in the wrong language | Check **Game language** in **Configuration → Settings** ([Program and game language](#languages)). |
 | A setting cannot be changed | Stop active searches and purchases, then try again. |
 | Trade Bridge is disconnected or not ready | Keep the browser and POEFixer open, sign in to the trade site, and check the [Bridge guide](Trade-Bridge#help). |
 | Trade says the session is invalid or access is denied | Sign in to the trade site again. If using cookies, [copy fresh values](Trade-Cookies). |

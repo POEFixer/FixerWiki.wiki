@@ -146,7 +146,7 @@ if (ctx()->ImGuiContext)
 
 ## 5. Context
 
-`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 17 сервисов:
+`ctx()` возвращает `const PluginSDK::Context*` — агрегат из 18 сервисов:
 
 ```cpp
 struct Context {
@@ -167,6 +167,7 @@ struct Context {
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
     GamepadService    Gamepad;      // press buttons on the game's controller (desktop 366+)
+    LanguageService   Lang;         // program and game language, kit texts, game-data revisions (desktop 371+)
     void* ImGuiContext;            // pass to ImGui::SetCurrentContext
     void* D3DDevice;               // ID3D11Device* for texture loading
 };
@@ -193,8 +194,103 @@ struct Context {
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — живые данные панели атласа эндгейма |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / чтение флагов комнат — данные карты этажа Trial of the Sekhemas |
 | `GamepadService`    | `RequestOutput` / `Pulse` / `Cancel` / `GetState` — нажатия кнопок на контроллере, который читает игра (desktop 366+, §13) |
+| `LanguageService`   | `UiLanguage` / `GameLanguage` / `GameString` / `GameDataRevision` — язык программы и язык игры (desktop 371+, ниже) |
 
 `ctx()` валиден с момента вызова хостом `OnEnable` до возврата из `OnDisable`. Не кэшируйте `ctx()` между горячими перезагрузками или выгрузками DLL.
+
+### Язык программы и язык игры (`ctx()->Lang`)
+
+POEFixer работает с двумя языками (desktop 371+), и плагин следует каждому из них там, где он нужен:
+
+- **Язык программы** (**Конфигурация → Настройки → Язык**) — язык меню POEFixer. Ему следуют собственные тексты вашего плагина (подписи, подсказки, сообщения), и `PluginI18n.h` делает это за вас (следующий подраздел).
+- **Язык игры** (**Язык игры** на той же странице; определяется по игре, если игрок не выбрал его сам) — язык, на котором работает клиент Path of Exile 2. Игровой текст, который вы показываете или с которым сравниваете (названия предметов, строки модов, тексты из дерева UI), приходит на этом языке. Он может отличаться от языка программы: игрок может запустить POEFixer на английском, а игру на русском.
+
+```cpp
+const PluginSDK::GameLanguageInfo game = ctx()->Lang.GameLanguage();
+// game.gameCode "ru", game.csdName "Russian"; English with game.known == false on an older host
+std::string line = ctx()->Inventory.FormatStatLocalized(statKey, value, 0.0f, game.csdName.c_str());
+std::string ok   = ctx()->Lang.GameString("OK");   // the game's own "OK" text, in the game language
+```
+
+| Вызов | Что даёт |
+|---|---|
+| `UiLanguage(&revision)` | Язык программы как код программы: `en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`. `revision` меняется каждый раз, когда хост загружает язык. `PluginI18n.h` читает его за вас |
+| `GameLanguage()` | `GameLanguageInfo`: `gameCode` (собственный код игры: `en`, `fr`, `de`, `pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko-KR`, `ja-JP`), `csdName` (`English`, `Russian`, `Simplified Chinese`, ...: аргумент `language` у `FormatStatLocalized`, §8), `revision` (меняется, только когда меняется язык игры) и `known` |
+| `GameString(id, gameCode)` | Собственный текст интерфейса игры (ClientStrings) для `id` (`"OK"`, `"ItemPopupCorrupted"`, ...) в том виде, в каком его показывает игра, на языке `gameCode` (`nullptr` — текущий язык игры); `""`, если id или язык неизвестны |
+| `GameDataRevision(group)` | Поколение игровых данных, которые хост устанавливает и обновляет во время работы: `PSDK_GAMEDATA_GROUP_RADAR_ICONS` (`Resources/radar/icons.png`) и `PSDK_GAMEDATA_GROUP_DAT_SCHEMA` (`Resources/dat-schema/schema.min.json`). Когда оно меняется, прочитайте файл заново и перестройте то, что из него получили. `0` — данных ещё нет (при первом запуске файл может появиться уже после старта плагина: продолжайте проверять) или группа неизвестна |
+| `HostText(key)` | Текст хоста для ключа `plugin_kit_*` на языке программы: подписи, которые `PluginUi.h` рисует сам (следующий подраздел). `""` для любого другого ключа |
+| `IsSupported()` | Хост сообщает язык программы и язык игры, тексты кита и поколения игровых данных |
+
+Правила:
+
+- **Никогда не сравнивайте игровой текст с английским литералом.** Русский клиент показывает русские названия и кнопки. Узнавайте объекты по тому, что не меняется вместе с языком: пути сущностей и предметов, id, имена элементов управления (`GetControlName`, §9) или собственный текст игры на текущем языке (`GameString`). Оценивайте предметы по их идентичности (`LookupPriceByItem`, §14), а не по прочитанному имени.
+- **Старые хосты.** Эти вызовы и `LookupPriceByItem` (§14) используют шесть функций, добавленных в `HostAbi` после `gamepad_get_status` (desktop 371): `get_ui_language`, `get_game_language`, `get_host_text`, `get_game_data_revision`, `lookup_price_by_item` и `get_game_string`. Каждый вызов SDK перед обращением проверяет, что `size_bytes` хоста покрывает его функцию и что указатель задан, поэтому на старом хосте ничего не падает: `UiLanguage` отвечает `"en"`, `GameLanguage` — английский с `known == false`, `GameString` и `HostText` — `""`, `GameDataRevision` — `0`. Оставьте для таких хостов английский путь; `min_host_version` 371 не нужен. Код, который вызывает сырой ABI, делает ту же проверку: `size_bytes >= offsetof(HostAbi, <field>) + sizeof(<field>)`.
+- **Потоки.** Любой вызов потокобезопасен. Если вы строите данные на основе языка игры, перестраивайте их, когда меняется `GameLanguage().revision`.
+
+### Локализация (`PluginI18n.h`)
+
+Собственные тексты вашего плагина следуют языку программы через `PluginI18n.h`, который подключает `PluginSDK.h`. Держите рядом с DLL по одному плоскому JSON-файлу на каждый язык программы и выводите каждый видимый пользователю текст через `I18n::Tr`.
+
+**Файлы.** В `Plugins/<Name>/lang/` лежит по одному файлу на язык программы, всего десять: `en.json`, `pt_BR.json`, `ru.json`, `th.json`, `de.json`, `fr.json`, `es.json`, `ja.json`, `ko.json` и `zh_TW.json` (традиционный китайский). Каждый файл — один JSON-объект, все значения которого строки, в UTF-8 (метка порядка байтов допускается), не больше 1 МиБ, с одинаковыми ключами во всех файлах:
+
+```json
+{
+  "settings_show_monsters": "Show monsters",
+  "status_found": "{count} items found"
+}
+```
+
+Называйте ключи в snake_case по месту, где появляется текст (`settings_show_monsters`). Кладите `lang/` в архив релиза рядом с DLL (`Plugins/<Name>/lang/*.json`, §28).
+
+**Встроенный английский.** `en.json` компилируется в DLL, поэтому английский никогда не зависит от файла. `python tools/plugin_i18n/gen.py Plugins/<Name>` записывает его как `src/lang_en.generated.h` (как `lang_en.generated.h` рядом с проектом, если у плагина нет папки `src/`). Подключите этот заголовок один раз, в одном `.cpp`, после `PluginSDK.h`, и запускайте инструмент снова после каждого изменения `en.json`. В заголовке два объявления, отсортированные по ключу:
+
+```cpp
+inline constexpr PluginSDK::I18n::Entry kPluginLangEn[] = {
+    { "settings_show_monsters", "Show monsters" },
+    { "status_found", "{count} items found" },
+};
+inline const PluginSDK::I18n::EmbeddedEnglish g_pluginLangEn{ kPluginLangEn, std::size(kPluginLangEn) };
+```
+
+**Вывод текстов.**
+
+```cpp
+using namespace PluginSDK;
+
+ImGui::TextUnformatted(I18n::Tr("status_ready"));                         // a text
+ImGui::Checkbox(I18n::TrId("settings_show_monsters"), &m_show);           // a label that is its ImGui id
+const std::string count = std::to_string(n);
+ImGui::TextUnformatted(I18n::TrF("status_found", { { "count", count } }).c_str());   // "{count} items found"
+// The kit's Check takes its own id, so its label takes Tr:
+PluginUi::Check(I18n::Tr("settings_show_monsters"), "showMonsters", &m_show, I18n::Tr("settings_show_monsters_tip"));
+```
+
+| Вызов | Что даёт |
+|---|---|
+| `I18n::Tr(key)` | Текст ключа на языке программы: из файла этого языка, иначе встроенный английский, иначе сам ключ. Указатель действителен всё время жизни DLL, в том числе после смены языка |
+| `I18n::TrF(key, { { "name", value }, ... })` | `Tr(key)` с заполненными плейсхолдерами `{name}`, как `std::string`. Аргумент, которого нет в тексте, игнорируется; плейсхолдер без аргумента остаётся `{name}` |
+| `I18n::TrId(key)` | `"<text>###<key>"`: подпись виджета, чей ImGui id не должен меняться вместе с языком |
+| `I18n::Language()` | Язык, на котором отвечает `Tr`: код программы или `"en"`, если у вашего плагина нет файла для языка программы |
+| `I18n::Revision()` | Число, которое меняется каждый раз, когда хост загружает язык программы: тогда перестраивайте то, что закэшировали из `Tr` |
+
+Правила (файлы проверяет шлюз переводов, см. ниже):
+
+- **Неизменные id.** Каждый виджет, у которого подпись служит ImGui id, получает `TrId`: `Checkbox`, `Button`, `TreeNode`, `BeginTabItem`, `Selectable`, `CollapsingHeader`, `MenuItem`, `Combo`. Id остаётся привязан к ключу на любом языке, поэтому открытое или закрытое состояние, выбранная вкладка и сохранённые раскладки переживают смену языка. Хелперы кита с отдельным id (`Check(label, id, ...)`, `Combo(id, value, items)`, `Disclosure(label, id)`) получают для своих текстов `Tr`.
+- **Никаких форматов printf.** Текст никогда не бывает форматной строкой: в значении нет `%d` или `%s`, а тексты передаются в `TextUnformatted`, а не в `Text`. Форматируйте числа в своём коде и передавайте их в `TrF` как именованные плейсхолдеры (`{count}`); перевод может переставить плейсхолдер, но сохраняет те же имена. `###` в значении тоже не бывает: id добавляет `TrId`.
+- **Ничего переведённого в `static`.** `static`, инициализированный из `Tr`, навсегда остаётся на первом языке. Вызывайте `Tr` там, где рисуете, или перестраивайте закэшированные массивы подписей (пункты списков, заголовки колонок), когда меняется `I18n::Revision()`.
+- **Ключи-литералы.** Пишите `Tr("settings_show_monsters")` и никогда не собирайте ключ во время работы: шлюз находит каждый ключ `Tr`, `TrF` и `TrId` в ваших исходниках и требует его в `en.json`.
+- **Более длинные тексты.** Переводы часто длиннее английского. Раскладывайте элементы по измеренным ширинам (`LabelColumn`, §27), а не по фиксированным, и проверяйте вкладку на длинном языке, например на немецком.
+- **Что остаётся английским:** ваши строки лога (`ctx()->Log`), имена файлов, ключи настроек и id. Игровые названия (предметы, локации, моды) переводить не вам: показывайте собственный текст игры (предыдущий подраздел).
+
+**Шлюз переводов.** `python tools/plugin_i18n/gen.py --gate Plugins/<Name>` завершается с ошибкой, по одной строке на проблему, когда: у языка программы нет своего `lang/<code>.json`, в `lang/` есть лишний файл, файл отклонил бы SDK, в каком-то языке не хватает ключа или есть лишний, набор `{name}` отличается от английского, в значении есть преобразование printf или `###`, или ключа `Tr` / `TrF` / `TrId` из ваших исходников нет в `en.json`. `--check` сообщает о встроенном английском заголовке, который больше не совпадает с `en.json`. Официальный плагин публикуется, только когда проходят обе проверки.
+
+**Как язык доходит до плагина.** SDK спрашивает у хоста язык программы каждый раз, когда хост привязывает ваш контекст ImGui (перед `DrawUI` и `DrawSettings`), а также не чаще раза в 250 мс из перечисленных выше вызовов, поэтому `Tr` следует смене языка без какого-либо вашего кода. Файл языка читается один раз, когда плагин впервые встречает этот язык, и каждая прочитанная таблица остаётся загруженной всё время жизни DLL (не больше десяти). Файл, который SDK отклоняет (не один плоский объект строк, больше 1 МиБ), один раз записывается в лог POEFixer, и на этом языке ваш плагин остаётся английским. Ключ, которого нет в языке, показывает свой английский текст. Любой вызов работает из любого потока.
+
+**Старые хосты.** На хосте до 371, который не умеет сообщать свой язык, `Tr` отвечает по-английски, а `Revision()` остаётся `0`. Та же DLL работает там на английском: для локализации не нужен более высокий `min_host_version`.
+
+**Тексты кита.** `PluginUi.h` рисует несколько собственных подписей: **Diagnostics**, стандартные **Yes** / **Cancel** у `ConfirmPopup`, приглашение «Press a key...» у кнопки назначения клавиши, **Clear** и его подсказку, а в `KeyName` — кнопки мыши, клавиши-модификаторы, **None** и «Key {code}». Они приходят от хоста на языке программы (`ctx()->Lang.HostText`), на старом хосте — по-английски; названия клавиш клавиатуры остаются английскими. Переводите только тексты, которые передаёте в кит.
+
+**Полный пример.** [`Plugins/ExamplePlugin/`](https://github.com/POEFixer/ExamplePlugin) локализован именно так: в его папке `lang/` все десять языков, и каждый текст его вкладок проходит через `Tr`, `TrF` или `TrId`.
 
 ---
 
@@ -275,7 +371,7 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 
 ### Блокировка автоматизации хоста (`IsHostAutomationActive`)
 
-`IsHostAutomationActive()` возвращает `true`, пока удерживается блокировка автоматизации хоста: автоматизация хоста управляет вводом в игре, и на это время хост пропускает сканирования инвентаря от плагинов (`Inventory.Scan`). Плагин, который сам отправляет ввод (клики, клавиши), должен ничего не делать, пока значение равно `true`. `HasHostAutomationFlag()` возвращает `false` на хосте до desktop 365 — там `IsHostAutomationActive()` всегда отвечает `false`. Сейчас эту блокировку удерживает автоматизация крафта хоста.
+`IsHostAutomationActive()` возвращает `true`, пока автоматизация хоста управляет вводом в игре: автоматизация крафта, торговля в режиме памяти и Manual Buy, поход Auto-Stash (путь, выгрузка, пополнение), восстановление торговли и автоматический вход из лобби. Плагин, который сам отправляет ввод (клики, клавиши), должен ничего не делать, пока значение равно `true`. Во время крафта хост также пропускает сканирования инвентаря от плагинов (`Inventory.Scan`). `HasHostAutomationFlag()` возвращает `false` на хосте до desktop 365 — там `IsHostAutomationActive()` всегда отвечает `false`.
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // дайте хосту сначала закончить
@@ -348,6 +444,7 @@ auto buffs  = ctx()->Components.EnumerateBuffs(e.Components.Buffs);            /
 auto skills = ctx()->Components.EnumerateActiveSkills(e.Components.Actor);     // std::vector<ActiveSkill>
 auto stats  = ctx()->Components.EnumerateStats(e.Components.Stats);            // std::vector<StatEntry>
 auto mods   = ctx()->Components.EnumerateItemMods(e.Components.Mods);          // std::vector<Mod>
+auto mmods  = ctx()->Components.EnumerateMonsterMods(e.Components.OMP);        // std::vector<MonsterMod>
 ```
 
 Удобные хелперы (одноразовые — внутри они сами вызывают нужный `Read*`):
@@ -364,6 +461,20 @@ bool  open   = ctx()->Components.IsChestOpened(e.Components.Chest);
 std::string name = ctx()->Components.GetPlayerName(e.Components.Player);
 float wx, wy, wz;
 if (ctx()->Components.GetWorldPosition(e.Components.Render, wx, wy, wz)) { ... }
+```
+
+**Определение модификаторов монстра при появлении** — `EnumerateMonsterMods` читает выпавшие модификаторы монстра прямо из его компонента `ObjectMagicProperties` (`Components.OMP`), поэтому вы можете опознать монстра в момент появления, *до* того как применён любой связанный бафф (например, `abyss_lightless_well_immune_XX`). Каждый `MonsterMod` предоставляет `Id` / `Name` / `Metadata` (колонки Mods.dat), а также `Hash16` / `Hash32`:
+
+```cpp
+bool HasAmanamuMod(const PluginSDK::Entity& e) {
+    if (!e.Components.HasOMP()) return false;
+    for (const auto& mod : ctx()->Components.EnumerateMonsterMods(e.Components.OMP)) {
+        if (mod.Id == "MonsterAbyssLightlessFaction1") return true;   // самый стабильный ключ
+        if (mod.Hash32 == 0xBFDA2A36) return true;
+        if (mod.Metadata == "Metadata/Monsters/MonsterMods/LeagueAbyss/LightlessWells") return true;
+    }
+    return false;
+}
 ```
 
 Флаг `Valid` в каждой возвращаемой структуре позволяет обрабатывать ситуации «адрес компонента был 0 / чтение не удалось» без исключений. Если у вас уже есть родительская структура (`Life`, `Mods`, …), обращайтесь к её полям напрямую вместо повторного вызова хелпера — каждый хелпер заново перечитывает компонент.
@@ -577,7 +688,26 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Часто используемые id: `1` — рюкзак (`MainInventory1`, 12x5), `12` — пояс с флягами, `13` — предмет на курсоре (`Cursor1`), `10002` — открытая вкладка тайника гильдии (`PSDK_INVENTORY_ID_GUILD_STASH`). Вкладки собственного тайника появляются как дополнительные id, пока их панель видна. Списки обновляются только после `Scan`: читайте их через кадр-другой (≥ 60 мс) и учитывайте, что сканирования плагинов пропускаются, пока удерживается блокировка автоматизации хоста (`ctx()->Game.IsHostAutomationActive()`, §6).
+Часто используемые id: `1` — рюкзак (`MainInventory1`, 12x5), `12` — пояс с флягами, `13` — предмет на курсоре (`Cursor1`), `10002` — открытая вкладка тайника гильдии (см. ниже). Вкладки собственного тайника появляются как дополнительные id, пока их панель видна. Списки обновляются только после `Scan`: читайте их через кадр-другой (≥ 60 мс) и учитывайте, что сканирования плагинов пропускаются, пока работает автоматизация крафта хоста (она поднимает `ctx()->Game.IsHostAutomationActive()`, §6).
+
+### Тайник гильдии — зарезервированный id `10002`
+
+Сейчас открытая **вкладка тайника гильдии** публикуется как отдельный синтезированный инвентарь под зарезервированным id `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`); `GetName()` возвращает `"GuildStash1"`. Вкладки гильдии нет в игровом списке инвентарей игрока, поэтому это единственный способ добраться до неё — и способ отличить хранилище гильдии от личных вкладок тайника игрока перед тем, как класть или забирать предметы:
+
+```cpp
+for (const auto& inv : ctx()->Inventory.GetAll()) {
+    if (PluginSDK::IsGuildStashInventory(inv)) {
+        // The OPEN guild tab: full grid + items, same layout as any other inventory.
+    }
+}
+```
+
+Детали контракта:
+
+- **Один id покрывает весь тайник гильдии.** Игра материализует только *выбранную* вкладку гильдии, поэтому при переключении вкладок id `10002` публикуется заново с сеткой и предметами новой вкладки, а при закрытии панели он полностью исчезает из `GetAll()`/`Get()`.
+- Геометрия сетки, экранные прямоугольники предметов (включая особые вкладки гильдии вроде Currency/Waystone) и все хелперы для отдельных предметов работают точно так же, как для личных вкладок.
+- Валюта гильдии намеренно **исключена** из итогов по валюте в снимке — она не принадлежит игроку.
+- Это контракт на уровне данных (ABI не меняется, SDK остаётся v6): на хостах, которые старше публикатора гильдии, этого id просто никогда не будет. Используйте `PluginSDK::IsGuildStashInventoryId(id)` / префикс имени `"GuildStash"` вместо жёстко прописанного числа.
 
 ### Модификаторы предметов: два API, две области применения
 
@@ -657,7 +787,7 @@ if (pending) {
 }
 ```
 
-Языки: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (регистр букв не важен) или короткие коды `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` и `"English"` возвращают текст `FormatStat`. Первый запрос языка, когда набор `.csd` хоста уже загружен, разбирает этот язык в фоне гораздо быстрее секунды; до этого вызов возвращает пустую строку и выставляет `pending`. Хост берёт текст из файлов `.csd`, которые он и так скачивает и в которых есть все языки, поэтому ничего дополнительно не скачивается. Стат, который игра так и не перевела, сохраняет английский текст, как и в игре; хост, который не может прочитать свой `stat_descriptions.csd`, отвечает на каждый стат по-английски. Хост не определяет язык клиента: передавайте нужный вам. Например, плагин, который уже распознаёт надпись Highlight Items, знает, какой язык использует клиент.
+Языки: `English`, `French`, `German`, `Portuguese`, `Russian`, `Thai`, `Traditional Chinese`, `Simplified Chinese`, `Spanish`, `Korean`, `Japanese` (регистр букв не важен) или короткие коды `en`, `fr`, `de`, `pt`/`pt-BR`, `ru`, `th`, `zh-TW`, `zh-CN`, `es`, `ko`, `ja`. `nullptr`, `""` и `"English"` возвращают текст `FormatStat`. Первый запрос языка, когда набор `.csd` хоста уже загружен, разбирает этот язык в фоне гораздо быстрее секунды; до этого вызов возвращает пустую строку и выставляет `pending`. Хост берёт текст из файлов `.csd`, которые он и так скачивает и в которых есть все языки, поэтому ничего дополнительно не скачивается. Стат, который игра так и не перевела, сохраняет английский текст, как и в игре; хост, который не может прочитать свой `stat_descriptions.csd`, отвечает на каждый стат по-английски. Начиная с desktop 371 язык клиента — это `ctx()->Lang.GameLanguage().csdName` (§5, «Язык программы и язык игры»). Старый хост его не определяет: передавайте нужный вам. Например, плагин, который уже распознаёт надпись Highlight Items, знает, какой язык использует клиент.
 
 ### Фляги и талисманы
 
@@ -774,7 +904,7 @@ if (!screens.empty()) {
     auto buttons = ctx()->Ui.FindElements(screens[0], "respawn_at_checkpoint_button",
                                           UiMatchKind::ControlName, 8, true, 1);
     float x, y, w, h;
-    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* кликнуть в центр */ }
+    if (!buttons.empty() && ctx()->Ui.ComputeScreenRect(buttons[0], x, y, w, h)) { /* click its centre */ }
 }
 ```
 
@@ -1154,7 +1284,7 @@ void DrawUI() override {
 
 ### Вывод на контроллер (`ctx()->Gamepad`)
 
-Плагин может нажимать кнопки на контроллере самой игры (desktop 366+) так же, как это делают AutoPot и Hotkeys хоста. Хост добавляет нажатие к тому, что игрок нажимает на контроллере, выбранном в игре (XInput). Он не устанавливает виртуальный контроллер или драйвер, а нажатие доходит до игры, только пока игра в режиме контроллера и на переднем плане собственное окно игры.
+Плагин может нажимать кнопки на контроллере самой игры (desktop 366+) так же, как это делают AutoPot и Hotkeys хоста. Хост добавляет нажатие к тому, что игрок нажимает на контроллере, выбранном в игре (XInput или поддерживаемый нативный ввод). Он не устанавливает виртуальный контроллер или драйвер, а нажатие доходит до игры, только пока игра в режиме контроллера и на переднем плане собственное окно игры.
 
 ```cpp
 void OnEnable(bool) override {
@@ -1188,7 +1318,9 @@ void OnDisable() override {
 - **Не во время автоматизации хоста.** Пока автоматизация хоста управляет вводом в игре (`ctx()->Game.IsHostAutomationActive()`), `Pulse` отвечает `HostAutomation`, а нажатие, которое ваш плагин ещё удерживает в момент её начала, отпускается.
 - **Потоки.** Любой вызов потокобезопасен. Вызывайте `Pulse` и `Cancel` из собственного рабочего потока, никогда из `DrawUI`.
 - **Режим ввода игры.** `GetState().ControllerUi` равно `1`, пока игра показывает интерфейс для контроллера, `0` — для интерфейса мыши и клавиатуры и `-1` вне игры. В режиме мыши и клавиатуры статус равен `KeyboardMode`, и нажатия отклоняются: тогда отправляйте собственные клавиши и клики.
-- **Значения статуса**: `Idle` (никто не запрашивает вывод), `WaitingForGame`, `NoController` (в игре не выбран контроллер), `KeyboardMode`, `Ready` (нажатие может дойти до игры сейчас), `NotInFront` (фокус у другого окна, в том числе у собственного окна меню POEFixer: нажатия отклоняются), `UnsupportedBuild`, `Busy` (вывод на контроллер игры занят другим POEFixer), `Error` (восстанавливается сам), `UnsupportedController` (выбранный контроллер — не XInput), `ForeignHook` (ввод контроллера изменяет другая программа), `IncompatibleBridge` (перезапустите игру), `Unsupported` (хост до 366). `GetState().Port` — индекс пользователя XInput, который читает игра, пока статус `Ready` или `NotInFront`, иначе `-1`. `ctx()->Game.IsForeground()` также считает игрой собственные окна POEFixer; для нажатий на контроллере ориентируйтесь на `GetState().Ready()`.
+- **Значения статуса**: `Idle` (никто не запрашивает вывод), `WaitingForGame`, `NoController` (в игре не выбран контроллер), `KeyboardMode`, `Ready` (нажатие может дойти до игры сейчас), `NotInFront` (фокус у другого окна, в том числе у собственного окна меню POEFixer: нажатия отклоняются), `UnsupportedBuild`, `Busy` (вывод на контроллер игры занят другим POEFixer), `Error` (восстанавливается сам), `UnsupportedController` (выбранный контроллер не поддерживается), `ForeignHook` (ввод контроллера изменяет другая программа), `IncompatibleBridge` (перезапустите игру), `Unsupported` (хост до 366). `GetState().Port` — индекс пользователя XInput, который читает игра, пока статус `Ready` или `NotInFront`, иначе `-1`. `ctx()->Game.IsForeground()` также считает игрой собственные окна POEFixer; для нажатий на контроллере ориентируйтесь на `GetState().Ready()`.
+
+У нативного контроллера нет индекса XInput: `GetState().Port` остаётся `-1`, даже когда вывод готов. Проверяйте готовность по `GetState().Ready()` или `Status`, а не по `Port`. Поддержка нативных контроллеров зависит от версии хоста и игры.
 - **Кнопки**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (нажатия стиков), `LT`, `RT` (триггеры, нажатые до конца). Кнопку Guide отправить нельзя, а стики никогда не двигаются.
 - На хосте до 366 `IsSupported()` равно false, `RequestOutput` возвращает false, `Pulse` отвечает `Unsupported`, а `GetState().Status` равно `Unsupported`. Плагину, который нажимает кнопки, нужен `min_host_version` 366 (`tools/plugin_publish/plugins.json`).
 
@@ -1222,6 +1354,30 @@ if (p.found) {
 | `divine`   | `float`       | Та же цена в Divine Orb |
 | `exalt`    | `float`       | Та же цена в Exalted Orb |
 | `category` | `std::string` | Совпавшая категория poe2scout (currency / fragments / runes / … / категория уника) |
+
+### Цена предмета (`LookupPriceByItem`)
+
+`LookupPrice` сопоставляет имя, поэтому его ответ зависит от того, какое имя вы передаёте: английские имена работают всегда, а имена, прочитанные из игры, приходят на языке игры (§8). `LookupPriceByItem` (desktop 371+) оценивает сам предмет по его идентичности (редкость, имя уника, путь базового предмета), поэтому даёт одну и ту же цену на любом языке игры. Неопознанный уник оценивается по его арту.
+
+```cpp
+for (const PluginSDK::InventoryItem& item : ctx()->Inventory.GetItems(1)) {   // backpack
+    PluginSDK::PriceResult p;
+    std::string english;
+    if (ctx()->Prices.CanLookupByItem())
+        p = ctx()->Prices.LookupPriceByItem(item.Address, &english);   // english: "Chaos Orb", ...
+    else
+        p = ctx()->Prices.LookupPrice(item.UniqueName.empty() ? item.BaseTypeName : item.UniqueName);   // older host
+    if (p.found) {
+        // p.chaos, p.divine, p.exalt, p.category as with LookupPrice
+    }
+}
+```
+
+- `item` — адрес сущности предмета: `Address` предмета инвентаря или `Address` сущности WorldItem на земле (хост читает предмет внутри неё).
+- `englishName` (необязательный) получает английское имя, по которому искалась цена, в том числе когда у предмета нет цены. Используйте его для сопоставления со своими английскими списками предметов или как ключ кэша, который не меняется вместе с языком игры.
+- Каждый вызов заново читает предмет из памяти игры в вашем потоке: вызывайте его один раз для предмета и кэшируйте английское имя по id сущности, а не вызывайте его каждый кадр.
+- `found == false` с английским именем: предмет известен, но цены у него нет. `found == false` с `""`: предмет не удалось прочитать (например, его уже нет).
+- На хосте до 371 `CanLookupByItem()` равно `false`, а `LookupPriceByItem` отвечает `found == false` и `""`: там ищите цену по имени.
 
 ### Курсы и статус загрузки
 
@@ -1498,6 +1654,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Вычисленные наборы статов ОДНОГО скилла (`{SetIndex, StatId, Value}`, `StatId` = строка Stats.dat + 1) — набор 0 — это текущий контекст, включая DPS панели скиллов (692, ×100); см. §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Статы от предметов и баффов |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Модификаторы, доступные из компонента `Mods` |
+| `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Модификаторы монстра из компонента `ObjectMagicProperties` (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; определяйте при появлении, до любого баффа |
 | `ReadGroundEffect(entityAddr)` | `GroundEffect` | Тип и радиус наземного эффекта из сущности `VisibleServerGroundEffect` — передайте адрес СУЩНОСТИ; сопоставляйте по `TypeId` (`ShockedGround`/`IgnitedGround`/…). Различает эффекты, разделяющие один путь сущности |
 | `GetHealthPercent / GetEsPercent / GetManaPercent` | `float` | Удобные процентные хелперы |
 | `IsAlive(addr)` | `bool` | Health > 0 |
@@ -1618,6 +1775,8 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | Метод | Возвращает | Назначение |
 |---|---|---|
 | `LookupPrice(name)` | `PriceResult` | Нечёткий поиск цены на стороне хоста по имени (`found`, `chaos`, `divine`, `exalt`, `category`) |
+| `LookupPriceByItem(item, &englishName)` | `PriceResult` | Цена по идентичности предмета (редкость, имя уника, базовый путь), одинаковая на любом языке игры; `englishName` (необязательный) получает английское имя, по которому искалась цена; `found == false` и `""` на хосте до 371; см. §14 |
+| `CanLookupByItem()` | `bool` | Хост оценивает предметы по идентичности (desktop 371+) |
 | `GetRates()` | `PriceRates` | Курсы Divine / Exalted → Chaos |
 | `GetStatus()` | `PriceStatus` | Признак `loaded` + счётчики состояния категорий (`catsOk` / `catsPending` / `catsFailed`) |
 | `GetRevision()` | `uint64_t` | Версия данных цен, выбора и пользовательских цен. При изменении ненулевого значения сбрасывайте кэш цен и нарисованных ценников, даже если курсы не изменились. Возвращает `0`, если старый хост не предоставляет необязательный callback. |
@@ -1661,6 +1820,18 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetState()` | `GamepadState` | `Status`, `Port`, `ControllerUi`, `Requested`, `Ready()` |
 
 Запрос отдельный для каждого плагина и снимается при Disable/Unload. Правила см. в разделе 13 («Вывод на контроллер»).
+
+### LanguageService
+| Метод | Возвращает | Назначение |
+|---|---|---|
+| `IsSupported()` | `bool` | Хост сообщает язык программы и язык игры, тексты кита и поколения игровых данных (desktop 371+) |
+| `UiLanguage(&revision)` | `std::string` | Язык программы как код программы (`en`, `pt_BR`, `ru`, `th`, `de`, `fr`, `es`, `ja`, `ko`, `zh_TW`); `revision` (необязательный) меняется каждый раз, когда хост загружает язык; `"en"` и `0` на старом хосте |
+| `GameLanguage()` | `GameLanguageInfo` | Язык клиента игры: `gameCode` (`en`, `ru`, `pt-BR`, `zh-TW`, `ko-KR`, ...), `csdName` (`English`, `Russian`, ...: аргумент языка у `FormatStatLocalized`), `revision` (меняется только при смене языка), `known` (`false` и английский на старом хосте) |
+| `GameString(id, gameCode = nullptr)` | `std::string` | Собственный текст интерфейса игры (ClientStrings) для `id` на языке игры (`nullptr` — текущий); `""`, если текст неизвестен, или на старом хосте |
+| `GameDataRevision(group)` | `uint64_t` | Поколение установленной группы игровых данных (`PSDK_GAMEDATA_GROUP_RADAR_ICONS`, `PSDK_GAMEDATA_GROUP_DAT_SCHEMA`): когда оно меняется, перестройте то, что из неё получили; `0` — данных ещё нет, группа неизвестна или хост старый |
+| `HostText(key)` | `std::string` | Текст хоста для ключа `plugin_kit_*` на языке программы (подписи, которые `PluginUi.h` рисует сам); `""` для любого другого ключа или на старом хосте |
+
+Собственные тексты вашего плагина проходят через `PluginSDK::I18n::Tr` / `TrF` / `TrId` / `Language()` / `Revision()` (`PluginI18n.h`). См. раздел 5 («Язык программы и язык игры», «Локализация»).
 
 ---
 
@@ -1753,7 +1924,7 @@ POEFIXER_PLUGIN_INFO(
 
 ## 27. UI-кит для плагинов (`PluginUi.h`)
 
-`POEFixer/plugin_sdk/PluginUi.h` даёт настройкам плагина тот же вид, что у собственных вкладок POEFixer (Health Bars, Atlas). Он состоит из одного заголовка и зависит только от `imgui.h`. Цвета берутся из текущего стиля ImGui, который хост заполняет из темы пользователя, поэтому плагин следует любой теме, не называя её. Плагины не локализуются: передавайте свой текст.
+`POEFixer/plugin_sdk/PluginUi.h` даёт настройкам плагина тот же вид, что у собственных вкладок POEFixer (Health Bars, Atlas). Он состоит из одного заголовка и зависит только от `imgui.h` и `PluginI18n.h`. Цвета берутся из текущего стиля ImGui, который хост заполняет из темы пользователя, поэтому плагин следует любой теме, не называя её. Передавайте свои тексты через `I18n::Tr` (§5, «Локализация»); немногие собственные подписи кита уже следуют языку программы.
 
 | Помощник | Что даёт |
 |---|---|
@@ -1836,30 +2007,33 @@ POEFixer проверяет каталог и добавленные репоз�
 
 ---
 
-## Inventory snapshots (SDK v6, 2026-09-13)
+## Снимки инвентаря (SDK v6, 2026-09-13)
 
-`ctx()->Inventory.ReadSnapshot(inventoryId)` returns one coherent
+`ctx()->Inventory.ReadSnapshot(inventoryId)` возвращает один согласованный
 `PluginSDK::InventorySnapshot`:
 
-| Field | Meaning |
+| Поле | Значение |
 | --- | --- |
-| `Supported` | The host provides this optional SDK v6 callback. |
-| `Ready` | The requested inventory has a real item scan belonging to the retained publication's current area. |
-| `ScanStamp` | Opaque token identifying that inventory's completed scan; zero when unavailable. Compare equality only. |
-| `AreaChangeCounter` | Area token of that retained publication; compare with the game snapshot used by your consumer. |
-| `Value` | Inventory metadata and owned item/string copies from the same publication; empty when not ready. |
+| `Supported` | Хост предоставляет этот необязательный колбэк SDK v6. |
+| `Ready` | У запрошенного инвентаря есть реальное сканирование предметов, относящееся к текущей области сохранённой публикации. |
+| `ScanStamp` | Непрозрачный токен, идентифицирующий завершённое сканирование этого инвентаря; ноль, если недоступно. Сравнивайте только на равенство. |
+| `AreaChangeCounter` | Токен области этой сохранённой публикации; сравнивайте со снимком игры, который использует ваш потребитель. |
+| `Value` | Метаданные инвентаря и принадлежащие вам копии предметов и строк из той же публикации; пусто, когда не готово. |
 
-A ready result with `Value.Items.empty()` proves an empty inventory. An unread,
-missing, detached, stale-area, or incomplete result has `Ready == false`; do
-not treat it as empty. The call reads a cache: `Scan(id)` remains an asynchronous
-request, and repeated reads of the same completed scan return the same
-`ScanStamp`. Consumers requiring two agreeing scans must wait for two different
-nonzero stamps. Do not interpret the stamp as a clock or apply an age conversion.
+Готовый результат с `Value.Items.empty()` доказывает, что инвентарь пуст.
+Непрочитанный, отсутствующий, отсоединённый, относящийся к устаревшей области
+или неполный результат имеет `Ready == false`; не считайте его пустым. Вызов
+читает кэш: `Scan(id)` по-прежнему остаётся асинхронным запросом, а повторные
+чтения одного и того же завершённого сканирования возвращают один и тот же
+`ScanStamp`. Потребители, которым нужны два совпадающих сканирования, должны
+дождаться двух разных ненулевых штампов. Не интерпретируйте штамп как часы и не
+переводите его в возраст.
 
-The inventory publication can be newer than a separately acquired game snapshot.
-Before attributing a scan to a map or session, require its `AreaChangeCounter` to
-match that game snapshot. Reject a mismatch without consuming its `ScanStamp`.
-This check also applies to session-reset peeks performed before the next game frame.
+Публикация инвентаря может быть новее отдельно полученного снимка игры. Прежде
+чем относить сканирование к карте или сессии, требуйте, чтобы его
+`AreaChangeCounter` совпадал с этим снимком игры. Отклоняйте несовпадение, не
+расходуя его `ScanStamp`. Эта проверка действует и для «подглядываний» при сбросе
+сессии, выполняемых до следующего игрового кадра.
 
 ```cpp
 const auto frame = ctx()->Game.GetSnapshot();
@@ -1877,11 +2051,12 @@ for (const auto& item : snapshot.Value.Items) {
 }
 ```
 
-The ABI adds only `HostAbi::read_inventory_snapshot` at the tail; the SDK checks
-the complete `size_bytes` extent before reading its pointer. SDK version remains
-6. `InventoryAbi`, `InventoryServiceAbi`, and existing `Get`, `GetAll`,
-`GetItems`, and `Scan` behavior remain unchanged. No caller should combine a
-separate readiness check with legacy enumeration to reconstruct this guarantee.
+ABI добавляет в хвост только `HostAbi::read_inventory_snapshot`; SDK проверяет
+полный охват `size_bytes`, прежде чем читать его указатель. Версия SDK
+остаётся 6. `InventoryAbi`, `InventoryServiceAbi` и поведение существующих
+`Get`, `GetAll`, `GetItems` и `Scan` не меняются. Вызывающий код не должен
+сочетать отдельную проверку готовности со старым перечислением, чтобы
+воссоздать эту гарантию.
 
 
 ---

@@ -20,7 +20,7 @@
 ### Chrome 또는 Edge
 
 1. POEFixer에서 **구성 → 거래**를 열고 **거래 데이터 소스** 아래의 **브라우저 확장 프로그램**을 선택합니다.
-2. **설치 도우미…**를 누릅니다. 두 확장 기능 폴더를 준비하고 이 안내를 엽니다.
+2. **설치 도우미…** 버튼을 누릅니다. 두 확장 기능 폴더를 준비하고 이 안내를 엽니다.
 3. 성공 메시지의 **Chrome / Edge**에서 표시된 폴더 경로 옆 **Copy**를 누릅니다. Chrome 또는 Edge에서 이 폴더를 사용합니다.
 4. Chrome에서는 `chrome://extensions`, Edge에서는 `edge://extensions`를 엽니다.
 5. **Developer mode**를 켭니다.
@@ -28,7 +28,7 @@
 
 수동 설치는 POEFixer 폴더의 `Resources\extension\poefixer-extension-chrome.zip`을 압축 해제합니다. 5단계에서 `manifest.json`이 들어 있는 압축 해제 폴더를 선택하세요.
 
-POEFixer 업데이트 후에는 **설치 도우미…**를 다시 눌러 새 폴더를 준비합니다. POEFixer 업데이트 후에는 브라우저의 확장 기능 페이지에서 Trade Bridge의 **Reload**를 누르세요. ZIP으로 설치했다면 새 파일부터 압축 해제합니다.
+POEFixer 업데이트 후에는 **설치 도우미…** 버튼을 다시 눌러 새 폴더를 준비합니다. POEFixer 업데이트 후에는 브라우저의 확장 기능 페이지에서 Trade Bridge의 **Reload**를 누르세요. ZIP으로 설치했다면 새 파일부터 압축 해제합니다.
 
 <a id="firefox"></a>
 ### Firefox
@@ -36,15 +36,15 @@ POEFixer 업데이트 후에는 **설치 도우미…**를 다시 눌러 새 폴
 수동 설치하려면 POEFixer 폴더의 `Resources\extension\poefixer-extension-firefox.zip`을 압축 해제합니다.
 
 1. POEFixer에서 **구성 → 거래**를 열고 **거래 데이터 소스** 아래의 **브라우저 확장 프로그램**을 선택합니다.
-2. **설치 도우미…**를 누릅니다. 두 확장 기능 폴더를 준비하고 이 안내를 엽니다.
+2. **설치 도우미…** 버튼을 누릅니다. 두 확장 기능 폴더를 준비하고 이 안내를 엽니다.
 3. 성공 메시지의 **Firefox**에서 표시된 폴더 경로 옆 **Copy**를 누릅니다.
 4. Firefox에서 `about:debugging#/runtime/this-firefox`를 엽니다.
-5. **Load Temporary Add-on…**을 누르고 복사한 Firefox 폴더의 `manifest.json`을 선택합니다.
+5. **Load Temporary Add-on…** 버튼을 누르고 복사한 Firefox 폴더의 `manifest.json`을 선택합니다.
 6. 임시 부가 기능은 설치 상태가 유지되지 않으므로 Firefox를 재시작하면 반복합니다.
 
 Firefox에 영구 설치하려면 Mozilla가 서명한 부가 기능이 필요합니다. 동봉된 ZIP은 위의 임시 설치 절차를 사용합니다.
 
-POEFixer 업데이트 후에는 **설치 도우미…**를 다시 누르고 새 **Firefox** 경로를 복사한 다음 `manifest.json`을 선택하고 Trade Bridge의 **Reload**를 누릅니다. Firefox를 재시작한 뒤에도 반복합니다.
+POEFixer 업데이트 후에는 **설치 도우미…** 버튼을 다시 누르고 새 **Firefox** 경로를 복사한 다음 `manifest.json`을 선택하고 Trade Bridge의 **Reload**를 누릅니다. Firefox를 재시작한 뒤에도 반복합니다.
 <a id="then-connect"></a>
 <a id="connect"></a>
 ## POEFixer에 연결
@@ -62,7 +62,7 @@ POEFixer 업데이트 후에는 **설치 도우미…**를 다시 누르고 새 
 ## 아이템 검색과 구매
 
 1. 공식 거래 사이트에서 올바른 게임과 리그로 검색을 만듭니다. 지불할 의사가 있는 가격을 설정한 뒤 검색 URL을 복사합니다.
-2. POEFixer에서 **거래 링크**를 열고 검색 목록 위의 **+**를 누릅니다. 주소를 붙여 넣고 이름을 입력한 뒤 **URL 추적**을 누릅니다.
+2. POEFixer에서 **거래 링크**를 열고 검색 목록 위의 **+** 버튼을 누릅니다. 주소를 붙여 넣고 이름을 입력한 뒤 **URL 추적**을 누릅니다.
 3. 검색의 화폐 필터와 [지출 한도](wiki_ko#spend-limit)를 확인합니다.
 4. 검색의 **Play** 버튼을 눌러 조건에 맞는 신규 매물 구매를 시작합니다. 해당 검색을 멈추려면 **Stop**을 누릅니다.
 
