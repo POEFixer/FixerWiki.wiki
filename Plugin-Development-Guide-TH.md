@@ -371,7 +371,7 @@ Modifier ที่มีคำอธิบายสองบรรทัดจ�
 
 ### ล็อกระบบอัตโนมัติของโฮสต์ (`IsHostAutomationActive`)
 
-`IsHostAutomationActive()` เป็น `true` ในขณะที่ล็อกระบบอัตโนมัติของโฮสต์ถูกถือไว้: ระบบอัตโนมัติของโฮสต์กำลังควบคุม input ของเกม และโฮสต์จะข้ามการสแกน inventory ของปลั๊กอิน (`Inventory.Scan`) ในระหว่างนั้น ปลั๊กอินที่ส่ง input ของตัวเอง (คลิก, ปุ่มคีย์บอร์ด) ควรหยุดนิ่งไว้ตราบที่ค่านี้เป็น `true` `HasHostAutomationFlag()` เป็น `false` บนโฮสต์ที่เก่ากว่า desktop 365 ซึ่ง `IsHostAutomationActive()` จะตอบ `false` เสมอ ปัจจุบันผู้ถือล็อกนี้คือระบบอัตโนมัติการคราฟต์ของโฮสต์
+`IsHostAutomationActive()` เป็น `true` ในขณะที่ระบบอัตโนมัติของโฮสต์กำลังควบคุม input ของเกม ได้แก่ ระบบอัตโนมัติการคราฟต์, การเทรดในโหมดหน่วยความจำและ Manual Buy, รอบการทำงานของ Auto-Stash (เดิน, เก็บของลง stash, เติมของ), การกู้คืนการเทรด และการล็อกอินอัตโนมัติจากล็อบบี้ ปลั๊กอินที่ส่ง input ของตัวเอง (คลิก, ปุ่มคีย์บอร์ด) ควรหยุดนิ่งไว้ตราบที่ค่านี้เป็น `true` ระหว่างการคราฟต์ โฮสต์จะข้ามการสแกน inventory ของปลั๊กอิน (`Inventory.Scan`) ด้วย `HasHostAutomationFlag()` เป็น `false` บนโฮสต์ที่เก่ากว่า desktop 365 ซึ่ง `IsHostAutomationActive()` จะตอบ `false` เสมอ
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first

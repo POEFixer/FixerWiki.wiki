@@ -371,7 +371,7 @@ for (const auto& mod : ctx()->Game.GetAreaMods()) {
 
 ### ホストの自動化ロック (`IsHostAutomationActive`)
 
-`IsHostAutomationActive()`は、ホストの自動化ロックが保持されている間`true`になります: ホストの自動化がゲームの入力を操作しており、その間ホストはプラグインのインベントリスキャン (`Inventory.Scan`) をスキップします。独自の入力 (クリック、キー) を送るプラグインは、これが`true`の間は何もせずに待つべきです。desktop 365より古いホストでは`HasHostAutomationFlag()`が`false`で、`IsHostAutomationActive()`は常に`false`を返します。現在このロックを保持するのは、ホストのクラフト自動化です。
+`IsHostAutomationActive()`は、ホストの自動化がゲームの入力を操作している間`true`になります: クラフト自動化、メモリモードのトレードとManual Buy、Auto-Stashの巡回 (移動、預け入れ、補充)、トレードの復旧、ロビーからの自動ログインが該当します。独自の入力 (クリック、キー) を送るプラグインは、これが`true`の間は何もせずに待つべきです。クラフト中はホストがプラグインのインベントリスキャン (`Inventory.Scan`) もスキップします。desktop 365より古いホストでは`HasHostAutomationFlag()`が`false`で、`IsHostAutomationActive()`は常に`false`を返します。
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // let the host finish first
@@ -688,7 +688,7 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-よく使うID: `1`はバックパック (`MainInventory1`、12x5)、`12`はフラスコベルト、`13`はカーソル上のアイテム (`Cursor1`)、`10002`は開いているギルドスタッシュタブ (予約ID `PSDK_INVENTORY_ID_GUILD_STASH`) です。自分のスタッシュタブは、そのパネルが表示されている間、追加のIDとして現れます。リストは`Scan`の後にしか更新されません: 1〜2フレーム (≥ 60 ms) 後に読み取ってください。また、ホストの自動化ロックが保持されている間 (`ctx()->Game.IsHostAutomationActive()`、§6) はプラグインのスキャンがスキップされることを想定してください。
+よく使うID: `1`はバックパック (`MainInventory1`、12x5)、`12`はフラスコベルト、`13`はカーソル上のアイテム (`Cursor1`)、`10002`は開いているギルドスタッシュタブ (下記) です。自分のスタッシュタブは、そのパネルが表示されている間、追加のIDとして現れます。リストは`Scan`の後にしか更新されません: 1〜2フレーム (≥ 60 ms) 後に読み取ってください。また、ホストのクラフト自動化の実行中 (このとき`ctx()->Game.IsHostAutomationActive()`が`true`になります、§6) はプラグインのスキャンがスキップされることを想定してください。
 
 ### ギルドスタッシュ — 予約ID `10002`
 

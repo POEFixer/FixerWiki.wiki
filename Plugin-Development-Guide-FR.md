@@ -371,7 +371,7 @@ Un modificateur dont la description tient sur deux lignes arrive sous forme de d
 
 ### Verrou d'automatisation de l'hôte (`IsHostAutomationActive`)
 
-`IsHostAutomationActive()` vaut `true` tant que le verrou d'automatisation de l'hôte est tenu : une automatisation de l'hôte pilote alors les entrées du jeu, et l'hôte ignore pendant ce temps les scans d'inventaire des plugins (`Inventory.Scan`). Un plugin qui envoie ses propres entrées (clics, touches) doit attendre sans rien faire tant qu'il vaut `true`. `HasHostAutomationFlag()` vaut `false` sur un hôte antérieur à desktop 365, où `IsHostAutomationActive()` répond toujours `false`. Aujourd'hui, c'est l'automatisation de craft de l'hôte qui tient le verrou.
+`IsHostAutomationActive()` vaut `true` tant que l'automatisation de l'hôte pilote les entrées du jeu : l'automatisation de craft, le trade en mode mémoire et Manual Buy, le trajet Auto-Stash (marche, dépôt, réapprovisionnement), la récupération du trade et la connexion automatique depuis le lobby. Un plugin qui envoie ses propres entrées (clics, touches) doit attendre sans rien faire tant qu'il vaut `true`. Pendant le craft, l'hôte ignore aussi les scans d'inventaire des plugins (`Inventory.Scan`). `HasHostAutomationFlag()` vaut `false` sur un hôte antérieur à desktop 365, où `IsHostAutomationActive()` répond toujours `false`.
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // laisser l'hôte terminer d'abord

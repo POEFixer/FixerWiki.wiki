@@ -480,6 +480,8 @@ When an update is available, POEFixer opens the update window. Press **Update**,
 
 POEFixer offers the ten languages of Path of Exile 2: English, Brazilian Portuguese, Russian, Thai, German, French, Spanish, Japanese, Korean and Traditional Chinese. Choose the program language under **Configuration → Settings → Language & Appearance**. If you used Ukrainian or Simplified Chinese before, POEFixer switched to Russian or Traditional Chinese and told you once.
 
+**Adding another language.** Press the round **+** button beside the language selector, choose the language and what the translation is for (the program or one plugin), then drop your translation file on the form or click to choose it. The file is a JSON file with the same keys as the English one, and the form shows where to find that file. POEFixer checks every text before anything is saved and lists what is missing or wrong. Those texts stay in English, and the language is added to the end of the list. The font is chosen automatically, or you can pick one installed in Windows. Languages written right to left, and scripts with joined letters such as Arabic or Hindi, can be added but do not display correctly.
+
 **Game language** is the language your game runs in. Game text that POEFixer shows, such as buff names, Atlas content, skill and modifier names, uses it. **Automatic** detects it from the game, and the line below shows what was found, for example **Detected: English (from the game's settings file)**. Choose a language yourself only if the detection is wrong. The two languages may differ: POEFixer's menus follow the program language, and game text follows the game language.
 
 <a name="game-data"></a>

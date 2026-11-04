@@ -371,7 +371,7 @@ Ein Modifikator, dessen Beschreibung zwei Zeilen hat, kommt als zwei Einträge m
 
 ### Automatisierungssperre des Hosts (`IsHostAutomationActive`)
 
-`IsHostAutomationActive()` ist `true`, solange die Automatisierungssperre des Hosts gehalten wird: Die Host-Automatisierung steuert gerade die Eingaben des Spiels, und der Host überspringt währenddessen Inventar-Scans von Plugins (`Inventory.Scan`). Ein Plugin, das selbst Eingaben sendet (Klicks, Tasten), sollte stillhalten, solange der Wert `true` ist. `HasHostAutomationFlag()` ist `false` auf einem Host vor desktop 365, wo `IsHostAutomationActive()` immer `false` liefert. Derzeit hält die Crafting-Automatisierung des Hosts die Sperre.
+`IsHostAutomationActive()` ist `true`, solange die Host-Automatisierung die Eingaben des Spiels steuert: die Crafting-Automatisierung, der Handel im Speichermodus und Manual Buy, der Auto-Stash-Durchlauf (Laufen, Ablegen, Auffüllen), die Wiederherstellung des Handels und der automatische Lobby-Login. Ein Plugin, das selbst Eingaben sendet (Klicks, Tasten), sollte stillhalten, solange der Wert `true` ist. Während des Craftings überspringt der Host außerdem Inventar-Scans von Plugins (`Inventory.Scan`). `HasHostAutomationFlag()` ist `false` auf einem Host vor desktop 365, wo `IsHostAutomationActive()` immer `false` liefert.
 
 ```cpp
 if (ctx()->Game.IsHostAutomationActive()) return;   // den Host zuerst fertig werden lassen
@@ -688,7 +688,7 @@ Oder, wenn Sie nur den Item-Vektor ohne das umschließende Struct wollen:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10002` der geöffnete Gildentruhen-Tab (siehe unten). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Automatisierungssperre des Hosts gehalten wird (`ctx()->Game.IsHostAutomationActive()`, §6).
+Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10002` der geöffnete Gildentruhen-Tab (siehe unten). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Crafting-Automatisierung des Hosts läuft (sie setzt `ctx()->Game.IsHostAutomationActive()` auf `true`, §6).
 
 ### Gildentruhe — die reservierte ID `10002`
 
