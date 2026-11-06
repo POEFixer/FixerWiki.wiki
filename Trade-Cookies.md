@@ -13,7 +13,7 @@ Cookies let POEFixer use your trade-site login. Copy them from the same game acc
 | Your setup | What to enter |
 |---|---|
 | **Browser extension** | No copying needed. Sign in to the trade site in your browser. See [Trade Bridge](Trade-Bridge). |
-| **Built-in (tls-client)** | **POESESSID**, under **Configuration → Trade → Trade Cookies**. **Additional cookies** is optional. |
+| **Built-in (tls-client)** | **POESESSID**, under **Trade → Settings → Trade Cookies**. **Additional cookies** is optional. |
 | **Remote TLS agent** | **POESESSID** on the same page. The agent uses only POESESSID. |
 | **TradeNode** | **POESESSID** for that account in the web panel's **Trade** section. See [TradeNode setup](wiki_en#tradenode). |
 
@@ -41,7 +41,7 @@ Leave **Additional cookies** unchecked for normal use: POESESSID is required, an
 A search group can use its own POESESSID, for example one trade account per group. This works with **Built-in (tls-client)** and **Remote TLS agent**, and on TradeNode. The **Browser extension** does not use it: it always uses the session of the browser it runs in.
 
 1. Copy the POESESSID of the account you want for that group, as in [Copy and enter cookies](#copy).
-2. In **Trade Links**, press the group's sliders button (**Group settings**) and paste the value into **POESESSID**. Click outside the field; it saves by itself. The eye button shows the value; the eraser (**Clear**) clears it.
+2. In **Trade → Links**, press the group's sliders button (**Group settings**) and paste the value into **POESESSID**. Click outside the field; it saves by itself. The eye button shows the value; the eraser (**Clear**) clears it.
 3. A key appears in the group's header.
 
 - The group's live searches and listing fetches use its own POESESSID. Purchases always use the common POESESSID from **Trade Cookies**, which stays required.

@@ -12,6 +12,7 @@ Wähle aus, was du tun möchtest. Du musst nicht das ganze Handbuch lesen.
 | Gegenstände finden und kaufen | [Handel](#trade) |
 | Bei geschlossenem Spiel handeln | [Packages](#packages) |
 | Bei ausgeschaltetem PC handeln | [TradeNode](#tradenode) |
+| Währung automatisch handeln | [Währungsmarkt](#currency-exchange) |
 | Karten, Routen und Belohnungen sehen | [Karten und Overlays](#maps) |
 | Fläschchen oder Herstellung einrichten | [Automatisierung](#automation) |
 | Plugins für Beute, Preise und mehr hinzufügen | [Plugins](#plugins) |
@@ -49,7 +50,7 @@ Wähle für den Handel die passende Einrichtung:
 
 ## Handel
 
-Unter **Konfiguration → Handel** gibt es zwei Einstellungen für den Handel:
+Unter **Handel → Einstellungen** gibt es zwei Einstellungen für den Handel:
 
 - **Scanmethode** bestimmt, wie Käufe ausgeführt werden. Wähle **Speicher (User-Mode)** für den Handel mit geöffnetem PoE 2 oder **Pakete (Paket-Snipe)** bei geschlossenem Spiel.
 - **Handelsdatenquelle** stellt die Verbindung zur Handelsseite her. **Browser-Erweiterung** verwendet [Trade Bridge](Trade-Bridge-DE). **Integriert (tls-client)** verwendet [Handels-Cookies](Trade-Cookies-DE).
@@ -62,7 +63,7 @@ Der optionale **Remote-TLS-Agent** verbindet sich über einen separat eingericht
 2. Öffne die offizielle [PoE-2-Handelsseite](https://www.pathofexile.com/trade2/) im Browser. Melde dich mit dem Konto an, mit dem du handeln möchtest.
 3. Wähle die richtige Liga. Lege Gegenstandsfilter und einen Preis fest, den du bezahlen möchtest, und führe die Suche aus.
 4. Kopiere die vollständige Suchadresse aus dem Browser.
-5. Öffne in POEFixer **Handelslinks** und klicke auf **+** oberhalb der Suchen. Füge die Adresse ein, gib der Suche einen eindeutigen Namen und klicke auf **URL verfolgen**.
+5. Öffne in POEFixer **Handel → Links** und klicke auf **+** oberhalb der Suchen. Füge die Adresse ein, gib der Suche einen eindeutigen Namen und klicke auf **URL verfolgen**.
 6. Stelle sicher, dass dein Charakter Währung, genug Gold und Platz für Käufe hat.
 7. Starte die Suche mit ihrer Wiedergabetaste. Prüfe ihren Status und **Handelsprotokolle**.
 
@@ -106,7 +107,7 @@ Solange eine Zeile angehakt ist, kauft die Suche nur Gegenstände mit einem Prei
 
 ### Käufe automatisch einlagern
 
-Öffne die Auto-Stash-Einstellungen unter **Konfiguration → Handel**.
+Öffne die Auto-Stash-Einstellungen unter **Handel → Einstellungen**.
 
 1. Aktiviere **Auto-Stash**.
 2. Wähle unter **Einlagern in** deine eigene Truhe oder die Gildentruhe.
@@ -127,11 +128,31 @@ Beim Handel über das Spielfenster muss die gewählte Truhe in deinem Versteck e
 
 ### Ausgaben begrenzen
 
-Öffne **Konfiguration → Handelslimit**.
+Öffne **Handel → Ausgabelimit**.
 
 Erstelle eine Regel, wähle Währung und Limit und ordne sie den gewünschten Suchen zu. Prüfe vor dem Start den aktuellen Gesamtbetrag der Regel. Setze den Zähler nur zurück, wenn die Zählung neu beginnen soll.
 
 Ein bereits laufender Kauf kann noch abgeschlossen werden, bevor eine Suche an ihrem Limit pausiert. Setze deshalb auch den Preisfilter jeder Suche und plane Spielraum für diesen Kauf ein.
+
+[Zurück zum Inhalt](#contents)
+
+<a name="currency-exchange"></a>
+
+### Handeln auf dem Währungsmarkt
+
+Öffne **Handel → Währungsmarkt**. POEFixer platziert Kauf- und Verkaufsaufträge auf dem Währungsmarkt im Spiel selbst, zwischen Käufen oder eigenständig, holt Erledigtes ab und legt es in die Truhe.
+
+Der Währungsmarkt läuft in Memory und in Packages. In Memory klickt er das echte Marktfenster, darum wartet er, bis der Charakter in einem Versteck steht, das Spiel das aktive Fenster ist und du Maus und Tastatur 10 Sekunden nicht berührt hast, und er weicht jedem Kauf; die Seite sagt, worauf er wartet. Ein Standard-Schlüssel sieht die Seite gesperrt, solange Packages gewählt ist. Der Charakter muss in einem Versteck mit Währungsmarkt-NPC sein.
+
+1. Öffne **Regeln** und drücke **Regel hinzufügen**. Wähle **Verkauf**, **Kauf** oder **Flip**, den Gegenstand, den Gegenwert und die Menge.
+2. Lege den Preis fest: **Fester Preis** oder **Prozent vom Markt**. Ein Flip kauft zuerst und verkauft dann das Erhaltene mit deinem Spread.
+3. Optional: Begrenze die Menge pro Tag und füge unter **Wann** Zeitfenster mit Tagen und Uhrzeiten hinzu. Ein Fenster kann einen eigenen Preis haben.
+4. Die Zeile unter dem Editor zeigt den Auftrag der Regel oder was daran falsch ist. Drücke **Speichern**.
+5. Mit **Zusammen mit dem Handel starten** läuft der Markt, solange der Handel läuft und eine Regel aktiv ist. Drücke **Ohne Handel starten**, um ihn allein laufen zu lassen.
+
+**Optionen** enthält die Marktprüfung (standardmäßig alle 5 Minuten), Goldreserve und Tageslimit, freie Plätze, das Abholen und die Liste der Truhe-Tabs. Aufträge nehmen nie Gold unter deine Reserve oder das Handelsminimum plus 50.000. Ein voller Tab löst eine Benachrichtigung aus, und der nächste übernimmt. Bei wenig Platz holt der Markt in mehreren Gängen ab und lässt geschützte Felder in Ruhe.
+
+**Aufträge** zeigt jeden Auftrag mit Erfüllung und einer Schaltfläche zum Schließen oder Abholen. Beim Schließen verfällt die Goldgebühr. **Zeitplan** zeigt die Woche auf einen Blick, **Verlauf** zeigt die Ereignisse mit den Summen für heute und die Woche. Welche Ereignisse dich benachrichtigen, wählst du unter **Konfiguration → Benachrichtigungen**.
 
 [Zurück zum Inhalt](#contents)
 
@@ -143,13 +164,13 @@ Packages meldet deinen Charakter über POEFixer an. Du kannst das Spiel schließ
 
 ### Anmelden
 
-1. Stoppe aktive Suchen und öffne **Konfiguration → Handel**.
+1. Stoppe aktive Suchen und öffne **Handel → Einstellungen**.
 2. Wähle **Pakete (Paket-Snipe)** als Scanmethode.
 3. Trage **Konto-E-Mail** und **Passwort** ein. Verwende dasselbe Spielkonto wie auf der Handelsseite.
 4. Wähle **Auf diesem Rechner merken**, wenn die Daten für spätere Anmeldungen gespeichert werden sollen.
 5. Klicke auf **Anmelden**. Gib bei Aufforderung den per E-Mail erhaltenen Code ein und klicke auf **Senden**.
 6. Wähle deinen Charakter mit **Spielen**, falls die Charakterliste erscheint.
-7. Warte auf **Charakter online - bereit zum Handeln** und starte dann eine Suche unter **Handelslinks**.
+7. Warte auf **Charakter online - bereit zum Handeln** und starte dann eine Suche unter **Handel → Links**.
 
 Die Verbindung zur Handelsseite wird weiterhin benötigt. Die Anmeldung bei Packages ersetzt weder [Trade Bridge](Trade-Bridge-DE) noch [Handels-Cookies](Trade-Cookies-DE).
 
@@ -162,7 +183,7 @@ Das Konto kann immer nur eine Spielsitzung verwenden. Bevor du es im normalen Sp
 - **Mindestgold** stoppt und trennt Packet Trade, wenn zu wenig Gold vorhanden ist. Fülle das Gold deines Charakters vor der nächsten Anmeldung auf.
 - **Waiting for gold balance** bedeutet, dass POEFixer auf den aktuellen Goldbestand wartet. Warte ab; es bedeutet nicht, dass du kein Gold hast.
 - **Auto-Stash** und das Auffüllen von Währung funktionieren ohne Spielfenster. Richte sie wie [oben beschrieben](#auto-stash) ein.
-- Ist **Auto-Stash** aus, stoppt Packet Trade, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist. Dieser Gegenstand wird nicht gekauft, und dafür wird keine Währung ausgegeben. POEFixer zeigt die Desktopmeldung **Kein Platz für den Gegenstand: Handel gestoppt**; ist das Ereignis **Handel gestoppt** aktiv, melden es auch Discord oder Telegram. Schaffe im Spiel Platz im Inventar (oder schalte **Auto-Stash** ein) und drücke dann **Fortsetzen** unter **Handelslinks**.
+- Ist **Auto-Stash** aus, stoppt Packet Trade, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist. Dieser Gegenstand wird nicht gekauft, und dafür wird keine Währung ausgegeben. POEFixer zeigt die Desktopmeldung **Kein Platz für den Gegenstand: Handel gestoppt**; ist das Ereignis **Handel gestoppt** aktiv, melden es auch Discord oder Telegram. Schaffe im Spiel Platz im Inventar (oder schalte **Auto-Stash** ein) und drücke dann **Fortsetzen** unter **Handel → Links**.
 - Wird das Gebiet eines Verkäufers noch nicht unterstützt, kann der Kauf übersprungen werden. Prüfe das Gegenstandsprotokoll und versuche andere Angebote.
 
 „Online“ bedeutet, dass der Charakter verbunden ist. Ob ein Gegenstand tatsächlich gekauft wurde, zeigt das Kaufprotokoll.
@@ -620,9 +641,9 @@ Wähle die gewünschten Desktopmeldungen. Sind Fernbenachrichtigungen in deiner 
 | Der Handel meldet eine ungültige Sitzung oder verweigerten Zugriff | Melde dich erneut auf der Handelsseite an. Bei Cookies [kopiere neue Werte](Trade-Cookies-DE). |
 | Eine Suche zeigt einen Countdown wegen Anfragelimits | Warte auf das Ende. Wiederholtes Neuverbinden hebt das Limit nicht auf. |
 | Es werden keine Gegenstände gekauft | Prüfe Liga, Preis- und Währungsfilter, Charakterbereitschaft, Währung, Gold, Inventarplatz und Trade Logs. |
-| Packages fragt nach Code oder Charakter | Bearbeite die Abfrage unter Configuration → Trade. |
+| Packages fragt nach Code oder Charakter | Bearbeite die Abfrage unter Handel → Einstellungen. |
 | Packages stoppt wegen wenig Gold | Fülle das Gold deines Charakters auf und melde dich erneut an. |
-| Kein Platz für den Gegenstand: Handel gestoppt | Schaffe im Spiel Platz im Inventar (oder schalte Auto-Stash ein) und drücke dann **Fortsetzen** unter **Handelslinks**. |
+| Kein Platz für den Gegenstand: Handel gestoppt | Schaffe im Spiel Platz im Inventar (oder schalte Auto-Stash ein) und drücke dann **Fortsetzen** unter **Handel → Links**. |
 | Auto-Stash stoppt | Prüfe Zielfachnamen, freien Platz, geschützte Felder und den Zugang zur gewählten Truhe. |
 | Preise wirken falsch | Prüfe Liga und geladene Quelle unter [Preise](#prices) sowie, ob der Wert pro Gegenstand oder für den ganzen Stapel gilt. |
 

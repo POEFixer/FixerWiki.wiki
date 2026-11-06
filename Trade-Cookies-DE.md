@@ -14,7 +14,7 @@ Mit Cookies kann POEFixer deine Anmeldung auf der Handelsseite verwenden. Kopier
 | Deine Einrichtung | Was du eingibst |
 |---|---|
 | **Browser-Erweiterung** | Kein Kopieren nötig. Melde dich im Browser auf der Handelsseite an. Siehe [Trade Bridge](Trade-Bridge-DE). |
-| **Integriert (tls-client)** | **POESESSID** unter **Konfiguration → Handel → Trade-Cookies**. **Zusätzliche Cookies** ist optional. |
+| **Integriert (tls-client)** | **POESESSID** unter **Handel → Einstellungen → Trade-Cookies**. **Zusätzliche Cookies** ist optional. |
 | **Remote-TLS-Agent** | **POESESSID** auf derselben Seite. Der Agent verwendet nur POESESSID. |
 | **TradeNode** | **POESESSID** für dieses Konto im Bereich **Trade** des Webpanels. Siehe [TradeNode einrichten](wiki_de#tradenode). |
 
@@ -44,7 +44,7 @@ Lass **Zusätzliche Cookies** normalerweise ausgeschaltet: POESESSID ist erforde
 Eine Suchgruppe kann ihre eigene POESESSID verwenden, zum Beispiel ein eigenes Handelskonto pro Gruppe. Das funktioniert mit **Integriert (tls-client)** und **Remote-TLS-Agent** sowie bei TradeNode. Die **Browser-Erweiterung** verwendet sie nicht: Sie arbeitet immer mit der Sitzung des Browsers, in dem sie läuft.
 
 1. Kopiere die POESESSID des Kontos, das diese Gruppe verwenden soll, wie unter [Cookies kopieren und eingeben](#copy) beschrieben.
-2. Klicke in **Handelslinks** auf die Schieberegler-Schaltfläche der Gruppe (**Gruppeneinstellungen**) und füge den Wert in **POESESSID** ein. Klicke außerhalb des Felds; der Wert wird von selbst gespeichert. Das Augensymbol zeigt den Wert, der Radiergummi (**Leeren**) löscht ihn.
+2. Klicke in **Handel → Links** auf die Schieberegler-Schaltfläche der Gruppe (**Gruppeneinstellungen**) und füge den Wert in **POESESSID** ein. Klicke außerhalb des Felds; der Wert wird von selbst gespeichert. Das Augensymbol zeigt den Wert, der Radiergummi (**Leeren**) löscht ihn.
 3. In der Kopfzeile der Gruppe erscheint ein Schlüssel.
 
 - Live-Suchen und Angebotsabrufe der Gruppe verwenden ihre eigene POESESSID. Käufe verwenden immer die gemeinsame POESESSID aus **Trade-Cookies**, die deshalb weiterhin nötig ist.

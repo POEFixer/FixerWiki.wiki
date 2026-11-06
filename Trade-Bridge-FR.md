@@ -21,7 +21,7 @@ Choisissez les instructions pour votre navigateur. L’extension est fournie ave
 
 ### Chrome ou Edge
 
-1. Dans POEFixer, ouvrez **Paramètres → Échange** et choisissez **Extension de navigateur** sous **Source des données de trade**.
+1. Dans POEFixer, ouvrez **Échange → Paramètres** et choisissez **Extension de navigateur** sous **Source des données de trade**.
 2. Cliquez sur **Installation assistée…**. Les deux dossiers d’extension sont préparés et ce guide s’ouvre.
 3. Dans le message de réussite, sous **Chrome / Edge**, cliquez sur **Copy** à côté du chemin affiché. Utilisez ce dossier pour Chrome ou Edge.
 4. Ouvrez `chrome://extensions` dans Chrome ou `edge://extensions` dans Edge.
@@ -40,7 +40,7 @@ Décompressez `Resources\extension\poefixer-extension-firefox.zip` depuis votre 
 
 Pour une installation manuelle,
 
-1. Dans POEFixer, ouvrez **Paramètres → Échange** et choisissez **Extension de navigateur** sous **Source des données de trade**.
+1. Dans POEFixer, ouvrez **Échange → Paramètres** et choisissez **Extension de navigateur** sous **Source des données de trade**.
 2. Cliquez sur **Installation assistée…**. Les deux dossiers d’extension sont préparés et ce guide s’ouvre.
 3. Dans le message de réussite, sous **Firefox**, cliquez sur **Copy** à côté du chemin affiché.
 4. Ouvrez `about:debugging#/runtime/this-firefox` dans Firefox.
@@ -55,7 +55,7 @@ Après une mise à jour de POEFixer, cliquez de nouveau sur **Installation assis
 
 ## Se connecter à POEFixer
 
-1. Gardez **Paramètres → Échange → Source des données de trade** sur **Extension de navigateur**.
+1. Gardez **Échange → Paramètres → Source des données de trade** sur **Extension de navigateur**.
 2. Notez le **Port**. La valeur par défaut est **47362**. Si la passerelle est arrêtée, cliquez sur **Démarrer le pont**.
 3. Ouvrez la fenêtre de l’extension dans le navigateur. Entrez le même **Port** et cliquez sur **Save**.
 4. Vérifiez qu’elle indique **Host: connected**.
@@ -69,7 +69,7 @@ Avec **Memory**, laissez le jeu ouvert. Avec [Packages](wiki_fr#packages), conne
 ## Trouver et acheter des objets
 
 1. Créez une recherche sur le site officiel pour le bon jeu et la bonne ligue. Fixez un prix que vous acceptez de payer, puis copiez l’URL de recherche.
-2. Ouvrez **Liens Commerce** dans POEFixer et cliquez sur **+** au-dessus des recherches. Collez l’adresse, entrez un nom et cliquez sur **Suivre URL**.
+2. Ouvrez **Échange → Liens** dans POEFixer et cliquez sur **+** au-dessus des recherches. Collez l’adresse, entrez un nom et cliquez sur **Suivre URL**.
 3. Vérifiez les filtres de monnaies de la recherche et vos [limites de dépenses](wiki_fr#spend-limit).
 4. Cliquez sur **Play** pour commencer à acheter les nouvelles annonces correspondantes. Cliquez sur **Stop** pour arrêter cette recherche.
 
@@ -80,7 +80,7 @@ Si le site de commerce affiche une vérification du navigateur dans l’un de ce
 Pour acheter des annonces existantes, arrêtez les recherches en direct et cliquez sur le **panier** de la recherche. Choisissez un nombre d’objets ou **Acheter TOUT ce qui est listé**. Manual Buy et les recherches en direct ne peuvent pas fonctionner ensemble. Consultez les résultats dans **Journaux d'échange**.
 
 <a id="packages-multi-item-seller-batches"></a>
-Réglez les options d’achat dans **Paramètres → Échange**. Les mêmes réglages [Auto-Stash](wiki_fr#auto-stash) s’appliquent. En mode Packages, plusieurs objets correspondants d’un même vendeur peuvent être achetés en une visite. Vérifiez tout résultat **Unknown** avant de tenter de racheter cet objet.
+Réglez les options d’achat dans **Échange → Paramètres**. Les mêmes réglages [Auto-Stash](wiki_fr#auto-stash) s’appliquent. En mode Packages, plusieurs objets correspondants d’un même vendeur peuvent être achetés en une visite. Vérifiez tout résultat **Unknown** avant de tenter de racheter cet objet.
 
 <a id="remote-agent"></a>
 
@@ -88,7 +88,7 @@ Réglez les options d’achat dans **Paramètres → Échange**. Les mêmes rég
 
 C’est une source de données distincte pour les utilisateurs disposant de leur propre hôte Linux. POEFixer doit rester ouvert sur votre PC. Pour commercer avec le PC éteint, consultez [TradeNode](wiki_fr#tradenode).
 
-1. Choisissez **Agent TLS distant** dans **Paramètres → Échange**. Suivez les instructions d’installation affichées sur votre hôte Linux.
+1. Choisissez **Agent TLS distant** dans **Échange → Paramètres**. Suivez les instructions d’installation affichées sur votre hôte Linux.
 2. Sous **Agents TLS distants**, entrez l’hôte dans **Adresse de l'agent**. Utilisez `host` ou `host:port` ; le port par défaut est **47362**. Il doit être accessible à travers les pare-feu de l’hôte et de l’hébergeur.
 3. Cliquez sur **Générer**, copiez le **Code d'appairage** et collez ce code complet dans la demande d’association de l’installateur.
 4. Entrez votre **POESESSID** sous **Cookies de Trade** sur la même page. Consultez les [cookies de commerce](Trade-Cookies-FR).

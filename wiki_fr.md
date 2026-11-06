@@ -12,6 +12,7 @@ Choisissez ce que vous voulez faire. Vous n’avez pas besoin de lire tout le gu
 | Trouver et acheter des objets | [Commerce](#trade) |
 | Commercer avec le jeu fermé | [Packages](#packages) |
 | Commercer avec mon ordinateur éteint | [TradeNode](#tradenode) |
+| Échanger des monnaies automatiquement | [Marché d'échange](#currency-exchange) |
 | Voir les cartes, itinéraires et récompenses | [Cartes et affichages](#maps) |
 | Configurer les flacons ou la fabrication | [Automatisation](#automation) |
 | Ajouter des plugins pour le butin, les prix et plus | [Plugins](#plugins) |
@@ -49,7 +50,7 @@ Avant de lancer des achats automatiques, ouvrez **Raccourcis** et attribuez une 
 
 ## Commerce
 
-Deux réglages de commerce se trouvent dans **Paramètres → Échange** :
+Deux réglages de commerce se trouvent dans **Échange → Paramètres** :
 
 - **Méthode de scan** détermine comment les achats sont effectués. Choisissez **Mémoire (Mode Utilisateur)** pour commercer avec PoE 2 ouvert, ou **Paquets (Snipe par paquets)** avec le jeu fermé.
 - **Source des données de trade** établit la connexion au site de commerce. **Extension de navigateur** utilise [Trade Bridge](Trade-Bridge-FR). **Intégré (tls-client)** utilise les [cookies de commerce](Trade-Cookies-FR).
@@ -62,7 +63,7 @@ L’option **Agent TLS distant** se connecte au site par un agent configuré sé
 2. Ouvrez le [site de commerce officiel de PoE 2](https://www.pathofexile.com/trade2/) dans votre navigateur. Connectez-vous au compte avec lequel vous allez commercer.
 3. Sélectionnez la bonne ligue. Définissez les filtres d’objets et un prix que vous acceptez de payer, puis lancez la recherche.
 4. Copiez l’adresse complète de la recherche depuis le navigateur.
-5. Dans POEFixer, ouvrez **Liens Commerce** et cliquez sur **+** au-dessus des recherches. Collez l’adresse, donnez un nom clair à la recherche et cliquez sur **Suivre URL**.
+5. Dans POEFixer, ouvrez **Échange → Liens** et cliquez sur **+** au-dessus des recherches. Collez l’adresse, donnez un nom clair à la recherche et cliquez sur **Suivre URL**.
 6. Vérifiez que votre personnage possède des monnaies, assez d’or et de la place pour les achats.
 7. Lancez cette recherche avec son bouton de lecture. Vérifiez son état et **Journaux d'échange**.
 
@@ -106,7 +107,7 @@ Tant qu’une ligne est cochée, la recherche n’achète que les objets dont le
 
 ### Ranger automatiquement les achats
 
-Ouvrez les réglages Auto-Stash dans **Paramètres → Échange**.
+Ouvrez les réglages Auto-Stash dans **Échange → Paramètres**.
 
 1. Activez **Auto-Stash**.
 2. Dans **Déposer dans**, choisissez votre réserve personnelle ou celle de guilde.
@@ -127,11 +128,31 @@ Pour le commerce par la fenêtre du jeu, gardez la réserve choisie accessible d
 
 ### Limiter les dépenses
 
-Ouvrez **Paramètres → Limite de dépenses**.
+Ouvrez **Échange → Limite de dépenses**.
 
 Créez une règle, choisissez la monnaie et la limite, puis appliquez-la aux recherches concernées. Vérifiez le total actuel de la règle avant de démarrer. Ne réinitialisez le compteur que si vous voulez recommencer à compter.
 
 Un achat déjà en cours peut se terminer avant qu’une recherche se mette en pause à sa limite. Définissez aussi le filtre de prix de chaque recherche et prévoyez une marge pour cet achat.
+
+[Retour au sommaire](#contents)
+
+<a name="currency-exchange"></a>
+
+### Commercer au marché d'échange
+
+Ouvrez **Échange → Marché d'échange**. POEFixer place seul des ordres d'achat et de vente au marché d'échange du jeu, entre deux achats ou de façon autonome, récupère ce qui est terminé et le range au coffre.
+
+Le marché d'échange fonctionne en Memory et en Packages. En Memory il clique dans la vraie fenêtre du marché : il attend donc que le personnage soit dans un repaire, que le jeu soit la fenêtre active et que vous n'ayez pas touché la souris ni le clavier depuis 10 secondes, et il s'efface devant tout achat ; la page indique ce qu'il attend. Une clé Standard voit la page verrouillée quand Packages est choisi. Le personnage doit être dans un repaire avec un PNJ d'échange.
+
+1. Ouvrez **Règles** et appuyez sur **Ajouter une règle**. Choisissez **Vente**, **Achat** ou **Revente**, l'objet, sa contrepartie et la quantité.
+2. Fixez le prix : **Prix exact** ou **Pourcentage du marché**. Une revente achète d'abord, puis vend ce qu'elle a reçu avec l'écart choisi.
+3. Facultatif : limitez la quantité par jour et, sous **Quand**, ajoutez des plages horaires avec leurs jours et heures. Une plage peut avoir son propre prix.
+4. La ligne sous l'éditeur montre l'ordre que la règle placera, ou ce qui ne va pas. Appuyez sur **Enregistrer**.
+5. Avec **Démarrer avec le commerce**, le marché tourne quand le commerce tourne, tant qu’une règle est active. Appuyez sur **Démarrer sans commerce** pour le lancer seul.
+
+**Options** regroupe la vérification du marché (toutes les 5 minutes par défaut), la réserve d'or et la limite quotidienne, les emplacements gardés libres, la récupération et la liste des onglets de coffre. Les ordres ne font jamais passer l'or sous votre réserve ni sous le minimum de commerce plus 50 000. Un onglet plein déclenche une notification et le suivant prend le relais. Avec peu de place, le marché récupère en plusieurs passages et ne touche pas aux cases protégées.
+
+**Ordres** montre chaque ordre avec son exécution et un bouton Fermer ou Récupérer. Fermer perd les frais en or. **Planning** montre la semaine d'un coup d'œil et **Historique** montre les événements avec les totaux du jour et de la semaine. Pour choisir quels événements vous notifient, ouvrez **Paramètres → Notifications**.
 
 [Retour au sommaire](#contents)
 
@@ -143,13 +164,13 @@ Packages connecte votre personnage depuis POEFixer. Vous pouvez fermer le jeu, m
 
 ### Se connecter
 
-1. Arrêtez les recherches actives et ouvrez **Paramètres → Échange**.
+1. Arrêtez les recherches actives et ouvrez **Échange → Paramètres**.
 2. Sélectionnez **Paquets (Snipe par paquets)** comme méthode de scan.
 3. Renseignez **E-mail du compte** et **Mot de passe**. Utilisez le même compte de jeu que sur le site de commerce.
 4. Choisissez **Se souvenir sur cet ordinateur** si vous souhaitez conserver les identifiants pour plus tard.
 5. Cliquez sur **Se connecter**. Si demandé, saisissez le code reçu par e-mail et cliquez sur **Valider**.
 6. Choisissez votre personnage avec **Jouer** si la liste apparaît.
-7. Attendez **personnage en ligne - prêt à échanger**, puis lancez une recherche dans **Liens Commerce**.
+7. Attendez **personnage en ligne - prêt à échanger**, puis lancez une recherche dans **Échange → Liens**.
 
 La connexion au site de commerce reste nécessaire. Se connecter à Packages ne remplace ni [Trade Bridge](Trade-Bridge-FR) ni les [cookies de commerce](Trade-Cookies-FR).
 
@@ -162,7 +183,7 @@ Une seule session de jeu peut utiliser le compte à la fois. Avant de jouer avec
 - **Or minimum** arrête et déconnecte Packet Trade quand l’or est insuffisant. Récupérez de l’or avec le personnage avant de vous reconnecter.
 - **Waiting for gold balance** signifie que POEFixer attend le solde actuel. Patientez ; cela ne veut pas dire que vous n’avez plus d’or.
 - **Auto-Stash** et le réapprovisionnement en monnaies fonctionnent sans fenêtre de jeu. Configurez-les comme indiqué [plus haut](#auto-stash).
-- Si **Auto-Stash** est désactivé, Packet Trade s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat. Cet objet n’est pas acheté et aucune monnaie n’est dépensée pour lui. POEFixer affiche la notification **Pas de place pour l'objet : trade arrêté** ; si l’événement **Échange arrêté** est activé, Discord ou Telegram vous préviennent aussi. Libérez de la place dans l’inventaire en jeu (ou activez **Auto-Stash**), puis cliquez sur **Reprendre** dans **Liens Commerce**.
+- Si **Auto-Stash** est désactivé, Packet Trade s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat. Cet objet n’est pas acheté et aucune monnaie n’est dépensée pour lui. POEFixer affiche la notification **Pas de place pour l'objet : trade arrêté** ; si l’événement **Échange arrêté** est activé, Discord ou Telegram vous préviennent aussi. Libérez de la place dans l’inventaire en jeu (ou activez **Auto-Stash**), puis cliquez sur **Reprendre** dans **Échange → Liens**.
 - Si la zone d’un vendeur n’est pas encore prise en charge, l’achat peut être ignoré. Consultez le journal de l’objet et essayez d’autres annonces.
 
 L’état en ligne indique que le personnage est connecté. Le journal d’achat indique si l’objet a réellement été acheté.
@@ -620,9 +641,9 @@ Choisissez vos alertes sur le bureau. Si votre licence permet les notifications 
 | Le commerce signale une session invalide ou un accès refusé | Reconnectez-vous au site. Si vous utilisez des cookies, [copiez des valeurs récentes](Trade-Cookies-FR). |
 | Une recherche affiche un compte à rebours de limitation | Attendez la fin. Des reconnexions répétées ne suppriment pas la limite. |
 | Aucun objet n’est acheté | Vérifiez ligue, filtres de prix et de monnaies, disponibilité du personnage, monnaies, or, place dans l’inventaire et Trade Logs. |
-| Packages demande un code ou un personnage | Répondez dans Configuration → Trade. |
+| Packages demande un code ou un personnage | Répondez dans Échange → Paramètres. |
 | Packages s’arrête faute d’or | Récupérez de l’or avec le personnage, puis reconnectez-vous. |
-| Pas de place pour l'objet : trade arrêté | Libérez de la place dans l’inventaire en jeu (ou activez Auto-Stash), puis cliquez sur **Reprendre** dans **Liens Commerce**. |
+| Pas de place pour l'objet : trade arrêté | Libérez de la place dans l’inventaire en jeu (ou activez Auto-Stash), puis cliquez sur **Reprendre** dans **Échange → Liens**. |
 | Auto-Stash s’arrête | Vérifiez les noms des onglets de destination, la place libre, les cases protégées et l’accès à la réserve choisie. |
 | Les prix semblent incorrects | Vérifiez la ligue et la source chargée dans [Prix](#prices), et si la valeur concerne un objet ou toute la pile. |
 

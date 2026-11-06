@@ -21,7 +21,7 @@ Elige las instrucciones de tu navegador. La extensión viene incluida con POEFix
 
 ### Chrome o Edge
 
-1. En POEFixer, abre **Configuración → Comercio** y elige **Extensión del navegador** en **Fuente de datos de comercio**.
+1. En POEFixer, abre **Comercio → Configuración** y elige **Extensión del navegador** en **Fuente de datos de comercio**.
 2. Pulsa **Instalación asistida…**. Prepara las dos carpetas de extensiones y abre esta guía.
 3. En el mensaje de éxito, en **Chrome / Edge**, pulsa **Copy** junto a la ruta mostrada. Usa esa carpeta para Chrome o Edge.
 4. Abre `chrome://extensions` en Chrome o `edge://extensions` en Edge.
@@ -40,7 +40,7 @@ Descomprime `Resources\extension\poefixer-extension-firefox.zip` desde tu carpet
 
 Para instalarla manualmente,
 
-1. En POEFixer, abre **Configuración → Comercio** y elige **Extensión del navegador** en **Fuente de datos de comercio**.
+1. En POEFixer, abre **Comercio → Configuración** y elige **Extensión del navegador** en **Fuente de datos de comercio**.
 2. Pulsa **Instalación asistida…**. Prepara las dos carpetas de extensiones y abre esta guía.
 3. En el mensaje de éxito, en **Firefox**, pulsa **Copy** junto a la ruta mostrada.
 4. Abre `about:debugging#/runtime/this-firefox` en Firefox.
@@ -55,7 +55,7 @@ Después de actualizar POEFixer, pulsa de nuevo **Instalación asistida…**, co
 
 ## Conectar con POEFixer
 
-1. Mantén **Configuración → Comercio → Fuente de datos de comercio** en **Extensión del navegador**.
+1. Mantén **Comercio → Configuración → Fuente de datos de comercio** en **Extensión del navegador**.
 2. Anota el **Port**. El predeterminado es **47362**. Si el puente está detenido, pulsa **Iniciar puente**.
 3. Abre la ventana emergente de la extensión en el navegador. Introduce el mismo **Port** y pulsa **Save**.
 4. Comprueba que indique **Host: connected**.
@@ -69,7 +69,7 @@ Con **Memory**, deja el juego abierto. Con [Packages](wiki_es#packages), inicia 
 ## Buscar y comprar objetos
 
 1. Crea una búsqueda en la web oficial para el juego y la liga correctos. Define un precio que estés dispuesto a pagar y copia la URL de búsqueda.
-2. Abre **Enlaces de Comercio** en POEFixer y pulsa **+** encima de las búsquedas. Pega la dirección, introduce un nombre y pulsa **Rastrear URL**.
+2. Abre **Comercio → Enlaces** en POEFixer y pulsa **+** encima de las búsquedas. Pega la dirección, introduce un nombre y pulsa **Rastrear URL**.
 3. Comprueba los filtros de monedas de la búsqueda y tus [límites de gasto](wiki_es#spend-limit).
 4. Pulsa **Play** para empezar a comprar anuncios nuevos que coincidan. Pulsa **Stop** para detener esa búsqueda.
 
@@ -80,7 +80,7 @@ Si la web de comercio muestra una comprobación del navegador en una de esas pes
 Para comprar anuncios existentes, detén las búsquedas en directo y pulsa el **carrito** de la búsqueda. Elige una cantidad de objetos o **Comprar TODO lo Listado**. Manual Buy y las búsquedas en directo no pueden funcionar a la vez. Revisa los resultados en **Registros de comercio**.
 
 <a id="packages-multi-item-seller-batches"></a>
-Configura las opciones de compra en **Configuración → Comercio**. Se aplican los mismos ajustes de [Auto-Stash](wiki_es#auto-stash). En Packages se pueden comprar varios objetos coincidentes de un mismo vendedor en una visita. Comprueba cualquier resultado **Unknown** antes de intentar comprar ese objeto otra vez.
+Configura las opciones de compra en **Comercio → Configuración**. Se aplican los mismos ajustes de [Auto-Stash](wiki_es#auto-stash). En Packages se pueden comprar varios objetos coincidentes de un mismo vendedor en una visita. Comprueba cualquier resultado **Unknown** antes de intentar comprar ese objeto otra vez.
 
 <a id="remote-agent"></a>
 
@@ -88,7 +88,7 @@ Configura las opciones de compra en **Configuración → Comercio**. Se aplican 
 
 Es una fuente de datos aparte para usuarios con su propio host Linux. POEFixer debe seguir abierto en tu PC. Para comerciar con el PC apagado, consulta [TradeNode](wiki_es#tradenode).
 
-1. Elige **Agente TLS remoto** en **Configuración → Comercio**. Sigue las instrucciones del instalador que aparecen allí en tu host Linux.
+1. Elige **Agente TLS remoto** en **Comercio → Configuración**. Sigue las instrucciones del instalador que aparecen allí en tu host Linux.
 2. En **Agentes TLS remotos**, introduce el host en **Dirección del agente**. Usa `host` o `host:port`; el puerto predeterminado es **47362**. Debe ser accesible a través de los cortafuegos del host y del proveedor.
 3. Pulsa **Generar**, copia el **Código de emparejamiento** y pega el código completo en la solicitud de vinculación del instalador.
 4. Introduce tu **POESESSID** en **Cookies de Trade** en la misma página. Consulta [Cookies de comercio](Trade-Cookies-ES).

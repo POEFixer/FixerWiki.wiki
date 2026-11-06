@@ -13,7 +13,7 @@ Os cookies permitem que o POEFixer use seu login no site de comércio. Copie-os 
 | Sua opção | O que inserir |
 |---|---|
 | **Extensão do navegador** | Não precisa copiar. Entre no site de comércio pelo navegador. Veja [Trade Bridge](Trade-Bridge-PT). |
-| **Integrado (tls-client)** | **POESESSID**, em **Configuração → Comércio → Cookies de Trade**. **Cookies adicionais** é opcional. |
+| **Integrado (tls-client)** | **POESESSID**, em **Comércio → Configurações → Cookies de Trade**. **Cookies adicionais** é opcional. |
 | **Agente TLS remoto** | **POESESSID** na mesma página. O agente usa apenas POESESSID. |
 | **TradeNode** | **POESESSID** dessa conta na seção **Trade** do painel web. Veja [a configuração do TradeNode](wiki_pt#tradenode). |
 
@@ -41,7 +41,7 @@ Para o uso normal, deixe **Cookies adicionais** desmarcado: POESESSID é obrigat
 Um grupo de buscas pode usar um POESESSID próprio, por exemplo uma conta de comércio por grupo. Isso funciona com **Integrado (tls-client)** e **Agente TLS remoto** e no TradeNode. A **Extensão do navegador** não o usa: ela sempre usa a sessão do navegador em que roda.
 
 1. Copie o POESESSID da conta que você quer para esse grupo, como em [Copie e insira os cookies](#copy).
-2. Em **Links de Comércio**, clique no botão de controles deslizantes do grupo (**Configurações do grupo**) e cole o valor em **POESESSID**. Clique fora do campo; ele é salvo sozinho. O botão de olho mostra o valor e a borracha (**Limpar**) o apaga.
+2. Em **Comércio → Links**, clique no botão de controles deslizantes do grupo (**Configurações do grupo**) e cole o valor em **POESESSID**. Clique fora do campo; ele é salvo sozinho. O botão de olho mostra o valor e a borracha (**Limpar**) o apaga.
 3. Uma chave aparece no cabeçalho do grupo.
 
 - As buscas ao vivo e o carregamento de anúncios do grupo usam o POESESSID próprio dele. As compras sempre usam o POESESSID comum de **Cookies de Trade**, que continua obrigatório.

@@ -19,7 +19,7 @@ Choose the instructions for your browser. The extension is included with POEFixe
 <a id="chrome-edge"></a>
 ### Chrome or Edge
 
-1. In POEFixer, open **Configuration → Trade** and choose **Browser extension** under **Trade data source**.
+1. In POEFixer, open **Trade → Settings** and choose **Browser extension** under **Trade data source**.
 2. Click **Assisted install…**. It prepares both extension folders and opens this guide.
 3. In the success message, under **Chrome / Edge**, click **Copy** next to the displayed folder path. Use that folder for Chrome or Edge.
 4. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
@@ -35,7 +35,7 @@ After a POEFixer update, click **Assisted install…** again to stage fresh fold
 
 For manual installation, unzip `Resources\extension\poefixer-extension-firefox.zip` from your POEFixer folder.
 
-1. In POEFixer, open **Configuration → Trade** and choose **Browser extension** under **Trade data source**.
+1. In POEFixer, open **Trade → Settings** and choose **Browser extension** under **Trade data source**.
 2. Click **Assisted install…**. It prepares both extension folders and opens this guide.
 3. In the success message, under **Firefox**, click **Copy** next to the displayed folder path.
 4. Open `about:debugging#/runtime/this-firefox` in Firefox.
@@ -49,7 +49,7 @@ After a POEFixer update, click **Assisted install…** again, copy the new **Fir
 <a id="connect"></a>
 ## Connect to POEFixer
 
-1. Keep **Configuration → Trade → Trade data source** set to **Browser extension**.
+1. Keep **Trade → Settings → Trade data source** set to **Browser extension**.
 2. Note the **Port**. The default is **47362**. If the bridge is stopped, click **Start bridge**.
 3. Open the extension popup in your browser. Enter the same **Port** and click **Save**.
 4. Check that the popup says **Host: connected**.
@@ -62,7 +62,7 @@ For **Memory**, keep the game running. For [Packages](wiki_en#packages), sign in
 ## Find and buy items
 
 1. Create a search on the official trade site for the correct game and league. Set a price you are willing to pay, then copy the search URL.
-2. Open **Trade Links** in POEFixer and click **+** above the searches. Paste the address, enter a name and press **Track URL**.
+2. Open **Trade → Links** in POEFixer and click **+** above the searches. Paste the address, enter a name and press **Track URL**.
 3. Check the link's currency filters and your [spend limits](wiki_en#spend-limit).
 4. Press the link's **Play** button to start buying matching new listings. Press **Stop** to stop that search.
 
@@ -73,14 +73,14 @@ If the trade site shows a browser check in one of those pinned tabs, POEFixer se
 To buy existing listings, stop live searches and click the link's **shopping cart**. Choose an item count or **Buy ALL Listed**. Manual Buy and live searches cannot run together. Review the results in **Trade Logs**.
 
 <a id="packages-multi-item-seller-batches"></a>
-Keep buying options in **Configuration → Trade**. The same [Auto-Stash](wiki_en#auto-stash) settings apply. In Packages mode, several matching items from one seller may be bought during one visit. Check any **Unknown** result before trying to buy that item again.
+Keep buying options in **Trade → Settings**. The same [Auto-Stash](wiki_en#auto-stash) settings apply. In Packages mode, several matching items from one seller may be bought during one visit. Check any **Unknown** result before trying to buy that item again.
 
 <a id="remote-agent"></a>
 ## Optional: Remote TLS agent
 
 This is a separate data source for users with their own Linux host. POEFixer must remain running on your PC. For trading while your PC is off, see [TradeNode](wiki_en#tradenode).
 
-1. Choose **Remote TLS agent** in **Configuration → Trade**. Follow the installer instructions displayed there on your Linux host.
+1. Choose **Remote TLS agent** in **Trade → Settings**. Follow the installer instructions displayed there on your Linux host.
 2. Under **Remote TLS agents**, enter the host in **Agent address**. Use `host` or `host:port`; the default port is **47362**. That port must be reachable through the host and hosting provider's firewalls.
 3. Press **Generate**, copy the **Pairing code**, and paste that complete code into the installer's pairing prompt.
 4. Enter your **POESESSID** under **Trade Cookies** on the same page. See [Trade Cookies](Trade-Cookies).

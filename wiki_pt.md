@@ -12,6 +12,7 @@ Escolha o que você quer fazer. Não é preciso ler o guia inteiro.
 | Encontrar e comprar itens | [Comércio](#trade) |
 | Negociar com o jogo fechado | [Packages](#packages) |
 | Negociar com o computador desligado | [TradeNode](#tradenode) |
+| Negociar moedas automaticamente | [Casa de Câmbio](#currency-exchange) |
 | Ver mapas, rotas e recompensas | [Mapas e sobreposições](#maps) |
 | Configurar frascos ou criação de itens | [Automação](#automation) |
 | Adicionar plugins para saque, preços e mais | [Plugins](#plugins) |
@@ -49,7 +50,7 @@ Antes de iniciar compras automáticas, abra **Atalhos** e atribua uma tecla para
 
 ## Comércio
 
-Há duas configurações de comércio em **Configuração → Comércio**:
+Há duas configurações de comércio em **Comércio → Configurações**:
 
 - **Método de Escaneamento** define como as compras são feitas. Escolha **Memória (Modo Usuário)** para negociar com o PoE 2 aberto, ou **Pacotes (Snipe por pacotes)** para negociar com o jogo fechado.
 - **Fonte de dados do trade** conecta ao site de comércio. **Extensão do navegador** usa o [Trade Bridge](Trade-Bridge-PT). **Integrado (tls-client)** usa [cookies de comércio](Trade-Cookies-PT).
@@ -62,7 +63,7 @@ O **Agente TLS remoto** é opcional e acessa o site por um agente configurado se
 2. Abra o [site oficial de comércio do PoE 2](https://www.pathofexile.com/trade2/) no navegador. Entre na conta que usará para negociar.
 3. Escolha a liga correta. Defina os filtros do item e o preço que aceita pagar, depois faça a busca.
 4. Copie o endereço completo da busca no navegador.
-5. No POEFixer, abra **Links de Comércio** e clique em **+** acima das buscas. Cole o endereço, dê um nome claro à busca e pressione **Rastrear URL**.
+5. No POEFixer, abra **Comércio → Links** e clique em **+** acima das buscas. Cole o endereço, dê um nome claro à busca e pressione **Rastrear URL**.
 6. Confira se o personagem tem moedas, ouro suficiente e espaço para as compras.
 7. Inicie a busca pelo botão de reprodução. Confira o estado dela e os **Registros de comércio**.
 
@@ -106,7 +107,7 @@ Enquanto alguma linha estiver marcada, a busca só compra itens com preço em um
 
 ### Guarde as compras automaticamente
 
-Abra as configurações de Auto-Stash em **Configuração → Comércio**.
+Abra as configurações de Auto-Stash em **Comércio → Configurações**.
 
 1. Ative **Auto-Stash**.
 2. Em **Armazenar em**, escolha seu baú ou o baú da guilda.
@@ -127,11 +128,31 @@ Ao negociar pela janela do jogo, deixe o baú escolhido acessível no seu refúg
 
 ### Limite os gastos
 
-Abra **Configuração → Limite de gastos**.
+Abra **Comércio → Limite de gastos**.
 
 Crie uma regra, escolha a moeda e o limite e aplique-a às buscas desejadas. Confira o total atual da regra antes de começar. Use a opção de zerar somente quando quiser reiniciar a contagem.
 
 Uma compra já em andamento pode terminar antes de a busca pausar pelo limite. Defina também o filtro de preço de cada busca e deixe uma margem para essa compra.
+
+[Voltar ao índice](#contents)
+
+<a name="currency-exchange"></a>
+
+### Negociar na Casa de Câmbio
+
+Abra **Comércio → Casa de Câmbio**. O POEFixer coloca ordens de compra e venda na Casa de Câmbio do jogo sozinho, entre as compras ou por conta própria, coleta o que terminou e guarda no baú.
+
+A Casa de Câmbio funciona em Memory e em Packages. Em Memory ela clica na janela real do câmbio, então espera o personagem estar em um esconderijo, o jogo ser a janela ativa e você ficar 10 segundos sem tocar no mouse e no teclado, e cede a qualquer compra; a página diz o que ela está esperando. Uma chave Standard vê a página bloqueada com Packages selecionado. O personagem precisa estar em um esconderijo com um NPC de câmbio.
+
+1. Abra **Regras** e clique em **Adicionar regra**. Escolha **Venda**, **Compra** ou **Revenda**, o item, pelo que trocar e a quantidade.
+2. Defina o preço: **Preço exato** ou **Porcentagem do mercado**. Uma revenda primeiro compra e depois vende o que recebeu com a margem definida.
+3. Opcional: limite a quantidade por dia e, em **Quando**, adicione janelas de horário com dias e horas. Uma janela pode ter preço próprio.
+4. A linha abaixo do editor mostra a ordem que a regra colocará ou o que há de errado. Clique em **Salvar**.
+5. Com **Iniciar junto com o comércio**, o câmbio roda enquanto o comércio roda, desde que uma regra esteja ligada. Clique em **Iniciar sem comércio** para rodá-lo sozinho.
+
+**Opções** reúne a verificação do mercado (a cada 5 minutos por padrão), a reserva de ouro e o limite diário, os espaços livres, a coleta e a lista de abas do baú. Ordens nunca levam o ouro abaixo da sua reserva nem do mínimo de comércio mais 50.000. Uma aba cheia gera uma notificação e a próxima assume. Com pouco espaço, o câmbio coleta em várias viagens e não mexe nas células protegidas.
+
+**Ordens** mostra cada ordem com sua execução e um botão de fechar ou coletar. Fechar perde a taxa em ouro. **Agenda** mostra a semana de relance e **Histórico** mostra o que aconteceu, com os totais de hoje e da semana. Para escolher quais eventos notificam você, abra **Configuração → Notificações**.
 
 [Voltar ao índice](#contents)
 
@@ -143,13 +164,13 @@ Packages conecta seu personagem pelo POEFixer. Você pode fechar o jogo, mas **o
 
 ### Entre na conta
 
-1. Pare as buscas ativas e abra **Configuração → Comércio**.
+1. Pare as buscas ativas e abra **Comércio → Configurações**.
 2. Escolha **Pacotes (Snipe por pacotes)** como método de escaneamento.
 3. Preencha **E-mail da conta** e **Senha**. Use a mesma conta do jogo em que entrou no site de comércio.
 4. Ative **Lembrar neste computador** se quiser guardar os dados para usar depois.
 5. Pressione **Entrar**. Se solicitado, digite o código recebido por e-mail e pressione **Enviar**.
 6. Se a lista de personagens aparecer, escolha o seu com **Jogar**.
-7. Aguarde **personagem online - pronto para negociar** e inicie uma busca em **Links de Comércio**.
+7. Aguarde **personagem online - pronto para negociar** e inicie uma busca em **Comércio → Links**.
 
 A conexão com o site de comércio continua necessária. Entrar em Packages não substitui o [Trade Bridge](Trade-Bridge-PT) nem os [cookies de comércio](Trade-Cookies-PT).
 
@@ -162,7 +183,7 @@ Só uma sessão do jogo pode usar a conta de cada vez. Antes de jogar nessa cont
 - **Ouro mínimo** para Packet Trade e desconecta a conta quando o ouro está baixo. Reponha o ouro do personagem antes de entrar novamente.
 - **Waiting for gold balance** significa que o POEFixer está aguardando o saldo atual. Espere terminar; isso não significa que o ouro está em zero.
 - **Auto-Stash** e reabastecimento de moedas funcionam sem a janela do jogo. Configure-os como explicado [acima](#auto-stash).
-- Com o **Auto-Stash** desligado, o Packet Trade para quando o inventário não tem espaço para o item que está sendo comprado. Esse item não é comprado e nenhuma moeda é gasta com ele. O POEFixer mostra a notificação **Sem espaço para o item: trade interrompido**; se o evento **Comércio interrompido** estiver ativo, Discord ou Telegram também avisam. Libere espaço no inventário dentro do jogo (ou ative o **Auto-Stash**) e depois pressione **Retomar** em **Links de Comércio**.
+- Com o **Auto-Stash** desligado, o Packet Trade para quando o inventário não tem espaço para o item que está sendo comprado. Esse item não é comprado e nenhuma moeda é gasta com ele. O POEFixer mostra a notificação **Sem espaço para o item: trade interrompido**; se o evento **Comércio interrompido** estiver ativo, Discord ou Telegram também avisam. Libere espaço no inventário dentro do jogo (ou ative o **Auto-Stash**) e depois pressione **Retomar** em **Comércio → Links**.
 - Se a área do vendedor ainda não for compatível, a compra pode ser ignorada. Confira o registro do item e tente outros anúncios.
 
 Estar online indica que o personagem está conectado. O registro de compras mostra se o item foi realmente comprado.
@@ -620,9 +641,9 @@ Escolha os alertas que deseja receber no computador. Se a licença incluir notif
 | O comércio informa sessão inválida ou acesso negado | Entre novamente no site de comércio. Se usa cookies, [copie valores novos](Trade-Cookies-PT). |
 | Uma busca mostra uma contagem de limite de requisições | Espere terminar. Reconectar várias vezes não remove o limite. |
 | Nenhum item é comprado | Confira a liga, os filtros de preço e moedas, o estado do personagem, moedas, ouro, espaço no inventário e Trade Logs. |
-| Packages pede código ou personagem | Conclua a solicitação em Configuration → Trade. |
+| Packages pede código ou personagem | Conclua a solicitação em Comércio → Configurações. |
 | Packages para por falta de ouro | Reponha o ouro do personagem e entre novamente. |
-| Sem espaço para o item: trade interrompido | Libere espaço no inventário dentro do jogo (ou ative o Auto-Stash) e depois pressione **Retomar** em **Links de Comércio**. |
+| Sem espaço para o item: trade interrompido | Libere espaço no inventário dentro do jogo (ou ative o Auto-Stash) e depois pressione **Retomar** em **Comércio → Links**. |
 | Auto-Stash para | Confira os nomes das abas de destino, espaço livre, células protegidas e acesso ao baú escolhido. |
 | Os preços parecem errados | Confira a liga e a fonte carregada em [Prices](#prices) e se o valor é por item ou pela pilha inteira. |
 

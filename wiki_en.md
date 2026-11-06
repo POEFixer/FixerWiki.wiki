@@ -12,6 +12,7 @@ Choose what you want to do. You do not need to read the whole guide.
 | Find and buy items | [Trading](#trade) |
 | Trade with the game closed | [Packages](#packages) |
 | Trade with my computer off | [TradeNode](#tradenode) |
+| Trade currency automatically | [Currency Exchange](#currency-exchange) |
 | See maps, routes and rewards | [Maps and overlays](#maps) |
 | Set up flasks or crafting | [Automation](#automation) |
 | Add plugins for loot, prices and more | [Plugins](#plugins) |
@@ -49,7 +50,7 @@ Before starting automatic purchases, open **Hotkeys** and assign a key to stop t
 
 ## Trading
 
-Trading has two settings in **Configuration → Trade**:
+Trading has two settings in **Trade → Settings**:
 
 - **Scan Method** decides how purchases are handled. Choose **Memory (User-Mode)** for trading with PoE 2 open, or **Packages (Packet Snipe)** for trading with the game closed.
 - **Trade data source** connects to the trade website. **Browser extension** uses [Trade Bridge](Trade-Bridge). **Built-in (tls-client)** uses [trade cookies](Trade-Cookies).
@@ -62,7 +63,7 @@ The optional **Remote TLS agent** connects to the trade website through a separa
 2. Open the official [PoE 2 trade site](https://www.pathofexile.com/trade2/) in your browser. Sign in to the account you will trade with.
 3. Select the correct league. Set the item filters and a price you are willing to pay, then run the search.
 4. Copy the full search address from the browser.
-5. In POEFixer, open **Trade Links** and click **+** above the searches. Paste the address, give the search a clear name and press **Track URL**.
+5. In POEFixer, open **Trade → Links** and click **+** above the searches. Paste the address, give the search a clear name and press **Track URL**.
 6. Make sure your character has currency, enough gold and room for purchases.
 7. Start that search with its play button. Check its status and **Trade Logs**.
 
@@ -106,7 +107,7 @@ While any row is ticked, the search buys only items priced in a ticked currency 
 
 ### Put purchases away automatically
 
-Open the Auto-Stash settings in **Configuration → Trade**.
+Open the Auto-Stash settings in **Trade → Settings**.
 
 1. Enable **Auto-Stash**.
 2. Choose **Deposit into**: your own stash or the guild stash.
@@ -127,11 +128,31 @@ For trading through the game window, keep the chosen stash accessible in your hi
 
 ### Limit spending
 
-Open **Configuration → Trade Spend Limit**.
+Open **Trade → Spend Limit**.
 
 Create a rule, choose the currency and limit, and apply it to the searches you want to control. Check the rule's current total before starting. Use its reset control only when you want to start counting again.
 
 A purchase already in progress may finish before a search pauses at its limit. Set each search's price filter as well and leave room for that purchase.
+
+[Back to contents](#contents)
+
+<a name="currency-exchange"></a>
+
+### Trade on the Currency Exchange
+
+Open **Trade → Currency Exchange**. POEFixer places buy and sell orders on the in-game Currency Exchange by itself, between purchases or on its own, collects what finished and puts it in the stash.
+
+Currency Exchange works in Memory and in Packages. In Memory it clicks the real exchange window, so it waits until the character stands in a hideout, the game is the active window and you have not touched the mouse or keyboard for 10 seconds, and it steps aside for any purchase; the page says what it is waiting for. A Standard key sees the page locked while Packages is selected. The character must be in a hideout with a Currency Exchange NPC.
+
+1. Open **Rules** and press **Add rule**. Choose **Sell**, **Buy** or **Flip**, the item, what you trade it for and the amount.
+2. Set the price: an **Exact price**, or a **Percent of market**. A Flip buys first and then sells what it received, with the spread you set.
+3. Optional: limit the amount per day, and under **When** add time windows with their days and hours. A window can have its own price.
+4. The line under the editor shows the order the rule will place, or what is wrong with it. Press **Save**.
+5. With **Start together with trade** on, the exchange runs whenever trade runs, as long as a rule is on. Press **Start without trade** to run it alone.
+
+**Options** holds the market check (every 5 minutes by default), the gold reserve and daily gold limit, reserved order slots, collecting and the list of stash tabs. Orders never take gold below your reserve or the trade minimum plus 50,000. A full stash tab gives a notification and the next tab takes over. With little free room the exchange collects in several trips and leaves protected cells alone.
+
+**Orders** shows every order with its fill and a Close or Collect button. Closing an order forfeits its gold fee. **Schedule** shows the week at a glance, and **History** shows what happened with today's and the week's totals. To choose which exchange events notify you, open **Configuration → Notifications**.
 
 [Back to contents](#contents)
 
@@ -143,13 +164,13 @@ Packages signs your character in from POEFixer. You can close the game, but **PO
 
 ### Sign in
 
-1. Stop active searches and open **Configuration → Trade**.
+1. Stop active searches and open **Trade → Settings**.
 2. Select **Packages (Packet Snipe)** as the scan method.
 3. Enter **Account email** and **Password**. Use the game account that matches your trade-site sign-in.
 4. Choose **Remember on this machine** if you want the details remembered for later use.
 5. Press **Sign in**. If asked, enter the emailed code and press **Submit**.
 6. Choose your character with **Enter** if the character list appears.
-7. Wait for **character online - ready to trade**, then start one search in **Trade Links**.
+7. Wait for **character online - ready to trade**, then start one search in **Trade → Links**.
 
 Your trade website connection is still needed. Signing in to Packages does not replace [Trade Bridge](Trade-Bridge) or [trade cookies](Trade-Cookies).
 
@@ -162,7 +183,7 @@ Only one game session can use the account at a time. Before playing that account
 - **Minimum gold** stops and disconnects Packet Trade when gold is too low. Refill the character's gold before signing in again.
 - **Waiting for gold balance** means POEFixer is waiting for the current balance. Let it finish; it does not mean the gold is zero.
 - **Auto-Stash** and currency refill work without the game window. Set them up as described [above](#auto-stash).
-- With **Auto-Stash** off, Packet Trade stops when the inventory has no room for the item being bought. That item is not bought and no currency is spent on it. POEFixer shows the desktop notification **No room for the item: trading stopped**; if the **Trading stopped** event is on, Discord or Telegram tell you too. Free up inventory space in game (or turn on **Auto-Stash**), then press **Resume** in **Trade Links**.
+- With **Auto-Stash** off, Packet Trade stops when the inventory has no room for the item being bought. That item is not bought and no currency is spent on it. POEFixer shows the desktop notification **No room for the item: trading stopped**; if the **Trading stopped** event is on, Discord or Telegram tell you too. Free up inventory space in game (or turn on **Auto-Stash**), then press **Resume** in **Trade → Links**.
 - If a seller's area is not supported yet, that purchase may be skipped. Check the item's log and try other listings.
 
 Being online shows that the character is connected. The purchase log shows whether an item was actually bought.
@@ -620,9 +641,9 @@ Choose which desktop alerts you want. If remote notifications are available with
 | Trade says the session is invalid or access is denied | Sign in to the trade site again. If using cookies, [copy fresh values](Trade-Cookies). |
 | A search shows a rate-limit countdown | Wait for it to finish. Repeatedly reconnecting will not remove the limit. |
 | No items are being bought | Check the search's league, price and currency filters, character readiness, currency, gold, inventory space and Trade Logs. |
-| Packages asks for a code or character | Complete the prompt in Configuration → Trade. |
+| Packages asks for a code or character | Complete the prompt in Trade → Settings. |
 | Packages stops for low gold | Refill the character's gold, then sign in again. |
-| No room for the item: trading stopped | Free up inventory space in game (or turn on Auto-Stash), then press **Resume** in **Trade Links**. |
+| No room for the item: trading stopped | Free up inventory space in game (or turn on Auto-Stash), then press **Resume** in **Trade → Links**. |
 | Auto-Stash stops | Check destination tab names, free space, protected cells and access to the chosen stash. |
 | Prices look wrong | Check the league and loaded source under [Prices](#prices), and whether the value is per item or for the whole stack. |
 

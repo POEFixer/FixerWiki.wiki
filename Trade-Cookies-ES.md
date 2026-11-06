@@ -14,7 +14,7 @@ Las cookies permiten a POEFixer usar tu sesión de la web de comercio. Cópialas
 | Tu configuración | Qué introducir |
 |---|---|
 | **Extensión del navegador** | No hace falta copiar nada. Inicia sesión en la web de comercio desde el navegador. Consulta [Trade Bridge](Trade-Bridge-ES). |
-| **Integrado (tls-client)** | **POESESSID**, en **Configuración → Comercio → Cookies de Trade**. **Cookies adicionales** es opcional. |
+| **Integrado (tls-client)** | **POESESSID**, en **Comercio → Configuración → Cookies de Trade**. **Cookies adicionales** es opcional. |
 | **Agente TLS remoto** | **POESESSID** en la misma página. El agente solo usa POESESSID. |
 | **TradeNode** | La **POESESSID** de esa cuenta en la sección **Trade** del panel web. Consulta la [configuración de TradeNode](wiki_es#tradenode). |
 
@@ -44,7 +44,7 @@ Para el uso normal, deja **Cookies adicionales** desmarcado: POESESSID es obliga
 Un grupo de búsquedas puede usar su propia POESESSID, por ejemplo una cuenta de comercio por grupo. Funciona con **Integrado (tls-client)** y **Agente TLS remoto**, y en TradeNode. La **Extensión del navegador** no la usa: siempre trabaja con la sesión del navegador en el que se ejecuta.
 
 1. Copia la POESESSID de la cuenta que quieras para ese grupo, como en [Copiar e introducir cookies](#copy).
-2. En **Enlaces de Comercio**, pulsa el botón de controles deslizantes del grupo (**Configuración del grupo**) y pega el valor en **POESESSID**. Haz clic fuera del campo; se guarda solo. El botón del ojo muestra el valor y la goma (**Borrar**) lo borra.
+2. En **Comercio → Enlaces**, pulsa el botón de controles deslizantes del grupo (**Configuración del grupo**) y pega el valor en **POESESSID**. Haz clic fuera del campo; se guarda solo. El botón del ojo muestra el valor y la goma (**Borrar**) lo borra.
 3. Aparece una llave en el encabezado del grupo.
 
 - Las búsquedas en vivo y la carga de anuncios del grupo usan su propia POESESSID. Las compras siempre usan la POESESSID común de **Cookies de Trade**, que sigue siendo necesaria.

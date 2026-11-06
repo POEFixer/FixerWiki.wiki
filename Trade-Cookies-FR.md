@@ -14,7 +14,7 @@ Les cookies permettent à POEFixer d’utiliser votre connexion au site de comme
 | Votre configuration | Quoi saisir |
 |---|---|
 | **Extension de navigateur** | Aucune copie nécessaire. Connectez-vous au site de commerce dans votre navigateur. Consultez [Trade Bridge](Trade-Bridge-FR). |
-| **Intégré (tls-client)** | **POESESSID**, dans **Paramètres → Échange → Cookies de Trade**. **Cookies supplémentaires** est facultatif. |
+| **Intégré (tls-client)** | **POESESSID**, dans **Échange → Paramètres → Cookies de Trade**. **Cookies supplémentaires** est facultatif. |
 | **Agent TLS distant** | **POESESSID** sur la même page. L’agent utilise uniquement POESESSID. |
 | **TradeNode** | La **POESESSID** du compte dans la rubrique **Trade** du panneau web. Consultez la [configuration TradeNode](wiki_fr#tradenode). |
 
@@ -44,7 +44,7 @@ Pour un usage normal, laissez **Cookies supplémentaires** décoché : POESESSID
 Un groupe de recherches peut utiliser sa propre POESESSID, par exemple un compte de commerce par groupe. Cela fonctionne avec **Intégré (tls-client)** et **Agent TLS distant**, ainsi que sur TradeNode. L’**Extension de navigateur** ne l’utilise pas : elle utilise toujours la session du navigateur dans lequel elle s’exécute.
 
 1. Copiez la POESESSID du compte que vous voulez pour ce groupe, comme dans [Copier et saisir les cookies](#copy).
-2. Dans **Liens Commerce**, cliquez sur le bouton à curseurs du groupe (**Paramètres du groupe**) et collez la valeur dans **POESESSID**. Cliquez en dehors du champ ; elle s’enregistre toute seule. L’icône en forme d’œil affiche la valeur, la gomme (**Effacer**) l’efface.
+2. Dans **Échange → Liens**, cliquez sur le bouton à curseurs du groupe (**Paramètres du groupe**) et collez la valeur dans **POESESSID**. Cliquez en dehors du champ ; elle s’enregistre toute seule. L’icône en forme d’œil affiche la valeur, la gomme (**Effacer**) l’efface.
 3. Une clé apparaît dans l’en-tête du groupe.
 
 - Les recherches en direct et le chargement des annonces du groupe utilisent sa propre POESESSID. Les achats utilisent toujours la POESESSID commune de **Cookies de Trade**, qui reste nécessaire.

@@ -21,7 +21,7 @@ Wähle die Anleitung für deinen Browser. Die Erweiterung wird mit POEFixer mitg
 
 ### Chrome oder Edge
 
-1. Öffne in POEFixer **Konfiguration → Handel** und wähle **Browser-Erweiterung** unter **Handelsdatenquelle**.
+1. Öffne in POEFixer **Handel → Einstellungen** und wähle **Browser-Erweiterung** unter **Handelsdatenquelle**.
 2. Klicke auf **Installationshilfe…**. Dadurch werden beide Erweiterungsordner vorbereitet und diese Anleitung geöffnet.
 3. Klicke in der Erfolgsmeldung unter **Chrome / Edge** neben dem angezeigten Ordnerpfad auf **Copy**. Verwende diesen Ordner für Chrome oder Edge.
 4. Öffne `chrome://extensions` in Chrome oder `edge://extensions` in Edge.
@@ -40,7 +40,7 @@ Entpacke `Resources\extension\poefixer-extension-firefox.zip` aus deinem POEFixe
 
 Für eine manuelle Installation
 
-1. Öffne in POEFixer **Konfiguration → Handel** und wähle **Browser-Erweiterung** unter **Handelsdatenquelle**.
+1. Öffne in POEFixer **Handel → Einstellungen** und wähle **Browser-Erweiterung** unter **Handelsdatenquelle**.
 2. Klicke auf **Installationshilfe…**. Dadurch werden beide Erweiterungsordner vorbereitet und diese Anleitung geöffnet.
 3. Klicke in der Erfolgsmeldung unter **Firefox** neben dem angezeigten Ordnerpfad auf **Copy**.
 4. Öffne `about:debugging#/runtime/this-firefox` in Firefox.
@@ -55,7 +55,7 @@ Klicke nach einem POEFixer-Update erneut auf **Installationshilfe…**, kopiere 
 
 ## Mit POEFixer verbinden
 
-1. Lasse **Konfiguration → Handel → Handelsdatenquelle** auf **Browser-Erweiterung** eingestellt.
+1. Lasse **Handel → Einstellungen → Handelsdatenquelle** auf **Browser-Erweiterung** eingestellt.
 2. Merke dir den **Port**. Standard ist **47362**. Ist die Bridge gestoppt, klicke auf **Brücke starten**.
 3. Öffne das Erweiterungs-Popup im Browser. Trage denselben **Port** ein und klicke auf **Save**.
 4. Prüfe, ob das Popup **Host: connected** anzeigt.
@@ -69,7 +69,7 @@ Lasse für **Memory** das Spiel laufen. Melde dich für [Packages](wiki_de#packa
 ## Gegenstände finden und kaufen
 
 1. Erstelle auf der offiziellen Handelsseite eine Suche für das richtige Spiel und die richtige Liga. Setze einen Preis, den du bezahlen möchtest, und kopiere die Such-URL.
-2. Öffne **Handelslinks** in POEFixer und klicke auf **+** oberhalb der Suchen. Füge die Adresse ein, gib einen Namen an und klicke auf **URL verfolgen**.
+2. Öffne **Handel → Links** in POEFixer und klicke auf **+** oberhalb der Suchen. Füge die Adresse ein, gib einen Namen an und klicke auf **URL verfolgen**.
 3. Prüfe die Währungsfilter der Suche und deine [Ausgabenlimits](wiki_de#spend-limit).
 4. Klicke auf **Play** bei der Suche, um passende neue Angebote zu kaufen. Mit **Stop** hältst du die Suche an.
 
@@ -80,7 +80,7 @@ Zeigt die Handelsseite in einem dieser angehefteten Tabs eine Browserprüfung, s
 Stoppe für vorhandene Angebote die Live-Suchen und klicke auf den **Einkaufswagen** der Suche. Wähle eine Stückzahl oder **ALLE Gelisteten kaufen**. Manual Buy und Live-Suchen können nicht gleichzeitig laufen. Prüfe die Ergebnisse unter **Handelsprotokolle**.
 
 <a id="packages-multi-item-seller-batches"></a>
-Kaufoptionen stellst du unter **Konfiguration → Handel** ein. Es gelten dieselben [Auto-Stash](wiki_de#auto-stash)-Einstellungen. In Packages können mehrere passende Gegenstände eines Verkäufers bei einem Besuch gekauft werden. Prüfe ein Ergebnis mit **Unknown**, bevor du denselben Gegenstand erneut zu kaufen versuchst.
+Kaufoptionen stellst du unter **Handel → Einstellungen** ein. Es gelten dieselben [Auto-Stash](wiki_de#auto-stash)-Einstellungen. In Packages können mehrere passende Gegenstände eines Verkäufers bei einem Besuch gekauft werden. Prüfe ein Ergebnis mit **Unknown**, bevor du denselben Gegenstand erneut zu kaufen versuchst.
 
 <a id="remote-agent"></a>
 
@@ -88,7 +88,7 @@ Kaufoptionen stellst du unter **Konfiguration → Handel** ein. Es gelten diesel
 
 Dies ist eine separate Datenquelle für Nutzer mit einem eigenen Linux-Host. POEFixer muss auf deinem PC weiterlaufen. Für den Handel bei ausgeschaltetem PC siehe [TradeNode](wiki_de#tradenode).
 
-1. Wähle **Remote-TLS-Agent** unter **Konfiguration → Handel**. Führe die dort angezeigten Installationsanweisungen auf deinem Linux-Host aus.
+1. Wähle **Remote-TLS-Agent** unter **Handel → Einstellungen**. Führe die dort angezeigten Installationsanweisungen auf deinem Linux-Host aus.
 2. Trage unter **Remote-TLS-Agenten** den Host in **Agent-Adresse** ein. Verwende `host` oder `host:port`; Standardport ist **47362**. Der Port muss durch die Firewalls des Hosts und Hostinganbieters erreichbar sein.
 3. Klicke auf **Generieren**, kopiere den **Pairing-Code** und füge den vollständigen Code in die Kopplungsabfrage des Installers ein.
 4. Trage deine **POESESSID** unter **Trade-Cookies** auf derselben Seite ein. Siehe [Handels-Cookies](Trade-Cookies-DE).
