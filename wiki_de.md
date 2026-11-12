@@ -11,7 +11,7 @@ Wähle aus, was du tun möchtest. Du musst nicht das ganze Handbuch lesen.
 | POEFixer einrichten | [Schnellstart](#quick-start) |
 | Gegenstände finden und kaufen | [Handel](#trade) |
 | Bei geschlossenem Spiel handeln | [Packages](#packages) |
-| Bei ausgeschaltetem PC handeln | [TradeNode](#tradenode) |
+| In PoE 2 oder PoE 1 bei ausgeschaltetem PC handeln | [TradeNode](#tradenode) |
 | Währung automatisch handeln | [Währungsmarkt](#currency-exchange) |
 | Karten, Routen und Belohnungen sehen | [Karten und Overlays](#maps) |
 | Fläschchen oder Herstellung einrichten | [Automatisierung](#automation) |
@@ -19,7 +19,7 @@ Wähle aus, was du tun möchtest. Du musst nicht das ganze Handbuch lesen.
 | Preise, Sprache oder Meldungen ändern | [Einstellungen](#settings) |
 | Ein Problem lösen | [Fehlerbehebung](#help) |
 
-Dieses Handbuch gilt für Path of Exile 2. Manche Funktionen benötigen eine bestimmte Lizenz. **Fett** gedruckte Namen bezeichnen Schaltflächen oder Bereiche in der Anwendung.
+Dieses Handbuch gilt für Path of Exile 2; der gehostete Dienst [TradeNode](#tradenode) betreibt auch Konten für Path of Exile 1. Manche Funktionen benötigen eine bestimmte Lizenz. **Fett** gedruckte Namen bezeichnen Schaltflächen oder Bereiche in der Anwendung.
 
 <a name="quick-start"></a>
 
@@ -38,7 +38,7 @@ Wähle für den Handel die passende Einrichtung:
 |---|---|---|
 | Handel über das Spielfenster | POEFixer und das Spiel | [Handel](#trade) |
 | Packages | POEFixer; bei Trade Bridge auch der Browser | [Packages](#packages) |
-| Gehosteter TradeNode | Der Dienst läuft weiter, wenn du das Panel schließt und den PC ausschaltest | [TradeNode](#tradenode) |
+| Gehosteter TradeNode (PoE 2 und PoE 1) | Nichts: Der Dienst kauft weiter, auch wenn du das Panel schließt und den PC ausschaltest | [TradeNode](#tradenode) |
 
 Öffne vor automatischen Käufen **Schnelltasten** und weise eine Taste zum Stoppen des Handels zu. Standardmäßig ist dafür keine Taste festgelegt.
 
@@ -192,30 +192,151 @@ Das Konto kann immer nur eine Spielsitzung verwenden. Bevor du es im normalen Sp
 
 ## TradeNode: bei ausgeschaltetem PC handeln
 
-TradeNode ist der gehostete Handelsdienst. Du verwaltest ihn im Webpanel; POEFixer auf deinem PC muss nicht laufen.
+TradeNode kauft auf unseren Servern für dich ein, für Path of Exile 2 und Path of Exile 1 (im Panel und im Folgenden **POE2** und **POE1** genannt). In beiden Spielen laufen Käufe bei weit entfernten Verkäufern über einen regionalen Server in der Nähe des Verkäufers, wo einer verfügbar ist, und sind dadurch sehr schnell ([so funktioniert es](#tradenode-regional)). Du verwaltest alles im Webpanel, in jedem beliebigen Webbrowser. Es gibt nichts zu installieren und keinen Spielclient, der laufen muss: Sobald deine Suchen gestartet sind, kannst du das Panel schließen und den PC ausschalten. Auch POEFixer auf deinem PC muss dafür nicht laufen.
+
+<a name="tradenode-features"></a>
+
+### Was TradeNode macht
+
+- Meldet dein Spielkonto auf unseren Servern an und hält den Charakter online.
+- Überwacht deine Live-Suchen von der offiziellen Handelsseite und versucht, jedes neue Angebot zu kaufen, sobald es erscheint: Der Charakter reist zum Verkäufer und kauft den Gegenstand selbstständig.
+- Kauft bei weit entfernten Verkäufern über einen regionalen Server in ihrer Nähe, wo einer verfügbar ist, sodass der Kauf den Verkäufer viel früher erreicht ([so funktioniert es](#tradenode-regional)).
+- Speichert bis zu 1000 Suchen pro Spielkonto in bis zu 100 benannten Gruppen; pro IP-Adresse laufen 20 Suchen gleichzeitig. Eine Gruppe kann ihre eigene POESESSID verwenden, und eine Suche kann einen Währungsfilter haben.
+- Räumt Käufe mit **Auto-stash** weg: Gekauftes kommt in die Truhenfächer, die du angibst, die Inventarfelder, die du schützt, bleiben unangetastet, und in ihnen wird Währung aufgefüllt.
+- Stoppt den Handel, wenn das Gold unter dein **Minimum gold** fällt.
+- Hält jeden Kaufversuch in **Trade Logs** fest, mit Gegenstand, Preis, Verkäufer, Ergebnis und der Dauer jeder Phase, und bewahrt ihn 7 Tage auf.
+- Benachrichtigt dich über Käufe, fehlgeschlagene Käufe, Anmeldeabfragen und Stopps per Discord, Telegram oder als Pop-up im Panel.
+- Meldet das Konto nach einer abgebrochenen Sitzung von selbst wieder an, wenn sein Passwort gespeichert ist.
+
+Ein Abonnement deckt beide Spiele ab: Du hast für jedes Spiel ein gespeichertes Spielkonto, und es läuft immer nur eines davon.
+
+So unterscheiden sich die beiden Spiele:
+
+| Funktion | POE2 | POE1 |
+|---|---|---|
+| **Game realm** | Jeder Realm, den das Panel auflistet; **Texas (US)** ist als **Best** markiert | **Texas (US)** |
+| Gleichzeitig laufende Suchen | 20 pro IP-Adresse; mehr mit eigenen IP-Adressen | 20 |
+| **Go home after every purchase** | An oder aus, nach deiner Wahl | Immer: Der Charakter geht nach jedem Kauf nach Hause |
+| Gildentruhe zum Einlagern und Auffüllen von Währung | Ja | Nein: deine eigene Truhe mit den Fächern, die du angibst |
+| **Force Teleport** | Ja | Nein |
+| Gekaufte Gegenstände in deinem Shop einstellen | Ja | Nein |
+| Truhenansicht **Show stash** | Ja | Nein |
+| Bereich **Currency Exchange** | Ja | Nein |
+| Persönliche Helfer, Plätze in Service 3, ein persönlicher Node und zusätzliche IPs | Ja, in **Billing** | Nein |
+
+<a name="tradenode-regional"></a>
+
+### Sehr schnelle Käufe bei weit entfernten Verkäufern
+
+Kaufgeschwindigkeit hat bei TradeNode oberste Priorität. Aufträge auf dem Währungsmarkt und Abfragen von **Show stash** laufen in den Pausen zwischen Käufen, und ein Kauf geht vor.
+
+Einen Gegenstand zu kaufen ist ein kurzer Austausch mit dem Spielserver, auf dem das Versteck des Verkäufers liegt: die Reiseanfrage, das Laden des Verstecks, das Öffnen des Verkäuferfensters und der Kauf. Jeder Schritt wartet auf die Antwort dieses Spielservers. Spielt der Verkäufer auf einem Spielserver auf einem anderen Kontinent, dauert jeder Schritt länger, und ein Käufer, der näher an diesem Server ist, kann zuerst dort sein.
+
+TradeNode übernimmt das für dich, in beiden Spielen. Neben dem eigenen Server deines Kontos betreibt TradeNode regionale Server in anderen Teilen der Welt. Ist der Spielserver des Verkäufers weit entfernt und ein regionaler Server in seiner Nähe frei, kauft TradeNode von dort aus, nahe beim Verkäufer, sodass der Kauf den Verkäufer meist viel früher erreicht. Du musst nichts drücken und nichts auswählen, und es ist in deinem Abonnement enthalten.
+
+- Ist kein regionaler Server in der Nähe des Verkäufers frei, wird auf dem üblichen Weg gekauft, vom eigenen Server deines Kontos aus.
+- Bei einem Verkäufer nahe dem eigenen Server deines Kontos wird direkt gekauft. Ein Kauf von einem Spielserver, den TradeNode noch nicht kennt, kann beim ersten Mal direkt erfolgen; TradeNode lernt diesen Server kennen, und spätere Käufe von dort können einen regionalen Server nutzen.
+- Ein unterbrochener regionaler Kauf mit ungewissem Ausgang wird nicht automatisch wiederholt, damit derselbe Gegenstand nicht versehentlich zweimal gekauft wird.
+- Meldet sich das Konto in seinem Versteck an, wechselt der Charakter meist zuerst in eine neue Kopie dieses Verstecks in dem Realm, bei dem sich das Konto angemeldet hat, sodass Käufe von einem Spielserver nahe diesem Realm starten.
+
+Für die schnellsten Käufe:
+
+- Lass den **Game realm** auf **Texas (US)**, das als **Best** markiert ist. Für einen Realm außerhalb der USA verlangt das Panel eine Bestätigung, weil die Kaufgeschwindigkeit dort deutlich sinkt.
+- Lass bei POE2 **Deposit the backpack into the stash after buying** (in **Auto-stash**) und **Go home after every purchase** angehakt, wie sie es bei einem neuen Konto sind: POE2-Käufe bei weit entfernten Verkäufern laufen nur über regionale Server, solange beide angehakt sind. Die Rückkehr nach Hause kostet nach jedem Kauf eine Reise, während der nichts gekauft wird.
+
+Wie ein Kauf gelaufen ist, siehst du in **Trade Logs**. **Region** zeigt die Stadt des regionalen Servers, der den Kauf getätigt hat, markiert mit **(Helper)**, sowohl bei einem gemeinsam genutzten regionalen Server als auch bei deinem eigenen Helfer; ein Strich bedeutet, dass der eigene Server deines Kontos oder ein Server in den USA gekauft hat. **Purchase region** ist die Stadt des Spielservers des Verkäufers oder ein Strich, wenn sie nicht bekannt ist. Jede Zeile zeigt die Gesamtzeit; öffne eine Zeile, um unter **Purchase cycle** die Zeit jeder Phase zu sehen. Jede Suche zeigt außerdem ihre durchschnittliche Kaufzeit. Um beide Zeilen in Kaufnachrichten aufzunehmen, hake **Helper region** und **Purchase region** unter **Notifications → Message contents** an.
+
+Optionale Dienste für POE2-Konten findest du unter **Billing → Optional services**, wo die derzeit angebotenen Standorte aufgelistet sind:
+
+- **Helpers** (Service 1 oder Service 2): ein persönlicher Helfer in einer Stadt deiner Wahl. Er richtet sich nach den tatsächlichen Zuweisungen deiner Konten und kann bei weit entfernten Verkäufern helfen; in seiner Stadt wird er anstelle der gemeinsam genutzten regionalen Server verwendet. Die Leistung schwankt und garantiert keinen Kauf. Seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
+- **Service 3**: ein bezahlter Platz auf einem gemeinsam genutzten Helfer in einer Stadt, zusätzlich zu den regionalen Servern in deinem Abonnement, solange Plätze angeboten werden. Er beginnt mit der Zahlung und läuft 30 Tage. Ist der gemeinsame Helfer ausgelastet, wird auf dem üblichen Weg gekauft.
+- **Node**: Ein persönlicher Node betreibt dein Spielkonto am Standort deiner Wahl; deine Konten ziehen automatisch dorthin um, und seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
+- **IP** (zusätzliche IPs auf deinem eigenen Node) und der Tab **Main Node** (zusätzliche IPs auf dem gemeinsam genutzten Server): Jede zusätzliche IP gehört dir allein und lässt 20 weitere Suchen gleichzeitig laufen.
+
+**Node/IP/Helpers** zeigt die Dienste, die du hast, und wie weit ihre Einrichtung ist. POE1-Konten nutzen die gemeinsam genutzten regionalen Server, die im Abonnement enthalten sind; persönliche Helfer, Plätze in Service 3, persönliche Nodes und zusätzliche IPs sind für POE2-Konten da.
+
+<a name="tradenode-easy"></a>
+
+### Einfach zu bedienen
+
+- **Nichts zu installieren.** Öffne das Panel in einem beliebigen Webbrowser. TradeNode kauft weiter, während dein PC ausgeschaltet ist.
+- **Geführte Anmeldung.** Schickt das Spiel einen Code per E-Mail, fragt das Panel danach; verlangt das Spiel einen Charakter, listet das Panel deine Charaktere zur Auswahl auf.
+- **Für dich platziert.** TradeNode wählt den Server, auf dem dein Konto läuft; die Kontokarte zeigt seine Region.
+- **Speichert von selbst.** Die Einstellungen in Trade, Auto-stash und (bei POE2) Currency Exchange werden automatisch gespeichert, und Änderungen an Auto-stash gelten, ohne dass du das Konto stoppen und neu starten musst. Nur Hinzufügen, Entfernen und Zurücksetzen warten auf deinen Klick.
+- **Live-Panel.** Kontostatus, Suchstatus und Zähler aktualisieren sich, sobald etwas passiert, jeweils mit einem kurzen Grund. **Recent activity** in **Game accounts** listet auf, was passiert ist, mit den Tabs **Session**, **Trade** und **System**.
+- **Bring deine Suchen mit.** **Import searches** übernimmt den Text, den **Alle Gruppen und Suchen exportieren** in POEFixer kopiert (POE2-Suchen), oder eine aus dem Panel exportierte Datei.
+- **Meldet sich selbst wieder an.** Mit gespeichertem Passwort meldet sich das Konto nach einer abgebrochenen Sitzung von selbst wieder an; **Automatic re-sign-in** auf der Kontokarte legt fest, wie viele Versuche es macht und wie lange es dazwischen wartet.
+- **Benachrichtigungen.** Discord, Telegram oder ein Pop-up im Panel, mit den Nachrichtenzeilen deiner Wahl und einer **Purchase summary** alle paar Stunden.
+- **Spiel selbst, wann du willst.** Drücke **Stop & release**, um das Spielkonto zu übernehmen; deine Live-Suchen warten als **Paused**. Drücke **Start**, wenn du fertig bist: Hat TradeNode das Konto innerhalb von 10 Minuten wieder im Spiel, laufen sie weiter; sonst werden sie ausgeschaltet, und du startest sie erneut.
+- **Beide Spiele, ein Abonnement.** Drücke **Stop & release**, wähle unter **TradeNode game** das andere Spiel und drücke **Start**; das Abonnement wechselt von selbst mit.
 
 ### Ein Konto einrichten
 
-1. Öffne **Billing** im Panel und klicke auf **Buy 30 days** oder löse einen Gutschein ein. Ein Panel-Konto hat genau ein Abonnement und genau ein Spielkonto.
-2. Öffne **Game accounts → Add a game account**.
-3. Trage einen Namen sowie E-Mail-Adresse und Passwort des Spielkontos ein. Wähle unter **Server** die Anmelderegion des Spiels.
-4. Klicke auf **Add account**. Das Abonnement wird dem Spielkonto automatisch zugeordnet.
-5. Klicke auf **Start**. Bearbeite gegebenenfalls die Abfrage nach E-Mail-Code oder Charakter.
-6. Öffne **Trade** und wähle dieses Konto.
-7. Füge die **POESESSID** dieses Kontos ein und klicke zum Speichern außerhalb des Felds. Siehe [Kopieranleitung](Trade-Cookies-DE#copy).
-8. Füge mit der Lupe mit Plus (**Add a search**) eine Suche aus der richtigen Liga hinzu. Beginne mit einer Suche und öffne dann **Trade Logs** mit der Dokument-Schaltfläche (**Trade log of this account**).
+1. Öffne im Panel **Billing** und drücke **Buy 30 days** oder löse unter **Redeem a voucher** einen Gutschein ein. Hast du dein Guthaben (**Balance**) aufgeladen und deckt es den Preis, kannst du stattdessen **Pay … from balance** drücken.
+2. Drücke auf der Seite **Overview** unter **TradeNode game** auf **POE2** oder **POE1**. Das Abzeichen neben dem Seitentitel zeigt das gewählte Spiel; **Game accounts** und **Trade** zeigen dann das Konto dieses Spiels.
+3. Öffne **Game accounts**. Trage unter **Add a game account** einen **Name**, die **Game account email** und das **Game account password** ein.
+4. Wähle den **Game realm**, das Anmelde-Gateway des Spiels; der Server, auf dem dein Konto läuft, wird dir zugewiesen. Bei POE2 ist **Texas (US)** als **Best** markiert; ein Realm außerhalb der USA verlangt eine Bestätigung, weil die Kaufgeschwindigkeit dort deutlich sinkt. Bei POE1 gibt es nur den Realm **Texas (US)**.
+5. Lass unterhalb von **Add account** das Häkchen bei **Save this password so the account can sign itself back in** gesetzt. Ohne es gibst du das Passwort bei jedem **Start** ein und immer dann, wenn das Konto abgemeldet wurde (nach einem Neustart auf unserer Seite, einem Absturz oder einer verlorenen Sitzung).
+6. Drücke **Add account**. Es startet nichts, bevor du **Start** drückst.
+7. Drücke **Start**. Zeigt das Konto **Code needed**, gib den per E-Mail erhaltenen Code in **Sign-in code** ein und drücke **Send the code**. Zeigt es **Character needed**, drücke auf den Charakter, mit dem gespielt werden soll. Zeigt es **Password needed**, gib das Passwort ein und drücke **Sign in**. Warte auf **Online**.
+8. Öffne **Trade**. Der Bereich des Kontos öffnet sich von selbst; ist er eingeklappt, klicke auf den Namen des Kontos. Füge die **POESESSID** dieses Kontos in ihr Feld in der Kopfzeile ein und klicke dann außerhalb des Felds, um zu speichern. Siehe [Kopieranleitung](Trade-Cookies-DE#copy).
+9. Lies bei POE2 die Einrichtungs-Checkliste auf der Seite **Overview**, bevor du Suchen hinzufügst. Prüfe bei POE1, dass jede Suche eng eingegrenzt ist und das Spielkonto nirgendwo sonst handelt.
+10. Drücke die Schaltfläche Lupe mit Plus (**Add a search**) und füge die Adresse einer Live-Suche aus der richtigen Liga ein: eine Suche der PoE-2-Handelsseite für ein POE2-Konto, eine Suche der PoE-1-Handelsseite für ein POE1-Konto. Beginne mit einer Suche und öffne dann **Trade Logs** mit der Dokument-Schaltfläche (**Trade log of this account**).
 
-Zum Verlängern klicke in **Billing** auf **Renew for 30 days** oder löse einen Gutschein ein: Jedes Mal kommen 30 Tage hinzu, auch wenn das Abonnement bereits abgelaufen ist. Um zu einem anderen Spielkonto zu wechseln, klicke beim alten auf **Stop & release**, lösche es dann und füge das neue hinzu; das Abonnement geht auf das neue über.
+TradeNode hat keine Ausgabengrenze: Setze auf der Handelsseite enge Währungs- und Preisfilter.
+
+**Start** bleibt ausgegraut, solange das Abonnement nicht aktiv ist, und die Karte nennt den Grund. Um später einen anderen Charakter zu wählen, drücke beim laufenden Konto **Choose a different character next time**; beim nächsten Start wird erneut gefragt.
+
+### Zwischen POE2 und POE1 wechseln
+
+Ein Abonnement betreibt jeweils ein Spielkonto.
+
+1. Drücke beim laufenden Konto **Stop & release** und warte, bis es **Stopped** zeigt.
+2. Wähle auf der Seite **Overview** unter **TradeNode game** das andere Spiel. Das Panel lädt für dieses Spiel neu.
+3. Öffne **Game accounts** und drücke **Start** beim Konto dieses Spiels; hast du für dieses Spiel noch keines, füge zuerst eines hinzu, wie oben unter „Ein Konto einrichten“ beschrieben. Das Abonnement wechselt automatisch mit. Meldet das Panel, dass dein anderes Spielkonto seine letzte Arbeit abschließt, drücke einige Sekunden später erneut **Start**.
+
+### Verlängern oder das Spielkonto wechseln
+
+Zum Verlängern drücke in **Billing** auf **Renew for 30 days** oder löse einen Gutschein ein: Jedes Mal kommen 30 Tage hinzu, auch wenn das Abonnement bereits abgelaufen ist. Hake **Renew automatically from my balance** an, um 24 Stunden vor Ablauf des Abonnements aus deinem Guthaben zu verlängern; ein bereits abgelaufenes Abonnement wird nur von Hand verlängert.
+
+Du hast für jedes Spiel ein gespeichertes Spielkonto. Um zu einem anderen Spielkonto desselben Spiels zu wechseln, drücke beim alten auf **Stop & release**, lösche es dann mit **Delete** und füge das neue hinzu. Das neue Konto beginnt mit einer Kopie der Einstellungen des alten und mit dessen Live-Suchen, die ausgeschaltet sind: Prüfe ihre Liga, entferne die, die du nicht mehr brauchst, und starte dann die, die du behältst.
 
 Wenn der Support dein Abonnement einfriert, zeigen **Billing** und das Spielkonto an, dass es vom Support eingefroren ist. Solange es eingefroren ist, bleibt das Spielkonto gestoppt und lässt sich nicht starten. Deine verbleibenden Tage bleiben erhalten und laufen wieder, sobald der Support es auftaut. Ein eingefrorenes Abonnement kannst du trotzdem verlängern; die 30 Tage kommen zu den erhaltenen Tagen hinzu.
 
-Einstellungen werden automatisch gespeichert. Mit dem Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen; jedes Spielkonto unterstützt bis zu 100 Suchen.
+### Suchen und Gruppen
 
-Ziehe eine Suche oder eine Gruppe an ihrem Griff, um sie umzusortieren, oder lege eine Suche auf der Kopfzeile einer anderen Gruppe ab, um sie dorthin zu verschieben; ein fokussierter Griff lässt sich auch mit den Pfeiltasten nach oben und unten bewegen. Lege eine Suche auf **Ungrouped** ab, um sie aus ihrer Gruppe zu nehmen; ist keine Suche ungruppiert, erscheint dafür während des Ziehens am Ende ein Streifen. Die Reihenfolge wird gespeichert. Das Zahnrad einer Gruppe (**Group settings**) enthält ihren Namen, ihre eigene POESESSID (**POESESSID for this group**: Live-Suchen und Angebotsabrufe der Gruppe verwenden sie, Käufe die POESESSID des Kontos; bis zu 10 Gruppen), **Export group** und **Delete group and its searches**; das Löschen fragt noch einmal nach, nennt die Zahl der Suchen und dass laufende gestoppt werden, und **Keep it** bricht ab. Ein grauer Schlüssel in der Kopfzeile einer Gruppe kennzeichnet ihre eigene POESESSID; ein roter bedeutet, dass die Handelsseite sie abgelehnt hat: Die Suchen dieser Gruppe wurden gestoppt, also füge eine frische ein und starte die Gruppe erneut. Siehe [POESESSID einer Gruppe](Trade-Cookies-DE#group-poesessid). **Export group** und die Schaltfläche mit dem Pfeil nach unten (**Export all groups and searches**) speichern eine Datei, die du auf jedem Konto importieren oder deren Text du in den Import von POEFixer einfügen kannst; die Schaltfläche mit dem Pfeil nach oben (**Import searches**) fügt Suchen aus einer solchen Datei oder aus eingefügtem Text hinzu. Suchen, die das Konto schon hat, werden übersprungen, importierte Suchen bleiben gestoppt, und ein Import, der über 100 Suchen oder 100 Gruppen hinausginge, wird abgelehnt. Die POESESSID ist nie Teil des Exports.
+Einstellungen werden automatisch gespeichert. Mit der Schaltfläche Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen. Jedes Spielkonto speichert bis zu 1000 Suchen in bis zu 100 Gruppen, und pro IP-Adresse laufen 20 Suchen gleichzeitig; der Zähler **▶ n/20** in der Kopfzeile einer Gruppe zeigt, wie viele Suchen auf ihrer IP-Adresse laufen.
+
+Der Stift (**Edit this search**) enthält **Enable currency filter**, die Adresse, eine **Description**, die nur du siehst, die **Group** und die Wahl, ob du über Käufe dieser Suche benachrichtigt wirst. Der Währungsfilter nimmt bis zu 8 Währungen auf, jede mit **Min** und **Max**; hake **Apply** an, damit eine Zeile gilt. Ein Angebot mit einem Preis in einer Währung ohne angehakte Zeile wird nicht gekauft; 0 bedeutet keine Grenze, und beide Grenzen gehören zum Bereich. Der Währungsfilter ist ein zusätzlicher Filter, kein Ersatz für die Filter der Handelsseite: Lege deine Währungs- und Preisgrenzen zuerst auf der Handelsseite fest. Wenn du ihn einschaltest, warnt das Panel, dass es die Angebote der Suche trotzdem empfängt und abruft, sodass zu viele Angebote Rate-Limits auslösen können; drücke **I understand**, um fortzufahren.
+
+Ziehe eine Suche oder eine Gruppe an ihrem Griff, um sie umzusortieren, oder lege eine Suche auf der Kopfzeile einer anderen Gruppe ab, um sie dorthin zu verschieben; ein fokussierter Griff lässt sich auch mit den Pfeiltasten nach oben und unten bewegen. Lege eine Suche auf **Ungrouped** ab, um sie aus ihrer Gruppe zu nehmen; ist keine Suche ungruppiert, erscheint dafür während des Ziehens am Ende ein Streifen. Die Reihenfolge wird gespeichert. Das Zahnrad einer Gruppe (**Group settings**) enthält ihren Namen, ihre eigene POESESSID (**POESESSID for this group**: Live-Suchen und Angebotsabrufe der Gruppe verwenden sie; bis zu 10 Gruppen; ohne POESESSID des Kontos können nur Gruppen mit einer eigenen laufen), **Export group** und **Delete group and its searches**; das Löschen fragt noch einmal nach, nennt die Zahl der Suchen und dass laufende gestoppt werden, und **Keep it** bricht ab. Ein grauer Schlüssel in der Kopfzeile einer Gruppe kennzeichnet ihre eigene POESESSID; ein roter bedeutet, dass die Handelsseite sie abgelehnt hat: Die Suchen dieser Gruppe wurden gestoppt, also füge eine frische ein und starte die Gruppe erneut. Siehe [POESESSID einer Gruppe](Trade-Cookies-DE#group-poesessid). **Export group** und die Schaltfläche mit dem Pfeil nach unten (**Export all groups and searches**) speichern eine Datei, die du auf jedem Konto importieren oder deren Text du in den Import von POEFixer einfügen kannst; die Schaltfläche mit dem Pfeil nach oben (**Import searches**) fügt Suchen aus einer solchen Datei oder aus eingefügtem Text hinzu. Suchen, die das Konto schon hat, und Adressen des anderen Spiels werden übersprungen, importierte Suchen bleiben gestoppt, und ein Import, der über 1000 Suchen oder 100 Gruppen hinausginge, wird abgelehnt. Die POESESSID ist nie Teil des Exports.
 
 Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ihren Namen zu sehen. Die Play-Schaltfläche neben dem Konto oder einer Gruppe (**Start every search of this account** / **Start every search in this group**) startet alle Suchen darin; solange eine davon läuft, wird sie zur Stopp-Schaltfläche, die sie anhält. Jede Suchzeile hat Start/Stopp, einen Stift (**Edit this search**), ein Dokument (**Log for this search**) und einen Papierkorb (**Remove this search**). Das Zahnrad einer Gruppe öffnet ihre Einstellungen. Der Papierkorb bei den Zählern (**Clear these totals** / **Clear this search’s counters**) setzt sie zurück; klicke zum Bestätigen zweimal.
 
-Richte Auto-Stash, Währungsauffüllung, geschützte Felder und Goldschutz in den Handelseinstellungen des Kontos ein. Halte genug Währung und Gold für die aktivierten Suchen bereit. Ist **Auto-stash** aus, stoppt der Handel, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist; schaffe im Spiel Platz und drücke dann **Resume**, oder schalte **Auto-stash** ein (das Speichern der Änderung setzt den Handel fort).
+Nur bei POE2:
+
+- **Mehr laufende Suchen.** Zeigt die Kopfzeile des Kontos **Free IPs**, hake in **Group settings** **This group has its own IP address (+20 running searches)** an. Mit zusätzlichen IPs wählst du die IP der Gruppe unter **Group IP**; **Auto** weist eine verfügbare IP zu.
+- **Angebot im Shop.** **List the bought item in my shop** (in **Edit this search**) oder **Shop listing for this group** (in **Group settings**) stellt Gekauftes zu deinem Preis in die Shop-Fächer, die du angibst (bis zu 10): Nach dem Kauf geht der Charakter nach Hause, öffnet Anges Shop und stellt den Gegenstand ein. Ange muss in deinem Versteck sein. Sind alle Shop-Fächer voll oder schlägt das Einstellen fehl, kommt der Gegenstand in deine Truhe.
+- **Force Teleport** in den Handelseinstellungen des Kontos bittet das Spiel, den Charakter zum Verkäufer zu bringen, auch wenn bereits ein anderer Käufer den Gegenstand kauft.
+- Hake **Show stash** in der Kopfzeile des Kontos an, um ein Fenster mit deinen Tabs **Stash**, **Guild** und **Sale** zu öffnen; wähle einen Tab, um zu sehen, was darin liegt, während der Charakter untätig in seinem Versteck steht.
+
+### Auto-stash und Gold
+
+Richte das im Block **Auto-stash** des Kontos in **Trade** ein, von oben nach unten:
+
+1. Hake **Deposit the backpack into the stash after buying** an.
+2. Lege **Deposit when the backpack is over** fest.
+3. Klicke unter **Protected inventory slots** auf ein Feld, um es und die Felder davor zu schützen. Bis zu 48 Felder lassen sich schützen; zwölf Felder unten rechts bleiben für gekaufte Gegenstände frei. Klicke mit der rechten Maustaste auf ein geschütztes Feld, um ihm eine Währung und ihre Auffüllmenge zuzuweisen: Gelb bedeutet, dass es auf diese Währung wartet, Grün bestätigt, dass sie in diesem Feld liegt.
+4. Lege **Minimum gold** fest: Unter diesem Betrag stoppt der Handel. Der Block zeigt auch das Gold des Kontos.
+5. Hast du eine Währung zugewiesen, gib unter **Refill currency from these tabs** die Fächer an, aus denen sie aufgefüllt wird.
+6. Gib unter **Deposit into these stash tabs** die Fächer an, in die eingelagert wird.
+7. Wähle unter **When the target tabs are full** zwischen **Stop and tell me** und **Use any tab with room**.
+
+Bei POE2 wählst du außerdem **Go home after every purchase** (lass es für [Käufe über regionale Server](#tradenode-regional) angehakt) sowie unter **Deposit into** und **Refill protected cells from** zwischen **Your own stash** und **The guild stash**. Bei POE1 geht der Charakter nach jedem Kauf nach Hause und verwendet deine eigene Truhe: Gib mindestens ein Fach zum Einlagern an (oder wähle **Use any tab with room**) und, bevor du eine Währung zuweist, die Fächer, aus denen sie aufgefüllt wird. Änderungen gelten, ohne dass du das Konto stoppen und neu starten musst (**When changes apply**).
+
+Halte genug Währung und Gold für die aktivierten Suchen bereit. Ist **Auto-stash** aus, stoppt der Handel, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist; schaffe im Spiel Platz und drücke dann **Resume**, oder schalte **Auto-stash** ein (das Speichern der Änderung setzt den Handel fort). Andere Stopps beim Einlagern zeigen ebenfalls ein Banner mit den nötigen Schritten und einer Schaltfläche **Resume**.
+
+### Das Konto selbst spielen
 
 Nach der Einrichtung kannst du das Panel schließen. Wähle zuerst **Stop & release**, wenn du dasselbe Konto selbst im Spiel verwenden möchtest. Deine Live-Suchen bleiben dann verbunden und zeigen **Paused**; sie laufen sofort weiter, wenn du **Start** drückst und der Dienst das Konto wieder im Spiel hat. Dasselbe geschieht, während der Dienst das Konto nach einer abgebrochenen Spielsitzung von selbst wieder anmeldet. Hat der Dienst das Konto nicht innerhalb von 10 Minuten wieder im Spiel, werden die Suchen ausgeschaltet und du erhältst eine Benachrichtigung **Searches stopped**; starte sie danach selbst wieder.
 

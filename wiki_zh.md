@@ -11,7 +11,7 @@
 | 設定 POEFixer | [快速開始](#quick-start) |
 | 尋找並購買物品 | [交易](#trade) |
 | 關閉遊戲後繼續交易 | [Packages](#packages) |
-| 電腦關機後繼續交易 | [TradeNode](#tradenode) |
+| 電腦關機後繼續在 PoE 2 或 PoE 1 中交易 | [TradeNode](#tradenode) |
 | 自動交易通貨 | [通貨交換](#currency-exchange) |
 | 查看地圖、路線和獎勵 | [地圖與疊加顯示](#maps) |
 | 設定藥劑或製作 | [自動操作](#automation) |
@@ -19,7 +19,7 @@
 | 更改價格、語言或提醒 | [設定](#settings) |
 | 解決問題 | [疑難排解](#help) |
 
-本指南適用於 Path of Exile 2。部分功能需要相應的授權。**粗體名稱**是應用程式中需要尋找的按鈕或欄位。
+本指南適用於 Path of Exile 2；託管的 [TradeNode](#tradenode) 服務也能執行 Path of Exile 1 帳號。部分功能需要相應的授權。**粗體名稱**是應用程式中需要尋找的按鈕或欄位。
 
 <a name="quick-start"></a>
 
@@ -38,7 +38,7 @@
 |---|---|---|
 | 透過遊戲視窗交易 | POEFixer 和遊戲 | [交易](#trade) |
 | Packages | POEFixer；使用 Trade Bridge 時還需保持瀏覽器執行 | [Packages](#packages) |
-| 託管 TradeNode | 關閉面板、電腦關機後服務仍會執行 | [TradeNode](#tradenode) |
+| 託管 TradeNode（PoE 2 與 PoE 1） | 什麼都不需要：關閉面板、電腦關機後，服務仍會繼續購買 | [TradeNode](#tradenode) |
 
 開始自動購買前，請在 **熱鍵** 中設定停止交易的熱鍵。預設情況下沒有指派交易停止鍵。
 
@@ -192,30 +192,151 @@ Packages 透過 POEFixer 登入角色。遊戲可以關閉，但 **POEFixer 必�
 
 ## TradeNode：電腦關機後交易
 
-TradeNode 是託管交易服務，透過網頁面板管理，不需要執行桌面 POEFixer。
+TradeNode 在我們的伺服器上持續替你購買，支援 Path of Exile 2 和 Path of Exile 1（面板和下文分別稱為 **POE2** 和 **POE1**）。在兩款遊戲中，向遠方賣家的購買都會在有可用的區域伺服器時，透過賣家附近的區域伺服器進行，因此速度非常快（[運作方式](#tradenode-regional)）。一切都在網頁面板中管理，任何網頁瀏覽器都能使用。無需安裝任何東西，也不用執行遊戲用戶端：搜尋啟動後，你就可以關閉面板並關掉電腦。桌面版 POEFixer 也不需要執行。
+
+<a name="tradenode-features"></a>
+
+### TradeNode 能做什麼
+
+- 在我們的伺服器上登入你的遊戲帳號，並讓角色保持在線。
+- 監控你在官方交易網站上的即時搜尋，每當有新上架物品出現就立刻嘗試購買：角色會自行前往賣家處並買下物品。
+- 有可用的區域伺服器時，透過賣家附近的區域伺服器向遠方賣家購買，讓購買大幅提早抵達賣家（[運作方式](#tradenode-regional)）。
+- 每個遊戲帳號最多保留 1000 個搜尋，分成最多 100 個具名群組；每個 IP 位址可同時執行 20 個搜尋。群組可以使用自己的 POESESSID，搜尋可以設定通貨篩選。
+- 用 **Auto-stash** 收納買到的物品：存入你指定的倉庫頁，保留你保護的背包格子，並為這些格子補充通貨。
+- 金幣低於你設定的 **Minimum gold** 時停止交易。
+- 在 **Trade Logs** 中記錄每一次購買嘗試，包括物品、價格、賣家、結果和每個階段的時間，保留 7 天。
+- 透過 Discord、Telegram 或面板上的彈出訊息，通知你購買成功、購買失敗、登入提示和停止。
+- 已儲存密碼時，工作階段中斷後會自動重新登入帳號。
+
+一個訂閱涵蓋兩款遊戲：每款遊戲各保留一個已儲存的遊戲帳號，同一時間只會執行其中一個。
+
+兩款遊戲的差異：
+
+| 功能 | POE2 | POE1 |
+|---|---|---|
+| **Game realm** | 面板列出的所有登入分流；**Texas (US)** 標示為 **Best** | **Texas (US)** |
+| 同時執行的搜尋數 | 每個 IP 位址 20 個；使用自己的 IP 位址可執行更多 | 20 個 |
+| **Go home after every purchase** | 可開可關，由你決定 | 一律開啟：角色每次購買後都會回到藏身處 |
+| 用公會倉庫存放和補充通貨 | 支援 | 不支援：使用你自己的倉庫和你指定的倉庫頁 |
+| **Force Teleport** | 支援 | 不支援 |
+| 把買到的物品上架到你的商店 | 支援 | 不支援 |
+| **Show stash** 倉庫檢視器 | 支援 | 不支援 |
+| **Currency Exchange** 區段 | 支援 | 不支援 |
+| 個人協助伺服器、Service 3 名額、個人節點和額外 IP | 支援，在 **Billing** 中購買 | 不支援 |
+
+<a name="tradenode-regional"></a>
+
+### 向遠方賣家極速購買
+
+購買速度是 TradeNode 的第一優先。Currency Exchange 訂單和 **Show stash** 請求會利用購買之間的空檔執行，購買則會優先處理。
+
+購買一件物品，是與承載賣家藏身處的遊戲伺服器之間的一連串簡短往來：傳送請求、載入藏身處、開啟賣家的視窗，然後購買。每一步都要等待該遊戲伺服器回應。如果賣家在另一個大陸的遊戲伺服器上，每一步都會花更長的時間，離該伺服器更近的買家就可能搶先一步。
+
+在兩款遊戲中，TradeNode 都會替你解決這個問題。除了你帳號自己的伺服器之外，TradeNode 還在世界其他地區運行區域伺服器。當賣家的遊戲伺服器距離很遠，而附近有空閒的區域伺服器時，TradeNode 就會從那裡、在賣家附近進行購買，因此購買通常能大幅提早抵達賣家。你不需要按任何按鈕，也不需要做任何選擇，這項功能已包含在你的訂閱中。
+
+- 賣家附近沒有空閒的區域伺服器時，購買會照常從你帳號自己的伺服器進行。
+- 離你帳號自己的伺服器較近的賣家會直接購買。在 TradeNode 從未見過的遊戲伺服器上購買時，第一次可能會直接進行；TradeNode 會記住該伺服器，之後在那裡的購買就能使用區域伺服器。
+- 中斷且結果不確定的區域購買不會自動重試，以免不小心把同一件物品買兩次。
+- 帳號在藏身處內登入時，角色通常會先進入該藏身處在登入分流中的新副本，讓購買從該分流附近的遊戲伺服器開始。
+
+想要最快的購買速度：
+
+- 將 **Game realm** 保持為標示 **Best** 的 **Texas (US)**。選擇美國以外的登入分流時，面板會要求你確認，因為在那裡購買速度會明顯下降。
+- 在 POE2 中，請保持勾選 **Deposit the backpack into the stash after buying**（在 **Auto-stash** 中）和 **Go home after every purchase**，新帳號預設就是如此：只有兩者都勾選時，POE2 向遠方賣家的購買才會透過區域伺服器進行。每次購買後回藏身處要多跑一趟，這段期間不會購買任何物品。
+
+要查看購買的經過，請開啟 **Trade Logs**。**Region** 顯示進行該次購買的區域伺服器所在城市，並標示 **(Helper)**，共用的區域伺服器和你自己的協助伺服器都是如此；如果購買是由你帳號自己的伺服器或位於美國的伺服器進行，則顯示破折號。**Purchase region** 是賣家遊戲伺服器所在的城市，未知時顯示破折號。每一列都會顯示總時間；開啟某一列，可在 **Purchase cycle** 下查看每個階段的時間。每個搜尋也會顯示其平均購買時間。要把這兩行加入購買通知，請在 **Notifications → Message contents** 中勾選 **Helper region** 和 **Purchase region**。
+
+POE2 帳號的選購服務位於 **Billing → Optional services**，其中列出目前提供的地點：
+
+- **Helpers**（Service 1 或 Service 2）：位於你所選城市的一台個人協助伺服器（helper）。它會跟隨你的帳號實際被分配到的位置，可能有助於向遠方賣家購買；在它所在的城市，會用它取代共用的區域伺服器。效能會有差異，也不保證一定能買到。30 天期限從它就緒時開始計算。
+- **Service 3**：某個城市中共用協助伺服器上的付費名額，是訂閱所含區域伺服器之外的額外資源，在名額開放販售期間可購買。付款後即開始，持續 30 天。共用協助伺服器忙碌時，購買會照常進行。
+- **Node**：個人節點會在你選擇的地點執行你的遊戲帳號；你的帳號會自動移到那裡，30 天期限從它就緒時開始計算。
+- **IP**（你自己節點上的額外 IP）和 **Main Node** 分頁（共用伺服器上的額外 IP）：每個額外 IP 都只屬於你，可讓你多同時執行 20 個搜尋。
+
+**Node/IP/Helpers** 顯示你持有的服務及其設定狀態。POE1 帳號使用訂閱內含的共用區域伺服器；個人協助伺服器、Service 3 名額、個人節點和額外 IP 供 POE2 帳號使用。
+
+<a name="tradenode-easy"></a>
+
+### 簡單好用
+
+- **無需安裝。** 在任何網頁瀏覽器中開啟面板即可。電腦關機後，TradeNode 仍會繼續購買。
+- **引導式登入。** 遊戲寄出驗證碼郵件時，面板會請你輸入；遊戲要求選擇角色時，面板會列出你的角色讓你挑選。
+- **自動分配。** TradeNode 會為你的帳號選擇執行的伺服器；帳號卡片會顯示其地區。
+- **自動儲存。** Trade、Auto-stash 和（POE2 的）Currency Exchange 設定都會自動儲存，Auto-stash 的變更無需停止再啟動帳號即可生效。只有新增、移除和清除需要你按下按鈕。
+- **即時面板。** 帳號狀態、搜尋狀態和計數器會隨事件即時更新，並各自附上簡短原因。**Game accounts** 中的 **Recent activity** 會列出發生的事情，分為 **Session**、**Trade** 和 **System** 分頁。
+- **帶入你的搜尋。** **Import searches** 可匯入 POEFixer 的 **匯出所有群組和搜尋** 複製的文字（POE2 搜尋），或從面板匯出的檔案。
+- **自動重新登入。** 已儲存密碼時，工作階段中斷後帳號會自動重新登入；帳號卡片上的 **Automatic re-sign-in** 可設定嘗試次數以及每次之間的等待時間。
+- **通知。** 透過 Discord、Telegram 或面板上的彈出訊息通知你，訊息內容可自選，並每隔幾小時傳送一次 **Purchase summary**。
+- **想玩時隨時能自己玩。** 按 **Stop & release** 取回遊戲帳號；你的即時搜尋會以 **Paused** 狀態等待。玩完後按 **Start**：如果 TradeNode 在 10 分鐘內讓帳號重新回到遊戲中，搜尋就會繼續；否則它們會被關閉，需要你重新啟動。
+- **兩款遊戲，一個訂閱。** 按 **Stop & release**，在 **TradeNode game** 下選擇另一款遊戲，再按 **Start**；訂閱會自動轉移過去。
 
 ### 設定帳號
 
-1. 在面板中開啟 **Billing**，按 **Buy 30 days**，或兌換代碼。一個面板帳號只有一個訂閱和一個遊戲帳號。
-2. 開啟 **Game accounts → Add a game account**。
-3. 輸入名稱、遊戲帳號信箱和密碼。**Server** 是遊戲的登入地區。
-4. 按 **Add account**。訂閱會自動綁定到該遊戲帳號。
-5. 按 **Start**。如有郵件驗證碼或角色選擇提示，請完成操作。
-6. 開啟 **Trade** 並選擇該帳號。
-7. 將該帳號的 **POESESSID** 貼上到對應欄位，點擊欄位外儲存。參見[複製方法](Trade-Cookies-ZH#copy)。
-8. 用放大鏡加號按鈕（**Add a search**）新增正確聯盟的搜尋。先開一個搜尋，再用文件按鈕（**Trade log of this account**）開啟 **Trade Logs** 檢查。
+1. 在面板中開啟 **Billing**，按 **Buy 30 days**，或在 **Redeem a voucher** 下輸入兌換碼。如果你已儲值 **Balance**，且餘額足以支付價格，也可以改按 **Pay … from balance**。
+2. 在 **Overview** 的 **TradeNode game** 下按 **POE2** 或 **POE1**。頁面標題旁的徽章會顯示所選的遊戲；之後 **Game accounts** 和 **Trade** 會顯示該遊戲的帳號。
+3. 開啟 **Game accounts**。在 **Add a game account** 下輸入 **Name**、**Game account email** 和 **Game account password**。
+4. 選擇 **Game realm**，也就是遊戲的登入分流；帳號執行的伺服器會自動為你分配。POE2 的 **Texas (US)** 標示為 **Best**；選擇美國以外的登入分流時需要確認，因為在那裡購買速度會明顯下降。POE1 唯一的登入分流是 **Texas (US)**。
+5. 在 **Add account** 下方，保持勾選 **Save this password so the account can sign itself back in**。不勾選的話，每次 **Start** 以及帳號被登出時（我們這邊重新啟動、當機或工作階段遺失之後）都要重新輸入密碼。
+6. 按 **Add account**。在你按下 **Start** 之前，什麼都不會啟動。
+7. 按 **Start**。如果帳號顯示 **Code needed**，在 **Sign-in code** 中輸入郵件中的驗證碼並按 **Send the code**。如果顯示 **Character needed**，點擊要使用的角色。如果顯示 **Password needed**，輸入密碼並按 **Sign in**。等待顯示 **Online**。
+8. 開啟 **Trade**。該帳號的面板會自動展開；如果處於摺疊狀態，請點擊帳號名稱。將該帳號的 **POESESSID** 貼到標題列中的對應欄位，然後點擊欄位外以儲存。參見[複製方法](Trade-Cookies-ZH#copy)。
+9. 在 POE2 中，新增搜尋前請先閱讀 **Overview** 上的設定檢查清單。在 POE1 中，請確認每個搜尋的條件都夠窄，且該遊戲帳號沒有在其他地方交易。
+10. 按放大鏡加號按鈕（**Add a search**），貼上正確聯盟的即時搜尋網址：POE2 帳號使用 PoE 2 的交易搜尋，POE1 帳號使用 PoE 1 的交易搜尋。先從一個搜尋開始，再用文件按鈕（**Trade log of this account**）開啟 **Trade Logs** 檢查。
 
-如需續期，在 **Billing** 中按 **Renew for 30 days** 或兌換代碼：每次增加 30 天，訂閱過期後也可以續期。要換用其他遊戲帳號，請先在舊帳號上按 **Stop & release**，然後刪除它並新增新帳號，訂閱會轉到新帳號。
+TradeNode 沒有消費上限：請在交易網站上把通貨和價格篩選設得夠窄。
+
+訂閱未生效時，**Start** 會保持灰色，卡片會說明原因。之後若想換其他角色，請在執行中的帳號上按 **Choose a different character next time**；下次啟動時會再次詢問。
+
+### 在 POE2 和 POE1 之間切換
+
+一個訂閱同一時間只執行一個遊戲帳號。
+
+1. 在執行中的帳號上按 **Stop & release**，等待它顯示 **Stopped**。
+2. 在 **Overview** 的 **TradeNode game** 下選擇另一款遊戲。面板會重新載入該遊戲的內容。
+3. 開啟 **Game accounts**，在該遊戲的帳號上按 **Start**；如果還沒有帳號，請先按照上方「設定帳號」的步驟新增一個。訂閱會自動轉移。如果面板顯示你的另一個遊戲帳號正在完成最後的工作，請過幾秒後再按一次 **Start**。
+
+### 續期或更換遊戲帳號
+
+如需續期，在 **Billing** 中按 **Renew for 30 days** 或兌換代碼：每次增加 30 天，訂閱過期後也可以續期。勾選 **Renew automatically from my balance**，會在訂閱結束前 24 小時從你的餘額自動續期；已經結束的訂閱只能手動續期。
+
+每款遊戲各保留一個已儲存的遊戲帳號。要改用同一款遊戲的另一個遊戲帳號，請在舊帳號上按 **Stop & release**，然後按 **Delete** 刪除它，再新增新帳號。新帳號會沿用舊帳號設定的副本及其即時搜尋，但搜尋都處於關閉狀態：請檢查它們的聯盟，移除不再需要的搜尋，再啟動要保留的搜尋。
 
 如果客服凍結了你的訂閱，**Billing** 和遊戲帳號會顯示訂閱已被客服凍結。凍結期間，遊戲帳號保持停止狀態，無法啟動。剩餘天數會被保留，客服解除凍結後重新開始計算。凍結的訂閱仍可續期，30 天會加到保留的天數上。
 
-設定會自動儲存。用資料夾加號按鈕（**Add a group**）整理搜尋，每個遊戲帳號最多支援 100 個搜尋。
+### 搜尋與群組
 
-拖曳搜尋或群組的控點可調整順序，把搜尋放到另一個群組的標題上即可移入該群組；取得焦點的控點也可用鍵盤上下方向鍵移動。把搜尋放到 **Ungrouped** 上即可移出群組；如果沒有未歸群組的搜尋，拖曳時末尾會出現一條專用的放置條。順序會被儲存。群組的齒輪（**Group settings**）包含群組名稱、專用 POESESSID（**POESESSID for this group**：該群組的即時搜尋和物品詳情擷取使用它，購買使用帳號的 POESESSID；最多 10 個群組）、**Export group** 和 **Delete group and its searches**；刪除時會再次確認，說明將刪除多少個搜尋以及正在執行的搜尋會停止，按 **Keep it** 可取消。群組標題中的灰色鑰匙表示其專用 POESESSID；紅色鑰匙表示交易網站拒絕了它：該群組的搜尋已停止，請貼上新的值並重新啟動該群組。參見 [群組 POESESSID](Trade-Cookies-ZH#group-poesessid)。**Export group** 和向下箭頭按鈕（**Export all groups and searches**）會儲存一個檔案，可在任意帳號上匯入，也可把其中的文字貼上到 POEFixer 的匯入中；向上箭頭按鈕（**Import searches**）可從這類檔案或貼上的文字新增搜尋。帳號已有的搜尋會被跳過，匯入的搜尋保持停止狀態，匯入後會超過 100 個搜尋或 100 個群組的匯入會被拒絕。POESESSID 永遠不會包含在匯出中。
+設定會自動儲存。用資料夾加號按鈕（**Add a group**）整理搜尋。每個遊戲帳號最多保留 1000 個搜尋，分成最多 100 個群組，每個 IP 位址可同時執行 20 個搜尋；群組標題中的 **▶ n/20** 計數器顯示其 IP 位址上正在執行的搜尋數量。
+
+鉛筆（**Edit this search**）中包含 **Enable currency filter**、網址、只有你看得到的 **Description**、**Group**，以及是否通知你該搜尋的購買。通貨篩選最多可設定 8 種通貨，每種都有 **Min** 和 **Max**；勾選 **Apply** 使該行生效。以沒有勾選行的通貨標價的物品不會被購買；0 表示不限，範圍包含上下限本身。通貨篩選是額外的篩選，不能取代交易網站本身的篩選：請先在交易網站上設定通貨和價格限制。開啟通貨篩選時，面板會提醒你它仍會接收並擷取該搜尋的上架物品，上架物品太多可能觸發請求限流；按 **I understand** 繼續。
+
+拖曳搜尋或群組的控點可調整順序，把搜尋放到另一個群組的標題上即可移入該群組；取得焦點的控點也可用鍵盤上下方向鍵移動。把搜尋放到 **Ungrouped** 上即可移出群組；如果沒有未歸群組的搜尋，拖曳時末尾會出現一條專用的放置條。順序會被儲存。群組的齒輪（**Group settings**）包含群組名稱、專用 POESESSID（**POESESSID for this group**：該群組的即時搜尋和物品詳情擷取使用它；最多 10 個群組；帳號沒有 POESESSID 時，只有擁有專用 POESESSID 的群組可以執行）、**Export group** 和 **Delete group and its searches**；刪除時會再次確認，說明將刪除多少個搜尋以及正在執行的搜尋會停止，按 **Keep it** 可取消。群組標題中的灰色鑰匙表示其專用 POESESSID；紅色鑰匙表示交易網站拒絕了它：該群組的搜尋已停止，請貼上新的值並重新啟動該群組。參見 [群組 POESESSID](Trade-Cookies-ZH#group-poesessid)。**Export group** 和下載按鈕（**Export all groups and searches**）會儲存一個檔案，可在任意帳號上匯入，也可把其中的文字貼上到 POEFixer 的匯入中；上傳按鈕（**Import searches**）可從這類檔案或貼上的文字新增搜尋。帳號已有的搜尋和另一款遊戲的網址會被跳過，匯入的搜尋保持停止狀態，匯入後會超過 1000 個搜尋或 100 個群組的匯入會被拒絕。POESESSID 永遠不會包含在匯出中。
 
 **Trade** 中的按鈕都是圖示，滑鼠游標停留可查看名稱。帳號或群組旁的播放按鈕（**Start every search of this account** / **Start every search in this group**）會啟動其中所有搜尋；只要有一個在執行，它就變成停止按鈕，用來停止它們。每個搜尋行都有播放/停止、鉛筆（**Edit this search**）、文件（**Log for this search**）和垃圾桶（**Remove this search**）按鈕。群組的齒輪用於開啟群組設定。計數器的垃圾桶（**Clear these totals** / **Clear this search’s counters**）用於歸零計數器，按兩次確認。
 
-在該帳號的交易設定中設定 Auto-Stash、通貨補充、保護格子和金幣保護。為啟用的搜尋準備足夠的通貨和金幣。關閉 **Auto-stash** 時，如果背包沒有空間放下正在購買的物品，交易會停止；請在遊戲中騰出空間後按 **Resume**，或開啟 **Auto-stash**（儲存變更後交易會恢復）。
+僅限 POE2：
+
+- **更多同時執行的搜尋。** 帳號標題列顯示 **Free IPs** 時，在 **Group settings** 中勾選 **This group has its own IP address (+20 running searches)**。有額外 IP 時，在 **Group IP** 下選擇群組的 IP；**Auto** 會分配一個可用的 IP。
+- **商店上架。** **List the bought item in my shop**（在 **Edit this search** 中）或 **Shop listing for this group**（在 **Group settings** 中）會以你設定的價格，把買到的物品上架到你指定的商店分頁（最多 10 個）：購買後角色會回到藏身處，開啟 Ange 的商店並上架物品。Ange 必須在你的藏身處中。如果所有商店分頁都已滿或上架失敗，物品會存入你的倉庫。
+- **Force Teleport**（位於帳號的交易設定中）會要求遊戲把角色送到賣家處，即使已有其他買家正在購買該物品。
+- 在帳號標題列中勾選 **Show stash**，可開啟一個顯示 **Stash**、**Guild** 和 **Sale** 分頁的視窗；角色在藏身處閒置時，選擇一個分頁即可查看其中的內容。
+
+### Auto-stash 與金幣
+
+在 **Trade** 中該帳號的 **Auto-stash** 區塊裡，由上而下設定以下項目：
+
+1. 勾選 **Deposit the backpack into the stash after buying**。
+2. 設定 **Deposit when the backpack is over**。
+3. 在 **Protected inventory slots** 下，點擊某個格子即可保護它以及它之前的格子。最多可保護 48 個格子；右下角的十二個格子保留給購買的物品。右鍵點擊受保護的格子可固定一種通貨及其補充數量：黃色表示正在等待該通貨，綠色表示確認它已在該格子中。
+4. 設定 **Minimum gold**：金幣低於此數量時交易會停止。此區塊也會顯示帳號的金幣。
+5. 如果你固定了通貨，請在 **Refill currency from these tabs** 中指定補充通貨的來源倉庫頁。
+6. 在 **Deposit into these stash tabs** 中指定要存入的倉庫頁。
+7. 選擇 **When the target tabs are full**：**Stop and tell me** 或 **Use any tab with room**。
+
+在 POE2 中，你還可以選擇 **Go home after every purchase**（要[透過區域伺服器購買](#tradenode-regional)，請保持勾選），並在 **Deposit into** 和 **Refill protected cells from** 下選擇 **Your own stash** 或 **The guild stash**。在 POE1 中，角色每次購買後都會回到藏身處，並使用你自己的倉庫：請至少指定一個要存入的倉庫頁（或選擇 **Use any tab with room**），並在固定通貨之前指定補充通貨的來源倉庫頁。變更無需停止再啟動帳號即可生效（**When changes apply**）。
+
+為啟用的搜尋準備足夠的通貨和金幣。關閉 **Auto-stash** 時，如果背包沒有空間放下正在購買的物品，交易會停止；請在遊戲中騰出空間後按 **Resume**，或開啟 **Auto-stash**（儲存變更後交易會恢復）。其他倉庫相關的停止也會顯示橫幅，說明該怎麼做，並附有 **Resume** 按鈕。
+
+### 親自遊玩這個帳號
 
 設定完成後可以關閉面板。要親自使用同一帳號玩遊戲，請先選擇 **Stop & release**。此後即時搜尋會保持連線並顯示 **Paused**；當你按下 **Start**、服務讓帳號重新回到遊戲中時，它們會立即繼續。遊戲工作階段中斷後、服務自動重新登入帳號期間也是如此。如果服務在 10 分鐘內沒能讓帳號回到遊戲中，搜尋會被關閉，你會收到 **Searches stopped** 通知；之後請自行重新開啟。
 

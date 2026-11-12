@@ -11,7 +11,7 @@ Escolha o que você quer fazer. Não é preciso ler o guia inteiro.
 | Configurar o POEFixer | [Início rápido](#quick-start) |
 | Encontrar e comprar itens | [Comércio](#trade) |
 | Negociar com o jogo fechado | [Packages](#packages) |
-| Negociar com o computador desligado | [TradeNode](#tradenode) |
+| Negociar no PoE 2 ou no PoE 1 com o computador desligado | [TradeNode](#tradenode) |
 | Negociar moedas automaticamente | [Casa de Câmbio](#currency-exchange) |
 | Ver mapas, rotas e recompensas | [Mapas e sobreposições](#maps) |
 | Configurar frascos ou criação de itens | [Automação](#automation) |
@@ -19,7 +19,7 @@ Escolha o que você quer fazer. Não é preciso ler o guia inteiro.
 | Mudar preços, idioma ou alertas | [Configurações](#settings) |
 | Resolver um problema | [Ajuda](#help) |
 
-Este guia é para Path of Exile 2. Algumas funções exigem uma licença específica. Os nomes em **negrito** são botões ou seções que você deve procurar no aplicativo.
+Este guia é para Path of Exile 2; o serviço hospedado [TradeNode](#tradenode) também roda contas de Path of Exile 1. Algumas funções exigem uma licença específica. Os nomes em **negrito** são botões ou seções que você deve procurar no aplicativo.
 
 <a name="quick-start"></a>
 
@@ -38,7 +38,7 @@ Para negociar, escolha a opção adequada:
 |---|---|---|
 | Comércio pela janela do jogo | POEFixer e o jogo | [Comércio](#trade) |
 | Packages | POEFixer; também o navegador, se usar Trade Bridge | [Packages](#packages) |
-| TradeNode hospedado | O serviço continua após fechar o painel e desligar o computador | [TradeNode](#tradenode) |
+| TradeNode hospedado (PoE 2 e PoE 1) | Nada: o serviço continua comprando depois que você fecha o painel e desliga o computador | [TradeNode](#tradenode) |
 
 Antes de iniciar compras automáticas, abra **Atalhos** e atribua uma tecla para parar o comércio. Essa tecla não vem atribuída por padrão.
 
@@ -192,32 +192,153 @@ Estar online indica que o personagem está conectado. O registro de compras most
 
 ## TradeNode: negocie com o computador desligado
 
-TradeNode é o serviço de comércio hospedado. Você o controla pelo painel web; o POEFixer do computador não precisa estar aberto.
+O TradeNode continua comprando para você nos nossos servidores, no Path of Exile 2 e no Path of Exile 1 (chamados de **POE2** e **POE1** no painel e daqui em diante). Nos dois jogos, as compras de vendedores distantes são feitas por um servidor regional perto do vendedor, onde houver um, e por isso são muito rápidas ([como funciona](#tradenode-regional)). Você controla tudo pelo painel web, em qualquer navegador. Não há nada para instalar nem cliente do jogo para rodar: depois de iniciar suas buscas, você pode fechar o painel e desligar o computador. O POEFixer do computador também não precisa estar aberto.
+
+<a name="tradenode-features"></a>
+
+### O que o TradeNode faz
+
+- Conecta sua conta do jogo nos nossos servidores e mantém o personagem online.
+- Acompanha suas buscas ao vivo do site oficial de comércio e tenta comprar cada anúncio novo assim que ele aparece: o personagem viaja até o vendedor e compra o item sozinho.
+- Compra de vendedores distantes por um servidor regional perto deles, onde houver um, e assim a compra chega ao vendedor muito antes ([como funciona](#tradenode-regional)).
+- Mantém até 1000 buscas por conta do jogo, em até 100 grupos com nome; 20 buscas rodam ao mesmo tempo em cada endereço IP. Um grupo pode usar seu próprio POESESSID, e uma busca pode ter um filtro de moedas.
+- Guarda as compras com o **Auto-stash**: deposita-as nas abas do baú que você indicar, preserva as células da mochila que você proteger e reabastece as moedas nelas.
+- Para o comércio quando o ouro cai abaixo do seu **Minimum gold**.
+- Registra cada tentativa de compra em **Trade Logs**, com o item, o preço, o vendedor, o resultado e o tempo de cada etapa, guardados por 7 dias.
+- Avisa sobre compras, compras que falharam, pedidos de login e paradas no Discord, no Telegram ou em um pop-up no painel.
+- Reconecta a conta sozinho depois que a sessão cai, quando a senha está salva.
+
+Uma assinatura cobre os dois jogos: você mantém uma conta do jogo salva para cada jogo, e uma delas roda de cada vez.
+
+Onde os dois jogos diferem:
+
+| Função | POE2 | POE1 |
+|---|---|---|
+| **Game realm** | Qualquer um da lista do painel; **Texas (US)** está marcado como **Best** | **Texas (US)** |
+| Buscas rodando ao mesmo tempo | 20 em cada endereço IP; mais com seus próprios endereços IP | 20 |
+| **Go home after every purchase** | Ligado ou desligado, você escolhe | Sempre: o personagem volta para casa depois de cada compra |
+| Baú da guilda para depósitos e reabastecimento de moedas | Sim | Não: seu próprio baú, com as abas que você indicar |
+| **Force Teleport** | Sim | Não |
+| Anunciar na sua loja os itens comprados | Sim | Não |
+| Visualizador **Show stash** | Sim | Não |
+| Seção **Currency Exchange** | Sim | Não |
+| Helpers pessoais, vagas do Service 3, um node pessoal e IPs adicionais | Sim, em **Billing** | Não |
+
+<a name="tradenode-regional"></a>
+
+### Compras muito rápidas de vendedores distantes
+
+A velocidade de compra é a prioridade número um do TradeNode. As ordens da Casa de Câmbio e os pedidos do **Show stash** rodam nos intervalos entre as compras, e a compra passa na frente.
+
+Comprar um item é uma curta troca de mensagens com o servidor de jogo que hospeda o esconderijo do vendedor: o pedido de viagem, o carregamento do esconderijo, a abertura da janela do vendedor e a compra. Cada etapa espera a resposta desse servidor de jogo. Quando o vendedor joga em um servidor de jogo de outro continente, cada etapa demora mais, e um comprador mais perto desse servidor pode chegar primeiro.
+
+O TradeNode resolve isso para você, nos dois jogos. Além do servidor da própria conta, o TradeNode mantém servidores regionais em outras partes do mundo. Quando o servidor de jogo do vendedor está longe e há um servidor regional livre perto dele, o TradeNode faz a compra a partir dali, perto do vendedor, e assim ela costuma chegar ao vendedor muito antes. Você não precisa apertar nem escolher nada, e isso está incluído na sua assinatura.
+
+- Quando nenhum servidor regional perto do vendedor está livre, a compra é feita do jeito normal, pelo servidor da própria conta.
+- Quando o vendedor está perto do servidor da sua conta, a compra é feita diretamente. Uma compra de um servidor de jogo que o TradeNode ainda não conhece pode ser feita diretamente na primeira vez; o TradeNode aprende esse servidor, e as compras seguintes nesse servidor podem usar um servidor regional.
+- Uma compra regional interrompida cujo resultado é incerto não é repetida automaticamente, para que o mesmo item não seja comprado duas vezes por engano.
+- Quando a conta entra no jogo já no esconderijo, o personagem normalmente passa primeiro para uma nova cópia desse esconderijo no reino em que entrou, para que as compras comecem de um servidor de jogo perto desse reino.
+
+Para as compras mais rápidas:
+
+- Mantenha o **Game realm** em **Texas (US)**, marcado como **Best**. O painel pede confirmação para um reino fora dos EUA, porque a velocidade de compra cai bastante ali.
+- No POE2, mantenha **Deposit the backpack into the stash after buying** (em **Auto-stash**) e **Go home after every purchase** marcados, como vêm em uma conta nova: as compras do POE2 de vendedores distantes só passam pelos servidores regionais enquanto os dois estiverem marcados. Voltar para casa custa uma viagem depois de cada compra, e nada é comprado durante ela.
+
+Para ver como foi uma compra, abra **Trade Logs**. **Region** mostra a cidade do servidor regional que fez a compra, marcada com **(Helper)**, tanto para um servidor regional compartilhado quanto para o seu próprio helper; mostra um traço quando a compra foi feita pelo servidor da própria conta ou por um servidor nos EUA. **Purchase region** é a cidade do servidor de jogo do vendedor, ou um traço quando ela não é conhecida. Cada linha mostra o tempo total; abra uma linha para ver o tempo de cada etapa em **Purchase cycle**. Cada busca também mostra seu tempo médio de compra. Para incluir as duas linhas nas mensagens de compra, marque **Helper region** e **Purchase region** em **Notifications → Message contents**.
+
+Os serviços opcionais para contas POE2 ficam em **Billing → Optional services**, que lista os locais oferecidos no momento:
+
+- **Helpers** (Service 1 ou Service 2): um helper pessoal em uma cidade que você escolhe. Ele acompanha a alocação real das suas contas e pode ajudar com vendedores distantes; na cidade dele, ele é usado no lugar dos servidores regionais compartilhados. O desempenho varia e não garante uma compra. O prazo de 30 dias começa quando ele fica pronto.
+- **Service 3**: uma vaga paga em um helper compartilhado em uma cidade, além dos servidores regionais da sua assinatura, enquanto houver vagas à venda. Começa quando é paga e dura 30 dias. Quando o helper compartilhado está ocupado, as compras seguem o caminho normal.
+- **Node**: um node pessoal roda sua conta do jogo no local que você escolher; suas contas passam para lá automaticamente, e o prazo de 30 dias começa quando ele fica pronto.
+- **IP** (IPs adicionais no seu próprio node) e a aba **Main Node** (IPs adicionais no servidor compartilhado): cada IP adicional é só seu e permite rodar mais 20 buscas ao mesmo tempo.
+
+**Node/IP/Helpers** mostra os serviços que você tem e o estado da configuração de cada um. As contas POE1 usam os servidores regionais compartilhados incluídos na assinatura; helpers pessoais, vagas do Service 3, nodes pessoais e IPs adicionais atendem às contas POE2.
+
+<a name="tradenode-easy"></a>
+
+### Fácil de usar
+
+- **Nada para instalar.** Abra o painel em qualquer navegador. O TradeNode continua comprando com o computador desligado.
+- **Login guiado.** Quando o jogo manda um código por e-mail, o painel pede esse código; quando o jogo pede um personagem, o painel lista seus personagens para você escolher.
+- **Alocação automática.** O TradeNode escolhe o servidor em que sua conta roda; o cartão da conta mostra a região.
+- **Salva sozinho.** As configurações de Trade, Auto-stash e (POE2) Currency Exchange são salvas automaticamente, e as mudanças do Auto-stash valem sem parar e iniciar a conta. Só adicionar, remover e limpar esperam você apertar o botão.
+- **Painel ao vivo.** Os estados das contas e das buscas e os contadores se atualizam conforme as coisas acontecem, cada um com um motivo curto. **Recent activity** em **Game accounts** lista o que aconteceu, com as abas **Session**, **Trade** e **System**.
+- **Traga suas buscas.** **Import searches** aceita o texto que o botão **Exportar todos os grupos e pesquisas** do POEFixer copia (buscas do POE2) ou um arquivo exportado do painel.
+- **Reconecta sozinho.** Com a senha salva, a conta entra de novo sozinha depois que a sessão cai; **Automatic re-sign-in** no cartão da conta define quantas tentativas ela faz e quanto tempo espera entre elas.
+- **Notificações.** Discord, Telegram ou um pop-up no painel, com as linhas de mensagem que você escolher e um **Purchase summary** a cada poucas horas.
+- **Jogue você mesmo quando quiser.** Pressione **Stop & release** para assumir a conta do jogo; suas buscas ao vivo esperam como **Paused**. Pressione **Start** quando terminar: se o TradeNode voltar a ter a conta no jogo em até 10 minutos, elas continuam; senão, são desligadas e você as inicia de novo.
+- **Dois jogos, uma assinatura.** Pressione **Stop & release**, escolha o outro jogo em **TradeNode game** e pressione **Start**; a assinatura passa para lá sozinha.
 
 ### Configure uma conta
 
-1. Abra **Billing** no painel e pressione **Buy 30 days**, ou resgate um código. Uma conta do painel tem apenas uma assinatura e uma conta do jogo.
-2. Abra **Game accounts → Add a game account**.
-3. Digite um nome, o e-mail da conta do jogo e a senha. Escolha **Server**, que é a região de entrada no jogo.
-4. Pressione **Add account**. A assinatura é vinculada à conta do jogo automaticamente.
-5. Pressione **Start**. Conclua os pedidos de código por e-mail ou seleção de personagem.
-6. Abra **Trade** e selecione essa conta.
-7. Cole o **POESESSID** dessa conta no campo e clique fora dele para salvar. Veja [como copiá-lo](Trade-Cookies-PT#copy).
-8. Use o botão de lupa com mais (**Add a search**) para adicionar uma busca da liga correta. Comece com uma busca e depois abra **Trade Logs** pelo botão de documento (**Trade log of this account**).
+1. No painel, abra **Billing** e pressione **Buy 30 days**, ou digite um código em **Redeem a voucher**. Se você recarregou seu **Balance** e ele cobre o preço, pode pressionar **Pay … from balance** em vez disso.
+2. Na página **Overview**, em **TradeNode game**, pressione **POE2** ou **POE1**. O selo ao lado do título da página mostra o jogo escolhido; **Game accounts** e **Trade** passam a mostrar a conta desse jogo.
+3. Abra **Game accounts**. Em **Add a game account**, digite um **Name**, o **Game account email** e a **Game account password**.
+4. Escolha o **Game realm**, o gateway de login do jogo; o servidor em que sua conta roda é atribuído para você. No POE2, **Texas (US)** está marcado como **Best**; um reino fora dos EUA pede confirmação, porque a velocidade de compra cai bastante ali. No POE1, o único reino é **Texas (US)**.
+5. Abaixo de **Add account**, deixe **Save this password so the account can sign itself back in** marcado. Sem isso, você digita a senha a cada **Start** e sempre que a conta for desconectada (depois de um reinício do nosso lado, uma falha ou uma sessão perdida).
+6. Pressione **Add account**. Nada começa até você pressionar **Start**.
+7. Pressione **Start**. Se a conta mostrar **Code needed**, digite o código recebido por e-mail em **Sign-in code** e pressione **Send the code**. Se mostrar **Character needed**, pressione o personagem que deve ser usado. Se mostrar **Password needed**, digite a senha e pressione **Sign in**. Aguarde **Online**.
+8. Abra **Trade**. O painel da conta abre sozinho; se estiver recolhido, clique no nome da conta. Cole o **POESESSID** dessa conta no campo dela, no cabeçalho, e clique fora dele para salvar. Veja [como copiá-lo](Trade-Cookies-PT#copy).
+9. No POE2, leia a lista de verificação da configuração na página **Overview** antes de adicionar buscas. No POE1, confira se cada busca é bem específica e se a conta do jogo não está negociando em nenhum outro lugar.
+10. Pressione o botão de lupa com mais (**Add a search**) e cole o endereço de uma busca ao vivo da liga correta: uma busca de comércio do PoE 2 para uma conta POE2, uma busca de comércio do PoE 1 para uma conta POE1. Comece com uma busca e depois abra **Trade Logs** pelo botão de documento (**Trade log of this account**).
 
-Para prolongar, pressione **Renew for 30 days** em **Billing** ou resgate um código: cada vez são adicionados 30 dias, inclusive depois que a assinatura expirou. Para trocar de conta do jogo, pressione **Stop & release** na antiga, depois exclua-a e adicione a nova; a assinatura passa para a nova.
+O TradeNode não tem limite de gastos: defina filtros de moeda e de preço bem específicos no site de comércio.
+
+**Start** fica cinza enquanto a assinatura não está ativa, e o cartão diz por quê. Para escolher outro personagem depois, pressione **Choose a different character next time** na conta em execução; o próximo início pergunta de novo.
+
+### Alterne entre POE2 e POE1
+
+Uma assinatura roda uma conta do jogo de cada vez.
+
+1. Pressione **Stop & release** na conta em execução e aguarde até ela mostrar **Stopped**.
+2. Na página **Overview**, escolha o outro jogo em **TradeNode game**. O painel recarrega para esse jogo.
+3. Abra **Game accounts** e pressione **Start** na conta desse jogo; se ainda não houver uma, adicione-a antes, como em Configure uma conta, acima. A assinatura passa para lá automaticamente. Se o painel disser que sua outra conta do jogo está terminando o último trabalho, pressione **Start** de novo alguns segundos depois.
+
+### Renove ou troque a conta do jogo
+
+Para prolongar, pressione **Renew for 30 days** em **Billing** ou resgate um código: cada vez são adicionados 30 dias, inclusive depois que a assinatura expirou. Marque **Renew automatically from my balance** para renovar com o seu saldo 24 horas antes de a assinatura terminar; uma assinatura que já terminou só é renovada manualmente.
+
+Você mantém uma conta do jogo salva para cada jogo. Para mudar para outra conta do mesmo jogo, pressione **Stop & release** na antiga, depois use **Delete** nela e adicione a nova. A conta nova começa com uma cópia das configurações da antiga e das buscas ao vivo dela, desligadas: confira a liga, remova as que não quer mais e inicie as que vai manter.
 
 Se o suporte congelar sua assinatura, **Billing** e a conta do jogo mostram que ela está congelada pelo suporte. Enquanto estiver congelada, a conta do jogo fica parada e não pode ser iniciada. Os dias restantes são mantidos e voltam a contar quando o suporte a descongelar. Você ainda pode renovar uma assinatura congelada; os 30 dias são somados aos dias mantidos.
 
-As configurações são salvas automaticamente. Use o botão de pasta com mais (**Add a group**) para organizar as buscas; cada conta do jogo aceita até 100 buscas.
+### Buscas e grupos
 
-Arraste uma busca ou um grupo pela alça para reordená-lo, ou solte uma busca sobre o cabeçalho de outro grupo para movê-la para lá; uma alça em foco também se move com as setas para cima e para baixo do teclado. Solte uma busca sobre **Ungrouped** para tirá-la do grupo; se nenhuma busca estiver fora de grupo, uma faixa para isso aparece no fim enquanto você arrasta. A ordem é salva. A engrenagem de um grupo (**Group settings**) reúne o nome, o POESESSID próprio (**POESESSID for this group**: as buscas ao vivo e o carregamento de anúncios do grupo o usam, as compras usam o POESESSID da conta; até 10 grupos), **Export group** e **Delete group and its searches**; a exclusão pede confirmação, informando quantas buscas saem e que as ativas param, e **Keep it** cancela. Uma chave cinza no cabeçalho de um grupo marca o POESESSID próprio dele; uma vermelha significa que o site de comércio o recusou: as buscas desse grupo foram paradas, então cole um novo e inicie o grupo novamente. Veja [POESESSID de um grupo](Trade-Cookies-PT#group-poesessid). **Export group** e o botão de seta para baixo (**Export all groups and searches**) salvam um arquivo que você pode importar em qualquer conta ou cujo texto pode colar na importação do POEFixer; o botão de seta para cima (**Import searches**) adiciona buscas desse arquivo ou de um texto colado. Buscas que a conta já tem são ignoradas, as buscas importadas ficam paradas e uma importação que passaria de 100 buscas ou 100 grupos é recusada. O POESESSID nunca faz parte da exportação.
+As configurações são salvas automaticamente. Pressione o botão de pasta com mais (**Add a group**) para organizar as buscas. Cada conta do jogo guarda até 1000 buscas em até 100 grupos, e 20 buscas rodam ao mesmo tempo em cada endereço IP; o contador **▶ n/20** no cabeçalho de um grupo mostra quantas buscas rodam no endereço IP dele.
+
+O lápis (**Edit this search**) reúne **Enable currency filter**, o endereço, uma **Description** que só você vê, o **Group** e se você quer ser avisado das compras dessa busca. O filtro de moedas aceita até 8 moedas, cada uma com **Min** e **Max**; marque **Apply** para usar uma linha. Um anúncio com preço em uma moeda sem linha marcada não é comprado; 0 significa sem limite, e os preços incluem os dois limites. O filtro de moedas é um filtro a mais e não substitui os filtros do próprio site de comércio: defina primeiro seus limites de moeda e de preço no site de comércio. Quando você o ativa, o painel avisa que continua recebendo e carregando as ofertas da busca, então ofertas demais podem acionar os limites de requisições; pressione **I understand** para continuar.
+
+Arraste uma busca ou um grupo pela alça para reordená-lo, ou solte uma busca sobre o cabeçalho de outro grupo para movê-la para lá; uma alça em foco também se move com as setas para cima e para baixo do teclado. Solte uma busca sobre **Ungrouped** para tirá-la do grupo; se nenhuma busca estiver fora de grupo, uma faixa para isso aparece no fim enquanto você arrasta. A ordem é salva. A engrenagem de um grupo (**Group settings**) reúne o nome, o POESESSID próprio (**POESESSID for this group**: as buscas ao vivo e o carregamento de anúncios do grupo o usam; até 10 grupos; sem um POESESSID da conta, só os grupos com POESESSID próprio podem rodar), **Export group** e **Delete group and its searches**; a exclusão pede confirmação, informando quantas buscas saem e que as ativas param, e **Keep it** cancela. Uma chave cinza no cabeçalho de um grupo marca o POESESSID próprio dele; uma vermelha significa que o site de comércio o recusou: as buscas desse grupo foram paradas, então cole um novo e inicie o grupo novamente. Veja [POESESSID de um grupo](Trade-Cookies-PT#group-poesessid). **Export group** e o botão de download (**Export all groups and searches**) salvam um arquivo que você pode importar em qualquer conta ou cujo texto pode colar na importação do POEFixer; o botão de upload (**Import searches**) adiciona buscas desse arquivo ou de um texto colado. Buscas que a conta já tem e endereços do outro jogo são ignorados, as buscas importadas ficam paradas e uma importação que passaria de 1000 buscas ou 100 grupos é recusada. O POESESSID nunca faz parte da exportação.
 
 Os botões de **Trade** são ícones; passe o mouse sobre um para ver o nome. O botão de reproduzir ao lado da conta ou de um grupo (**Start every search of this account** / **Start every search in this group**) inicia todas as suas buscas; enquanto alguma estiver ativa, ele vira um botão de parar que as interrompe. Cada linha de busca tem reproduzir/parar, um lápis (**Edit this search**), um documento (**Log for this search**) e uma lixeira (**Remove this search**). A engrenagem de um grupo abre suas configurações. A lixeira dos contadores (**Clear these totals** / **Clear this search’s counters**) os zera; pressione duas vezes para confirmar.
 
-Configure Auto-Stash, reabastecimento de moedas, células protegidas e proteção de ouro nas opções de comércio da conta. Mantenha moedas e ouro suficientes para as buscas ativadas. Com o **Auto-stash** desligado, o comércio para quando o inventário não tem espaço para o item que está sendo comprado; libere espaço dentro do jogo e depois pressione **Resume**, ou ative o **Auto-stash** (salvar a alteração retoma o comércio).
+Só no POE2:
 
-Você pode fechar o painel após configurar. Para jogar nessa mesma conta, selecione primeiro **Stop & release**. Suas buscas ao vivo continuam conectadas e mostram **Paused**; elas retomam na hora quando você pressiona **Start** e o serviço volta a ter a conta no jogo. O mesmo acontece enquanto o serviço reconecta a conta sozinho depois que a sessão do jogo caiu. Se o serviço não voltar a ter a conta no jogo em 10 minutos, as buscas são desligadas e você recebe um aviso **Searches stopped**; depois, inicie-as de novo você mesmo.
+- **Mais buscas rodando.** Quando o cabeçalho da conta mostrar **Free IPs**, marque **This group has its own IP address (+20 running searches)** em **Group settings**. Com IPs adicionais, escolha o IP do grupo em **Group IP**; **Auto** atribui um IP disponível.
+- **Anúncio na loja.** **List the bought item in my shop** (em **Edit this search**) ou **Shop listing for this group** (em **Group settings**) anuncia o que for comprado pelo seu preço, nas abas da loja que você indicar (até 10): depois da compra, o personagem volta para casa, abre a loja da Ange e anuncia o item. A Ange precisa estar no seu esconderijo. Se todas as abas da loja estiverem cheias ou o anúncio falhar, o item vai para o seu baú.
+- **Force Teleport**, nas configurações de comércio da conta, pede ao jogo que leve o personagem até o vendedor mesmo quando outro comprador já está comprando o item.
+- Marque **Show stash** no cabeçalho da conta para abrir uma janela com suas abas **Stash**, **Guild** e **Sale**; escolha uma aba para ver o que há nela enquanto o personagem está parado no esconderijo.
+
+### Auto-stash e ouro
+
+Configure isto no bloco **Auto-stash** da conta, em **Trade**, de cima para baixo:
+
+1. Marque **Deposit the backpack into the stash after buying**.
+2. Defina **Deposit when the backpack is over**.
+3. Em **Protected inventory slots**, pressione uma célula para protegê-la junto com as células antes dela. Até 48 células podem ser protegidas; doze células no canto inferior direito ficam livres para os itens comprados. Clique com o botão direito em uma célula protegida para fixar uma moeda e a quantidade de reposição: amarelo significa que ela espera essa moeda, verde confirma que a moeda está nessa célula.
+4. Defina **Minimum gold**: o comércio para abaixo desse valor. O bloco também mostra o ouro da conta.
+5. Se você fixou uma moeda, indique as abas de onde ela é reabastecida em **Refill currency from these tabs**.
+6. Indique as abas de depósito em **Deposit into these stash tabs**.
+7. Escolha **When the target tabs are full**: **Stop and tell me** ou **Use any tab with room**.
+
+No POE2 você também escolhe **Go home after every purchase** (deixe marcado para as [compras por servidores regionais](#tradenode-regional)) e, em **Deposit into** e **Refill protected cells from**, **Your own stash** ou **The guild stash**. No POE1 o personagem volta para casa depois de cada compra e usa o seu próprio baú: indique pelo menos uma aba de depósito (ou escolha **Use any tab with room**) e, antes de fixar uma moeda, as abas de onde ela é reabastecida. As mudanças valem sem parar e iniciar a conta (**When changes apply**).
+
+Mantenha moedas e ouro suficientes para as buscas ativadas. Com o **Auto-stash** desligado, o comércio para quando a mochila não tem espaço para o item que está sendo comprado; libere espaço dentro do jogo e depois pressione **Resume**, ou ative o **Auto-stash** (salvar a alteração retoma o comércio). As outras paradas do baú também mostram um aviso com o que fazer e um botão **Resume**.
+
+### Jogue na conta você mesmo
+
+Você pode fechar o painel depois de configurar. Para usar a mesma conta no jogo você mesmo, selecione primeiro **Stop & release**. Suas buscas ao vivo continuam conectadas e mostram **Paused**; elas retomam na hora quando você pressiona **Start** e o serviço volta a ter a conta no jogo. O mesmo acontece enquanto o serviço reconecta a conta sozinho depois que a sessão do jogo caiu. Se o serviço não voltar a ter a conta no jogo em 10 minutos, as buscas são desligadas e você recebe um aviso **Searches stopped**; inicie-as de novo você mesmo.
 
 Se o painel disser que a conta aguarda alocação ou não está pronta, siga a mensagem ou contate o suporte. O servidor de comércio é atribuído para você.
 

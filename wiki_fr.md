@@ -11,7 +11,7 @@ Choisissez ce que vous voulez faire. Vous n’avez pas besoin de lire tout le gu
 | Configurer POEFixer | [Démarrage rapide](#quick-start) |
 | Trouver et acheter des objets | [Commerce](#trade) |
 | Commercer avec le jeu fermé | [Packages](#packages) |
-| Commercer avec mon ordinateur éteint | [TradeNode](#tradenode) |
+| Commercer dans PoE 2 ou PoE 1 avec mon ordinateur éteint | [TradeNode](#tradenode) |
 | Échanger des monnaies automatiquement | [Marché d'échange](#currency-exchange) |
 | Voir les cartes, itinéraires et récompenses | [Cartes et affichages](#maps) |
 | Configurer les flacons ou la fabrication | [Automatisation](#automation) |
@@ -19,7 +19,7 @@ Choisissez ce que vous voulez faire. Vous n’avez pas besoin de lire tout le gu
 | Modifier les prix, la langue ou les alertes | [Réglages](#settings) |
 | Résoudre un problème | [Dépannage](#help) |
 
-Ce guide concerne Path of Exile 2. Certaines fonctions nécessitent une licence particulière. Les noms en **gras** désignent les boutons ou rubriques à chercher dans l’application.
+Ce guide concerne Path of Exile 2 ; le service hébergé [TradeNode](#tradenode) prend aussi en charge des comptes Path of Exile 1. Certaines fonctions nécessitent une licence particulière. Les noms en **gras** désignent les boutons ou rubriques à chercher dans l’application.
 
 <a name="quick-start"></a>
 
@@ -38,7 +38,7 @@ Pour le commerce, choisissez la configuration qui vous convient :
 |---|---|---|
 | Commerce par la fenêtre du jeu | POEFixer et le jeu | [Commerce](#trade) |
 | Packages | POEFixer ; aussi le navigateur avec Trade Bridge | [Packages](#packages) |
-| TradeNode hébergé | Le service continue après la fermeture du panneau et l’arrêt de votre ordinateur | [TradeNode](#tradenode) |
+| TradeNode hébergé (PoE 2 et PoE 1) | Rien : le service continue d’acheter après la fermeture du panneau et l’arrêt de votre ordinateur | [TradeNode](#tradenode) |
 
 Avant de lancer des achats automatiques, ouvrez **Raccourcis** et attribuez une touche pour arrêter le commerce. Aucune touche d’arrêt du commerce n’est définie par défaut.
 
@@ -192,30 +192,151 @@ L’état en ligne indique que le personnage est connecté. Le journal d’achat
 
 ## TradeNode : commercer avec votre ordinateur éteint
 
-TradeNode est le service de commerce hébergé. Vous le gérez dans le panneau web ; POEFixer n’a pas besoin de tourner sur votre ordinateur.
+TradeNode continue d’acheter pour vous sur nos serveurs, pour Path of Exile 2 et Path of Exile 1 (appelés **POE2** et **POE1** dans le panneau et ci-dessous). Sur les deux jeux, les achats auprès de vendeurs éloignés passent par un serveur régional proche du vendeur, quand il y en a un, et sont donc très rapides ([comment ça marche](#tradenode-regional)). Vous gérez tout dans le panneau web, depuis n’importe quel navigateur. Rien à installer, aucun client de jeu à lancer : une fois vos recherches démarrées, vous pouvez fermer le panneau et éteindre votre ordinateur. POEFixer n’a pas non plus besoin de tourner sur votre ordinateur.
+
+<a name="tradenode-features"></a>
+
+### Ce que fait TradeNode
+
+- Connecte votre compte de jeu sur nos serveurs et garde le personnage en ligne.
+- Surveille vos recherches en direct du site de commerce officiel et tente d’acheter chaque nouvelle annonce dès qu’elle apparaît : le personnage se rend chez le vendeur et achète l’objet tout seul.
+- Achète auprès des vendeurs éloignés par un serveur régional proche d’eux, quand il y en a un, pour que l’achat atteigne le vendeur bien plus tôt ([comment ça marche](#tradenode-regional)).
+- Conserve jusqu’à 1000 recherches par compte de jeu, réparties dans 100 groupes nommés au plus ; 20 recherches tournent en même temps sur chaque adresse IP. Un groupe peut utiliser sa propre POESESSID, et une recherche peut avoir un filtre de monnaies.
+- Range les achats avec **Auto-stash** : il les dépose dans les onglets de réserve que vous indiquez, préserve les cases d’inventaire que vous protégez et y remet des monnaies.
+- Arrête le commerce quand l’or passe sous votre **Minimum gold**.
+- Enregistre chaque tentative d’achat dans **Trade Logs**, avec l’objet, le prix, le vendeur, le résultat et la durée de chaque étape, le tout conservé 7 jours.
+- Vous prévient des achats, des achats échoués, des connexions qui attendent votre réponse et des arrêts, dans Discord, Telegram ou par une fenêtre pop-up sur le panneau.
+- Reconnecte le compte tout seul après une coupure de session, si son mot de passe est enregistré.
+
+Un seul abonnement couvre les deux jeux : vous gardez un compte de jeu enregistré pour chaque jeu, et un seul d’entre eux tourne à la fois.
+
+Ce qui diffère entre les deux jeux :
+
+| Fonction | POE2 | POE1 |
+|---|---|---|
+| **Game realm** | Tous les royaumes que propose le panneau ; **Texas (US)** est marqué **Best** | **Texas (US)** |
+| Recherches lancées en même temps | 20 sur chaque adresse IP ; davantage avec vos propres adresses IP | 20 |
+| **Go home after every purchase** | Activé ou non, à votre choix | Toujours : le personnage rentre au repaire après chaque achat |
+| Réserve de guilde pour les dépôts et le réapprovisionnement des monnaies | Oui | Non : votre réserve personnelle, avec les onglets que vous indiquez |
+| **Force Teleport** | Oui | Non |
+| Mise en vente des objets achetés dans votre boutique | Oui | Non |
+| Visionneuse **Show stash** | Oui | Non |
+| Section **Currency Exchange** | Oui | Non |
+| Helpers personnels, places Service 3, nœud personnel et IP supplémentaires | Oui, dans **Billing** | Non |
+
+<a name="tradenode-regional"></a>
+
+### Achats très rapides auprès des vendeurs éloignés
+
+La vitesse d’achat est la première priorité de TradeNode. Les ordres du Marché d’échange et les demandes **Show stash** passent dans les intervalles entre les achats, et c’est l’achat qui passe en premier.
+
+Acheter un objet, c’est un court échange avec le serveur de jeu qui héberge le repaire du vendeur : la demande de déplacement, le chargement du repaire, l’ouverture de la fenêtre du vendeur et l’achat. Chaque étape attend la réponse de ce serveur de jeu. Quand le vendeur joue sur un serveur de jeu d’un autre continent, chaque étape prend plus de temps, et un acheteur plus proche de ce serveur peut arriver avant vous.
+
+TradeNode s’en charge pour vous, sur les deux jeux. En plus du serveur propre à votre compte, TradeNode fait tourner des serveurs régionaux dans d’autres parties du monde. Quand le serveur de jeu du vendeur est loin et qu’un serveur régional proche de lui est libre, TradeNode effectue l’achat depuis ce serveur, près du vendeur : l’achat atteint donc généralement le vendeur bien plus tôt. Vous n’avez rien à cliquer ni à choisir, et c’est inclus dans votre abonnement.
+
+- Quand aucun serveur régional proche du vendeur n’est libre, l’achat se fait de la manière habituelle, depuis le serveur propre à votre compte.
+- Un vendeur proche du serveur de votre compte est acheté directement. Un achat sur un serveur de jeu que TradeNode n’a encore jamais vu peut se faire directement la première fois ; TradeNode retient ce serveur, et les achats suivants sur celui-ci peuvent passer par un serveur régional.
+- Un achat régional interrompu dont l’issue est incertaine n’est pas relancé automatiquement, pour ne pas acheter deux fois le même objet par erreur.
+- Quand le compte se connecte dans son repaire, le personnage passe généralement d’abord dans une nouvelle instance de ce repaire, dans le royaume de jeu où il s’est connecté, pour que les achats partent d’un serveur de jeu proche de ce royaume.
+
+Pour des achats aussi rapides que possible :
+
+- Gardez le **Game realm** sur **Texas (US)**, marqué **Best**. Le panneau vous demande de confirmer un royaume hors des États-Unis, car la vitesse d’achat y baisse nettement.
+- Sur POE2, laissez cochées les options **Deposit the backpack into the stash after buying** (dans **Auto-stash**) et **Go home after every purchase**, comme sur un nouveau compte : les achats POE2 auprès de vendeurs éloignés ne passent par les serveurs régionaux que si ces deux options restent cochées. Le retour au repaire coûte un trajet après chaque achat, pendant lequel rien n’est acheté.
+
+Pour voir comment s’est passé un achat, ouvrez **Trade Logs**. **Region** indique la ville du serveur régional qui a effectué l’achat, marquée **(Helper)**, qu’il s’agisse d’un serveur régional partagé ou de votre propre helper ; elle affiche un tiret quand c’est le serveur propre à votre compte ou un serveur aux États-Unis qui a fait l’achat. **Purchase region** est la ville du serveur de jeu du vendeur, ou un tiret quand elle n’est pas connue. Chaque ligne indique la durée totale ; ouvrez une ligne pour voir la durée de chaque étape sous **Purchase cycle**. Chaque recherche affiche aussi sa durée d’achat moyenne. Pour ajouter ces deux lignes aux messages d’achat, cochez **Helper region** et **Purchase region** sous **Notifications → Message contents**.
+
+Les services optionnels pour les comptes POE2 se trouvent dans **Billing → Optional services**, qui liste les lieux actuellement proposés :
+
+- **Helpers** (Service 1 ou Service 2) : un helper personnel dans la ville de votre choix. Il suit les serveurs où vos comptes sont réellement placés et peut aider face aux vendeurs éloignés ; dans sa ville, il est utilisé à la place des serveurs régionaux partagés. Les performances varient et ne garantissent pas un achat. Sa période de 30 jours commence quand il est prêt.
+- **Service 3** : une place payante sur un helper partagé dans une ville, en plus des serveurs régionaux inclus dans votre abonnement, tant que des places sont en vente. Elle commence au paiement et dure 30 jours. Quand le helper partagé est occupé, les achats se font de la manière habituelle.
+- **Node** : un nœud personnel fait tourner votre compte de jeu à l’endroit que vous choisissez ; vos comptes y sont déplacés automatiquement, et sa période de 30 jours commence quand il est prêt.
+- **IP** (IP supplémentaires sur votre propre nœud) et l’onglet **Main Node** (IP supplémentaires sur le serveur partagé) : chaque IP supplémentaire n’est qu’à vous et permet de faire tourner 20 recherches de plus en même temps.
+
+**Node/IP/Helpers** affiche les services que vous détenez et l’état de leur mise en place. Les comptes POE1 utilisent les serveurs régionaux partagés inclus dans l’abonnement ; les helpers personnels, les places Service 3, les nœuds personnels et les IP supplémentaires servent les comptes POE2.
+
+<a name="tradenode-easy"></a>
+
+### Simple à utiliser
+
+- **Rien à installer.** Ouvrez le panneau dans n’importe quel navigateur. TradeNode continue d’acheter avec votre ordinateur éteint.
+- **Connexion guidée.** Quand le jeu envoie un code par e-mail, le panneau vous le demande ; quand le jeu demande un personnage, le panneau liste vos personnages pour que vous choisissiez.
+- **Placé pour vous.** TradeNode choisit le serveur sur lequel tourne votre compte ; la carte du compte indique sa région.
+- **Enregistrement automatique.** Les réglages Trade, Auto-stash et (POE2) Currency Exchange s’enregistrent automatiquement, et les modifications d’Auto-stash s’appliquent sans arrêter ni redémarrer le compte. Seuls l’ajout, la suppression et la remise à zéro attendent votre clic.
+- **Panneau en direct.** Les états des comptes et des recherches, ainsi que les compteurs, se mettent à jour au fil des événements, chacun avec une courte raison. **Recent activity** dans **Game accounts** liste ce qui s’est passé, avec les onglets **Session**, **Trade** et **System**.
+- **Importez vos recherches.** **Import searches** accepte le texte que copie **Exporter tous les groupes et recherches** dans POEFixer (recherches POE2), ou un fichier exporté depuis le panneau.
+- **Se reconnecte tout seul.** Avec le mot de passe enregistré, le compte se reconnecte de lui-même après une coupure de session ; **Automatic re-sign-in** sur la carte du compte règle le nombre de tentatives et le délai entre elles.
+- **Notifications.** Discord, Telegram ou une fenêtre pop-up sur le panneau, avec les lignes de message de votre choix et un **Purchase summary** envoyé régulièrement, à quelques heures d’intervalle.
+- **Jouez vous-même quand vous voulez.** Cliquez sur **Stop & release** pour récupérer le compte de jeu ; vos recherches en direct patientent en **Paused**. Cliquez sur **Start** quand vous avez fini : si TradeNode a de nouveau le compte en jeu dans les 10 minutes, elles reprennent ; sinon, elles sont désactivées et vous les relancez vous-même.
+- **Deux jeux, un seul abonnement.** Cliquez sur **Stop & release**, choisissez l’autre jeu sous **TradeNode game** et cliquez sur **Start** ; l’abonnement suit de lui-même.
 
 ### Configurer un compte
 
-1. Ouvrez **Billing** dans le panneau et cliquez sur **Buy 30 days**, ou utilisez un code d’abonnement. Un compte du panneau a un seul abonnement et un seul compte de jeu.
-2. Ouvrez **Game accounts → Add a game account**.
-3. Entrez un nom, l’adresse e-mail et le mot de passe du compte de jeu. Dans **Server**, choisissez la région de connexion du jeu.
-4. Cliquez sur **Add account**. L’abonnement est associé automatiquement au compte de jeu.
-5. Cliquez sur **Start**. Répondez aux éventuelles demandes de code par e-mail ou de choix du personnage.
-6. Ouvrez **Trade** et sélectionnez ce compte.
-7. Collez la **POESESSID** de ce compte dans son champ, puis cliquez ailleurs pour enregistrer. Consultez la [procédure de copie](Trade-Cookies-FR#copy).
-8. Utilisez le bouton loupe avec un plus (**Add a search**) pour ajouter une recherche de la bonne ligue. Commencez par une seule, puis ouvrez **Trade Logs** avec le bouton document (**Trade log of this account**).
+1. Dans le panneau, ouvrez **Billing** et cliquez sur **Buy 30 days**, ou saisissez un code sous **Redeem a voucher**. Si vous avez approvisionné votre solde (**Balance**) et qu’il couvre le prix, vous pouvez cliquer sur **Pay … from balance** à la place.
+2. Sur la page **Overview**, sous **TradeNode game**, cliquez sur **POE2** ou **POE1**. Le badge à côté du titre de la page indique le jeu sélectionné ; **Game accounts** et **Trade** affichent alors le compte de ce jeu.
+3. Ouvrez **Game accounts**. Sous **Add a game account**, saisissez un **Name**, le **Game account email** et le **Game account password**.
+4. Choisissez le **Game realm**, la passerelle de connexion du jeu ; le serveur sur lequel tourne votre compte vous est attribué. Pour POE2, **Texas (US)** est marqué **Best** ; un royaume hors des États-Unis demande une confirmation, car la vitesse d’achat y baisse nettement. Pour POE1, le seul royaume est **Texas (US)**.
+5. Sous **Add account**, laissez cochée la case **Save this password so the account can sign itself back in**. Sans elle, vous saisissez le mot de passe à chaque **Start** et chaque fois que le compte est déconnecté (après un redémarrage de notre côté, un plantage ou une session perdue).
+6. Cliquez sur **Add account**. Rien ne démarre tant que vous n’avez pas cliqué sur **Start**.
+7. Cliquez sur **Start**. Si le compte affiche **Code needed**, saisissez le code reçu par e-mail dans **Sign-in code** et cliquez sur **Send the code**. S’il affiche **Character needed**, cliquez sur le personnage à jouer. S’il affiche **Password needed**, saisissez le mot de passe et cliquez sur **Sign in**. Attendez **Online**.
+8. Ouvrez **Trade**. Le panneau du compte s’ouvre tout seul ; s’il est replié, cliquez sur le nom du compte. Collez la **POESESSID** de ce compte dans son champ, dans l’en-tête, puis cliquez ailleurs pour enregistrer. Consultez la [procédure de copie](Trade-Cookies-FR#copy).
+9. Sur POE2, lisez la liste de vérification de l’**Overview** avant d’ajouter des recherches. Sur POE1, vérifiez que chaque recherche est bien ciblée et que le compte de jeu ne fait pas de commerce ailleurs.
+10. Cliquez sur le bouton loupe avec un plus (**Add a search**) et collez l’adresse d’une recherche en direct de la bonne ligue : une recherche de commerce PoE 2 pour un compte POE2, une recherche de commerce PoE 1 pour un compte POE1. Commencez par une seule recherche, puis ouvrez **Trade Logs** avec le bouton document (**Trade log of this account**).
 
-Pour prolonger, cliquez sur **Renew for 30 days** dans **Billing** ou utilisez un code : chaque fois, 30 jours sont ajoutés, même après l’expiration de l’abonnement. Pour passer à un autre compte de jeu, cliquez sur **Stop & release** sur l’ancien, puis supprimez-le et ajoutez le nouveau ; l’abonnement passe au nouveau compte.
+TradeNode n’a pas de plafond de dépenses : définissez des filtres de monnaie et de prix précis sur le site de commerce.
+
+**Start** reste grisé tant que l’abonnement n’est pas actif, et la carte en indique la raison. Pour choisir un autre personnage plus tard, cliquez sur **Choose a different character next time** sur le compte en cours ; le prochain démarrage vous le redemandera.
+
+### Passer de POE2 à POE1 et inversement
+
+Un abonnement fait tourner un seul compte de jeu à la fois.
+
+1. Cliquez sur **Stop & release** sur le compte en cours et attendez qu’il affiche **Stopped**.
+2. Sur la page **Overview**, choisissez l’autre jeu sous **TradeNode game**. Le panneau se recharge pour ce jeu.
+3. Ouvrez **Game accounts** et cliquez sur **Start** sur le compte de ce jeu ; si ce jeu n’a pas encore de compte, ajoutez-en d’abord un comme dans Configurer un compte ci-dessus. L’abonnement suit automatiquement. Si le panneau indique que votre autre compte de jeu termine son dernier travail, cliquez de nouveau sur **Start** quelques secondes plus tard.
+
+### Renouveler ou changer de compte de jeu
+
+Pour prolonger, cliquez sur **Renew for 30 days** dans **Billing** ou utilisez un code : chaque fois, 30 jours sont ajoutés, même après l’expiration de l’abonnement. Cochez **Renew automatically from my balance** pour renouveler depuis votre solde 24 heures avant la fin de l’abonnement ; un abonnement déjà terminé ne se renouvelle qu’à la main.
+
+Vous gardez un compte de jeu enregistré pour chaque jeu. Pour passer à un autre compte de jeu du même jeu, cliquez sur **Stop & release** sur l’ancien, puis supprimez-le avec **Delete** et ajoutez le nouveau. Le nouveau compte démarre avec une copie des réglages de l’ancien et de ses recherches en direct, désactivées : vérifiez leur ligue, retirez celles dont vous ne voulez plus, puis lancez celles que vous gardez.
 
 Si le support gèle votre abonnement, **Billing** et le compte de jeu indiquent qu’il est gelé par le support. Tant qu’il est gelé, le compte de jeu reste arrêté et ne peut pas être démarré. Les jours restants sont conservés et recommencent à s’écouler dès que le support le dégèle. Vous pouvez toujours renouveler un abonnement gelé ; les 30 jours s’ajoutent aux jours conservés.
 
-Les réglages s’enregistrent automatiquement. Utilisez le bouton dossier avec un plus (**Add a group**) pour organiser les recherches ; chaque compte de jeu accepte jusqu’à 100 recherches.
+### Recherches et groupes
 
-Faites glisser une recherche ou un groupe par sa poignée pour changer l’ordre, ou déposez une recherche sur l’en-tête d’un autre groupe pour l’y déplacer ; une poignée qui a le focus se déplace aussi avec les flèches haut et bas du clavier. Déposez une recherche sur **Ungrouped** pour la retirer de son groupe ; si aucune recherche n’est hors groupe, une bande prévue pour cela apparaît à la fin pendant le glisser. L’ordre est enregistré. La roue dentée d’un groupe (**Group settings**) contient son nom, sa propre POESESSID (**POESESSID for this group** : les recherches en direct et le chargement des annonces du groupe l’utilisent, les achats utilisent la POESESSID du compte ; jusqu’à 10 groupes), **Export group** et **Delete group and its searches** ; la suppression demande une confirmation qui indique combien de recherches partent et que celles en cours s’arrêtent, et **Keep it** l’annule. Une clé grise dans l’en-tête d’un groupe signale sa propre POESESSID ; une clé rouge signifie que le site de commerce l’a refusée : les recherches de ce groupe ont été arrêtées, collez donc une nouvelle POESESSID et relancez le groupe. Consultez [POESESSID d’un groupe](Trade-Cookies-FR#group-poesessid). **Export group** et le bouton flèche vers le bas (**Export all groups and searches**) enregistrent un fichier que vous pouvez importer sur n’importe quel compte, ou dont vous pouvez coller le texte dans l’import de POEFixer ; le bouton flèche vers le haut (**Import searches**) ajoute des recherches depuis un tel fichier ou depuis un texte collé. Les recherches que le compte possède déjà sont ignorées, les recherches importées restent arrêtées, et un import qui dépasserait 100 recherches ou 100 groupes est refusé. La POESESSID ne fait jamais partie de l’export.
+Les réglages s’enregistrent automatiquement. Utilisez le bouton dossier avec un plus (**Add a group**) pour organiser les recherches. Chaque compte de jeu conserve jusqu’à 1000 recherches réparties dans 100 groupes au plus, et 20 recherches tournent en même temps sur chaque adresse IP ; le compteur **▶ n/20** dans l’en-tête d’un groupe indique combien de recherches tournent sur son adresse IP.
+
+Le crayon (**Edit this search**) contient **Enable currency filter**, l’adresse, une **Description** visible de vous seul, le **Group** et le choix d’être prévenu des achats de cette recherche. Le filtre de monnaies accepte jusqu’à 8 monnaies, chacune avec **Min** et **Max** ; cochez **Apply** pour utiliser une ligne. Une annonce dont le prix est dans une monnaie sans ligne cochée n’est pas achetée ; 0 signifie aucune limite, et les deux bornes sont incluses. Le filtre de monnaies s’ajoute aux filtres du site de commerce, il ne les remplace pas : réglez d’abord vos limites de monnaie et de prix sur le site. Quand vous l’activez, le panneau prévient qu’il reçoit et charge toujours les offres de la recherche, si bien que trop d’offres peuvent déclencher des limites de requêtes ; cliquez sur **I understand** pour continuer.
+
+Faites glisser une recherche ou un groupe par sa poignée pour changer l’ordre, ou déposez une recherche sur l’en-tête d’un autre groupe pour l’y déplacer ; une poignée qui a le focus se déplace aussi avec les flèches haut et bas du clavier. Déposez une recherche sur **Ungrouped** pour la retirer de son groupe ; si aucune recherche n’est hors groupe, une bande prévue pour cela apparaît à la fin pendant le glisser. L’ordre est enregistré. La roue dentée d’un groupe (**Group settings**) contient son nom, sa propre POESESSID (**POESESSID for this group** : les recherches en direct et le chargement des annonces du groupe l’utilisent ; jusqu’à 10 groupes ; sans POESESSID de compte, seuls les groupes qui ont la leur peuvent tourner), **Export group** et **Delete group and its searches** ; la suppression demande une confirmation qui indique combien de recherches partent et que celles en cours s’arrêtent, et **Keep it** l’annule. Une clé grise dans l’en-tête d’un groupe signale sa propre POESESSID ; une clé rouge signifie que le site de commerce l’a refusée : les recherches de ce groupe ont été arrêtées, collez donc une nouvelle POESESSID et relancez le groupe. Consultez [POESESSID d’un groupe](Trade-Cookies-FR#group-poesessid). **Export group** et le bouton flèche vers le bas (**Export all groups and searches**) enregistrent un fichier que vous pouvez importer sur n’importe quel compte, ou dont vous pouvez coller le texte dans l’import de POEFixer ; le bouton flèche vers le haut (**Import searches**) ajoute des recherches depuis un tel fichier ou depuis un texte collé. Les recherches que le compte possède déjà et les adresses de l’autre jeu sont ignorées, les recherches importées restent arrêtées, et un import qui dépasserait 1000 recherches ou 100 groupes est refusé. La POESESSID ne fait jamais partie de l’export.
 
 Les boutons de **Trade** sont des icônes ; survolez-en un pour voir son nom. Le bouton lecture à côté du compte ou d’un groupe (**Start every search of this account** / **Start every search in this group**) lance toutes ses recherches ; tant que l’une d’elles tourne, il devient un bouton stop qui les arrête. Chaque ligne de recherche comporte lecture/stop, un crayon (**Edit this search**), un document (**Log for this search**) et une corbeille (**Remove this search**). La roue dentée d’un groupe ouvre ses paramètres. La corbeille des compteurs (**Clear these totals** / **Clear this search’s counters**) les remet à zéro ; cliquez deux fois pour confirmer.
 
-Configurez Auto-Stash, le réapprovisionnement, les cases protégées et la protection liée à l’or dans les réglages de commerce du compte. Gardez assez de monnaies et d’or pour les recherches activées. Si **Auto-stash** est désactivé, le commerce s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat ; libérez de la place en jeu puis cliquez sur **Resume**, ou activez **Auto-stash** (l’enregistrement de la modification relance le commerce).
+POE2 uniquement :
+
+- **Plus de recherches simultanées.** Quand l’en-tête du compte affiche **Free IPs**, cochez **This group has its own IP address (+20 running searches)** dans **Group settings**. Avec des IP supplémentaires, choisissez l’IP du groupe sous **Group IP** ; **Auto** attribue une IP disponible.
+- **Mise en vente en boutique.** **List the bought item in my shop** (dans **Edit this search**) ou **Shop listing for this group** (dans **Group settings**) met en vente ce qui est acheté, à votre prix, dans les onglets de boutique que vous indiquez (jusqu’à 10) : après l’achat, le personnage rentre au repaire, ouvre la boutique d’Ange et y met l’objet en vente. Ange doit se trouver dans votre repaire. Si tous les onglets de boutique sont pleins ou si la mise en vente échoue, l’objet va dans votre réserve.
+- **Force Teleport**, dans les réglages de commerce du compte, demande au jeu d’emmener le personnage chez le vendeur même quand un autre acheteur est déjà en train d’acheter l’objet.
+- Cochez **Show stash** dans l’en-tête du compte pour ouvrir une fenêtre avec vos onglets **Stash**, **Guild** et **Sale** ; choisissez un onglet pour voir son contenu pendant que le personnage est inactif dans son repaire.
+
+### Auto-stash et or
+
+Réglez ces options dans le bloc **Auto-stash** du compte, dans **Trade**, de haut en bas :
+
+1. Cochez **Deposit the backpack into the stash after buying**.
+2. Réglez **Deposit when the backpack is over**.
+3. Sous **Protected inventory slots**, cliquez sur une case pour la protéger, ainsi que les cases qui la précèdent. Jusqu’à 48 cases peuvent être protégées ; douze cases en bas à droite restent libres pour les objets achetés. Faites un clic droit sur une case protégée pour lui attribuer une monnaie et sa quantité de réapprovisionnement : en jaune, la case attend cette monnaie ; en vert, la monnaie est bien dans cette case.
+4. Réglez **Minimum gold** : le commerce s’arrête sous ce montant. Le bloc affiche aussi l’or du compte.
+5. Si vous avez attribué une monnaie, indiquez les onglets d’où elle est réapprovisionnée dans **Refill currency from these tabs**.
+6. Indiquez les onglets de dépôt dans **Deposit into these stash tabs**.
+7. Choisissez **When the target tabs are full** : **Stop and tell me** ou **Use any tab with room**.
+
+Sur POE2, vous choisissez aussi **Go home after every purchase** (laissez-la cochée pour les [achats par les serveurs régionaux](#tradenode-regional)) et, sous **Deposit into** et **Refill protected cells from**, **Your own stash** ou **The guild stash**. Sur POE1, le personnage rentre au repaire après chaque achat et utilise votre réserve personnelle : indiquez au moins un onglet de dépôt (ou choisissez **Use any tab with room**) et, avant d’attribuer une monnaie, les onglets d’où elle est réapprovisionnée. Les modifications s’appliquent sans arrêter ni redémarrer le compte (**When changes apply**).
+
+Gardez assez de monnaies et d’or pour les recherches que vous activez. Si **Auto-stash** est désactivé, le commerce s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat ; libérez de la place en jeu puis cliquez sur **Resume**, ou activez **Auto-stash** (l’enregistrement de la modification relance le commerce). Les autres arrêts liés à la réserve affichent aussi un bandeau qui indique quoi faire, avec un bouton **Resume**.
+
+### Jouer vous-même avec le compte
 
 Vous pouvez fermer le panneau après la configuration. Pour jouer vous-même avec le même compte, sélectionnez d’abord **Stop & release**. Vos recherches en direct restent alors connectées et affichent **Paused** ; elles reprennent aussitôt quand vous cliquez sur **Start** et que le service a de nouveau le compte en jeu. Il en va de même pendant que le service reconnecte le compte de lui-même après une coupure de la session de jeu. Si le service n’a pas de nouveau le compte en jeu dans les 10 minutes, les recherches sont désactivées et vous recevez une notification **Searches stopped** ; relancez-les ensuite vous-même.
 

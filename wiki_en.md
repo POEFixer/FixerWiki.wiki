@@ -11,7 +11,7 @@ Choose what you want to do. You do not need to read the whole guide.
 | Set up POEFixer | [Quick start](#quick-start) |
 | Find and buy items | [Trading](#trade) |
 | Trade with the game closed | [Packages](#packages) |
-| Trade with my computer off | [TradeNode](#tradenode) |
+| Trade in PoE 2 or PoE 1 with my computer off | [TradeNode](#tradenode) |
 | Trade currency automatically | [Currency Exchange](#currency-exchange) |
 | See maps, routes and rewards | [Maps and overlays](#maps) |
 | Set up flasks or crafting | [Automation](#automation) |
@@ -19,7 +19,7 @@ Choose what you want to do. You do not need to read the whole guide.
 | Change prices, language or alerts | [Settings](#settings) |
 | Fix a problem | [Troubleshooting](#help) |
 
-This guide is for Path of Exile 2. Some features require a particular license. The names in **bold** are buttons or sections to look for in the application.
+This guide is for Path of Exile 2; the hosted [TradeNode](#tradenode) service also runs Path of Exile 1 accounts. Some features require a particular license. The names in **bold** are buttons or sections to look for in the application.
 
 <a name="quick-start"></a>
 
@@ -38,7 +38,7 @@ For trading, choose the setup that fits you:
 |---|---|---|
 | Trading through the game window | POEFixer and the game | [Trading](#trade) |
 | Packages | POEFixer; also the browser if using Trade Bridge | [Packages](#packages) |
-| Hosted TradeNode | The service runs after you close the panel and turn off your computer | [TradeNode](#tradenode) |
+| Hosted TradeNode (PoE 2 and PoE 1) | Nothing: the service keeps buying after you close the panel and turn off your computer | [TradeNode](#tradenode) |
 
 Before starting automatic purchases, open **Hotkeys** and assign a key to stop trading. The trade stop key is not assigned by default.
 
@@ -192,30 +192,151 @@ Being online shows that the character is connected. The purchase log shows wheth
 
 ## TradeNode: trade with your computer off
 
-TradeNode is the hosted trading service. You manage it in the web panel; your desktop POEFixer does not need to be running.
+TradeNode keeps buying for you on our servers, for Path of Exile 2 and Path of Exile 1 (called **POE2** and **POE1** in the panel and below). On both games, purchases from distant sellers are made through a regional server near the seller where one is available, so they are very fast ([how it works](#tradenode-regional)). You manage everything in the web panel, from any web browser. There is nothing to install and no game client to run: once your searches are started, you can close the panel and turn off your computer. Your desktop POEFixer does not need to be running either.
+
+<a name="tradenode-features"></a>
+
+### What TradeNode does
+
+- Signs your game account in on our servers and keeps the character online.
+- Watches your live searches from the official trade site and tries to buy each new listing as soon as it appears: the character travels to the seller and buys the item by itself.
+- Buys from distant sellers through a regional server close to them, where one is available, so the purchase reaches the seller much sooner ([how it works](#tradenode-regional)).
+- Keeps up to 1000 searches per game account, in up to 100 named groups; 20 searches run at once on each IP address. A group can use its own POESESSID, and a search can have a currency filter.
+- Puts purchases away with **Auto-stash**: it deposits them into the stash tabs you name, keeps the backpack cells you protect and refills currency into them.
+- Stops trading when the gold falls below your **Minimum gold**.
+- Records every purchase attempt in **Trade Logs**, with the item, price, seller, result and the time of each stage, kept for 7 days.
+- Tells you about purchases, failed purchases, sign-in prompts and stops in Discord, Telegram or a pop-up on the panel.
+- Signs the account back in by itself after a dropped session, when its password is saved.
+
+One subscription covers both games: you keep one saved game account for each game, and one of them runs at a time.
+
+Where the two games differ:
+
+| Feature | POE2 | POE1 |
+|---|---|---|
+| **Game realm** | Every realm the panel lists; **Texas (US)** is marked **Best** | **Texas (US)** |
+| Searches running at once | 20 on each IP address; more with your own IP addresses | 20 |
+| **Go home after every purchase** | On or off, your choice | Always: the character goes home after every purchase |
+| Guild stash for deposits and currency refill | Yes | No: your own stash, with the tabs you name |
+| **Force Teleport** | Yes | No |
+| Listing bought items in your shop | Yes | No |
+| **Show stash** viewer | Yes | No |
+| **Currency Exchange** section | Yes | No |
+| Personal helpers, Service 3 slots, a personal node and additional IPs | Yes, in **Billing** | No |
+
+<a name="tradenode-regional"></a>
+
+### Very fast purchases from distant sellers
+
+Purchase speed is TradeNode's first priority. Currency Exchange orders and **Show stash** requests run in the gaps between purchases, and a purchase goes first.
+
+Buying an item is a short exchange with the game server that hosts the seller's hideout: the travel request, loading the hideout, opening the seller's window and the buy. Each step waits for that game server to answer. When the seller plays on a game server on another continent, every step takes longer, and a buyer closer to that server can get there first.
+
+TradeNode handles this for you, on both games. Besides your account's own server, TradeNode runs regional servers in other parts of the world. When the seller's game server is far away and a regional server near it is free, TradeNode makes the purchase from there, close to the seller, so it usually reaches the seller much sooner. You press nothing and choose nothing, and it is included in your subscription.
+
+- When no regional server near the seller is free, the purchase is made the usual way, from your account's own server.
+- A seller close to your account's own server is bought from directly. A purchase from a game server TradeNode has not seen before may be made directly the first time; TradeNode learns that server, and later purchases from it can use a regional server.
+- An interrupted regional purchase whose outcome is uncertain is not repeated automatically, so the same item is not bought twice by accident.
+- When the account signs in inside its hideout, the character usually first moves into a new copy of that hideout in the game realm it signed in to, so purchases start from a game server near that realm.
+
+For the fastest purchases:
+
+- Keep the **Game realm** at **Texas (US)**, marked **Best**. The panel asks you to confirm a realm outside the USA, because purchase speed decreases significantly there.
+- On POE2, keep **Deposit the backpack into the stash after buying** (in **Auto-stash**) and **Go home after every purchase** ticked, as they are for a new account: POE2 purchases from distant sellers go through regional servers only while both are ticked. Going home costs one trip after each purchase, during which nothing is bought.
+
+To see how a purchase went, open **Trade Logs**. **Region** shows the city of the regional server that made the purchase, marked **(Helper)**, both for a shared regional server and for your own helper; it shows a dash when your account's own server or a server in the US made the purchase. **Purchase region** is the city of the seller's game server, or a dash when it is not known. Each row shows the total time; open a row to see the time of every stage under **Purchase cycle**. Each search also shows its average purchase time. To add both lines to purchase messages, tick **Helper region** and **Purchase region** under **Notifications → Message contents**.
+
+Optional services for POE2 accounts are in **Billing → Optional services**, which lists the locations currently offered:
+
+- **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city it is used instead of the shared regional servers. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready.
+- **Service 3**: a paid slot on a shared helper in a city, in addition to the regional servers in your subscription, while slots are on sale. It starts when paid and lasts 30 days. When the shared helper is busy, purchases go the usual way.
+- **Node**: a personal node runs your game account in the location you choose; your accounts move there automatically, and its 30-day term starts when it is ready.
+- **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 20 more searches run at the same time.
+
+**Node/IP/Helpers** shows the services you hold and their setup status. POE1 accounts use the shared regional servers included in the subscription; personal helpers, Service 3 slots, personal nodes and additional IPs serve POE2 accounts.
+
+<a name="tradenode-easy"></a>
+
+### Easy to use
+
+- **Nothing to install.** Open the panel in any web browser. TradeNode keeps buying with your computer off.
+- **Guided sign-in.** When the game emails a code, the panel asks for it; when the game asks for a character, the panel lists your characters to pick from.
+- **Placed for you.** TradeNode chooses the server your account runs on; the account card shows its region.
+- **Saves by itself.** Trade, Auto-stash and (POE2) Currency Exchange settings save automatically, and Auto-stash changes apply without stopping and starting the account. Only adding, removing and clearing wait for your press.
+- **Live panel.** Account states, search states and counters update as things happen, each with a short reason. **Recent activity** in **Game accounts** lists what happened, with **Session**, **Trade** and **System** tabs.
+- **Bring your searches.** **Import searches** takes the text that POEFixer's **Export all groups and searches** copies (POE2 searches), or a file exported from the panel.
+- **Signs itself back in.** With the password saved, the account signs itself back in after a dropped session; **Automatic re-sign-in** on the account card sets how many attempts it makes and how long it waits between them.
+- **Notifications.** Discord, Telegram or a pop-up on the panel, with the message lines you choose and a **Purchase summary** every few hours.
+- **Play yourself when you want.** Press **Stop & release** to take the game account; your live searches wait as **Paused**. Press **Start** when you are done: if TradeNode has the account back in the game within 10 minutes, they carry on; otherwise they are switched off and you start them again.
+- **Both games, one subscription.** Press **Stop & release**, choose the other game under **TradeNode game** and press **Start**; the subscription moves over by itself.
 
 ### Set up an account
 
-1. Open **Billing** in the panel and press **Buy 30 days**, or redeem a voucher. One panel account holds one subscription and one game account.
-2. Open **Game accounts → Add a game account**.
-3. Enter a name, the game's account email and password. Choose **Server**, which is the game's login region.
-4. Press **Add account**. Your subscription is attached to the game account automatically.
-5. Press **Start**. Complete any emailed-code or character-selection prompt.
-6. Open **Trade** and select this account.
-7. Paste that account's **POESESSID** into its field, then click outside it to save. See [how to copy it](Trade-Cookies#copy).
-8. Press the magnifier-with-plus button (**Add a search**) to add a search from the correct league. Start with one search, then open **Trade Logs** with the document button (**Trade log of this account**).
+1. In the panel, open **Billing** and press **Buy 30 days**, or enter a voucher under **Redeem a voucher**. If you have topped up your **Balance** and it covers the price, you can press **Pay … from balance** instead.
+2. On the **Overview**, under **TradeNode game**, press **POE2** or **POE1**. The badge next to the page title shows the selected game; **Game accounts** and **Trade** then show that game's account.
+3. Open **Game accounts**. Under **Add a game account**, enter a **Name**, the **Game account email** and the **Game account password**.
+4. Choose the **Game realm**, the game's login gateway; the server your account runs on is assigned for you. For POE2, **Texas (US)** is marked **Best**; a realm outside the USA asks you to confirm, because purchase speed decreases significantly there. For POE1 the only realm is **Texas (US)**.
+5. Below **Add account**, leave **Save this password so the account can sign itself back in** ticked. Without it, you type the password at every **Start** and whenever the account is signed out (after a restart on our side, a crash or a lost session).
+6. Press **Add account**. Nothing starts until you press **Start**.
+7. Press **Start**. If the account shows **Code needed**, enter the emailed code in **Sign-in code** and press **Send the code**. If it shows **Character needed**, press the character to play. If it shows **Password needed**, enter the password and press **Sign in**. Wait for **Online**.
+8. Open **Trade**. The account's panel opens by itself; if it is folded, click the account's name. Paste that account's **POESESSID** into its field in the header, then click outside it to save. See [how to copy it](Trade-Cookies#copy).
+9. On POE2, read the setup checklist on the **Overview** before you add searches. On POE1, check that each search is narrow and that the game account is not trading anywhere else.
+10. Press the magnifier-with-plus button (**Add a search**) and paste a live search address from the correct league: a PoE 2 trade search for a POE2 account, a PoE 1 trade search for a POE1 account. Start with one search, then open **Trade Logs** with the document button (**Trade log of this account**).
 
-To extend, press **Renew for 30 days** in **Billing** or redeem a voucher: each adds 30 days, also after the subscription has expired. To switch to a different game account, press **Stop & release** on the old one, then delete it and add the new one; the subscription moves to it.
+TradeNode has no spending cap: set narrow currency and price filters on the trade site.
+
+**Start** stays greyed out while the subscription is not active, and the card says why. To pick another character later, press **Choose a different character next time** on the running account; the next start asks again.
+
+### Switch between POE2 and POE1
+
+One subscription runs one game account at a time.
+
+1. Press **Stop & release** on the running account and wait until it shows **Stopped**.
+2. On the **Overview**, choose the other game under **TradeNode game**. The panel reloads for that game.
+3. Open **Game accounts** and press **Start** on that game's account; if it has none yet, add one first as in Set up an account above. The subscription moves over automatically. If the panel says your other game account is finishing its last work, press **Start** again a few seconds later.
+
+### Renew or change the game account
+
+To extend, press **Renew for 30 days** in **Billing** or redeem a voucher: each adds 30 days, also after the subscription has expired. Tick **Renew automatically from my balance** to renew from your balance 24 hours before the subscription ends; a subscription that has already ended is renewed only by hand.
+
+You keep one saved game account for each game. To switch to a different game account of the same game, press **Stop & release** on the old one, then **Delete** it and add the new one. The new account starts with a copy of the old one's settings and its live searches, switched off: check their league, remove the ones you no longer want, then start the ones you keep.
 
 If support freezes your subscription, **Billing** and the game account show that it is frozen by support. While it is frozen, the game account stays stopped and cannot be started. Your remaining days are kept and count again once support unfreezes it. You can still renew a frozen subscription; the 30 days are added to the days kept.
 
-Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches; each game account supports up to 100 searches.
+### Searches and groups
 
-Drag a search or a group by its grip to reorder it, or drop a search on another group's header to move it there; a focused grip also moves with the Up and Down arrow keys. Drop a search on **Ungrouped** to take it out of its group; if no search is ungrouped, a strip for this appears at the end while you drag. The order is saved. A group's gear (**Group settings**) holds its name, its own POESESSID (**POESESSID for this group**: the group's live searches and listing fetches use it, purchases use the account's POESESSID; up to 10 groups), **Export group** and **Delete group and its searches**; the delete asks once more, says how many searches go and that running ones stop, and **Keep it** cancels. A grey key in a group's header marks its own POESESSID; a red key means the trade site refused it: that group's searches were stopped, so paste a fresh one and start the group again. See [Group POESESSID](Trade-Cookies#group-poesessid). **Export group** and the download button (**Export all groups and searches**) save a file you can import on any account, or whose text you can paste into POEFixer's import; the upload button (**Import searches**) adds searches from such a file or from pasted text. Searches the account already has are skipped, imported searches are stopped, and an import that would go over 100 searches or 100 groups is refused. POESESSID is never part of the export.
+Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches. Each game account keeps up to 1000 searches in up to 100 groups, and 20 searches run at once on each IP address; the **▶ n/20** counter in a group's header shows how many searches run on its IP address.
+
+The pencil (**Edit this search**) holds **Enable currency filter**, the address, a **Description** only you see, the **Group**, and whether to notify you about this search's purchases. The currency filter takes up to 8 currencies, each with **Min** and **Max**; tick **Apply** to use a row. A listing priced in a currency without a ticked row is not bought; 0 means no limit, and prices include both bounds. The currency filter is an extra filter, not a replacement for the trade site's own filters: set your currency and price limits on the trade site first. When you turn it on, the panel warns that it still receives and fetches the search's offers, so too many offers can trigger rate limits; press **I understand** to go on.
+
+Drag a search or a group by its grip to reorder it, or drop a search on another group's header to move it there; a focused grip also moves with the Up and Down arrow keys. Drop a search on **Ungrouped** to take it out of its group; if no search is ungrouped, a strip for this appears at the end while you drag. The order is saved. A group's gear (**Group settings**) holds its name, its own POESESSID (**POESESSID for this group**: the group's live searches and listing fetches use it; up to 10 groups; without an account POESESSID, only groups with their own can run), **Export group** and **Delete group and its searches**; the delete asks once more, says how many searches go and that running ones stop, and **Keep it** cancels. A grey key in a group's header marks its own POESESSID; a red key means the trade site refused it: that group's searches were stopped, so paste a fresh one and start the group again. See [Group POESESSID](Trade-Cookies#group-poesessid). **Export group** and the download button (**Export all groups and searches**) save a file you can import on any account, or whose text you can paste into POEFixer's import; the upload button (**Import searches**) adds searches from such a file or from pasted text. Searches the account already has and addresses of the other game are skipped, imported searches are stopped, and an import that would go over 1000 searches or 100 groups is refused. POESESSID is never part of the export.
 
 The buttons in **Trade** are icons; hover over one to see its name. The play button beside the account or a group (**Start every search of this account** / **Start every search in this group**) starts all searches in it; while any of them runs, it becomes a stop button that stops them. Each search row has play/stop, a pencil (**Edit this search**), a document (**Log for this search**) and a trash can (**Remove this search**). A group's gear opens its settings. The trash can for counters (**Clear these totals** / **Clear this search’s counters**) resets them; press it twice to confirm.
 
-Configure Auto-Stash, currency refill, protected cells and gold protection in the account's trade settings. Keep enough currency and gold available for the searches you enable. With **Auto-stash** off, trading stops when the backpack has no room for the item being bought; make room in game, then press **Resume**, or turn **Auto-stash** on (saving the change resumes trading).
+POE2 only:
+
+- **More running searches.** When the account header shows **Free IPs**, tick **This group has its own IP address (+20 running searches)** in **Group settings**. With additional IPs, choose the group's IP under **Group IP**; **Auto** assigns an available IP.
+- **Shop listing.** **List the bought item in my shop** (in **Edit this search**) or **Shop listing for this group** (in **Group settings**) lists what is bought at your price, in the shop tabs you name (up to 10): after the purchase the character goes home, opens Ange's shop and lists the item. Ange must be in your hideout. If every shop tab is full or listing fails, the item goes to your stash.
+- **Force Teleport**, in the account's trade settings, asks the game to take the character to the seller even when another buyer is already buying the item.
+- Tick **Show stash** in the account header to open a window with your **Stash**, **Guild** and **Sale** tabs; choose a tab to see what is in it while the character is idle in its hideout.
+
+### Auto-stash and gold
+
+Set these up in the account's **Auto-stash** block in **Trade**, from top to bottom:
+
+1. Tick **Deposit the backpack into the stash after buying**.
+2. Set **Deposit when the backpack is over**.
+3. Under **Protected inventory slots**, press a cell to protect it and the cells before it. Up to 48 cells can be protected; twelve cells at the lower right stay free for purchased items. Right-click a protected cell to pin a currency and its top-up amount: yellow means it waits for that currency, green confirms it is in that cell.
+4. Set **Minimum gold**: trading stops below this amount. The block also shows the account's gold.
+5. If you pinned a currency, name the tabs it is refilled from in **Refill currency from these tabs**.
+6. Name the tabs to deposit into in **Deposit into these stash tabs**.
+7. Choose **When the target tabs are full**: **Stop and tell me** or **Use any tab with room**.
+
+On POE2 you also choose **Go home after every purchase** (keep it ticked for [purchases through regional servers](#tradenode-regional)), and under **Deposit into** and **Refill protected cells from**, **Your own stash** or **The guild stash**. On POE1 the character goes home after every purchase and uses your own stash: name at least one tab to deposit into (or choose **Use any tab with room**) and, before you pin a currency, the tabs it is refilled from. Changes apply without stopping and starting the account (**When changes apply**).
+
+Keep enough currency and gold available for the searches you enable. With **Auto-stash** off, trading stops when the backpack has no room for the item being bought; make room in game, then press **Resume**, or turn **Auto-stash** on (saving the change resumes trading). Other stash stops also show a banner with what to do and a **Resume** button.
+
+### Play the account yourself
 
 You can close the panel after setup. To use the same account in the game yourself, select **Stop & release** first. Your live searches then stay connected and show **Paused**; they carry on at once when you press **Start** and the service has the account back in the game. The same happens while the service signs the account back in by itself after its game session dropped. If the service does not have the account back in the game within 10 minutes, the searches are switched off and you get a **Searches stopped** notice; start them again yourself.
 
