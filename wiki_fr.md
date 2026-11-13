@@ -201,8 +201,10 @@ TradeNode continue d’acheter pour vous sur nos serveurs, pour Path of Exile 2 
 - Connecte votre compte de jeu sur nos serveurs et garde le personnage en ligne.
 - Surveille vos recherches en direct du site de commerce officiel et tente d’acheter chaque nouvelle annonce dès qu’elle apparaît : le personnage se rend chez le vendeur et achète l’objet tout seul.
 - Achète auprès des vendeurs éloignés par un serveur régional proche d’eux, quand il y en a un, pour que l’achat atteigne le vendeur bien plus tôt ([comment ça marche](#tradenode-regional)).
-- Conserve jusqu’à 1000 recherches par compte de jeu, réparties dans 100 groupes nommés au plus ; 20 recherches tournent en même temps sur chaque adresse IP. Un groupe peut utiliser sa propre POESESSID, et une recherche peut avoir un filtre de monnaies.
-- Range les achats avec **Auto-stash** : il les dépose dans les onglets de réserve que vous indiquez, préserve les cases d’inventaire que vous protégez et y remet des monnaies.
+- Conserve jusqu’à 1000 recherches par compte de jeu, réparties dans 100 groupes nommés au plus ; 20 recherches tournent en même temps sur chaque adresse IP, et davantage avec vos propres adresses IP. Un groupe peut utiliser sa propre POESESSID, et une recherche peut avoir un filtre de monnaies.
+- Range les achats avec **Auto-stash** : il les dépose dans les onglets de réserve que vous indiquez, dans votre réserve personnelle ou celle de guilde, préserve les cases d’inventaire que vous protégez et y remet des monnaies.
+- Peut utiliser **Force Teleport** pour atteindre le vendeur même quand un autre acheteur est déjà en train d’acheter l’objet.
+- Fonctionne sur les deux jeux avec les services optionnels que vous achetez dans **Billing** (helpers personnels, places Service 3, nœud personnel et IP supplémentaires).
 - Arrête le commerce quand l’or passe sous votre **Minimum gold**.
 - Enregistre chaque tentative d’achat dans **Trade Logs**, avec l’objet, le prix, le vendeur, le résultat et la durée de chaque étape, le tout conservé 7 jours.
 - Vous prévient des achats, des achats échoués, des connexions qui attendent votre réponse et des arrêts, dans Discord, Telegram ou par une fenêtre pop-up sur le panneau.
@@ -215,14 +217,10 @@ Ce qui diffère entre les deux jeux :
 | Fonction | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Tous les royaumes que propose le panneau ; **Texas (US)** est marqué **Best** | **Texas (US)** |
-| Recherches lancées en même temps | 20 sur chaque adresse IP ; davantage avec vos propres adresses IP | 20 |
 | **Go home after every purchase** | Activé ou non, à votre choix | Toujours : le personnage rentre au repaire après chaque achat |
-| Réserve de guilde pour les dépôts et le réapprovisionnement des monnaies | Oui | Non : votre réserve personnelle, avec les onglets que vous indiquez |
-| **Force Teleport** | Oui | Non |
 | Mise en vente des objets achetés dans votre boutique | Oui | Non |
 | Visionneuse **Show stash** | Oui | Non |
 | Section **Currency Exchange** | Oui | Non |
-| Helpers personnels, places Service 3, nœud personnel et IP supplémentaires | Oui, dans **Billing** | Non |
 
 <a name="tradenode-regional"></a>
 
@@ -246,14 +244,14 @@ Pour des achats aussi rapides que possible :
 
 Pour voir comment s’est passé un achat, ouvrez **Trade Logs**. **Region** indique la ville du serveur régional qui a effectué l’achat, marquée **(Helper)**, qu’il s’agisse d’un serveur régional partagé ou de votre propre helper ; elle affiche un tiret quand c’est le serveur propre à votre compte ou un serveur aux États-Unis qui a fait l’achat. **Purchase region** est la ville du serveur de jeu du vendeur, ou un tiret quand elle n’est pas connue. Chaque ligne indique la durée totale ; ouvrez une ligne pour voir la durée de chaque étape sous **Purchase cycle**. Chaque recherche affiche aussi sa durée d’achat moyenne. Pour ajouter ces deux lignes aux messages d’achat, cochez **Helper region** et **Purchase region** sous **Notifications → Message contents**.
 
-Les services optionnels pour les comptes POE2 se trouvent dans **Billing → Optional services**, qui liste les lieux actuellement proposés :
+Les services optionnels pour les comptes POE2 et POE1 se trouvent dans **Billing → Optional services**, qui liste les lieux actuellement proposés :
 
 - **Helpers** (Service 1 ou Service 2) : un helper personnel dans la ville de votre choix. Il suit les serveurs où vos comptes sont réellement placés et peut aider face aux vendeurs éloignés ; dans sa ville, il est utilisé à la place des serveurs régionaux partagés. Les performances varient et ne garantissent pas un achat. Sa période de 30 jours commence quand il est prêt.
 - **Service 3** : une place payante sur un helper partagé dans une ville, en plus des serveurs régionaux inclus dans votre abonnement, tant que des places sont en vente. Elle commence au paiement et dure 30 jours. Quand le helper partagé est occupé, les achats se font de la manière habituelle.
 - **Node** : un nœud personnel fait tourner votre compte de jeu à l’endroit que vous choisissez ; vos comptes y sont déplacés automatiquement, et sa période de 30 jours commence quand il est prêt.
 - **IP** (IP supplémentaires sur votre propre nœud) et l’onglet **Main Node** (IP supplémentaires sur le serveur partagé) : chaque IP supplémentaire n’est qu’à vous et permet de faire tourner 20 recherches de plus en même temps.
 
-**Node/IP/Helpers** affiche les services que vous détenez et l’état de leur mise en place. Les comptes POE1 utilisent les serveurs régionaux partagés inclus dans l’abonnement ; les helpers personnels, les places Service 3, les nœuds personnels et les IP supplémentaires servent les comptes POE2.
+**Node/IP/Helpers** affiche les services que vous détenez et l’état de leur mise en place. Les helpers personnels, les places Service 3, les nœuds personnels et les IP supplémentaires servent aussi bien vos comptes POE2 que vos comptes POE1, en plus des serveurs régionaux partagés inclus dans l’abonnement.
 
 <a name="tradenode-easy"></a>
 
@@ -313,11 +311,14 @@ Faites glisser une recherche ou un groupe par sa poignée pour changer l’ordre
 
 Les boutons de **Trade** sont des icônes ; survolez-en un pour voir son nom. Le bouton lecture à côté du compte ou d’un groupe (**Start every search of this account** / **Start every search in this group**) lance toutes ses recherches ; tant que l’une d’elles tourne, il devient un bouton stop qui les arrête. Chaque ligne de recherche comporte lecture/stop, un crayon (**Edit this search**), un document (**Log for this search**) et une corbeille (**Remove this search**). La roue dentée d’un groupe ouvre ses paramètres. La corbeille des compteurs (**Clear these totals** / **Clear this search’s counters**) les remet à zéro ; cliquez deux fois pour confirmer.
 
-POE2 uniquement :
+Sur les deux jeux :
 
 - **Plus de recherches simultanées.** Quand l’en-tête du compte affiche **Free IPs**, cochez **This group has its own IP address (+20 running searches)** dans **Group settings**. Avec des IP supplémentaires, choisissez l’IP du groupe sous **Group IP** ; **Auto** attribue une IP disponible.
-- **Mise en vente en boutique.** **List the bought item in my shop** (dans **Edit this search**) ou **Shop listing for this group** (dans **Group settings**) met en vente ce qui est acheté, à votre prix, dans les onglets de boutique que vous indiquez (jusqu’à 10) : après l’achat, le personnage rentre au repaire, ouvre la boutique d’Ange et y met l’objet en vente. Ange doit se trouver dans votre repaire. Si tous les onglets de boutique sont pleins ou si la mise en vente échoue, l’objet va dans votre réserve.
 - **Force Teleport**, dans les réglages de commerce du compte, demande au jeu d’emmener le personnage chez le vendeur même quand un autre acheteur est déjà en train d’acheter l’objet.
+
+POE2 uniquement :
+
+- **Mise en vente en boutique.** **List the bought item in my shop** (dans **Edit this search**) ou **Shop listing for this group** (dans **Group settings**) met en vente ce qui est acheté, à votre prix, dans les onglets de boutique que vous indiquez (jusqu’à 10) : après l’achat, le personnage rentre au repaire, ouvre la boutique d’Ange et y met l’objet en vente. Ange doit se trouver dans votre repaire. Si tous les onglets de boutique sont pleins ou si la mise en vente échoue, l’objet va dans votre réserve.
 - Cochez **Show stash** dans l’en-tête du compte pour ouvrir une fenêtre avec vos onglets **Stash**, **Guild** et **Sale** ; choisissez un onglet pour voir son contenu pendant que le personnage est inactif dans son repaire.
 
 ### Auto-stash et or
@@ -332,7 +333,7 @@ Réglez ces options dans le bloc **Auto-stash** du compte, dans **Trade**, de ha
 6. Indiquez les onglets de dépôt dans **Deposit into these stash tabs**.
 7. Choisissez **When the target tabs are full** : **Stop and tell me** ou **Use any tab with room**.
 
-Sur POE2, vous choisissez aussi **Go home after every purchase** (laissez-la cochée pour les [achats par les serveurs régionaux](#tradenode-regional)) et, sous **Deposit into** et **Refill protected cells from**, **Your own stash** ou **The guild stash**. Sur POE1, le personnage rentre au repaire après chaque achat et utilise votre réserve personnelle : indiquez au moins un onglet de dépôt (ou choisissez **Use any tab with room**) et, avant d’attribuer une monnaie, les onglets d’où elle est réapprovisionnée. Les modifications s’appliquent sans arrêter ni redémarrer le compte (**When changes apply**).
+Sur les deux jeux, vous choisissez, sous **Deposit into** et **Refill protected cells from**, **Your own stash** ou **The guild stash**, et vous indiquez les onglets à utiliser. Sur POE1, les monnaies sont réapprovisionnées depuis un onglet de monnaies de la guilde dans lequel votre rang de guilde vous autorise à retirer des objets ; si la réserve de guilde ne peut pas être utilisée (pas de guilde, ou votre rang ne vous autorise pas à y déposer ou à y retirer des objets), le commerce s’arrête avec un message qui en indique la raison, et rien ne va dans votre réserve personnelle à la place. Sur POE2, vous choisissez aussi **Go home after every purchase** (laissez-la cochée pour les [achats par les serveurs régionaux](#tradenode-regional)). Sur POE1, le personnage rentre au repaire après chaque achat : indiquez au moins un onglet de dépôt (ou choisissez **Use any tab with room**) et, avant d’attribuer une monnaie, les onglets d’où elle est réapprovisionnée. Les modifications s’appliquent sans arrêter ni redémarrer le compte (**When changes apply**).
 
 Gardez assez de monnaies et d’or pour les recherches que vous activez. Si **Auto-stash** est désactivé, le commerce s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat ; libérez de la place en jeu puis cliquez sur **Resume**, ou activez **Auto-stash** (l’enregistrement de la modification relance le commerce). Les autres arrêts liés à la réserve affichent aussi un bandeau qui indique quoi faire, avec un bouton **Resume**.
 

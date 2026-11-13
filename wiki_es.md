@@ -201,8 +201,10 @@ TradeNode sigue comprando por ti en nuestros servidores, para Path of Exile 2 y 
 - Inicia sesión con tu cuenta del juego en nuestros servidores y mantiene al personaje conectado.
 - Vigila tus búsquedas en vivo de la web oficial de comercio e intenta comprar cada anuncio nuevo en cuanto aparece: el personaje viaja hasta el vendedor y compra el objeto por sí solo.
 - Compra a los vendedores lejanos a través de un servidor regional cercano a ellos, donde haya uno disponible, para que la compra llegue al vendedor mucho antes ([cómo funciona](#tradenode-regional)).
-- Conserva hasta 1000 búsquedas por cuenta del juego, en hasta 100 grupos con nombre; en cada dirección IP funcionan 20 búsquedas a la vez. Un grupo puede usar su propia POESESSID y una búsqueda puede tener un filtro de monedas.
-- Guarda las compras con **Auto-stash**: las deposita en las pestañas del alijo que indiques, respeta las casillas de la mochila que protejas y repone en ellas las monedas.
+- Conserva hasta 1000 búsquedas por cuenta del juego, en hasta 100 grupos con nombre; en cada dirección IP funcionan 20 búsquedas a la vez, y más con tus propias direcciones IP. Un grupo puede usar su propia POESESSID y una búsqueda puede tener un filtro de monedas.
+- Guarda las compras con **Auto-stash**: las deposita en las pestañas del alijo que indiques, en tu propio alijo o en el alijo de la hermandad, respeta las casillas de la mochila que protejas y repone en ellas las monedas.
+- Puede usar **Force Teleport** para llegar hasta el vendedor incluso cuando otro comprador ya está comprando el objeto.
+- Funciona con los servicios opcionales que compres en **Billing** (helpers personales, plazas de Service 3, un nodo personal e IP adicionales) en los dos juegos.
 - Detiene el comercio cuando el oro baja de tu **Minimum gold**.
 - Registra cada intento de compra en **Trade Logs**, con el objeto, el precio, el vendedor, el resultado y el tiempo de cada etapa, y lo conserva 7 días.
 - Te avisa de compras, compras fallidas, solicitudes del inicio de sesión y paradas en Discord, Telegram o con un aviso emergente en el panel.
@@ -215,14 +217,10 @@ En qué se diferencian los dos juegos:
 | Función | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Todos los reinos que muestra el panel; **Texas (US)** está marcado como **Best** | **Texas (US)** |
-| Búsquedas funcionando a la vez | 20 en cada dirección IP; más con tus propias direcciones IP | 20 |
 | **Go home after every purchase** | Activado o desactivado, como prefieras | Siempre: el personaje vuelve a casa tras cada compra |
-| Alijo de la hermandad para depósitos y reposición de monedas | Sí | No: tu propio alijo, con las pestañas que indiques |
-| **Force Teleport** | Sí | No |
 | Poner a la venta en tu tienda los objetos comprados | Sí | No |
 | Visor **Show stash** | Sí | No |
 | Sección **Currency Exchange** | Sí | No |
-| Helpers personales, plazas de Service 3, un nodo personal e IP adicionales | Sí, en **Billing** | No |
 
 <a name="tradenode-regional"></a>
 
@@ -246,14 +244,14 @@ Para las compras más rápidas:
 
 Para ver cómo fue una compra, abre **Trade Logs**. **Region** muestra la ciudad del servidor regional que hizo la compra, marcada con **(Helper)**, tanto si es un servidor regional compartido como si es tu propio helper; muestra un guion cuando la compra la hizo el propio servidor de tu cuenta o un servidor de EE. UU. **Purchase region** es la ciudad del servidor de juego del vendedor, o un guion cuando no se conoce. Cada fila muestra el tiempo total; abre una fila para ver el tiempo de cada etapa en **Purchase cycle**. Cada búsqueda muestra también su tiempo medio de compra. Para añadir ambas líneas a los mensajes de compra, marca **Helper region** y **Purchase region** en **Notifications → Message contents**.
 
-Los servicios opcionales para cuentas POE2 están en **Billing → Optional services**, que muestra las ubicaciones que se ofrecen en cada momento:
+Los servicios opcionales para cuentas POE2 y POE1 están en **Billing → Optional services**, que muestra las ubicaciones que se ofrecen en cada momento:
 
 - **Helpers** (Service 1 o Service 2): un helper personal en la ciudad que elijas. Sigue la ubicación real de tus cuentas y puede ayudar con los vendedores lejanos; en su ciudad se usa en lugar de los servidores regionales compartidos. El rendimiento varía y no garantiza ninguna compra. Su plazo de 30 días empieza cuando está listo.
 - **Service 3**: una plaza de pago en un helper compartido de una ciudad, además de los servidores regionales incluidos en tu suscripción, mientras haya plazas a la venta. Empieza al pagarla y dura 30 días. Cuando el helper compartido está ocupado, las compras se hacen de la forma habitual.
 - **Node**: un nodo personal ejecuta tu cuenta del juego en la ubicación que elijas; tus cuentas se trasladan allí automáticamente, y su plazo de 30 días empieza cuando está listo.
 - **IP** (IP adicionales en tu propio nodo) y la pestaña **Main Node** (IP adicionales en el servidor compartido): cada IP adicional es solo tuya y permite que funcionen 20 búsquedas más a la vez.
 
-**Node/IP/Helpers** muestra los servicios que tienes y el estado de su preparación. Las cuentas POE1 usan los servidores regionales compartidos incluidos en la suscripción; los helpers personales, las plazas de Service 3, los nodos personales y las IP adicionales son para cuentas POE2.
+**Node/IP/Helpers** muestra los servicios que tienes y el estado de su preparación. Los helpers personales, las plazas de Service 3, los nodos personales y las IP adicionales sirven por igual a tus cuentas POE2 y POE1, junto a los servidores regionales compartidos incluidos en la suscripción.
 
 <a name="tradenode-easy"></a>
 
@@ -313,11 +311,14 @@ Arrastra una búsqueda o un grupo por su asa para reordenarlo, o suelta una bús
 
 Los botones de **Trade** son iconos; pasa el ratón por encima para ver su nombre. El botón de reproducir junto a la cuenta o a un grupo (**Start every search of this account** / **Start every search in this group**) inicia todas sus búsquedas; mientras alguna esté activa, se convierte en un botón de detener que las para. Cada fila de búsqueda tiene reproducir/detener, un lápiz (**Edit this search**), un documento (**Log for this search**) y una papelera (**Remove this search**). El engranaje de un grupo abre su configuración. La papelera de los contadores (**Clear these totals** / **Clear this search’s counters**) los pone a cero; púlsala dos veces para confirmar.
 
-Solo en POE2:
+En los dos juegos:
 
 - **Más búsquedas funcionando.** Cuando el encabezado de la cuenta muestre **Free IPs**, marca **This group has its own IP address (+20 running searches)** en **Group settings**. Con IP adicionales, elige la IP del grupo en **Group IP**; **Auto** asigna una IP disponible.
-- **Venta en la tienda.** **List the bought item in my shop** (en **Edit this search**) o **Shop listing for this group** (en **Group settings**) pone a la venta lo comprado al precio que fijes, en las pestañas de tienda que indiques (hasta 10): tras la compra, el personaje vuelve a casa, abre la tienda de Ange y pone el objeto a la venta. Ange debe estar en tu guarida. Si todas las pestañas de la tienda están llenas o la venta falla, el objeto va a tu alijo.
 - **Force Teleport**, en los ajustes de comercio de la cuenta, pide al juego que lleve al personaje hasta el vendedor incluso cuando otro comprador ya está comprando el objeto.
+
+Solo en POE2:
+
+- **Venta en la tienda.** **List the bought item in my shop** (en **Edit this search**) o **Shop listing for this group** (en **Group settings**) pone a la venta lo comprado al precio que fijes, en las pestañas de tienda que indiques (hasta 10): tras la compra, el personaje vuelve a casa, abre la tienda de Ange y pone el objeto a la venta. Ange debe estar en tu guarida. Si todas las pestañas de la tienda están llenas o la venta falla, el objeto va a tu alijo.
 - Marca **Show stash** en el encabezado de la cuenta para abrir una ventana con tus pestañas **Stash**, **Guild** y **Sale**; elige una pestaña para ver lo que contiene mientras el personaje está inactivo en su guarida.
 
 ### Auto-stash y oro
@@ -332,7 +333,7 @@ Configúralo en el bloque **Auto-stash** de la cuenta en **Trade**, de arriba ab
 6. Indica en **Deposit into these stash tabs** las pestañas en las que depositar.
 7. Elige **When the target tabs are full**: **Stop and tell me** o **Use any tab with room**.
 
-En POE2 también eliges **Go home after every purchase** (déjalo marcado para las [compras a través de servidores regionales](#tradenode-regional)) y, en **Deposit into** y **Refill protected cells from**, **Your own stash** o **The guild stash**. En POE1 el personaje vuelve a casa tras cada compra y usa tu propio alijo: indica al menos una pestaña en la que depositar (o elige **Use any tab with room**) y, antes de fijar una moneda, las pestañas desde las que se repone. Los cambios se aplican sin detener ni volver a iniciar la cuenta (**When changes apply**).
+En los dos juegos eliges, en **Deposit into** y **Refill protected cells from**, **Your own stash** o **The guild stash**, e indicas las pestañas que se usan. En POE1, las monedas se reponen desde una pestaña de monedas de la hermandad de la que tu rango en ella te permita sacar; si no se puede usar el alijo de la hermandad (no tienes hermandad o tu rango no permite añadir o sacar), el comercio se detiene con un mensaje que explica el motivo, y nada va a tu propio alijo en su lugar. En POE2 también eliges **Go home after every purchase** (déjalo marcado para las [compras a través de servidores regionales](#tradenode-regional)). En POE1 el personaje vuelve a casa tras cada compra: indica al menos una pestaña en la que depositar (o elige **Use any tab with room**) y, antes de fijar una moneda, las pestañas desde las que se repone. Los cambios se aplican sin detener ni volver a iniciar la cuenta (**When changes apply**).
 
 Mantén suficientes monedas y oro para las búsquedas que actives. Con **Auto-stash** desactivado, el comercio se detiene cuando la mochila no tiene espacio para el objeto que se está comprando; haz sitio dentro del juego y luego pulsa **Resume**, o activa **Auto-stash** (al guardar el cambio, el comercio se reanuda). Las demás paradas del alijo también muestran un aviso con lo que debes hacer y un botón **Resume**.
 

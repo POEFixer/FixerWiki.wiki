@@ -201,8 +201,10 @@ TradeNode 在我們的伺服器上持續替你購買，支援 Path of Exile 2 �
 - 在我們的伺服器上登入你的遊戲帳號，並讓角色保持在線。
 - 監控你在官方交易網站上的即時搜尋，每當有新上架物品出現就立刻嘗試購買：角色會自行前往賣家處並買下物品。
 - 有可用的區域伺服器時，透過賣家附近的區域伺服器向遠方賣家購買，讓購買大幅提早抵達賣家（[運作方式](#tradenode-regional)）。
-- 每個遊戲帳號最多保留 1000 個搜尋，分成最多 100 個具名群組；每個 IP 位址可同時執行 20 個搜尋。群組可以使用自己的 POESESSID，搜尋可以設定通貨篩選。
-- 用 **Auto-stash** 收納買到的物品：存入你指定的倉庫頁，保留你保護的背包格子，並為這些格子補充通貨。
+- 每個遊戲帳號最多保留 1000 個搜尋，分成最多 100 個具名群組；每個 IP 位址可同時執行 20 個搜尋，使用你自己的 IP 位址可執行更多。群組可以使用自己的 POESESSID，搜尋可以設定通貨篩選。
+- 用 **Auto-stash** 收納買到的物品：存入你指定的倉庫頁（你自己的倉庫或公會倉庫），保留你保護的背包格子，並為這些格子補充通貨。
+- 可使用 **Force Teleport** 前往賣家處，即使已有其他買家正在購買該物品。
+- 在兩款遊戲中都能使用你在 **Billing** 中購買的選購服務（個人協助伺服器、Service 3 名額、個人節點和額外 IP）。
 - 金幣低於你設定的 **Minimum gold** 時停止交易。
 - 在 **Trade Logs** 中記錄每一次購買嘗試，包括物品、價格、賣家、結果和每個階段的時間，保留 7 天。
 - 透過 Discord、Telegram 或面板上的彈出訊息，通知你購買成功、購買失敗、登入提示和停止。
@@ -215,14 +217,10 @@ TradeNode 在我們的伺服器上持續替你購買，支援 Path of Exile 2 �
 | 功能 | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | 面板列出的所有登入分流；**Texas (US)** 標示為 **Best** | **Texas (US)** |
-| 同時執行的搜尋數 | 每個 IP 位址 20 個；使用自己的 IP 位址可執行更多 | 20 個 |
 | **Go home after every purchase** | 可開可關，由你決定 | 一律開啟：角色每次購買後都會回到藏身處 |
-| 用公會倉庫存放和補充通貨 | 支援 | 不支援：使用你自己的倉庫和你指定的倉庫頁 |
-| **Force Teleport** | 支援 | 不支援 |
 | 把買到的物品上架到你的商店 | 支援 | 不支援 |
 | **Show stash** 倉庫檢視器 | 支援 | 不支援 |
 | **Currency Exchange** 區段 | 支援 | 不支援 |
-| 個人協助伺服器、Service 3 名額、個人節點和額外 IP | 支援，在 **Billing** 中購買 | 不支援 |
 
 <a name="tradenode-regional"></a>
 
@@ -246,14 +244,14 @@ TradeNode 在我們的伺服器上持續替你購買，支援 Path of Exile 2 �
 
 要查看購買的經過，請開啟 **Trade Logs**。**Region** 顯示進行該次購買的區域伺服器所在城市，並標示 **(Helper)**，共用的區域伺服器和你自己的協助伺服器都是如此；如果購買是由你帳號自己的伺服器或位於美國的伺服器進行，則顯示破折號。**Purchase region** 是賣家遊戲伺服器所在的城市，未知時顯示破折號。每一列都會顯示總時間；開啟某一列，可在 **Purchase cycle** 下查看每個階段的時間。每個搜尋也會顯示其平均購買時間。要把這兩行加入購買通知，請在 **Notifications → Message contents** 中勾選 **Helper region** 和 **Purchase region**。
 
-POE2 帳號的選購服務位於 **Billing → Optional services**，其中列出目前提供的地點：
+POE2 和 POE1 帳號的選購服務位於 **Billing → Optional services**，其中列出目前提供的地點：
 
 - **Helpers**（Service 1 或 Service 2）：位於你所選城市的一台個人協助伺服器（helper）。它會跟隨你的帳號實際被分配到的位置，可能有助於向遠方賣家購買；在它所在的城市，會用它取代共用的區域伺服器。效能會有差異，也不保證一定能買到。30 天期限從它就緒時開始計算。
 - **Service 3**：某個城市中共用協助伺服器上的付費名額，是訂閱所含區域伺服器之外的額外資源，在名額開放販售期間可購買。付款後即開始，持續 30 天。共用協助伺服器忙碌時，購買會照常進行。
 - **Node**：個人節點會在你選擇的地點執行你的遊戲帳號；你的帳號會自動移到那裡，30 天期限從它就緒時開始計算。
 - **IP**（你自己節點上的額外 IP）和 **Main Node** 分頁（共用伺服器上的額外 IP）：每個額外 IP 都只屬於你，可讓你多同時執行 20 個搜尋。
 
-**Node/IP/Helpers** 顯示你持有的服務及其設定狀態。POE1 帳號使用訂閱內含的共用區域伺服器；個人協助伺服器、Service 3 名額、個人節點和額外 IP 供 POE2 帳號使用。
+**Node/IP/Helpers** 顯示你持有的服務及其設定狀態。除了訂閱內含的共用區域伺服器之外，個人協助伺服器、Service 3 名額、個人節點和額外 IP 同樣供你的 POE2 和 POE1 帳號使用。
 
 <a name="tradenode-easy"></a>
 
@@ -313,11 +311,14 @@ TradeNode 沒有消費上限：請在交易網站上把通貨和價格篩選設�
 
 **Trade** 中的按鈕都是圖示，滑鼠游標停留可查看名稱。帳號或群組旁的播放按鈕（**Start every search of this account** / **Start every search in this group**）會啟動其中所有搜尋；只要有一個在執行，它就變成停止按鈕，用來停止它們。每個搜尋行都有播放/停止、鉛筆（**Edit this search**）、文件（**Log for this search**）和垃圾桶（**Remove this search**）按鈕。群組的齒輪用於開啟群組設定。計數器的垃圾桶（**Clear these totals** / **Clear this search’s counters**）用於歸零計數器，按兩次確認。
 
-僅限 POE2：
+兩款遊戲皆適用：
 
 - **更多同時執行的搜尋。** 帳號標題列顯示 **Free IPs** 時，在 **Group settings** 中勾選 **This group has its own IP address (+20 running searches)**。有額外 IP 時，在 **Group IP** 下選擇群組的 IP；**Auto** 會分配一個可用的 IP。
-- **商店上架。** **List the bought item in my shop**（在 **Edit this search** 中）或 **Shop listing for this group**（在 **Group settings** 中）會以你設定的價格，把買到的物品上架到你指定的商店分頁（最多 10 個）：購買後角色會回到藏身處，開啟 Ange 的商店並上架物品。Ange 必須在你的藏身處中。如果所有商店分頁都已滿或上架失敗，物品會存入你的倉庫。
 - **Force Teleport**（位於帳號的交易設定中）會要求遊戲把角色送到賣家處，即使已有其他買家正在購買該物品。
+
+僅限 POE2：
+
+- **商店上架。** **List the bought item in my shop**（在 **Edit this search** 中）或 **Shop listing for this group**（在 **Group settings** 中）會以你設定的價格，把買到的物品上架到你指定的商店分頁（最多 10 個）：購買後角色會回到藏身處，開啟 Ange 的商店並上架物品。Ange 必須在你的藏身處中。如果所有商店分頁都已滿或上架失敗，物品會存入你的倉庫。
 - 在帳號標題列中勾選 **Show stash**，可開啟一個顯示 **Stash**、**Guild** 和 **Sale** 分頁的視窗；角色在藏身處閒置時，選擇一個分頁即可查看其中的內容。
 
 ### Auto-stash 與金幣
@@ -332,7 +333,7 @@ TradeNode 沒有消費上限：請在交易網站上把通貨和價格篩選設�
 6. 在 **Deposit into these stash tabs** 中指定要存入的倉庫頁。
 7. 選擇 **When the target tabs are full**：**Stop and tell me** 或 **Use any tab with room**。
 
-在 POE2 中，你還可以選擇 **Go home after every purchase**（要[透過區域伺服器購買](#tradenode-regional)，請保持勾選），並在 **Deposit into** 和 **Refill protected cells from** 下選擇 **Your own stash** 或 **The guild stash**。在 POE1 中，角色每次購買後都會回到藏身處，並使用你自己的倉庫：請至少指定一個要存入的倉庫頁（或選擇 **Use any tab with room**），並在固定通貨之前指定補充通貨的來源倉庫頁。變更無需停止再啟動帳號即可生效（**When changes apply**）。
+在兩款遊戲中，你都可以在 **Deposit into** 和 **Refill protected cells from** 下選擇 **Your own stash** 或 **The guild stash**，並指定要使用的倉庫頁。在 POE1 中，通貨會從你的公會階級可以取用的公會通貨倉庫頁補充；如果無法使用公會倉庫（沒有公會，或你的階級不能存入或取用），交易會停止並顯示說明原因的訊息，物品也不會改存到你自己的倉庫。在 POE2 中，你還可以選擇 **Go home after every purchase**（要[透過區域伺服器購買](#tradenode-regional)，請保持勾選）。在 POE1 中，角色每次購買後都會回到藏身處：請至少指定一個要存入的倉庫頁（或選擇 **Use any tab with room**），並在固定通貨之前指定補充通貨的來源倉庫頁。變更無需停止再啟動帳號即可生效（**When changes apply**）。
 
 為啟用的搜尋準備足夠的通貨和金幣。關閉 **Auto-stash** 時，如果背包沒有空間放下正在購買的物品，交易會停止；請在遊戲中騰出空間後按 **Resume**，或開啟 **Auto-stash**（儲存變更後交易會恢復）。其他倉庫相關的停止也會顯示橫幅，說明該怎麼做，並附有 **Resume** 按鈕。
 

@@ -201,8 +201,10 @@ TradeNode kauft auf unseren Servern für dich ein, für Path of Exile 2 und Path
 - Meldet dein Spielkonto auf unseren Servern an und hält den Charakter online.
 - Überwacht deine Live-Suchen von der offiziellen Handelsseite und versucht, jedes neue Angebot zu kaufen, sobald es erscheint: Der Charakter reist zum Verkäufer und kauft den Gegenstand selbstständig.
 - Kauft bei weit entfernten Verkäufern über einen regionalen Server in ihrer Nähe, wo einer verfügbar ist, sodass der Kauf den Verkäufer viel früher erreicht ([so funktioniert es](#tradenode-regional)).
-- Speichert bis zu 1000 Suchen pro Spielkonto in bis zu 100 benannten Gruppen; pro IP-Adresse laufen 20 Suchen gleichzeitig. Eine Gruppe kann ihre eigene POESESSID verwenden, und eine Suche kann einen Währungsfilter haben.
-- Räumt Käufe mit **Auto-stash** weg: Gekauftes kommt in die Truhenfächer, die du angibst, die Inventarfelder, die du schützt, bleiben unangetastet, und in ihnen wird Währung aufgefüllt.
+- Speichert bis zu 1000 Suchen pro Spielkonto in bis zu 100 benannten Gruppen; pro IP-Adresse laufen 20 Suchen gleichzeitig, mit eigenen IP-Adressen mehr. Eine Gruppe kann ihre eigene POESESSID verwenden, und eine Suche kann einen Währungsfilter haben.
+- Räumt Käufe mit **Auto-stash** weg: Gekauftes kommt in die Truhenfächer, die du angibst, in deiner eigenen Truhe oder der Gildentruhe; die Inventarfelder, die du schützt, bleiben unangetastet, und in ihnen wird Währung aufgefüllt.
+- Kann mit **Force Teleport** zum Verkäufer gelangen, auch wenn bereits ein anderer Käufer den Gegenstand kauft.
+- Funktioniert in beiden Spielen mit den optionalen Diensten, die du in **Billing** kaufst (persönliche Helfer, Plätze in Service 3, ein persönlicher Node und zusätzliche IPs).
 - Stoppt den Handel, wenn das Gold unter dein **Minimum gold** fällt.
 - Hält jeden Kaufversuch in **Trade Logs** fest, mit Gegenstand, Preis, Verkäufer, Ergebnis und der Dauer jeder Phase, und bewahrt ihn 7 Tage auf.
 - Benachrichtigt dich über Käufe, fehlgeschlagene Käufe, Anmeldeabfragen und Stopps per Discord, Telegram oder als Pop-up im Panel.
@@ -215,14 +217,10 @@ So unterscheiden sich die beiden Spiele:
 | Funktion | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Jeder Realm, den das Panel auflistet; **Texas (US)** ist als **Best** markiert | **Texas (US)** |
-| Gleichzeitig laufende Suchen | 20 pro IP-Adresse; mehr mit eigenen IP-Adressen | 20 |
 | **Go home after every purchase** | An oder aus, nach deiner Wahl | Immer: Der Charakter geht nach jedem Kauf nach Hause |
-| Gildentruhe zum Einlagern und Auffüllen von Währung | Ja | Nein: deine eigene Truhe mit den Fächern, die du angibst |
-| **Force Teleport** | Ja | Nein |
 | Gekaufte Gegenstände in deinem Shop einstellen | Ja | Nein |
 | Truhenansicht **Show stash** | Ja | Nein |
 | Bereich **Currency Exchange** | Ja | Nein |
-| Persönliche Helfer, Plätze in Service 3, ein persönlicher Node und zusätzliche IPs | Ja, in **Billing** | Nein |
 
 <a name="tradenode-regional"></a>
 
@@ -246,14 +244,14 @@ Für die schnellsten Käufe:
 
 Wie ein Kauf gelaufen ist, siehst du in **Trade Logs**. **Region** zeigt die Stadt des regionalen Servers, der den Kauf getätigt hat, markiert mit **(Helper)**, sowohl bei einem gemeinsam genutzten regionalen Server als auch bei deinem eigenen Helfer; ein Strich bedeutet, dass der eigene Server deines Kontos oder ein Server in den USA gekauft hat. **Purchase region** ist die Stadt des Spielservers des Verkäufers oder ein Strich, wenn sie nicht bekannt ist. Jede Zeile zeigt die Gesamtzeit; öffne eine Zeile, um unter **Purchase cycle** die Zeit jeder Phase zu sehen. Jede Suche zeigt außerdem ihre durchschnittliche Kaufzeit. Um beide Zeilen in Kaufnachrichten aufzunehmen, hake **Helper region** und **Purchase region** unter **Notifications → Message contents** an.
 
-Optionale Dienste für POE2-Konten findest du unter **Billing → Optional services**, wo die derzeit angebotenen Standorte aufgelistet sind:
+Optionale Dienste für POE2- und POE1-Konten findest du unter **Billing → Optional services**, wo die derzeit angebotenen Standorte aufgelistet sind:
 
 - **Helpers** (Service 1 oder Service 2): ein persönlicher Helfer in einer Stadt deiner Wahl. Er richtet sich nach den tatsächlichen Zuweisungen deiner Konten und kann bei weit entfernten Verkäufern helfen; in seiner Stadt wird er anstelle der gemeinsam genutzten regionalen Server verwendet. Die Leistung schwankt und garantiert keinen Kauf. Seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
 - **Service 3**: ein bezahlter Platz auf einem gemeinsam genutzten Helfer in einer Stadt, zusätzlich zu den regionalen Servern in deinem Abonnement, solange Plätze angeboten werden. Er beginnt mit der Zahlung und läuft 30 Tage. Ist der gemeinsame Helfer ausgelastet, wird auf dem üblichen Weg gekauft.
 - **Node**: Ein persönlicher Node betreibt dein Spielkonto am Standort deiner Wahl; deine Konten ziehen automatisch dorthin um, und seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
 - **IP** (zusätzliche IPs auf deinem eigenen Node) und der Tab **Main Node** (zusätzliche IPs auf dem gemeinsam genutzten Server): Jede zusätzliche IP gehört dir allein und lässt 20 weitere Suchen gleichzeitig laufen.
 
-**Node/IP/Helpers** zeigt die Dienste, die du hast, und wie weit ihre Einrichtung ist. POE1-Konten nutzen die gemeinsam genutzten regionalen Server, die im Abonnement enthalten sind; persönliche Helfer, Plätze in Service 3, persönliche Nodes und zusätzliche IPs sind für POE2-Konten da.
+**Node/IP/Helpers** zeigt die Dienste, die du hast, und wie weit ihre Einrichtung ist. Persönliche Helfer, Plätze in Service 3, persönliche Nodes und zusätzliche IPs sind gleichermaßen für deine POE2- und POE1-Konten da, neben den gemeinsam genutzten regionalen Servern, die im Abonnement enthalten sind.
 
 <a name="tradenode-easy"></a>
 
@@ -313,11 +311,14 @@ Ziehe eine Suche oder eine Gruppe an ihrem Griff, um sie umzusortieren, oder leg
 
 Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ihren Namen zu sehen. Die Play-Schaltfläche neben dem Konto oder einer Gruppe (**Start every search of this account** / **Start every search in this group**) startet alle Suchen darin; solange eine davon läuft, wird sie zur Stopp-Schaltfläche, die sie anhält. Jede Suchzeile hat Start/Stopp, einen Stift (**Edit this search**), ein Dokument (**Log for this search**) und einen Papierkorb (**Remove this search**). Das Zahnrad einer Gruppe öffnet ihre Einstellungen. Der Papierkorb bei den Zählern (**Clear these totals** / **Clear this search’s counters**) setzt sie zurück; klicke zum Bestätigen zweimal.
 
-Nur bei POE2:
+In beiden Spielen:
 
 - **Mehr laufende Suchen.** Zeigt die Kopfzeile des Kontos **Free IPs**, hake in **Group settings** **This group has its own IP address (+20 running searches)** an. Mit zusätzlichen IPs wählst du die IP der Gruppe unter **Group IP**; **Auto** weist eine verfügbare IP zu.
-- **Angebot im Shop.** **List the bought item in my shop** (in **Edit this search**) oder **Shop listing for this group** (in **Group settings**) stellt Gekauftes zu deinem Preis in die Shop-Fächer, die du angibst (bis zu 10): Nach dem Kauf geht der Charakter nach Hause, öffnet Anges Shop und stellt den Gegenstand ein. Ange muss in deinem Versteck sein. Sind alle Shop-Fächer voll oder schlägt das Einstellen fehl, kommt der Gegenstand in deine Truhe.
 - **Force Teleport** in den Handelseinstellungen des Kontos bittet das Spiel, den Charakter zum Verkäufer zu bringen, auch wenn bereits ein anderer Käufer den Gegenstand kauft.
+
+Nur bei POE2:
+
+- **Angebot im Shop.** **List the bought item in my shop** (in **Edit this search**) oder **Shop listing for this group** (in **Group settings**) stellt Gekauftes zu deinem Preis in die Shop-Fächer, die du angibst (bis zu 10): Nach dem Kauf geht der Charakter nach Hause, öffnet Anges Shop und stellt den Gegenstand ein. Ange muss in deinem Versteck sein. Sind alle Shop-Fächer voll oder schlägt das Einstellen fehl, kommt der Gegenstand in deine Truhe.
 - Hake **Show stash** in der Kopfzeile des Kontos an, um ein Fenster mit deinen Tabs **Stash**, **Guild** und **Sale** zu öffnen; wähle einen Tab, um zu sehen, was darin liegt, während der Charakter untätig in seinem Versteck steht.
 
 ### Auto-stash und Gold
@@ -332,7 +333,7 @@ Richte das im Block **Auto-stash** des Kontos in **Trade** ein, von oben nach un
 6. Gib unter **Deposit into these stash tabs** die Fächer an, in die eingelagert wird.
 7. Wähle unter **When the target tabs are full** zwischen **Stop and tell me** und **Use any tab with room**.
 
-Bei POE2 wählst du außerdem **Go home after every purchase** (lass es für [Käufe über regionale Server](#tradenode-regional) angehakt) sowie unter **Deposit into** und **Refill protected cells from** zwischen **Your own stash** und **The guild stash**. Bei POE1 geht der Charakter nach jedem Kauf nach Hause und verwendet deine eigene Truhe: Gib mindestens ein Fach zum Einlagern an (oder wähle **Use any tab with room**) und, bevor du eine Währung zuweist, die Fächer, aus denen sie aufgefüllt wird. Änderungen gelten, ohne dass du das Konto stoppen und neu starten musst (**When changes apply**).
+In beiden Spielen wählst du unter **Deposit into** und **Refill protected cells from** zwischen **Your own stash** und **The guild stash** und gibst die Fächer an, die verwendet werden. Bei POE1 wird Währung aus einem Währungsfach der Gildentruhe aufgefüllt, aus dem dein Gildenrang entnehmen darf; lässt sich die Gildentruhe nicht verwenden (keine Gilde, oder dein Rang darf nichts einlagern oder entnehmen), stoppt der Handel mit einer Meldung, die den Grund nennt, und es kommt stattdessen nichts in deine eigene Truhe. Bei POE2 wählst du außerdem **Go home after every purchase** (lass es für [Käufe über regionale Server](#tradenode-regional) angehakt). Bei POE1 geht der Charakter nach jedem Kauf nach Hause: Gib mindestens ein Fach zum Einlagern an (oder wähle **Use any tab with room**) und, bevor du eine Währung zuweist, die Fächer, aus denen sie aufgefüllt wird. Änderungen gelten, ohne dass du das Konto stoppen und neu starten musst (**When changes apply**).
 
 Halte genug Währung und Gold für die aktivierten Suchen bereit. Ist **Auto-stash** aus, stoppt der Handel, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist; schaffe im Spiel Platz und drücke dann **Resume**, oder schalte **Auto-stash** ein (das Speichern der Änderung setzt den Handel fort). Andere Stopps beim Einlagern zeigen ebenfalls ein Banner mit den nötigen Schritten und einer Schaltfläche **Resume**.
 

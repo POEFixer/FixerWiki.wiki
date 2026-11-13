@@ -201,8 +201,10 @@ TradeNode keeps buying for you on our servers, for Path of Exile 2 and Path of E
 - Signs your game account in on our servers and keeps the character online.
 - Watches your live searches from the official trade site and tries to buy each new listing as soon as it appears: the character travels to the seller and buys the item by itself.
 - Buys from distant sellers through a regional server close to them, where one is available, so the purchase reaches the seller much sooner ([how it works](#tradenode-regional)).
-- Keeps up to 1000 searches per game account, in up to 100 named groups; 20 searches run at once on each IP address. A group can use its own POESESSID, and a search can have a currency filter.
-- Puts purchases away with **Auto-stash**: it deposits them into the stash tabs you name, keeps the backpack cells you protect and refills currency into them.
+- Keeps up to 1000 searches per game account, in up to 100 named groups; 20 searches run at once on each IP address, and more with your own IP addresses. A group can use its own POESESSID, and a search can have a currency filter.
+- Puts purchases away with **Auto-stash**: it deposits them into the stash tabs you name, in your own stash or the guild stash, keeps the backpack cells you protect and refills currency into them.
+- Can use **Force Teleport** to reach the seller even when another buyer is already buying the item.
+- Works with the optional services you buy in **Billing** (personal helpers, Service 3 slots, a personal node and additional IPs) on both games.
 - Stops trading when the gold falls below your **Minimum gold**.
 - Records every purchase attempt in **Trade Logs**, with the item, price, seller, result and the time of each stage, kept for 7 days.
 - Tells you about purchases, failed purchases, sign-in prompts and stops in Discord, Telegram or a pop-up on the panel.
@@ -215,14 +217,10 @@ Where the two games differ:
 | Feature | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Every realm the panel lists; **Texas (US)** is marked **Best** | **Texas (US)** |
-| Searches running at once | 20 on each IP address; more with your own IP addresses | 20 |
 | **Go home after every purchase** | On or off, your choice | Always: the character goes home after every purchase |
-| Guild stash for deposits and currency refill | Yes | No: your own stash, with the tabs you name |
-| **Force Teleport** | Yes | No |
 | Listing bought items in your shop | Yes | No |
 | **Show stash** viewer | Yes | No |
 | **Currency Exchange** section | Yes | No |
-| Personal helpers, Service 3 slots, a personal node and additional IPs | Yes, in **Billing** | No |
 
 <a name="tradenode-regional"></a>
 
@@ -246,14 +244,14 @@ For the fastest purchases:
 
 To see how a purchase went, open **Trade Logs**. **Region** shows the city of the regional server that made the purchase, marked **(Helper)**, both for a shared regional server and for your own helper; it shows a dash when your account's own server or a server in the US made the purchase. **Purchase region** is the city of the seller's game server, or a dash when it is not known. Each row shows the total time; open a row to see the time of every stage under **Purchase cycle**. Each search also shows its average purchase time. To add both lines to purchase messages, tick **Helper region** and **Purchase region** under **Notifications → Message contents**.
 
-Optional services for POE2 accounts are in **Billing → Optional services**, which lists the locations currently offered:
+Optional services for POE2 and POE1 accounts are in **Billing → Optional services**, which lists the locations currently offered:
 
 - **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city it is used instead of the shared regional servers. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready.
 - **Service 3**: a paid slot on a shared helper in a city, in addition to the regional servers in your subscription, while slots are on sale. It starts when paid and lasts 30 days. When the shared helper is busy, purchases go the usual way.
 - **Node**: a personal node runs your game account in the location you choose; your accounts move there automatically, and its 30-day term starts when it is ready.
 - **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 20 more searches run at the same time.
 
-**Node/IP/Helpers** shows the services you hold and their setup status. POE1 accounts use the shared regional servers included in the subscription; personal helpers, Service 3 slots, personal nodes and additional IPs serve POE2 accounts.
+**Node/IP/Helpers** shows the services you hold and their setup status. Personal helpers, Service 3 slots, personal nodes and additional IPs serve your POE2 and POE1 accounts alike, beside the shared regional servers included in the subscription.
 
 <a name="tradenode-easy"></a>
 
@@ -313,11 +311,14 @@ Drag a search or a group by its grip to reorder it, or drop a search on another 
 
 The buttons in **Trade** are icons; hover over one to see its name. The play button beside the account or a group (**Start every search of this account** / **Start every search in this group**) starts all searches in it; while any of them runs, it becomes a stop button that stops them. Each search row has play/stop, a pencil (**Edit this search**), a document (**Log for this search**) and a trash can (**Remove this search**). A group's gear opens its settings. The trash can for counters (**Clear these totals** / **Clear this search’s counters**) resets them; press it twice to confirm.
 
-POE2 only:
+On both games:
 
 - **More running searches.** When the account header shows **Free IPs**, tick **This group has its own IP address (+20 running searches)** in **Group settings**. With additional IPs, choose the group's IP under **Group IP**; **Auto** assigns an available IP.
-- **Shop listing.** **List the bought item in my shop** (in **Edit this search**) or **Shop listing for this group** (in **Group settings**) lists what is bought at your price, in the shop tabs you name (up to 10): after the purchase the character goes home, opens Ange's shop and lists the item. Ange must be in your hideout. If every shop tab is full or listing fails, the item goes to your stash.
 - **Force Teleport**, in the account's trade settings, asks the game to take the character to the seller even when another buyer is already buying the item.
+
+POE2 only:
+
+- **Shop listing.** **List the bought item in my shop** (in **Edit this search**) or **Shop listing for this group** (in **Group settings**) lists what is bought at your price, in the shop tabs you name (up to 10): after the purchase the character goes home, opens Ange's shop and lists the item. Ange must be in your hideout. If every shop tab is full or listing fails, the item goes to your stash.
 - Tick **Show stash** in the account header to open a window with your **Stash**, **Guild** and **Sale** tabs; choose a tab to see what is in it while the character is idle in its hideout.
 
 ### Auto-stash and gold
@@ -332,7 +333,7 @@ Set these up in the account's **Auto-stash** block in **Trade**, from top to bot
 6. Name the tabs to deposit into in **Deposit into these stash tabs**.
 7. Choose **When the target tabs are full**: **Stop and tell me** or **Use any tab with room**.
 
-On POE2 you also choose **Go home after every purchase** (keep it ticked for [purchases through regional servers](#tradenode-regional)), and under **Deposit into** and **Refill protected cells from**, **Your own stash** or **The guild stash**. On POE1 the character goes home after every purchase and uses your own stash: name at least one tab to deposit into (or choose **Use any tab with room**) and, before you pin a currency, the tabs it is refilled from. Changes apply without stopping and starting the account (**When changes apply**).
+On both games you choose, under **Deposit into** and **Refill protected cells from**, **Your own stash** or **The guild stash**, and name the tabs to use. On POE1, currency is refilled from a guild Currency tab your guild rank may take from; if the guild stash cannot be used (no guild, or your rank may not add or take), trading stops with a message saying why, and nothing goes to your own stash instead. On POE2 you also choose **Go home after every purchase** (keep it ticked for [purchases through regional servers](#tradenode-regional)). On POE1 the character goes home after every purchase: name at least one tab to deposit into (or choose **Use any tab with room**) and, before you pin a currency, the tabs it is refilled from. Changes apply without stopping and starting the account (**When changes apply**).
 
 Keep enough currency and gold available for the searches you enable. With **Auto-stash** off, trading stops when the backpack has no room for the item being bought; make room in game, then press **Resume**, or turn **Auto-stash** on (saving the change resumes trading). Other stash stops also show a banner with what to do and a **Resume** button.
 

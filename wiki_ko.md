@@ -201,8 +201,10 @@ TradeNode는 저희 서버에서 사용자 대신 계속 구매해 주는 서비
 - 저희 서버에서 게임 계정에 로그인하고 캐릭터를 온라인 상태로 유지합니다.
 - 공식 거래 사이트의 실시간 검색을 지켜보다가 새 매물이 올라오는 즉시 구매를 시도합니다. 캐릭터가 판매자에게 이동해 스스로 아이템을 구매합니다.
 - 멀리 있는 판매자의 아이템을, 지역 서버가 있는 경우 판매자 가까이에 있는 지역 서버를 통해 구매하므로 구매가 판매자에게 훨씬 빨리 도달합니다([작동 방식](#tradenode-regional)).
-- 게임 계정마다 이름 붙인 그룹 최대 100개에 검색을 최대 1000개까지 보관하며, IP 주소 하나당 검색 20개가 동시에 실행됩니다. 그룹마다 전용 POESESSID를 쓸 수 있고, 검색마다 화폐 필터를 둘 수 있습니다.
-- **Auto-stash**로 구매품을 정리합니다. 지정한 보관함 탭에 넣고, 보호한 인벤토리 칸은 그대로 둔 채 그 칸에 화폐를 보충합니다.
+- 게임 계정마다 이름 붙인 그룹 최대 100개에 검색을 최대 1000개까지 보관하며, IP 주소 하나당 검색 20개가 동시에 실행되고, 전용 IP 주소를 추가하면 더 많이 실행됩니다. 그룹마다 전용 POESESSID를 쓸 수 있고, 검색마다 화폐 필터를 둘 수 있습니다.
+- **Auto-stash**로 구매품을 정리합니다. 개인 보관함이나 길드 보관함의 지정한 보관함 탭에 넣고, 보호한 인벤토리 칸은 그대로 둔 채 그 칸에 화폐를 보충합니다.
+- **Force Teleport**를 쓰면 다른 구매자가 이미 그 아이템을 사고 있어도 판매자에게 갈 수 있습니다.
+- **Billing**에서 구매하는 선택 서비스(개인 헬퍼, Service 3 슬롯, 개인 노드, 추가 IP)를 두 게임 모두에서 쓸 수 있습니다.
 - 골드가 **Minimum gold** 아래로 떨어지면 거래를 중지합니다.
 - 모든 구매 시도를 아이템, 가격, 판매자, 결과, 단계별 시간과 함께 **Trade Logs**에 기록하며 7일 동안 보관합니다.
 - 구매, 실패한 구매, 로그인 요청, 중지를 Discord, Telegram 또는 패널의 팝업으로 알려 줍니다.
@@ -215,14 +217,10 @@ TradeNode는 저희 서버에서 사용자 대신 계속 구매해 주는 서비
 | 기능 | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | 패널에 표시되는 모든 렐름. **Texas (US)**에 **Best** 표시 | **Texas (US)** |
-| 동시에 실행되는 검색 | IP 주소당 20개. 전용 IP 주소를 추가하면 더 많이 | 20개 |
 | **Go home after every purchase** | 켜거나 끌 수 있음 | 항상 켜짐: 구매할 때마다 캐릭터가 은신처로 돌아감 |
-| 길드 보관함에 보관 및 화폐 보충 | 예 | 아니요: 개인 보관함의 지정한 탭 사용 |
-| **Force Teleport** | 예 | 아니요 |
 | 구매한 아이템을 상점에 등록 | 예 | 아니요 |
 | **Show stash** 뷰어 | 예 | 아니요 |
 | **Currency Exchange** 섹션 | 예 | 아니요 |
-| 개인 헬퍼, Service 3 슬롯, 개인 노드, 추가 IP | 예, **Billing**에서 | 아니요 |
 
 <a name="tradenode-regional"></a>
 
@@ -246,14 +244,14 @@ TradeNode는 구매 속도를 최우선으로 합니다. Currency Exchange 주�
 
 구매가 어떻게 진행되었는지 보려면 **Trade Logs**를 엽니다. **Region**에는 구매를 처리한 지역 서버의 도시가 **(Helper)** 표시와 함께 나오며, 공유 지역 서버와 개인 헬퍼 모두 마찬가지입니다. 계정의 자체 서버나 미국에 있는 서버가 구매했다면 대시로 표시됩니다. **Purchase region**은 판매자 게임 서버의 도시이며, 알 수 없으면 대시로 표시됩니다. 각 행에는 총 소요 시간이 표시되고, 행을 열면 **Purchase cycle** 아래에서 단계별 시간을 볼 수 있습니다. 검색마다 평균 구매 시간도 표시됩니다. 구매 메시지에 두 줄을 모두 넣으려면 **Notifications → Message contents**에서 **Helper region**과 **Purchase region**을 체크하세요.
 
-POE2 계정용 선택 서비스는 **Billing → Optional services**에 있으며, 현재 제공되는 지역이 표시됩니다.
+POE2와 POE1 계정용 선택 서비스는 **Billing → Optional services**에 있으며, 현재 제공되는 지역이 표시됩니다.
 
 - **Helpers**(Service 1 또는 Service 2): 직접 고른 도시에 두는 개인 헬퍼입니다. 계정이 실제로 배치된 위치를 따르며, 멀리 있는 판매자의 구매에 도움이 될 수 있습니다. 그 도시에서는 공유 지역 서버 대신 이 헬퍼가 쓰입니다. 성능은 상황에 따라 다르며 구매를 보장하지 않습니다. 30일 기간은 준비가 끝난 때부터 시작됩니다.
 - **Service 3**: 한 도시의 공유 헬퍼에 있는 유료 슬롯으로, 구독에 포함된 지역 서버에 더해 쓰이며 슬롯이 판매되는 동안 구매할 수 있습니다. 결제한 때부터 시작해 30일 동안 유지됩니다. 공유 헬퍼가 바쁘면 구매는 평소대로 진행됩니다.
 - **Node**: 개인 노드가 고른 지역에서 게임 계정을 실행합니다. 계정은 자동으로 그곳으로 옮겨지며, 30일 기간은 준비가 끝난 때부터 시작됩니다.
 - **IP**(개인 노드의 추가 IP)와 **Main Node** 탭(공유 서버의 추가 IP): 추가 IP는 각각 본인만 쓰며, IP 하나마다 검색 20개를 더 동시에 실행할 수 있습니다.
 
-**Node/IP/Helpers**에는 보유한 서비스와 설정 상태가 표시됩니다. POE1 계정은 구독에 포함된 공유 지역 서버를 사용합니다. 개인 헬퍼, Service 3 슬롯, 개인 노드, 추가 IP는 POE2 계정용입니다.
+**Node/IP/Helpers**에는 보유한 서비스와 설정 상태가 표시됩니다. 개인 헬퍼, Service 3 슬롯, 개인 노드, 추가 IP는 구독에 포함된 공유 지역 서버와 함께 POE2 계정과 POE1 계정에 똑같이 쓰입니다.
 
 <a name="tradenode-easy"></a>
 
@@ -313,11 +311,14 @@ TradeNode에는 지출 상한이 없습니다. 거래 사이트에서 화폐와 
 
 **Trade**의 버튼은 아이콘입니다. 마우스를 올리면 이름이 표시됩니다. 계정이나 그룹 옆의 재생 버튼(**Start every search of this account** / **Start every search in this group**)은 그 안의 모든 검색을 시작하고, 하나라도 실행 중이면 정지 버튼으로 바뀌어 모두 멈춥니다. 각 검색 행에는 재생/정지, 연필(**Edit this search**), 문서(**Log for this search**), 휴지통(**Remove this search**) 버튼이 있습니다. 그룹의 톱니바퀴는 그룹 설정을 엽니다. 카운터의 휴지통(**Clear these totals** / **Clear this search’s counters**)은 카운터를 초기화하며, 두 번 눌러 확인합니다.
 
-POE2 전용:
+두 게임 공통:
 
 - **더 많은 검색 동시 실행.** 계정 헤더에 **Free IPs**가 표시되면 **Group settings**에서 **This group has its own IP address (+20 running searches)**를 체크하세요. 추가 IP가 있으면 **Group IP**에서 그룹의 IP를 고릅니다. **Auto**는 사용 가능한 IP를 배정합니다.
-- **상점 등록.** **List the bought item in my shop**(**Edit this search** 안) 또는 **Shop listing for this group**(**Group settings** 안)을 켜면 구매한 아이템을 지정한 상점 탭(최대 10개)에 정한 가격으로 등록합니다. 구매 후 캐릭터가 은신처로 돌아가 Ange의 상점을 열고 아이템을 등록합니다. Ange가 은신처에 있어야 합니다. 상점 탭이 모두 가득 찼거나 등록에 실패하면 아이템은 보관함으로 갑니다.
 - 계정의 거래 설정에 있는 **Force Teleport**는 다른 구매자가 이미 그 아이템을 사고 있어도 캐릭터를 판매자에게 데려가 달라고 게임에 요청합니다.
+
+POE2 전용:
+
+- **상점 등록.** **List the bought item in my shop**(**Edit this search** 안) 또는 **Shop listing for this group**(**Group settings** 안)을 켜면 구매한 아이템을 지정한 상점 탭(최대 10개)에 정한 가격으로 등록합니다. 구매 후 캐릭터가 은신처로 돌아가 Ange의 상점을 열고 아이템을 등록합니다. Ange가 은신처에 있어야 합니다. 상점 탭이 모두 가득 찼거나 등록에 실패하면 아이템은 보관함으로 갑니다.
 - 계정 헤더에서 **Show stash**를 체크하면 **Stash**, **Guild**, **Sale** 탭이 있는 창이 열립니다. 캐릭터가 은신처에서 대기하는 동안 탭을 골라 안에 든 것을 볼 수 있습니다.
 
 ### Auto-stash와 골드
@@ -332,7 +333,7 @@ POE2 전용:
 6. **Deposit into these stash tabs**에 보관할 탭 이름을 입력합니다.
 7. **When the target tabs are full**에서 **Stop and tell me** 또는 **Use any tab with room**을 고릅니다.
 
-POE2에서는 **Go home after every purchase**도 고르고([지역 서버를 통한 구매](#tradenode-regional)를 위해 체크해 두세요), **Deposit into**와 **Refill protected cells from**에서 **Your own stash** 또는 **The guild stash**를 고릅니다. POE1에서는 구매할 때마다 캐릭터가 은신처로 돌아가며 개인 보관함을 사용합니다. 보관할 탭을 하나 이상 지정하고(또는 **Use any tab with room**을 고르고), 화폐를 지정하기 전에 그 화폐를 보충해 올 탭을 지정하세요. 변경 사항은 계정을 중지했다가 다시 시작하지 않아도 적용됩니다(**When changes apply**).
+두 게임 모두 **Deposit into**와 **Refill protected cells from**에서 **Your own stash** 또는 **The guild stash**를 고르고, 사용할 탭 이름을 입력합니다. POE1에서는 길드 등급상 꺼낼 수 있는 길드 Currency 탭에서 화폐를 보충합니다. 길드 보관함을 쓸 수 없으면(길드가 없거나, 등급상 넣거나 꺼낼 수 없으면) 이유를 알려 주는 메시지와 함께 거래가 중지되며, 대신 개인 보관함으로 보내지는 것은 없습니다. POE2에서는 **Go home after every purchase**도 고릅니다([지역 서버를 통한 구매](#tradenode-regional)를 위해 체크해 두세요). POE1에서는 구매할 때마다 캐릭터가 은신처로 돌아갑니다. 보관할 탭을 하나 이상 지정하고(또는 **Use any tab with room**을 고르고), 화폐를 지정하기 전에 그 화폐를 보충해 올 탭을 지정하세요. 변경 사항은 계정을 중지했다가 다시 시작하지 않아도 적용됩니다(**When changes apply**).
 
 켜 둘 검색에 필요한 화폐와 골드를 충분히 준비하세요. **Auto-stash**가 꺼져 있으면 구매 중인 아이템을 넣을 공간이 인벤토리에 없을 때 거래가 중지됩니다. 게임에서 공간을 비운 뒤 **Resume**을 누르거나 **Auto-stash**를 켜세요(변경을 저장하면 거래가 재개됩니다). 그 밖의 보관 관련 중지에도 해결 방법과 **Resume** 버튼이 있는 배너가 표시됩니다.
 
