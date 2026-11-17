@@ -201,7 +201,7 @@ TradeNode keeps buying for you on our servers, for Path of Exile 2 and Path of E
 - Signs your game account in on our servers and keeps the character online.
 - Watches your live searches from the official trade site and tries to buy each new listing as soon as it appears: the character travels to the seller and buys the item by itself.
 - Buys from distant sellers through a regional server close to them, where one is available, so the purchase reaches the seller much sooner ([how it works](#tradenode-regional)).
-- Keeps up to 1000 searches per game account, in up to 100 named groups; 20 searches run at once on each IP address, and more with your own IP addresses. A group can use its own POESESSID, and a search can have a currency filter.
+- Keeps up to 1000 searches per game account, in up to 100 named groups; 19 searches run at once on each IP address and with each POESESSID, and more with your own IP addresses and group POESESSIDs. A group can use its own POESESSID, and a search can have a currency filter.
 - Puts purchases away with **Auto-stash**: it deposits them into the stash tabs you name, in your own stash or the guild stash, keeps the backpack cells you protect and refills currency into them.
 - Can use **Force Teleport** to reach the seller even when another buyer is already buying the item.
 - Works with the optional services you buy in **Billing** (personal helpers, Service 3 slots, a personal node and additional IPs) on both games.
@@ -249,7 +249,7 @@ Optional services for POE2 and POE1 accounts are in **Billing → Optional servi
 - **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city it is used instead of the shared regional servers. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready.
 - **Service 3**: a paid slot on a shared helper in a city, in addition to the regional servers in your subscription, while slots are on sale. It starts when paid and lasts 30 days. When the shared helper is busy, purchases go the usual way.
 - **Node**: a personal node runs your game account in the location you choose; your accounts move there automatically, and its 30-day term starts when it is ready.
-- **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 20 more searches run at the same time.
+- **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 19 more searches run at the same time in a search group that also has its own POESESSID.
 
 **Node/IP/Helpers** shows the services you hold and their setup status. Personal helpers, Service 3 slots, personal nodes and additional IPs serve your POE2 and POE1 accounts alike, beside the shared regional servers included in the subscription.
 
@@ -303,7 +303,7 @@ If support freezes your subscription, **Billing** and the game account show that
 
 ### Searches and groups
 
-Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches. Each game account keeps up to 1000 searches in up to 100 groups, and 20 searches run at once on each IP address; the **▶ n/20** counter in a group's header shows how many searches run on its IP address.
+Settings save automatically. Press the folder-with-plus button (**Add a group**) to organize searches. Each game account keeps up to 1000 searches in up to 100 groups, and 19 searches run at once on each IP address and with each POESESSID; the **▶ n/19** counter in a group's header shows how many searches run on its IP address, and adds **POESESSID n/19** when the group's POESESSID runs more.
 
 The pencil (**Edit this search**) holds **Enable currency filter**, the address, a **Description** only you see, the **Group**, and whether to notify you about this search's purchases. The currency filter takes up to 8 currencies, each with **Min** and **Max**; tick **Apply** to use a row. A listing priced in a currency without a ticked row is not bought; 0 means no limit, and prices include both bounds. The currency filter is an extra filter, not a replacement for the trade site's own filters: set your currency and price limits on the trade site first. When you turn it on, the panel warns that it still receives and fetches the search's offers, so too many offers can trigger rate limits; press **I understand** to go on.
 
@@ -313,7 +313,7 @@ The buttons in **Trade** are icons; hover over one to see its name. The play but
 
 On both games:
 
-- **More running searches.** When the account header shows **Free IPs**, tick **This group has its own IP address (+20 running searches)** in **Group settings**. With additional IPs, choose the group's IP under **Group IP**; **Auto** assigns an available IP.
+- **More running searches.** When the account header shows **Free IPs**, tick **This group has its own IP address** in **Group settings**, and give the group its own POESESSID: the account's POESESSID runs at most 19 searches for Ungrouped and every group without its own, whatever IP they use. With additional IPs, choose the group's IP under **Group IP**; **Auto** assigns an available IP.
 - **Force Teleport**, in the account's trade settings, asks the game to take the character to the seller even when another buyer is already buying the item.
 
 POE2 only:
@@ -585,6 +585,7 @@ Prices are estimates. Check the item and current trade listings before making an
 | Auto My Aim | Moves the cursor onto the best monster near you while you hold a key or after a toggle, so skills cast at it; uses line of sight, rarity and life priority |
 | Belt Toggle On Buff | Re-equips your belt automatically (opens the inventory, two clicks, closes it) when a Walker monster dies near you or a new stolen-modifier buff appears |
 | Buff Overlay | Shows chosen buffs and skill states as icons, charges, time left or your own text anywhere on screen, with a live preview and drag-to-place |
+| Build Planner | Shows a Path of Building build in the game: the next points on the passive tree, the build's item when you hover an equipment slot, and the build's skills with their support gems; paste a build link or code and the hints appear at once |
 | Example Plugin | A reference for plugin developers; not needed for normal play |
 | Farm Counter | Records map runs: loot value, map time, kills, gold and XP per hour, with history ([details](#farm-counter)) |
 | Foretold Rewards | Shows the priced rewards the Rite of the Nameless can offer on each Atlas map, so you can plan a route; hover a revealed map and press Ctrl+Alt to choose a start |

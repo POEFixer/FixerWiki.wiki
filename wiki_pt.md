@@ -201,7 +201,7 @@ O TradeNode continua comprando para você nos nossos servidores, no Path of Exil
 - Conecta sua conta do jogo nos nossos servidores e mantém o personagem online.
 - Acompanha suas buscas ao vivo do site oficial de comércio e tenta comprar cada anúncio novo assim que ele aparece: o personagem viaja até o vendedor e compra o item sozinho.
 - Compra de vendedores distantes por um servidor regional perto deles, onde houver um, e assim a compra chega ao vendedor muito antes ([como funciona](#tradenode-regional)).
-- Mantém até 1000 buscas por conta do jogo, em até 100 grupos com nome; 20 buscas rodam ao mesmo tempo em cada endereço IP, e mais com seus próprios endereços IP. Um grupo pode usar seu próprio POESESSID, e uma busca pode ter um filtro de moedas.
+- Mantém até 1000 buscas por conta do jogo, em até 100 grupos com nome; 19 buscas rodam ao mesmo tempo em cada endereço IP e com cada POESESSID, e mais com seus próprios endereços IP e POESESSIDs próprios dos grupos. Um grupo pode usar seu próprio POESESSID, e uma busca pode ter um filtro de moedas.
 - Guarda as compras com o **Auto-stash**: deposita-as nas abas do baú que você indicar, no seu próprio baú ou no baú da guilda, preserva as células da mochila que você proteger e reabastece as moedas nelas.
 - Pode usar o **Force Teleport** para chegar ao vendedor mesmo quando outro comprador já está comprando o item.
 - Funciona com os serviços opcionais que você compra em **Billing** (helpers pessoais, vagas do Service 3, um node pessoal e IPs adicionais) nos dois jogos.
@@ -249,7 +249,7 @@ Os serviços opcionais para contas POE2 e POE1 ficam em **Billing → Optional s
 - **Helpers** (Service 1 ou Service 2): um helper pessoal em uma cidade que você escolhe. Ele acompanha a alocação real das suas contas e pode ajudar com vendedores distantes; na cidade dele, ele é usado no lugar dos servidores regionais compartilhados. O desempenho varia e não garante uma compra. O prazo de 30 dias começa quando ele fica pronto.
 - **Service 3**: uma vaga paga em um helper compartilhado em uma cidade, além dos servidores regionais da sua assinatura, enquanto houver vagas à venda. Começa quando é paga e dura 30 dias. Quando o helper compartilhado está ocupado, as compras seguem o caminho normal.
 - **Node**: um node pessoal roda sua conta do jogo no local que você escolher; suas contas passam para lá automaticamente, e o prazo de 30 dias começa quando ele fica pronto.
-- **IP** (IPs adicionais no seu próprio node) e a aba **Main Node** (IPs adicionais no servidor compartilhado): cada IP adicional é só seu e permite rodar mais 20 buscas ao mesmo tempo.
+- **IP** (IPs adicionais no seu próprio node) e a aba **Main Node** (IPs adicionais no servidor compartilhado): cada IP adicional é só seu e permite rodar mais 19 buscas ao mesmo tempo em um grupo de buscas que também tenha seu próprio POESESSID.
 
 **Node/IP/Helpers** mostra os serviços que você tem e o estado da configuração de cada um. Helpers pessoais, vagas do Service 3, nodes pessoais e IPs adicionais atendem igualmente às suas contas POE2 e POE1, ao lado dos servidores regionais compartilhados incluídos na assinatura.
 
@@ -303,7 +303,7 @@ Se o suporte congelar sua assinatura, **Billing** e a conta do jogo mostram que 
 
 ### Buscas e grupos
 
-As configurações são salvas automaticamente. Pressione o botão de pasta com mais (**Add a group**) para organizar as buscas. Cada conta do jogo guarda até 1000 buscas em até 100 grupos, e 20 buscas rodam ao mesmo tempo em cada endereço IP; o contador **▶ n/20** no cabeçalho de um grupo mostra quantas buscas rodam no endereço IP dele.
+As configurações são salvas automaticamente. Pressione o botão de pasta com mais (**Add a group**) para organizar as buscas. Cada conta do jogo guarda até 1000 buscas em até 100 grupos, e 19 buscas rodam ao mesmo tempo em cada endereço IP e com cada POESESSID; o contador **▶ n/19** no cabeçalho de um grupo mostra quantas buscas rodam no endereço IP dele, e acrescenta **POESESSID n/19** quando o POESESSID do grupo roda mais.
 
 O lápis (**Edit this search**) reúne **Enable currency filter**, o endereço, uma **Description** que só você vê, o **Group** e se você quer ser avisado das compras dessa busca. O filtro de moedas aceita até 8 moedas, cada uma com **Min** e **Max**; marque **Apply** para usar uma linha. Um anúncio com preço em uma moeda sem linha marcada não é comprado; 0 significa sem limite, e os preços incluem os dois limites. O filtro de moedas é um filtro a mais e não substitui os filtros do próprio site de comércio: defina primeiro seus limites de moeda e de preço no site de comércio. Quando você o ativa, o painel avisa que continua recebendo e carregando as ofertas da busca, então ofertas demais podem acionar os limites de requisições; pressione **I understand** para continuar.
 
@@ -313,7 +313,7 @@ Os botões de **Trade** são ícones; passe o mouse sobre um para ver o nome. O 
 
 Nos dois jogos:
 
-- **Mais buscas rodando.** Quando o cabeçalho da conta mostrar **Free IPs**, marque **This group has its own IP address (+20 running searches)** em **Group settings**. Com IPs adicionais, escolha o IP do grupo em **Group IP**; **Auto** atribui um IP disponível.
+- **Mais buscas rodando.** Quando o cabeçalho da conta mostrar **Free IPs**, marque **This group has its own IP address** em **Group settings** e dê ao grupo seu próprio POESESSID: o POESESSID da conta roda no máximo 19 buscas para Ungrouped e todos os grupos sem POESESSID próprio, seja qual for o IP deles. Com IPs adicionais, escolha o IP do grupo em **Group IP**; **Auto** atribui um IP disponível.
 - **Force Teleport**, nas configurações de comércio da conta, pede ao jogo que leve o personagem até o vendedor mesmo quando outro comprador já está comprando o item.
 
 Só no POE2:
@@ -585,6 +585,7 @@ Os preços são estimativas. Confira o item e os anúncios atuais antes de uma d
 | Auto My Aim | Move o cursor para o melhor monstro perto de você enquanto você segura uma tecla ou depois de ativar, para que as habilidades mirem nele; considera linha de visão, raridade e prioridade por vida |
 | Belt Toggle On Buff | Reequipa o cinto automaticamente (abre o inventário, dois cliques, fecha) quando um monstro Walker morre perto de você ou surge um novo bônus de modificador roubado |
 | Buff Overlay | Mostra bônus e estados de habilidades escolhidos como ícones, cargas, tempo restante ou texto próprio em qualquer lugar da tela, com prévia ao vivo e posicionamento arrastando |
+| Build Planner | Mostra uma build do Path of Building no jogo: os próximos pontos na árvore de habilidades passivas, o item da build ao apontar para um espaço de equipamento e as habilidades da build com suas gemas de reforço; cole o link ou o código de uma build e as dicas aparecem na hora |
 | Example Plugin | Uma referência para quem desenvolve plugins; não é necessário para jogar normalmente |
 | Farm Counter | Registra as rodadas de mapas: valor do saque, tempo do mapa, abates, ouro e XP por hora, com histórico ([detalhes](#farm-counter)) |
 | Foretold Rewards | Mostra com preços as recompensas que o Rite of the Nameless pode oferecer em cada mapa do Atlas, para planejar uma rota; passe o cursor sobre um mapa revelado e pressione Ctrl+Alt para escolher o início |

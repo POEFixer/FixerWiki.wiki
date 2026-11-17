@@ -201,7 +201,7 @@ TradeNode kauft auf unseren Servern für dich ein, für Path of Exile 2 und Path
 - Meldet dein Spielkonto auf unseren Servern an und hält den Charakter online.
 - Überwacht deine Live-Suchen von der offiziellen Handelsseite und versucht, jedes neue Angebot zu kaufen, sobald es erscheint: Der Charakter reist zum Verkäufer und kauft den Gegenstand selbstständig.
 - Kauft bei weit entfernten Verkäufern über einen regionalen Server in ihrer Nähe, wo einer verfügbar ist, sodass der Kauf den Verkäufer viel früher erreicht ([so funktioniert es](#tradenode-regional)).
-- Speichert bis zu 1000 Suchen pro Spielkonto in bis zu 100 benannten Gruppen; pro IP-Adresse laufen 20 Suchen gleichzeitig, mit eigenen IP-Adressen mehr. Eine Gruppe kann ihre eigene POESESSID verwenden, und eine Suche kann einen Währungsfilter haben.
+- Speichert bis zu 1000 Suchen pro Spielkonto in bis zu 100 benannten Gruppen; pro IP-Adresse und pro POESESSID laufen 19 Suchen gleichzeitig, mit eigenen IP-Adressen und eigenen POESESSIDs der Gruppen mehr. Eine Gruppe kann ihre eigene POESESSID verwenden, und eine Suche kann einen Währungsfilter haben.
 - Räumt Käufe mit **Auto-stash** weg: Gekauftes kommt in die Truhenfächer, die du angibst, in deiner eigenen Truhe oder der Gildentruhe; die Inventarfelder, die du schützt, bleiben unangetastet, und in ihnen wird Währung aufgefüllt.
 - Kann mit **Force Teleport** zum Verkäufer gelangen, auch wenn bereits ein anderer Käufer den Gegenstand kauft.
 - Funktioniert in beiden Spielen mit den optionalen Diensten, die du in **Billing** kaufst (persönliche Helfer, Plätze in Service 3, ein persönlicher Node und zusätzliche IPs).
@@ -249,7 +249,7 @@ Optionale Dienste für POE2- und POE1-Konten findest du unter **Billing → Opti
 - **Helpers** (Service 1 oder Service 2): ein persönlicher Helfer in einer Stadt deiner Wahl. Er richtet sich nach den tatsächlichen Zuweisungen deiner Konten und kann bei weit entfernten Verkäufern helfen; in seiner Stadt wird er anstelle der gemeinsam genutzten regionalen Server verwendet. Die Leistung schwankt und garantiert keinen Kauf. Seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
 - **Service 3**: ein bezahlter Platz auf einem gemeinsam genutzten Helfer in einer Stadt, zusätzlich zu den regionalen Servern in deinem Abonnement, solange Plätze angeboten werden. Er beginnt mit der Zahlung und läuft 30 Tage. Ist der gemeinsame Helfer ausgelastet, wird auf dem üblichen Weg gekauft.
 - **Node**: Ein persönlicher Node betreibt dein Spielkonto am Standort deiner Wahl; deine Konten ziehen automatisch dorthin um, und seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
-- **IP** (zusätzliche IPs auf deinem eigenen Node) und der Tab **Main Node** (zusätzliche IPs auf dem gemeinsam genutzten Server): Jede zusätzliche IP gehört dir allein und lässt 20 weitere Suchen gleichzeitig laufen.
+- **IP** (zusätzliche IPs auf deinem eigenen Node) und der Tab **Main Node** (zusätzliche IPs auf dem gemeinsam genutzten Server): Jede zusätzliche IP gehört dir allein und lässt 19 weitere Suchen gleichzeitig laufen, in einer Suchgruppe, die auch ihre eigene POESESSID hat.
 
 **Node/IP/Helpers** zeigt die Dienste, die du hast, und wie weit ihre Einrichtung ist. Persönliche Helfer, Plätze in Service 3, persönliche Nodes und zusätzliche IPs sind gleichermaßen für deine POE2- und POE1-Konten da, neben den gemeinsam genutzten regionalen Servern, die im Abonnement enthalten sind.
 
@@ -303,7 +303,7 @@ Wenn der Support dein Abonnement einfriert, zeigen **Billing** und das Spielkont
 
 ### Suchen und Gruppen
 
-Einstellungen werden automatisch gespeichert. Mit der Schaltfläche Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen. Jedes Spielkonto speichert bis zu 1000 Suchen in bis zu 100 Gruppen, und pro IP-Adresse laufen 20 Suchen gleichzeitig; der Zähler **▶ n/20** in der Kopfzeile einer Gruppe zeigt, wie viele Suchen auf ihrer IP-Adresse laufen.
+Einstellungen werden automatisch gespeichert. Mit der Schaltfläche Ordner mit Plus (**Add a group**) ordnest du Suchen in Gruppen. Jedes Spielkonto speichert bis zu 1000 Suchen in bis zu 100 Gruppen, und pro IP-Adresse und pro POESESSID laufen 19 Suchen gleichzeitig; der Zähler **▶ n/19** in der Kopfzeile einer Gruppe zeigt, wie viele Suchen auf ihrer IP-Adresse laufen, und ergänzt **POESESSID n/19**, wenn auf der POESESSID der Gruppe mehr laufen.
 
 Der Stift (**Edit this search**) enthält **Enable currency filter**, die Adresse, eine **Description**, die nur du siehst, die **Group** und die Wahl, ob du über Käufe dieser Suche benachrichtigt wirst. Der Währungsfilter nimmt bis zu 8 Währungen auf, jede mit **Min** und **Max**; hake **Apply** an, damit eine Zeile gilt. Ein Angebot mit einem Preis in einer Währung ohne angehakte Zeile wird nicht gekauft; 0 bedeutet keine Grenze, und beide Grenzen gehören zum Bereich. Der Währungsfilter ist ein zusätzlicher Filter, kein Ersatz für die Filter der Handelsseite: Lege deine Währungs- und Preisgrenzen zuerst auf der Handelsseite fest. Wenn du ihn einschaltest, warnt das Panel, dass es die Angebote der Suche trotzdem empfängt und abruft, sodass zu viele Angebote Rate-Limits auslösen können; drücke **I understand**, um fortzufahren.
 
@@ -313,7 +313,7 @@ Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ih
 
 In beiden Spielen:
 
-- **Mehr laufende Suchen.** Zeigt die Kopfzeile des Kontos **Free IPs**, hake in **Group settings** **This group has its own IP address (+20 running searches)** an. Mit zusätzlichen IPs wählst du die IP der Gruppe unter **Group IP**; **Auto** weist eine verfügbare IP zu.
+- **Mehr laufende Suchen.** Zeigt die Kopfzeile des Kontos **Free IPs**, hake in **Group settings** **This group has its own IP address** an und gib der Gruppe ihre eigene POESESSID: Die POESESSID des Kontos führt für Ungrouped und jede Gruppe ohne eigene POESESSID zusammen höchstens 19 Suchen aus, egal über welche IP. Mit zusätzlichen IPs wählst du die IP der Gruppe unter **Group IP**; **Auto** weist eine verfügbare IP zu.
 - **Force Teleport** in den Handelseinstellungen des Kontos bittet das Spiel, den Charakter zum Verkäufer zu bringen, auch wenn bereits ein anderer Käufer den Gegenstand kauft.
 
 Nur bei POE2:
@@ -585,6 +585,7 @@ Preise sind Schätzungen. Prüfe den Gegenstand und aktuelle Handelsangebote vor
 | Auto My Aim | Bewegt den Mauszeiger auf das beste Monster in deiner Nähe, solange du eine Taste hältst oder nach dem Umschalten, damit Fertigkeiten es treffen; berücksichtigt Sichtlinie, Seltenheit und Lebenspriorität |
 | Belt Toggle On Buff | Legt deinen Gürtel automatisch neu an (Inventar öffnen, zwei Klicks, schließen), wenn in deiner Nähe ein Walker-Monster stirbt oder ein neuer Buff eines gestohlenen Modifikators erscheint |
 | Buff Overlay | Zeigt gewählte Buffs und Fertigkeitszustände als Symbole, Ladungen, Restzeit oder eigenen Text an beliebiger Stelle des Bildschirms, mit Live-Vorschau und Platzieren per Ziehen |
+| Build Planner | Zeigt einen Build aus Path of Building im Spiel: die nächsten Punkte im Fertigkeitenbaum, den Gegenstand des Builds beim Zeigen auf einen Ausrüstungsplatz und die Fertigkeiten des Builds mit ihren Unterstützungsgemmen; Link oder Code eines Builds einfügen, und die Hinweise erscheinen sofort |
 | Example Plugin | Eine Referenz für Plugin-Entwickler; für das normale Spielen nicht nötig |
 | Farm Counter | Zeichnet Kartenrunden auf: Beutewert, Kartenzeit, Kills, Gold und EP pro Stunde, mit Verlauf ([Details](#farm-counter)) |
 | Foretold Rewards | Zeigt die bepreisten Belohnungen, die der Rite of the Nameless auf jeder Atlaskarte bieten kann, damit du eine Route planst; fahre über eine aufgedeckte Karte und drücke Ctrl+Alt, um einen Start zu wählen |
