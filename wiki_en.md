@@ -206,7 +206,8 @@ TradeNode keeps buying for you on our servers, for Path of Exile 2 and Path of E
 - Can use **Force Teleport** to reach the seller even when another buyer is already buying the item.
 - Works with the optional services you buy in **Billing** (personal helpers, Service 3 slots, a personal node and additional IPs) on both games.
 - Stops trading when the gold falls below your **Minimum gold**.
-- Records every purchase attempt in **Trade Logs**, with the item, price, seller, result and the time of each stage, kept for 7 days.
+- Records every purchase attempt in **Trade Logs**, with the item, price, seller, result and the time of each stage, kept for 15 days.
+- Sums up your purchases of the selected game over the last 15 days in **Purchase statistics** on the **Overview**: totals, where you buy, what your purchases went through, your personal helpers and nodes, what you spent and your activity by day.
 - Tells you about purchases, failed purchases, sign-in prompts and stops in Discord, Telegram or a pop-up on the panel.
 - Signs the account back in by itself after a dropped session, when its password is saved.
 
@@ -232,7 +233,7 @@ Buying an item is a short exchange with the game server that hosts the seller's 
 
 TradeNode handles this for you, on both games. Besides your account's own server, TradeNode runs regional servers in other parts of the world. When the seller's game server is far away and a regional server near it is free, TradeNode makes the purchase from there, close to the seller, so it usually reaches the seller much sooner. You press nothing and choose nothing, and it is included in your subscription.
 
-- When no regional server near the seller is free, the purchase is made the usual way, from your account's own server.
+- Each shared regional server makes several purchases at the same moment, in each game. When all its places are busy, or no regional server is near the seller, the purchase is made the usual way, from your account's own server.
 - A seller close to your account's own server is bought from directly. A purchase from a game server TradeNode has not seen before may be made directly the first time; TradeNode learns that server, and later purchases from it can use a regional server.
 - An interrupted regional purchase whose outcome is uncertain is not repeated automatically, so the same item is not bought twice by accident.
 - When the account signs in inside its hideout, the character usually first moves into a new copy of that hideout in the game realm it signed in to, so purchases start from a game server near that realm.
@@ -242,11 +243,11 @@ For the fastest purchases:
 - Keep the **Game realm** at **Texas (US)**, marked **Best**. The panel asks you to confirm a realm outside the USA, because purchase speed decreases significantly there.
 - On POE2, keep **Deposit the backpack into the stash after buying** (in **Auto-stash**) and **Go home after every purchase** ticked, as they are for a new account: POE2 purchases from distant sellers go through regional servers only while both are ticked. Going home costs one trip after each purchase, during which nothing is bought.
 
-To see how a purchase went, open **Trade Logs**. **Region** shows the city of the regional server that made the purchase, marked **(Helper)**, both for a shared regional server and for your own helper; it shows a dash when your account's own server or a server in the US made the purchase. **Purchase region** is the city of the seller's game server, or a dash when it is not known. Each row shows the total time; open a row to see the time of every stage under **Purchase cycle**. Each search also shows its average purchase time. To add both lines to purchase messages, tick **Helper region** and **Purchase region** under **Notifications → Message contents**.
+To see how a purchase went, open **Trade Logs**. Each row shows the seller's city with its flag, or a dash when it is not known. Under it is what the purchase went through: **Helper** (a shared regional server), **Your helper**, **Your helper slot** (your Service 3 slot), **Node** (the server your account runs on) or **Your node**, with that server's city and flag when they are known. A dash there means the attempt ended before a place of purchase was chosen. Each row shows the total time; open a row to see the time of every stage under **Purchase cycle**. Each search also shows its average purchase time. To add the helper's city and the seller's city to purchase messages, tick **Helper region** and **Purchase region** under **Notifications → Message contents**.
 
-Optional services for POE2 and POE1 accounts are in **Billing → Optional services**, which lists the locations currently offered:
+**Billing** starts with **Optional services**, followed by **Subscription**, **Balance**, **Licence keys**, **Billing history** and **Orders**. **Trade** reminds you that you can buy more helpers there, and its **?** explains what helpers do. **Optional services** offers these services for POE2 and POE1 accounts and lists the locations currently offered:
 
-- **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city it is used instead of the shared regional servers. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready.
+- **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city your purchases go through it instead of the shared regional servers, in both games. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready.
 - **Service 3**: a paid slot on a shared helper in a city, in addition to the regional servers in your subscription, while slots are on sale. It starts when paid and lasts 30 days. When the shared helper is busy, purchases go the usual way.
 - **Node**: a personal node runs your game account in the location you choose; your accounts move there automatically, and its 30-day term starts when it is ready.
 - **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 19 more searches run at the same time in a search group that also has its own POESESSID.
@@ -265,6 +266,7 @@ Optional services for POE2 and POE1 accounts are in **Billing → Optional servi
 - **Bring your searches.** **Import searches** takes the text that POEFixer's **Export all groups and searches** copies (POE2 searches), or a file exported from the panel.
 - **Signs itself back in.** With the password saved, the account signs itself back in after a dropped session; **Automatic re-sign-in** on the account card sets how many attempts it makes and how long it waits between them.
 - **Notifications.** Discord, Telegram or a pop-up on the panel, with the message lines you choose and a **Purchase summary** every few hours.
+- **See what changed.** **Changelog**, the last item of the panel menu, lists what changed in the service. TradeNode updates are also posted in the changelog channel of our Discord server.
 - **Play yourself when you want.** Press **Stop & release** to take the game account; your live searches wait as **Paused**. Press **Start** when you are done: if TradeNode has the account back in the game within 10 minutes, they carry on; otherwise they are switched off and you start them again.
 - **Both games, one subscription.** Press **Stop & release**, choose the other game under **TradeNode game** and press **Start**; the subscription moves over by itself.
 

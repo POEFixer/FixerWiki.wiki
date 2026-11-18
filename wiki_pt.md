@@ -206,7 +206,8 @@ O TradeNode continua comprando para você nos nossos servidores, no Path of Exil
 - Pode usar o **Force Teleport** para chegar ao vendedor mesmo quando outro comprador já está comprando o item.
 - Funciona com os serviços opcionais que você compra em **Billing** (helpers pessoais, vagas do Service 3, um node pessoal e IPs adicionais) nos dois jogos.
 - Para o comércio quando o ouro cai abaixo do seu **Minimum gold**.
-- Registra cada tentativa de compra em **Trade Logs**, com o item, o preço, o vendedor, o resultado e o tempo de cada etapa, guardados por 7 dias.
+- Registra cada tentativa de compra em **Trade Logs**, com o item, o preço, o vendedor, o resultado e o tempo de cada etapa, guardados por 15 dias.
+- Resume suas compras do jogo selecionado nos últimos 15 dias em **Purchase statistics**, na página **Overview**: totais, onde você compra, por onde suas compras passaram, seus helpers e nodes pessoais, quanto você gastou e sua atividade por dia.
 - Avisa sobre compras, compras que falharam, pedidos de login e paradas no Discord, no Telegram ou em um pop-up no painel.
 - Reconecta a conta sozinho depois que a sessão cai, quando a senha está salva.
 
@@ -232,7 +233,7 @@ Comprar um item é uma curta troca de mensagens com o servidor de jogo que hospe
 
 O TradeNode resolve isso para você, nos dois jogos. Além do servidor da própria conta, o TradeNode mantém servidores regionais em outras partes do mundo. Quando o servidor de jogo do vendedor está longe e há um servidor regional livre perto dele, o TradeNode faz a compra a partir dali, perto do vendedor, e assim ela costuma chegar ao vendedor muito antes. Você não precisa apertar nem escolher nada, e isso está incluído na sua assinatura.
 
-- Quando nenhum servidor regional perto do vendedor está livre, a compra é feita do jeito normal, pelo servidor da própria conta.
+- Cada servidor regional compartilhado faz várias compras ao mesmo tempo, em cada jogo. Quando todas as vagas dele estão ocupadas, ou não há servidor regional perto do vendedor, a compra é feita do jeito normal, pelo servidor da própria conta.
 - Quando o vendedor está perto do servidor da sua conta, a compra é feita diretamente. Uma compra de um servidor de jogo que o TradeNode ainda não conhece pode ser feita diretamente na primeira vez; o TradeNode aprende esse servidor, e as compras seguintes nesse servidor podem usar um servidor regional.
 - Uma compra regional interrompida cujo resultado é incerto não é repetida automaticamente, para que o mesmo item não seja comprado duas vezes por engano.
 - Quando a conta entra no jogo já no esconderijo, o personagem normalmente passa primeiro para uma nova cópia desse esconderijo no reino em que entrou, para que as compras comecem de um servidor de jogo perto desse reino.
@@ -242,11 +243,11 @@ Para as compras mais rápidas:
 - Mantenha o **Game realm** em **Texas (US)**, marcado como **Best**. O painel pede confirmação para um reino fora dos EUA, porque a velocidade de compra cai bastante ali.
 - No POE2, mantenha **Deposit the backpack into the stash after buying** (em **Auto-stash**) e **Go home after every purchase** marcados, como vêm em uma conta nova: as compras do POE2 de vendedores distantes só passam pelos servidores regionais enquanto os dois estiverem marcados. Voltar para casa custa uma viagem depois de cada compra, e nada é comprado durante ela.
 
-Para ver como foi uma compra, abra **Trade Logs**. **Region** mostra a cidade do servidor regional que fez a compra, marcada com **(Helper)**, tanto para um servidor regional compartilhado quanto para o seu próprio helper; mostra um traço quando a compra foi feita pelo servidor da própria conta ou por um servidor nos EUA. **Purchase region** é a cidade do servidor de jogo do vendedor, ou um traço quando ela não é conhecida. Cada linha mostra o tempo total; abra uma linha para ver o tempo de cada etapa em **Purchase cycle**. Cada busca também mostra seu tempo médio de compra. Para incluir as duas linhas nas mensagens de compra, marque **Helper region** e **Purchase region** em **Notifications → Message contents**.
+Para ver como foi uma compra, abra **Trade Logs**. Cada linha mostra a cidade do vendedor com a bandeira dela, ou um traço quando ela não é conhecida. Embaixo aparece por onde a compra passou: **Helper** (um servidor regional compartilhado), **Your helper** (o seu helper), **Your helper slot** (a sua vaga do Service 3), **Node** (o servidor em que a sua conta roda) ou **Your node** (o seu node pessoal), com a cidade e a bandeira desse servidor quando são conhecidas. Um traço ali significa que a tentativa terminou antes de o local da compra ser escolhido. Cada linha mostra o tempo total; abra uma linha para ver o tempo de cada etapa em **Purchase cycle**. Cada busca também mostra seu tempo médio de compra. Para incluir a cidade do helper e a cidade do vendedor nas mensagens de compra, marque **Helper region** e **Purchase region** em **Notifications → Message contents**.
 
-Os serviços opcionais para contas POE2 e POE1 ficam em **Billing → Optional services**, que lista os locais oferecidos no momento:
+**Billing** começa com **Optional services**, seguido de **Subscription**, **Balance**, **Licence keys**, **Billing history** e **Orders**. **Trade** lembra que você pode comprar mais helpers ali, e o **?** dele explica o que os helpers fazem. **Optional services** oferece esses serviços para contas POE2 e POE1 e lista os locais oferecidos no momento:
 
-- **Helpers** (Service 1 ou Service 2): um helper pessoal em uma cidade que você escolhe. Ele acompanha a alocação real das suas contas e pode ajudar com vendedores distantes; na cidade dele, ele é usado no lugar dos servidores regionais compartilhados. O desempenho varia e não garante uma compra. O prazo de 30 dias começa quando ele fica pronto.
+- **Helpers** (Service 1 ou Service 2): um helper pessoal em uma cidade que você escolhe. Ele acompanha a alocação real das suas contas e pode ajudar com vendedores distantes; na cidade dele, suas compras passam por ele no lugar dos servidores regionais compartilhados, nos dois jogos. O desempenho varia e não garante uma compra. O prazo de 30 dias começa quando ele fica pronto.
 - **Service 3**: uma vaga paga em um helper compartilhado em uma cidade, além dos servidores regionais da sua assinatura, enquanto houver vagas à venda. Começa quando é paga e dura 30 dias. Quando o helper compartilhado está ocupado, as compras seguem o caminho normal.
 - **Node**: um node pessoal roda sua conta do jogo no local que você escolher; suas contas passam para lá automaticamente, e o prazo de 30 dias começa quando ele fica pronto.
 - **IP** (IPs adicionais no seu próprio node) e a aba **Main Node** (IPs adicionais no servidor compartilhado): cada IP adicional é só seu e permite rodar mais 19 buscas ao mesmo tempo em um grupo de buscas que também tenha seu próprio POESESSID.
@@ -265,6 +266,7 @@ Os serviços opcionais para contas POE2 e POE1 ficam em **Billing → Optional s
 - **Traga suas buscas.** **Import searches** aceita o texto que o botão **Exportar todos os grupos e pesquisas** do POEFixer copia (buscas do POE2) ou um arquivo exportado do painel.
 - **Reconecta sozinho.** Com a senha salva, a conta entra de novo sozinha depois que a sessão cai; **Automatic re-sign-in** no cartão da conta define quantas tentativas ela faz e quanto tempo espera entre elas.
 - **Notificações.** Discord, Telegram ou um pop-up no painel, com as linhas de mensagem que você escolher e um **Purchase summary** a cada poucas horas.
+- **Veja o que mudou.** **Changelog**, o último item do menu do painel, lista o que mudou no serviço. As atualizações do TradeNode também são publicadas no canal changelog do nosso servidor do Discord.
 - **Jogue você mesmo quando quiser.** Pressione **Stop & release** para assumir a conta do jogo; suas buscas ao vivo esperam como **Paused**. Pressione **Start** quando terminar: se o TradeNode voltar a ter a conta no jogo em até 10 minutos, elas continuam; senão, são desligadas e você as inicia de novo.
 - **Dois jogos, uma assinatura.** Pressione **Stop & release**, escolha o outro jogo em **TradeNode game** e pressione **Start**; a assinatura passa para lá sozinha.
 
