@@ -201,17 +201,18 @@ TradeNode kauft auf unseren Servern für dich ein, für Path of Exile 2 und Path
 - Meldet dein Spielkonto auf unseren Servern an und hält den Charakter online.
 - Überwacht deine Live-Suchen von der offiziellen Handelsseite und versucht, jedes neue Angebot zu kaufen, sobald es erscheint: Der Charakter reist zum Verkäufer und kauft den Gegenstand selbstständig.
 - Kauft bei weit entfernten Verkäufern über einen regionalen Server in ihrer Nähe, wo einer verfügbar ist, sodass der Kauf den Verkäufer viel früher erreicht ([so funktioniert es](#tradenode-regional)).
-- Speichert bis zu 1000 Suchen pro Spielkonto in bis zu 100 benannten Gruppen; pro IP-Adresse und pro POESESSID laufen 19 Suchen gleichzeitig, mit eigenen IP-Adressen und eigenen POESESSIDs der Gruppen mehr. Eine Gruppe kann ihre eigene POESESSID verwenden, und eine Suche kann einen Währungsfilter haben.
+- Speichert bis zu 1000 Suchen pro Spielkonto in bis zu 100 benannten Gruppen; pro IP-Adresse und pro POESESSID laufen 19 Suchen gleichzeitig, mit [zusätzlichen IPs](#tradenode-ips), die du kaufst, und eigenen POESESSIDs der Gruppen mehr. Eine Gruppe kann ihre eigene POESESSID verwenden, und eine Suche kann einen Währungsfilter haben.
 - Räumt Käufe mit **Auto-stash** weg: Gekauftes kommt in die Truhenfächer, die du angibst, in deiner eigenen Truhe oder der Gildentruhe; die Inventarfelder, die du schützt, bleiben unangetastet, und in ihnen wird Währung aufgefüllt.
 - Kann mit **Force Teleport** zum Verkäufer gelangen, auch wenn bereits ein anderer Käufer den Gegenstand kauft.
 - Funktioniert in beiden Spielen mit den optionalen Diensten, die du in **Billing** kaufst (persönliche Helfer, Plätze in Service 3, ein persönlicher Node und zusätzliche IPs).
 - Stoppt den Handel, wenn das Gold unter dein **Minimum gold** fällt.
 - Hält jeden Kaufversuch in **Trade Logs** fest, mit Gegenstand, Preis, Verkäufer, Ergebnis und der Dauer jeder Phase, und bewahrt ihn 15 Tage auf.
 - Fasst deine Käufe im gewählten Spiel der letzten 15 Tage in **Purchase statistics** auf der Seite **Overview** zusammen: Gesamtzahlen, wo du kaufst, worüber deine Käufe liefen, deine persönlichen Helfer und Nodes, was du ausgegeben hast und deine Aktivität nach Tagen.
-- Benachrichtigt dich über Käufe, fehlgeschlagene Käufe, Anmeldeabfragen und Stopps per Discord, Telegram oder als Pop-up im Panel.
+- Benachrichtigt dich über Käufe, fehlgeschlagene Käufe, Anmeldeabfragen, fehlgeschlagene geplante Anmeldungen und Stopps per Discord, Telegram oder als Pop-up im Panel.
 - Meldet das Konto nach einer abgebrochenen Sitzung von selbst wieder an, wenn sein Passwort gespeichert ist.
+- Lässt deine gespeicherten Konten eines Spiels zu den täglichen Zeiten, die du festlegst, von selbst abwechseln ([Zeitplan](#tradenode-schedule)).
 
-Ein Abonnement deckt beide Spiele ab: Du hast für jedes Spiel ein gespeichertes Spielkonto, und es läuft immer nur eines davon.
+Jedes Spiel hat sein eigenes Abonnement, und für jedes Spiel kannst du bis zu 10 Spielkonten speichern ([Abonnements](#tradenode-subscriptions)). Ein Abonnement betreibt jeweils ein Spielkonto, aus einem der beiden Spiele; mit einem Abonnement für jedes Spiel laufen ein POE2- und ein POE1-Konto gleichzeitig.
 
 So unterscheiden sich die beiden Spiele:
 
@@ -250,9 +251,9 @@ Wie ein Kauf gelaufen ist, siehst du in **Trade Logs**. Jede Zeile zeigt die Sta
 - **Helpers** (Service 1 oder Service 2): ein persönlicher Helfer in einer Stadt deiner Wahl. Er richtet sich nach den tatsächlichen Zuweisungen deiner Konten und kann bei weit entfernten Verkäufern helfen; in seiner Stadt laufen deine Käufe in beiden Spielen über ihn statt über die gemeinsam genutzten regionalen Server. Die Leistung schwankt und garantiert keinen Kauf. Seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
 - **Service 3**: ein bezahlter Platz auf einem gemeinsam genutzten Helfer in einer Stadt, zusätzlich zu den regionalen Servern in deinem Abonnement, solange Plätze angeboten werden. Er beginnt mit der Zahlung und läuft 30 Tage. Ist der gemeinsame Helfer ausgelastet, wird auf dem üblichen Weg gekauft.
 - **Node**: Ein persönlicher Node betreibt dein Spielkonto am Standort deiner Wahl; deine Konten ziehen automatisch dorthin um, und seine Laufzeit von 30 Tagen beginnt, sobald er bereit ist.
-- **IP** (zusätzliche IPs auf deinem eigenen Node) und der Tab **Main Node** (zusätzliche IPs auf dem gemeinsam genutzten Server): Jede zusätzliche IP gehört dir allein und lässt 19 weitere Suchen gleichzeitig laufen, in einer Suchgruppe, die auch ihre eigene POESESSID hat.
+- **IP** (zusätzliche IPs auf deinem eigenen Node) und der Tab **Main Node** (zusätzliche IPs auf dem gemeinsam genutzten Server): Jede zusätzliche IP gehört dir allein und lässt 19 weitere Suchen gleichzeitig laufen, in einer Suchgruppe, die auch ihre eigene POESESSID hat ([Zusätzliche IPs](#tradenode-ips)).
 
-**Node/IP/Helpers** zeigt die Dienste, die du hast, und wie weit ihre Einrichtung ist. Persönliche Helfer, Plätze in Service 3, persönliche Nodes und zusätzliche IPs sind gleichermaßen für deine POE2- und POE1-Konten da, neben den gemeinsam genutzten regionalen Servern, die im Abonnement enthalten sind.
+**Node/IP/Helpers** zeigt die Dienste, die du hast, und wie weit ihre Einrichtung ist. Persönliche Helfer, Plätze in Service 3 und persönliche Nodes sind gleichermaßen für deine POE2- und POE1-Konten da, neben den gemeinsam genutzten regionalen Servern, die im Abonnement enthalten sind. Eine zusätzliche IP dient dem Spiel, das du für sie festlegst.
 
 <a name="tradenode-easy"></a>
 
@@ -268,11 +269,11 @@ Wie ein Kauf gelaufen ist, siehst du in **Trade Logs**. Jede Zeile zeigt die Sta
 - **Benachrichtigungen.** Discord, Telegram oder ein Pop-up im Panel, mit den Nachrichtenzeilen deiner Wahl und einer **Purchase summary** alle paar Stunden.
 - **Sieh, was sich geändert hat.** **Changelog**, der letzte Punkt im Menü des Panels, listet auf, was sich am Dienst geändert hat. TradeNode-Updates werden außerdem im Changelog-Kanal unseres Discord-Servers veröffentlicht.
 - **Spiel selbst, wann du willst.** Drücke **Stop & release**, um das Spielkonto zu übernehmen; deine Live-Suchen warten als **Paused**. Drücke **Start**, wenn du fertig bist: Hat TradeNode das Konto innerhalb von 10 Minuten wieder im Spiel, laufen sie weiter; sonst werden sie ausgeschaltet, und du startest sie erneut.
-- **Beide Spiele, ein Abonnement.** Drücke **Stop & release**, wähle unter **TradeNode game** das andere Spiel und drücke **Start**; das Abonnement wechselt von selbst mit.
+- **Beide Spiele.** Mit einem Abonnement für jedes Spiel laufen ein POE2- und ein POE1-Konto gleichzeitig. Mit einem einzelnen Abonnement drücke **Stop & release**, wähle unter **TradeNode game** das andere Spiel und drücke **Start**; das Abonnement wechselt von selbst mit.
 
 ### Ein Konto einrichten
 
-1. Öffne im Panel **Billing** und drücke **Buy 30 days** oder löse unter **Redeem a voucher** einen Gutschein ein. Hast du dein Guthaben (**Balance**) aufgeladen und deckt es den Preis, kannst du stattdessen **Pay … from balance** drücken.
+1. Öffne im Panel **Billing**. Drücke unter **Subscription** in der Zeile deines Spiels **Buy 30 days for POE2** oder **Buy 30 days for POE1**, oder löse unter **Redeem a voucher** einen Gutschein ein ([so geht es](#tradenode-subscriptions)). Hast du dein Guthaben (**Balance**) aufgeladen und deckt es den Preis, kannst du stattdessen in derselben Zeile **Pay … from balance** drücken.
 2. Drücke auf der Seite **Overview** unter **TradeNode game** auf **POE2** oder **POE1**. Das Abzeichen neben dem Seitentitel zeigt das gewählte Spiel; **Game accounts** und **Trade** zeigen dann das Konto dieses Spiels.
 3. Öffne **Game accounts**. Trage unter **Add a game account** einen **Name**, die **Game account email** und das **Game account password** ein.
 4. Wähle den **Game realm**, das Anmelde-Gateway des Spiels; der Server, auf dem dein Konto läuft, wird dir zugewiesen. Bei POE2 ist **Texas (US)** als **Best** markiert; ein Realm außerhalb der USA verlangt eine Bestätigung, weil die Kaufgeschwindigkeit dort deutlich sinkt. Bei POE1 gibt es nur den Realm **Texas (US)**.
@@ -281,27 +282,70 @@ Wie ein Kauf gelaufen ist, siehst du in **Trade Logs**. Jede Zeile zeigt die Sta
 7. Drücke **Start**. Zeigt das Konto **Code needed**, gib den per E-Mail erhaltenen Code in **Sign-in code** ein und drücke **Send the code**. Zeigt es **Character needed**, drücke auf den Charakter, mit dem gespielt werden soll. Zeigt es **Password needed**, gib das Passwort ein und drücke **Sign in**. Warte auf **Online**.
 8. Öffne **Trade**. Der Bereich des Kontos öffnet sich von selbst; ist er eingeklappt, klicke auf den Namen des Kontos. Füge die **POESESSID** dieses Kontos in ihr Feld in der Kopfzeile ein und klicke dann außerhalb des Felds, um zu speichern. Siehe [Kopieranleitung](Trade-Cookies-DE#copy).
 9. Lies bei POE2 die Einrichtungs-Checkliste auf der Seite **Overview**, bevor du Suchen hinzufügst. Prüfe bei POE1, dass jede Suche eng eingegrenzt ist und das Spielkonto nirgendwo sonst handelt.
-10. Drücke die Schaltfläche Lupe mit Plus (**Add a search**) und füge die Adresse einer Live-Suche aus der richtigen Liga ein: eine Suche der PoE-2-Handelsseite für ein POE2-Konto, eine Suche der PoE-1-Handelsseite für ein POE1-Konto. Beginne mit einer Suche und öffne dann **Trade Logs** mit der Dokument-Schaltfläche (**Trade log of this account**).
+10. Drücke die Schaltfläche Lupe mit Plus (**Add a search**) und füge die Adresse einer Live-Suche aus der richtigen Liga ein: eine Suche der PoE-2-Handelsseite für ein POE2-Konto, eine Suche der PoE-1-Handelsseite für ein POE1-Konto. Lange Adressen von Suchen mit vielen Filtern werden angenommen; meldet das Panel, dass eine zu lang ist, entferne auf der Handelsseite einige Filter und füge die neue Adresse ein. Beginne mit einer Suche und öffne dann **Trade Logs** mit der Dokument-Schaltfläche (**Trade log of this account**).
 
 TradeNode hat keine Ausgabengrenze: Setze auf der Handelsseite enge Währungs- und Preisfilter.
 
 **Start** bleibt ausgegraut, solange das Abonnement nicht aktiv ist, und die Karte nennt den Grund. Um später einen anderen Charakter zu wählen, drücke beim laufenden Konto **Choose a different character next time**; beim nächsten Start wird erneut gefragt.
 
+<a name="tradenode-subscriptions"></a>
+
+### Abonnements für POE2 und POE1
+
+Jedes Spiel hat sein eigenes Abonnement. In **Billing** hat die Karte **Subscription** eine Zeile für **POE2** und eine für **POE1**, jede mit eigenem Enddatum, **Buy 30 days for …** oder **Renew … for 30 days**, **Pay … from balance** und **Renew … automatically from my balance**.
+
+- Mit einem Abonnement für jedes Spiel laufen ein POE2- und ein POE1-Spielkonto gleichzeitig.
+- Ein einzelnes Abonnement dient beiden Spielen, aber jeweils nur einem. Startest du ein Konto des anderen Spiels, nachdem das laufende gestoppt ist, wechselt das Abonnement zu diesem Spiel (siehe „Zwischen POE2 und POE1 wechseln“ unten); **Billing** zeigt es danach in der Zeile dieses Spiels.
+
+So löst du einen Gutschein ein:
+
+1. Füge den Schlüssel unter **Redeem a voucher** in **Voucher key** ein und drücke **Redeem voucher**.
+2. Drücke unter **Which game is this voucher for?** die Schaltfläche des Spiels. Jede Schaltfläche sagt, was sie bewirkt, zum Beispiel **Extend POE2 until …** oder **Activate POE1**. Mehr wird nicht gefragt; **Cancel** führt zurück zum Schlüssel.
+
+Eine ausstehende Abonnement-Gutschrift (**Apply (+30 days)**) fragt auf dieselbe Weise nach ihrem Spiel.
+
+Zum Verlängern drücke in der Zeile des Spiels **Renew POE2 for 30 days** oder **Renew POE1 for 30 days** oder löse einen Gutschein für dieses Spiel ein: Jedes Mal kommen 30 Tage hinzu, auch wenn das Abonnement bereits abgelaufen ist. Hake **Renew POE2 automatically from my balance** an (oder denselben Schalter in der Zeile POE1), um dieses Abonnement 24 Stunden vor seinem Ablauf aus deinem Guthaben zu verlängern; ein bereits abgelaufenes Abonnement wird nur von Hand verlängert.
+
+Wenn der Support ein Abonnement einfriert, zeigen seine Zeile in **Billing** und das Spielkonto an, dass es vom Support eingefroren ist. Solange es eingefroren ist, bleibt das Spielkonto gestoppt und lässt sich nicht starten. Deine verbleibenden Tage bleiben erhalten und laufen wieder, sobald der Support es auftaut. Ein eingefrorenes Abonnement kannst du trotzdem verlängern; die 30 Tage kommen zu den erhaltenen Tagen hinzu.
+
 ### Zwischen POE2 und POE1 wechseln
 
-Ein Abonnement betreibt jeweils ein Spielkonto.
+Mit einem Abonnement für jedes Spiel gibt es nichts zu wechseln: Das Konto jedes Spiels läuft für sich. Ein einzelnes Abonnement betreibt jeweils ein Spielkonto; so wechselst du es zum anderen Spiel:
 
 1. Drücke beim laufenden Konto **Stop & release** und warte, bis es **Stopped** zeigt.
 2. Wähle auf der Seite **Overview** unter **TradeNode game** das andere Spiel. Das Panel lädt für dieses Spiel neu.
-3. Öffne **Game accounts** und drücke **Start** beim Konto dieses Spiels; hast du für dieses Spiel noch keines, füge zuerst eines hinzu, wie oben unter „Ein Konto einrichten“ beschrieben. Das Abonnement wechselt automatisch mit. Meldet das Panel, dass dein anderes Spielkonto seine letzte Arbeit abschließt, drücke einige Sekunden später erneut **Start**.
+3. Öffne **Game accounts** und drücke **Start** bei einem Konto dieses Spiels; hast du für dieses Spiel noch keines, füge zuerst eines hinzu, wie oben unter „Ein Konto einrichten“ beschrieben. Das Abonnement wechselt von selbst zu diesem Spiel. Meldet das Panel, dass dein anderes Spielkonto seine letzte Arbeit abschließt, drücke einige Sekunden später erneut **Start**.
 
-### Verlängern oder das Spielkonto wechseln
+<a name="tradenode-accounts"></a>
 
-Zum Verlängern drücke in **Billing** auf **Renew for 30 days** oder löse einen Gutschein ein: Jedes Mal kommen 30 Tage hinzu, auch wenn das Abonnement bereits abgelaufen ist. Hake **Renew automatically from my balance** an, um 24 Stunden vor Ablauf des Abonnements aus deinem Guthaben zu verlängern; ein bereits abgelaufenes Abonnement wird nur von Hand verlängert.
+### Mehrere Spielkonten
 
-Du hast für jedes Spiel ein gespeichertes Spielkonto. Um zu einem anderen Spielkonto desselben Spiels zu wechseln, drücke beim alten auf **Stop & release**, lösche es dann mit **Delete** und füge das neue hinzu. Das neue Konto beginnt mit einer Kopie der Einstellungen des alten und mit dessen Live-Suchen, die ausgeschaltet sind: Prüfe ihre Liga, entferne die, die du nicht mehr brauchst, und starte dann die, die du behältst.
+Für jedes Spiel kannst du bis zu 10 Spielkonten speichern. Von den Konten eines Spiels läuft jeweils eines.
 
-Wenn der Support dein Abonnement einfriert, zeigen **Billing** und das Spielkonto an, dass es vom Support eingefroren ist. Solange es eingefroren ist, bleibt das Spielkonto gestoppt und lässt sich nicht starten. Deine verbleibenden Tage bleiben erhalten und laufen wieder, sobald der Support es auftaut. Ein eingefrorenes Abonnement kannst du trotzdem verlängern; die 30 Tage kommen zu den erhaltenen Tagen hinzu.
+- Um ein weiteres Konto hinzuzufügen, fülle in **Game accounts** erneut **Add a game account** aus; die Karte bleibt sichtbar, solange du weitere hinzufügen kannst, und zeigt, wie viele gespeichert sind.
+- Ab zwei Konten zeigt **Game accounts** sie als Kacheln; drücke eine, um ihre Karte zu öffnen. **Runs now** markiert das laufende.
+- Um ein anderes Konto desselben Spiels laufen zu lassen, drücke beim laufenden **Stop & release**, warte, bis es **Stopped** zeigt, und drücke dann beim anderen **Start** – oder überlasse das dem [Zeitplan](#tradenode-schedule).
+- Melde jedes neue Konto einmal von Hand an: Drücke **Start** und gib den Code ein, den das Spiel an dieses Konto mailt. Erst danach kann ein Zeitplan es selbst anmelden.
+- Um ein Konto zu ersetzen, drücke dort **Stop & release** und lösche es dann mit **Delete**. Ein Konto, das du nach einer Löschung hinzufügst, beginnt mit einer Kopie der Einstellungen des gelöschten und mit dessen Live-Suchen, die ausgeschaltet sind: Prüfe ihre Liga, entferne die, die du nicht mehr brauchst, und starte dann die, die du behältst.
+
+<a name="tradenode-schedule"></a>
+
+### Zeitplan: Konten wechseln sich von selbst ab
+
+Die Karte **Schedule** in **Game accounts** meldet deine Konten des gewählten Spiels jeden Tag zu den Zeiten, die du festlegst, von selbst an und stoppt sie. Die Zeiten gelten in der Zeitzone deines Browsers; die Karte nennt sie.
+
+1. Wähle den **Mode**: **Off** (nichts wird für dich gestartet oder gestoppt), **Manual** oder **Auto**.
+2. In **Manual** hat jedes Konto eigene Fenster: Drücke **Add a window** und wähle **From** und **To**. Ein Fenster dauert mindestens 30 Minuten, ein Konto hat bis zu 6, und ein Fenster darf über Mitternacht gehen (es endet dann am nächsten Tag). Zeiten, die das Fenster eines anderen Kontos belegt, sind als belegt markiert. Der Rest des Tages ist freie Zeit, in der nichts gestartet wird.
+3. In **Auto** wird der Tag ab 00:00 gleichmäßig auf die Konten verteilt, in ihrer Reihenfolge. Ändere die Reihenfolge mit den Pfeilen; entferne den Haken bei **Takes part**, um ein Konto auszulassen.
+4. Drücke **Save schedule**. Eine gespeicherte Änderung wirkt innerhalb einer Minute.
+
+So läuft es ab:
+
+- Beginnt ein Fenster, stoppt der Dienst das Konto, dessen Fenster geendet hat, und startet dann das Konto des neuen Fensters.
+- Mit einem einzelnen Abonnement dürfen sich deine Fenster für POE1 und POE2 nicht überschneiden, und ein Zeitplan in **Auto** belegt den ganzen Tag. Mit einem Abonnement für jedes Spiel dürfen sie sich überschneiden.
+- Kann sich ein Konto zu seiner Zeit nicht anmelden, wirst du benachrichtigt (**Scheduled sign-in failed** in **Notifications**), in diesem Fenster startet nichts anderes mehr, und das nächste Konto startet zu seiner eigenen Zeit. Fragt das Spiel nach dem per E-Mail gesendeten Code, einem Charakter oder dem Passwort, wirst du ebenfalls benachrichtigt; antworte auf der Karte des Kontos, bevor sein Fenster endet.
+- Ein **Stop & release**, das du drückst, gilt bis zum Beginn des nächsten Fensters. Während ein Fenster läuft, lässt sich kein anderes Konto dieses Spiels von Hand starten; ein Konto, das du in freier Zeit von Hand startest, läuft bis zum nächsten Fenster.
+- Ein Zeitplan meldet nur ein Konto an, das als **Ready** markiert ist. Bei einem Konto mit **Sign in once first** speichere sein Passwort, drücke von Hand **Start**, gib den per E-Mail gesendeten Code ein, wähle seinen Charakter, warte auf **Online** und stoppe es; die Karte zeigt, welche Schritte noch fehlen.
 
 ### Suchen und Gruppen
 
@@ -315,13 +359,30 @@ Die Schaltflächen in **Trade** sind Symbole; fahre mit der Maus darüber, um ih
 
 In beiden Spielen:
 
-- **Mehr laufende Suchen.** Zeigt die Kopfzeile des Kontos **Free IPs**, hake in **Group settings** **This group has its own IP address** an und gib der Gruppe ihre eigene POESESSID: Die POESESSID des Kontos führt für Ungrouped und jede Gruppe ohne eigene POESESSID zusammen höchstens 19 Suchen aus, egal über welche IP. Mit zusätzlichen IPs wählst du die IP der Gruppe unter **Group IP**; **Auto** weist eine verfügbare IP zu.
+- **Mehr laufende Suchen.** Gib der Gruppe in **Group settings** unter **Group IP** eine [zusätzliche IP](#tradenode-ips) (**Auto** weist eine verfügbare zu) und ihre eigene POESESSID: Die POESESSID des Kontos führt für Ungrouped und jede Gruppe ohne eigene POESESSID zusammen höchstens 19 Suchen aus, egal über welche IP.
 - **Force Teleport** in den Handelseinstellungen des Kontos bittet das Spiel, den Charakter zum Verkäufer zu bringen, auch wenn bereits ein anderer Käufer den Gegenstand kauft.
 
 Nur bei POE2:
 
 - **Angebot im Shop.** **List the bought item in my shop** (in **Edit this search**) oder **Shop listing for this group** (in **Group settings**) stellt Gekauftes zu deinem Preis in die Shop-Fächer, die du angibst (bis zu 10): Nach dem Kauf geht der Charakter nach Hause, öffnet Anges Shop und stellt den Gegenstand ein. Ange muss in deinem Versteck sein. Sind alle Shop-Fächer voll oder schlägt das Einstellen fehl, kommt der Gegenstand in deine Truhe.
 - Hake **Show stash** in der Kopfzeile des Kontos an, um ein Fenster mit deinen Tabs **Stash**, **Guild** und **Sale** zu öffnen; wähle einen Tab, um zu sehen, was darin liegt, während der Charakter untätig in seinem Versteck steht.
+
+<a name="tradenode-ips"></a>
+
+### Zusätzliche IPs
+
+Jedes Abonnement hat seine eigene IP, die kein anderer Kunde nutzt: Die Suchen deines laufenden Kontos verwenden sie, 19 gleichzeitig. Kostenlos wird keine IP vergeben: Eine eigene IP bekommt eine Suchgruppe nur aus einer zusätzlichen IP, die du kaufst.
+
+1. Öffne **Game accounts** und drücke unter **Additional IPs** auf **Buy an IP**; bezahlt wird aus deinem Guthaben. Mit einem Abonnement für jedes Spiel drückst du **Buy an IP for POE2** oder **Buy an IP for POE1**: Die IP gehört dann diesem Spiel. Meist ist sie innerhalb weniger Minuten bereit, und ab dann läuft ihre Laufzeit. **Billing** verkauft dieselben IPs im Tab **Main Node** unter **Optional services**.
+2. Eine Suchgruppe, deren **Group IP** (in **Group settings**) auf **Auto** steht, nimmt sie von selbst, sobald sie bereit ist; um sie einer bestimmten Gruppe zu geben, wähle sie dort (**IP 1**, **IP 2** …). Gib dieser Gruppe auch ihre eigene POESESSID: Mit jeder POESESSID laufen 19 Suchen gleichzeitig. **Free IPs** in der Kopfzeile des Kontos zeigt, wie viele IPs eine Gruppe noch nehmen kann.
+
+In der Liste deiner IPs legt **Game** fest, welchem Spiel eine IP dient; du kannst das jederzeit ändern:
+
+- **POE2** oder **POE1**: Alle 19 Suchen der IP dienen diesem Spiel.
+- **Split**: Gib an, wie viele Suchen jedem Spiel dienen (je 1 bis 18, zusammen höchstens 19), und drücke **Save**. Vor dem Speichern sagt das Panel, welche Suchen eine Änderung stoppt.
+- Mit einem einzelnen Abonnement dient jede zusätzliche IP dem Spiel, zu dem das Abonnement gewechselt ist; das hier gewählte Spiel gilt, sobald du ein Abonnement für jedes Spiel hast.
+
+**Auto-renew** bezahlt die nächste Laufzeit 24 Stunden vor dem Ende der IP aus deinem Guthaben; **Renew** bezahlt sofort eine weitere Laufzeit. Eine abgelaufene IP funktioniert noch eine kurze Kulanzzeit weiter. **Cancel** entfernt sie sofort, ohne Erstattung. Eine zusätzliche IP funktioniert auf dem gemeinsam genutzten Server, nicht auf einem persönlichen Node: Für eine weitere IP auf deinem persönlichen Node wähle in **Billing** unter dem Dienst dieses Nodes **IP**.
 
 ### Auto-stash und Gold
 
@@ -341,7 +402,7 @@ Halte genug Währung und Gold für die aktivierten Suchen bereit. Ist **Auto-sta
 
 ### Das Konto selbst spielen
 
-Nach der Einrichtung kannst du das Panel schließen. Wähle zuerst **Stop & release**, wenn du dasselbe Konto selbst im Spiel verwenden möchtest. Deine Live-Suchen bleiben dann verbunden und zeigen **Paused**; sie laufen sofort weiter, wenn du **Start** drückst und der Dienst das Konto wieder im Spiel hat. Dasselbe geschieht, während der Dienst das Konto nach einer abgebrochenen Spielsitzung von selbst wieder anmeldet. Hat der Dienst das Konto nicht innerhalb von 10 Minuten wieder im Spiel, werden die Suchen ausgeschaltet und du erhältst eine Benachrichtigung **Searches stopped**; starte sie danach selbst wieder.
+Nach der Einrichtung kannst du das Panel schließen. Wähle zuerst **Stop & release**, wenn du dasselbe Konto selbst im Spiel verwenden möchtest. Deine Live-Suchen bleiben dann verbunden und zeigen **Paused**; sie laufen sofort weiter, wenn du **Start** drückst und der Dienst das Konto wieder im Spiel hat. Dasselbe geschieht, während der Dienst das Konto nach einer abgebrochenen Spielsitzung von selbst wieder anmeldet. Hat der Dienst das Konto nicht innerhalb von 10 Minuten wieder im Spiel, werden die Suchen ausgeschaltet und du erhältst eine Benachrichtigung **Searches stopped**; starte sie danach selbst wieder. Ist ein [Zeitplan](#tradenode-schedule) eingeschaltet, gilt dein **Stop & release** bis zum Beginn des nächsten Fensters.
 
 Meldet das Panel, dass das Konto auf Zuweisung wartet oder nicht bereit ist, folge der Meldung oder kontaktiere den Support. Der Handelsserver wird dir zugewiesen.
 

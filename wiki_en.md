@@ -201,17 +201,18 @@ TradeNode keeps buying for you on our servers, for Path of Exile 2 and Path of E
 - Signs your game account in on our servers and keeps the character online.
 - Watches your live searches from the official trade site and tries to buy each new listing as soon as it appears: the character travels to the seller and buys the item by itself.
 - Buys from distant sellers through a regional server close to them, where one is available, so the purchase reaches the seller much sooner ([how it works](#tradenode-regional)).
-- Keeps up to 1000 searches per game account, in up to 100 named groups; 19 searches run at once on each IP address and with each POESESSID, and more with your own IP addresses and group POESESSIDs. A group can use its own POESESSID, and a search can have a currency filter.
+- Keeps up to 1000 searches per game account, in up to 100 named groups; 19 searches run at once on each IP address and with each POESESSID, and more with [additional IPs](#tradenode-ips) you buy and group POESESSIDs. A group can use its own POESESSID, and a search can have a currency filter.
 - Puts purchases away with **Auto-stash**: it deposits them into the stash tabs you name, in your own stash or the guild stash, keeps the backpack cells you protect and refills currency into them.
 - Can use **Force Teleport** to reach the seller even when another buyer is already buying the item.
 - Works with the optional services you buy in **Billing** (personal helpers, Service 3 slots, a personal node and additional IPs) on both games.
 - Stops trading when the gold falls below your **Minimum gold**.
 - Records every purchase attempt in **Trade Logs**, with the item, price, seller, result and the time of each stage, kept for 15 days.
 - Sums up your purchases of the selected game over the last 15 days in **Purchase statistics** on the **Overview**: totals, where you buy, what your purchases went through, your personal helpers and nodes, what you spent and your activity by day.
-- Tells you about purchases, failed purchases, sign-in prompts and stops in Discord, Telegram or a pop-up on the panel.
+- Tells you about purchases, failed purchases, sign-in prompts, scheduled sign-ins that failed and stops in Discord, Telegram or a pop-up on the panel.
 - Signs the account back in by itself after a dropped session, when its password is saved.
+- Lets your saved accounts of a game take turns by themselves at the daily times you set ([Schedule](#tradenode-schedule)).
 
-One subscription covers both games: you keep one saved game account for each game, and one of them runs at a time.
+Each game has its own subscription, and you can save up to 10 game accounts for each game ([subscriptions](#tradenode-subscriptions)). One subscription runs one game account at a time, of either game; with a subscription for each game, one POE2 and one POE1 account run at the same time.
 
 Where the two games differ:
 
@@ -250,9 +251,9 @@ To see how a purchase went, open **Trade Logs**. Each row shows the seller's cit
 - **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city your purchases go through it instead of the shared regional servers, in both games. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready.
 - **Service 3**: a paid slot on a shared helper in a city, in addition to the regional servers in your subscription, while slots are on sale. It starts when paid and lasts 30 days. When the shared helper is busy, purchases go the usual way.
 - **Node**: a personal node runs your game account in the location you choose; your accounts move there automatically, and its 30-day term starts when it is ready.
-- **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 19 more searches run at the same time in a search group that also has its own POESESSID.
+- **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 19 more searches run at the same time in a search group that also has its own POESESSID ([Additional IPs](#tradenode-ips)).
 
-**Node/IP/Helpers** shows the services you hold and their setup status. Personal helpers, Service 3 slots, personal nodes and additional IPs serve your POE2 and POE1 accounts alike, beside the shared regional servers included in the subscription.
+**Node/IP/Helpers** shows the services you hold and their setup status. Personal helpers, Service 3 slots and personal nodes serve your POE2 and POE1 accounts alike, beside the shared regional servers included in the subscription. An additional IP serves the game you set for it.
 
 <a name="tradenode-easy"></a>
 
@@ -268,11 +269,11 @@ To see how a purchase went, open **Trade Logs**. Each row shows the seller's cit
 - **Notifications.** Discord, Telegram or a pop-up on the panel, with the message lines you choose and a **Purchase summary** every few hours.
 - **See what changed.** **Changelog**, the last item of the panel menu, lists what changed in the service. TradeNode updates are also posted in the changelog channel of our Discord server.
 - **Play yourself when you want.** Press **Stop & release** to take the game account; your live searches wait as **Paused**. Press **Start** when you are done: if TradeNode has the account back in the game within 10 minutes, they carry on; otherwise they are switched off and you start them again.
-- **Both games, one subscription.** Press **Stop & release**, choose the other game under **TradeNode game** and press **Start**; the subscription moves over by itself.
+- **Both games.** With a subscription for each game, a POE2 and a POE1 account run at the same time. With one subscription, press **Stop & release**, choose the other game under **TradeNode game** and press **Start**; the subscription switches over by itself.
 
 ### Set up an account
 
-1. In the panel, open **Billing** and press **Buy 30 days**, or enter a voucher under **Redeem a voucher**. If you have topped up your **Balance** and it covers the price, you can press **Pay … from balance** instead.
+1. In the panel, open **Billing**. Under **Subscription**, press **Buy 30 days for POE2** or **Buy 30 days for POE1** in the row of your game, or redeem a voucher under **Redeem a voucher** ([how](#tradenode-subscriptions)). If you have topped up your **Balance** and it covers the price, you can press **Pay … from balance** in that row instead.
 2. On the **Overview**, under **TradeNode game**, press **POE2** or **POE1**. The badge next to the page title shows the selected game; **Game accounts** and **Trade** then show that game's account.
 3. Open **Game accounts**. Under **Add a game account**, enter a **Name**, the **Game account email** and the **Game account password**.
 4. Choose the **Game realm**, the game's login gateway; the server your account runs on is assigned for you. For POE2, **Texas (US)** is marked **Best**; a realm outside the USA asks you to confirm, because purchase speed decreases significantly there. For POE1 the only realm is **Texas (US)**.
@@ -281,27 +282,70 @@ To see how a purchase went, open **Trade Logs**. Each row shows the seller's cit
 7. Press **Start**. If the account shows **Code needed**, enter the emailed code in **Sign-in code** and press **Send the code**. If it shows **Character needed**, press the character to play. If it shows **Password needed**, enter the password and press **Sign in**. Wait for **Online**.
 8. Open **Trade**. The account's panel opens by itself; if it is folded, click the account's name. Paste that account's **POESESSID** into its field in the header, then click outside it to save. See [how to copy it](Trade-Cookies#copy).
 9. On POE2, read the setup checklist on the **Overview** before you add searches. On POE1, check that each search is narrow and that the game account is not trading anywhere else.
-10. Press the magnifier-with-plus button (**Add a search**) and paste a live search address from the correct league: a PoE 2 trade search for a POE2 account, a PoE 1 trade search for a POE1 account. Start with one search, then open **Trade Logs** with the document button (**Trade log of this account**).
+10. Press the magnifier-with-plus button (**Add a search**) and paste a live search address from the correct league: a PoE 2 trade search for a POE2 account, a PoE 1 trade search for a POE1 account. Long addresses of searches with many filters are accepted; if the panel says one is too long, remove some filters on the trade site and paste the new address. Start with one search, then open **Trade Logs** with the document button (**Trade log of this account**).
 
 TradeNode has no spending cap: set narrow currency and price filters on the trade site.
 
 **Start** stays greyed out while the subscription is not active, and the card says why. To pick another character later, press **Choose a different character next time** on the running account; the next start asks again.
 
+<a name="tradenode-subscriptions"></a>
+
+### Subscriptions for POE2 and POE1
+
+Each game has its own subscription. In **Billing**, the **Subscription** card has a row for **POE2** and a row for **POE1**, each with its own end date, **Buy 30 days for …** or **Renew … for 30 days**, **Pay … from balance** and **Renew … automatically from my balance**.
+
+- With a subscription for each game, one POE2 and one POE1 game account run at the same time.
+- One subscription serves either game, one at a time. Starting an account of the other game, after the running one has stopped, switches the subscription to that game (see Switch between POE2 and POE1 below); **Billing** then shows it in that game's row.
+
+To redeem a voucher key:
+
+1. Paste the key into **Voucher key** under **Redeem a voucher** and press **Redeem voucher**.
+2. Under **Which game is this voucher for?**, press the button of the game. Each button says what it does, for example **Extend POE2 until …** or **Activate POE1**. Nothing else is asked; **Cancel** takes you back to the key.
+
+A pending subscription credit (**Apply (+30 days)**) asks for its game the same way.
+
+To extend, press **Renew POE2 for 30 days** or **Renew POE1 for 30 days** in that game's row, or redeem a voucher for that game: each adds 30 days, also after the subscription has expired. Tick **Renew POE2 automatically from my balance** (or the same switch in the POE1 row) to renew that subscription from your balance 24 hours before it ends; a subscription that has already ended is renewed only by hand.
+
+If support freezes a subscription, its row in **Billing** and the game account show that it is frozen by support. While it is frozen, the game account stays stopped and cannot be started. Your remaining days are kept and count again once support unfreezes it. You can still renew a frozen subscription; the 30 days are added to the days kept.
+
 ### Switch between POE2 and POE1
 
-One subscription runs one game account at a time.
+With a subscription for each game there is nothing to switch: each game's account runs on its own. One subscription runs one game account at a time; to move it to the other game:
 
 1. Press **Stop & release** on the running account and wait until it shows **Stopped**.
 2. On the **Overview**, choose the other game under **TradeNode game**. The panel reloads for that game.
-3. Open **Game accounts** and press **Start** on that game's account; if it has none yet, add one first as in Set up an account above. The subscription moves over automatically. If the panel says your other game account is finishing its last work, press **Start** again a few seconds later.
+3. Open **Game accounts** and press **Start** on an account of that game; if it has none yet, add one first as in Set up an account above. The subscription switches to that game by itself. If the panel says your other game account is finishing its last work, press **Start** again a few seconds later.
 
-### Renew or change the game account
+<a name="tradenode-accounts"></a>
 
-To extend, press **Renew for 30 days** in **Billing** or redeem a voucher: each adds 30 days, also after the subscription has expired. Tick **Renew automatically from my balance** to renew from your balance 24 hours before the subscription ends; a subscription that has already ended is renewed only by hand.
+### Several game accounts
 
-You keep one saved game account for each game. To switch to a different game account of the same game, press **Stop & release** on the old one, then **Delete** it and add the new one. The new account starts with a copy of the old one's settings and its live searches, switched off: check their league, remove the ones you no longer want, then start the ones you keep.
+You can save up to 10 game accounts for each game. One account of a game runs at a time.
 
-If support freezes your subscription, **Billing** and the game account show that it is frozen by support. While it is frozen, the game account stays stopped and cannot be started. Your remaining days are kept and count again once support unfreezes it. You can still renew a frozen subscription; the 30 days are added to the days kept.
+- To add another account, fill in **Add a game account** in **Game accounts** again; the card stays while you can add more and says how many are saved.
+- With two or more accounts, **Game accounts** shows them as tiles; press one to open its card. **Runs now** marks the one that runs.
+- To run another account of the same game, press **Stop & release** on the running one, wait until it shows **Stopped**, then press **Start** on the other, or let the [Schedule](#tradenode-schedule) do it.
+- Sign each new account in once by hand: press **Start** and enter the code the game emails to it. Only then can a schedule sign it in on its own.
+- To replace an account, press **Stop & release** on it, then **Delete** it. An account you add after a deletion starts with a copy of the deleted one's settings and its live searches, switched off: check their league, remove the ones you no longer want, then start the ones you keep.
+
+<a name="tradenode-schedule"></a>
+
+### Schedule: accounts take turns by themselves
+
+The **Schedule** card in **Game accounts** signs your accounts of the selected game in and stops them by themselves at the times you set, every day. Times are in your browser's time zone, which the card names.
+
+1. Choose the **Mode**: **Off** (nothing is started or stopped for you), **Manual** or **Auto**.
+2. In **Manual**, each account has its own windows: press **Add a window** and choose **From** and **To**. A window lasts at least 30 minutes, an account holds up to 6, and a window may pass midnight (it then ends the next day). Times another account's window holds are shown as taken. The rest of the day is free time, when nothing is started.
+3. In **Auto**, the day is split evenly between the accounts, in their order, from 00:00. Change the order with the arrows; untick **Takes part** to leave an account out.
+4. Press **Save schedule**. A saved change takes effect within a minute.
+
+How it runs:
+
+- When a window begins, the service stops the account whose window ended, then starts the window's account.
+- With one subscription, your POE1 and POE2 windows cannot overlap, and an **Auto** schedule takes the whole day. With a subscription for each game they may overlap.
+- If an account cannot sign in at its time, you are notified (**Scheduled sign-in failed** in **Notifications**), nothing else starts in that window, and the next account starts at its own time. If the game asks for the emailed code, a character or the password, you are notified too; answer on the account's card before its window ends.
+- A **Stop & release** you press holds until the next window starts. While a window runs, another account of this game cannot be started by hand; an account you start by hand in free time runs until the next window.
+- A schedule signs in only an account marked **Ready**. For an account marked **Sign in once first**, save its password, press **Start** by hand, enter the emailed code, choose its character, wait for **Online** and stop it; the card lists the steps left.
 
 ### Searches and groups
 
@@ -315,13 +359,30 @@ The buttons in **Trade** are icons; hover over one to see its name. The play but
 
 On both games:
 
-- **More running searches.** When the account header shows **Free IPs**, tick **This group has its own IP address** in **Group settings**, and give the group its own POESESSID: the account's POESESSID runs at most 19 searches for Ungrouped and every group without its own, whatever IP they use. With additional IPs, choose the group's IP under **Group IP**; **Auto** assigns an available IP.
+- **More running searches.** Give the group an [additional IP](#tradenode-ips) under **Group IP** in **Group settings** (**Auto** assigns an available one), and its own POESESSID: the account's POESESSID runs at most 19 searches for Ungrouped and every group without its own, whatever IP they use.
 - **Force Teleport**, in the account's trade settings, asks the game to take the character to the seller even when another buyer is already buying the item.
 
 POE2 only:
 
 - **Shop listing.** **List the bought item in my shop** (in **Edit this search**) or **Shop listing for this group** (in **Group settings**) lists what is bought at your price, in the shop tabs you name (up to 10): after the purchase the character goes home, opens Ange's shop and lists the item. Ange must be in your hideout. If every shop tab is full or listing fails, the item goes to your stash.
 - Tick **Show stash** in the account header to open a window with your **Stash**, **Guild** and **Sale** tabs; choose a tab to see what is in it while the character is idle in its hideout.
+
+<a name="tradenode-ips"></a>
+
+### Additional IPs
+
+Every subscription has its own IP, used by no other customer: your running account's searches use it, 19 at once. No IP is shared out for free: a search group gets an IP of its own only from an additional IP you buy.
+
+1. Open **Game accounts**, and under **Additional IPs** press **Buy an IP**; it is paid from your balance. With a subscription for each game, press **Buy an IP for POE2** or **Buy an IP for POE1**: the IP belongs to that game. It is usually ready within minutes, and its term starts then. **Billing** sells the same IPs on the **Main Node** tab of **Optional services**.
+2. A search group whose **Group IP** (in **Group settings**) is **Auto** takes it by itself once it is ready; to give it to a particular group, choose it there (**IP 1**, **IP 2** …). Give that group its own POESESSID as well: 19 searches run at once with each POESESSID. **Free IPs** in the account header shows how many IPs a group can still take.
+
+In the list of your IPs, **Game** sets which game an IP serves; you can change it at any time:
+
+- **POE2** or **POE1**: all 19 searches of the IP serve that game.
+- **Split**: enter how many searches serve each game (1 to 18 each, 19 together at most), then press **Save**. Before you save, the panel says which searches a change stops.
+- With one subscription, every additional IP serves the game the subscription is switched to; the game set here applies once you have a subscription for each game.
+
+**Auto-renew** pays the next term from your balance 24 hours before the IP ends; **Renew** pays one more term now. An expired IP keeps working for a short grace period. **Cancel** removes it at once and refunds nothing. An additional IP works on the shared server, not on a personal node: for an extra IP on your personal node, choose **IP** under that node's service in **Billing**.
 
 ### Auto-stash and gold
 
@@ -341,7 +402,7 @@ Keep enough currency and gold available for the searches you enable. With **Auto
 
 ### Play the account yourself
 
-You can close the panel after setup. To use the same account in the game yourself, select **Stop & release** first. Your live searches then stay connected and show **Paused**; they carry on at once when you press **Start** and the service has the account back in the game. The same happens while the service signs the account back in by itself after its game session dropped. If the service does not have the account back in the game within 10 minutes, the searches are switched off and you get a **Searches stopped** notice; start them again yourself.
+You can close the panel after setup. To use the same account in the game yourself, select **Stop & release** first. Your live searches then stay connected and show **Paused**; they carry on at once when you press **Start** and the service has the account back in the game. The same happens while the service signs the account back in by itself after its game session dropped. If the service does not have the account back in the game within 10 minutes, the searches are switched off and you get a **Searches stopped** notice; start them again yourself. With a [schedule](#tradenode-schedule) on, your **Stop & release** holds until the next window starts.
 
 If the panel says the account is waiting for placement or is not ready, follow its message or contact support. The trading server is assigned for you.
 

@@ -201,17 +201,18 @@ TradeNode sigue comprando por ti en nuestros servidores, para Path of Exile 2 y 
 - Inicia sesión con tu cuenta del juego en nuestros servidores y mantiene al personaje conectado.
 - Vigila tus búsquedas en vivo de la web oficial de comercio e intenta comprar cada anuncio nuevo en cuanto aparece: el personaje viaja hasta el vendedor y compra el objeto por sí solo.
 - Compra a los vendedores lejanos a través de un servidor regional cercano a ellos, donde haya uno disponible, para que la compra llegue al vendedor mucho antes ([cómo funciona](#tradenode-regional)).
-- Conserva hasta 1000 búsquedas por cuenta del juego, en hasta 100 grupos con nombre; en cada dirección IP y con cada POESESSID funcionan 19 búsquedas a la vez, y más con tus propias direcciones IP y POESESSID propias de los grupos. Un grupo puede usar su propia POESESSID y una búsqueda puede tener un filtro de monedas.
+- Conserva hasta 1000 búsquedas por cuenta del juego, en hasta 100 grupos con nombre; en cada dirección IP y con cada POESESSID funcionan 19 búsquedas a la vez, y más con las [IP adicionales](#tradenode-ips) que compres y POESESSID propias de los grupos. Un grupo puede usar su propia POESESSID y una búsqueda puede tener un filtro de monedas.
 - Guarda las compras con **Auto-stash**: las deposita en las pestañas del alijo que indiques, en tu propio alijo o en el alijo de la hermandad, respeta las casillas de la mochila que protejas y repone en ellas las monedas.
 - Puede usar **Force Teleport** para llegar hasta el vendedor incluso cuando otro comprador ya está comprando el objeto.
 - Funciona con los servicios opcionales que compres en **Billing** (helpers personales, plazas de Service 3, un nodo personal e IP adicionales) en los dos juegos.
 - Detiene el comercio cuando el oro baja de tu **Minimum gold**.
 - Registra cada intento de compra en **Trade Logs**, con el objeto, el precio, el vendedor, el resultado y el tiempo de cada etapa, y lo conserva 15 días.
 - Resume tus compras del juego seleccionado de los últimos 15 días en **Purchase statistics**, en **Overview**: totales, dónde compras, por dónde pasaron tus compras, tus helpers y nodos personales, lo que gastaste y tu actividad por día.
-- Te avisa de compras, compras fallidas, solicitudes del inicio de sesión y paradas en Discord, Telegram o con un aviso emergente en el panel.
+- Te avisa de compras, compras fallidas, solicitudes del inicio de sesión, inicios de sesión programados que fallaron y paradas en Discord, Telegram o con un aviso emergente en el panel.
 - Vuelve a iniciar sesión en la cuenta por sí solo tras una caída de la sesión, si su contraseña está guardada.
+- Hace que tus cuentas guardadas de un mismo juego se turnen solas a las horas que fijes cada día ([horario](#tradenode-schedule)).
 
-Una sola suscripción cubre los dos juegos: guardas una cuenta del juego para cada juego, y solo una de ellas funciona a la vez.
+Cada juego tiene su propia suscripción, y puedes guardar hasta 10 cuentas del juego para cada juego ([suscripciones](#tradenode-subscriptions)). Una suscripción ejecuta una sola cuenta del juego a la vez, de cualquiera de los dos juegos; con una suscripción para cada juego, una cuenta POE2 y una POE1 funcionan a la vez.
 
 En qué se diferencian los dos juegos:
 
@@ -250,9 +251,9 @@ Para ver cómo fue una compra, abre **Trade Logs**. Cada fila muestra la ciudad 
 - **Helpers** (Service 1 o Service 2): un helper personal en la ciudad que elijas. Sigue la ubicación real de tus cuentas y puede ayudar con los vendedores lejanos; en su ciudad, tus compras pasan por él en lugar de por los servidores regionales compartidos, en los dos juegos. El rendimiento varía y no garantiza ninguna compra. Su plazo de 30 días empieza cuando está listo.
 - **Service 3**: una plaza de pago en un helper compartido de una ciudad, además de los servidores regionales incluidos en tu suscripción, mientras haya plazas a la venta. Empieza al pagarla y dura 30 días. Cuando el helper compartido está ocupado, las compras se hacen de la forma habitual.
 - **Node**: un nodo personal ejecuta tu cuenta del juego en la ubicación que elijas; tus cuentas se trasladan allí automáticamente, y su plazo de 30 días empieza cuando está listo.
-- **IP** (IP adicionales en tu propio nodo) y la pestaña **Main Node** (IP adicionales en el servidor compartido): cada IP adicional es solo tuya y permite que funcionen 19 búsquedas más a la vez en un grupo de búsquedas que también tenga su propia POESESSID.
+- **IP** (IP adicionales en tu propio nodo) y la pestaña **Main Node** (IP adicionales en el servidor compartido): cada IP adicional es solo tuya y permite que funcionen 19 búsquedas más a la vez en un grupo de búsquedas que también tenga su propia POESESSID ([IP adicionales](#tradenode-ips)).
 
-**Node/IP/Helpers** muestra los servicios que tienes y el estado de su preparación. Los helpers personales, las plazas de Service 3, los nodos personales y las IP adicionales sirven por igual a tus cuentas POE2 y POE1, junto a los servidores regionales compartidos incluidos en la suscripción.
+**Node/IP/Helpers** muestra los servicios que tienes y el estado de su preparación. Los helpers personales, las plazas de Service 3 y los nodos personales sirven por igual a tus cuentas POE2 y POE1, junto a los servidores regionales compartidos incluidos en la suscripción. Una IP adicional sirve al juego que le asignes.
 
 <a name="tradenode-easy"></a>
 
@@ -268,11 +269,11 @@ Para ver cómo fue una compra, abre **Trade Logs**. Cada fila muestra la ciudad 
 - **Notificaciones.** Discord, Telegram o un aviso emergente en el panel, con las líneas de mensaje que elijas y un **Purchase summary** cada pocas horas.
 - **Qué ha cambiado.** **Changelog**, el último elemento del menú del panel, muestra lo que ha cambiado en el servicio. Las actualizaciones de TradeNode también se publican en el canal changelog de nuestro servidor de Discord.
 - **Juega tú cuando quieras.** Pulsa **Stop & release** para recuperar la cuenta del juego; tus búsquedas en vivo esperan como **Paused**. Pulsa **Start** cuando termines: si TradeNode vuelve a tener la cuenta en el juego en 10 minutos, continúan; si no, se desactivan y tienes que volver a iniciarlas.
-- **Los dos juegos, una suscripción.** Pulsa **Stop & release**, elige el otro juego en **TradeNode game** y pulsa **Start**; la suscripción se traslada sola.
+- **Los dos juegos.** Con una suscripción para cada juego, una cuenta POE2 y una POE1 funcionan a la vez. Con una sola suscripción, pulsa **Stop & release**, elige el otro juego en **TradeNode game** y pulsa **Start**; la suscripción cambia sola.
 
 ### Configurar una cuenta
 
-1. En el panel, abre **Billing** y pulsa **Buy 30 days**, o introduce un código en **Redeem a voucher**. Si has recargado tu **Balance** y cubre el precio, puedes pulsar **Pay … from balance** en su lugar.
+1. En el panel, abre **Billing**. En **Subscription**, pulsa **Buy 30 days for POE2** o **Buy 30 days for POE1** en la fila de tu juego, o canjea un código en **Redeem a voucher** ([cómo](#tradenode-subscriptions)). Si has recargado tu **Balance** y cubre el precio, puedes pulsar en su lugar **Pay … from balance** en esa misma fila.
 2. En **Overview**, en **TradeNode game**, pulsa **POE2** o **POE1**. La insignia junto al título de la página muestra el juego seleccionado; **Game accounts** y **Trade** muestran entonces la cuenta de ese juego.
 3. Abre **Game accounts**. En **Add a game account**, introduce un **Name**, el **Game account email** y la **Game account password**.
 4. Elige el **Game realm**, el gateway de inicio de sesión del juego; el servidor en el que funciona tu cuenta se te asigna automáticamente. En POE2, **Texas (US)** está marcado como **Best**; un reino fuera de EE. UU. te pide confirmación, porque allí la velocidad de compra baja considerablemente. En POE1 el único reino es **Texas (US)**.
@@ -281,27 +282,70 @@ Para ver cómo fue una compra, abre **Trade Logs**. Cada fila muestra la ciudad 
 7. Pulsa **Start**. Si la cuenta muestra **Code needed**, introduce el código del correo en **Sign-in code** y pulsa **Send the code**. Si muestra **Character needed**, pulsa el personaje con el que jugar. Si muestra **Password needed**, introduce la contraseña y pulsa **Sign in**. Espera a **Online**.
 8. Abre **Trade**. El panel de la cuenta se abre solo; si está plegado, haz clic en el nombre de la cuenta. Pega la **POESESSID** de esa cuenta en su campo del encabezado y haz clic fuera para guardarla. Consulta [cómo copiarla](Trade-Cookies-ES#copy).
 9. En POE2, lee la lista de comprobación de configuración de **Overview** antes de añadir búsquedas. En POE1, comprueba que cada búsqueda esté bien acotada y que la cuenta del juego no esté comerciando en ningún otro sitio.
-10. Pulsa el botón de lupa con más (**Add a search**) y pega la dirección de una búsqueda en vivo de la liga correcta: una búsqueda de comercio de PoE 2 para una cuenta POE2 y una de PoE 1 para una cuenta POE1. Empieza con una sola búsqueda y después abre **Trade Logs** con el botón de documento (**Trade log of this account**).
+10. Pulsa el botón de lupa con más (**Add a search**) y pega la dirección de una búsqueda en vivo de la liga correcta: una búsqueda de comercio de PoE 2 para una cuenta POE2 y una de PoE 1 para una cuenta POE1. Se aceptan direcciones largas de búsquedas con muchos filtros; si el panel dice que una es demasiado larga, quita algunos filtros en el sitio de comercio y pega la nueva dirección. Empieza con una sola búsqueda y después abre **Trade Logs** con el botón de documento (**Trade log of this account**).
 
 TradeNode no tiene límite de gasto: configura filtros de moneda y de precio bien acotados en la web de comercio.
 
 **Start** permanece en gris mientras la suscripción no está activa, y la tarjeta explica por qué. Para elegir otro personaje más adelante, pulsa **Choose a different character next time** en la cuenta en marcha; el próximo inicio te lo volverá a preguntar.
 
+<a name="tradenode-subscriptions"></a>
+
+### Suscripciones de POE2 y POE1
+
+Cada juego tiene su propia suscripción. En **Billing**, la tarjeta **Subscription** tiene una fila **POE2** y una fila **POE1**, cada una con su propia fecha de fin, **Buy 30 days for …** o **Renew … for 30 days**, **Pay … from balance** y **Renew … automatically from my balance**.
+
+- Con una suscripción para cada juego, una cuenta del juego POE2 y una POE1 funcionan a la vez.
+- Una sola suscripción sirve a cualquiera de los dos juegos, pero a uno solo cada vez. Si inicias una cuenta del otro juego cuando la que estaba en marcha ya se ha detenido, la suscripción cambia a ese juego (consulta «Cambiar entre POE2 y POE1», más abajo); después **Billing** la muestra en la fila de ese juego.
+
+Para canjear un código:
+
+1. Pega la clave en **Voucher key**, dentro de **Redeem a voucher**, y pulsa **Redeem voucher**.
+2. En **Which game is this voucher for?**, pulsa el botón del juego. Cada botón dice lo que hace, por ejemplo **Extend POE2 until …** o **Activate POE1**. No se pregunta nada más; **Cancel** vuelve a la clave.
+
+Un crédito de suscripción pendiente (**Apply (+30 days)**) pregunta su juego de la misma forma.
+
+Para prolongarla, pulsa **Renew POE2 for 30 days** o **Renew POE1 for 30 days** en la fila del juego, o canjea un código para ese juego: cada vez se añaden 30 días, también después de que la suscripción haya caducado. Marca **Renew POE2 automatically from my balance** (o la misma casilla en la fila POE1) para renovar esa suscripción con tu saldo 24 horas antes de que termine; una suscripción que ya ha terminado solo se renueva a mano.
+
+Si el soporte congela una suscripción, su fila en **Billing** y la cuenta del juego indican que está congelada por el soporte. Mientras esté congelada, la cuenta del juego permanece detenida y no se puede iniciar. Los días restantes se conservan y vuelven a contar cuando el soporte la descongela. Aun así puedes renovar una suscripción congelada; los 30 días se suman a los días conservados.
+
 ### Cambiar entre POE2 y POE1
 
-Una suscripción ejecuta una sola cuenta del juego a la vez.
+Con una suscripción para cada juego no hay nada que cambiar: la cuenta de cada juego funciona por su cuenta. Una sola suscripción ejecuta una sola cuenta del juego a la vez; para pasarla al otro juego:
 
 1. Pulsa **Stop & release** en la cuenta en marcha y espera hasta que muestre **Stopped**.
 2. En **Overview**, elige el otro juego en **TradeNode game**. El panel se recarga para ese juego.
-3. Abre **Game accounts** y pulsa **Start** en la cuenta de ese juego; si todavía no tiene ninguna, añade una primero como se explica en «Configurar una cuenta», más arriba. La suscripción se traslada automáticamente. Si el panel dice que tu otra cuenta del juego está terminando su último trabajo, vuelve a pulsar **Start** unos segundos después.
+3. Abre **Game accounts** y pulsa **Start** en una cuenta de ese juego; si todavía no tiene ninguna, añade una primero como se explica en «Configurar una cuenta», más arriba. La suscripción cambia sola a ese juego. Si el panel dice que tu otra cuenta del juego está terminando su último trabajo, vuelve a pulsar **Start** unos segundos después.
 
-### Renovar o cambiar la cuenta del juego
+<a name="tradenode-accounts"></a>
 
-Para prolongarla, pulsa **Renew for 30 days** en **Billing** o canjea un código: cada vez se añaden 30 días, también después de que la suscripción haya caducado. Marca **Renew automatically from my balance** para renovarla con tu saldo 24 horas antes de que termine la suscripción; una suscripción que ya ha terminado solo se renueva a mano.
+### Varias cuentas del juego
 
-Guardas una cuenta del juego para cada juego. Para cambiar a otra cuenta del mismo juego, pulsa **Stop & release** en la anterior, después elimínala con **Delete** y añade la nueva. La cuenta nueva empieza con una copia de los ajustes de la anterior y de sus búsquedas en vivo, desactivadas: comprueba su liga, quita las que ya no quieras y después inicia las que conserves.
+Puedes guardar hasta 10 cuentas del juego para cada juego. De las cuentas de un mismo juego funciona una a la vez.
 
-Si el soporte congela tu suscripción, **Billing** y la cuenta del juego indican que está congelada por el soporte. Mientras esté congelada, la cuenta del juego permanece detenida y no se puede iniciar. Los días restantes se conservan y vuelven a contar cuando el soporte la descongela. Aun así puedes renovar una suscripción congelada; los 30 días se suman a los días conservados.
+- Para añadir otra cuenta, vuelve a rellenar **Add a game account** en **Game accounts**; la tarjeta sigue visible mientras puedas añadir más y dice cuántas hay guardadas.
+- Con dos o más cuentas, **Game accounts** las muestra como mosaicos; pulsa uno para abrir su tarjeta. **Runs now** marca la que está en marcha.
+- Para poner en marcha otra cuenta del mismo juego, pulsa **Stop & release** en la que está en marcha, espera hasta que muestre **Stopped** y pulsa **Start** en la otra, o deja que lo haga el [horario](#tradenode-schedule).
+- Inicia sesión una vez a mano en cada cuenta nueva: pulsa **Start** e introduce el código que el juego envía por correo a esa cuenta. Solo entonces un horario puede iniciar sesión en ella por sí solo.
+- Para sustituir una cuenta, pulsa **Stop & release** en ella y después elimínala con **Delete**. Una cuenta que añadas después de eliminar otra empieza con una copia de los ajustes de la eliminada y de sus búsquedas en vivo, desactivadas: comprueba su liga, quita las que ya no quieras y después inicia las que conserves.
+
+<a name="tradenode-schedule"></a>
+
+### Horario: las cuentas se turnan solas
+
+La tarjeta **Schedule** en **Game accounts** inicia sesión en tus cuentas del juego elegido y las detiene por sí sola a las horas que fijes, cada día. Las horas están en la zona horaria de tu navegador, que la tarjeta indica.
+
+1. Elige el **Mode**: **Off** (no se inicia ni se detiene nada por ti), **Manual** o **Auto**.
+2. En **Manual**, cada cuenta tiene sus propias franjas: pulsa **Add a window** y elige **From** y **To**. Una franja dura al menos 30 minutos, una cuenta tiene hasta 6, y una franja puede pasar la medianoche (entonces termina al día siguiente). Las horas que ya ocupa la franja de otra cuenta aparecen como ocupadas. El resto del día es tiempo libre, en el que no se inicia nada.
+3. En **Auto**, el día se reparte a partes iguales entre las cuentas, en su orden, desde las 00:00. Cambia el orden con las flechas; desmarca **Takes part** para dejar fuera una cuenta.
+4. Pulsa **Save schedule**. Un cambio guardado se aplica en menos de un minuto.
+
+Cómo funciona:
+
+- Cuando empieza una franja, el servicio detiene la cuenta cuya franja ha terminado y después inicia la cuenta de la nueva franja.
+- Con una sola suscripción, tus franjas de POE1 y POE2 no pueden solaparse, y un horario en **Auto** ocupa todo el día. Con una suscripción para cada juego sí pueden solaparse.
+- Si una cuenta no puede iniciar sesión a su hora, recibes un aviso (**Scheduled sign-in failed** en **Notifications**), no se inicia nada más en esa franja y la siguiente cuenta empieza a su propia hora. Si el juego pide el código enviado por correo, un personaje o la contraseña, también recibes un aviso; responde en la tarjeta de la cuenta antes de que termine su franja.
+- Un **Stop & release** que pulses se mantiene hasta que empieza la siguiente franja. Mientras dura una franja, no se puede iniciar a mano otra cuenta de este juego; una cuenta que inicies a mano en tiempo libre funciona hasta la siguiente franja.
+- Un horario solo inicia sesión en una cuenta marcada **Ready**. Para una cuenta marcada **Sign in once first**, guarda su contraseña, pulsa **Start** a mano, introduce el código del correo, elige su personaje, espera a **Online** y detenla; la tarjeta indica los pasos que faltan.
 
 ### Búsquedas y grupos
 
@@ -315,13 +359,30 @@ Los botones de **Trade** son iconos; pasa el ratón por encima para ver su nombr
 
 En los dos juegos:
 
-- **Más búsquedas funcionando.** Cuando el encabezado de la cuenta muestre **Free IPs**, marca **This group has its own IP address** en **Group settings** y dale al grupo su propia POESESSID: con la POESESSID de la cuenta funcionan como máximo 19 búsquedas para Ungrouped y todos los grupos sin POESESSID propia, sea cual sea su IP. Con IP adicionales, elige la IP del grupo en **Group IP**; **Auto** asigna una IP disponible.
+- **Más búsquedas funcionando.** Dale al grupo una [IP adicional](#tradenode-ips) en **Group IP**, dentro de **Group settings** (**Auto** asigna una disponible), y su propia POESESSID: con la POESESSID de la cuenta funcionan como máximo 19 búsquedas para Ungrouped y todos los grupos sin POESESSID propia, sea cual sea su IP.
 - **Force Teleport**, en los ajustes de comercio de la cuenta, pide al juego que lleve al personaje hasta el vendedor incluso cuando otro comprador ya está comprando el objeto.
 
 Solo en POE2:
 
 - **Venta en la tienda.** **List the bought item in my shop** (en **Edit this search**) o **Shop listing for this group** (en **Group settings**) pone a la venta lo comprado al precio que fijes, en las pestañas de tienda que indiques (hasta 10): tras la compra, el personaje vuelve a casa, abre la tienda de Ange y pone el objeto a la venta. Ange debe estar en tu guarida. Si todas las pestañas de la tienda están llenas o la venta falla, el objeto va a tu alijo.
 - Marca **Show stash** en el encabezado de la cuenta para abrir una ventana con tus pestañas **Stash**, **Guild** y **Sale**; elige una pestaña para ver lo que contiene mientras el personaje está inactivo en su guarida.
+
+<a name="tradenode-ips"></a>
+
+### IP adicionales
+
+Cada suscripción tiene su propia IP, que no usa ningún otro cliente: las búsquedas de tu cuenta en marcha salen por ella, 19 a la vez. No se reparte ninguna IP gratis: un grupo de búsquedas solo consigue una IP propia de una IP adicional que compres.
+
+1. Abre **Game accounts** y, en **Additional IPs**, pulsa **Buy an IP**; se paga con tu saldo. Con una suscripción para cada juego, pulsa **Buy an IP for POE2** o **Buy an IP for POE1**: la IP pertenece entonces a ese juego. Suele estar lista en pocos minutos, y su plazo empieza en ese momento. **Billing** vende las mismas IP en la pestaña **Main Node** de **Optional services**.
+2. Un grupo de búsquedas cuyo **Group IP** (en **Group settings**) está en **Auto** la toma solo en cuanto está lista; para dársela a un grupo concreto, elígela ahí (**IP 1**, **IP 2** …). Dale también a ese grupo su propia POESESSID: con cada POESESSID funcionan 19 búsquedas a la vez. **Free IPs** en el encabezado de la cuenta muestra cuántas IP puede tomar todavía un grupo.
+
+En la lista de tus IP, **Game** fija a qué juego sirve una IP; puedes cambiarlo en cualquier momento:
+
+- **POE2** o **POE1**: las 19 búsquedas de la IP sirven a ese juego.
+- **Split**: indica cuántas búsquedas sirven a cada juego (de 1 a 18 cada uno, 19 en total como máximo) y pulsa **Save**. Antes de guardar, el panel dice qué búsquedas detiene un cambio.
+- Con una sola suscripción, cada IP adicional sirve al juego al que está cambiada la suscripción; el juego elegido aquí se aplica en cuanto tengas una suscripción para cada juego.
+
+**Auto-renew** paga el siguiente plazo con tu saldo 24 horas antes de que termine la IP; **Renew** paga ahora un plazo más. Una IP caducada sigue funcionando durante un breve periodo de gracia. **Cancel** la elimina al instante y no reembolsa nada. Una IP adicional funciona en el servidor compartido, no en un nodo personal: para una IP más en tu nodo personal, elige **IP** en el servicio de ese nodo, en **Billing**.
 
 ### Auto-stash y oro
 
@@ -341,7 +402,7 @@ Mantén suficientes monedas y oro para las búsquedas que actives. Con **Auto-st
 
 ### Jugar tú mismo con la cuenta
 
-Puedes cerrar el panel tras configurarlo. Para usar tú mismo la cuenta en el juego, selecciona primero **Stop & release**. Tus búsquedas en vivo siguen conectadas y muestran **Paused**; continúan al instante cuando pulsas **Start** y el servicio vuelve a tener la cuenta en el juego. Lo mismo ocurre mientras el servicio vuelve a iniciar sesión en la cuenta por sí mismo tras una caída de la sesión de juego. Si el servicio no vuelve a tener la cuenta en el juego en 10 minutos, las búsquedas se desactivan y recibes un aviso **Searches stopped**; después vuelve a iniciarlas tú mismo.
+Puedes cerrar el panel tras configurarlo. Para usar tú mismo la cuenta en el juego, selecciona primero **Stop & release**. Tus búsquedas en vivo siguen conectadas y muestran **Paused**; continúan al instante cuando pulsas **Start** y el servicio vuelve a tener la cuenta en el juego. Lo mismo ocurre mientras el servicio vuelve a iniciar sesión en la cuenta por sí mismo tras una caída de la sesión de juego. Si el servicio no vuelve a tener la cuenta en el juego en 10 minutos, las búsquedas se desactivan y recibes un aviso **Searches stopped**; después vuelve a iniciarlas tú mismo. Con un [horario](#tradenode-schedule) activo, tu **Stop & release** se mantiene hasta que empieza la siguiente franja.
 
 Si el panel dice que la cuenta espera asignación o no está lista, sigue el mensaje o contacta con soporte. El servidor de comercio se te asigna automáticamente.
 
