@@ -414,7 +414,7 @@ if (list.IsOpen()) {
 
 - `Status`: `>= 0` el panel está abierto (el número de pestañas); `-1` ese panel no está abierto (o fuera del juego); `-2` el dominio no está soportado (también en un anfitrión anterior a desktop 365, donde `Supported` es false).
 - `OnScreen` significa que el rectángulo se muestra y su centro está en la pantalla. La lista de pestañas sale del desplegable de pestañas del panel cuando el anfitrión puede leerlo; si no, de la tira de botones. Una pestaña cuya entrada de la lista está oculta (una lista contraída) toma el rectángulo de su botón visible en la tira, si lo hay; las pestañas que nadie puede ver informan `OnScreen == false` con el rectángulo que haya calculado el anfitrión.
-- `Toggle` es el control que abre una lista de pestañas contraída; `Toggle.OnScreen` es false mientras el anfitrión no pueda identificarlo (el caso en desktop 365).
+- `Toggle` es el control que abre una lista de pestañas contraída; `Toggle.OnScreen` solo es true mientras la lista está contraída y ese control se muestra (desktop 365 a 383 nunca lo identifican). `IsActive` sale del contenido de la pestaña mostrada y del botón seleccionado de la barra de pestañas; cuando el anfitrión no puede saberlo (o ambos no coinciden), todas las pestañas indican -1.
 - El alijo propio y el alijo del gremio se distinguen según si la cuadrícula de pestaña materializada es un inventario del jugador o no, nunca por el encabezado localizado.
 
 ---

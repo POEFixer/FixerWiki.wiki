@@ -414,7 +414,7 @@ if (list.IsOpen()) {
 
 - `Status`: `>= 0` o painel está aberto (o número de abas); `-1` esse painel não está aberto (ou fora do jogo); `-2` o domínio não é suportado (também em um host anterior ao desktop 365, onde `Supported` é false).
 - `OnScreen` significa que o retângulo está sendo exibido e o seu centro fica na tela. A lista de abas vem do dropdown de abas do painel quando o host consegue lê-lo; caso contrário, da faixa de botões. Uma aba cuja entrada na lista está oculta (uma lista recolhida) assume o retângulo do seu botão visível na faixa, quando houver um; abas que ninguém consegue ver reportam `OnScreen == false` com o retângulo que o host tiver calculado.
-- `Toggle` é o controle que abre uma lista de abas recolhida; `Toggle.OnScreen` é false enquanto o host não consegue identificá-lo (o caso no desktop 365).
+- `Toggle` é o controle que abre uma lista de abas recolhida; `Toggle.OnScreen` só é true enquanto a lista está recolhida e esse controle aparece (desktop 365 a 383 nunca o identificam). `IsActive` vem do conteúdo da aba mostrada e do botão selecionado da barra de abas; quando o host não consegue saber (ou os dois divergem), todas as abas indicam -1.
 - O stash próprio e o stash da guilda são diferenciados pela grade de abas que está materializada (um inventário do jogador ou não), nunca pelo cabeçalho localizado.
 
 ---

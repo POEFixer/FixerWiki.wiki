@@ -414,7 +414,7 @@ if (list.IsOpen()) {
 
 - `Status`: `>= 0` das Panel ist geöffnet (die Anzahl der Tabs); `-1` dieses Panel ist nicht geöffnet (oder nicht im Spiel); `-2` die Domäne wird nicht unterstützt (auch auf einem Host vor desktop 365, wo `Supported` false ist).
 - `OnScreen` bedeutet, dass das Rechteck angezeigt wird und sein Mittelpunkt auf dem Bildschirm liegt. Die Tab-Liste stammt aus dem Tab-Dropdown des Panels, wenn der Host es lesen kann, sonst aus der Schaltflächenleiste. Ein Tab, dessen Listeneintrag verborgen ist (eine eingeklappte Liste), übernimmt das Rechteck seiner sichtbaren Leisten-Schaltfläche, falls es eine gibt; Tabs, die niemand sehen kann, melden `OnScreen == false` mit dem Rechteck, das der Host berechnet hat.
-- `Toggle` ist das Steuerelement, das eine eingeklappte Tab-Liste öffnet; `Toggle.OnScreen` ist false, solange der Host es nicht benennen kann (so auf desktop 365).
+- `Toggle` ist das Steuerelement, das eine eingeklappte Tab-Liste öffnet; `Toggle.OnScreen` ist nur true, solange die Liste eingeklappt ist und das Steuerelement angezeigt wird (desktop 365 bis 383 benennen es nie). `IsActive` stammt aus dem Inhalt des angezeigten Tabs und aus dem ausgewählten Knopf der Tab-Leiste; kann der Host es nicht bestimmen (oder widersprechen sich beide), melden alle Tabs -1.
 - Die eigene Truhe und die Gildentruhe werden danach unterschieden, wessen Tab-Raster materialisiert ist (ein Spielerinventar oder nicht), niemals nach der lokalisierten Überschrift.
 
 ---

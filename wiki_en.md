@@ -248,12 +248,14 @@ To see how a purchase went, open **Trade Logs**. Each row shows the seller's cit
 
 **Billing** starts with **Optional services**, followed by **Subscription**, **Balance**, **Licence keys**, **Billing history** and **Orders**. **Trade** reminds you that you can buy more helpers there, and its **?** explains what helpers do. **Optional services** offers these services for POE2 and POE1 accounts and lists the locations currently offered:
 
-- **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city your purchases go through it instead of the shared regional servers, in both games. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready.
+- **Helpers** (Service 1 or Service 2): a personal helper in a city you choose. It follows your accounts' actual placements and may help with distant sellers; in its city your purchases go through it instead of the shared regional servers, in both games, while it is switched on. Performance varies and does not guarantee a purchase. Its 30-day term starts when it is ready. To replace a helper, buy a new one in the same city with **Replace my helper**: the new helper is set up and checked first, and only then is the old one removed. You pay the full price of the new helper, nothing is refunded for the time left on the old one, and if the new helper cannot be set up, the old one stays.
 - **Service 3**: a paid slot on a shared helper in a city, in addition to the regional servers in your subscription, while slots are on sale. It starts when paid and lasts 30 days. When the shared helper is busy, purchases go the usual way.
 - **Node**: a personal node runs your game account in the location you choose; your accounts move there automatically, and its 30-day term starts when it is ready.
 - **IP** (additional IPs on your own node) and the **Main Node** tab (additional IPs on the shared server): each additional IP is yours alone and lets 19 more searches run at the same time in a search group that also has its own POESESSID ([Additional IPs](#tradenode-ips)).
 
 **Node/IP/Helpers** shows the services you hold and their setup status. Personal helpers, Service 3 slots and personal nodes serve your POE2 and POE1 accounts alike, beside the shared regional servers included in the subscription. An additional IP serves the game you set for it.
+
+Each personal helper and each Service 3 slot has a switch there: **Use this helper for my purchases** (**Use this slot for my purchases** on a slot). Untick it to stop using that helper for a while: your purchases in its city are then made the way they are without it, through a shared regional server where there is one, and its paid time keeps running. Tick it again at any time; a change takes about a minute. To compare, open **Trade Logs**: a purchase made through your helper reads **Your helper**, a purchase made through a shared regional server reads **Helper**, and each row shows its time.
 
 <a name="tradenode-easy"></a>
 

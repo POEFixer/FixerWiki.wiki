@@ -414,7 +414,7 @@ if (list.IsOpen()) {
 
 - `Status`: `>= 0` the panel is open (the tab count); `-1` that panel is not open (or not in game); `-2` the domain is not supported (also on a host older than desktop 365, where `Supported` is false).
 - `OnScreen` means the rect is shown and its centre lies on the screen. The tab list comes from the panel's tab dropdown when the host can read it, else from the button strip. A tab whose list entry is hidden (a collapsed list) takes the rect of its visible strip button when there is one; tabs that nobody can see report `OnScreen == false` with whatever rect the host computed.
-- `Toggle` is the control that opens a collapsed tab list; `Toggle.OnScreen` is false while the host cannot name it (the case on desktop 365).
+- `Toggle` is the control that opens a collapsed tab list; `Toggle.OnScreen` is true only while the list is collapsed and that control is shown (desktop 365 to 383 never name it). `IsActive` comes from the shown tab's content and from the tab strip's selected button; when the host cannot tell (or the two disagree) every tab reports -1.
 - The own stash and the guild stash are told apart by whose tab grid is materialized (a player inventory or not), never by the localized header.
 
 ---
