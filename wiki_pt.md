@@ -455,7 +455,7 @@ Em **Busca**, digite um nome de mapa, um conteúdo como Breach ou um modificador
 
 - Escolha **Rota pelos mapas** para ver o caminho pelo atlas revelado. O número ao lado do destino indica quantos mapas você precisa concluir antes que ele fique disponível.
 - **Limite de distância** ignora correspondências em regiões distantes.
-- **Buscar também nas propriedades do mapa** encontra conteúdos e modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+- **Buscar também nas propriedades do mapa** encontra conteúdos e modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Também encontra um Refúgio do Jogador pela recompensa, por exemplo `Divine Orb`; a recompensa aparece como rótulo acima do cartão desse refúgio.
 - Guarde buscas frequentes em **Buscas salvas** e ative ou desative cada uma. Cada uma é desenhada na própria cor e pode ter **Configurações de exibição próprias**.
 
 Em **Exibição**, a **Prévia** mostra seus cartões de mapa como aparecem no jogo. Ajuste **Tamanho geral**, as cores dos cartões, **Ocultar mapas concluídos** e **Ocultar mapas em que você ainda não pode entrar**. **Visão da névoa de guerra** mostra os mapas ainda na névoa dentro da tela, com suas conexões. **Linhas de disponibilidade** colore cada conexão conforme você já pode ou não entrar no mapa.
@@ -504,7 +504,10 @@ Configure uma ação de cada vez e confira no jogo antes de adicionar outras.
 
 Cada recurso tem suas próprias opções. Sem uma tecla atribuída, ele apenas mostra o valor. Clique com o botão direito na tecla vinculada para removê-la.
 
-**Desconexão automática** é uma ação separada e opcional. Ative-a somente se quiser desconectar a conta no limite escolhido.
+**Desconexão automática** é uma ação separada e opcional, com seu próprio limite. Em **Ação**, escolha o que ela faz:
+
+- **Desconectar** encerra na hora a conexão do jogo e você vai para o lobby. Também funciona com a janela do jogo em segundo plano ou com o menu do jogo aberto (em grupo o jogo continua por trás do menu).
+- **Pausar (Esc)** aperta Esc para abrir o menu do jogo, tanto no modo teclado quanto no modo de controle. Um toque por queda; se um painel ou o chat estava aberto, toca de novo, no máximo três vezes (se a tecla de uma regra for um botão do controle, uma repetição pode apertar Start). Enquanto você segura Ctrl, Alt ou a tecla Windows, ele espera, porque Esc com elas vai para o Windows. Se você mesmo fechar o menu, não toca de novo até o valor subir alguns pontos acima do limite ou você mudar de área. O jogo só pausa de verdade quando você joga sozinho; em grupo o menu abre, mas o jogo continua. Mantenha o jogo em primeiro plano.
 
 Para usar botões do controle, conecte um controle compatível com o jogo e ative o modo de controle. Mantenha o jogo em primeiro plano. No AutoPot ou Hotkeys, escolha o botão na lista de botões do controle; a captura habitual de teclas e botões Xbox continua disponível. Os equivalentes Xbox e PlayStation aparecem juntos. Não é necessário um segundo controle. O suporte nativo depende da versão do programa e do jogo.
 
@@ -587,6 +590,8 @@ Plugins adicionam ferramentas opcionais ao POEFixer. Você os instala, atualiza 
 2. Em **Disponíveis**, pressione **Instalar** ao lado do plugin desejado. Ele é baixado, verificado e ativado.
 3. Abra a aba do plugin e escolha o que ele mostra. **Ativado**, no topo da aba, liga ou desliga o plugin.
 
+Para encontrar um plugin, digite parte do nome ou da descrição dele no campo de busca acima de **Instalados**. **Instalados** e **Disponíveis** passam a mostrar só os plugins que correspondem; o botão × no fim do campo mostra todos de novo.
+
 Os plugins exibem seus textos no idioma do programa que você escolhe em **Configuração → Configurações**.
 
 Quando há atualizações, **Atualizações**, no topo do Gerenciador de plugins, mostra quantas. Pressione **Atualizar todos** para instalar todas, ou **Atualizar** ao lado de um plugin em **Instalados**. Na aba de um plugin, a versão aparece à direita de **Ativado**; quando existe uma versão mais nova, o botão **Atualizar para v…** aparece ali.
@@ -594,6 +599,8 @@ Quando há atualizações, **Atualizações**, no topo do Gerenciador de plugins
 Uma atualização recarrega o plugin no lugar. As configurações e o estado ligado/desligado são mantidos. **Remover** desliga o plugin e apaga a pasta dele, incluindo as configurações.
 
 **Verificar agora** procura atualizações na hora. Em **Configurações** do Gerenciador de plugins, escolha se o POEFixer verifica ao iniciar, com que frequência verifica enquanto está aberto e se as atualizações são instaladas automaticamente.
+
+Cada verificação, download, instalação e erro do Gerenciador de plugins é registrado em **Logs do Sistema**, em linhas que começam com `[Plugins]`.
 
 Para mudar a ordem das abas dos plugins, arraste um plugin em **Instalados** pela alça à esquerda do nome dele e solte-o onde ele deve ficar: as abas seguem a lista. Clicar no nome de um plugin abre a página dele no GitHub.
 

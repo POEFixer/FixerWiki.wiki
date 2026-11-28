@@ -455,7 +455,7 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 
 - Choose **Route through maps** to see the path through the revealed atlas. The number beside the target shows how many maps you must complete before it becomes available.
 - **Distance limit** ignores matches in far regions.
-- **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`.
+- **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`. It also finds a Player Hideout by its reward, for example `Divine Orb`; the reward is shown as a label above that hideout's card.
 - Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**.
 
 On **Display**, the **Preview** shows your map cards as they look in game. Set **Overall size**, the card colours, **Hide completed maps** and **Hide maps you cannot enter yet**. **Fog of War view** shows the maps still in the fog within the screen, with their connections. **Availability lines** colour each connection by whether the map can be entered now.
@@ -504,7 +504,10 @@ Set up one action at a time and check it in game before adding more.
 
 Each vital has its own settings. With no key assigned, it only displays the value. Right-click a binding to clear it.
 
-**Auto-disconnect** is a separate optional action. Enable it only if you want the account disconnected at the chosen threshold.
+**Auto-disconnect** is a separate optional action with its own level. Under **Action** choose what it does:
+
+- **Disconnect** closes the game's connection at once and you land in the lobby. It also works with the game window in the background and while the game menu is open (in a party the game runs on behind the menu).
+- **Pause (Esc)** presses Esc to open the game menu, in keyboard and controller mode alike. It presses once per dip; if a panel or the chat was open, it presses again, at most three times (when a rule's key is a controller button, a repeat may press Start). While you hold Ctrl, Alt or the Windows key it waits, because Esc with them goes to Windows. Once you close the menu yourself, it does not press again until the vital is a few points above its level or you change area. The game truly pauses only when you play alone; in a party the menu opens but the game runs on. Keep the game window in front.
 
 For controller buttons, connect a controller supported by the game and use controller mode. Keep the game window in front. In AutoPot or Hotkeys, choose the matching button from the controller button picker; existing keyboard and Xbox button capture still works. Xbox and PlayStation equivalents are shown together. You do not need to select a second controller. Native controller availability depends on the program and game build.
 
@@ -587,6 +590,8 @@ Plugins add optional tools to POEFixer. You install, update and remove them in *
 2. In **Available**, press **Install** next to the plugin you want. It is downloaded, checked and turned on.
 3. Open the plugin's own tab and choose what it shows. **Enabled** at the top of the tab turns the plugin on or off.
 
+To find a plugin, type part of its name or description in the search field above **Installed**. **Installed** and **Available** then show only the plugins that match; the × button at the end of the field shows all of them again.
+
 Plugins show their text in the program language you choose in **Configuration → Settings**.
 
 When updates exist, **Updates** at the top of the Plugin Manager shows how many. Press **Update all** to install every update, or **Update** next to one plugin in **Installed**. In a plugin's own tab, its version is shown on the right of **Enabled**; when a newer version exists, the **Update to v…** button appears there.
@@ -594,6 +599,8 @@ When updates exist, **Updates** at the top of the Plugin Manager shows how many.
 An update reloads the plugin in place. Its settings and on/off state are kept. **Remove** turns a plugin off and deletes its folder, including its settings.
 
 **Check now** looks for updates at once. Under **Settings** in the Plugin Manager, choose whether POEFixer checks on startup, how often it checks while it runs, and whether updates are installed automatically.
+
+Every check, download, installation and error of the Plugin Manager is written to **System Logs**, in lines that start with `[Plugins]`.
 
 To change the order of the plugin tabs, drag a plugin in **Installed** by the handle on the left of its name and drop it where it should go: the tabs follow the list. Click a plugin's name to open its page on GitHub.
 

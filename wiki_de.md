@@ -455,7 +455,7 @@ Gib unter **Suche** einen Kartennamen, einen Inhalt wie Breach oder einen Modifi
 
 - Wähle **Route durch Karten**, um den Weg durch den aufgedeckten Atlas zu sehen. Die Zahl neben dem Ziel gibt an, wie viele Karten du abschließen musst, bevor es verfügbar wird.
 - **Entfernungslimit** ignoriert Treffer in weit entfernten Regionen.
-- **Auch in Karteneigenschaften suchen** findet Inhalte und Modifikatoren, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`.
+- **Auch in Karteneigenschaften suchen** findet Inhalte und Modifikatoren, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`. Die Option findet außerdem ein Spielerversteck über dessen Belohnung, zum Beispiel `Divine Orb`; die Belohnung steht als Beschriftung über der Kachel dieses Verstecks.
 - Lege häufige Suchen unter **Gespeicherte Suchen** ab und schalte jede einzeln ein oder aus. Jede zeichnet in ihrer eigenen Farbe und kann **Eigene Anzeigeeinstellungen** haben.
 
 Unter **Anzeige** zeigt die **Vorschau** deine Kartenkacheln so, wie sie im Spiel aussehen. Lege **Gesamtgröße**, die Kachelfarben, **Abgeschlossene Karten ausblenden** und **Noch nicht betretbare Karten ausblenden** fest. **Nebel-des-Krieges-Ansicht** zeigt die Karten, die innerhalb des Bildschirms noch im Nebel liegen, mit ihren Verbindungen. **Verfügbarkeitslinien** färben jede Verbindung danach, ob die Karte jetzt betreten werden kann.
@@ -504,7 +504,10 @@ Richte jeweils eine Aktion ein und prüfe sie im Spiel, bevor du weitere hinzuf�
 
 Jeder Wert hat eigene Einstellungen. Ohne zugewiesene Taste wird er nur angezeigt. Ein Rechtsklick auf die Tastenbelegung löscht sie.
 
-**Auto-Trennen** ist eine eigene optionale Aktion. Aktiviere sie nur, wenn das Konto beim gewählten Schwellwert getrennt werden soll.
+**Auto-Trennen** ist eine eigene optionale Aktion mit eigener Schwelle. Wähle unter **Aktion**, was sie tut:
+
+- **Trennen** beendet sofort die Verbindung des Spiels, du landest in der Lobby. Das funktioniert auch, wenn das Spielfenster im Hintergrund oder das Spielmenü offen ist (in einer Gruppe läuft das Spiel hinter dem Menü weiter).
+- **Pause (Esc)** drückt Esc, um das Spielmenü zu öffnen, in der Tastatur- wie in der Controller-Steuerung. Ein Druck pro Absinken; war ein Fenster oder der Chat offen, drückt es erneut, höchstens dreimal (ist die Taste einer Regel eine Controller-Taste, kann eine Wiederholung Start drücken). Solange du Strg, Alt oder die Windows-Taste hältst, wartet es, denn Esc mit ihnen geht an Windows. Schließt du das Menü selbst, drückt es erst wieder, wenn der Wert ein paar Punkte über der Schwelle liegt oder du das Gebiet wechselst. Das Spiel pausiert nur wirklich, wenn du allein spielst; in einer Gruppe öffnet sich das Menü, aber das Spiel läuft weiter. Halte das Spielfenster im Vordergrund.
 
 Verbinde für Controller-Tasten einen vom Spiel unterstützten Controller und aktiviere den Controller-Modus. Halte das Spielfenster im Vordergrund. Wähle in AutoPot oder Hotkeys die passende Taste aus der Controller-Tastenauswahl; die bisherige Erfassung von Tastatur- und Xbox-Tasten bleibt verfügbar. Entsprechende Xbox- und PlayStation-Tasten werden gemeinsam angezeigt. Ein zweiter Controller ist nicht nötig. Native Controller-Unterstützung hängt von der Programm- und Spielversion ab.
 
@@ -587,6 +590,8 @@ Plugins ergänzen POEFixer um optionale Werkzeuge. Du installierst, aktualisiers
 2. Drücke unter **Verfügbar** neben dem gewünschten Plugin auf **Installieren**. Es wird heruntergeladen, geprüft und eingeschaltet.
 3. Öffne den Tab des Plugins und lege fest, was es anzeigt. **Aktiviert** oben im Tab schaltet das Plugin ein oder aus.
 
+Um ein Plugin zu finden, tippe einen Teil seines Namens oder seiner Beschreibung in das Suchfeld über **Installiert**. **Installiert** und **Verfügbar** zeigen dann nur passende Plugins; die Schaltfläche × am Ende des Felds zeigt wieder alle.
+
 Plugins zeigen ihre Texte in der Programmsprache an, die du unter **Konfiguration → Einstellungen** wählst.
 
 Gibt es Updates, zeigt **Updates** oben im Plugin-Manager ihre Anzahl. Drücke **Alle aktualisieren**, um alle zu installieren, oder **Aktualisieren** neben einem Plugin unter **Installiert**. Im Tab eines Plugins steht seine Version rechts neben **Aktiviert**; gibt es eine neuere Version, erscheint dort die Schaltfläche **Auf v… aktualisieren**.
@@ -594,6 +599,8 @@ Gibt es Updates, zeigt **Updates** oben im Plugin-Manager ihre Anzahl. Drücke *
 Ein Update lädt das Plugin an Ort und Stelle neu. Seine Einstellungen und sein Ein/Aus-Zustand bleiben erhalten. **Entfernen** schaltet ein Plugin aus und löscht seinen Ordner samt Einstellungen.
 
 **Jetzt prüfen** sucht sofort nach Updates. Unter **Einstellungen** im Plugin-Manager legst du fest, ob POEFixer beim Start prüft, wie oft es während der Laufzeit prüft und ob Updates automatisch installiert werden.
+
+Jede Prüfung, jeder Download, jede Installation und jeder Fehler des Plugin-Managers wird in **Systemprotokolle** festgehalten, in Zeilen, die mit `[Plugins]` beginnen.
 
 Um die Reihenfolge der Plugin-Tabs zu ändern, ziehe ein Plugin unter **Installiert** am Griff links neben seinem Namen und lasse es dort los, wo es hin soll: Die Tabs folgen der Liste. Ein Klick auf den Namen eines Plugins öffnet dessen Seite auf GitHub.
 

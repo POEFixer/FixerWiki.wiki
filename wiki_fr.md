@@ -455,7 +455,7 @@ Dans l’onglet **Recherche**, saisissez un nom de carte, un contenu comme Breac
 
 - Choisissez **Itinéraire via les cartes** pour voir le chemin à travers l’atlas révélé. Le nombre à côté de la destination indique combien de cartes terminer avant qu’elle devienne accessible.
 - **Limite de distance** ignore les résultats dans les régions éloignées.
-- **Rechercher aussi dans les propriétés de carte** trouve les contenus et les modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`.
+- **Rechercher aussi dans les propriétés de carte** trouve les contenus et les modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Elle trouve aussi un Repaire de joueur par sa récompense, par exemple `Divine Orb` ; la récompense s'affiche dans un petit libellé au-dessus de l'étiquette de ce repaire.
 - Gardez les recherches fréquentes dans **Recherches sauvegardées** et activez ou désactivez chacune. Chacune s’affiche dans sa propre couleur et peut avoir des **Réglages d'affichage propres**.
 
 Dans l’onglet **Affichage**, l’**Aperçu** montre vos étiquettes de carte telles qu’elles apparaissent en jeu. Réglez **Taille générale**, les couleurs des étiquettes, **Masquer les cartes terminées** et **Masquer les cartes encore inaccessibles**. **Vue du brouillard de guerre** affiche les cartes encore dans le brouillard à l’intérieur de l’écran, avec leurs connexions. **Lignes de disponibilité** colore chaque connexion selon que la carte est accessible maintenant ou non.
@@ -504,7 +504,10 @@ Configurez une action à la fois et vérifiez-la en jeu avant d’en ajouter d�
 
 Chaque ressource a ses propres réglages. Sans touche attribuée, sa valeur est seulement affichée. Faites un clic droit sur une touche attribuée pour l’effacer.
 
-**Déconnexion auto** est une action facultative distincte. Activez-la seulement si vous voulez déconnecter le compte au seuil choisi.
+**Déconnexion auto** est une action facultative distincte, avec son propre seuil. Dans **Action**, choisissez ce qu’elle fait :
+
+- **Déconnexion** coupe aussitôt la connexion du jeu et vous arrivez dans le lobby. Cela fonctionne aussi quand la fenêtre du jeu est en arrière-plan ou que le menu du jeu est ouvert (en groupe, le jeu continue derrière le menu).
+- **Pause (Échap)** appuie sur Échap pour ouvrir le menu du jeu, en mode clavier comme en mode manette. Une pression par chute ; si un panneau ou le chat était ouvert, elle appuie de nouveau, trois fois au plus (si la touche d’une règle est un bouton de manette, une nouvelle pression peut être Start). Tant que vous maintenez Ctrl, Alt ou la touche Windows, elle attend, car Échap avec elles part vers Windows. Si vous fermez le menu vous-même, elle n’appuie plus tant que la valeur n’est pas remontée de quelques points au-dessus du seuil ou que vous n’avez pas changé de zone. Le jeu n’est vraiment en pause qu’en solo ; en groupe, le menu s’ouvre mais le jeu continue. Gardez le jeu au premier plan.
 
 Pour les boutons de manette, connectez une manette prise en charge par le jeu et activez le mode manette. Gardez le jeu au premier plan. Dans AutoPot ou Hotkeys, choisissez le bouton dans la liste des boutons de manette ; la capture habituelle des touches du clavier et des boutons Xbox reste disponible. Les équivalents Xbox et PlayStation sont affichés ensemble. Une deuxième manette est inutile. La prise en charge native dépend des versions du programme et du jeu.
 
@@ -587,6 +590,8 @@ Les plugins ajoutent des outils facultatifs à POEFixer. Vous les installez, les
 2. Dans **Disponibles**, appuyez sur **Installer** à côté du plugin voulu. Il est téléchargé, vérifié et activé.
 3. Ouvrez l’onglet du plugin et choisissez ce qu’il affiche. **Activé** en haut de l’onglet active ou désactive le plugin.
 
+Pour trouver un plugin, tapez une partie de son nom ou de sa description dans le champ de recherche au-dessus de **Installés**. **Installés** et **Disponibles** n’affichent alors que les plugins correspondants ; le bouton × au bout du champ les affiche tous à nouveau.
+
 Les plugins affichent leur texte dans la langue du programme que vous choisissez dans **Paramètres → Paramètres**.
 
 Quand des mises à jour existent, **Mises à jour** en haut du Gestionnaire de plugins indique leur nombre. Appuyez sur **Tout mettre à jour** pour toutes les installer, ou sur **Mettre à jour** à côté d’un plugin dans **Installés**. Dans l’onglet d’un plugin, sa version s’affiche à droite de **Activé** ; quand une version plus récente existe, le bouton **Mettre à jour vers v…** apparaît à cet endroit.
@@ -594,6 +599,8 @@ Quand des mises à jour existent, **Mises à jour** en haut du Gestionnaire de p
 Une mise à jour recharge le plugin sur place. Ses réglages et son état activé/désactivé sont conservés. **Supprimer** désactive un plugin et efface son dossier, réglages compris.
 
 **Vérifier maintenant** cherche aussitôt les mises à jour. Dans **Paramètres** du Gestionnaire de plugins, choisissez si POEFixer vérifie au démarrage, à quelle fréquence il vérifie pendant qu’il tourne et si les mises à jour s’installent automatiquement.
+
+Chaque vérification, téléchargement, installation et erreur du Gestionnaire de plugins est inscrit dans **Journaux Système**, sur des lignes qui commencent par `[Plugins]`.
 
 Pour changer l’ordre des onglets des plugins, faites glisser un plugin dans **Installés** par la poignée à gauche de son nom et déposez-le à l’endroit voulu : les onglets suivent la liste. Un clic sur le nom d’un plugin ouvre sa page sur GitHub.
 
