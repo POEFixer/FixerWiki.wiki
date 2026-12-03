@@ -688,7 +688,7 @@ O si solo quieres el vector de ítems sin la estructura envolvente:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Ids habituales: `1` la mochila (`MainInventory1`, 12x5), `12` el cinturón de frascos, `13` el ítem en el cursor (`Cursor1`), `10002` la pestaña abierta del alijo del gremio (ver más abajo). Las pestañas del alijo propio aparecen como ids adicionales mientras su panel está visible. Los listados solo se actualizan tras `Scan`: léelos uno o dos frames (≥ 60 ms) después, y cuenta con que los escaneos de plugins se omiten mientras se ejecuta la automatización de crafteo del anfitrión (que activa `ctx()->Game.IsHostAutomationActive()`, §6).
+Ids habituales: `1` la mochila (`MainInventory1`, 12x5), `12` el cinturón de frascos, `13` el ítem en el cursor (`Cursor1`), `10002` la pestaña abierta del alijo del gremio (ver más abajo), `10003` la pestaña abierta de una tienda de NPC (ver más abajo; solo por id, nunca en `GetAll()`). Las pestañas del alijo propio aparecen como ids adicionales mientras su panel está visible. Los listados solo se actualizan tras `Scan`: léelos uno o dos frames (≥ 60 ms) después, y cuenta con que los escaneos de plugins se omiten mientras se ejecuta la automatización de crafteo del anfitrión (que activa `ctx()->Game.IsHostAutomationActive()`, §6).
 
 ### Alijo del gremio — el id reservado `10002`
 
@@ -708,6 +708,40 @@ Detalles del contrato:
 - La geometría de la cuadrícula, los rectángulos de pantalla por ítem (incluidas las pestañas especiales del gremio como Currency/Waystone) y todos los ayudantes por ítem funcionan exactamente igual que en las pestañas personales.
 - La moneda del gremio se **excluye** deliberadamente de los totales de moneda de la instantánea: no es del jugador.
 - Es un contrato a nivel de datos (sin cambio de ABI, el SDK sigue en v6): en los anfitriones anteriores al publicador del alijo del gremio, el id simplemente nunca aparece. Prefiere `PluginSDK::IsGuildStashInventoryId(id)` o el prefijo de nombre `"GuildStash"` antes que escribir el número a mano.
+
+### Tienda de NPC — el id reservado `10003` (desktop 392+)
+
+La pestaña abierta de una tienda de NPC, la ventana **"Buy or Sell"** del juego (un vendedor de la ciudad, un vendedor de apuestas, la tienda de mercader de un jugador), se publica como un inventario sintetizado propio bajo el id reservado `10003`, y `GetName()` devuelve `"NpcShop"`. La mercancía de la tienda no está en la lista de inventarios del jugador del juego, así que esta es la forma de leerla sin pasar el cursor por encima de ningún ítem: cada ítem viene con su `Address` y su rectángulo en pantalla.
+
+```cpp
+constexpr int kNpcShopInventoryId = 10003;   // los headers del SDK aún no tienen una constante con nombre para él
+
+// Vuelve a pedirlo cada pocos cientos de ms mientras necesites la tienda, no en cada frame: una petición
+// sustituye el escaneo pendiente de un solo inventario que haya pedido otro plugin.
+if (now - lastShopScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kNpcShopInventoryId);   // asíncrono: la lectura llega uno o dos frames después
+    lastShopScan = now;
+}
+PluginSDK::InventorySnapshot shop = ctx()->Inventory.ReadSnapshot(kNpcShopInventoryId);
+if (shop.Ready && shop.Value.Grid.Valid) {
+    for (const auto& item : shop.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: el rectángulo del ítem en pantalla
+        // item.SlotX / SlotY / Width / Height: sus celdas en la cuadrícula de la pestaña
+        // ctx()->Inventory.ReadItemMods(item.Address): sus mods (guárdalos en caché, ver más abajo)
+    }
+}
+```
+
+Detalles del contrato:
+
+- **Solo por id, bajo demanda.** `Get(10003)`, `GetItems(10003)` y `ReadSnapshot(10003)` lo responden; `GetAll()` nunca lo lista (los plugins que recorren `GetAll()` toman cualquier cuadrícula que no sea un inventario del jugador por un alijo abierto, y un Ctrl+clic sobre la mercancía de un vendedor la compra). El anfitrión lee la tienda con tu `Scan(10003)`, con cada escaneo completo durante los 5 segundos posteriores al último (sea del propio anfitrión o de otros plugins) y, en ese tiempo, también con los escaneos de otros inventarios mientras `10003` ya está publicado; cuando nadie lo ha pedido durante 5 segundos, el siguiente escaneo completo lo elimina. Así que sigue llamando a `Scan(10003)` (cada 250–1000 ms) mientras dibujas.
+- **Solo la pestaña abierta.** El juego mantiene en memoria todas las pestañas de la ventana, y el anfitrión publica la que está en pantalla. Al cambiar de pestaña se vuelve a publicar `10003` con los ítems de la nueva pestaña.
+- **Cierre de la ventana.** Solo un escaneo cambia la lectura. Cuando la ventana se cierra, `Scan(10003)` o un `Scan(-1)` completo elimina `10003`; un escaneo de otro inventario conserva la última lectura para `Get` / `GetItems` con `Grid.Valid == false`, cada `ScreenValid == false` y el propio `Address` del inventario a 0, y `ReadSnapshot(10003)` entonces no está `Ready`. Hasta que se ejecute algún escaneo, la última lectura se queda exactamente como estaba, todavía `Grid.Valid`: por eso sigues escaneando mientras dibujas. Mientras la ventana está abierta pero no muestra ninguna cuadrícula de pestaña (un trato en pantalla, un cambio de pestaña captado a medio camino), la última lectura se conserva de la misma manera, fuera de pantalla.
+- **Cada ítem tiene su rectángulo.** La cuadrícula de la tienda es uniforme, y el anfitrión hace por ti el cálculo de la cuadrícula: `ScreenValid` es `true` en cada ítem de una lectura cuyo `Grid.Valid` es `true` (en otras cuadrículas uniformes se queda en `false` y usas `Grid`, más arriba).
+- **Mods.** `item.Address` funciona con cada llamada `ReadItem*` y con `ReadItemMods`. La mercancía normal de un vendedor lleva sus mods; la de un vendedor de apuestas no lleva ninguno (el juego no los conoce antes de la compra), así que `ReadItemMods` devuelve listas vacías ahí. Lee los mods de un ítem una vez en lugar de en cada frame, y guárdalos por `item.Address` junto con `item.Path`, `SlotX` y `SlotY`; olvídalos cuando `10003` desaparezca o cambie el área, porque el juego reutiliza las direcciones de los ítems tras reponer la mercancía.
+- La moneda de la tienda no se cuenta en los totales de moneda de la instantánea: no es del jugador.
+- Es un contrato a nivel de datos (sin cambio de ABI, el SDK sigue en v6). Un anfitrión antiguo nunca publica el id, y su `GetName(10003)` devuelve `"Inventory_10003"`, lo que le indica a un plugin en qué anfitrión se ejecuta.
 
 ### Mods de ítems: dos APIs, dos alcances
 

@@ -688,7 +688,7 @@ Oder, wenn Sie nur den Item-Vektor ohne das umschließende Struct wollen:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10002` der geöffnete Gildentruhen-Tab (siehe unten). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Crafting-Automatisierung des Hosts läuft (sie setzt `ctx()->Game.IsHostAutomationActive()` auf `true`, §6).
+Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10002` der geöffnete Gildentruhen-Tab (siehe unten), `10003` der geöffnete Tab eines NPC-Ladens (siehe unten; nur per ID, nie in `GetAll()`). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Crafting-Automatisierung des Hosts läuft (sie setzt `ctx()->Game.IsHostAutomationActive()` auf `true`, §6).
 
 ### Gildentruhe — die reservierte ID `10002`
 
@@ -708,6 +708,40 @@ Vertragsdetails:
 - Rastergeometrie, Bildschirmrechtecke pro Item (einschließlich spezieller Gildentabs wie Währung/Wegstein) und alle Item-Helfer funktionieren genau wie bei persönlichen Tabs.
 - Gildenwährung wird bewusst aus den Währungssummen des Snapshots **ausgeschlossen** – sie gehört nicht dem Spieler.
 - Dies ist ein Vertrag auf Datenebene (keine ABI-Änderung, das SDK bleibt v6): Auf Hosts, die älter sind als der Gilden-Publisher, erscheint die ID schlicht nie. Bevorzugen Sie `PluginSDK::IsGuildStashInventoryId(id)` bzw. das Namenspräfix `"GuildStash"`, statt die Zahl fest zu codieren.
+
+### NPC-Laden — die reservierte ID `10003` (desktop 392+)
+
+Der geöffnete Tab eines NPC-Ladens, des Fensters **"Buy or Sell"** des Spiels (ein Händler in der Stadt, ein Glücksspielhändler, der Händlerladen eines Spielers), wird als eigenes, synthetisiertes Inventar unter der reservierten ID `10003` veröffentlicht; `GetName()` liefert dafür `"NpcShop"`. Das Angebot des Ladens steht nicht in der Spieler-Inventarliste des Spiels, daher ist dies der Weg, es zu lesen, ohne mit der Maus über ein Item zu fahren: Jedes Item kommt mit seiner `Address` und seinem Rechteck auf dem Bildschirm.
+
+```cpp
+constexpr int kNpcShopInventoryId = 10003;   // die SDK-Header haben dafür noch keine benannte Konstante
+
+// Fragen Sie alle paar hundert ms erneut an, solange Sie den Laden brauchen, nicht in jedem Frame:
+// Eine Anfrage ersetzt den ausstehenden Scan eines einzelnen Inventars, den ein anderes Plugin angefordert hat.
+if (now - lastShopScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kNpcShopInventoryId);   // asynchron: das Ergebnis kommt ein oder zwei Frames später
+    lastShopScan = now;
+}
+PluginSDK::InventorySnapshot shop = ctx()->Inventory.ReadSnapshot(kNpcShopInventoryId);
+if (shop.Ready && shop.Value.Grid.Valid) {
+    for (const auto& item : shop.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: das Rechteck des Items auf dem Bildschirm
+        // item.SlotX / SlotY / Width / Height: seine Zellen im Raster des Tabs
+        // ctx()->Inventory.ReadItemMods(item.Address): seine Mods (zwischenspeichern, siehe unten)
+    }
+}
+```
+
+Vertragsdetails:
+
+- **Nur per ID, auf Anfrage.** `Get(10003)`, `GetItems(10003)` und `ReadSnapshot(10003)` liefern sie; `GetAll()` listet sie nie auf (Plugins, die `GetAll()` durchlaufen, halten jedes Raster, das kein Spielerinventar ist, für eine geöffnete Truhe, und ein Ctrl+Klick auf das Angebot eines Händlers kauft es). Der Host liest den Laden bei Ihrem `Scan(10003)`, in den 5 Sekunden nach Ihrem letzten zudem bei jedem vollständigen Scan (den der Host selbst ausführt oder ein anderes Plugin anfordert) und in dieser Zeit auch bei Scans anderer Inventare, solange `10003` bereits veröffentlicht ist; hat 5 Sekunden lang niemand danach gefragt, entfernt der nächste vollständige Scan die ID. Rufen Sie `Scan(10003)` daher weiter auf (alle 250–1000 ms), solange Sie zeichnen.
+- **Nur der geöffnete Tab.** Das Spiel hält jeden Tab des Fensters im Speicher, und der Host veröffentlicht den, der auf dem Bildschirm ist. Beim Wechsel des Tabs wird `10003` mit den Items des neuen Tabs neu veröffentlicht.
+- **Schließen des Fensters.** Nur ein Scan ändert das Ergebnis. Nachdem das Fenster geschlossen wurde, entfernt `Scan(10003)` oder ein vollständiger `Scan(-1)` die ID `10003`; ein Scan eines anderen Inventars behält das letzte Ergebnis für `Get` / `GetItems` bei, mit `Grid.Valid == false`, jedem `ScreenValid == false` und der eigenen `Address` des Inventars auf 0, und `ReadSnapshot(10003)` ist dann nicht `Ready`. Bis irgendein Scan läuft, bleibt das letzte Ergebnis genau so, wie es war, weiterhin `Grid.Valid`: Deshalb scannen Sie weiter, solange Sie zeichnen. Solange das Fenster geöffnet ist, aber kein Tab-Raster zeigt (ein Handel auf dem Bildschirm, ein Tab-Wechsel, der mittendrin erfasst wurde), wird das letzte Ergebnis auf dieselbe Weise behalten, ohne Position auf dem Bildschirm.
+- **Jedes Item hat sein Rechteck.** Das Raster des Ladens ist gleichmäßig, und der Host übernimmt die Rasterrechnung für Sie: `ScreenValid` ist bei jedem Item eines Ergebnisses `true`, dessen `Grid.Valid` `true` ist (bei anderen gleichmäßigen Rastern bleibt es `false`, und Sie verwenden `Grid`, siehe oben).
+- **Mods.** `item.Address` funktioniert mit jedem `ReadItem*`-Aufruf und mit `ReadItemMods`. Das gewöhnliche Angebot eines Händlers trägt seine Mods; das Angebot eines Glücksspielhändlers trägt keine (das Spiel kennt sie vor dem Kauf nicht), daher liefert `ReadItemMods` dort leere Listen. Lesen Sie die Mods eines Items einmal statt in jedem Frame, und halten Sie sie nach `item.Address` zusammen mit `item.Path`, `SlotX` und `SlotY` vor; verwerfen Sie sie, wenn `10003` verschwindet oder das Gebiet wechselt, denn das Spiel verwendet Item-Adressen nach dem Auffüllen des Angebots wieder.
+- Die Währung des Ladens wird nicht in den Währungssummen des Snapshots gezählt: Sie gehört nicht dem Spieler.
+- Dies ist ein Vertrag auf Datenebene (keine ABI-Änderung, das SDK bleibt v6). Ein älterer Host veröffentlicht die ID nie, und sein `GetName(10003)` liefert `"Inventory_10003"`; daran erkennt ein Plugin, auf welchem Host es läuft.
 
 ### Item-Mods: zwei APIs, zwei Reichweiten
 

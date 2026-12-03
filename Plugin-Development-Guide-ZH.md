@@ -688,7 +688,7 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-常用 id：`1` 為主背包（`MainInventory1`，12x5），`12` 為藥劑腰帶，`13` 為游標上的物品（`Cursor1`），`10002` 為當前開啟的公會倉庫頁（見下文）。自己的倉庫頁在其面板可見時會以額外的 id 出現。清單僅在 `Scan` 之後重新整理：請在一到兩幀（≥ 60 ms）之後讀取，並預期在宿主的製作自動化執行期間外掛掃描會被跳過（它會使 `ctx()->Game.IsHostAutomationActive()` 為 true，§6）。
+常用 id：`1` 為主背包（`MainInventory1`，12x5），`12` 為藥劑腰帶，`13` 為游標上的物品（`Cursor1`），`10002` 為當前開啟的公會倉庫頁（見下文），`10003` 為 NPC 商店當前開啟的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中）。自己的倉庫頁在其面板可見時會以額外的 id 出現。清單僅在 `Scan` 之後重新整理：請在一到兩幀（≥ 60 ms）之後讀取，並預期在宿主的製作自動化執行期間外掛掃描會被跳過（它會使 `ctx()->Game.IsHostAutomationActive()` 為 true，§6）。
 
 ### 公會倉庫——保留 id `10002`
 
@@ -708,6 +708,40 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 - 網格幾何、每個物品的螢幕矩形（包括公會特殊倉庫頁，如通貨 / 路徑石）以及所有按物品的輔助函式，與個人倉庫頁的行為完全一致。
 - 公會通貨被刻意**排除**在快照的通貨總計之外——它不屬於玩家。
 - 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）：在早於公會發布機制的宿主上，該 id 就是永遠不會出現。請優先使用 `PluginSDK::IsGuildStashInventoryId(id)` / `"GuildStash"` 名稱前綴，而不要寫死該數字。
+
+### NPC 商店——保留 id `10003`（desktop 392+）
+
+NPC 商店（遊戲的 **"Buy or Sell"** 視窗：城鎮商人、賭博商人、玩家商人的商店）當前開啟的標籤頁，會以保留 id `10003` 發布為一個單獨合成的背包，其 `GetName()` 傳回 `"NpcShop"`。商店的商品不在遊戲的玩家背包清單中，因此這是無需懸停任何物品就能讀取商品的方法：每個物品都附帶其 `Address` 以及它在螢幕上的矩形。
+
+```cpp
+constexpr int kNpcShopInventoryId = 10003;   // SDK 標頭檔尚未為它提供具名常數
+
+// 需要商店期間請每隔幾百 ms 重新請求一次，不要每幀請求：一次請求
+// 會取代另一個外掛尚在等待中的單一背包掃描。
+if (now - lastShopScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kNpcShopInventoryId);   // 非同步：讀取結果會在一到兩幀之後到達
+    lastShopScan = now;
+}
+PluginSDK::InventorySnapshot shop = ctx()->Inventory.ReadSnapshot(kNpcShopInventoryId);
+if (shop.Ready && shop.Value.Grid.Valid) {
+    for (const auto& item : shop.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH：物品在螢幕上的矩形
+        // item.SlotX / SlotY / Width / Height：物品在該標籤頁網格中所佔的格子
+        // ctx()->Inventory.ReadItemMods(item.Address)：物品的詞綴（請快取，見下文）
+    }
+}
+```
+
+約定細節：
+
+- **只能按 id、按需取得。** `Get(10003)`、`GetItems(10003)` 和 `ReadSnapshot(10003)` 會回應它；`GetAll()` 永遠不會列出它（走訪 `GetAll()` 的外掛會把任何不是玩家背包的網格當成開啟的倉庫，而在商人的商品上 Ctrl+點擊就會把它買下）。宿主會在你呼叫 `Scan(10003)` 時讀取商店，在你最後一次呼叫後的 5 秒內，於每一次完整掃描中也讀取它（無論是宿主自己的還是其他外掛的），並在這段時間內，只要 `10003` 已經發布，於其他背包的掃描中也讀取它；一旦 5 秒內沒有任何一方請求，下一次完整掃描就會將它移除。因此在繪製期間請持續呼叫 `Scan(10003)`（每 250–1000 ms 一次）。
+- **只發布開啟的標籤頁。** 遊戲會把視窗的每個標籤頁都保留在記憶體中，宿主發布的是螢幕上顯示的那一頁。切換標籤頁時，`10003` 會以新標籤頁的物品重新發布。
+- **關閉視窗。** 只有掃描會改變讀取結果。視窗關閉之後，`Scan(10003)` 或完整的 `Scan(-1)` 會移除 `10003`；對其他背包的掃描則會為 `Get` / `GetItems` 保留最後一次讀取的結果，其 `Grid.Valid == false`、每個 `ScreenValid == false`，且背包本身的 `Address` 為 0，此時 `ReadSnapshot(10003)` 不是 `Ready`。在任何掃描執行之前，最後一次讀取的結果會原封不動地保留，仍為 `Grid.Valid`：這就是你在繪製期間要持續掃描的原因。當視窗開啟但沒有顯示標籤頁網格時（畫面上正顯示一筆交易、讀取時正好切換標籤頁到一半），最後一次讀取的結果也會以同樣的方式保留，處於螢幕之外的狀態。
+- **每個物品都有自己的矩形。** 商店網格是均勻的，網格計算由宿主替你完成：在 `Grid.Valid` 為 `true` 的讀取結果中，每個物品的 `ScreenValid` 都為 `true`（對其他均勻網格它保持 `false`，你要使用上文的 `Grid`）。
+- **詞綴。** `item.Address` 適用於所有 `ReadItem*` 呼叫以及 `ReadItemMods`。商人的一般商品帶有詞綴；賭博商人的商品則沒有（遊戲在購買之前並不知道它們），因此在那裡 `ReadItemMods` 會傳回空清單。物品的詞綴請只讀取一次，而不要每幀讀取，並以 `item.Address` 連同 `item.Path`、`SlotX` 和 `SlotY` 為鍵保存；當 `10003` 消失或區域變更時請將它們丟棄，因為商店補貨之後遊戲會重複使用物品位址。
+- 商店的通貨不計入快照的通貨總計：它不屬於玩家。
+- 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布該 id，其 `GetName(10003)` 會傳回 `"Inventory_10003"`，外掛可據此判斷自己執行在哪個宿主上。
 
 ### 物品詞綴：兩套 API，兩種範圍
 

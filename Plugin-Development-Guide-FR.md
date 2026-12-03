@@ -688,7 +688,7 @@ Ou si vous voulez uniquement le vecteur d'items sans la structure enveloppante :
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Identifiants courants : `1` le sac à dos (`MainInventory1`, 12x5), `12` la ceinture de fioles, `13` l'item sur le curseur (`Cursor1`), `10002` l'onglet de réserve de guilde ouvert (ci-dessous). Les onglets de la réserve personnelle apparaissent comme des identifiants supplémentaires tant que leur panneau est visible. Les listes ne sont rafraîchies qu'après `Scan` : lisez-les une ou deux frames (≥ 60 ms) plus tard, et attendez-vous à ce que les scans des plugins soient ignorés pendant que l'automatisation de craft de l'hôte s'exécute (elle active `ctx()->Game.IsHostAutomationActive()`, §6).
+Identifiants courants : `1` le sac à dos (`MainInventory1`, 12x5), `12` la ceinture de fioles, `13` l'item sur le curseur (`Cursor1`), `10002` l'onglet de réserve de guilde ouvert (ci-dessous), `10003` l'onglet ouvert d'une boutique de PNJ (ci-dessous ; uniquement par identifiant, jamais dans `GetAll()`). Les onglets de la réserve personnelle apparaissent comme des identifiants supplémentaires tant que leur panneau est visible. Les listes ne sont rafraîchies qu'après `Scan` : lisez-les une ou deux frames (≥ 60 ms) plus tard, et attendez-vous à ce que les scans des plugins soient ignorés pendant que l'automatisation de craft de l'hôte s'exécute (elle active `ctx()->Game.IsHostAutomationActive()`, §6).
 
 ### Réserve de guilde — l'identifiant réservé `10002`
 
@@ -708,6 +708,40 @@ Détails du contrat :
 - La géométrie de la grille, les rectangles d'écran par item (y compris pour les onglets spéciaux de guilde comme Currency/Waystone) et tous les helpers par item fonctionnent exactement comme pour les onglets personnels.
 - La monnaie de guilde est volontairement **exclue** des totaux de monnaie de l'instantané : ce n'est pas celle du joueur.
 - Il s'agit d'un contrat au niveau des données (aucun changement d'ABI, le SDK reste en v6) : sur les hôtes antérieurs à la publication de la réserve de guilde, l'identifiant n'apparaît tout simplement jamais. Préférez `PluginSDK::IsGuildStashInventoryId(id)` ou le préfixe de nom `"GuildStash"` à un numéro codé en dur.
+
+### Boutique de PNJ — l'identifiant réservé `10003` (desktop 392+)
+
+L'onglet ouvert d'une boutique de PNJ, la fenêtre **« Buy or Sell »** du jeu (un marchand de ville, un marchand de jeux de hasard, la boutique de marchand d'un joueur), est publié comme son propre inventaire synthétisé sous l'identifiant réservé `10003`, dont `GetName()` renvoie `"NpcShop"`. La marchandise de la boutique ne figure pas dans la liste d'inventaires du joueur tenue par le jeu ; c'est donc le moyen de la lire sans survoler le moindre item : chaque item arrive avec son `Address` et son rectangle à l'écran.
+
+```cpp
+constexpr int kNpcShopInventoryId = 10003;   // les en-têtes du SDK n'ont pas encore de constante nommée pour lui
+
+// Redemandez toutes les quelques centaines de ms tant que vous avez besoin de la boutique, pas à chaque frame :
+// une requête remplace le scan en attente d'un seul inventaire demandé par un autre plugin.
+if (now - lastShopScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kNpcShopInventoryId);   // asynchrone : la lecture arrive une ou deux frames plus tard
+    lastShopScan = now;
+}
+PluginSDK::InventorySnapshot shop = ctx()->Inventory.ReadSnapshot(kNpcShopInventoryId);
+if (shop.Ready && shop.Value.Grid.Valid) {
+    for (const auto& item : shop.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH : le rectangle de l'item à l'écran
+        // item.SlotX / SlotY / Width / Height : ses cases dans la grille de l'onglet
+        // ctx()->Inventory.ReadItemMods(item.Address) : ses mods (à mettre en cache, voir ci-dessous)
+    }
+}
+```
+
+Détails du contrat :
+
+- **Uniquement par identifiant, à la demande.** `Get(10003)`, `GetItems(10003)` et `ReadSnapshot(10003)` y répondent ; `GetAll()` ne le liste jamais (les plugins qui parcourent `GetAll()` prennent toute grille qui n'est pas un inventaire du joueur pour une réserve ouverte, et un Ctrl+clic sur la marchandise d'un marchand l'achète). L'hôte lit la boutique lors de votre `Scan(10003)`, lors de chaque scan complet pendant les 5 secondes qui suivent le dernier (qu'il vienne de l'hôte lui-même ou d'autres plugins) et, pendant ce temps, également lors des scans d'autres inventaires tant que `10003` est déjà publié ; une fois que personne ne l'a demandé depuis 5 secondes, le prochain scan complet le retire. Continuez donc à appeler `Scan(10003)` (toutes les 250–1000 ms) tant que vous dessinez.
+- **Uniquement l'onglet ouvert.** Le jeu garde chaque onglet de la fenêtre en mémoire, et l'hôte publie celui qui est à l'écran. Changer d'onglet republie `10003` avec les items du nouvel onglet.
+- **Fermeture de la fenêtre.** Seul un scan change la lecture. Après la fermeture de la fenêtre, `Scan(10003)` ou un `Scan(-1)` complet retire `10003` ; un scan d'un autre inventaire conserve la dernière lecture pour `Get` / `GetItems` avec `Grid.Valid == false`, chaque `ScreenValid == false` et le propre `Address` de l'inventaire à 0, et `ReadSnapshot(10003)` n'est alors pas `Ready`. Tant qu'aucun scan ne s'exécute, la dernière lecture reste exactement telle qu'elle était, toujours `Grid.Valid` : c'est pourquoi vous continuez à scanner tant que vous dessinez. Tant que la fenêtre est ouverte mais n'affiche aucune grille d'onglet (une transaction à l'écran, un changement d'onglet saisi à mi-chemin), la dernière lecture est conservée de la même façon, hors écran.
+- **Chaque item a son rectangle.** La grille de la boutique est uniforme, et l'hôte fait le calcul de grille pour vous : `ScreenValid` vaut `true` sur chaque item d'une lecture dont le `Grid.Valid` vaut `true` (pour les autres grilles uniformes, il reste à `false` et vous utilisez `Grid`, ci-dessus).
+- **Mods.** `item.Address` fonctionne avec chaque appel `ReadItem*` et avec `ReadItemMods`. La marchandise ordinaire d'un marchand porte ses mods ; celle d'un marchand de jeux de hasard n'en porte aucun (le jeu ne les connaît pas avant l'achat), donc `ReadItemMods` y renvoie des listes vides. Lisez les mods d'un item une seule fois plutôt qu'à chaque frame, et conservez-les par `item.Address` avec `item.Path`, `SlotX` et `SlotY` ; oubliez-les quand `10003` disparaît ou que la zone change, car le jeu réutilise les adresses d'items après un réassort.
+- La monnaie de la boutique n'est pas comptée dans les totaux de monnaie de l'instantané : ce n'est pas celle du joueur.
+- Il s'agit d'un contrat au niveau des données (aucun changement d'ABI, le SDK reste en v6). Un hôte plus ancien ne publie jamais l'identifiant, et son `GetName(10003)` renvoie `"Inventory_10003"`, ce qui indique à un plugin sur quel hôte il s'exécute.
 
 ### Mods d'items : deux API, deux portées
 

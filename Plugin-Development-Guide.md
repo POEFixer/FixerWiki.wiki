@@ -688,7 +688,7 @@ Or if you only want the item vector without the wrapping struct:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Common ids: `1` the backpack (`MainInventory1`, 12x5), `12` the flask belt, `13` the item on the cursor (`Cursor1`), `10002` the open guild stash tab (below). Own stash tabs appear as further ids while their panel is visible. Listings refresh only after `Scan`: read them a frame or two (≥ 60 ms) later, and expect plugin scans to be skipped while the host's crafting automation runs (it raises `ctx()->Game.IsHostAutomationActive()`, §6).
+Common ids: `1` the backpack (`MainInventory1`, 12x5), `12` the flask belt, `13` the item on the cursor (`Cursor1`), `10002` the open guild stash tab (below), `10003` the open tab of an NPC shop (below; by id only, never in `GetAll()`). Own stash tabs appear as further ids while their panel is visible. Listings refresh only after `Scan`: read them a frame or two (≥ 60 ms) later, and expect plugin scans to be skipped while the host's crafting automation runs (it raises `ctx()->Game.IsHostAutomationActive()`, §6).
 
 ### Guild stash — the reserved id `10002`
 
@@ -708,6 +708,40 @@ Contract details:
 - Grid geometry, per-item screen rects (including guild special tabs like Currency/Waystone) and all per-item helpers work exactly as for personal tabs.
 - Guild currency is deliberately **excluded** from the snapshot's currency totals — it is not the player's.
 - This is a data-level contract (no ABI change, SDK stays v6): on hosts that predate the guild publisher the id simply never appears. Prefer `PluginSDK::IsGuildStashInventoryId(id)` / the `"GuildStash"` name prefix over hardcoding the number.
+
+### NPC shop — the reserved id `10003` (desktop 392+)
+
+The open tab of an NPC shop, the game's **"Buy or Sell"** window (a town vendor, a gambler, a player merchant's shop), is published as its own synthesized inventory under the reserved id `10003`, with `GetName()` returning `"NpcShop"`. The shop's stock is not in the game's player-inventory list, so this is the way to read it without hovering any item: every item comes with its `Address` and its rectangle on screen.
+
+```cpp
+constexpr int kNpcShopInventoryId = 10003;   // the SDK headers have no named constant for it yet
+
+// Ask again every few hundred ms while you need the shop, not every frame: a request
+// replaces another plugin's pending single-inventory scan.
+if (now - lastShopScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kNpcShopInventoryId);   // asynchronous: the reading arrives a frame or two later
+    lastShopScan = now;
+}
+PluginSDK::InventorySnapshot shop = ctx()->Inventory.ReadSnapshot(kNpcShopInventoryId);
+if (shop.Ready && shop.Value.Grid.Valid) {
+    for (const auto& item : shop.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: the item's rectangle on screen
+        // item.SlotX / SlotY / Width / Height: its cells in the tab's grid
+        // ctx()->Inventory.ReadItemMods(item.Address): its mods (cache them, see below)
+    }
+}
+```
+
+Contract details:
+
+- **By id only, on demand.** `Get(10003)`, `GetItems(10003)` and `ReadSnapshot(10003)` answer it; `GetAll()` never lists it (plugins that walk `GetAll()` take any grid that is not a player inventory for an open stash, and a Ctrl+click on a vendor's stock buys it). The host reads the shop on your `Scan(10003)`, on every full scan for 5 seconds after your last one (the host's own and other plugins'), and in that time on scans of other inventories too while `10003` is already published; once nobody has asked for 5 seconds the next full scan removes it. So keep calling `Scan(10003)` (every 250–1000 ms) while you draw.
+- **Only the open tab.** The game keeps every tab of the window in memory, and the host publishes the one on screen. Switching tabs republishes `10003` with the new tab's items.
+- **Closing the window.** Only a scan changes the reading. After the window closes, `Scan(10003)` or a full `Scan(-1)` removes `10003`; a scan of another inventory keeps the last reading for `Get` / `GetItems` with `Grid.Valid == false`, every `ScreenValid == false` and the inventory's own `Address` 0, and `ReadSnapshot(10003)` is then not `Ready`. Until some scan runs, the last reading stays exactly as it was, still `Grid.Valid`: that is why you keep scanning while you draw. While the window is open but shows no tab grid (a deal on screen, a tab switch caught mid-way), the last reading is kept the same way, off screen.
+- **Every item has its rectangle.** The shop grid is uniform, and the host does the grid math for you: `ScreenValid` is `true` on every item of a reading whose `Grid.Valid` is `true` (for other uniform grids it stays `false` and you use `Grid`, above).
+- **Mods.** `item.Address` works with every `ReadItem*` call and with `ReadItemMods`. A vendor's ordinary stock carries its mods; a gambler's stock carries none (the game does not know them before the purchase), so `ReadItemMods` returns empty lists there. Read an item's mods once rather than every frame, and keep them by `item.Address` together with `item.Path`, `SlotX` and `SlotY`; forget them when `10003` disappears or the area changes, because the game reuses item addresses after a restock.
+- The shop's currency is not counted in the snapshot's currency totals: it is not the player's.
+- This is a data-level contract (no ABI change, SDK stays v6). An older host never publishes the id, and its `GetName(10003)` returns `"Inventory_10003"`, which tells a plugin which host it runs on.
 
 ### Item mods: two APIs, two scopes
 

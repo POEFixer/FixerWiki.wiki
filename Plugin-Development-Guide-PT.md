@@ -688,7 +688,7 @@ Ou se você só quer o vetor de itens sem o struct envoltório:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Ids comuns: `1` a mochila (`MainInventory1`, 12x5), `12` o cinto de frascos, `13` o item no cursor (`Cursor1`), `10002` a aba aberta do stash da guilda (abaixo). As abas do stash próprio aparecem como ids adicionais enquanto o seu painel está visível. As listagens só são atualizadas depois de `Scan`: leia-as um ou dois frames (≥ 60 ms) depois e espere que as varreduras de plugins sejam puladas enquanto a automação de crafting do host estiver em execução (ela ativa `ctx()->Game.IsHostAutomationActive()`, §6).
+Ids comuns: `1` a mochila (`MainInventory1`, 12x5), `12` o cinto de frascos, `13` o item no cursor (`Cursor1`), `10002` a aba aberta do stash da guilda (abaixo), `10003` a aba aberta de uma loja de NPC (abaixo; só por id, nunca em `GetAll()`). As abas do stash próprio aparecem como ids adicionais enquanto o seu painel está visível. As listagens só são atualizadas depois de `Scan`: leia-as um ou dois frames (≥ 60 ms) depois e espere que as varreduras de plugins sejam puladas enquanto a automação de crafting do host estiver em execução (ela ativa `ctx()->Game.IsHostAutomationActive()`, §6).
 
 ### Stash da guilda — o id reservado `10002`
 
@@ -708,6 +708,40 @@ Detalhes do contrato:
 - A geometria da grade, os retângulos de tela por item (incluindo abas especiais da guilda, como as de moeda e de pedras do caminho) e todos os helpers por item funcionam exatamente como nas abas pessoais.
 - A moeda da guilda é deliberadamente **excluída** dos totais de moeda do snapshot — ela não é do jogador.
 - Este é um contrato em nível de dados (sem mudança de ABI, o SDK continua v6): em hosts anteriores ao publicador da guilda, o id simplesmente nunca aparece. Prefira `PluginSDK::IsGuildStashInventoryId(id)` / o prefixo de nome `"GuildStash"` a fixar o número no código.
+
+### Loja de NPC — o id reservado `10003` (desktop 392+)
+
+A aba aberta de uma loja de NPC, a janela **"Buy or Sell"** do jogo (um vendedor da cidade, um apostador, a loja de um mercador de jogador), é publicada como um inventário sintetizado próprio, sob o id reservado `10003`, com `GetName()` retornando `"NpcShop"`. O estoque da loja não está na lista de inventários do jogador do jogo, então esta é a forma de lê-lo sem passar o mouse sobre nenhum item: cada item vem com o seu `Address` e o seu retângulo na tela.
+
+```cpp
+constexpr int kNpcShopInventoryId = 10003;   // os headers do SDK ainda não têm uma constante nomeada para ele
+
+// Peça de novo a cada algumas centenas de ms enquanto precisar da loja, não a cada frame: uma solicitação
+// substitui a varredura pendente de um único inventário pedida por outro plugin.
+if (now - lastShopScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kNpcShopInventoryId);   // assíncrono: a leitura chega um ou dois frames depois
+    lastShopScan = now;
+}
+PluginSDK::InventorySnapshot shop = ctx()->Inventory.ReadSnapshot(kNpcShopInventoryId);
+if (shop.Ready && shop.Value.Grid.Valid) {
+    for (const auto& item : shop.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: o retângulo do item na tela
+        // item.SlotX / SlotY / Width / Height: as suas células na grade da aba
+        // ctx()->Inventory.ReadItemMods(item.Address): os seus mods (guarde-os em cache, veja abaixo)
+    }
+}
+```
+
+Detalhes do contrato:
+
+- **Só por id, sob demanda.** `Get(10003)`, `GetItems(10003)` e `ReadSnapshot(10003)` respondem por ele; `GetAll()` nunca o lista (plugins que percorrem `GetAll()` tomam qualquer grade que não seja um inventário do jogador por um stash aberto, e um Ctrl+clique no estoque de um vendedor o compra). O host lê a loja no seu `Scan(10003)`, em toda varredura completa durante 5 segundos depois do seu último (seja do próprio host, seja de outros plugins) e, nesse tempo, também nas varreduras de outros inventários enquanto o `10003` já estiver publicado; quando ninguém o pede há 5 segundos, a próxima varredura completa o remove. Por isso, continue chamando `Scan(10003)` (a cada 250–1000 ms) enquanto desenha.
+- **Só a aba aberta.** O jogo mantém todas as abas da janela na memória, e o host publica a que está na tela. Trocar de aba republica o `10003` com os itens da nova aba.
+- **Fechar a janela.** Só uma varredura muda a leitura. Depois que a janela fecha, `Scan(10003)` ou um `Scan(-1)` completo remove o `10003`; uma varredura de outro inventário mantém a última leitura para `Get` / `GetItems` com `Grid.Valid == false`, todo `ScreenValid == false` e o `Address` do próprio inventário em 0, e `ReadSnapshot(10003)` então não está `Ready`. Até que alguma varredura rode, a última leitura permanece exatamente como estava, ainda `Grid.Valid`: é por isso que você continua fazendo varreduras enquanto desenha. Enquanto a janela está aberta mas não mostra nenhuma grade de aba (uma negociação na tela, uma troca de aba pega no meio), a última leitura é mantida da mesma forma, fora da tela.
+- **Todo item tem o seu retângulo.** A grade da loja é uniforme, e o host faz a conta da grade por você: `ScreenValid` é `true` em todo item de uma leitura cujo `Grid.Valid` é `true` (em outras grades uniformes ele continua `false` e você usa `Grid`, acima).
+- **Mods.** `item.Address` funciona com todas as chamadas `ReadItem*` e com `ReadItemMods`. O estoque comum de um vendedor traz os seus mods; o estoque de um apostador não traz nenhum (o jogo não os conhece antes da compra), então `ReadItemMods` retorna listas vazias nesse caso. Leia os mods de um item uma vez em vez de a cada frame e guarde-os por `item.Address` junto com `item.Path`, `SlotX` e `SlotY`; descarte-os quando o `10003` desaparecer ou a área mudar, porque o jogo reutiliza endereços de itens depois de uma reposição do estoque.
+- A moeda da loja não entra nos totais de moeda do snapshot: ela não é do jogador.
+- Este é um contrato em nível de dados (sem mudança de ABI, o SDK continua v6). Um host mais antigo nunca publica o id, e o seu `GetName(10003)` retorna `"Inventory_10003"`, o que diz ao plugin em qual host ele está rodando.
 
 ### Mods de item: duas APIs, dois escopos
 
