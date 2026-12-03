@@ -69,6 +69,8 @@ The optional **Remote TLS agent** connects to the trade website through a separa
 
 Start with one narrow search. Add more after you have checked the first one.
 
+![Trade → Links with a search group and its searches](https://i.imgur.com/Rpub8NK.png)
+
 ### Live Search or Manual Buy
 
 - **Live Search** watches for newly listed items that match your search.
@@ -79,6 +81,8 @@ Both options can make purchases automatically once started. **Buy ALL Listed** c
 Stop a search with its stop button. Each group has its own start and stop buttons; see [Groups, order, export and import](#trade-groups). Stop live searches before using Manual Buy; let Manual Buy finish before starting live searches again.
 
 Open a search's settings to adjust its [currency filters](#currency-filters) and buying options. Open its logs to see that search's results, or use the clipboard button above the searches for the combined history.
+
+![Trade Logs with each purchase attempt and its result](https://i.imgur.com/pF9GILJ.png)
 
 <a name="currency-filters"></a>
 
@@ -91,6 +95,8 @@ A search's gear button opens **Search Configuration**. Its **Profit Filters** ho
 3. Tick **Apply** to use the row. The × button removes the row.
 
 While any row is ticked, the search buys only items priced in a ticked currency within that row's range. With no row ticked, it buys at any price. A search can have up to 8 currency rows.
+
+![Search Configuration window with Profit Filters](https://i.imgur.com/FVWuORs.png)
 
 <a name="trade-groups"></a>
 
@@ -120,6 +126,8 @@ Open the Auto-Stash settings in **Trade → Settings**.
 Deposit and refill can use different stashes. Each stash has its own tab list. These choices also work in Packages.
 
 The rightmost four inventory columns are reserved for new purchases. You can protect up to 40 cells on the left. The fullness percentage applies to the space left for purchases.
+
+![Trade → Settings with Auto-Stash, protected inventory cells and currency refill](https://i.imgur.com/GdIktzq.png)
 
 For trading through the game window, keep the chosen stash accessible in your hideout. If using the guild stash, place it there too. If a deposit stops, check the tab names, free space and access to that stash.
 
@@ -211,6 +219,8 @@ TradeNode keeps buying for you on our servers, for Path of Exile 2 and Path of E
 - Tells you about purchases, failed purchases, sign-in prompts, scheduled sign-ins that failed and stops in Discord, Telegram or a pop-up on the panel.
 - Signs the account back in by itself after a dropped session, when its password is saved.
 - Lets your saved accounts of a game take turns by themselves at the daily times you set ([Schedule](#tradenode-schedule)).
+
+![TradeNode Purchase statistics with totals and purchases by seller city](https://i.imgur.com/Ur6KgT3.png)
 
 Each game has its own subscription, and you can save up to 10 game accounts for each game ([subscriptions](#tradenode-subscriptions)). One subscription runs one game account at a time, of either game; with a subscription for each game, one POE2 and one POE1 account run at the same time.
 
@@ -424,7 +434,11 @@ These features are used with PoE 2 running. Enable only the information you want
 3. Adjust icon size, labels and colors.
 4. Use **Objects** to find an object or add a route to it.
 
+![Map overlay in game with routes, the walkable area and objects](https://i.imgur.com/fts7rV9.jpeg)
+
 You can show walkable paths and save object filters. Add a room target from the map when you want a route to a room rather than a single object.
+
+![Radar → Objects with path, point-of-interest and object filter settings](https://i.imgur.com/StyMbBp.png)
 
 Under **Azmeri Wisps**, choose the wisp markers you need. The Wildwood options can show remaining light, fuel wisps, light bombs and routes to the helpers. To move the light display, open the POEFixer menu and drag it. Its gear button can also lock it or take it out of the game ([Arrange information windows](#info-windows)).
 
@@ -438,9 +452,13 @@ Open **Radar → Grand Expedition**.
 - **Rewards** lists discovered rewards and their estimated value. Choose the current encounter or all discovered rewards.
 - A separate reward window is optional. Use it if you want the list beside the game instead of inside the menu.
 
+![Expedition planner in game with numbered explosives and the rune overlay](https://i.imgur.com/lpN8hA7.jpeg)
+
 The reward total uses one chosen or best available reward per monolith, not every possible choice added together. An unknown price is not a zero-value reward. Previously seen entries may remain listed when you move away.
 
 On normal maps, **Target radius on normal maps** controls how far the planner looks for targets. Increase it if your own targets are missing; reduce it if the route includes a nearby expedition. It does not change Grand Expeditions.
+
+![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
 **Waiting for expedition charge count** means the planner is waiting for game information. Wait until the encounter is ready before using the route.
 
@@ -451,6 +469,8 @@ On normal maps, **Target radius on normal maps** controls how far the planner lo
 
 Turn on **Atlas overlay**, then open the World atlas at the map device. The overlay also works inside a map while the Grand Mirror of Delirium chooses a map.
 
+![Atlas overlay on the World atlas](https://i.imgur.com/6yS0rVn.jpeg)
+
 On **Search**, type a map name, a content such as Breach, or a modifier; separate several with commas. Every match gets a line from the screen centre, and matches off the screen are pinned to its edge.
 
 - Choose **Route through maps** to see the path through the revealed atlas. The number beside the target shows how many maps you must complete before it becomes available.
@@ -458,11 +478,19 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 - **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`. It also finds a Player Hideout by its reward, for example `Divine Orb`; the reward is shown as a label above that hideout's card.
 - Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**.
 
+![Atlas overlay Search tab](https://i.imgur.com/mArESoU.png)
+
 On **Display**, the **Preview** shows your map cards as they look in game. Set **Overall size**, the card colours, **Hide completed maps** and **Hide maps you cannot enter yet**. **Fog of War view** shows the maps still in the fog within the screen, with their connections. **Availability lines** colour each connection by whether the map can be entered now.
+
+![Atlas overlay Display tab with the Preview of map cards](https://i.imgur.com/0ZhoXMe.png)
 
 On **Icons and biomes**, choose where content icons appear and which content types show; hover an icon on the atlas for its description. Biome borders colour each card by its map's biome.
 
+![Atlas overlay Icons and biomes tab](https://i.imgur.com/zfNvUlu.png)
+
 On **Highlights**, hover an Uncharted Waters ship to highlight the maps its charting opens. Hold **Ctrl**, or your **Pin key**, to keep the highlight while you move the mouse. While the Grand Mirror chooses a map, every valid target glows. The island-rumours table appears on hover; Ctrl+Alt moves it and pins it.
+
+![Uncharted Waters ship highlight pinned with Ctrl, with the island-rumours table](https://i.imgur.com/kFXvcf0.png)
 
 On **Map groups**, the cards of a group's maps take its colours. On the atlas, Ctrl + left click a map card to put the map in a group or a saved search. **Use as saved search** turns a group into a saved search.
 
@@ -475,11 +503,17 @@ If every card sits off its map icon by the same amount, shift the overlay on **A
 
 Turn on **Show health bars**. The **Preview** at the top draws every group exactly as it looks in game; click a sample bar to edit its group.
 
+![Health bars and buff icons over monsters in game](https://i.imgur.com/bsrMHeB.png)
+
 On **Appearance**, pick a group: **Normal**, **Magic**, **Rare**, **Unique**, **Minions**, **Party** or **You**. For each group choose the rows to show (**Life**, **Energy shield**, and **Mana** for your own character), the size, the **Segments**, the **Text** above the bar and the colours. **Only when damaged** keeps big packs readable: untouched monsters draw nothing. **Rarity frame** outlines the bar in the rarity colour while life stays red.
 
 Text formats: **Percent** (`72%`), **Short** (life plus energy shield, `8.30K`) and **Current / maximum** (`7500/10000`, each resource in its own colour). For your character, the maximum is the capacity after reservation, and values above it stay visible, such as `7500/5000`.
 
+![HealthBars Appearance tab with the Rare group selected](https://i.imgur.com/U3L0Jbd.png)
+
 On **Behaviour**, choose where bars appear (**In towns**, **In hideouts**), how they move (**Smooth movement**, **Damage trail**, **Fade in and out**), the overall **Bar scale** and **Text size**, and the **Culling Strike** mark. The mark is drawn on enemy bars only, at the game's 30 / 20 / 10 / 5 % unless you raise the numbers to match your build.
+
+![HealthBars Behaviour tab](https://i.imgur.com/jOpwQGh.png)
 
 On **Hidden monsters**, add part of a metadata path, or click a monster in the nearby list, to take that kind's bars off the screen. Your own bar is never hidden.
 
@@ -520,6 +554,8 @@ Controller output becomes active when AutoPot or Hotkeys is running with an enab
 
 Open **Hotkeys**, add a group, then add a hotkey and its actions. Choose whether it runs once, while held or as a toggle. Test a simple action before building a longer sequence.
 
+![Hotkeys tab with a hotkey group and System Hotkeys](https://i.imgur.com/xfeQR7o.png)
+
 Useful defaults:
 
 | Action | Key |
@@ -541,7 +577,9 @@ Keys can change in settings. Ctrl+Alt also has actions on Atlas screens, so use 
 2. Hover the item and press **Ctrl+Alt**.
 3. Choose the crafting currency and set a limit on its use.
 4. Add the modifiers you want, including their minimum values or tiers.
-5. Check the targets, then press **START CRAFT**. Press **Esc** to stop.
+5. Check the targets, then press **Start Crafting**. Press **Esc** to stop.
+
+![AutoCraft window in game with the crafting currency, its limit and target modifiers](https://i.imgur.com/yrUOjc8.png)
 
 The modifier search also accepts modifier text and affix names in your game's language; the list then shows the modifiers in that language, with the English text in the tooltip.
 
@@ -559,6 +597,8 @@ Save repeated setups as templates.
 Close the game before applying file changes. Open **Smoother**, select the game installation and choose the effects or patches you want to change.
 
 Click **Apply Selected Patches** and wait for the result. Use **Revert Changes** to restore the backup.
+
+![Smoother tab with the list of patches](https://i.imgur.com/SOmlD4a.png)
 
 Start with a small selection and check the result. Keep a backup when offered. After a game update, check compatibility before applying the changes again.
 
@@ -629,6 +669,8 @@ Farm Counter shows map and session loot, estimated value, kills, gold and XP.
 - Enable the compact XP display to see level, XP per hour and XP from the current map.
 - **Reset XP measurement** restarts the XP-per-hour measurement. It keeps current-map XP, loot and farming history.
 
+![Farm Counter settings tab](https://i.imgur.com/s2aMu84.png)
+
 Death penalties reduce net XP. Timers pause with the solo game's pause menu, and active farming time pauses after a stay in the hideout. Returning to the same map continues its run.
 
 Hiveblood and Atziri beacon counters are also available in the overlay settings.
@@ -674,6 +716,14 @@ Prices are estimates. Check the item and current trade listings before making an
 | Tablet Helper | Highlights Precursor Tablets in your inventory, stash, guild stash and merchant windows, coloured by type and filtered by bonuses, roll values and uses left |
 | Waystone Helper | Marks waystones in your inventory and stash with affix-count, map-stat and affix-group badges, coloured borders by your own rules, and a breakdown on hover |
 
+<table>
+<tr><td align="center" valign="top"><b>Buff Overlay</b><br><a href="https://i.imgur.com/Q5siU9Q.png"><img src="https://i.imgur.com/Q5siU9Q.png" alt="Buff Overlay plugin tab" width="420"></a></td><td align="center" valign="top"><b>Build Planner</b><br><a href="https://i.imgur.com/Plc3ib2.png"><img src="https://i.imgur.com/Plc3ib2.png" alt="Build Planner plugin tab" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Ground Effects</b><br><a href="https://i.imgur.com/vP7hqTA.png"><img src="https://i.imgur.com/vP7hqTA.png" alt="Ground Effects plugin tab" width="420"></a></td><td align="center" valign="top"><b>Pick My Loot</b><br><a href="https://i.imgur.com/v5AWXdG.png"><img src="https://i.imgur.com/v5AWXdG.png" alt="Pick My Loot plugin tab" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Ritual Helper</b><br><a href="https://i.imgur.com/R05Gdjw.png"><img src="https://i.imgur.com/R05Gdjw.png" alt="Ritual Helper plugin tab" width="420"></a></td><td align="center" valign="top"><b>Sekhema Helper</b><br><a href="https://i.imgur.com/mB121Wf.png"><img src="https://i.imgur.com/mB121Wf.png" alt="Sekhema Helper plugin tab" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Skill DPS</b><br><a href="https://i.imgur.com/yVfwf4y.png"><img src="https://i.imgur.com/yVfwf4y.png" alt="Skill DPS plugin tab" width="420"></a></td><td align="center" valign="top"><b>Tablet Helper</b><br><a href="https://i.imgur.com/xGzzM6t.png"><img src="https://i.imgur.com/xGzzM6t.png" alt="Tablet Helper plugin tab" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Waystone Helper</b><br><a href="https://i.imgur.com/e4FYdJc.png"><img src="https://i.imgur.com/e4FYdJc.png" alt="Waystone Helper plugin tab" width="420"></a></td><td></td></tr>
+</table>
+
 Plugins can change between versions. Each plugin's tab explains its own settings.
 
 <a name="settings"></a>
@@ -683,6 +733,8 @@ Plugins can change between versions. Each plugin's tab explains its own settings
 ## Settings, updates and notifications
 
 Use **Configuration → Settings** for language, theme and interface size. If several game instances are open, **Manual process selection** lets you choose the one POEFixer uses.
+
+![Configuration → Settings with language, appearance, performance and prices](https://i.imgur.com/y8VzOCZ.png)
 
 Some trade settings are locked while searches or purchases are active. Stop them before changing the account, league, scan method or trade connection.
 
@@ -727,11 +779,15 @@ Open **Visuals → MTX Changer** and turn on **Enable**; hover the **?** next to
 
 Open **Visuals → Effect Removal**. Under **Effects to hide**, tick the effects you do not want to see, then turn on **Enable**. **Current Skills** lists the skills of your character and its currently loaded creatures; **All Effects** lists every effect by category, with **Search** and sorting by the column headers. Both lists share one selection. **Select all** and **Deselect all** apply to the results shown with the current search and filters; **Clear selections** unticks everything. Effects are hidden on your screen only and game files are not changed; an effect that several skills share is hidden for every character. Your selection is kept while the option is off. The line under the switch shows the state, such as **Ready**, **Effect removal active**, **Waiting for game data** or **Unavailable for this game version**.
 
+![Visuals → Effect Removal with the list of effects](https://i.imgur.com/iMyacOf.png)
+
 <a name="game-graphics"></a>
 
 ### Reduce game graphics
 
 Open **Visuals → Game**. Under **Quality preset**, the slider offers six modes, from **Original** to **No image**, which hides the world and game interface; any mode other than **Original** turns on **Enable graphics reduction**. Under **World**, **Lighting and screen** and **Interface** you can also choose individually: hide the world or only its particles, trails, decals or terrain, freeze shadow updates, disable screen effects or SMAA anti-aliasing, or hide the game UI. Turn off **Enable graphics reduction** to see the original graphics; your choices are kept. POEFixer remains visible; **Restore original** turns the reduction off and clears this tab's choices. Windows settings are unaffected. FPS gains depend on your hardware and the scene.
+
+![Visuals → Game with the Quality preset and graphics options](https://i.imgur.com/5W5Juiq.png)
 
 <a name="game-text-editor"></a>
 
@@ -740,6 +796,8 @@ Open **Visuals → Game**. Under **Quality preset**, the slider offers six modes
 Open **Visuals → Text Editor**, between **Game** and **Others**, and turn on **Enable text edits**. Choose a category such as **All Text**, **Modifiers**, **Items**, **Skills**, **Interface**, **Quests & Dialogue** or **World**, then find a text with **Search game text**, or use **Add exact text** to enter it exactly as the game shows it. Select it and set **Text color**, **Bold**, **Italic**, **Underline**, **Size adjustment**, **Font** or **Outline color**, or type new wording in **Replace text**; keep number placeholders such as `{0}` where the original has them. **Preview** shows the content and color; the game's font, size and layout may differ. Press **Apply** to use your changes; **Revert draft** drops changes you have not applied yet.
 
 An edit applies everywhere the same text appears. **Your edits** lists what you changed: **Reset this text** removes one edit and **Reset all** removes them all. The text list follows the game language, and an edit you made in one game language also applies to the same text in another; an edit with no counterpart there is paused. Changes affect only what you see; game files are not changed.
+
+![Visuals → Text Editor with the game text search](https://i.imgur.com/3UeiBXQ.png)
 
 <a name="game-others"></a>
 
@@ -820,6 +878,8 @@ Open **Configuration → Notifications**.
 
 Choose which desktop alerts you want. If remote notifications are available with your license, connect Discord or Telegram using the buttons in that section. Send a test notification, then enable the events you care about.
 
+![Configuration → Notifications with desktop alerts, Discord, Telegram and events](https://i.imgur.com/H4RFiGK.png)
+
 <a name="help"></a>
 
 ## Troubleshooting
@@ -849,6 +909,8 @@ Choose which desktop alerts you want. If remote notifications are available with
 ### Ask for help
 
 For a purchase problem, open **Trade Logs** and find the affected item. For an application problem, open **System Logs** and look for the message around the time it happened.
+
+![Trade Logs entry opened to show the purchase cycle stages and item modifiers](https://i.imgur.com/7BAxg09.png)
 
 Send support:
 

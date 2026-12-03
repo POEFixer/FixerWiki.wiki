@@ -69,6 +69,8 @@ L’option **Agent TLS distant** se connecte au site par un agent configuré sé
 
 Commencez par une recherche précise. Ajoutez-en d’autres après avoir vérifié la première.
 
+![Échange → Liens avec un groupe de recherches et ses recherches](https://i.imgur.com/Rpub8NK.png)
+
 ### Live Search ou Manual Buy
 
 - **Live Search** surveille les nouvelles annonces correspondant à votre recherche.
@@ -79,6 +81,8 @@ Les deux options peuvent acheter automatiquement une fois lancées. **Acheter TO
 Arrêtez une recherche avec son bouton d’arrêt. Chaque groupe a ses boutons de démarrage et d’arrêt ; voir [Groupes, ordre, export et import](#trade-groups). Arrêtez les recherches en direct avant Manual Buy ; laissez Manual Buy se terminer avant de les relancer.
 
 Ouvrez les réglages d’une recherche pour modifier ses [filtres de monnaies](#currency-filters) et ses options d’achat. Ses journaux montrent ses résultats ; le bouton de presse-papiers au-dessus des recherches ouvre l’historique regroupé.
+
+![Journaux d'échange avec chaque tentative d’achat et son résultat](https://i.imgur.com/pF9GILJ.png)
 
 <a name="currency-filters"></a>
 
@@ -91,6 +95,8 @@ Le bouton en forme d’engrenage d’une recherche ouvre **Config Recherche**. S
 3. Cochez **Appliquer** pour utiliser la ligne. Le bouton × supprime la ligne.
 
 Tant qu’une ligne est cochée, la recherche n’achète que les objets dont le prix est dans une devise cochée et dans les limites de cette ligne. Sans ligne cochée, elle achète à n’importe quel prix. Une recherche peut avoir jusqu’à 8 lignes de devises.
+
+![Fenêtre Config Recherche avec les Filtres de Profit](https://i.imgur.com/FVWuORs.png)
 
 <a name="trade-groups"></a>
 
@@ -120,6 +126,8 @@ Ouvrez les réglages Auto-Stash dans **Échange → Paramètres**.
 Le dépôt et le réapprovisionnement peuvent utiliser des réserves différentes. Chacune possède sa liste d’onglets. Ces choix fonctionnent aussi dans Packages.
 
 Les quatre colonnes de droite de l’inventaire sont réservées aux nouveaux achats. Vous pouvez protéger jusqu’à 40 cases à gauche. Le pourcentage de remplissage s’applique à l’espace restant pour les achats.
+
+![Échange → Paramètres avec Auto-Stash, les cases d’inventaire protégées et le réapprovisionnement en monnaies](https://i.imgur.com/GdIktzq.png)
 
 Pour le commerce par la fenêtre du jeu, gardez la réserve choisie accessible dans votre repaire. Si vous utilisez celle de guilde, placez-la aussi dans le repaire. Si le dépôt s’arrête, vérifiez les noms des onglets, la place libre et l’accès à la réserve.
 
@@ -211,6 +219,8 @@ TradeNode continue d’acheter pour vous sur nos serveurs, pour Path of Exile 2 
 - Vous prévient des achats, des achats échoués, des connexions qui attendent votre réponse, des connexions planifiées qui ont échoué et des arrêts, dans Discord, Telegram ou par une fenêtre pop-up sur le panneau.
 - Reconnecte le compte tout seul après une coupure de session, si son mot de passe est enregistré.
 - Fait se relayer d’eux-mêmes vos comptes enregistrés d’un même jeu, aux heures que vous fixez chaque jour ([planning](#tradenode-schedule)).
+
+![Purchase statistics de TradeNode avec les totaux et les achats par ville du vendeur](https://i.imgur.com/Ur6KgT3.png)
 
 Chaque jeu a son propre abonnement, et vous pouvez enregistrer jusqu’à 10 comptes de jeu pour chaque jeu ([abonnements](#tradenode-subscriptions)). Un abonnement fait tourner un seul compte de jeu à la fois, de l’un ou l’autre jeu ; avec un abonnement pour chaque jeu, un compte POE2 et un compte POE1 tournent en même temps.
 
@@ -424,7 +434,11 @@ Ces fonctions s’utilisent avec PoE 2 ouvert. Activez seulement les information
 3. Réglez la taille des icônes, les libellés et les couleurs.
 4. Utilisez **Objets** pour trouver un objet ou ajouter un itinéraire vers lui.
 
+![Superposition de la carte en jeu avec les itinéraires, la zone praticable et les objets](https://i.imgur.com/fts7rV9.jpeg)
+
 Vous pouvez afficher les chemins praticables et enregistrer des filtres d’objets. Ajoutez une salle comme destination depuis la carte si vous voulez un itinéraire vers une salle plutôt que vers un seul objet.
+
+![Radar → Objets avec les réglages de recherche de chemin, des points d’intérêt et des filtres d’objets](https://i.imgur.com/StyMbBp.png)
 
 Dans **Feux follets d'Azmeri**, choisissez les marqueurs de feux follets souhaités. Les options du Wildwood peuvent afficher la lumière restante, les feux follets qui la rechargent, les bombes lumineuses et les chemins vers ces aides. Pour déplacer la jauge de lumière, ouvrez le menu POEFixer et faites-la glisser. La roue dentée de la jauge permet aussi de la verrouiller ou de la sortir du jeu ([Organiser les fenêtres d’information](#info-windows)).
 
@@ -438,9 +452,13 @@ Ouvrez **Radar → Grand Expedition**.
 - **Récompenses** liste les récompenses découvertes et leur valeur estimée. Choisissez la rencontre actuelle ou toutes les récompenses découvertes.
 - Une fenêtre de récompenses séparée est facultative. Utilisez-la pour garder la liste à côté du jeu plutôt que dans le menu.
 
+![Planificateur d’Expedition en jeu avec les explosifs numérotés et l’affichage des runes](https://i.imgur.com/lpN8hA7.jpeg)
+
 Le total compte une récompense choisie ou la meilleure disponible par monolithe, sans additionner toutes les possibilités. Un prix inconnu n’est pas une récompense sans valeur. Les entrées déjà vues peuvent rester affichées lorsque vous vous éloignez.
 
 Sur les cartes normales, **Rayon des cibles sur les cartes normales** définit la distance à laquelle le planificateur cherche des cibles. Augmentez-la si vos cibles manquent ; réduisez-la si le chemin inclut une expédition voisine. Cela ne modifie pas les Grand Expeditions.
+
+![Radar → Grand Expedition → Paramètres du planificateur](https://i.imgur.com/QV1C1lX.png)
 
 **En attente du nombre de charges de l'expédition** signifie que le planificateur attend des informations du jeu. Attendez que la rencontre soit prête avant d’utiliser l’itinéraire.
 
@@ -451,6 +469,8 @@ Sur les cartes normales, **Rayon des cibles sur les cartes normales** définit l
 
 Activez **Superposition de l'Atlas**, puis ouvrez l’atlas du monde à l’appareil cartographique. La superposition fonctionne aussi dans une carte pendant que le Grand Miroir du Délire choisit une carte.
 
+![Superposition de l'Atlas sur l’atlas du monde](https://i.imgur.com/6yS0rVn.jpeg)
+
 Dans l’onglet **Recherche**, saisissez un nom de carte, un contenu comme Breach ou un modificateur ; séparez-en plusieurs par des virgules. Chaque résultat reçoit une ligne depuis le centre de l’écran, et les résultats hors écran sont épinglés à son bord.
 
 - Choisissez **Itinéraire via les cartes** pour voir le chemin à travers l’atlas révélé. Le nombre à côté de la destination indique combien de cartes terminer avant qu’elle devienne accessible.
@@ -458,11 +478,19 @@ Dans l’onglet **Recherche**, saisissez un nom de carte, un contenu comme Breac
 - **Rechercher aussi dans les propriétés de carte** trouve les contenus et les modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Elle trouve aussi un Repaire de joueur par sa récompense, par exemple `Divine Orb` ; la récompense s'affiche dans un petit libellé au-dessus de l'étiquette de ce repaire.
 - Gardez les recherches fréquentes dans **Recherches sauvegardées** et activez ou désactivez chacune. Chacune s’affiche dans sa propre couleur et peut avoir des **Réglages d'affichage propres**.
 
+![Superposition de l'Atlas, onglet Recherche](https://i.imgur.com/mArESoU.png)
+
 Dans l’onglet **Affichage**, l’**Aperçu** montre vos étiquettes de carte telles qu’elles apparaissent en jeu. Réglez **Taille générale**, les couleurs des étiquettes, **Masquer les cartes terminées** et **Masquer les cartes encore inaccessibles**. **Vue du brouillard de guerre** affiche les cartes encore dans le brouillard à l’intérieur de l’écran, avec leurs connexions. **Lignes de disponibilité** colore chaque connexion selon que la carte est accessible maintenant ou non.
+
+![Superposition de l'Atlas, onglet Affichage avec l’Aperçu des étiquettes de carte](https://i.imgur.com/0ZhoXMe.png)
 
 Dans l’onglet **Icônes et biomes**, choisissez où apparaissent les icônes de contenu et quels types de contenu s’affichent ; survolez une icône sur l’atlas pour voir sa description. Les bordures de biome colorent chaque étiquette selon le biome de sa carte.
 
+![Superposition de l'Atlas, onglet Icônes et biomes](https://i.imgur.com/zfNvUlu.png)
+
 Dans l’onglet **Surbrillances**, survolez un navire d’Uncharted Waters pour mettre en surbrillance les cartes que sa cartographie ouvre. Maintenez **Ctrl**, ou votre **Touche d'épinglage**, pour garder la surbrillance en déplaçant la souris. Pendant que le Grand Miroir choisit une carte, chaque cible valide brille. Le tableau des rumeurs des îles apparaît au survol ; Ctrl+Alt le déplace et l’épingle.
+
+![Surbrillance d’un navire d’Uncharted Waters épinglée avec Ctrl, avec le tableau des rumeurs des îles](https://i.imgur.com/kFXvcf0.png)
 
 Dans l’onglet **Groupes de cartes**, les étiquettes des cartes d’un groupe prennent ses couleurs. Sur l’atlas, faites Ctrl + clic gauche sur l’étiquette d’une carte pour placer la carte dans un groupe ou une recherche sauvegardée. **Utiliser comme recherche sauvegardée** transforme un groupe en recherche sauvegardée.
 
@@ -475,11 +503,17 @@ Si chaque étiquette est décalée de son icône de carte de la même distance, 
 
 Activez **Afficher les barres de vie**. L’**Aperçu** en haut dessine chaque groupe exactement comme en jeu ; cliquez sur une barre d’exemple pour modifier son groupe.
 
+![Barres de vie et icônes de buffs au-dessus des monstres en jeu](https://i.imgur.com/bsrMHeB.png)
+
 Dans l’onglet **Apparence**, choisissez un groupe : **Normaux**, **Magiques**, **Rares**, **Uniques**, **Sbires**, **Groupe** ou **Vous**. Pour chaque groupe, choisissez les lignes à afficher (**Vie**, **Bouclier d'énergie** et **Mana** pour votre propre personnage), la taille, les **Segments**, le **Texte** au-dessus de la barre et les couleurs. **Uniquement si blessé** garde les grands packs lisibles : les monstres intacts n’affichent rien. **Cadre de rareté** entoure la barre de la couleur de rareté, tandis que la vie reste rouge.
 
 Formats de texte : **Pourcentage** (`72%`), **Court** (vie plus bouclier d’énergie, `8.30K`) et **Actuel / maximum** (`7500/10000`, chaque ressource dans sa propre couleur). Pour votre personnage, le maximum est la capacité après réservation, et les valeurs supérieures restent visibles, par exemple `7500/5000`.
 
+![HealthBars, onglet Apparence avec le groupe Rares sélectionné](https://i.imgur.com/U3L0Jbd.png)
+
 Dans l’onglet **Comportement**, choisissez où les barres apparaissent (**En ville**, **Au refuge**), comment elles bougent (**Mouvement fluide**, **Traînée de dégâts**, **Apparition en fondu**), l’**Échelle des barres** globale et la **Taille du texte**, ainsi que la marque **Abattage (Culling Strike)**. La marque n’apparaît que sur les barres ennemies, aux seuils du jeu de 30 / 20 / 10 / 5 %, sauf si vous augmentez les valeurs pour votre build.
+
+![HealthBars, onglet Comportement](https://i.imgur.com/jOpwQGh.png)
 
 Dans l’onglet **Monstres masqués**, ajoutez une partie d’un chemin de métadonnées, ou cliquez sur un monstre dans la liste des monstres proches, pour retirer de l’écran les barres de ce type. Votre propre barre n’est jamais masquée.
 
@@ -520,6 +554,8 @@ La saisie manette devient active lorsque AutoPot ou Hotkeys fonctionne avec une 
 
 Ouvrez **Raccourcis**, ajoutez un groupe, puis un raccourci avec ses actions. Choisissez une exécution unique, pendant le maintien de la touche ou par bascule. Testez une action simple avant de créer une séquence plus longue.
 
+![Onglet Raccourcis avec un groupe de raccourcis et les Raccourcis système](https://i.imgur.com/xfeQR7o.png)
+
 Réglages par défaut utiles :
 
 | Action | Touche |
@@ -541,7 +577,9 @@ Les touches peuvent être modifiées dans les réglages. Ctrl+Alt sert aussi sur
 2. Survolez l’objet et appuyez sur **Ctrl+Alt**.
 3. Choisissez la monnaie de fabrication et fixez une limite de consommation.
 4. Ajoutez les modificateurs souhaités, avec leurs valeurs minimales ou leurs paliers.
-5. Vérifiez les cibles, puis cliquez sur **DÉMARRER LA FABRICATION**. Appuyez sur **Esc** pour arrêter.
+5. Vérifiez les cibles, puis cliquez sur **Lancer la fabrication**. Appuyez sur **Esc** pour arrêter.
+
+![Fenêtre AutoCraft en jeu avec la monnaie de fabrication, sa limite et les modificateurs cibles](https://i.imgur.com/yrUOjc8.png)
 
 La recherche de modificateurs accepte aussi le texte des modificateurs et les noms d’affixes dans la langue de votre jeu ; la liste affiche alors les modificateurs dans cette langue, avec le texte anglais dans l’infobulle.
 
@@ -559,6 +597,8 @@ Enregistrez vos configurations récurrentes en modèles.
 Fermez le jeu avant de modifier ses fichiers. Ouvrez **Smoother**, sélectionnez l’installation du jeu et les effets ou correctifs à modifier.
 
 Cliquez sur **Appliquer les patchs sélectionnés** et attendez le résultat. Utilisez **Annuler les changements** pour restaurer la sauvegarde.
+
+![Onglet Smoother avec la liste des patchs](https://i.imgur.com/SOmlD4a.png)
 
 Commencez par une petite sélection et vérifiez le résultat. Conservez une sauvegarde lorsqu’elle est proposée. Après une mise à jour du jeu, vérifiez la compatibilité avant de réappliquer les changements.
 
@@ -629,6 +669,8 @@ Farm Counter affiche le butin par carte et par session, la valeur estimée, les 
 - Activez l’affichage compact d’XP pour voir le niveau, l’XP par heure et celle de la carte actuelle.
 - **Reset XP measurement** recommence la mesure d’XP par heure. L’XP de la carte actuelle, le butin et l’historique de farm sont conservés.
 
+![Onglet des réglages de Farm Counter](https://i.imgur.com/s2aMu84.png)
+
 Les pénalités de mort réduisent l’XP nette. Les chronomètres s’arrêtent avec le menu de pause en solo, et le temps actif de farm se met en pause après un séjour au repaire. Revenir dans la même carte reprend son parcours.
 
 Les compteurs de Hiveblood et de balises d’Atziri sont aussi disponibles dans les réglages d’affichage.
@@ -674,6 +716,14 @@ Les prix sont des estimations. Vérifiez l’objet et les annonces actuelles ava
 | Tablet Helper | Met en évidence les tablettes de Précurseur dans l’inventaire, la réserve, la réserve de guilde et les fenêtres de marchand, colorées par type et filtrées par bonus, valeurs et utilisations restantes |
 | Waystone Helper | Marque les pierres de passage de l’inventaire et de la réserve avec des badges de nombre d’affixes, de statistiques de carte et de groupes d’affixes, des bordures colorées selon vos règles et un détail au survol |
 
+<table>
+<tr><td align="center" valign="top"><b>Buff Overlay</b><br><a href="https://i.imgur.com/Q5siU9Q.png"><img src="https://i.imgur.com/Q5siU9Q.png" alt="Onglet du plugin Buff Overlay" width="420"></a></td><td align="center" valign="top"><b>Build Planner</b><br><a href="https://i.imgur.com/Plc3ib2.png"><img src="https://i.imgur.com/Plc3ib2.png" alt="Onglet du plugin Build Planner" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Ground Effects</b><br><a href="https://i.imgur.com/vP7hqTA.png"><img src="https://i.imgur.com/vP7hqTA.png" alt="Onglet du plugin Ground Effects" width="420"></a></td><td align="center" valign="top"><b>Pick My Loot</b><br><a href="https://i.imgur.com/v5AWXdG.png"><img src="https://i.imgur.com/v5AWXdG.png" alt="Onglet du plugin Pick My Loot" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Ritual Helper</b><br><a href="https://i.imgur.com/R05Gdjw.png"><img src="https://i.imgur.com/R05Gdjw.png" alt="Onglet du plugin Ritual Helper" width="420"></a></td><td align="center" valign="top"><b>Sekhema Helper</b><br><a href="https://i.imgur.com/mB121Wf.png"><img src="https://i.imgur.com/mB121Wf.png" alt="Onglet du plugin Sekhema Helper" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Skill DPS</b><br><a href="https://i.imgur.com/yVfwf4y.png"><img src="https://i.imgur.com/yVfwf4y.png" alt="Onglet du plugin Skill DPS" width="420"></a></td><td align="center" valign="top"><b>Tablet Helper</b><br><a href="https://i.imgur.com/xGzzM6t.png"><img src="https://i.imgur.com/xGzzM6t.png" alt="Onglet du plugin Tablet Helper" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Waystone Helper</b><br><a href="https://i.imgur.com/e4FYdJc.png"><img src="https://i.imgur.com/e4FYdJc.png" alt="Onglet du plugin Waystone Helper" width="420"></a></td><td></td></tr>
+</table>
+
 Les plugins peuvent changer d’une version à l’autre. L’onglet de chaque plugin explique ses propres réglages.
 
 <a name="settings"></a>
@@ -683,6 +733,8 @@ Les plugins peuvent changer d’une version à l’autre. L’onglet de chaque p
 ## Réglages, mises à jour et notifications
 
 Utilisez **Paramètres → Paramètres** pour la langue, le thème et la taille de l’interface. Si plusieurs instances du jeu sont ouvertes, **Sélection manuelle du processus** permet de choisir celle utilisée par POEFixer.
+
+![Paramètres → Paramètres avec la langue, l’apparence, les performances et les prix](https://i.imgur.com/y8VzOCZ.png)
 
 Certains réglages de commerce sont verrouillés pendant des recherches ou des achats actifs. Arrêtez-les avant de changer le compte, la ligue, la méthode de scan ou la connexion de commerce.
 
@@ -727,11 +779,15 @@ Ouvrez **Affichage → MTX Changer** et activez **Activer** ; survolez le **?** 
 
 Ouvrez **Affichage → Masquer les effets**. Sous **Effets à masquer**, cochez les effets que vous ne voulez pas voir, puis activez **Activer**. **Compétences actuelles** liste les compétences de votre personnage et de ses créatures actuellement chargées ; **Tous les effets** liste chaque effet par catégorie, avec **Rechercher** et un tri par les en-têtes de colonne. Les deux listes partagent une seule sélection. **Tout sélectionner** et **Tout désélectionner** s’appliquent aux résultats affichés avec la recherche et les filtres actuels ; **Effacer la sélection** décoche tout. Les effets ne sont masqués que sur votre écran et les fichiers du jeu ne sont pas modifiés ; un effet partagé par plusieurs compétences est masqué pour tous les personnages. Votre sélection est conservée tant que l’option est désactivée. La ligne sous l’interrupteur indique l’état, par exemple **Prêt**, **Masquage des effets actif**, **En attente des données du jeu** ou **Indisponible pour cette version du jeu**.
 
+![Affichage → Masquer les effets avec la liste des effets](https://i.imgur.com/iMyacOf.png)
+
 <a name="game-graphics"></a>
 
 ### Réduire les graphismes du jeu
 
 Ouvrez **Affichage → Jeu**. Sous **Préréglage de qualité**, le curseur propose six modes, de **Original** à **Sans image**, qui masque le monde et l'interface du jeu ; tout mode autre que **Original** active **Activer la réduction graphique**. Sous **Monde**, **Éclairage et écran** et **Interface**, vous pouvez aussi choisir séparément : masquer le monde ou seulement les particules, traînées, décalcomanies ou le terrain, figer les ombres, désactiver les effets d'écran ou l’anticrénelage SMAA, ou masquer l'interface du jeu. Désactivez **Activer la réduction graphique** pour retrouver les graphismes d’origine ; vos choix sont conservés. POEFixer reste visible ; **Rétablir l'original** désactive la réduction et efface les choix de cet onglet. Les paramètres Windows restent inchangés. Le gain de FPS dépend du matériel et de la scène.
+
+![Affichage → Jeu avec le Préréglage de qualité et les options graphiques](https://i.imgur.com/5W5Juiq.png)
 
 <a name="game-text-editor"></a>
 
@@ -740,6 +796,8 @@ Ouvrez **Affichage → Jeu**. Sous **Préréglage de qualité**, le curseur prop
 Ouvrez **Affichage → Éditeur de texte**, entre **Jeu** et **Autres**, et activez **Activer les modifications**. Choisissez une catégorie comme **Tous les textes**, **Modificateurs**, **Objets**, **Compétences**, **Interface**, **Quêtes et dialogues** ou **Monde**, puis trouvez un texte avec **Rechercher un texte du jeu**, ou utilisez **Ajouter un texte exact** pour le saisir exactement comme le jeu l’affiche. Sélectionnez-le et réglez **Couleur du texte**, **Gras**, **Italique**, **Souligné**, **Ajustement de taille**, **Police** ou **Couleur du contour**, ou saisissez une nouvelle formulation dans **Remplacer le texte** ; conservez les marqueurs numériques tels que `{0}` là où l’original en contient. **Aperçu** montre le contenu et la couleur ; la police, la taille et la mise en page du jeu peuvent différer. Appuyez sur **Appliquer** pour utiliser vos modifications ; **Annuler le brouillon** abandonne les modifications que vous n’avez pas encore appliquées.
 
 Une modification s’applique partout où le même texte apparaît. **Vos modifications** liste ce que vous avez changé : **Réinitialiser ce texte** supprime une modification et **Tout réinitialiser** les supprime toutes. La liste de textes suit la langue du jeu, et une modification faite dans une langue du jeu s’applique aussi au même texte dans une autre langue ; une modification sans équivalent dans cette langue est suspendue. Les changements n’affectent que ce que vous voyez ; les fichiers du jeu ne sont pas modifiés.
+
+![Affichage → Éditeur de texte avec la recherche de texte du jeu](https://i.imgur.com/3UeiBXQ.png)
 
 <a name="game-others"></a>
 
@@ -820,6 +878,8 @@ Ouvrez **Paramètres → Notifications**.
 
 Choisissez vos alertes sur le bureau. Si votre licence permet les notifications à distance, connectez Discord ou Telegram avec les boutons de cette rubrique. Envoyez une notification de test, puis activez les événements souhaités.
 
+![Paramètres → Notifications avec les alertes sur le bureau, Discord, Telegram et les événements](https://i.imgur.com/H4RFiGK.png)
+
 <a name="help"></a>
 
 ## Dépannage
@@ -849,6 +909,8 @@ Choisissez vos alertes sur le bureau. Si votre licence permet les notifications 
 ### Demander de l’aide
 
 Pour un problème d’achat, ouvrez **Journaux d'échange** et trouvez l’objet concerné. Pour un problème lié à l’application, ouvrez **Journaux Système** et cherchez le message à l’heure de l’incident.
+
+![Entrée dépliée des Journaux d'échange, avec les étapes du cycle d’achat et les modificateurs de l’objet](https://i.imgur.com/7BAxg09.png)
 
 Envoyez à l’assistance :
 

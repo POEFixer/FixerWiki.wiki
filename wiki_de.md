@@ -69,6 +69,8 @@ Der optionale **Remote-TLS-Agent** verbindet sich über einen separat eingericht
 
 Beginne mit einer eng eingegrenzten Suche. Füge weitere hinzu, nachdem du die erste überprüft hast.
 
+![Handel → Links mit einer Suchgruppe und ihren Suchen](https://i.imgur.com/Rpub8NK.png)
+
 ### Live Search oder Manual Buy
 
 - **Live Search** überwacht neu eingestellte Angebote, die deiner Suche entsprechen.
@@ -79,6 +81,8 @@ Beide Optionen können nach dem Start automatisch kaufen. **ALLE Gelisteten kauf
 Mit der Stopptaste hältst du eine Suche an. Jede Gruppe hat eigene Start- und Stopptasten; siehe [Gruppen, Reihenfolge, Export und Import](#trade-groups). Stoppe Live-Suchen vor Manual Buy und lasse Manual Buy abschließen, bevor du wieder Live-Suchen startest.
 
 Öffne die Einstellungen einer Suche, um [Währungsfilter](#currency-filters) und Kaufoptionen anzupassen. Ihre Protokolle zeigen die Ergebnisse dieser Suche; die Zwischenablage-Schaltfläche oberhalb der Suchen öffnet den gemeinsamen Verlauf.
+
+![Handelsprotokolle mit jedem Kaufversuch und seinem Ergebnis](https://i.imgur.com/pF9GILJ.png)
 
 <a name="currency-filters"></a>
 
@@ -91,6 +95,8 @@ Die Zahnrad-Schaltfläche einer Suche öffnet **Suchkonfiguration**. Unter **Gew
 3. Hake **Anwenden** an, damit die Zeile gilt. Die Schaltfläche × entfernt die Zeile.
 
 Solange eine Zeile angehakt ist, kauft die Suche nur Gegenstände mit einem Preis in einer angehakten Währung innerhalb des Bereichs dieser Zeile. Ist keine Zeile angehakt, kauft sie zu jedem Preis. Eine Suche hat bis zu 8 Währungszeilen.
+
+![Fenster Suchkonfiguration mit dem Bereich Gewinnfilter](https://i.imgur.com/FVWuORs.png)
 
 <a name="trade-groups"></a>
 
@@ -120,6 +126,8 @@ Solange eine Zeile angehakt ist, kauft die Suche nur Gegenstände mit einem Prei
 Einlagern und Auffüllen können verschiedene Truhen verwenden. Jede Truhe hat eine eigene Fächerliste. Diese Auswahlmöglichkeiten funktionieren auch in Packages.
 
 Die vier rechten Inventarspalten sind für neue Käufe reserviert. Links kannst du bis zu 40 Felder schützen. Der Füllstand bezieht sich auf den verbleibenden Platz für Käufe.
+
+![Handel → Einstellungen mit Auto-Stash, geschützten Inventarfeldern und dem Auffüllen von Währung](https://i.imgur.com/GdIktzq.png)
 
 Beim Handel über das Spielfenster muss die gewählte Truhe in deinem Versteck erreichbar sein. Stelle bei Nutzung der Gildentruhe auch diese dort auf. Wenn das Einlagern stoppt, prüfe Fachnamen, freien Platz und den Zugang zur Truhe.
 
@@ -211,6 +219,8 @@ TradeNode kauft auf unseren Servern für dich ein, für Path of Exile 2 und Path
 - Benachrichtigt dich über Käufe, fehlgeschlagene Käufe, Anmeldeabfragen, fehlgeschlagene geplante Anmeldungen und Stopps per Discord, Telegram oder als Pop-up im Panel.
 - Meldet das Konto nach einer abgebrochenen Sitzung von selbst wieder an, wenn sein Passwort gespeichert ist.
 - Lässt deine gespeicherten Konten eines Spiels zu den täglichen Zeiten, die du festlegst, von selbst abwechseln ([Zeitplan](#tradenode-schedule)).
+
+![Purchase statistics in TradeNode mit Gesamtzahlen und Käufen nach Stadt des Verkäufers](https://i.imgur.com/Ur6KgT3.png)
 
 Jedes Spiel hat sein eigenes Abonnement, und für jedes Spiel kannst du bis zu 10 Spielkonten speichern ([Abonnements](#tradenode-subscriptions)). Ein Abonnement betreibt jeweils ein Spielkonto, aus einem der beiden Spiele; mit einem Abonnement für jedes Spiel laufen ein POE2- und ein POE1-Konto gleichzeitig.
 
@@ -424,7 +434,11 @@ Diese Funktionen benötigen ein laufendes PoE 2. Aktiviere nur die Informationen
 3. Passe Symbolgrößen, Beschriftungen und Farben an.
 4. Verwende **Objekte**, um ein Objekt zu finden oder eine Route dorthin hinzuzufügen.
 
+![Karten-Overlay im Spiel mit Routen, begehbarer Fläche und Objekten](https://i.imgur.com/fts7rV9.jpeg)
+
 Du kannst begehbare Wege anzeigen und Objektfilter speichern. Füge auf der Karte ein Raumziel hinzu, wenn du zu einem Raum statt zu einem einzelnen Objekt geführt werden möchtest.
+
+![Radar → Objekte mit Einstellungen für Wegfindung, interessante Orte und Objektfilter](https://i.imgur.com/StyMbBp.png)
 
 Wähle unter **Azmeri-Irrlichter** die gewünschten Irrlichtmarkierungen. Die Wildwood-Optionen können verbleibendes Licht, lichtauffüllende Irrlichter, Lichtbomben und Wege zu diesen Hilfen anzeigen. Öffne das POEFixer-Menü und ziehe die Lichtanzeige, um sie zu verschieben. Über ihr Zahnrad kannst du sie auch fixieren oder aus dem Spiel nehmen ([Informationsfenster anordnen](#info-windows)).
 
@@ -438,9 +452,13 @@ Wähle unter **Azmeri-Irrlichter** die gewünschten Irrlichtmarkierungen. Die Wi
 - **Belohnungen** listet entdeckte Belohnungen und ihren geschätzten Wert auf. Wähle die aktuelle Begegnung oder alle entdeckten Belohnungen.
 - Ein eigenes Belohnungsfenster ist optional. Nutze es, wenn du die Liste neben dem Spiel statt im Menü sehen möchtest.
 
+![Expedition-Planer im Spiel mit nummerierten Sprengladungen und Runen-Overlay](https://i.imgur.com/lpN8hA7.jpeg)
+
 Der Gesamtwert zählt pro Monolith eine gewählte oder die beste verfügbare Belohnung, nicht alle möglichen Alternativen zusammen. Ein unbekannter Preis bedeutet nicht, dass eine Belohnung wertlos ist. Früher gesehene Einträge können beim Entfernen weiterhin aufgelistet bleiben.
 
 Auf normalen Karten bestimmt **Zielradius auf normalen Karten**, wie weit der Planer nach Zielen sucht. Erhöhe den Wert, wenn eigene Ziele fehlen; verringere ihn, wenn die Route eine benachbarte Expedition einbezieht. Grand Expeditions werden dadurch nicht verändert.
+
+![Radar → Grand Expedition → Planereinstellungen](https://i.imgur.com/QV1C1lX.png)
 
 **Warte auf die Sprengladungsanzahl der Expedition** bedeutet, dass der Planer auf Spieldaten wartet. Nutze die Route erst, wenn die Begegnung bereit ist.
 
@@ -451,6 +469,8 @@ Auf normalen Karten bestimmt **Zielradius auf normalen Karten**, wie weit der Pl
 
 Aktiviere **Atlas-Overlay** und öffne dann den Weltatlas an der Kartenvorrichtung. Das Overlay funktioniert auch innerhalb einer Karte, während der Große Spiegel des Deliriums eine Karte auswählt.
 
+![Atlas-Overlay auf dem Weltatlas](https://i.imgur.com/6yS0rVn.jpeg)
+
 Gib unter **Suche** einen Kartennamen, einen Inhalt wie Breach oder einen Modifikator ein; trenne mehrere durch Kommas. Jeder Treffer erhält eine Linie von der Bildschirmmitte, und Treffer außerhalb des Bildschirms werden an dessen Rand angeheftet.
 
 - Wähle **Route durch Karten**, um den Weg durch den aufgedeckten Atlas zu sehen. Die Zahl neben dem Ziel gibt an, wie viele Karten du abschließen musst, bevor es verfügbar wird.
@@ -458,11 +478,19 @@ Gib unter **Suche** einen Kartennamen, einen Inhalt wie Breach oder einen Modifi
 - **Auch in Karteneigenschaften suchen** findet Inhalte und Modifikatoren, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`. Die Option findet außerdem ein Spielerversteck über dessen Belohnung, zum Beispiel `Divine Orb`; die Belohnung steht als Beschriftung über der Kachel dieses Verstecks.
 - Lege häufige Suchen unter **Gespeicherte Suchen** ab und schalte jede einzeln ein oder aus. Jede zeichnet in ihrer eigenen Farbe und kann **Eigene Anzeigeeinstellungen** haben.
 
+![Atlas-Overlay, Tab Suche](https://i.imgur.com/mArESoU.png)
+
 Unter **Anzeige** zeigt die **Vorschau** deine Kartenkacheln so, wie sie im Spiel aussehen. Lege **Gesamtgröße**, die Kachelfarben, **Abgeschlossene Karten ausblenden** und **Noch nicht betretbare Karten ausblenden** fest. **Nebel-des-Krieges-Ansicht** zeigt die Karten, die innerhalb des Bildschirms noch im Nebel liegen, mit ihren Verbindungen. **Verfügbarkeitslinien** färben jede Verbindung danach, ob die Karte jetzt betreten werden kann.
+
+![Atlas-Overlay, Tab Anzeige mit der Vorschau der Kartenkacheln](https://i.imgur.com/0ZhoXMe.png)
 
 Wähle unter **Icons und Biome**, wo Inhalts-Icons erscheinen und welche Inhaltstypen angezeigt werden; fahre mit der Maus über ein Icon im Atlas, um seine Beschreibung zu sehen. Biomrahmen färben jede Kachel nach dem Biom ihrer Karte.
 
+![Atlas-Overlay, Tab Icons und Biome](https://i.imgur.com/zfNvUlu.png)
+
 Fahre unter **Hervorhebungen** mit der Maus über ein Uncharted-Waters-Schiff, um die Karten hervorzuheben, die seine Kartierung öffnet. Halte **Ctrl** oder deine **Anheft-Taste**, um die Hervorhebung beim Bewegen der Maus beizubehalten. Während der Große Spiegel eine Karte auswählt, leuchtet jedes gültige Ziel. Die Tabelle mit Inselgerüchten erscheint beim Überfahren; Ctrl+Alt verschiebt sie und heftet sie an.
+
+![Mit Ctrl angeheftete Hervorhebung eines Uncharted-Waters-Schiffs mit der Tabelle der Inselgerüchte](https://i.imgur.com/kFXvcf0.png)
 
 Unter **Kartengruppen** übernehmen die Kacheln der Karten einer Gruppe deren Farben. Mache im Atlas Ctrl + Linksklick auf eine Kartenkachel, um die Karte einer Gruppe oder einer gespeicherten Suche hinzuzufügen. **Als gespeicherte Suche verwenden** macht aus einer Gruppe eine gespeicherte Suche.
 
@@ -475,11 +503,17 @@ Wenn jede Kachel um denselben Betrag neben ihrem Karten-Icon sitzt, verschiebe d
 
 Aktiviere **Lebensbalken anzeigen**. Die **Vorschau** oben zeigt jede Gruppe genau so, wie sie im Spiel aussieht; klicke auf einen Beispielbalken, um seine Gruppe zu bearbeiten.
 
+![Lebensbalken und Buff-Symbole über Monstern im Spiel](https://i.imgur.com/bsrMHeB.png)
+
 Wähle unter **Aussehen** eine Gruppe: **Normal**, **Magisch**, **Selten**, **Einzigartig**, **Diener**, **Gruppe** oder **Du**. Lege für jede Gruppe die angezeigten Zeilen fest (**Leben**, **Energieschild** und **Mana** für deinen eigenen Charakter), dazu die Größe, die **Segmente**, den **Text** über dem Balken und die Farben. **Nur bei Schaden** hält große Monsterpacks lesbar: Unberührte Monster zeigen nichts an. **Seltenheitsrahmen** umrandet den Balken in der Seltenheitsfarbe, während das Leben rot bleibt.
 
 Textformate: **Prozent** (`72%`), **Kurz** (Leben plus Energieschild, `8.30K`) und **Aktuell / Maximum** (`7500/10000`, jede Ressource in ihrer eigenen Farbe). Für deinen Charakter ist das Maximum die Kapazität nach Reservierung, und Werte darüber bleiben sichtbar, etwa `7500/5000`.
 
+![HealthBars, Tab Aussehen mit ausgewählter Gruppe Selten](https://i.imgur.com/U3L0Jbd.png)
+
 Wähle unter **Verhalten**, wo Balken erscheinen (**In Städten**, **In Verstecken**), wie sie sich bewegen (**Flüssige Bewegung**, **Schadensspur**, **Ein- und ausblenden**), die gesamte **Balkenskalierung** und **Textgröße** sowie die Markierung für **Gnadenschlag (Culling Strike)**. Die Markierung erscheint nur auf Gegnerbalken, bei den Spielschwellen 30 / 20 / 10 / 5 %, außer du erhöhst die Zahlen passend zu deinem Build.
+
+![HealthBars, Tab Verhalten](https://i.imgur.com/jOpwQGh.png)
 
 Füge unter **Ausgeblendete Monster** einen Teil eines Metadatenpfads hinzu oder klicke auf ein Monster in der Liste naher Monster, um die Balken dieser Art vom Bildschirm zu entfernen. Dein eigener Balken wird nie ausgeblendet.
 
@@ -520,6 +554,8 @@ Die Controller-Eingabe wird aktiv, wenn AutoPot oder Hotkeys mit einer aktiviert
 
 Öffne **Schnelltasten**, füge eine Gruppe und danach eine Tastenkombination mit ihren Aktionen hinzu. Wähle, ob sie einmalig, beim Gedrückthalten oder als Umschalter ausgeführt wird. Teste eine einfache Aktion, bevor du längere Abläufe erstellst.
 
+![Tab Schnelltasten mit einer Gruppe von Tastenkombinationen und dem Bereich System-Hotkeys](https://i.imgur.com/xfeQR7o.png)
+
 Nützliche Standardbelegungen:
 
 | Aktion | Taste |
@@ -541,7 +577,9 @@ Tasten können in den Einstellungen geändert werden. Ctrl+Alt hat auch auf Atla
 2. Fahre über den Gegenstand und drücke **Ctrl+Alt**.
 3. Wähle die Herstellungswährung und begrenze ihren Verbrauch.
 4. Füge die gewünschten Modifikatoren mit Mindestwerten oder Stufen hinzu.
-5. Prüfe die Ziele und klicke auf **CRAFT STARTEN**. Mit **Esc** stoppst du.
+5. Prüfe die Ziele und klicke auf **Crafting starten**. Mit **Esc** stoppst du.
+
+![AutoCraft-Fenster im Spiel mit der Herstellungswährung, ihrem Limit und den Zielmodifikatoren](https://i.imgur.com/yrUOjc8.png)
 
 Die Modifikatorsuche akzeptiert auch Modifikatortexte und Affixnamen in der Sprache deines Spiels; die Liste zeigt die Modifikatoren dann in dieser Sprache, mit dem englischen Text im Tooltip.
 
@@ -559,6 +597,8 @@ Speichere wiederkehrende Einstellungen als Vorlagen.
 Schließe das Spiel, bevor du Dateien änderst. Öffne **Smoother**, wähle die Spielinstallation und die Effekte oder Patches, die du ändern möchtest.
 
 Klicke auf **Ausgewählte Patches anwenden** und warte auf das Ergebnis. Mit **Änderungen rückgängig machen** stellst du die Sicherung wieder her.
+
+![Tab Smoother mit der Liste der Patches](https://i.imgur.com/SOmlD4a.png)
 
 Beginne mit einer kleinen Auswahl und prüfe das Ergebnis. Behalte eine Sicherung, wenn sie angeboten wird. Prüfe nach einem Spielupdate die Kompatibilität, bevor du Änderungen erneut anwendest.
 
@@ -629,6 +669,8 @@ Farm Counter zeigt Karten- und Sitzungsbeute, geschätzten Wert, getötete Gegne
 - Aktiviere die kompakte EP-Anzeige für Stufe, EP pro Stunde und EP der aktuellen Karte.
 - **Reset XP measurement** startet die EP-pro-Stunde-Messung neu. EP der aktuellen Karte, Beute und Farmverlauf bleiben erhalten.
 
+![Tab mit den Einstellungen von Farm Counter](https://i.imgur.com/s2aMu84.png)
+
 Todesstrafen verringern die Netto-EP. Zeitmesser pausieren mit dem Pausenmenü im Solospiel; die aktive Farmzeit pausiert nach einem Aufenthalt im Versteck. Bei Rückkehr in dieselbe Karte wird die Runde fortgesetzt.
 
 Zähler für Hiveblood und Atziri-Leuchtfeuer sind ebenfalls in den Overlay-Einstellungen verfügbar.
@@ -674,6 +716,14 @@ Preise sind Schätzungen. Prüfe den Gegenstand und aktuelle Handelsangebote vor
 | Tablet Helper | Hebt Vorläufer-Tafeln in Inventar, Truhe, Gildentruhe und Händlerfenstern hervor, gefärbt nach Typ und gefiltert nach Boni, Rollwerten und verbleibenden Nutzungen |
 | Waystone Helper | Markiert Wegsteine in Inventar und Truhe mit Abzeichen für Affixanzahl, Kartenwerte und Affixgruppen, farbigen Rahmen nach eigenen Regeln und einer Aufschlüsselung beim Darüberfahren |
 
+<table>
+<tr><td align="center" valign="top"><b>Buff Overlay</b><br><a href="https://i.imgur.com/Q5siU9Q.png"><img src="https://i.imgur.com/Q5siU9Q.png" alt="Plugin-Tab Buff Overlay" width="420"></a></td><td align="center" valign="top"><b>Build Planner</b><br><a href="https://i.imgur.com/Plc3ib2.png"><img src="https://i.imgur.com/Plc3ib2.png" alt="Plugin-Tab Build Planner" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Ground Effects</b><br><a href="https://i.imgur.com/vP7hqTA.png"><img src="https://i.imgur.com/vP7hqTA.png" alt="Plugin-Tab Ground Effects" width="420"></a></td><td align="center" valign="top"><b>Pick My Loot</b><br><a href="https://i.imgur.com/v5AWXdG.png"><img src="https://i.imgur.com/v5AWXdG.png" alt="Plugin-Tab Pick My Loot" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Ritual Helper</b><br><a href="https://i.imgur.com/R05Gdjw.png"><img src="https://i.imgur.com/R05Gdjw.png" alt="Plugin-Tab Ritual Helper" width="420"></a></td><td align="center" valign="top"><b>Sekhema Helper</b><br><a href="https://i.imgur.com/mB121Wf.png"><img src="https://i.imgur.com/mB121Wf.png" alt="Plugin-Tab Sekhema Helper" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Skill DPS</b><br><a href="https://i.imgur.com/yVfwf4y.png"><img src="https://i.imgur.com/yVfwf4y.png" alt="Plugin-Tab Skill DPS" width="420"></a></td><td align="center" valign="top"><b>Tablet Helper</b><br><a href="https://i.imgur.com/xGzzM6t.png"><img src="https://i.imgur.com/xGzzM6t.png" alt="Plugin-Tab Tablet Helper" width="420"></a></td></tr>
+<tr><td align="center" valign="top"><b>Waystone Helper</b><br><a href="https://i.imgur.com/e4FYdJc.png"><img src="https://i.imgur.com/e4FYdJc.png" alt="Plugin-Tab Waystone Helper" width="420"></a></td><td></td></tr>
+</table>
+
 Plugins können sich von Version zu Version ändern. Der Tab jedes Plugins erklärt seine eigenen Einstellungen.
 
 <a name="settings"></a>
@@ -683,6 +733,8 @@ Plugins können sich von Version zu Version ändern. Der Tab jedes Plugins erkl�
 ## Einstellungen, Updates und Benachrichtigungen
 
 Unter **Konfiguration → Einstellungen** stellst du Sprache, Design und Oberflächengröße ein. Bei mehreren geöffneten Spielinstanzen kannst du mit **Manuelle Prozessauswahl** die von POEFixer verwendete auswählen.
+
+![Konfiguration → Einstellungen mit Sprache, Darstellung, Leistung und Preisen](https://i.imgur.com/y8VzOCZ.png)
 
 Einige Handelseinstellungen sind während aktiver Suchen oder Käufe gesperrt. Stoppe diese, bevor du Konto, Liga, Scanmethode oder Handelsverbindung änderst.
 
@@ -727,11 +779,15 @@ Bis seine Daten eintreffen, zeigt eine Funktion **Warten auf Spieldaten**. Schl�
 
 Öffne **Darstellung → Effekte ausblenden**. Hake unter **Auszublendende Effekte** die Effekte an, die du nicht sehen möchtest, und schalte dann **Aktivieren** ein. **Aktuelle Fertigkeiten** listet die Fertigkeiten deines Charakters und seiner aktuell geladenen Kreaturen; **Alle Effekte** listet jeden Effekt nach Kategorie, mit **Suchen** und Sortierung über die Spaltenköpfe. Beide Listen teilen sich eine Auswahl. **Alle auswählen** und **Alle abwählen** gelten für die Ergebnisse, die mit der aktuellen Suche und den Filtern angezeigt werden; **Auswahl aufheben** entfernt jeden Haken. Effekte werden nur auf deinem Bildschirm ausgeblendet, Spieldateien werden nicht verändert; ein Effekt, den mehrere Fertigkeiten teilen, wird für jeden Charakter ausgeblendet. Deine Auswahl bleibt erhalten, solange die Option ausgeschaltet ist. Die Zeile unter dem Schalter zeigt den Zustand, etwa **Bereit**, **Effekte werden ausgeblendet**, **Warten auf Spieldaten** oder **Für diese Spielversion nicht verfügbar**.
 
+![Darstellung → Effekte ausblenden mit der Liste der Effekte](https://i.imgur.com/iMyacOf.png)
+
 <a name="game-graphics"></a>
 
 ### Spielgrafik reduzieren
 
 Öffne **Darstellung → Spiel**. Unter **Qualitätsvorgabe** bietet der Regler sechs Modi von **Original** bis **Ohne Bild**, das Welt und Spieloberfläche ausblendet; jeder Modus außer **Original** schaltet **Grafikreduzierung aktivieren** ein. Unter **Spielwelt**, **Licht und Bildschirm** und **Oberfläche** wählst du außerdem einzeln: die Spielwelt oder nur Partikel, Spuren, Dekals oder Gelände ausblenden, Schattenaktualisierungen einfrieren, Bildschirmeffekte oder SMAA-Kantenglättung abschalten oder die Spieloberfläche ausblenden. Schalte **Grafikreduzierung aktivieren** aus, um die Originalgrafik zu sehen; deine Auswahl bleibt erhalten. POEFixer bleibt sichtbar; **Original wiederherstellen** schaltet die Reduzierung aus und setzt die Auswahl dieses Reiters zurück. Windows-Einstellungen bleiben unverändert. Der FPS-Gewinn hängt von Hardware und Szene ab.
+
+![Darstellung → Spiel mit Qualitätsvorgabe und Grafikoptionen](https://i.imgur.com/5W5Juiq.png)
 
 <a name="game-text-editor"></a>
 
@@ -740,6 +796,8 @@ Bis seine Daten eintreffen, zeigt eine Funktion **Warten auf Spieldaten**. Schl�
 Öffne **Darstellung → Texteditor**, zwischen **Spiel** und **Sonstiges**, und schalte **Textänderungen aktivieren** ein. Wähle eine Kategorie wie **Alle Texte**, **Modifikatoren**, **Gegenstände**, **Fertigkeiten**, **Oberfläche**, **Quests & Dialoge** oder **Welt**, suche dann einen Text mit **Spieltext suchen** oder gib mit **Exakten Text hinzufügen** einen Text genau so ein, wie das Spiel ihn zeigt. Wähle ihn aus und lege **Textfarbe**, **Fett**, **Kursiv**, **Unterstrichen**, **Größenänderung**, **Schriftart** oder **Konturfarbe** fest oder gib unter **Text ersetzen** eine neue Formulierung ein; behalte Zahlenplatzhalter wie `{0}` dort bei, wo das Original sie hat. **Vorschau** zeigt Inhalt und Farbe; Schriftart, Größe und Layout des Spiels können abweichen. Drücke **Anwenden**, um deine Änderungen zu übernehmen; **Entwurf verwerfen** verwirft Änderungen, die du noch nicht angewendet hast.
 
 Eine Änderung gilt überall, wo derselbe Text erscheint. **Deine Änderungen** listet auf, was du geändert hast: **Diesen Text zurücksetzen** entfernt eine Änderung, **Alles zurücksetzen** entfernt alle. Die Textliste folgt der Spielsprache, und eine Änderung, die du in einer Spielsprache gemacht hast, gilt auch für denselben Text in einer anderen; eine Änderung ohne Entsprechung dort ist pausiert. Änderungen betreffen nur, was du siehst; Spieldateien werden nicht verändert.
+
+![Darstellung → Texteditor mit der Spieltextsuche](https://i.imgur.com/3UeiBXQ.png)
 
 <a name="game-others"></a>
 
@@ -820,6 +878,8 @@ Preise werden automatisch aktualisiert. Zeigt der Status zwischengespeicherte od
 
 Wähle die gewünschten Desktopmeldungen. Sind Fernbenachrichtigungen in deiner Lizenz enthalten, verbinde Discord oder Telegram über die Schaltflächen dort. Sende eine Testbenachrichtigung und aktiviere anschließend die gewünschten Ereignisse.
 
+![Konfiguration → Benachrichtigungen mit Desktopmeldungen, Discord, Telegram und Ereignissen](https://i.imgur.com/H4RFiGK.png)
+
 <a name="help"></a>
 
 ## Fehlerbehebung
@@ -849,6 +909,8 @@ Wähle die gewünschten Desktopmeldungen. Sind Fernbenachrichtigungen in deiner 
 ### Hilfe anfordern
 
 Öffne bei einem Kaufproblem **Handelsprotokolle** und suche den betroffenen Gegenstand. Öffne bei einem Problem mit der Anwendung **Systemprotokolle** und suche die Meldung zum betreffenden Zeitpunkt.
+
+![Handelsprotokolle: aufgeklappter Eintrag mit den Phasen des Kaufzyklus und den Modifikatoren des Gegenstands](https://i.imgur.com/7BAxg09.png)
 
 Sende dem Support:
 
