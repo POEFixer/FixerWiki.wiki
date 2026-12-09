@@ -688,7 +688,9 @@ Or if you only want the item vector without the wrapping struct:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Common ids: `1` the backpack (`MainInventory1`, 12x5), `12` the flask belt, `13` the item on the cursor (`Cursor1`), `10002` the open guild stash tab (below), `10003` the open tab of an NPC shop (below; by id only, never in `GetAll()`). Own stash tabs appear as further ids while their panel is visible. Listings refresh only after `Scan`: read them a frame or two (≥ 60 ms) later, and expect plugin scans to be skipped while the host's crafting automation runs (it raises `ctx()->Game.IsHostAutomationActive()`, §6).
+Common ids: `1` the backpack (`MainInventory1`, 12x5), `12` the flask belt, `13` the item on the cursor (`Cursor1`), `10001` the open Ritual shop (the "Favours" window, `"RitualShop"`), `10002` the open guild stash tab (below), `10003` the open tab of an NPC shop (below; by id only, never in `GetAll()`), `10100` to `10163` the tabs of the player's own merchant shop (below; by id only, never in `GetAll()`). Own stash tabs appear as further ids while their panel is visible. Listings refresh only after `Scan`: read them a frame or two (≥ 60 ms) later, and expect plugin scans to be skipped while the host's crafting automation runs (it raises `ctx()->Game.IsHostAutomationActive()`, §6).
+
+`PluginAbi.h` names the reserved ids: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`), and `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) with `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Use the names rather than the numbers.
 
 ### Guild stash — the reserved id `10002`
 
@@ -714,7 +716,7 @@ Contract details:
 The open tab of an NPC shop, the game's **"Buy or Sell"** window (a town vendor, a gambler, a player merchant's shop), is published as its own synthesized inventory under the reserved id `10003`, with `GetName()` returning `"NpcShop"`. The shop's stock is not in the game's player-inventory list, so this is the way to read it without hovering any item: every item comes with its `Address` and its rectangle on screen.
 
 ```cpp
-constexpr int kNpcShopInventoryId = 10003;   // the SDK headers have no named constant for it yet
+constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
 // Ask again every few hundred ms while you need the shop, not every frame: a request
 // replaces another plugin's pending single-inventory scan.
@@ -742,6 +744,131 @@ Contract details:
 - **Mods.** `item.Address` works with every `ReadItem*` call and with `ReadItemMods`. A vendor's ordinary stock carries its mods; a gambler's stock carries none (the game does not know them before the purchase), so `ReadItemMods` returns empty lists there. Read an item's mods once rather than every frame, and keep them by `item.Address` together with `item.Path`, `SlotX` and `SlotY`; forget them when `10003` disappears or the area changes, because the game reuses item addresses after a restock.
 - The shop's currency is not counted in the snapshot's currency totals: it is not the player's.
 - This is a data-level contract (no ABI change, SDK stays v6). An older host never publishes the id, and its `GetName(10003)` returns `"Inventory_10003"`, which tells a plugin which host it runs on.
+
+### Merchant tabs — the reserved ids `10100+` (desktop 395+)
+
+The tabs of the player's own merchant shop, the **"Manage Shop"** window of Ange, the merchant in the player's hideout, are published as synthesized inventories under the reserved ids `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k` (`10100 + k`, k from 0 to `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT - 1` = 63), every one with `GetName()` returning `"MerchantTab"`. A loaded tab stays readable after the window closes, so a plugin can show the player's listings, with their prices and locks (`ReadItemListing`, below), without hovering any item.
+
+```cpp
+// Ask every 250-1000 ms while you show the tabs, not every frame.
+if (now - lastMerchantScan >= std::chrono::milliseconds(500)) {
+    ctx()->Inventory.ScanMerchantTabs();   // asynchronous: the readings arrive a frame or two later
+    lastMerchantScan = now;
+}
+for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
+    const int id = PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k;   // k is not the tab's number on screen
+    PluginSDK::InventorySnapshot tab = ctx()->Inventory.ReadSnapshot(id);
+    if (!tab.Ready) continue;                      // not loaded, or not asked for in the last 5 s
+    if (tab.ScanStamp == lastStamp[k]) continue;   // nothing new since you last read this tab
+    lastStamp[k] = tab.ScanStamp;
+    for (const auto& item : tab.Value.Items) {
+        // Read now, with this scan's address: the game replaces a listed item's entity
+        // whenever its listing changes.
+        PluginSDK::ItemListing listing = ctx()->Inventory.ReadItemListing(item.Address);
+        // Keep the result by (id, item.SlotX, item.SlotY, item.Path), never by item.Address.
+        // item.ScreenValid: item.ScreenX / ScreenY / ScreenW / ScreenH while this tab is on screen
+    }
+}
+```
+
+Contract details:
+
+- **By id only, on demand.** `Scan(id)`, `Get`, `GetItems` and `ReadSnapshot` take the merchant ids; `GetAll()` never lists them. A Ctrl+click on a listed item takes it out of the shop, so never treat a merchant tab as a stash. `PluginSDK::IsMerchantTabInventoryId(id)` tells the range.
+- **Only in your own hideout, only tabs the player has shown.** The game loads a tab's items when the player first shows that tab in the Manage Shop window after entering the hideout; until then the tab is absent, not empty. Ask the player to open Manage Shop and click each tab once. Leaving the hideout drops every tab, and after coming back each one has to be shown again. A loaded tab stays readable with the window closed.
+- **The number k is not the tab's number on screen**, and the ids say nothing about the order of the tabs there. Probe the whole range, as above.
+- **Keep asking.** A tab is published only while a plugin has asked for merchant tabs in the last 5 seconds, and every publication reads the tab again: the game can replace a listed item's entity even while the window is closed. A reading older than 5 seconds is absent to `Get`, `GetItems` and `ReadSnapshot`, also when no scan runs any more. So keep asking every 250–1000 ms while you show them.
+- **Several tabs: `ScanMerchantTabs()`.** `ScanMerchantTabs()` is the only way to keep several tabs published: it asks for the first id, which tells the host that a plugin wants the merchant tabs, and then for a full scan, which reads every loaded tab. A `Scan(id)` of one merchant id reads only that tab, and the other tabs drop out within 5 seconds; use it only in a plugin that shows a single tab it has already seen `Ready`. Two `Scan(id)` requests in the same frame replace each other (the host keeps one pending request), so `Scan(10100); Scan(10101);` reads only `10101`. Do not probe the 64 ids with `Scan(id)`, one per frame, to find the loaded tabs: the requests replace each other before the host serves them, and every scan walks the game's whole UI tree.
+- **Item addresses change.** The game replaces a listed item's entity whenever it updates the listing (the item listed, its short grace over, its lock over). Key what you keep by tab id + `SlotX` / `SlotY` + `Path`, never by `Address`, and pass `ReadItemListing`, `ReadItemGrantedSkills` and the other `ReadItem*` calls only an `Address` from a scan of the last second.
+- **Rectangles only on screen.** `Grid.Valid` and every item's `ScreenValid` with `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH` are set only while that tab's grid is on screen. The cells of this grid need not be square: use the item's own rectangle, not `Grid.CellSize`.
+- Currency listed in the shop is not counted in the snapshot's currency totals.
+- This is a data-level contract for the ids (no ABI change, SDK stays v6). An older host never publishes them, and its `GetName(10100)` returns `"Inventory_10100"`. Hosts before these ids listed the loaded tabs in `GetAll()` under negative ids: do not rely on those.
+
+### Reading a listing (`ReadItemListing`) (desktop 395+)
+
+`ReadItemListing(item)` reads one item's listing from the game: the note on it, the price in that note and the item's lock state. Each call reads the game anew (nothing is cached), from any thread. `item` is an inventory item's `Address` from a scan of the last second, or a WorldItem on the ground.
+
+```cpp
+PluginSDK::ItemListing l = ctx()->Inventory.ReadItemListing(item.Address);
+if (!l.Supported) {
+    // An older host: the call is not there.
+} else if (l.Status == 1) {
+    if (l.HasPrice) {
+        // "~b/o 75 divine": l.PriceKind == PSDK_LISTING_PRICE_BO, l.Amount == 75.0, l.Currency == "divine"
+    }
+    if (l.Locked) {
+        // The game shows the padlock. l.LockUntilUnix estimates when it goes away.
+    }
+} else if (l.Status == -2) {
+    // The host cannot read game memory now: ask again later.
+}
+```
+
+| `ItemListing` field | Meaning |
+|---|---|
+| `Supported` | `false` on a host older than this call (`HasItemListing()` tells it up front) |
+| `Status` | `1` read (an item without a note too); `-1` unreadable (no item at the address any more, or a value the host does not trust); `-2` the host cannot read game memory now (no game, or no game data for this game version yet): ask again later. The other fields are filled only with `1` |
+| `HasNote` / `Note` | The item carries a note; `Note` is the whole note, UTF-8 |
+| `PriceKind` | The note's leading word, compared case-insensitively: `PSDK_LISTING_PRICE_BO` (`~b/o`), `PSDK_LISTING_PRICE_PRICE` (`~price`), `PSDK_LISTING_PRICE_ABO` (`~a/b/o`), `PSDK_LISTING_PRICE_EABO` (`=a/b/o`), `PSDK_LISTING_PRICE_SKIP` (`~skip`, never a price), `PSDK_LISTING_PRICE_NONE` (no note, or another word) |
+| `HasPrice` / `Amount` / `Currency` | The note holds a price: `Amount` is greater than 0 and not always whole (`5.5`, `1/2` = 0.5); `Currency` is the currency code as the note writes it (below) |
+| `Locked` / `LockUntilUnix` | The game shows the padlock on the item; `LockUntilUnix` is when the lock ends, in unix seconds (0 = none), an estimate (below) |
+| `EditGrace` | The game marks the listing as being in its short grace after a price change, before the lock begins |
+| `Secured` | The game marks the listing as secured by a buyer |
+| `CannotRemove` | The game marks the listing as one the seller cannot take out now |
+
+- **The lock end is an estimate.** `Locked` mirrors the game's padlock. The game's server lifts the lock with an update, sometimes earlier than `LockUntilUnix`; `Locked` with an end already in the past means that update has not arrived yet. Read the listing again after the next scan rather than counting down to the second.
+- **`EditGrace`, `Secured` and `CannotRemove`** mirror marks the game keeps on the listing. Show them as the game's hints: whether the game lets the player reprice or remove an item is decided by the game.
+- **Currency codes.** `Currency` is the code as the note writes it, for example `"divine"`: match strings, there is no numeric currency id. A note typed by hand may name any word of 1 to 31 ASCII characters, so treat a code you do not know as unknown. The codes of the game's own price list at the time of writing, in its order:
+
+| Code | Currency |
+|---|---|
+| `exalted` | Exalted Orb |
+| `greater-exalted-orb` | Greater Exalted Orb |
+| `perfect-exalted-orb` | Perfect Exalted Orb |
+| `divine` | Divine Orb |
+| `chaos` | Chaos Orb |
+| `greater-chaos-orb` | Greater Chaos Orb |
+| `perfect-chaos-orb` | Perfect Chaos Orb |
+| `alch` | Orb of Alchemy |
+| `annul` | Orb of Annulment |
+| `regal` | Regal Orb |
+| `greater-regal-orb` | Greater Regal Orb |
+| `perfect-regal-orb` | Perfect Regal Orb |
+| `transmute` | Orb of Transmutation |
+| `greater-orb-of-transmutation` | Greater Orb of Transmutation |
+| `perfect-orb-of-transmutation` | Perfect Orb of Transmutation |
+| `aug` | Orb of Augmentation |
+| `greater-orb-of-augmentation` | Greater Orb of Augmentation |
+| `perfect-orb-of-augmentation` | Perfect Orb of Augmentation |
+| `chance` | Orb of Chance |
+| `vaal` | Vaal Orb |
+| `artificers` | Artificer's Orb |
+| `fracturing-orb` | Fracturing Orb |
+| `mirror` | Mirror of Kalandra |
+| `wisdom` | Scroll of Wisdom |
+
+- **The raw call.** `HostAbi::read_item_listing(item, &abi, note, note_size)`: set `abi.size_bytes = sizeof(ItemListingAbi)` first; the host fills at most that many bytes, writes the number it filled back into `size_bytes` and leaves the bytes after them untouched. The note comes NUL-terminated and cut on a character boundary to fit; a NULL `note` or a `note_size` of 0 asks only for `abi.note_bytes`, the note's full length. It returns `Status` as above, and `0` when `abi` is NULL or its `size_bytes` does not cover `flags`. `ReadItemListing` does all of this for you and asks again when a note does not fit in 1 KiB.
+
+### Skills an item grants (`ReadItemGrantedSkills`) (desktop 395+)
+
+Some items grant a skill: an amulet that rolled one of several skills, a staff, a sceptre. `ReadItemMods` shows the mod behind it, not the skill. `ReadItemGrantedSkills(item)` lists the skills themselves, each with its gem's level, for any item: equipped, in the backpack or a stash tab, in a merchant tab, or on the ground (a WorldItem).
+
+```cpp
+PluginSDK::GrantedSkillList g = ctx()->Inventory.ReadItemGrantedSkills(item.Address);
+if (g.Supported && g.Status > 0) {
+    for (const PluginSDK::GrantedSkill& s : g.Skills) {
+        // s.Name:  the gem's name in the game's language, UTF-8 (usually the skill's name)
+        // s.Path:  its metadata path, "Metadata/Items/Gems/SkillGem..." (compare case-insensitively)
+        // s.Level: 1-40, or -1 when unreadable
+    }
+}
+```
+
+- `Status`: the number of skills (`Skills` holds them, in the item's order); `0` the item grants none (a belt, most items); `-1` unreadable; `-2` the host cannot read game memory now: ask again later. `Supported` is `false` on a host older than this call (`HasGrantedSkills()` tells it up front).
+- `Name` is the gem's name, usually the skill's; it can be shorter than the skill's own name (for example a sceptre's "Skeletal Warrior" for the skill "Skeletal Warrior Minion"). It comes in the game's language (see "Localized item text" below); for a key that does not change with the language use `Path`, compared case-insensitively (the game writes some paths with a lower-case `items`).
+- `Level` is -1 when the host cannot read it; the rest of the entry still holds.
+- `GemEntity`, the gem's entity, changes whenever the game re-sends the item, like `item.Address`: do not keep it.
+- Each call reads the game anew: read an item's skills once (for a merchant tab, once per new scan), not every frame.
+- **The raw call.** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)` visits one `GrantedSkillAbi` per skill (its strings are valid only during the callback; `cb` returns 0 to stop; a NULL `cb` only counts) and returns the number visited, or -1 / -2 as above.
 
 ### Item mods: two APIs, two scopes
 
@@ -1718,6 +1845,9 @@ One-line summary of every public method on every service. Use the prose sections
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | The same text in a game language (`"Korean"`, `"ru"`, ...), UTF-8; optional 5th argument `bool* pending` is set while that language loads (ask again later); empty for an unknown language or on a host before 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Base defensive values (computed Energy Shield; base Ward/Armour/Evasion); `Valid` false without an Armour component; auto-resolves WorldItem containers |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregated `{statId, value}` (waystone Item Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); auto-resolves WorldItem containers |
+| `ScanMerchantTabs()` | — | Keep every loaded merchant tab (`10100+`) published: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` then `Scan(-1)`; every 250–1000 ms while you show them (desktop 395+, §8) |
+| `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | An item's listing: its note, the price in it (kind, amount, currency code) and its lock state; `Status` 1 / -1 / -2 (desktop 395+, §8) |
+| `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | The skills an item grants: each gem's path, name in the game's language and level; `Status` = the count, -1 or -2 (desktop 395+, §8) |
 
 ### UiService
 | Method | Returns | Purpose |

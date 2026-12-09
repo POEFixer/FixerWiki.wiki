@@ -688,7 +688,9 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-常用 id：`1` 為主背包（`MainInventory1`，12x5），`12` 為藥劑腰帶，`13` 為游標上的物品（`Cursor1`），`10002` 為當前開啟的公會倉庫頁（見下文），`10003` 為 NPC 商店當前開啟的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中）。自己的倉庫頁在其面板可見時會以額外的 id 出現。清單僅在 `Scan` 之後重新整理：請在一到兩幀（≥ 60 ms）之後讀取，並預期在宿主的製作自動化執行期間外掛掃描會被跳過（它會使 `ctx()->Game.IsHostAutomationActive()` 為 true，§6）。
+常用 id：`1` 為主背包（`MainInventory1`，12x5），`12` 為藥劑腰帶，`13` 為游標上的物品（`Cursor1`），`10001` 為當前開啟的儀式商店（"Favours" 視窗，`"RitualShop"`），`10002` 為當前開啟的公會倉庫頁（見下文），`10003` 為 NPC 商店當前開啟的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中），`10100` 至 `10163` 為玩家自己的商人商店的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中）。自己的倉庫頁在其面板可見時會以額外的 id 出現。清單僅在 `Scan` 之後重新整理：請在一到兩幀（≥ 60 ms）之後讀取，並預期在宿主的製作自動化執行期間外掛掃描會被跳過（它會使 `ctx()->Game.IsHostAutomationActive()` 為 true，§6）。
+
+`PluginAbi.h` 為保留 id 提供了名稱：`PSDK_INVENTORY_ID_RITUAL_SHOP`（`10001`）、`PSDK_INVENTORY_ID_GUILD_STASH`（`10002`）、`PSDK_INVENTORY_ID_NPC_SHOP`（`10003`），以及 `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST`（`10100`）與 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT`（`64`）。請使用名稱而不是數字。
 
 ### 公會倉庫——保留 id `10002`
 
@@ -714,7 +716,7 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 NPC 商店（遊戲的 **"Buy or Sell"** 視窗：城鎮商人、賭博商人、玩家商人的商店）當前開啟的標籤頁，會以保留 id `10003` 發布為一個單獨合成的背包，其 `GetName()` 傳回 `"NpcShop"`。商店的商品不在遊戲的玩家背包清單中，因此這是無需懸停任何物品就能讀取商品的方法：每個物品都附帶其 `Address` 以及它在螢幕上的矩形。
 
 ```cpp
-constexpr int kNpcShopInventoryId = 10003;   // SDK 標頭檔尚未為它提供具名常數
+constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
 // 需要商店期間請每隔幾百 ms 重新請求一次，不要每幀請求：一次請求
 // 會取代另一個外掛尚在等待中的單一背包掃描。
@@ -742,6 +744,131 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **詞綴。** `item.Address` 適用於所有 `ReadItem*` 呼叫以及 `ReadItemMods`。商人的一般商品帶有詞綴；賭博商人的商品則沒有（遊戲在購買之前並不知道它們），因此在那裡 `ReadItemMods` 會傳回空清單。物品的詞綴請只讀取一次，而不要每幀讀取，並以 `item.Address` 連同 `item.Path`、`SlotX` 和 `SlotY` 為鍵保存；當 `10003` 消失或區域變更時請將它們丟棄，因為商店補貨之後遊戲會重複使用物品位址。
 - 商店的通貨不計入快照的通貨總計：它不屬於玩家。
 - 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布該 id，其 `GetName(10003)` 會傳回 `"Inventory_10003"`，外掛可據此判斷自己執行在哪個宿主上。
+
+### 商人標籤頁——保留 id `10100+`（desktop 395+）
+
+玩家自己的商人商店的標籤頁，也就是玩家藏身處裡的商人 Ange 的 **"Manage Shop"** 視窗中的標籤頁，會以保留 id `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k`（`10100 + k`，k 從 0 到 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT - 1` = 63）發布為合成的背包，每一頁的 `GetName()` 都傳回 `"MerchantTab"`。已載入的標籤頁在視窗關閉之後仍然可以讀取，因此外掛無需懸停任何物品，就能顯示玩家上架的物品以及它們的價格和鎖定狀態（`ReadItemListing`，見下文）。
+
+```cpp
+// 顯示標籤頁期間請每 250-1000 ms 請求一次，不要每幀請求。
+if (now - lastMerchantScan >= std::chrono::milliseconds(500)) {
+    ctx()->Inventory.ScanMerchantTabs();   // 非同步：讀取結果會在一到兩幀之後到達
+    lastMerchantScan = now;
+}
+for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
+    const int id = PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k;   // k 不是標籤頁在螢幕上的編號
+    PluginSDK::InventorySnapshot tab = ctx()->Inventory.ReadSnapshot(id);
+    if (!tab.Ready) continue;                      // 尚未載入，或最近 5 秒內沒有人請求
+    if (tab.ScanStamp == lastStamp[k]) continue;   // 自上次讀取此標籤頁以來沒有新的結果
+    lastStamp[k] = tab.ScanStamp;
+    for (const auto& item : tab.Value.Items) {
+        // 現在就用這次掃描的位址讀取：每當上架資訊改變時，
+        // 遊戲都會替換上架物品的實體。
+        PluginSDK::ItemListing listing = ctx()->Inventory.ReadItemListing(item.Address);
+        // 以 (id, item.SlotX, item.SlotY, item.Path) 為鍵保存結果，永遠不要以 item.Address 為鍵。
+        // item.ScreenValid：此標籤頁顯示在螢幕上期間的 item.ScreenX / ScreenY / ScreenW / ScreenH
+    }
+}
+```
+
+約定細節：
+
+- **只能按 id、按需取得。** `Scan(id)`、`Get`、`GetItems` 和 `ReadSnapshot` 接受商人 id；`GetAll()` 永遠不會列出它們。在上架物品上 Ctrl+點擊會把它從商店中取下，因此永遠不要把商人標籤頁當成倉庫。可用 `PluginSDK::IsMerchantTabInventoryId(id)` 判斷該範圍。
+- **只在你自己的藏身處，只有玩家顯示過的標籤頁。** 玩家進入藏身處後，第一次在 Manage Shop 視窗中顯示某個標籤頁時，遊戲才會載入該標籤頁的物品；在那之前該標籤頁是不存在，而不是空的。請讓玩家打開 Manage Shop 並把每個標籤頁各點擊一次。離開藏身處會讓所有標籤頁消失，回來之後每一頁都需要重新顯示。已載入的標籤頁在視窗關閉時仍然可以讀取。
+- **數字 k 不是標籤頁在螢幕上的編號**，這些 id 也不代表標籤頁在螢幕上的順序。請像上面那樣探查整個範圍。
+- **持續請求。** 只有在最近 5 秒內有外掛請求過商人標籤頁時，標籤頁才會被發布，而且每次發布都會重新讀取該標籤頁：即使視窗關閉，遊戲也可能替換上架物品的實體。超過 5 秒的讀取結果對 `Get`、`GetItems` 和 `ReadSnapshot` 而言等同於不存在，即使已經沒有任何掃描在執行。因此在顯示期間請每 250–1000 ms 持續請求。
+- **多個標籤頁：`ScanMerchantTabs()`。** `ScanMerchantTabs()` 是讓多個標籤頁保持發布的唯一方式：它會先請求第一個 id，藉此告訴宿主有外掛需要商人標籤頁，再請求一次完整掃描，由完整掃描讀取每個已載入的標籤頁。對單一商人 id 呼叫 `Scan(id)` 只會讀取該標籤頁，其他標籤頁會在 5 秒內消失；它只適合只顯示單一標籤頁、且已讀到該標籤頁為 `Ready` 的外掛。同一幀內的兩個 `Scan(id)` 請求會互相取代（宿主只保留一個等待中的請求），因此 `Scan(10100); Scan(10101);` 只會讀取 `10101`。不要為了找出已載入的標籤頁，用 `Scan(id)` 每幀一個地逐一探測這 64 個 id：這些請求會在宿主處理之前互相取代，而且每次掃描都會走訪遊戲的整個 UI 樹。
+- **物品位址會改變。** 每當遊戲更新上架資訊時（物品上架、短暫的編輯寬限期結束、鎖定結束），都會替換上架物品的實體。請以標籤頁 id + `SlotX` / `SlotY` + `Path` 為鍵保存資料，永遠不要以 `Address` 為鍵，並且只把最近一秒內掃描所得的 `Address` 傳給 `ReadItemListing`、`ReadItemGrantedSkills` 及其他 `ReadItem*` 呼叫。
+- **只有在螢幕上才有矩形。** `Grid.Valid`，以及每個物品的 `ScreenValid` 和 `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH`，只有在該標籤頁的網格顯示在螢幕上時才會設定。這個網格的格子不一定是正方形：請使用物品自己的矩形，而不是 `Grid.CellSize`。
+- 在商店中上架的通貨不計入快照的通貨總計。
+- 這是針對這些 id 的資料層面約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布它們，其 `GetName(10100)` 會傳回 `"Inventory_10100"`。在這些 id 出現之前的宿主會以負數 id 在 `GetAll()` 中列出已載入的標籤頁：請不要依賴它們。
+
+### 讀取上架資訊（`ReadItemListing`）（desktop 395+）
+
+`ReadItemListing(item)` 從遊戲讀取一個物品的上架資訊：物品上的備註、該備註中的價格，以及物品的鎖定狀態。每次呼叫都會重新讀取遊戲（不做任何快取），可從任何執行緒呼叫。`item` 是最近一秒內掃描所得的背包物品 `Address`，或地面上的 WorldItem。
+
+```cpp
+PluginSDK::ItemListing l = ctx()->Inventory.ReadItemListing(item.Address);
+if (!l.Supported) {
+    // 較舊的宿主：沒有這個呼叫。
+} else if (l.Status == 1) {
+    if (l.HasPrice) {
+        // "~b/o 75 divine"：l.PriceKind == PSDK_LISTING_PRICE_BO，l.Amount == 75.0，l.Currency == "divine"
+    }
+    if (l.Locked) {
+        // 遊戲顯示了鎖頭。l.LockUntilUnix 是它消失時間的估計值。
+    }
+} else if (l.Status == -2) {
+    // 宿主目前無法讀取遊戲記憶體：稍後再請求。
+}
+```
+
+| `ItemListing` 欄位 | 含義 |
+|---|---|
+| `Supported` | 在比此呼叫更舊的宿主上為 `false`（可事先用 `HasItemListing()` 得知） |
+| `Status` | `1` 已讀取（沒有備註的物品也是）；`-1` 無法讀取（該位址已經沒有物品，或是宿主不信任的值）；`-2` 宿主目前無法讀取遊戲記憶體（沒有遊戲，或尚無此遊戲版本的遊戲資料）：請稍後再請求。其他欄位只有在 `1` 時才會填入 |
+| `HasNote` / `Note` | 物品帶有備註；`Note` 是完整的備註，UTF-8 |
+| `PriceKind` | 備註的第一個詞，比較時不區分大小寫：`PSDK_LISTING_PRICE_BO`（`~b/o`）、`PSDK_LISTING_PRICE_PRICE`（`~price`）、`PSDK_LISTING_PRICE_ABO`（`~a/b/o`）、`PSDK_LISTING_PRICE_EABO`（`=a/b/o`）、`PSDK_LISTING_PRICE_SKIP`（`~skip`，永遠不是價格）、`PSDK_LISTING_PRICE_NONE`（沒有備註，或是其他詞） |
+| `HasPrice` / `Amount` / `Currency` | 備註中含有價格：`Amount` 大於 0，且不一定是整數（`5.5`、`1/2` = 0.5）；`Currency` 是備註中所寫的通貨代碼（見下文） |
+| `Locked` / `LockUntilUnix` | 遊戲在物品上顯示了鎖頭；`LockUntilUnix` 是鎖定結束的時間（unix 秒，0 = 無），為估計值（見下文） |
+| `EditGrace` | 遊戲將此上架標記為處於改價之後、鎖定開始之前的短暫編輯寬限期 |
+| `Secured` | 遊戲將此上架標記為已被買家保留 |
+| `CannotRemove` | 遊戲將此上架標記為賣家目前無法取出 |
+
+- **鎖定結束時間是估計值。** `Locked` 反映遊戲的鎖頭。遊戲伺服器會以一次更新解除鎖定，有時會早於 `LockUntilUnix`；結束時間已過卻仍為 `Locked`，表示該更新尚未到達。請在下一次掃描之後重新讀取上架資訊，而不要精確到秒地倒數。
+- **`EditGrace`、`Secured` 和 `CannotRemove`** 反映遊戲在上架資訊上保存的標記。請把它們當作遊戲提供的提示來顯示：是否允許玩家改價或取出物品，由遊戲決定。
+- **通貨代碼。** `Currency` 是備註中所寫的代碼，例如 `"divine"`：請比對字串，沒有數字形式的通貨 id。手動輸入的備註可以寫任何由 1 到 31 個 ASCII 字元組成的詞，因此請把不認得的代碼視為未知。撰寫本文時遊戲自身價格清單中的代碼，依其順序如下：
+
+| 代碼 | 通貨 |
+|---|---|
+| `exalted` | Exalted Orb |
+| `greater-exalted-orb` | Greater Exalted Orb |
+| `perfect-exalted-orb` | Perfect Exalted Orb |
+| `divine` | Divine Orb |
+| `chaos` | Chaos Orb |
+| `greater-chaos-orb` | Greater Chaos Orb |
+| `perfect-chaos-orb` | Perfect Chaos Orb |
+| `alch` | Orb of Alchemy |
+| `annul` | Orb of Annulment |
+| `regal` | Regal Orb |
+| `greater-regal-orb` | Greater Regal Orb |
+| `perfect-regal-orb` | Perfect Regal Orb |
+| `transmute` | Orb of Transmutation |
+| `greater-orb-of-transmutation` | Greater Orb of Transmutation |
+| `perfect-orb-of-transmutation` | Perfect Orb of Transmutation |
+| `aug` | Orb of Augmentation |
+| `greater-orb-of-augmentation` | Greater Orb of Augmentation |
+| `perfect-orb-of-augmentation` | Perfect Orb of Augmentation |
+| `chance` | Orb of Chance |
+| `vaal` | Vaal Orb |
+| `artificers` | Artificer's Orb |
+| `fracturing-orb` | Fracturing Orb |
+| `mirror` | Mirror of Kalandra |
+| `wisdom` | Scroll of Wisdom |
+
+- **原始呼叫。** `HostAbi::read_item_listing(item, &abi, note, note_size)`：請先設定 `abi.size_bytes = sizeof(ItemListingAbi)`；宿主最多填入這麼多位元組，把實際填入的位元組數寫回 `size_bytes`，並且不會動到其後的位元組。備註以 NUL 結尾，並在字元邊界上截斷以便放得下；`note` 為 NULL 或 `note_size` 為 0 時，只會取得備註的完整長度 `abi.note_bytes`。傳回值與上述 `Status` 相同，當 `abi` 為 NULL 或其 `size_bytes` 未涵蓋 `flags` 時傳回 `0`。`ReadItemListing` 會替你完成這一切，並在備註超過 1 KiB 時再請求一次。
+
+### 物品賦予的技能（`ReadItemGrantedSkills`）（desktop 395+）
+
+有些物品會賦予技能：在數個技能中骰出其中一個的護身符、法杖、權杖。`ReadItemMods` 顯示的是背後的詞綴，而不是技能本身。`ReadItemGrantedSkills(item)` 會列出技能本身，並附上各自寶石的等級，適用於任何物品：已裝備的、在背包或倉庫頁中的、在商人標籤頁中的，或地面上的（WorldItem）。
+
+```cpp
+PluginSDK::GrantedSkillList g = ctx()->Inventory.ReadItemGrantedSkills(item.Address);
+if (g.Supported && g.Status > 0) {
+    for (const PluginSDK::GrantedSkill& s : g.Skills) {
+        // s.Name：寶石在遊戲語言中的名稱，UTF-8（通常就是技能名稱）
+        // s.Path：它的中繼資料路徑，"Metadata/Items/Gems/SkillGem..."（比較時不區分大小寫）
+        // s.Level：1-40，無法讀取時為 -1
+    }
+}
+```
+
+- `Status`：技能的數量（依物品的順序放在 `Skills` 中）；`0` 表示物品不賦予任何技能（腰帶、大多數物品）；`-1` 無法讀取；`-2` 宿主目前無法讀取遊戲記憶體：請稍後再請求。在比此呼叫更舊的宿主上 `Supported` 為 `false`（可事先用 `HasGrantedSkills()` 得知）。
+- `Name` 是寶石的名稱，通常就是技能的名稱；它可能比技能本身的名稱短（例如權杖的 "Skeletal Warrior" 對應技能 "Skeletal Warrior Minion"）。名稱以遊戲語言傳回（見下文的「在地化的物品文字」）；若需要不隨語言改變的鍵，請使用 `Path`，並以不區分大小寫的方式比較（遊戲會把某些路徑寫成小寫的 `items`）。
+- 宿主無法讀取時 `Level` 為 -1；該項目的其餘部分仍然有效。
+- 寶石的實體 `GemEntity` 與 `item.Address` 一樣，每當遊戲重新傳送物品時都會改變：請不要保存它。
+- 每次呼叫都會重新讀取遊戲：物品的技能只需讀取一次（商人標籤頁則每次新掃描讀取一次），不要每幀讀取。
+- **原始呼叫。** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)` 會為每個技能走訪一個 `GrantedSkillAbi`（其字串只在回呼期間有效；`cb` 傳回 0 即停止；`cb` 為 NULL 時只計數），並傳回走訪的數量，或與上述相同的 -1 / -2。
 
 ### 物品詞綴：兩套 API，兩種範圍
 
@@ -1715,6 +1842,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 以指定遊戲語言回傳的同樣文字（`"Korean"`、`"ru"`、...），UTF-8；可選的第 5 個引數 `bool* pending` 在該語言載入期間被設定（稍後再請求）；語言未知或宿主早於 347 時為空 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 基礎防禦數值（計算後的能量護盾；基礎護靈/護甲/閃避）；無 Armour 元件時 `Valid` 為 false；自動解析 WorldItem 容器 |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路徑石物品稀有度 8206 / 怪物包大小 8207 / 怪物稀有度 8208 / 怪物效力 8209 / 路徑石掉落機率 8210）；自動解析 WorldItem 容器 |
+| `ScanMerchantTabs()` | — | 讓每個已載入的商人標籤頁（`10100+`）保持發布：先 `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` 再 `Scan(-1)`；顯示期間每 250–1000 ms 一次（desktop 395+，§8） |
+| `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | 物品的上架資訊：備註、其中的價格（種類、數量、通貨代碼）及鎖定狀態；`Status` 1 / -1 / -2（desktop 395+，§8） |
+| `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | 物品賦予的技能：每個寶石的路徑、遊戲語言中的名稱與等級；`Status` = 技能數量、-1 或 -2（desktop 395+，§8） |
 
 ### UiService
 | 方法 | 回傳值 | 用途 |

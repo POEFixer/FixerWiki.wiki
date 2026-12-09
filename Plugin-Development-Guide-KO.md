@@ -688,7 +688,9 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-자주 쓰는 id: `1` 가방(`MainInventory1`, 12x5), `12` 플라스크 벨트, `13` 커서에 들린 아이템(`Cursor1`), `10002` 열려 있는 길드 보관함 탭(아래 참조), `10003` 열려 있는 NPC 상점 탭(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음). 내 보관함 탭은 해당 패널이 보이는 동안 추가 id로 나타납니다. 목록은 `Scan` 이후에만 갱신됩니다: 한두 프레임(≥ 60 ms) 뒤에 읽고, 호스트의 제작 자동화가 실행되는 동안(이때 `ctx()->Game.IsHostAutomationActive()`가 `true`가 됩니다, §6)에는 플러그인 스캔을 건너뛴다는 점을 염두에 두세요.
+자주 쓰는 id: `1` 가방(`MainInventory1`, 12x5), `12` 플라스크 벨트, `13` 커서에 들린 아이템(`Cursor1`), `10001` 열려 있는 의식 상점("Favours" 창, `"RitualShop"`), `10002` 열려 있는 길드 보관함 탭(아래 참조), `10003` 열려 있는 NPC 상점 탭(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음), `10100`~`10163` 플레이어 자신의 상인 상점 탭(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음). 내 보관함 탭은 해당 패널이 보이는 동안 추가 id로 나타납니다. 목록은 `Scan` 이후에만 갱신됩니다: 한두 프레임(≥ 60 ms) 뒤에 읽고, 호스트의 제작 자동화가 실행되는 동안(이때 `ctx()->Game.IsHostAutomationActive()`가 `true`가 됩니다, §6)에는 플러그인 스캔을 건너뛴다는 점을 염두에 두세요.
+
+`PluginAbi.h`는 예약 id에 이름을 붙여 둡니다: `PSDK_INVENTORY_ID_RITUAL_SHOP`(`10001`), `PSDK_INVENTORY_ID_GUILD_STASH`(`10002`), `PSDK_INVENTORY_ID_NPC_SHOP`(`10003`), 그리고 `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST`(`10100`)와 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT`(`64`)입니다. 숫자 대신 이름을 사용하세요.
 
 ### 길드 보관함 — 예약 id `10002`
 
@@ -714,7 +716,7 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 NPC 상점, 즉 게임의 **"Buy or Sell"** 창(마을 상인, 도박 상인, 플레이어 상인의 상점)에서 열려 있는 탭은 예약 id `10003`으로 합성된 별도의 인벤토리로 게시되며, `GetName()`은 `"NpcShop"`을 반환합니다. 상점의 판매 물품은 게임의 플레이어 인벤토리 목록에 없으므로, 이것이 아이템에 호버하지 않고 판매 물품을 읽는 방법입니다: 모든 아이템에 `Address`와 화면상의 사각형이 함께 제공됩니다.
 
 ```cpp
-constexpr int kNpcShopInventoryId = 10003;   // SDK 헤더에는 아직 이 id의 이름 있는 상수가 없습니다
+constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
 // 상점이 필요한 동안에는 매 프레임이 아니라 수백 ms마다 다시 요청하세요: 요청 하나가
 // 다른 플러그인의 대기 중인 단일 인벤토리 스캔을 대체합니다.
@@ -742,6 +744,131 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **모드.** `item.Address`는 모든 `ReadItem*` 호출과 `ReadItemMods`에서 사용할 수 있습니다. 상인의 일반 판매 물품에는 모드가 있지만, 도박 상인의 판매 물품에는 모드가 없으므로(게임은 구매 전에는 모드를 알지 못합니다) 그곳에서 `ReadItemMods`는 빈 목록을 반환합니다. 아이템의 모드는 매 프레임 읽지 말고 한 번 읽어 `item.Address`와 함께 `item.Path`, `SlotX`, `SlotY`를 키로 보관하세요. 게임은 판매 물품이 갱신된 뒤 아이템 주소를 재사용하므로, `10003`이 사라지거나 지역이 바뀌면 보관한 모드를 버리세요.
 - 상점의 통화는 플레이어의 것이 아니므로 스냅샷의 통화 합계에 포함되지 않습니다.
 - 이는 데이터 수준의 계약입니다(ABI 변경 없음, SDK는 v6 유지). 이전 호스트는 이 id를 게시하지 않으며, 그 호스트의 `GetName(10003)`은 `"Inventory_10003"`을 반환하므로 플러그인은 자신이 어떤 호스트에서 실행 중인지 알 수 있습니다.
+
+### 상인 탭 — 예약 id `10100+` (desktop 395+)
+
+플레이어 자신의 상인 상점 탭, 즉 플레이어 은신처에 있는 상인 Ange의 **"Manage Shop"** 창에 있는 탭은 예약 id `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k`(`10100 + k`, k는 0부터 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT - 1` = 63까지)로 합성된 인벤토리로 게시되며, `GetName()`은 각각에 대해 `"MerchantTab"`을 반환합니다. 불러온 탭은 창을 닫은 뒤에도 읽을 수 있으므로, 플러그인은 아이템에 호버하지 않고도 플레이어의 판매 등록을 가격 및 잠금(`ReadItemListing`, 아래 참조)과 함께 보여 줄 수 있습니다.
+
+```cpp
+// 탭을 보여 주는 동안에는 매 프레임이 아니라 250-1000 ms마다 요청하세요.
+if (now - lastMerchantScan >= std::chrono::milliseconds(500)) {
+    ctx()->Inventory.ScanMerchantTabs();   // 비동기: 읽은 결과는 한두 프레임 뒤에 도착합니다
+    lastMerchantScan = now;
+}
+for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
+    const int id = PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k;   // k는 화면상의 탭 번호가 아닙니다
+    PluginSDK::InventorySnapshot tab = ctx()->Inventory.ReadSnapshot(id);
+    if (!tab.Ready) continue;                      // 불러오지 않았거나 최근 5초 동안 요청되지 않음
+    if (tab.ScanStamp == lastStamp[k]) continue;   // 이 탭을 마지막으로 읽은 뒤 새것이 없음
+    lastStamp[k] = tab.ScanStamp;
+    for (const auto& item : tab.Value.Items) {
+        // 이 스캔의 주소로 지금 읽으세요: 게임은 판매 등록이 바뀔 때마다
+        // 등록된 아이템의 엔티티를 교체합니다.
+        PluginSDK::ItemListing listing = ctx()->Inventory.ReadItemListing(item.Address);
+        // 결과는 (id, item.SlotX, item.SlotY, item.Path)를 키로 보관하고, 절대 item.Address로 보관하지 마세요.
+        // item.ScreenValid: 이 탭이 화면에 있는 동안의 item.ScreenX / ScreenY / ScreenW / ScreenH
+    }
+}
+```
+
+계약 세부 사항:
+
+- **id로만, 요청할 때만 읽힙니다.** `Scan(id)`, `Get`, `GetItems`, `ReadSnapshot`은 상인 id를 받지만, `GetAll()`은 이를 절대 나열하지 않습니다. 등록된 아이템을 Ctrl+클릭하면 상점에서 빠지므로, 상인 탭을 절대 보관함으로 취급하지 마세요. 범위 판별에는 `PluginSDK::IsMerchantTabInventoryId(id)`를 사용합니다.
+- **자신의 은신처에서만, 플레이어가 보여 준 탭만.** 게임은 은신처에 들어온 뒤 플레이어가 Manage Shop 창에서 해당 탭을 처음 보여 줄 때 그 탭의 아이템을 불러옵니다. 그 전까지 탭은 비어 있는 것이 아니라 아예 없습니다. 플레이어에게 Manage Shop을 열고 각 탭을 한 번씩 클릭하도록 안내하세요. 은신처를 떠나면 모든 탭이 사라지며, 돌아온 뒤에는 각 탭을 다시 보여 줘야 합니다. 불러온 탭은 창이 닫혀 있어도 읽을 수 있습니다.
+- **숫자 k는 화면상의 탭 번호가 아니며**, id는 화면상의 탭 순서에 대해 아무것도 알려 주지 않습니다. 위 예처럼 범위 전체를 확인하세요.
+- **계속 요청하세요.** 탭은 최근 5초 안에 어떤 플러그인이 상인 탭을 요청한 동안에만 게시되며, 게시할 때마다 탭을 다시 읽습니다: 게임은 창이 닫혀 있는 동안에도 등록된 아이템의 엔티티를 교체할 수 있기 때문입니다. 5초보다 오래된 읽기 결과는 더 이상 스캔이 실행되지 않더라도 `Get`, `GetItems`, `ReadSnapshot`에서 없는 것으로 취급됩니다. 따라서 보여 주는 동안에는 250–1000 ms마다 계속 요청하세요.
+- **여러 탭: `ScanMerchantTabs()`.** 여러 탭을 게시된 상태로 유지하는 방법은 `ScanMerchantTabs()`뿐입니다: 이 함수는 첫 번째 id를 요청해 플러그인이 상인 탭을 원한다는 것을 호스트에 알리고, 이어서 전체 스캔을 요청하며, 그 스캔이 불러온 모든 탭을 읽습니다. 상인 id 하나에 대한 `Scan(id)`는 그 탭만 읽고, 다른 탭은 5초 안에 사라집니다. 이미 `Ready`인 것을 확인한 탭 하나만 보여 주는 플러그인에서만 사용하세요. 같은 프레임 안의 두 `Scan(id)` 요청은 서로를 대체합니다(호스트는 대기 중인 요청을 하나만 유지합니다). 그래서 `Scan(10100); Scan(10101);`은 `10101`만 읽습니다. 불러온 탭을 찾으려고 64개의 id를 `Scan(id)`로 프레임마다 하나씩 확인하지 마세요: 요청은 호스트가 처리하기 전에 서로를 대체하고, 스캔할 때마다 게임의 UI 트리 전체를 훑습니다.
+- **아이템 주소는 바뀝니다.** 게임은 판매 등록을 갱신할 때마다(아이템이 등록되었을 때, 짧은 편집 유예가 끝났을 때, 잠금이 끝났을 때) 등록된 아이템의 엔티티를 교체합니다. 보관하는 정보는 탭 id + `SlotX` / `SlotY` + `Path`를 키로 하고 절대 `Address`를 키로 하지 마세요. 또한 `ReadItemListing`, `ReadItemGrantedSkills` 및 다른 `ReadItem*` 호출에는 최근 1초 안의 스캔에서 얻은 `Address`만 넘기세요.
+- **사각형은 화면에 있을 때만.** `Grid.Valid`, 그리고 각 아이템의 `ScreenValid`와 `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH`는 해당 탭의 그리드가 화면에 있는 동안에만 설정됩니다. 이 그리드의 칸은 정사각형이 아닐 수 있습니다: `Grid.CellSize`가 아니라 아이템 자신의 사각형을 사용하세요.
+- 상점에 등록된 통화는 스냅샷의 통화 합계에 포함되지 않습니다.
+- 이는 id에 대한 데이터 수준의 계약입니다(ABI 변경 없음, SDK는 v6 유지). 이전 호스트는 이 id를 게시하지 않으며, 그 호스트의 `GetName(10100)`은 `"Inventory_10100"`을 반환합니다. 이 id가 생기기 전의 호스트는 불러온 탭을 음수 id로 `GetAll()`에 나열했습니다: 그것에 의존하지 마세요.
+
+### 판매 등록 읽기 (`ReadItemListing`) (desktop 395+)
+
+`ReadItemListing(item)`은 아이템 하나의 판매 등록 정보를 게임에서 읽습니다: 아이템에 붙은 노트, 그 노트 안의 가격, 아이템의 잠금 상태입니다. 호출할 때마다 게임을 새로 읽으며(아무것도 캐시하지 않음), 어느 스레드에서든 호출할 수 있습니다. `item`은 최근 1초 안의 스캔에서 얻은 인벤토리 아이템의 `Address`, 또는 바닥에 있는 WorldItem입니다.
+
+```cpp
+PluginSDK::ItemListing l = ctx()->Inventory.ReadItemListing(item.Address);
+if (!l.Supported) {
+    // 이전 호스트: 이 호출이 없습니다.
+} else if (l.Status == 1) {
+    if (l.HasPrice) {
+        // "~b/o 75 divine": l.PriceKind == PSDK_LISTING_PRICE_BO, l.Amount == 75.0, l.Currency == "divine"
+    }
+    if (l.Locked) {
+        // 게임이 자물쇠를 표시합니다. l.LockUntilUnix는 자물쇠가 사라지는 시점의 추정치입니다.
+    }
+} else if (l.Status == -2) {
+    // 호스트가 지금은 게임 메모리를 읽을 수 없습니다: 나중에 다시 요청하세요.
+}
+```
+
+| `ItemListing` 필드 | 의미 |
+|---|---|
+| `Supported` | 이 호출보다 오래된 호스트에서는 `false`(`HasItemListing()`으로 미리 알 수 있음) |
+| `Status` | `1` 읽음(노트가 없는 아이템도 포함); `-1` 읽을 수 없음(그 주소에 더 이상 아이템이 없거나, 호스트가 신뢰하지 않는 값); `-2` 호스트가 지금은 게임 메모리를 읽을 수 없음(게임이 없거나, 이 게임 버전의 게임 데이터가 아직 없음): 나중에 다시 요청하세요. 나머지 필드는 `1`일 때만 채워집니다 |
+| `HasNote` / `Note` | 아이템에 노트가 있음; `Note`는 노트 전체, UTF-8 |
+| `PriceKind` | 노트의 첫 단어(대소문자 구분 없이 비교): `PSDK_LISTING_PRICE_BO`(`~b/o`), `PSDK_LISTING_PRICE_PRICE`(`~price`), `PSDK_LISTING_PRICE_ABO`(`~a/b/o`), `PSDK_LISTING_PRICE_EABO`(`=a/b/o`), `PSDK_LISTING_PRICE_SKIP`(`~skip`, 절대 가격이 아님), `PSDK_LISTING_PRICE_NONE`(노트가 없거나 다른 단어) |
+| `HasPrice` / `Amount` / `Currency` | 노트에 가격이 있음: `Amount`는 0보다 크고 정수가 아닐 수도 있음(`5.5`, `1/2` = 0.5); `Currency`는 노트에 적힌 그대로의 통화 코드(아래 참조) |
+| `Locked` / `LockUntilUnix` | 게임이 아이템에 자물쇠를 표시함; `LockUntilUnix`는 잠금이 끝나는 시점(unix 초, 0 = 없음)이며 추정치(아래 참조) |
+| `EditGrace` | 게임이 이 판매 등록을 가격 변경 뒤 잠금이 시작되기 전의 짧은 편집 유예 중으로 표시함 |
+| `Secured` | 게임이 이 판매 등록을 구매자가 확보한 것으로 표시함 |
+| `CannotRemove` | 게임이 이 판매 등록을 판매자가 지금은 꺼낼 수 없는 것으로 표시함 |
+
+- **잠금 종료 시점은 추정치입니다.** `Locked`는 게임의 자물쇠를 그대로 반영합니다. 게임 서버는 업데이트로 잠금을 해제하며, 이는 `LockUntilUnix`보다 이를 때도 있습니다. 종료 시점이 이미 지났는데 `Locked`라면 그 업데이트가 아직 도착하지 않았다는 뜻입니다. 초 단위로 카운트다운하지 말고 다음 스캔 뒤에 판매 등록을 다시 읽으세요.
+- **`EditGrace`, `Secured`, `CannotRemove`**는 게임이 판매 등록에 보관하는 표시를 반영합니다. 게임이 주는 힌트로 보여 주세요: 플레이어가 아이템의 가격을 바꾸거나 꺼낼 수 있는지는 게임이 결정합니다.
+- **통화 코드.** `Currency`는 노트에 적힌 그대로의 코드이며, 예를 들어 `"divine"`입니다: 문자열로 비교하세요. 숫자로 된 통화 id는 없습니다. 손으로 입력한 노트에는 1~31자의 ASCII로 된 어떤 단어든 들어갈 수 있으므로, 모르는 코드는 알 수 없는 것으로 취급하세요. 작성 시점에 게임 자체의 가격 목록에 있는 코드를 그 순서대로 보여 줍니다:
+
+| 코드 | 통화 |
+|---|---|
+| `exalted` | Exalted Orb |
+| `greater-exalted-orb` | Greater Exalted Orb |
+| `perfect-exalted-orb` | Perfect Exalted Orb |
+| `divine` | Divine Orb |
+| `chaos` | Chaos Orb |
+| `greater-chaos-orb` | Greater Chaos Orb |
+| `perfect-chaos-orb` | Perfect Chaos Orb |
+| `alch` | Orb of Alchemy |
+| `annul` | Orb of Annulment |
+| `regal` | Regal Orb |
+| `greater-regal-orb` | Greater Regal Orb |
+| `perfect-regal-orb` | Perfect Regal Orb |
+| `transmute` | Orb of Transmutation |
+| `greater-orb-of-transmutation` | Greater Orb of Transmutation |
+| `perfect-orb-of-transmutation` | Perfect Orb of Transmutation |
+| `aug` | Orb of Augmentation |
+| `greater-orb-of-augmentation` | Greater Orb of Augmentation |
+| `perfect-orb-of-augmentation` | Perfect Orb of Augmentation |
+| `chance` | Orb of Chance |
+| `vaal` | Vaal Orb |
+| `artificers` | Artificer's Orb |
+| `fracturing-orb` | Fracturing Orb |
+| `mirror` | Mirror of Kalandra |
+| `wisdom` | Scroll of Wisdom |
+
+- **원시 호출.** `HostAbi::read_item_listing(item, &abi, note, note_size)`: 먼저 `abi.size_bytes = sizeof(ItemListingAbi)`를 설정하세요. 호스트는 최대 그만큼의 바이트만 채우고, 채운 바이트 수를 `size_bytes`에 다시 쓰며, 그 뒤의 바이트는 건드리지 않습니다. 노트는 NUL로 끝나며, 들어가도록 문자 경계에서 잘려 도착합니다. `note`가 NULL이거나 `note_size`가 0이면 노트의 전체 길이인 `abi.note_bytes`만 요청합니다. 반환값은 위의 `Status`와 같고, `abi`가 NULL이거나 그 `size_bytes`가 `flags`를 포함하지 못하면 `0`입니다. `ReadItemListing`은 이 모든 것을 대신 처리하며, 노트가 1 KiB에 들어가지 않으면 다시 요청합니다.
+
+### 아이템이 부여하는 스킬 (`ReadItemGrantedSkills`) (desktop 395+)
+
+스킬을 부여하는 아이템이 있습니다: 여러 스킬 중 하나가 굴려진 아뮬렛, 지팡이, 셉터 등입니다. `ReadItemMods`는 그 뒤에 있는 모드를 보여 주지만 스킬 자체는 보여 주지 않습니다. `ReadItemGrantedSkills(item)`은 스킬 자체를 각 젬의 레벨과 함께 나열하며, 어떤 아이템에도 사용할 수 있습니다: 장착 중, 가방이나 보관함 탭 안, 상인 탭 안, 또는 바닥(WorldItem).
+
+```cpp
+PluginSDK::GrantedSkillList g = ctx()->Inventory.ReadItemGrantedSkills(item.Address);
+if (g.Supported && g.Status > 0) {
+    for (const PluginSDK::GrantedSkill& s : g.Skills) {
+        // s.Name:  게임 언어로 된 젬 이름, UTF-8(보통 스킬 이름)
+        // s.Path:  메타데이터 경로, "Metadata/Items/Gems/SkillGem..."(대소문자 구분 없이 비교하세요)
+        // s.Level: 1-40, 읽을 수 없으면 -1
+    }
+}
+```
+
+- `Status`: 스킬 수(`Skills`에 아이템의 순서대로 들어 있음); `0` 아이템이 스킬을 부여하지 않음(벨트, 대부분의 아이템); `-1` 읽을 수 없음; `-2` 호스트가 지금은 게임 메모리를 읽을 수 없음: 나중에 다시 요청하세요. 이 호출보다 오래된 호스트에서는 `Supported`가 `false`입니다(`HasGrantedSkills()`로 미리 알 수 있음).
+- `Name`은 젬의 이름으로, 보통 스킬 이름과 같지만 스킬 자체의 이름보다 짧을 수 있습니다(예: 셉터의 "Skeletal Warrior"는 스킬 "Skeletal Warrior Minion"의 젬). 이름은 게임 언어로 도착합니다(아래의 "현지화된 아이템 텍스트" 참조). 언어에 따라 바뀌지 않는 키가 필요하면 `Path`를 사용하고 대소문자 구분 없이 비교하세요(게임은 일부 경로를 소문자 `items`로 씁니다).
+- 호스트가 읽지 못하면 `Level`은 -1이지만, 항목의 나머지는 여전히 유효합니다.
+- 젬의 엔티티인 `GemEntity`는 `item.Address`와 마찬가지로 게임이 아이템을 다시 보낼 때마다 바뀝니다: 보관하지 마세요.
+- 호출할 때마다 게임을 새로 읽습니다: 아이템의 스킬은 매 프레임이 아니라 한 번만 읽으세요(상인 탭에서는 새 스캔마다 한 번).
+- **원시 호출.** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)`는 스킬마다 `GrantedSkillAbi` 하나를 방문하며(그 문자열은 콜백 동안에만 유효; `cb`가 0을 반환하면 중단; `cb`가 NULL이면 개수만 셈), 방문한 수 또는 위와 같은 -1 / -2를 반환합니다.
 
 ### 아이템 모드: 두 API, 두 범위
 
@@ -1716,6 +1843,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 같은 텍스트를 게임 언어로 반환 (`"Korean"`, `"ru"`, ...), UTF-8; 선택적인 다섯 번째 인수 `bool* pending`은 해당 언어 로드 중에 설정됨 (나중에 다시 요청); 알 수 없는 언어 또는 347 이전 호스트에서는 빈 문자열 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 기본 방어 수치 (계산된 에너지 실드; 기본 Ward/Armour/Evasion); Armour 컴포넌트 없이는 `Valid` false; WorldItem 컨테이너 자동 해결 |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8206 / 무리 크기 8207 / 몬스터 희귀도 8208 / 몬스터 효과도 8209 / 결계석 드롭 확률 8210); WorldItem 컨테이너 자동 해결 |
+| `ScanMerchantTabs()` | — | 불러온 각 상인 탭(`10100+`)을 게시된 상태로 유지: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` 다음 `Scan(-1)`; 보여 주는 동안 250–1000 ms마다(desktop 395+, §8) |
+| `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | 아이템의 판매 등록: 노트, 그 안의 가격(종류, 금액, 통화 코드), 잠금 상태; `Status` 1 / -1 / -2(desktop 395+, §8) |
+| `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | 아이템이 부여하는 스킬: 각 젬의 경로, 게임 언어로 된 이름, 레벨; `Status` = 그 수, -1 또는 -2(desktop 395+, §8) |
 
 ### UiService
 | 메서드 | 반환 | 목적 |

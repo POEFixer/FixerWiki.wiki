@@ -688,7 +688,9 @@ Oder, wenn Sie nur den Item-Vektor ohne das umschließende Struct wollen:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10002` der geöffnete Gildentruhen-Tab (siehe unten), `10003` der geöffnete Tab eines NPC-Ladens (siehe unten; nur per ID, nie in `GetAll()`). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Crafting-Automatisierung des Hosts läuft (sie setzt `ctx()->Game.IsHostAutomationActive()` auf `true`, §6).
+Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10001` der geöffnete Ritual-Laden (das Fenster "Favours", `"RitualShop"`), `10002` der geöffnete Gildentruhen-Tab (siehe unten), `10003` der geöffnete Tab eines NPC-Ladens (siehe unten; nur per ID, nie in `GetAll()`), `10100` bis `10163` die Tabs des eigenen Händlerladens des Spielers (siehe unten; nur per ID, nie in `GetAll()`). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Crafting-Automatisierung des Hosts läuft (sie setzt `ctx()->Game.IsHostAutomationActive()` auf `true`, §6).
+
+`PluginAbi.h` benennt die reservierten IDs: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`) sowie `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) mit `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Verwenden Sie die Namen statt der Zahlen.
 
 ### Gildentruhe — die reservierte ID `10002`
 
@@ -714,7 +716,7 @@ Vertragsdetails:
 Der geöffnete Tab eines NPC-Ladens, des Fensters **"Buy or Sell"** des Spiels (ein Händler in der Stadt, ein Glücksspielhändler, der Händlerladen eines Spielers), wird als eigenes, synthetisiertes Inventar unter der reservierten ID `10003` veröffentlicht; `GetName()` liefert dafür `"NpcShop"`. Das Angebot des Ladens steht nicht in der Spieler-Inventarliste des Spiels, daher ist dies der Weg, es zu lesen, ohne mit der Maus über ein Item zu fahren: Jedes Item kommt mit seiner `Address` und seinem Rechteck auf dem Bildschirm.
 
 ```cpp
-constexpr int kNpcShopInventoryId = 10003;   // die SDK-Header haben dafür noch keine benannte Konstante
+constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
 // Fragen Sie alle paar hundert ms erneut an, solange Sie den Laden brauchen, nicht in jedem Frame:
 // Eine Anfrage ersetzt den ausstehenden Scan eines einzelnen Inventars, den ein anderes Plugin angefordert hat.
@@ -742,6 +744,131 @@ Vertragsdetails:
 - **Mods.** `item.Address` funktioniert mit jedem `ReadItem*`-Aufruf und mit `ReadItemMods`. Das gewöhnliche Angebot eines Händlers trägt seine Mods; das Angebot eines Glücksspielhändlers trägt keine (das Spiel kennt sie vor dem Kauf nicht), daher liefert `ReadItemMods` dort leere Listen. Lesen Sie die Mods eines Items einmal statt in jedem Frame, und halten Sie sie nach `item.Address` zusammen mit `item.Path`, `SlotX` und `SlotY` vor; verwerfen Sie sie, wenn `10003` verschwindet oder das Gebiet wechselt, denn das Spiel verwendet Item-Adressen nach dem Auffüllen des Angebots wieder.
 - Die Währung des Ladens wird nicht in den Währungssummen des Snapshots gezählt: Sie gehört nicht dem Spieler.
 - Dies ist ein Vertrag auf Datenebene (keine ABI-Änderung, das SDK bleibt v6). Ein älterer Host veröffentlicht die ID nie, und sein `GetName(10003)` liefert `"Inventory_10003"`; daran erkennt ein Plugin, auf welchem Host es läuft.
+
+### Händler-Tabs — die reservierten IDs `10100+` (desktop 395+)
+
+Die Tabs des eigenen Händlerladens des Spielers, des Fensters **"Manage Shop"** von Ange, dem Händler im Versteck des Spielers, werden als synthetisierte Inventare unter den reservierten IDs `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k` (`10100 + k`, k von 0 bis `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT - 1` = 63) veröffentlicht; `GetName()` liefert für jede davon `"MerchantTab"`. Ein geladener Tab bleibt lesbar, nachdem das Fenster geschlossen wurde, sodass ein Plugin die Angebote des Spielers mit ihren Preisen und Sperren (`ReadItemListing`, siehe unten) anzeigen kann, ohne mit der Maus über ein Item zu fahren.
+
+```cpp
+// Fragen Sie alle 250-1000 ms an, solange Sie die Tabs anzeigen, nicht in jedem Frame.
+if (now - lastMerchantScan >= std::chrono::milliseconds(500)) {
+    ctx()->Inventory.ScanMerchantTabs();   // asynchron: die Ergebnisse kommen ein oder zwei Frames später
+    lastMerchantScan = now;
+}
+for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
+    const int id = PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k;   // k ist nicht die Nummer des Tabs auf dem Bildschirm
+    PluginSDK::InventorySnapshot tab = ctx()->Inventory.ReadSnapshot(id);
+    if (!tab.Ready) continue;                      // nicht geladen oder in den letzten 5 s nicht angefragt
+    if (tab.ScanStamp == lastStamp[k]) continue;   // nichts Neues, seit Sie diesen Tab zuletzt gelesen haben
+    lastStamp[k] = tab.ScanStamp;
+    for (const auto& item : tab.Value.Items) {
+        // Jetzt lesen, mit der Adresse aus diesem Scan: Das Spiel ersetzt die Entity eines
+        // angebotenen Items, wann immer sich sein Angebot ändert.
+        PluginSDK::ItemListing listing = ctx()->Inventory.ReadItemListing(item.Address);
+        // Das Ergebnis nach (id, item.SlotX, item.SlotY, item.Path) ablegen, nie nach item.Address.
+        // item.ScreenValid: item.ScreenX / ScreenY / ScreenW / ScreenH, solange dieser Tab auf dem Bildschirm ist
+    }
+}
+```
+
+Vertragsdetails:
+
+- **Nur per ID, auf Anfrage.** `Scan(id)`, `Get`, `GetItems` und `ReadSnapshot` nehmen die Händler-IDs an; `GetAll()` listet sie nie auf. Ein Ctrl+Klick auf ein angebotenes Item nimmt es aus dem Laden, behandeln Sie einen Händler-Tab daher nie als Truhe. `PluginSDK::IsMerchantTabInventoryId(id)` erkennt den Bereich.
+- **Nur im eigenen Versteck, nur Tabs, die der Spieler gezeigt hat.** Das Spiel lädt die Items eines Tabs, wenn der Spieler diesen Tab nach dem Betreten des Verstecks zum ersten Mal im Fenster Manage Shop zeigt; bis dahin fehlt der Tab, er ist nicht leer. Bitten Sie den Spieler, Manage Shop zu öffnen und jeden Tab einmal anzuklicken. Verlässt der Spieler das Versteck, verschwinden alle Tabs, und nach der Rückkehr muss jeder erneut gezeigt werden. Ein geladener Tab bleibt bei geschlossenem Fenster lesbar.
+- **Die Zahl k ist nicht die Nummer des Tabs auf dem Bildschirm**, und die IDs sagen nichts über die Reihenfolge der Tabs dort. Prüfen Sie den ganzen Bereich, wie oben.
+- **Weiter anfragen.** Ein Tab wird nur veröffentlicht, solange ein Plugin in den letzten 5 Sekunden nach Händler-Tabs gefragt hat, und jede Veröffentlichung liest den Tab neu: Das Spiel kann die Entity eines angebotenen Items auch bei geschlossenem Fenster ersetzen. Ein Ergebnis, das älter als 5 Sekunden ist, fehlt für `Get`, `GetItems` und `ReadSnapshot`, auch wenn kein Scan mehr läuft. Fragen Sie daher alle 250–1000 ms weiter an, solange Sie die Tabs anzeigen.
+- **Mehrere Tabs: `ScanMerchantTabs()`.** `ScanMerchantTabs()` ist der einzige Weg, mehrere Tabs veröffentlicht zu halten: Es fragt nach der ersten ID, was dem Host sagt, dass ein Plugin die Händler-Tabs will, und dann nach einem vollständigen Scan, der jeden geladenen Tab liest. Ein `Scan(id)` einer einzelnen Händler-ID liest nur diesen Tab, und die anderen Tabs fallen innerhalb von 5 Sekunden weg; nutzen Sie ihn nur in einem Plugin, das einen einzigen Tab zeigt, den es bereits als `Ready` gesehen hat. Zwei `Scan(id)`-Anfragen im selben Frame ersetzen einander (der Host hält eine ausstehende Anfrage), daher liest `Scan(10100); Scan(10101);` nur `10101`. Fragen Sie die 64 IDs nicht mit `Scan(id)` ab, eine pro Frame, um die geladenen Tabs zu finden: Die Anfragen ersetzen einander, bevor der Host sie bedient, und jeder Scan durchläuft den gesamten UI-Baum des Spiels.
+- **Item-Adressen ändern sich.** Das Spiel ersetzt die Entity eines angebotenen Items, wann immer es das Angebot aktualisiert (das Item eingestellt, seine kurze Bearbeitungsfrist vorbei, seine Sperre vorbei). Legen Sie Gespeichertes nach Tab-ID + `SlotX` / `SlotY` + `Path` ab, nie nach `Address`, und übergeben Sie `ReadItemListing`, `ReadItemGrantedSkills` und den anderen `ReadItem*`-Aufrufen nur eine `Address` aus einem Scan der letzten Sekunde.
+- **Rechtecke nur auf dem Bildschirm.** `Grid.Valid` und bei jedem Item `ScreenValid` mit `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH` sind nur gesetzt, solange das Raster dieses Tabs auf dem Bildschirm ist. Die Zellen dieses Rasters sind nicht unbedingt quadratisch: Verwenden Sie das eigene Rechteck des Items, nicht `Grid.CellSize`.
+- Im Laden angebotene Währung wird nicht in den Währungssummen des Snapshots gezählt.
+- Dies ist ein Vertrag auf Datenebene für die IDs (keine ABI-Änderung, das SDK bleibt v6). Ein älterer Host veröffentlicht sie nie, und sein `GetName(10100)` liefert `"Inventory_10100"`. Hosts vor diesen IDs listeten die geladenen Tabs in `GetAll()` unter negativen IDs: Verlassen Sie sich nicht darauf.
+
+### Ein Angebot lesen (`ReadItemListing`) (desktop 395+)
+
+`ReadItemListing(item)` liest das Angebot eines Items aus dem Spiel: die Notiz darauf, den Preis in dieser Notiz und den Sperrzustand des Items. Jeder Aufruf liest das Spiel neu (nichts wird zwischengespeichert), von jedem Thread aus. `item` ist die `Address` eines Inventar-Items aus einem Scan der letzten Sekunde oder ein WorldItem auf dem Boden.
+
+```cpp
+PluginSDK::ItemListing l = ctx()->Inventory.ReadItemListing(item.Address);
+if (!l.Supported) {
+    // Ein älterer Host: Den Aufruf gibt es dort nicht.
+} else if (l.Status == 1) {
+    if (l.HasPrice) {
+        // "~b/o 75 divine": l.PriceKind == PSDK_LISTING_PRICE_BO, l.Amount == 75.0, l.Currency == "divine"
+    }
+    if (l.Locked) {
+        // Das Spiel zeigt das Vorhängeschloss. l.LockUntilUnix schätzt, wann es verschwindet.
+    }
+} else if (l.Status == -2) {
+    // Der Host kann den Spielspeicher gerade nicht lesen: später erneut fragen.
+}
+```
+
+| `ItemListing`-Feld | Bedeutung |
+|---|---|
+| `Supported` | `false` auf einem Host, der älter als dieser Aufruf ist (`HasItemListing()` sagt es vorab) |
+| `Status` | `1` gelesen (auch ein Item ohne Notiz); `-1` nicht lesbar (kein Item mehr an der Adresse oder ein Wert, dem der Host nicht traut); `-2` der Host kann den Spielspeicher gerade nicht lesen (kein Spiel oder noch keine Spieldaten für diese Spielversion): später erneut fragen. Die übrigen Felder sind nur bei `1` gefüllt |
+| `HasNote` / `Note` | Das Item trägt eine Notiz; `Note` ist die ganze Notiz, UTF-8 |
+| `PriceKind` | Das erste Wort der Notiz, ohne Beachtung der Groß-/Kleinschreibung: `PSDK_LISTING_PRICE_BO` (`~b/o`), `PSDK_LISTING_PRICE_PRICE` (`~price`), `PSDK_LISTING_PRICE_ABO` (`~a/b/o`), `PSDK_LISTING_PRICE_EABO` (`=a/b/o`), `PSDK_LISTING_PRICE_SKIP` (`~skip`, nie ein Preis), `PSDK_LISTING_PRICE_NONE` (keine Notiz oder ein anderes Wort) |
+| `HasPrice` / `Amount` / `Currency` | Die Notiz enthält einen Preis: `Amount` ist größer als 0 und nicht immer ganzzahlig (`5.5`, `1/2` = 0.5); `Currency` ist der Währungscode, wie die Notiz ihn schreibt (siehe unten) |
+| `Locked` / `LockUntilUnix` | Das Spiel zeigt das Vorhängeschloss am Item; `LockUntilUnix` ist das Ende der Sperre in Unix-Sekunden (0 = keine), eine Schätzung (siehe unten) |
+| `EditGrace` | Das Spiel markiert das Angebot als in seiner kurzen Bearbeitungsfrist nach einer Preisänderung, bevor die Sperre beginnt |
+| `Secured` | Das Spiel markiert das Angebot als von einem Käufer gesichert |
+| `CannotRemove` | Das Spiel markiert das Angebot als eines, das der Verkäufer gerade nicht herausnehmen kann |
+
+- **Das Ende der Sperre ist eine Schätzung.** `Locked` spiegelt das Vorhängeschloss des Spiels. Der Server des Spiels hebt die Sperre mit einer Aktualisierung auf, manchmal früher als `LockUntilUnix`; `Locked` mit einem bereits vergangenen Ende bedeutet, dass diese Aktualisierung noch nicht angekommen ist. Lesen Sie das Angebot nach dem nächsten Scan erneut, statt sekundengenau herunterzuzählen.
+- **`EditGrace`, `Secured` und `CannotRemove`** spiegeln Markierungen, die das Spiel am Angebot führt. Zeigen Sie sie als Hinweise des Spiels: Ob das Spiel den Spieler ein Item neu bepreisen oder herausnehmen lässt, entscheidet das Spiel.
+- **Währungscodes.** `Currency` ist der Code, wie die Notiz ihn schreibt, zum Beispiel `"divine"`: Vergleichen Sie Zeichenketten, eine numerische Währungs-ID gibt es nicht. Eine von Hand getippte Notiz kann jedes Wort aus 1 bis 31 ASCII-Zeichen nennen, behandeln Sie einen Code, den Sie nicht kennen, daher als unbekannt. Die Codes der Preisliste des Spiels zum Zeitpunkt des Schreibens, in ihrer Reihenfolge:
+
+| Code | Währung |
+|---|---|
+| `exalted` | Exalted Orb |
+| `greater-exalted-orb` | Greater Exalted Orb |
+| `perfect-exalted-orb` | Perfect Exalted Orb |
+| `divine` | Divine Orb |
+| `chaos` | Chaos Orb |
+| `greater-chaos-orb` | Greater Chaos Orb |
+| `perfect-chaos-orb` | Perfect Chaos Orb |
+| `alch` | Orb of Alchemy |
+| `annul` | Orb of Annulment |
+| `regal` | Regal Orb |
+| `greater-regal-orb` | Greater Regal Orb |
+| `perfect-regal-orb` | Perfect Regal Orb |
+| `transmute` | Orb of Transmutation |
+| `greater-orb-of-transmutation` | Greater Orb of Transmutation |
+| `perfect-orb-of-transmutation` | Perfect Orb of Transmutation |
+| `aug` | Orb of Augmentation |
+| `greater-orb-of-augmentation` | Greater Orb of Augmentation |
+| `perfect-orb-of-augmentation` | Perfect Orb of Augmentation |
+| `chance` | Orb of Chance |
+| `vaal` | Vaal Orb |
+| `artificers` | Artificer's Orb |
+| `fracturing-orb` | Fracturing Orb |
+| `mirror` | Mirror of Kalandra |
+| `wisdom` | Scroll of Wisdom |
+
+- **Der rohe Aufruf.** `HostAbi::read_item_listing(item, &abi, note, note_size)`: Setzen Sie zuerst `abi.size_bytes = sizeof(ItemListingAbi)`; der Host füllt höchstens so viele Bytes, schreibt die Zahl der gefüllten Bytes zurück in `size_bytes` und lässt die Bytes danach unberührt. Die Notiz kommt NUL-terminiert und an einer Zeichengrenze gekürzt, damit sie passt; ein NULL-`note` oder ein `note_size` von 0 fragt nur nach `abi.note_bytes`, der vollen Länge der Notiz. Der Aufruf liefert `Status` wie oben und `0`, wenn `abi` NULL ist oder sein `size_bytes` `flags` nicht abdeckt. `ReadItemListing` erledigt all das für Sie und fragt erneut, wenn eine Notiz nicht in 1 KiB passt.
+
+### Skills, die ein Item gewährt (`ReadItemGrantedSkills`) (desktop 395+)
+
+Manche Items gewähren einen Skill: ein Amulett, das einen von mehreren Skills ausgewürfelt hat, ein Stab, ein Zepter. `ReadItemMods` zeigt die Mod dahinter, nicht den Skill. `ReadItemGrantedSkills(item)` listet die Skills selbst, jeden mit der Stufe seines Gems, für jedes Item: ausgerüstet, im Rucksack oder in einem Truhen-Tab, in einem Händler-Tab oder auf dem Boden (ein WorldItem).
+
+```cpp
+PluginSDK::GrantedSkillList g = ctx()->Inventory.ReadItemGrantedSkills(item.Address);
+if (g.Supported && g.Status > 0) {
+    for (const PluginSDK::GrantedSkill& s : g.Skills) {
+        // s.Name:  der Name des Gems in der Sprache des Spiels, UTF-8 (meist der Name des Skills)
+        // s.Path:  sein Metadaten-Pfad, "Metadata/Items/Gems/SkillGem..." (ohne Groß-/Kleinschreibung vergleichen)
+        // s.Level: 1-40, oder -1, wenn nicht lesbar
+    }
+}
+```
+
+- `Status`: die Zahl der Skills (`Skills` enthält sie, in der Reihenfolge des Items); `0` das Item gewährt keinen (ein Gürtel, die meisten Items); `-1` nicht lesbar; `-2` der Host kann den Spielspeicher gerade nicht lesen: später erneut fragen. `Supported` ist `false` auf einem Host, der älter als dieser Aufruf ist (`HasGrantedSkills()` sagt es vorab).
+- `Name` ist der Name des Gems, meist der des Skills; er kann kürzer sein als der eigene Name des Skills (zum Beispiel "Skeletal Warrior" eines Zepters für den Skill "Skeletal Warrior Minion"). Er kommt in der Sprache des Spiels (siehe "Lokalisierter Item-Text" unten); als Schlüssel, der sich mit der Sprache nicht ändert, verwenden Sie `Path` und vergleichen ohne Beachtung der Groß-/Kleinschreibung (das Spiel schreibt manche Pfade mit kleingeschriebenem `items`).
+- `Level` ist -1, wenn der Host sie nicht lesen kann; der Rest des Eintrags gilt trotzdem.
+- `GemEntity`, die Entity des Gems, ändert sich, wann immer das Spiel das Item neu sendet, wie `item.Address`: Behalten Sie sie nicht.
+- Jeder Aufruf liest das Spiel neu: Lesen Sie die Skills eines Items einmal (bei einem Händler-Tab einmal pro neuem Scan), nicht in jedem Frame.
+- **Der rohe Aufruf.** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)` besucht ein `GrantedSkillAbi` pro Skill (seine Zeichenketten gelten nur während des Callbacks; `cb` liefert 0, um anzuhalten; ein NULL-`cb` zählt nur) und liefert die Zahl der besuchten oder -1 / -2 wie oben.
 
 ### Item-Mods: zwei APIs, zwei Reichweiten
 
@@ -1716,6 +1843,9 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Derselbe Text in einer Spielsprache (`"Korean"`, `"ru"`, ...), UTF-8; das optionale 5. Argument `bool* pending` wird gesetzt, solange diese Sprache lädt (später erneut anfragen); leer bei unbekannter Sprache oder auf einem Host vor 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Defensive Basiswerte (berechnetes Energy Shield; Basis-Ward/Armour/Evasion); `Valid` false ohne Armour-Komponente; löst WorldItem-Container automatisch auf |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregierte `{statId, value}`-Paare (Wegstein-Item-Seltenheit 8206 / Packungsgröße 8207 / Monster-Seltenheit 8208 / Monster-Effektivität 8209 / Wegstein-Dropp-Chance 8210); löst WorldItem-Container automatisch auf |
+| `ScanMerchantTabs()` | — | Jeden geladenen Händler-Tab (`10100+`) veröffentlicht halten: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`, dann `Scan(-1)`; alle 250–1000 ms, solange Sie sie anzeigen (desktop 395+, §8) |
+| `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | Das Angebot eines Items: seine Notiz, der Preis darin (Art, Betrag, Währungscode) und sein Sperrzustand; `Status` 1 / -1 / -2 (desktop 395+, §8) |
+| `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | Die Skills, die ein Item gewährt: Pfad, Name in der Sprache des Spiels und Stufe jedes Gems; `Status` = ihre Zahl, -1 oder -2 (desktop 395+, §8) |
 
 ### UiService
 | Methode | Liefert | Zweck |

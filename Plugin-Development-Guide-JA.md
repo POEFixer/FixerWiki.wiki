@@ -688,7 +688,9 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-よく使うID: `1`はバックパック (`MainInventory1`、12x5)、`12`はフラスコベルト、`13`はカーソル上のアイテム (`Cursor1`)、`10002`は開いているギルドスタッシュタブ (下記)、`10003`は開いているNPCショップのタブ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません) です。自分のスタッシュタブは、そのパネルが表示されている間、追加のIDとして現れます。リストは`Scan`の後にしか更新されません: 1〜2フレーム (≥ 60 ms) 後に読み取ってください。また、ホストのクラフト自動化の実行中 (このとき`ctx()->Game.IsHostAutomationActive()`が`true`になります、§6) はプラグインのスキャンがスキップされることを想定してください。
+よく使うID: `1`はバックパック (`MainInventory1`、12x5)、`12`はフラスコベルト、`13`はカーソル上のアイテム (`Cursor1`)、`10001`は開いているリチュアルショップ ("Favours"ウィンドウ、`"RitualShop"`)、`10002`は開いているギルドスタッシュタブ (下記)、`10003`は開いているNPCショップのタブ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません)、`10100`〜`10163`はプレイヤー自身のマーチャントショップのタブ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません) です。自分のスタッシュタブは、そのパネルが表示されている間、追加のIDとして現れます。リストは`Scan`の後にしか更新されません: 1〜2フレーム (≥ 60 ms) 後に読み取ってください。また、ホストのクラフト自動化の実行中 (このとき`ctx()->Game.IsHostAutomationActive()`が`true`になります、§6) はプラグインのスキャンがスキップされることを想定してください。
+
+`PluginAbi.h`は予約IDに名前を付けています: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`)、`PSDK_INVENTORY_ID_GUILD_STASH` (`10002`)、`PSDK_INVENTORY_ID_NPC_SHOP` (`10003`)、そして`PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) と`PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`) です。数値ではなく名前を使ってください。
 
 ### ギルドスタッシュ — 予約ID `10002`
 
@@ -714,7 +716,7 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 NPCショップ、つまりゲームの **"Buy or Sell"** ウィンドウ (町の商人、ギャンブラー、プレイヤー商人のショップ) で開いているタブは、予約ID `10003`の下に独自の合成されたインベントリとして公開され、`GetName()`は`"NpcShop"`を返します。ショップの商品はゲームのプレイヤーインベントリのリストには存在しないため、これがアイテムにホバーせずに商品を読み取る方法です: すべてのアイテムに、その`Address`と画面上の矩形が付いてきます。
 
 ```cpp
-constexpr int kNpcShopInventoryId = 10003;   // SDKヘッダーにはまだこのIDの名前付き定数がない
+constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
 // ショップが必要な間は、毎フレームではなく数百msごとにリクエストし直す: 1回のリクエストが
 // 他のプラグインの保留中の単一インベントリのスキャンを置き換える。
@@ -742,6 +744,131 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **Mod。** `item.Address`は、すべての`ReadItem*`呼び出しと`ReadItemMods`で使えます。商人の通常の商品はModを持っていますが、ギャンブラーの商品は持っていません (ゲームは購入前にそれを知りません)。そのため、そこでは`ReadItemMods`は空のリストを返します。アイテムのModは毎フレーム読むのではなく一度だけ読み、`item.Address`に`item.Path`、`SlotX`、`SlotY`を合わせたものをキーに保持してください。`10003`が消えたとき、またはエリアが変わったときは破棄してください。ゲームは商品の入れ替え後にアイテムのアドレスを再利用するためです。
 - ショップの通貨は、プレイヤーのものではないため、スナップショットの通貨合計には含まれません。
 - これはデータレベルの契約です (ABIの変更なし、SDKはv6のまま)。旧ホストはこのIDを公開せず、その`GetName(10003)`は`"Inventory_10003"`を返すため、プラグインは自分がどのホストで動作しているかを判別できます。
+
+### マーチャントタブ — 予約ID `10100+` (desktop 395+)
+
+プレイヤー自身のマーチャントショップのタブ、つまりプレイヤーの隠れ家にいる商人Angeの **"Manage Shop"** ウィンドウのタブは、予約ID `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k` (`10100 + k`、kは0から`PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT - 1` = 63まで) の下に合成されたインベントリとして公開され、`GetName()`はどれに対しても`"MerchantTab"`を返します。読み込まれたタブはウィンドウを閉じた後も読み取れるため、プラグインはアイテムにホバーすることなく、プレイヤーの出品をその価格やロック (`ReadItemListing`、下記) と一緒に表示できます。
+
+```cpp
+// タブを表示している間は、毎フレームではなく250-1000 msごとにリクエストする。
+if (now - lastMerchantScan >= std::chrono::milliseconds(500)) {
+    ctx()->Inventory.ScanMerchantTabs();   // 非同期: 読み取り結果は1〜2フレーム後に届く
+    lastMerchantScan = now;
+}
+for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
+    const int id = PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST + k;   // kは画面上のタブ番号ではない
+    PluginSDK::InventorySnapshot tab = ctx()->Inventory.ReadSnapshot(id);
+    if (!tab.Ready) continue;                      // 読み込まれていない、または直近5秒間リクエストされていない
+    if (tab.ScanStamp == lastStamp[k]) continue;   // 前回このタブを読んでから新しいものはない
+    lastStamp[k] = tab.ScanStamp;
+    for (const auto& item : tab.Value.Items) {
+        // このスキャンのアドレスで今すぐ読む: ゲームは出品の状態が変わるたびに
+        // 出品中のアイテムのエンティティを置き換える。
+        PluginSDK::ItemListing listing = ctx()->Inventory.ReadItemListing(item.Address);
+        // 結果は (id, item.SlotX, item.SlotY, item.Path) をキーに保持し、item.Addressでは決して保持しない。
+        // item.ScreenValid: このタブが画面に表示されている間のitem.ScreenX / ScreenY / ScreenW / ScreenH
+    }
+}
+```
+
+契約の詳細:
+
+- **IDでのみ、要求に応じて読み取られます。** `Scan(id)`、`Get`、`GetItems`、`ReadSnapshot`はマーチャントIDを受け付けますが、`GetAll()`がこれらを列挙することはありません。出品中のアイテムをCtrl+クリックするとショップから取り下げられてしまうため、マーチャントタブを決してスタッシュとして扱わないでください。範囲の判定には`PluginSDK::IsMerchantTabInventoryId(id)`を使います。
+- **自分の隠れ家でのみ、プレイヤーが表示したタブのみ。** ゲームは、隠れ家に入った後にプレイヤーがManage Shopウィンドウでそのタブを初めて表示したときに、タブのアイテムを読み込みます。それまでタブは存在せず、空なのではありません。プレイヤーにManage Shopを開いて各タブを一度ずつクリックしてもらってください。隠れ家を出るとすべてのタブが消え、戻った後は各タブを再び表示する必要があります。読み込まれたタブは、ウィンドウを閉じた状態でも読み取れます。
+- **数値kは画面上のタブ番号ではなく**、IDは画面上のタブの順序について何も示しません。上の例のように範囲全体を調べてください。
+- **リクエストを続けてください。** タブが公開されるのは、直近5秒以内にいずれかのプラグインがマーチャントタブをリクエストしている間だけで、公開のたびにタブは読み直されます: ゲームはウィンドウが閉じている間も出品中のアイテムのエンティティを置き換えることがあるためです。5秒より古い読み取り結果は、スキャンがもう実行されていなくても、`Get`、`GetItems`、`ReadSnapshot`からは存在しないものとして扱われます。そのため、表示している間は250〜1000 msごとにリクエストを続けてください。
+- **複数のタブ: `ScanMerchantTabs()`。** 複数のタブを公開された状態に保つ方法は`ScanMerchantTabs()`だけです: これは最初のIDをリクエストして、プラグインがマーチャントタブを必要としていることをホストに伝え、続いて全体スキャンをリクエストし、それが読み込まれた各タブを読み取ります。1つのマーチャントIDに対する`Scan(id)`はそのタブだけを読み取り、ほかのタブは5秒以内に消えます。これは、すでに`Ready`になったことを確認した1つのタブだけを表示するプラグインでのみ使ってください。同じフレーム内の2つの`Scan(id)`リクエストは互いを置き換えます (ホストは保留中のリクエストを1つしか保持しません)。そのため`Scan(10100); Scan(10101);`は`10101`だけを読み取ります。読み込まれたタブを探すために、64個のIDを`Scan(id)`で1フレームに1つずつ調べないでください: リクエストはホストが処理する前に互いを置き換え、しかもスキャンのたびにゲームのUIツリー全体をたどります。
+- **アイテムのアドレスは変わります。** ゲームは出品を更新するたびに (アイテムが出品されたとき、短い編集猶予が終わったとき、ロックが終わったとき) 出品中のアイテムのエンティティを置き換えます。保持するものはタブID + `SlotX` / `SlotY` + `Path`をキーにし、決して`Address`をキーにしないでください。また、`ReadItemListing`、`ReadItemGrantedSkills`、その他の`ReadItem*`呼び出しには、直近1秒以内のスキャンで得た`Address`だけを渡してください。
+- **矩形は画面上にあるときだけ。** `Grid.Valid`、そして各アイテムの`ScreenValid`と`ScreenX` / `ScreenY` / `ScreenW` / `ScreenH`は、そのタブのグリッドが画面に表示されている間だけ設定されます。このグリッドのセルは正方形とは限りません: `Grid.CellSize`ではなく、アイテム自身の矩形を使ってください。
+- ショップに出品された通貨は、スナップショットの通貨合計には含まれません。
+- これはIDについてのデータレベルの契約です (ABIの変更なし、SDKはv6のまま)。旧ホストはこれらのIDを公開せず、その`GetName(10100)`は`"Inventory_10100"`を返します。これらのIDより前のホストは、読み込まれたタブを負のIDで`GetAll()`に列挙していました: それには頼らないでください。
+
+### 出品の読み取り (`ReadItemListing`) (desktop 395+)
+
+`ReadItemListing(item)`は、1つのアイテムの出品情報をゲームから読み取ります: アイテムに付いているノート、そのノート内の価格、アイテムのロック状態です。呼び出しのたびにゲームを読み直し (何もキャッシュされません)、どのスレッドからでも呼べます。`item`は直近1秒以内のスキャンで得たインベントリアイテムの`Address`、または地面のWorldItemです。
+
+```cpp
+PluginSDK::ItemListing l = ctx()->Inventory.ReadItemListing(item.Address);
+if (!l.Supported) {
+    // 旧ホスト: この呼び出しは存在しない。
+} else if (l.Status == 1) {
+    if (l.HasPrice) {
+        // "~b/o 75 divine": l.PriceKind == PSDK_LISTING_PRICE_BO, l.Amount == 75.0, l.Currency == "divine"
+    }
+    if (l.Locked) {
+        // ゲームが南京錠を表示している。l.LockUntilUnixはそれが消える時刻の推定。
+    }
+} else if (l.Status == -2) {
+    // ホストは今ゲームメモリを読めない: 後で再度リクエストする。
+}
+```
+
+| `ItemListing`のフィールド | 意味 |
+|---|---|
+| `Supported` | この呼び出しより古いホストでは`false` (`HasItemListing()`で事前に分かります) |
+| `Status` | `1`読み取り成功 (ノートのないアイテムも含む)。`-1`読み取り不能 (そのアドレスにもうアイテムがない、またはホストが信頼しない値)。`-2`ホストは今ゲームメモリを読めない (ゲームがない、またはこのゲームバージョンのゲームデータがまだない): 後で再度リクエストしてください。他のフィールドは`1`のときだけ設定されます |
+| `HasNote` / `Note` | アイテムにノートが付いている。`Note`はノート全体、UTF-8 |
+| `PriceKind` | ノートの先頭の語 (大文字小文字を区別せずに比較): `PSDK_LISTING_PRICE_BO` (`~b/o`)、`PSDK_LISTING_PRICE_PRICE` (`~price`)、`PSDK_LISTING_PRICE_ABO` (`~a/b/o`)、`PSDK_LISTING_PRICE_EABO` (`=a/b/o`)、`PSDK_LISTING_PRICE_SKIP` (`~skip`、価格には決してならない)、`PSDK_LISTING_PRICE_NONE` (ノートがない、または別の語) |
+| `HasPrice` / `Amount` / `Currency` | ノートに価格が含まれている: `Amount`は0より大きく、整数とは限らない (`5.5`、`1/2` = 0.5)。`Currency`はノートに書かれたとおりの通貨コード (下記) |
+| `Locked` / `LockUntilUnix` | ゲームがアイテムに南京錠を表示している。`LockUntilUnix`はロックが終わる時刻 (unix秒、0 = なし) で、推定値 (下記) |
+| `EditGrace` | ゲームはこの出品を、価格変更後ロックが始まる前の短い編集猶予中としてマークしている |
+| `Secured` | ゲームはこの出品を、購入者によって確保されたものとしてマークしている |
+| `CannotRemove` | ゲームはこの出品を、出品者が今は取り出せないものとしてマークしている |
+
+- **ロックの終了時刻は推定値です。** `Locked`はゲームの南京錠をそのまま反映します。ゲームのサーバーは更新によってロックを解除し、それは`LockUntilUnix`より早いこともあります。終了時刻がすでに過ぎているのに`Locked`である場合、その更新がまだ届いていないことを意味します。秒単位でカウントダウンするのではなく、次のスキャンの後に出品を読み直してください。
+- **`EditGrace`、`Secured`、`CannotRemove`**は、ゲームが出品に保持しているマークを反映します。ゲームからのヒントとして表示してください: プレイヤーにアイテムの価格変更や取り出しを許すかどうかを決めるのはゲームです。
+- **通貨コード。** `Currency`はノートに書かれたとおりのコードで、例えば`"divine"`です: 文字列で照合してください。数値の通貨IDはありません。手入力されたノートには1〜31文字のASCIIの任意の語が入り得るため、知らないコードは不明として扱ってください。執筆時点でのゲーム自身の価格リストのコードを、その順序で示します:
+
+| コード | 通貨 |
+|---|---|
+| `exalted` | Exalted Orb |
+| `greater-exalted-orb` | Greater Exalted Orb |
+| `perfect-exalted-orb` | Perfect Exalted Orb |
+| `divine` | Divine Orb |
+| `chaos` | Chaos Orb |
+| `greater-chaos-orb` | Greater Chaos Orb |
+| `perfect-chaos-orb` | Perfect Chaos Orb |
+| `alch` | Orb of Alchemy |
+| `annul` | Orb of Annulment |
+| `regal` | Regal Orb |
+| `greater-regal-orb` | Greater Regal Orb |
+| `perfect-regal-orb` | Perfect Regal Orb |
+| `transmute` | Orb of Transmutation |
+| `greater-orb-of-transmutation` | Greater Orb of Transmutation |
+| `perfect-orb-of-transmutation` | Perfect Orb of Transmutation |
+| `aug` | Orb of Augmentation |
+| `greater-orb-of-augmentation` | Greater Orb of Augmentation |
+| `perfect-orb-of-augmentation` | Perfect Orb of Augmentation |
+| `chance` | Orb of Chance |
+| `vaal` | Vaal Orb |
+| `artificers` | Artificer's Orb |
+| `fracturing-orb` | Fracturing Orb |
+| `mirror` | Mirror of Kalandra |
+| `wisdom` | Scroll of Wisdom |
+
+- **生の呼び出し。** `HostAbi::read_item_listing(item, &abi, note, note_size)`: まず`abi.size_bytes = sizeof(ItemListingAbi)`を設定してください。ホストは最大でそのバイト数だけ書き込み、書き込んだバイト数を`size_bytes`に書き戻し、それ以降のバイトには触れません。ノートはNUL終端され、収まるように文字の境界で切り詰められて届きます。`note`がNULL、または`note_size`が0の場合は、ノート全体の長さである`abi.note_bytes`だけを求めます。戻り値は上記の`Status`と同じで、`abi`がNULLの場合やその`size_bytes`が`flags`をカバーしない場合は`0`です。`ReadItemListing`はこれらすべてを代わりに行い、ノートが1 KiBに収まらないときは再度リクエストします。
+
+### アイテムが付与するスキル (`ReadItemGrantedSkills`) (desktop 395+)
+
+スキルを付与するアイテムがあります: 複数のスキルのうち1つがロールされたアミュレット、スタッフ、セプターなどです。`ReadItemMods`はその背後にあるModを示しますが、スキルそのものは示しません。`ReadItemGrantedSkills(item)`はスキルそのものを、それぞれのジェムのレベルと一緒に列挙します。どのアイテムにも使えます: 装備中、バックパックやスタッシュタブの中、マーチャントタブの中、または地面 (WorldItem)。
+
+```cpp
+PluginSDK::GrantedSkillList g = ctx()->Inventory.ReadItemGrantedSkills(item.Address);
+if (g.Supported && g.Status > 0) {
+    for (const PluginSDK::GrantedSkill& s : g.Skills) {
+        // s.Name:  ゲームの言語でのジェムの名前、UTF-8 (通常はスキルの名前)
+        // s.Path:  メタデータパス、"Metadata/Items/Gems/SkillGem..." (大文字小文字を区別せずに比較する)
+        // s.Level: 1-40、読み取れないときは-1
+    }
+}
+```
+
+- `Status`: スキルの数 (`Skills`にアイテムの順序で入っています)。`0`はアイテムがスキルを付与しない (ベルト、ほとんどのアイテム)。`-1`は読み取り不能。`-2`はホストが今ゲームメモリを読めない: 後で再度リクエストしてください。この呼び出しより古いホストでは`Supported`が`false`です (`HasGrantedSkills()`で事前に分かります)。
+- `Name`はジェムの名前で、通常はスキルの名前と同じですが、スキル自身の名前より短いことがあります (例えばセプターの"Skeletal Warrior"はスキル"Skeletal Warrior Minion"のもの)。名前はゲームの言語で届きます (下記の「ローカライズされたアイテムテキスト」を参照)。言語によって変わらないキーが必要なら`Path`を使い、大文字小文字を区別せずに比較してください (ゲームは一部のパスを小文字の`items`で書きます)。
+- ホストが読み取れないとき`Level`は-1ですが、エントリの残りは有効です。
+- ジェムのエンティティである`GemEntity`は、`item.Address`と同じく、ゲームがアイテムを送り直すたびに変わります: 保持しないでください。
+- 呼び出しのたびにゲームを読み直します: アイテムのスキルは毎フレームではなく一度だけ読んでください (マーチャントタブでは新しいスキャンごとに一度)。
+- **生の呼び出し。** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)`はスキルごとに`GrantedSkillAbi`を1つ訪問し (その文字列はコールバック中だけ有効。`cb`が0を返すと停止。`cb`がNULLなら数えるだけ)、訪問した数、または上記と同じ-1 / -2を返します。
 
 ### アイテムMod: 2つのAPI、2つのスコープ
 
@@ -1716,6 +1843,9 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 同じテキストを指定したゲーム言語で返す (`"Korean"`、`"ru"`、...)、UTF-8; 省略可能な第5引数`bool* pending`はその言語のロード中に設定される (後で再度呼び出す); 不明な言語、または347より前のホストでは空文字列 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | ベース防御値 (計算済みEnergy Shield; ベースWard/Armour/Evasion); Armourコンポーネントがない場合は`Valid` false; WorldItemコンテナを自動解決 |
 | `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 集計された`{statId, value}` (ウェイストーンのItem Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); WorldItemコンテナを自動解決 |
+| `ScanMerchantTabs()` | — | 読み込まれた各マーチャントタブ (`10100+`) を公開された状態に保つ: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`の後に`Scan(-1)`。表示している間は250〜1000 msごとに (desktop 395+、§8) |
+| `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | アイテムの出品情報: ノート、その中の価格 (種類、金額、通貨コード)、ロック状態。`Status`は1 / -1 / -2 (desktop 395+、§8) |
+| `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | アイテムが付与するスキル: 各ジェムのパス、ゲームの言語での名前、レベル。`Status` = その数、-1または-2 (desktop 395+、§8) |
 
 ### UiService
 | メソッド | 戻り値 | 用途 |
