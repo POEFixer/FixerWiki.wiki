@@ -870,6 +870,40 @@ if (g.Supported && g.Status > 0) {
 - 호출할 때마다 게임을 새로 읽습니다: 아이템의 스킬은 매 프레임이 아니라 한 번만 읽으세요(상인 탭에서는 새 스캔마다 한 번).
 - **원시 호출.** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)`는 스킬마다 `GrantedSkillAbi` 하나를 방문하며(그 문자열은 콜백 동안에만 유효; `cb`가 0을 반환하면 중단; `cb`가 NULL이면 개수만 셈), 방문한 수 또는 위와 같은 -1 / -2를 반환합니다.
 
+### "The Well of Souls" 창 (`ReadUnveilOptions`) (desktop 396+)
+
+The Well of Souls는 아이템의 아직 공개되지 않은 모드를 공개하는 창입니다: 플레이어가 아이템을 우물의 슬롯에 넣고 Reveal을 누르면 게임이 모드 세 개를 제시하고, 플레이어는 그중 하나를 클릭하고 Confirm을 누릅니다. 화면의 텍스트에는 티어가 없습니다. `ReadUnveilOptions()`는 화면에 있는 제시 항목을 나열하며, 각 항목에 Mods.dat 행, 굴려진 값, 슬롯에 있는 아이템에 대한 티어(게임의 고급 툴팁과 같은 번호)를 담습니다. 호출할 때마다 게임을 새로 읽으며(아무것도 캐시하지 않음), 어느 스레드에서나 호출할 수 있습니다.
+
+```cpp
+// 창이 열려 있는 동안: 매 프레임이 아니라 초당 몇 번.
+if (now - lastWellRead >= std::chrono::milliseconds(250)) {
+    lastWellRead = now;
+    PluginSDK::UnveilOptionList offers = ctx()->Inventory.ReadUnveilOptions();
+    if (offers.Supported && offers.Status > 0) {
+        for (const PluginSDK::UnveilOption& o : offers.Options) {
+            // o.Index: 게임의 옵션 번호(표시 순서대로 0, 1, 2); o.Selected: 클릭된 항목
+            // o.Id / o.Hash32 / o.Level / o.GenerationType(1 접두사, 2 접미사): 그 Mods.dat 행
+            // o.Tier / o.TierCount: 1 = 슬롯에 있는 아이템의 클래스에서 최고; 0 = 티어 없음
+            // o.ItemEntity: 슬롯에 있는 아이템
+            std::string line = std::to_string(o.Index) + " " + o.Id + " T" + std::to_string(o.Tier);
+            for (int32_t v : o.Values) line += " " + std::to_string(v);   // 굴려진 원시 값
+            ctx()->Log.Info(line.c_str());   // 석궁에서는 "0 LocalAddedLightningDamageTwoHand6 T5 3 97"
+        }
+    }
+}
+```
+
+계약 세부 사항:
+
+- **화면에 있는 제시 항목만.** `Status`: 제시 항목 수(`Options`에 게임의 옵션 순서대로 들어 있음); `0` 화면에 없음(창이 닫혀 있거나, 열려 있지만 아직 공개되지 않았거나, 찾지 못함); `-1` 읽을 수 없음(호스트가 신뢰하지 않는 값; 부분 목록은 절대 반환하지 않음); `-2` 호스트가 지금은 게임 메모리를 읽을 수 없음(게임이 없거나 이 게임 버전의 게임 데이터가 아직 없음): 나중에 다시 요청하세요. `-1`은 일시적일 수 있습니다(Reveal, 재굴림 또는 클릭과 겹친 읽기): 마지막으로 얻은 올바른 목록을 유지하고 다음 폴링에서 다시 요청하세요. 이 호출보다 오래된 호스트에서는 `Supported`가 `false`입니다(`HasUnveilOptions()`로 미리 알 수 있음). 게임은 창이 닫힌 뒤와 다음 Reveal 전에도 마지막 제시 항목을 메모리에 유지하지만, 이 호출은 그것을 절대 보고하지 않습니다.
+- **창이 열려 있는 동안 폴링하세요.** 많아야 초당 몇 번(250–500 ms마다)이며, 매 프레임은 아닙니다. 공개 애니메이션 동안 제시 항목이 하나씩 나타나므로, 몇 번의 호출에 걸쳐 수가 1에서 3으로 늘어날 수 있습니다. 호출할 때마다 게임 UI를 루트부터 검색하므로(루트에서 시작하는 `FindElements`와 같음), 우물이 열려 있을 수 있는 곳에서만 폴링하고, 가능하면 `DrawUI`에서 매 프레임 호출하지 마세요.
+- **제시 항목은 `Index`(와 `Hash32`)로 식별하고**, 주소로는 절대 식별하지 마세요: 게임은 Reveal마다 새 제시 요소를 만들고, 같은 아이템에는 같은 모드가 다시 제시됩니다. `Selected`는 플레이어가 클릭한 항목(아직 Confirm을 누르지 않음)에서 `true`이며, 선택된 항목은 많아야 하나입니다.
+- **모드.** `Id`, `Hash32`, `Level`은 그 Mods.dat 행의 `Id`(ASCII), `HASH32`, `Level`입니다: `Hash32`나 `Id`로 비교하고, 화면의 텍스트로는 절대 비교하지 마세요. `GenerationType`은 접두사면 1, 접미사면 2, 또는 3(Mods.dat GenerationType 3)입니다. 그 밖의 유형의 모드가 있으면 호출 전체가 `-1`이 됩니다. `AffixName`은 게임 언어로 된 접사 이름이며 UTF-8입니다(아래의 "현지화된 아이템 텍스트" 참조).
+- **`Tier`**는 게임의 고급 아이템 툴팁(Alt)이 그 아이템의 그 모드에 표시하는 번호로, 1 = 최고이며, 슬롯에 있는 아이템의 클래스에 대해 POEFixer의 클래스별 모드 카탈로그에서 가져옵니다. `TierCount`는 그 클래스에서 그 모드가 가진 티어 수입니다. `0`(`TierCount`도 0)은 티어가 없다는 뜻입니다: 티어가 없는 모드(Amanamu, Ulaman, Kurgal의 리치 모드는 능력치마다 행이 하나뿐입니다), 카탈로그가 이 클래스에 대해 싣지 않은 모드, 또는 슬롯의 아이템을 읽지 못한 경우입니다. 게임 패치 후 티어는 호스트의 모드 카탈로그만큼만 최신입니다.
+- **`Values`**는 모드의 굴려진 원시 능력치 값으로, 그 능력치 순서대로입니다(최대 8개). `ReadItemMods`가 아이템의 모드를 주는 방식과 같습니다: "Adds 3 to 97 Lightning Damage"는 `{3, 97}`입니다. 일부 능력치는 화면에서 배율이 적용되어 표시됩니다. 예를 들어 치명타 확률 +1.56%는 `156`입니다.
+- **슬롯에 있는 아이템.** `ItemEntity`(모든 제시 항목에서 같음)는 우물 슬롯에 있는 아이템이며, 호스트가 읽지 못했으면 0입니다(이때 모든 `Tier`는 0). `ReadItemMods`, `ReadItemPath` 또는 다른 `ReadItem*` 호출에 넘기세요. 창이 열려 있는 동안 게임이 아이템을 다시 보내므로, 가장 최근 호출에서 가져오고 보관하지 마세요. 슬롯은 인벤토리이기도 하며, 이름이 `Unveiling1`인 인벤토리입니다: `GetAll()`에서 `GetName(inv.InventoryId)`로 그 id를 찾은 다음(현재 게임에서는 34이지만 게임의 인벤토리 id는 패치로 바뀔 수 있으니 이름으로 찾으세요), `Scan(id)`를 호출하고 한두 프레임 뒤에 `GetItems(id)` / `ReadSnapshot(id)`를 사용하세요(읽는 동안 `Scan(id)`를 계속 호출하세요). 이는 Reveal 전에도, 창이 닫힌 뒤에도 동작합니다: 아이템은 슬롯에 남아 있습니다. 아이템의 아직 공개되지 않은 모드는 `ReadItemMods`에서 Mods.dat 행 `VeiledPrefix` 또는 `VeiledSuffix`로 읽힙니다.
+- **원시 호출.** `HostAbi::enumerate_unveil_options(cb, userdata)`는 제시 항목마다 `UnveilOptionAbi` 하나를 게임의 옵션 순서대로 방문하며(그 문자열은 콜백 동안에만 유효; `cb`가 0을 반환하면 중단; `cb`가 NULL이면 개수만 셈), 방문한 수 또는 위와 같은 0 / -1 / -2를 반환합니다. 다른 방문자 구조체와 달리 `UnveilOptionAbi`는 끝쪽으로 커질 수 있습니다: 첫 필드인 `size_bytes`는 호스트 구조체의 크기이며, 필드는 `size_bytes` 안에 완전히 들어갈 때만 존재합니다. `ReadUnveilOptions`가 이를 대신 처리합니다: 오래된 호스트에서는 그 구조체 뒤의 필드가 기본값을 유지합니다.
+
 ### 아이템 모드: 두 API, 두 범위
 
 `ComponentsService::ReadMods(addr)`는 요약 플래그만 반환합니다(`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`). 종류별 모드 목록은 포함되지 **않습니다**.
@@ -1846,6 +1880,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ScanMerchantTabs()` | — | 불러온 각 상인 탭(`10100+`)을 게시된 상태로 유지: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` 다음 `Scan(-1)`; 보여 주는 동안 250–1000 ms마다(desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | 아이템의 판매 등록: 노트, 그 안의 가격(종류, 금액, 통화 코드), 잠금 상태; `Status` 1 / -1 / -2(desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | 아이템이 부여하는 스킬: 각 젬의 경로, 게임 언어로 된 이름, 레벨; `Status` = 그 수, -1 또는 -2(desktop 395+, §8) |
+| `HasUnveilOptions()` / `ReadUnveilOptions()` | `bool` / `UnveilOptionList` | 화면에 있는 The Well of Souls 제시 항목: 각 항목의 Mods.dat Id, HASH32, 레벨, 굴려진 값, 슬롯에 있는 아이템에 대한 티어와 그 아이템; `Status` = 그 수(0 = 화면에 없음), -1 또는 -2(desktop 396+, §8) |
 
 ### UiService
 | 메서드 | 반환 | 목적 |

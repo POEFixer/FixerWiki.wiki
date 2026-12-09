@@ -870,6 +870,40 @@ if (g.Supported && g.Status > 0) {
 - Jeder Aufruf liest das Spiel neu: Lesen Sie die Skills eines Items einmal (bei einem Händler-Tab einmal pro neuem Scan), nicht in jedem Frame.
 - **Der rohe Aufruf.** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)` besucht ein `GrantedSkillAbi` pro Skill (seine Zeichenketten gelten nur während des Callbacks; `cb` liefert 0, um anzuhalten; ein NULL-`cb` zählt nur) und liefert die Zahl der besuchten oder -1 / -2 wie oben.
 
+### Das Fenster "The Well of Souls" (`ReadUnveilOptions`) (desktop 396+)
+
+The Well of Souls ist das Fenster, in dem die noch nicht enthüllte Mod eines Items enthüllt wird: Der Spieler legt das Item in den Slot des Brunnens und drückt Reveal, das Spiel bietet drei Mods an, und der Spieler klickt eine davon an und drückt Confirm. Der Text auf dem Bildschirm nennt kein Tier. `ReadUnveilOptions()` listet die Angebote auf dem Bildschirm, jedes mit seiner Mods.dat-Zeile, seinen ausgewürfelten Werten und seinem Tier für das Item im Slot, nummeriert wie im erweiterten Tooltip des Spiels. Jeder Aufruf liest das Spiel neu (nichts wird zwischengespeichert), von jedem Thread aus.
+
+```cpp
+// Solange das Fenster offen ist: einige Male pro Sekunde, nicht in jedem Frame.
+if (now - lastWellRead >= std::chrono::milliseconds(250)) {
+    lastWellRead = now;
+    PluginSDK::UnveilOptionList offers = ctx()->Inventory.ReadUnveilOptions();
+    if (offers.Supported && offers.Status > 0) {
+        for (const PluginSDK::UnveilOption& o : offers.Options) {
+            // o.Index: die Optionsnummer des Spiels (0, 1, 2 in Anzeigereihenfolge); o.Selected: das angeklickte Angebot
+            // o.Id / o.Hash32 / o.Level / o.GenerationType (1 Präfix, 2 Suffix): seine Mods.dat-Zeile
+            // o.Tier von o.TierCount: 1 = das beste für die Klasse des Items im Slot; 0 = kein Tier
+            // o.ItemEntity: das Item im Slot
+            std::string line = std::to_string(o.Index) + " " + o.Id + " T" + std::to_string(o.Tier);
+            for (int32_t v : o.Values) line += " " + std::to_string(v);   // die rohen ausgewürfelten Werte
+            ctx()->Log.Info(line.c_str());   // "0 LocalAddedLightningDamageTwoHand6 T5 3 97" auf einer Armbrust
+        }
+    }
+}
+```
+
+Vertragsdetails:
+
+- **Nur die Angebote auf dem Bildschirm.** `Status`: die Zahl der Angebote (`Options` enthält sie in der Optionsreihenfolge des Spiels); `0` keine auf dem Bildschirm (das Fenster ist geschlossen, offen, aber noch nicht enthüllt, oder nicht gefunden); `-1` nicht lesbar (ein Wert, dem der Host nicht traut; nie eine Teilliste); `-2` der Host kann den Spielspeicher gerade nicht lesen (kein Spiel oder noch keine Spieldaten für diese Spielversion): später erneut fragen. Ein `-1` kann vorübergehend sein (ein Lesen, das mit Reveal, einem Neuwurf oder einem Klick zusammenfällt): Behalten Sie die letzte gute Liste und fragen Sie bei der nächsten Abfrage erneut. `Supported` ist `false` auf einem Host, der älter als dieser Aufruf ist (`HasUnveilOptions()` sagt es vorab). Das Spiel behält die letzten Angebote im Speicher, nachdem das Fenster geschlossen wurde und vor dem nächsten Reveal; der Aufruf meldet sie nie.
+- **Fragen Sie ab, solange das Fenster offen ist**, höchstens einige Male pro Sekunde (alle 250–500 ms), nicht in jedem Frame. Während der Enthüllungsanimation erscheinen die Angebote eines nach dem anderen, daher kann ihre Zahl über einige Aufrufe von 1 auf 3 steigen. Jeder Aufruf durchsucht die UI des Spiels ab ihrer Wurzel, wie `FindElements` ab der Wurzel, fragen Sie also nur dort ab, wo der Brunnen offen sein kann, und möglichst nicht in jedem Frame aus `DrawUI`.
+- **Erkennen Sie ein Angebot an `Index`** (und `Hash32`), nie an einer Adresse: Das Spiel baut bei jedem Reveal neue Angebotselemente, und demselben Item werden wieder dieselben Mods angeboten. `Selected` ist `true` beim Angebot, das der Spieler angeklickt hat (Confirm noch nicht gedrückt); höchstens ein Angebot ist ausgewählt.
+- **Die Mod.** `Id`, `Hash32` und `Level` sind `Id` (ASCII), `HASH32` und `Level` ihrer Mods.dat-Zeile: Vergleichen Sie nach `Hash32` oder `Id`, nie nach dem Text auf dem Bildschirm. `GenerationType` ist 1 für ein Präfix, 2 für ein Suffix oder 3 (Mods.dat-GenerationType 3); eine Mod jedes anderen Typs lässt den ganzen Aufruf `-1` liefern. `AffixName` ist der Affixname in der Sprache des Spiels, UTF-8 (siehe "Lokalisierter Item-Text" unten).
+- **`Tier`** ist die Zahl, die der erweiterte Item-Tooltip des Spiels (Alt) für diese Mod auf diesem Item zeigt, 1 = das beste, aus POEFixers Mod-Katalog pro Klasse für die Klasse des Items im Slot; `TierCount` ist die Zahl der Tiers, die die Mod in dieser Klasse hat. `0` (mit `TierCount` 0) bedeutet kein Tier: eine Mod ohne Tiers (die Lich-Mods von Amanamu, Ulaman und Kurgal haben eine einzige Zeile pro Stat), eine Mod, die der Katalog für diese Klasse nicht führt, oder kein gelesenes Item im Slot. Nach einem Spielpatch ist das Tier so aktuell wie der Mod-Katalog des Hosts.
+- **`Values`** sind die ausgewürfelten rohen Stat-Werte der Mod in der Reihenfolge ihrer Stats (höchstens 8), so wie `ReadItemMods` die Mods eines Items liefert: "Adds 3 to 97 Lightning Damage" ist `{3, 97}`; einige Stats werden auf dem Bildschirm skaliert, zum Beispiel ist +1,56 % kritische Trefferchance `156`.
+- **Das Item im Slot.** `ItemEntity` (bei jedem Angebot gleich) ist das Item im Slot des Brunnens, oder 0, wenn der Host es nicht lesen konnte (jedes `Tier` ist dann 0). Übergeben Sie es an `ReadItemMods`, `ReadItemPath` oder jeden anderen `ReadItem*`-Aufruf; das Spiel sendet das Item neu, solange das Fenster offen ist, nehmen Sie es also aus dem letzten Aufruf und behalten Sie es nicht. Der Slot ist auch ein Inventar, das mit dem Namen `Unveiling1`: Finden Sie seine ID in `GetAll()` über `GetName(inv.InventoryId)` (34 im aktuellen Spiel; Inventar-IDs des Spiels können sich mit einem Patch ändern, suchen Sie es also nach dem Namen), dann `Scan(id)` und ein oder zwei Frames später `GetItems(id)` / `ReadSnapshot(id)` (rufen Sie `Scan(id)` weiter auf, solange Sie es lesen). Das funktioniert auch vor Reveal und nachdem das Fenster geschlossen wurde: Das Item bleibt im Slot. Die noch nicht enthüllte Mod des Items liest sich über `ReadItemMods` als die Mods.dat-Zeile `VeiledPrefix` oder `VeiledSuffix`.
+- **Der rohe Aufruf.** `HostAbi::enumerate_unveil_options(cb, userdata)` besucht ein `UnveilOptionAbi` pro Angebot, in der Optionsreihenfolge des Spiels (seine Zeichenketten gelten nur während des Callbacks; `cb` liefert 0, um anzuhalten; ein NULL-`cb` zählt nur), und liefert die Zahl der besuchten oder 0 / -1 / -2 wie oben. Anders als die anderen Visitor-Structs darf `UnveilOptionAbi` an seinem Ende wachsen: Sein erstes Feld, `size_bytes`, ist die Größe der Struct des Hosts, und ein Feld ist nur vorhanden, wenn es ganz innerhalb von `size_bytes` liegt. `ReadUnveilOptions` erledigt das für Sie: Auf einem älteren Host behalten die Felder hinter seiner Struct ihre Standardwerte.
+
 ### Item-Mods: zwei APIs, zwei Reichweiten
 
 `ComponentsService::ReadMods(addr)` liefert nur zusammenfassende Flags (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`). Die einzelnen Mod-Listen pro Art sind **nicht** enthalten.
@@ -1846,6 +1880,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `ScanMerchantTabs()` | — | Jeden geladenen Händler-Tab (`10100+`) veröffentlicht halten: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`, dann `Scan(-1)`; alle 250–1000 ms, solange Sie sie anzeigen (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | Das Angebot eines Items: seine Notiz, der Preis darin (Art, Betrag, Währungscode) und sein Sperrzustand; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | Die Skills, die ein Item gewährt: Pfad, Name in der Sprache des Spiels und Stufe jedes Gems; `Status` = ihre Zahl, -1 oder -2 (desktop 395+, §8) |
+| `HasUnveilOptions()` / `ReadUnveilOptions()` | `bool` / `UnveilOptionList` | Die Angebote von The Well of Souls auf dem Bildschirm: Mods.dat-Id, HASH32 und Level jedes Angebots, die ausgewürfelten Werte, das Tier für das Item im Slot und dieses Item; `Status` = ihre Zahl (0 = keine auf dem Bildschirm), -1 oder -2 (desktop 396+, §8) |
 
 ### UiService
 | Methode | Liefert | Zweck |

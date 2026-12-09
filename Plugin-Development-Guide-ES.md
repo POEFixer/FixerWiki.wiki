@@ -870,6 +870,40 @@ if (g.Supported && g.Status > 0) {
 - Cada llamada vuelve a leer el juego: lee las habilidades de un ítem una vez (en una pestaña de mercader, una vez por cada escaneo nuevo), no en cada frame.
 - **La llamada en bruto.** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)` visita un `GrantedSkillAbi` por habilidad (sus cadenas solo son válidas durante el callback; `cb` devuelve 0 para detenerse; un `cb` NULL solo cuenta) y devuelve el número de visitas, o -1 / -2 como arriba.
 
+### La ventana "The Well of Souls" (`ReadUnveilOptions`) (desktop 396+)
+
+The Well of Souls es la ventana donde se revela el modificador aún no revelado de un ítem: el jugador pone el ítem en la ranura del pozo y pulsa Reveal, el juego ofrece tres modificadores, y el jugador hace clic en uno y pulsa Confirm. El texto en pantalla no indica ningún tier. `ReadUnveilOptions()` lista las ofertas en pantalla, cada una con su fila de Mods.dat, sus valores obtenidos y su tier para el ítem de la ranura, numerado como lo numera el tooltip avanzado del juego. Cada llamada vuelve a leer el juego (nada se guarda en caché), desde cualquier hilo.
+
+```cpp
+// Mientras la ventana está abierta: unas pocas veces por segundo, no en cada frame.
+if (now - lastWellRead >= std::chrono::milliseconds(250)) {
+    lastWellRead = now;
+    PluginSDK::UnveilOptionList offers = ctx()->Inventory.ReadUnveilOptions();
+    if (offers.Supported && offers.Status > 0) {
+        for (const PluginSDK::UnveilOption& o : offers.Options) {
+            // o.Index: el número de opción del juego (0, 1, 2 en orden de pantalla); o.Selected: la que se clicó
+            // o.Id / o.Hash32 / o.Level / o.GenerationType (1 prefijo, 2 sufijo): su fila de Mods.dat
+            // o.Tier de o.TierCount: 1 = el mejor para la clase del ítem de la ranura; 0 = sin tier
+            // o.ItemEntity: el ítem de la ranura
+            std::string line = std::to_string(o.Index) + " " + o.Id + " T" + std::to_string(o.Tier);
+            for (int32_t v : o.Values) line += " " + std::to_string(v);   // los valores obtenidos en bruto
+            ctx()->Log.Info(line.c_str());   // "0 LocalAddedLightningDamageTwoHand6 T5 3 97" en una ballesta
+        }
+    }
+}
+```
+
+Detalles del contrato:
+
+- **Solo las ofertas en pantalla.** `Status`: el número de ofertas (`Options` las contiene en el orden de opciones del juego); `0` ninguna en pantalla (la ventana está cerrada, abierta pero aún sin revelar, o no se encontró); `-1` ilegible (un valor en el que el anfitrión no confía; nunca una lista parcial); `-2` el anfitrión no puede leer la memoria del juego ahora (no hay juego, o aún no hay datos del juego para esta versión del juego): vuelve a pedirlo más tarde. Un `-1` puede ser momentáneo (una lectura que coincide con Reveal, una nueva tirada o un clic): conserva la última lista buena y vuelve a pedirla en la siguiente consulta. `Supported` es `false` en un anfitrión anterior a esta llamada (`HasUnveilOptions()` lo indica de antemano). El juego conserva las últimas ofertas en memoria después de cerrar la ventana y antes del siguiente Reveal; la llamada nunca las informa.
+- **Consulta mientras la ventana está abierta**, como mucho unas pocas veces por segundo (cada 250–500 ms), no en cada frame. Durante la animación de revelado las ofertas aparecen una a una, así que su número puede crecer de 1 a 3 a lo largo de unas pocas llamadas. Cada llamada busca en la UI del juego desde su raíz, como `FindElements` desde la raíz, así que consulta solo donde el pozo puede estar abierto y, preferiblemente, no desde `DrawUI` en cada frame.
+- **Identifica una oferta por `Index`** (y `Hash32`), nunca por una dirección: el juego crea nuevos elementos de oferta en cada Reveal, y al mismo ítem se le vuelven a ofrecer los mismos modificadores. `Selected` es `true` en la oferta en la que el jugador hizo clic (aún sin pulsar Confirm); como mucho una oferta está seleccionada.
+- **El modificador.** `Id`, `Hash32` y `Level` son el `Id` (ASCII), el `HASH32` y el `Level` de su fila de Mods.dat: compara por `Hash32` o `Id`, nunca por el texto en pantalla. `GenerationType` es 1 para un prefijo, 2 para un sufijo o 3 (GenerationType 3 de Mods.dat); un modificador de cualquier otro tipo hace que toda la llamada devuelva `-1`. `AffixName` es el nombre del afijo en el idioma del juego, UTF-8 (ver "Texto de ítems localizado" más abajo).
+- **`Tier`** es el número que muestra el tooltip avanzado de ítems del juego (Alt) para ese modificador en ese ítem, 1 = el mejor, del catálogo de mods por clase de POEFixer para la clase del ítem de la ranura; `TierCount` es cuántos tiers tiene el modificador en esa clase. `0` (con `TierCount` 0) significa sin tier: un modificador sin tiers (los modificadores de liche de Amanamu, Ulaman y Kurgal tienen una sola fila por estadística), uno que el catálogo no lista para esta clase, o ningún ítem leído en la ranura. Tras un parche del juego, el tier está tan al día como el catálogo de mods del anfitrión.
+- **`Values`** son los valores de estadística obtenidos en bruto del modificador, en el orden de sus estadísticas (como mucho 8), tal como `ReadItemMods` da los mods de un ítem: "Adds 3 to 97 Lightning Damage" es `{3, 97}`; unas pocas estadísticas se escalan en pantalla, por ejemplo +1,56 % de probabilidad de golpe crítico es `156`.
+- **El ítem de la ranura.** `ItemEntity` (el mismo en todas las ofertas) es el ítem de la ranura del pozo, o 0 cuando el anfitrión no pudo leerlo (entonces todo `Tier` es 0). Pásalo a `ReadItemMods`, `ReadItemPath` o a cualquier otra llamada `ReadItem*`; el juego vuelve a enviar el ítem mientras la ventana está abierta, así que tómalo de la última llamada y no lo conserves. La ranura también es un inventario, el llamado `Unveiling1`: busca su id en `GetAll()` con `GetName(inv.InventoryId)` (34 en el juego actual; los ids de inventario del juego pueden cambiar con un parche, así que búscalo por el nombre), luego `Scan(id)` y, uno o dos frames después, `GetItems(id)` / `ReadSnapshot(id)` (sigue llamando a `Scan(id)` mientras lo lees). Eso funciona también antes de Reveal y después de cerrar la ventana: el ítem se queda en la ranura. El modificador aún no revelado del ítem se lee con `ReadItemMods` como la fila de Mods.dat `VeiledPrefix` o `VeiledSuffix`.
+- **La llamada en bruto.** `HostAbi::enumerate_unveil_options(cb, userdata)` visita un `UnveilOptionAbi` por oferta, en el orden de opciones del juego (sus cadenas solo son válidas durante el callback; `cb` devuelve 0 para detenerse; un `cb` NULL solo cuenta), y devuelve el número de visitas, o 0 / -1 / -2 como arriba. A diferencia de los demás structs de visitante, `UnveilOptionAbi` puede crecer por su final: su primer campo, `size_bytes`, es el tamaño del struct del anfitrión, y un campo solo está presente cuando cae entero dentro de `size_bytes`. `ReadUnveilOptions` hace esto por ti: en un anfitrión más antiguo, los campos posteriores a su struct conservan sus valores por defecto.
+
 ### Mods de ítems: dos APIs, dos alcances
 
 `ComponentsService::ReadMods(addr)` devuelve solo banderas de resumen (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`). **No** lleva las listas de mods por tipo.
@@ -1848,6 +1882,7 @@ Resumen de una línea de cada método público en cada servicio. Usa las seccion
 | `ScanMerchantTabs()` | — | Mantener publicada cada pestaña de mercader cargada (`10100+`): `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` y luego `Scan(-1)`; cada 250–1000 ms mientras las muestras (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | El anuncio de un ítem: su nota, el precio que contiene (tipo, importe, código de moneda) y su estado de bloqueo; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | Las habilidades que otorga un ítem: la ruta, el nombre en el idioma del juego y el nivel de cada gema; `Status` = su número, -1 o -2 (desktop 395+, §8) |
+| `HasUnveilOptions()` / `ReadUnveilOptions()` | `bool` / `UnveilOptionList` | Las ofertas de The Well of Souls en pantalla: el Id, el HASH32 y el nivel de Mods.dat de cada oferta, los valores obtenidos, el tier para el ítem de la ranura y ese ítem; `Status` = su número (0 = ninguna en pantalla), -1 o -2 (desktop 396+, §8) |
 
 ### UiService
 | Método | Devuelve | Propósito |

@@ -870,6 +870,40 @@ if (g.Supported && g.Status > 0) {
 - 每次呼叫都會重新讀取遊戲：物品的技能只需讀取一次（商人標籤頁則每次新掃描讀取一次），不要每幀讀取。
 - **原始呼叫。** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)` 會為每個技能走訪一個 `GrantedSkillAbi`（其字串只在回呼期間有效；`cb` 傳回 0 即停止；`cb` 為 NULL 時只計數），並傳回走訪的數量，或與上述相同的 -1 / -2。
 
+### 「The Well of Souls」視窗（`ReadUnveilOptions`）（desktop 396+）
+
+The Well of Souls 是揭露物品尚未揭露之詞綴的視窗：玩家把物品放進井的槽位並按下 Reveal，遊戲提供三個詞綴，玩家點選其中一個再按下 Confirm。畫面上的文字不含階級（tier）。`ReadUnveilOptions()` 會列出畫面上的選項，每個選項附上它的 Mods.dat 列、擲出的數值，以及它對槽位中物品的階級，編號方式與遊戲的進階提示框相同。每次呼叫都會重新讀取遊戲（不做任何快取），可從任何執行緒呼叫。
+
+```cpp
+// 視窗開啟期間：每秒幾次，不要每幀讀取。
+if (now - lastWellRead >= std::chrono::milliseconds(250)) {
+    lastWellRead = now;
+    PluginSDK::UnveilOptionList offers = ctx()->Inventory.ReadUnveilOptions();
+    if (offers.Supported && offers.Status > 0) {
+        for (const PluginSDK::UnveilOption& o : offers.Options) {
+            // o.Index：遊戲的選項編號（依顯示順序為 0、1、2）；o.Selected：被點選的那個
+            // o.Id / o.Hash32 / o.Level / o.GenerationType（1 前綴、2 後綴）：它的 Mods.dat 列
+            // o.Tier / o.TierCount：1 = 對槽位中物品的類別最好；0 = 無階級
+            // o.ItemEntity：槽位中的物品
+            std::string line = std::to_string(o.Index) + " " + o.Id + " T" + std::to_string(o.Tier);
+            for (int32_t v : o.Values) line += " " + std::to_string(v);   // 擲出的原始數值
+            ctx()->Log.Info(line.c_str());   // 在十字弓上為 "0 LocalAddedLightningDamageTwoHand6 T5 3 97"
+        }
+    }
+}
+```
+
+約定細節：
+
+- **只有畫面上的選項。** `Status`：選項的數量（依遊戲的選項順序放在 `Options` 中）；`0` 畫面上沒有（視窗已關閉、已開啟但尚未揭露，或找不到）；`-1` 無法讀取（宿主不信任的值；絕不傳回部分清單）；`-2` 宿主目前無法讀取遊戲記憶體（沒有遊戲，或尚無此遊戲版本的遊戲資料）：請稍後再請求。`-1` 可能只是暫時的（讀取時恰逢 Reveal、重新擲骰或點擊）：請保留上一份正確的清單，並在下一次輪詢時再請求。在比此呼叫更舊的宿主上 `Supported` 為 `false`（可事先用 `HasUnveilOptions()` 得知）。視窗關閉後以及下一次 Reveal 之前，遊戲仍會在記憶體中保留最後一組選項；此呼叫絕不回報它們。
+- **在視窗開啟期間輪詢**，每秒最多幾次（每 250–500 ms），不要每幀輪詢。揭露動畫期間選項會逐一出現，因此數量可能在幾次呼叫之間從 1 增加到 3。每次呼叫都會從遊戲 UI 的根節點開始搜尋（如同從根節點呼叫 `FindElements`），所以只在井可能開啟的地方輪詢，並且最好不要在 `DrawUI` 中每幀呼叫。
+- **以 `Index`（與 `Hash32`）識別選項**，絕不要用位址：遊戲每次 Reveal 都會建立新的選項元素，而同一件物品會再次獲得相同的詞綴。`Selected` 在玩家點選的選項上為 `true`（尚未按下 Confirm）；最多只有一個選項被選取。
+- **詞綴。** `Id`、`Hash32` 與 `Level` 是它的 Mods.dat 列的 `Id`（ASCII）、`HASH32` 與 `Level`：請以 `Hash32` 或 `Id` 比對，絕不要用畫面上的文字。`GenerationType` 為 1 表示前綴，2 表示後綴，或為 3（Mods.dat 的 GenerationType 3）；任何其他類型的詞綴都會使整個呼叫為 `-1`。`AffixName` 是遊戲語言中的詞綴名稱，UTF-8（見下文的「在地化的物品文字」）。
+- **`Tier`** 是遊戲的進階物品提示框（Alt）為該物品上的該詞綴顯示的數字，1 = 最好，取自 POEFixer 依類別的詞綴目錄（槽位物品所屬的類別）；`TierCount` 是該詞綴在該類別中的階級數。`0`（且 `TierCount` 為 0）表示沒有階級：沒有階級的詞綴（Amanamu、Ulaman 與 Kurgal 的巫妖詞綴每個屬性只有一列）、目錄未為此類別列出的詞綴，或未讀到槽位中的物品。遊戲更新後，階級的新舊程度與宿主的詞綴目錄相同。
+- **`Values`** 是該詞綴擲出的原始屬性數值，依其屬性順序排列（最多 8 個），與 `ReadItemMods` 提供物品詞綴的方式相同："Adds 3 to 97 Lightning Damage" 為 `{3, 97}`；少數屬性在畫面上會經過換算，例如 +1.56% 暴擊率為 `156`。
+- **槽位中的物品。** `ItemEntity`（每個選項上都相同）是井的槽位中的物品，宿主無法讀取時為 0（此時所有 `Tier` 皆為 0）。可將它傳給 `ReadItemMods`、`ReadItemPath` 或任何其他 `ReadItem*` 呼叫；視窗開啟期間遊戲會重新傳送物品，所以請取用最近一次呼叫的值，不要保存它。這個槽位也是一個背包，名稱為 `Unveiling1`：在 `GetAll()` 中用 `GetName(inv.InventoryId)` 找到它的 id（目前遊戲中為 34；遊戲的背包 id 可能隨更新改變，所以請依名稱尋找），然後呼叫 `Scan(id)`，並在一到兩幀之後使用 `GetItems(id)` / `ReadSnapshot(id)`（讀取期間請持續呼叫 `Scan(id)`）。這在 Reveal 之前以及視窗關閉之後也都可用：物品會留在槽位中。物品尚未揭露的詞綴透過 `ReadItemMods` 會讀成 Mods.dat 列 `VeiledPrefix` 或 `VeiledSuffix`。
+- **原始呼叫。** `HostAbi::enumerate_unveil_options(cb, userdata)` 會依遊戲的選項順序，為每個選項走訪一個 `UnveilOptionAbi`（其字串只在回呼期間有效；`cb` 傳回 0 即停止；`cb` 為 NULL 時只計數），並傳回走訪的數量，或與上述相同的 0 / -1 / -2。與其他走訪結構不同，`UnveilOptionAbi` 可以在尾端擴充：它的第一個欄位 `size_bytes` 是宿主結構的大小，一個欄位只有完全落在 `size_bytes` 之內時才存在。`ReadUnveilOptions` 會替你處理：在較舊的宿主上，超出其結構的欄位會保持預設值。
+
 ### 物品詞綴：兩套 API，兩種範圍
 
 `ComponentsService::ReadMods(addr)` 僅回傳彙總旗標（`IsCorrupted`、`IsRelic`、`IsSplit`、`IsMirrored`、`IsSynthesised`、`IsIdentified`、`Rarity`、`ItemLevel`、`RequiredLevel`、`CraftedModCount`），**不**包含按類別的詞綴清單。
@@ -1845,6 +1879,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ScanMerchantTabs()` | — | 讓每個已載入的商人標籤頁（`10100+`）保持發布：先 `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` 再 `Scan(-1)`；顯示期間每 250–1000 ms 一次（desktop 395+，§8） |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | 物品的上架資訊：備註、其中的價格（種類、數量、通貨代碼）及鎖定狀態；`Status` 1 / -1 / -2（desktop 395+，§8） |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | 物品賦予的技能：每個寶石的路徑、遊戲語言中的名稱與等級；`Status` = 技能數量、-1 或 -2（desktop 395+，§8） |
+| `HasUnveilOptions()` / `ReadUnveilOptions()` | `bool` / `UnveilOptionList` | 畫面上 The Well of Souls 的選項：每個選項的 Mods.dat Id、HASH32 與等級、擲出的數值、對槽位中物品的階級以及該物品；`Status` = 選項數量（0 = 畫面上沒有）、-1 或 -2（desktop 396+，§8） |
 
 ### UiService
 | 方法 | 回傳值 | 用途 |

@@ -870,6 +870,40 @@ if (g.Supported && g.Status > 0) {
 - Each call reads the game anew: read an item's skills once (for a merchant tab, once per new scan), not every frame.
 - **The raw call.** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)` visits one `GrantedSkillAbi` per skill (its strings are valid only during the callback; `cb` returns 0 to stop; a NULL `cb` only counts) and returns the number visited, or -1 / -2 as above.
 
+### The Well of Souls (`ReadUnveilOptions`) (desktop 396+)
+
+The Well of Souls is the window where an item's unrevealed modifier is revealed: the player puts the item in the well's slot and presses Reveal, the game offers three modifiers, and the player clicks one and presses Confirm. The text on screen carries no tier. `ReadUnveilOptions()` lists the offers on screen, each with its Mods.dat row, its rolled values and its tier for the item in the slot, numbered as the game's advanced tooltip numbers it. Each call reads the game anew (nothing is cached), from any thread.
+
+```cpp
+// While the window is open: a few times a second, not every frame.
+if (now - lastWellRead >= std::chrono::milliseconds(250)) {
+    lastWellRead = now;
+    PluginSDK::UnveilOptionList offers = ctx()->Inventory.ReadUnveilOptions();
+    if (offers.Supported && offers.Status > 0) {
+        for (const PluginSDK::UnveilOption& o : offers.Options) {
+            // o.Index: the game's option number (0, 1, 2 in display order); o.Selected: the one clicked
+            // o.Id / o.Hash32 / o.Level / o.GenerationType (1 prefix, 2 suffix): its Mods.dat row
+            // o.Tier of o.TierCount: 1 = best for the class of the item in the slot; 0 = no tier
+            // o.ItemEntity: the item in the slot
+            std::string line = std::to_string(o.Index) + " " + o.Id + " T" + std::to_string(o.Tier);
+            for (int32_t v : o.Values) line += " " + std::to_string(v);   // the raw rolled values
+            ctx()->Log.Info(line.c_str());   // "0 LocalAddedLightningDamageTwoHand6 T5 3 97" on a crossbow
+        }
+    }
+}
+```
+
+Contract details:
+
+- **Only the offers on screen.** `Status`: the number of offers (`Options` holds them in the game's option order); `0` none on screen (the window is closed, open but not revealed yet, or not found); `-1` unreadable (a value the host does not trust; never a partial list); `-2` the host cannot read game memory now (no game, or no game data for this game version yet): ask again later. A `-1` can be momentary (a read that races Reveal, a reroll or a click): keep the last good list and ask again on the next poll. `Supported` is `false` on a host older than this call (`HasUnveilOptions()` tells it up front). The game keeps the last offers in memory after the window closes and before the next Reveal; the call never reports them.
+- **Poll while the window is open**, a few times a second at most (every 250–500 ms), not every frame. During the reveal animation the offers appear one by one, so the count can grow from 1 to 3 over a few calls. Each call searches the game's UI from its root, as `FindElements` from the root does, so poll only where the well can be open, and preferably not from `DrawUI` on every frame.
+- **Key an offer by `Index`** (and `Hash32`), never by an address: the game builds new offer elements at each Reveal, and the same item is offered the same modifiers again. `Selected` is `true` on the offer the player clicked (Confirm not pressed yet); at most one offer is selected.
+- **The modifier.** `Id`, `Hash32` and `Level` are its Mods.dat row's `Id` (ASCII), `HASH32` and `Level`: match by `Hash32` or `Id`, never by the text on screen. `GenerationType` is 1 for a prefix, 2 for a suffix or 3 (Mods.dat GenerationType 3); a modifier of any other type makes the whole call `-1`. `AffixName` is the affix name in the game's language, UTF-8 (see "Localized item text" below).
+- **`Tier`** is the number the game's advanced item tooltip (Alt) shows for that modifier on that item, 1 = best, from POEFixer's per-class mod catalog for the class of the item in the slot; `TierCount` is how many tiers the modifier has in that class. `0` (with `TierCount` 0) means no tier: a modifier without tiers (the lich modifiers of Amanamu, Ulaman and Kurgal have a single row per stat), one the catalog does not list for this class, or no item read in the slot. After a game patch the tier is as current as the host's mod catalog.
+- **`Values`** are the modifier's rolled raw stat values in its stat order (at most 8), as `ReadItemMods` gives an item's mods: "Adds 3 to 97 Lightning Damage" is `{3, 97}`; a few stats are scaled on screen, for example +1.56% critical hit chance is `156`.
+- **The item in the slot.** `ItemEntity` (the same on every offer) is the item in the well's slot, or 0 when the host could not read it (every `Tier` is then 0). Pass it to `ReadItemMods`, `ReadItemPath` or any other `ReadItem*` call; the game re-sends the item while the window is open, so take it from the latest call and do not keep it. The slot is also an inventory, the one named `Unveiling1`: find its id in `GetAll()` by `GetName(inv.InventoryId)` (34 on the current game; game inventory ids can change with a patch, so look it up by name), then `Scan(id)`, and a frame or two later `GetItems(id)` / `ReadSnapshot(id)` (keep calling `Scan(id)` while you read it). That works before Reveal too, and after the window closes: the item stays in the slot. The item's unrevealed modifier reads through `ReadItemMods` as the Mods.dat row `VeiledPrefix` or `VeiledSuffix`.
+- **The raw call.** `HostAbi::enumerate_unveil_options(cb, userdata)` visits one `UnveilOptionAbi` per offer, in the game's option order (its strings are valid only during the callback; `cb` returns 0 to stop; a NULL `cb` only counts), and returns the number visited, or 0 / -1 / -2 as above. Unlike the other visitor structs, `UnveilOptionAbi` may grow at its end: its first field, `size_bytes`, is the size of the host's struct, and a field is there only when it lies wholly within `size_bytes`. `ReadUnveilOptions` does this for you: on an older host the fields past its struct keep their defaults.
+
 ### Item mods: two APIs, two scopes
 
 `ComponentsService::ReadMods(addr)` returns only summary flags (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`). It does **not** carry the per-kind mod lists.
@@ -1848,6 +1882,7 @@ One-line summary of every public method on every service. Use the prose sections
 | `ScanMerchantTabs()` | — | Keep every loaded merchant tab (`10100+`) published: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` then `Scan(-1)`; every 250–1000 ms while you show them (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | An item's listing: its note, the price in it (kind, amount, currency code) and its lock state; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | The skills an item grants: each gem's path, name in the game's language and level; `Status` = the count, -1 or -2 (desktop 395+, §8) |
+| `HasUnveilOptions()` / `ReadUnveilOptions()` | `bool` / `UnveilOptionList` | The Well of Souls offers on screen: each offer's Mods.dat Id, HASH32 and level, rolled values, tier for the item in the slot and that item; `Status` = the count (0 = none on screen), -1 or -2 (desktop 396+, §8) |
 
 ### UiService
 | Method | Returns | Purpose |

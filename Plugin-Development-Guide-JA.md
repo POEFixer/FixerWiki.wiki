@@ -870,6 +870,40 @@ if (g.Supported && g.Status > 0) {
 - 呼び出しのたびにゲームを読み直します: アイテムのスキルは毎フレームではなく一度だけ読んでください (マーチャントタブでは新しいスキャンごとに一度)。
 - **生の呼び出し。** `HostAbi::enumerate_item_granted_skills(item, cb, userdata)`はスキルごとに`GrantedSkillAbi`を1つ訪問し (その文字列はコールバック中だけ有効。`cb`が0を返すと停止。`cb`がNULLなら数えるだけ)、訪問した数、または上記と同じ-1 / -2を返します。
 
+### "The Well of Souls"ウィンドウ (`ReadUnveilOptions`) (desktop 396+)
+
+The Well of Soulsは、アイテムの未公開のModを公開するウィンドウです: プレイヤーはアイテムを井戸のスロットに置いてRevealを押し、ゲームが3つのModを提示し、プレイヤーはそのうち1つをクリックしてConfirmを押します。画面上のテキストにはティアが含まれません。`ReadUnveilOptions()`は画面上の提示を列挙し、それぞれについてMods.datの行、ロールされた値、スロット内のアイテムに対するティア (ゲームの詳細ツールチップと同じ番号付け) を返します。呼び出しのたびにゲームを読み直し (何もキャッシュしません)、どのスレッドからでも呼べます。
+
+```cpp
+// ウィンドウが開いている間: 毎フレームではなく1秒に数回。
+if (now - lastWellRead >= std::chrono::milliseconds(250)) {
+    lastWellRead = now;
+    PluginSDK::UnveilOptionList offers = ctx()->Inventory.ReadUnveilOptions();
+    if (offers.Supported && offers.Status > 0) {
+        for (const PluginSDK::UnveilOption& o : offers.Options) {
+            // o.Index: ゲームのオプション番号 (表示順に0, 1, 2)。o.Selected: クリックされた提示
+            // o.Id / o.Hash32 / o.Level / o.GenerationType (1 プレフィックス、2 サフィックス): そのMods.datの行
+            // o.Tier / o.TierCount: 1 = スロット内のアイテムのクラスで最良。0 = ティアなし
+            // o.ItemEntity: スロット内のアイテム
+            std::string line = std::to_string(o.Index) + " " + o.Id + " T" + std::to_string(o.Tier);
+            for (int32_t v : o.Values) line += " " + std::to_string(v);   // ロールされた生の値
+            ctx()->Log.Info(line.c_str());   // クロスボウでは "0 LocalAddedLightningDamageTwoHand6 T5 3 97"
+        }
+    }
+}
+```
+
+契約の詳細:
+
+- **画面上の提示だけ。** `Status`: 提示の数 (`Options`にゲームのオプション順で入っています)。`0`は画面上に提示がない (ウィンドウが閉じている、開いているがまだRevealされていない、または見つからない)。`-1`は読み取り不能 (ホストが信頼しない値。部分的なリストは決して返しません)。`-2`はホストが今ゲームメモリを読めない (ゲームがない、またはこのゲームバージョンのゲームデータがまだない): 後で再度リクエストしてください。`-1`は一時的なこともあります (Reveal、再抽選、クリックと重なった読み取り): 最後に得た正しいリストを保持し、次のポーリングで再度リクエストしてください。この呼び出しより古いホストでは`Supported`が`false`です (`HasUnveilOptions()`で事前に分かります)。ゲームはウィンドウを閉じた後や次のRevealの前にも最後の提示をメモリに保持しますが、この呼び出しはそれを決して報告しません。
+- **ウィンドウが開いている間にポーリングしてください。** 多くても1秒に数回 (250–500 msごと) で、毎フレームではありません。Revealのアニメーション中は提示が1つずつ現れるため、数回の呼び出しの間に数が1から3へ増えることがあります。呼び出しのたびにゲームのUIをそのルートから検索する (ルートからの`FindElements`と同じ) ので、井戸が開いている可能性のある場所でだけポーリングし、できれば`DrawUI`から毎フレーム呼ばないでください。
+- **提示は`Index` (と`Hash32`) で識別し**、アドレスでは決して識別しないでください: ゲームはRevealのたびに新しい提示要素を作り、同じアイテムには同じModが再び提示されます。`Selected`はプレイヤーがクリックした提示 (まだConfirmを押していない) で`true`になり、選択される提示は多くても1つです。
+- **Mod。** `Id`、`Hash32`、`Level`は、そのMods.datの行の`Id` (ASCII)、`HASH32`、`Level`です: `Hash32`または`Id`で照合し、画面上のテキストでは決して照合しないでください。`GenerationType`はプレフィックスなら1、サフィックスなら2、または3 (Mods.datのGenerationType 3) です。それ以外の種類のModがあると呼び出し全体が`-1`になります。`AffixName`はゲームの言語での接辞名で、UTF-8です (下記の「ローカライズされたアイテムテキスト」を参照)。
+- **`Tier`**は、ゲームの詳細アイテムツールチップ (Alt) がそのアイテムのそのModに表示する番号で、1 = 最良です。スロット内のアイテムのクラスについて、POEFixerのクラス別Modカタログから得られます。`TierCount`はそのクラスでそのModが持つティアの数です。`0` (`TierCount`も0) はティアなしを意味します: ティアのないMod (Amanamu、Ulaman、KurgalのリッチのModはステータスごとに1行しかありません)、カタログがこのクラスについて載せていないMod、またはスロット内のアイテムを読み取れなかった場合です。ゲームのパッチ後、ティアはホストのModカタログと同じだけ最新です。
+- **`Values`**は、Modのロールされた生のステータス値で、そのステータスの順に並びます (最大8個)。`ReadItemMods`がアイテムのModを返すのと同じです: "Adds 3 to 97 Lightning Damage"は`{3, 97}`です。画面上で倍率がかかって表示されるステータスもあり、例えばクリティカルヒット率+1.56%は`156`です。
+- **スロット内のアイテム。** `ItemEntity` (どの提示でも同じ) は井戸のスロットにあるアイテムで、ホストが読み取れなかったときは0です (そのとき`Tier`はすべて0)。`ReadItemMods`、`ReadItemPath`、その他の`ReadItem*`呼び出しに渡してください。ウィンドウが開いている間、ゲームはアイテムを送り直すので、最新の呼び出しから取り、保持しないでください。スロットはインベントリでもあり、`Unveiling1`という名前のものです: `GetAll()`の中から`GetName(inv.InventoryId)`でそのIDを探し (現在のゲームでは34ですが、ゲームのインベントリIDはパッチで変わることがあるので名前で探してください)、それから`Scan(id)`を呼び、1〜2フレーム後に`GetItems(id)` / `ReadSnapshot(id)`を使います (読み取る間は`Scan(id)`を呼び続けてください)。これはRevealの前でも、ウィンドウを閉じた後でも使えます: アイテムはスロットに残ります。アイテムの未公開のModは、`ReadItemMods`ではMods.datの行`VeiledPrefix`または`VeiledSuffix`として読めます。
+- **生の呼び出し。** `HostAbi::enumerate_unveil_options(cb, userdata)`は提示ごとに`UnveilOptionAbi`を1つ、ゲームのオプション順に訪問し (その文字列はコールバック中だけ有効。`cb`が0を返すと停止。`cb`がNULLなら数えるだけ)、訪問した数、または上記と同じ0 / -1 / -2を返します。ほかのビジター構造体と違い、`UnveilOptionAbi`は末尾に向かって拡張されることがあります: 最初のフィールド`size_bytes`はホストの構造体のサイズで、フィールドは`size_bytes`の範囲内に完全に収まるときだけ存在します。`ReadUnveilOptions`がこれを代わりに処理します: 古いホストでは、その構造体より後ろのフィールドは既定値のままです。
+
 ### アイテムMod: 2つのAPI、2つのスコープ
 
 `ComponentsService::ReadMods(addr)`が返すのは要約フラグのみです (`IsCorrupted`, `IsRelic`, `IsSplit`, `IsMirrored`, `IsSynthesised`, `IsIdentified`, `Rarity`, `ItemLevel`, `RequiredLevel`, `CraftedModCount`)。種類ごとのModリストは**含まれません**。
@@ -1846,6 +1880,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ScanMerchantTabs()` | — | 読み込まれた各マーチャントタブ (`10100+`) を公開された状態に保つ: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`の後に`Scan(-1)`。表示している間は250〜1000 msごとに (desktop 395+、§8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | アイテムの出品情報: ノート、その中の価格 (種類、金額、通貨コード)、ロック状態。`Status`は1 / -1 / -2 (desktop 395+、§8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | アイテムが付与するスキル: 各ジェムのパス、ゲームの言語での名前、レベル。`Status` = その数、-1または-2 (desktop 395+、§8) |
+| `HasUnveilOptions()` / `ReadUnveilOptions()` | `bool` / `UnveilOptionList` | 画面上のThe Well of Soulsの提示: 各提示のMods.datのId、HASH32、レベル、ロールされた値、スロット内のアイテムに対するティア、そのアイテム。`Status` = その数 (0 = 画面上になし)、-1または-2 (desktop 396+、§8) |
 
 ### UiService
 | メソッド | 戻り値 | 用途 |
