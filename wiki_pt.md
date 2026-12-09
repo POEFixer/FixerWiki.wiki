@@ -479,7 +479,7 @@ Em **Busca**, digite um nome de mapa, um conteúdo como Breach ou um modificador
 - Coloque um termo entre aspas para encontrar só esse nome exato, diferenciando maiúsculas e minúsculas: `"Headhunter"` encontra a recompensa Headhunter do Refúgio do Jogador, mas não o modificador Headhunters. Sem aspas, qualquer parte de um nome corresponde, sem diferenciar maiúsculas e minúsculas.
 - **Buscar também nas propriedades do mapa** encontra conteúdos e modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Também encontra um Refúgio do Jogador pela recompensa, por exemplo `Divine Orb`; a recompensa aparece como rótulo acima do cartão desse refúgio.
 - As caixas abaixo dessa opção escolhem o que é buscado: **Recompensas do Refúgio do Jogador**, **Conteúdo e modificadores**, **Rumores das ilhas** e **Biomas**. Desmarque **Nomes de mapas** para encontrar mapas só pelas propriedades.
-- Guarde buscas frequentes em **Buscas salvas** e ative ou desative cada uma. Cada uma é desenhada na própria cor e pode ter **Configurações de exibição próprias**.
+- Guarde buscas frequentes em **Buscas salvas** e ative ou desative cada uma. Cada uma é desenhada na própria cor e pode ter **Configurações de exibição próprias**. A ordem é a prioridade: um mapa que várias buscas encontram recebe a cor e as configurações de linhas da mais alta, e a caixa de busca sempre vem primeiro. Arraste uma busca pela alça à esquerda da sua linha para movê-la.
 
 ![Aba Busca do Overlay do Atlas](https://i.imgur.com/mArESoU.png)
 

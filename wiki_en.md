@@ -479,7 +479,7 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 - Put a term in quotes to find only that exact name, letter case included: `"Headhunter"` finds the Player Hideout reward Headhunter but not the modifier Headhunters. Without quotes, any part of a name matches in any letter case.
 - **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`. It also finds a Player Hideout by its reward, for example `Divine Orb`; the reward is shown as a label above that hideout's card.
 - The boxes under it choose what is searched: **Player Hideout rewards**, **Content and modifiers**, **Island rumours** and **Biomes**. Switch off **Map names** to find maps only by their properties.
-- Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**.
+- Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**. The order is the priority: a map that several searches find takes the colour and line settings of the highest one, and the search box always comes first. Drag a search by the handle at the left of its row to move it.
 
 ![Atlas overlay Search tab](https://i.imgur.com/mArESoU.png)
 

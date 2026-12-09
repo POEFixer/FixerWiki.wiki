@@ -479,7 +479,7 @@ Gib unter **Suche** einen Kartennamen, einen Inhalt wie Breach oder einen Modifi
 - Setze einen Begriff in Anführungszeichen, um nur genau diesen Namen zu finden, auch in Groß- und Kleinschreibung: `"Headhunter"` findet die Belohnung Headhunter eines Spielerverstecks, aber nicht den Modifikator Headhunters. Ohne Anführungszeichen passt jeder Teil eines Namens, unabhängig von Groß- und Kleinschreibung.
 - **Auch in Karteneigenschaften suchen** findet Inhalte und Modifikatoren, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`. Die Option findet außerdem ein Spielerversteck über dessen Belohnung, zum Beispiel `Divine Orb`; die Belohnung steht als Beschriftung über der Kachel dieses Verstecks.
 - Die Kästchen darunter legen fest, was durchsucht wird: **Belohnungen der Spielerverstecke**, **Inhalte und Modifikatoren**, **Insel-Gerüchte** und **Biome**. Schalte **Kartennamen** aus, um Karten nur über ihre Eigenschaften zu finden.
-- Lege häufige Suchen unter **Gespeicherte Suchen** ab und schalte jede einzeln ein oder aus. Jede zeichnet in ihrer eigenen Farbe und kann **Eigene Anzeigeeinstellungen** haben.
+- Lege häufige Suchen unter **Gespeicherte Suchen** ab und schalte jede einzeln ein oder aus. Jede zeichnet in ihrer eigenen Farbe und kann **Eigene Anzeigeeinstellungen** haben. Die Reihenfolge ist die Priorität: Eine Karte, die mehrere Suchen finden, übernimmt Farbe und Linieneinstellungen der obersten davon, und das Suchfeld steht immer an erster Stelle. Ziehe eine Suche am Griff links in ihrer Zeile, um sie zu verschieben.
 
 ![Atlas-Overlay, Tab Suche](https://i.imgur.com/mArESoU.png)
 

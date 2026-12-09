@@ -479,7 +479,7 @@ En **Búsqueda**, escribe un nombre de mapa, un contenido como Breach o un modif
 - Escribe un término entre comillas para encontrar solo ese nombre exacto, incluidas mayúsculas y minúsculas: `"Headhunter"` encuentra Headhunter como recompensa de una Guarida de jugador, pero no el modificador Headhunters. Sin comillas, coincide cualquier parte de un nombre, sin distinguir mayúsculas y minúsculas.
 - **Buscar también en propiedades del mapa** encuentra contenido y modificadores, por ejemplo con la consulta en inglés `All Verisium Remnants` o `Area contains +3 Verisium Remnants`. También encuentra una Guarida de jugador por su recompensa, por ejemplo `Divine Orb`; la recompensa aparece como etiqueta sobre la tarjeta de esa guarida.
 - Las casillas que hay debajo eligen qué se busca: **Recompensas de Guarida de jugador**, **Contenido y modificadores**, **Rumores de islas** y **Biomas**. Desactiva **Nombres de mapas** para encontrar mapas solo por sus propiedades.
-- Guarda las búsquedas frecuentes en **Búsquedas guardadas** y activa o desactiva cada una. Cada una se dibuja con su propio color y puede tener **Ajustes de visualización propios**.
+- Guarda las búsquedas frecuentes en **Búsquedas guardadas** y activa o desactiva cada una. Cada una se dibuja con su propio color y puede tener **Ajustes de visualización propios**. El orden es la prioridad: un mapa que encuentran varias búsquedas toma el color y los ajustes de líneas de la más alta, y el cuadro de búsqueda siempre va primero. Arrastra una búsqueda por el asa a la izquierda de su fila para moverla.
 
 ![Pestaña Búsqueda de la Superposición del Atlas](https://i.imgur.com/mArESoU.png)
 

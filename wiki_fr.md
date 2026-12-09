@@ -479,7 +479,7 @@ Dans l’onglet **Recherche**, saisissez un nom de carte, un contenu comme Breac
 - Mettez un terme entre guillemets pour ne trouver que ce nom exact, casse comprise : `"Headhunter"` trouve la récompense Headhunter d’un Repaire de joueur, mais pas le modificateur Headhunters. Sans guillemets, n’importe quelle partie d’un nom correspond, quelle que soit la casse.
 - **Rechercher aussi dans les propriétés de carte** trouve les contenus et les modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Elle trouve aussi un Repaire de joueur par sa récompense, par exemple `Divine Orb` ; la récompense s'affiche dans un petit libellé au-dessus de l'étiquette de ce repaire.
 - Les cases en dessous choisissent ce qui est recherché : **Récompenses des Repaires de joueur**, **Contenu et modificateurs**, **Rumeurs d'îles** et **Biomes**. Désactivez **Noms de cartes** pour ne trouver les cartes que par leurs propriétés.
-- Gardez les recherches fréquentes dans **Recherches sauvegardées** et activez ou désactivez chacune. Chacune s’affiche dans sa propre couleur et peut avoir des **Réglages d'affichage propres**.
+- Gardez les recherches fréquentes dans **Recherches sauvegardées** et activez ou désactivez chacune. Chacune s’affiche dans sa propre couleur et peut avoir des **Réglages d'affichage propres**. L'ordre est la priorité : une carte que plusieurs recherches trouvent prend la couleur et les réglages de lignes de la plus haute d'entre elles, et la barre de recherche passe toujours en premier. Glissez une recherche par la poignée à gauche de sa ligne pour la déplacer.
 
 ![Superposition de l'Atlas, onglet Recherche](https://i.imgur.com/mArESoU.png)
 
