@@ -60,7 +60,7 @@ The optional **Remote TLS agent** connects to the trade website through a separa
 ### Start your first search
 
 1. Set up [Trade Bridge](Trade-Bridge) or [trade cookies](Trade-Cookies).
-2. Open the official [PoE 2 trade site](https://www.pathofexile.com/trade2/) in your browser. Sign in to the account you will trade with.
+2. Open the official [PoE 2 trade site](https://pathofexile2.com/trade) in your browser. Sign in to the account you will trade with.
 3. Select the correct league. Set the item filters and a price you are willing to pay, then run the search.
 4. Copy the full search address from the browser.
 5. In POEFixer, open **Trade → Links** and click **+** above the searches. Paste the address, give the search a clear name and press **Track URL**.
@@ -106,7 +106,7 @@ While any row is ticked, the search buys only items priced in a ticked currency 
 - Drag a search by the dotted grip before its name: drop it on another search to place it there, or on a group's header to move it into that group, also when the group is folded or empty. To take a search out of its group, drop it on the **Ungrouped** header at the end; if no search is ungrouped, a strip for this appears there while you drag. Drag a group by the grip before its header to change the order of the groups. The order is saved.
 - A group's sliders button (**Group settings**) renames it, copies it to the clipboard with **Export group**, or removes it with **Delete group and its searches**: press that button twice; after the first press it shows how many searches will be deleted. Running searches in the group are stopped first. A name another group already has is refused. In the **Built-in (tls-client)** and **Remote TLS agent** setups, **Group settings** also holds the group's own **POESESSID**; see [Group POESESSID](Trade-Cookies#group-poesessid). With several Remote TLS agents, **Group settings** also picks the group's **Agent**; see [Several agents](Trade-Bridge#several-agents). In the **Built-in (tls-client)** setup, **Connect through** in **Group settings** picks an address of this PC for the group's live searches and listing fetches (useful with several network connections or a second IP); purchases always use the usual connection. If that address goes away, the group's searches stop and show **Address unavailable** instead of using another address.
 - The export button above the searches (**Export all groups and searches**) copies every group and search to the clipboard. The import button (**Import searches**) opens a box: paste such text there (Ctrl+V or **Paste from clipboard**), check the preview of groups, searches to add and skipped entries, then press **Import**.
-- Importing adds to what you have: a group with the same name gets the new searches, new groups go to the end, and searches you already have or addresses that are not PoE 2 trade searches are skipped. Imported searches are not started. POESESSID, running state and statistics are never part of the text. The TradeNode panel imports the same text, but only its www.pathofexile.com addresses. The import box takes pasted text: to bring in a file saved by the TradeNode panel, open it in a text editor and copy its text.
+- Importing adds to what you have: a group with the same name gets the new searches, new groups go to the end, and searches you already have or addresses that are not PoE 2 trade searches are skipped. Imported searches are not started. POESESSID, running state and statistics are never part of the text. The TradeNode panel imports the same text, but only its pathofexile2.com addresses (older www.pathofexile.com ones are accepted too). The import box takes pasted text: to bring in a file saved by the TradeNode panel, open it in a text editor and copy its text.
 - Right-click a search name and pick a group under **Move to group** to move it without dragging.
 
 <a name="auto-stash"></a>
@@ -870,7 +870,7 @@ Open **Configuration → Settings → Prices**.
 2. Choose **poe.ninja** or **poe2scout**.
 3. Check the status line for the league and source currently loaded.
 
-Prices refresh automatically. If the status says cached or unavailable, the estimates may be old or missing. Choose a current league when an old one is no longer available.
+Prices refresh automatically, and so does the league list: ended leagues leave it and new ones appear. When a league the program picked for you ends, it moves to the new league of the same kind (an HC league to the new HC league), and a line under the status names both. A league you chose yourself stays selected and is shown as unavailable when it ends: choose a current one. If the status says cached or unavailable, the estimates may be old or missing.
 
 <a name="notifications"></a>
 <a name="13-notifications"></a>

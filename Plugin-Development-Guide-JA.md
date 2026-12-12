@@ -560,20 +560,20 @@ for (const auto& s : skills) {
 
 実用的なランタイムid:
 
-| StatId | Stat (Stats.dat行 + 1) | スケーリング |
+| StatId (PoE2 1.0) | Stat (Stats.dat行 + 1) | スケーリング |
 |---|---|---|
-| 691 | `hundred_times_attacks_per_second` | ×100 |
-| 692 | `hundred_times_damage_per_second` | ×100 |
-| 695 | `hundred_times_casts_per_second` | ×100 |
-| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
-| 694 | `base_spell_cast_time_ms` | ms |
-| 2079 | `skill_show_average_damage_instead_of_dps` | フラグ |
+| 690 | `hundred_times_attacks_per_second` | ×100 |
+| 691 | `hundred_times_damage_per_second` | ×100 |
+| 694 | `hundred_times_casts_per_second` | ×100 |
+| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 693 | `base_spell_cast_time_ms` | ms |
+| 2062 | `skill_show_average_damage_instead_of_dps` | フラグ |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
 for (const auto& s : skills) {
     for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
-        if (st.StatId == 692) {  // hundred_times_damage_per_second
+        if (st.StatId == 691) {  // hundred_times_damage_per_second
             ctx()->Log.Info((s.Name + " DPS: " +
                              std::to_string(st.Value / 100.0)).c_str());
         }
@@ -957,9 +957,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// statIdをキーとした集計スタット — 例: ウェイストーンのItem Rarity (8206)、
-// Pack Size (8207)、Monster Rarity (8208)、Monster Effectiveness (8209)、
-// Waystone Drop Chance (8210)。
+// statIdをキーとした集計スタット — 例: ウェイストーンのItem Rarity (8102)、
+// Pack Size (8103)、Monster Rarity (8104)、Monster Effectiveness (8105)、
+// Waystone Drop Chance (8106)。
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // statIdを自分でラベルにマッピングする; 値は符号付きパーセント
 }
@@ -1845,7 +1845,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 21個のReader、コンポーネントタイプごとに1つ |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | エンティティ上のアクティブなバフ |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor`コンポーネントからのスキル (ActiveSkillフィールド表は§7参照) |
-| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 1つのスキルの評価済みstatセット (`{SetIndex, StatId, Value}`、`StatId` = Stats.dat行 + 1) — set 0が現在コンテキストで、スキルパネルのDPS (692、×100) を含む; §7参照 |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 1つのスキルの評価済みstatセット (`{SetIndex, StatId, Value}`、`StatId` = Stats.dat行 + 1) — set 0が現在コンテキストで、スキルパネルのDPS (691、×100) を含む; §7参照 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | アイテムとバフから取得したstats |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods`コンポーネントから到達できるmod |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | `ObjectMagicProperties`コンポーネント (`Components.OMP`) からモンスターModを取得 — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; バフが適用される前のスポーン時に検出可能 |
@@ -1876,7 +1876,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | ホストの`.csd`フォーマッタによるstatキー+値のゲーム内スタイルテキスト; descriptionがロードされるまでは空文字列 |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 同じテキストを指定したゲーム言語で返す (`"Korean"`、`"ru"`、...)、UTF-8; 省略可能な第5引数`bool* pending`はその言語のロード中に設定される (後で再度呼び出す); 不明な言語、または347より前のホストでは空文字列 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | ベース防御値 (計算済みEnergy Shield; ベースWard/Armour/Evasion); Armourコンポーネントがない場合は`Valid` false; WorldItemコンテナを自動解決 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 集計された`{statId, value}` (ウェイストーンのItem Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); WorldItemコンテナを自動解決 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 集計された`{statId, value}` (ウェイストーンのItem Rarity 8102 / Pack Size 8103 / Monster Rarity 8104 / Monster Effectiveness 8105 / Waystone Drop Chance 8106); WorldItemコンテナを自動解決 |
 | `ScanMerchantTabs()` | — | 読み込まれた各マーチャントタブ (`10100+`) を公開された状態に保つ: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`の後に`Scan(-1)`。表示している間は250〜1000 msごとに (desktop 395+、§8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | アイテムの出品情報: ノート、その中の価格 (種類、金額、通貨コード)、ロック状態。`Status`は1 / -1 / -2 (desktop 395+、§8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | アイテムが付与するスキル: 各ジェムのパス、ゲームの言語での名前、レベル。`Status` = その数、-1または-2 (desktop 395+、§8) |

@@ -560,20 +560,20 @@ for (const auto& s : skills) {
 
 유용한 런타임 id:
 
-| StatId | 스탯 (Stats.dat 행 + 1) | 스케일링 |
+| StatId (PoE2 1.0) | 스탯 (Stats.dat 행 + 1) | 스케일링 |
 |---|---|---|
-| 691 | `hundred_times_attacks_per_second` | ×100 |
-| 692 | `hundred_times_damage_per_second` | ×100 |
-| 695 | `hundred_times_casts_per_second` | ×100 |
-| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
-| 694 | `base_spell_cast_time_ms` | ms |
-| 2079 | `skill_show_average_damage_instead_of_dps` | flag |
+| 690 | `hundred_times_attacks_per_second` | ×100 |
+| 691 | `hundred_times_damage_per_second` | ×100 |
+| 694 | `hundred_times_casts_per_second` | ×100 |
+| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 693 | `base_spell_cast_time_ms` | ms |
+| 2062 | `skill_show_average_damage_instead_of_dps` | flag |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
 for (const auto& s : skills) {
     for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
-        if (st.StatId == 692) {  // hundred_times_damage_per_second
+        if (st.StatId == 691) {  // hundred_times_damage_per_second
             ctx()->Log.Info((s.Name + " DPS: " +
                              std::to_string(st.Value / 100.0)).c_str());
         }
@@ -957,9 +957,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// 스탯 id로 키가 지정된 집계 스탯 — 예: 결계석의 아이템 희귀도 (8206),
-// 무리 크기 (8207), 몬스터 희귀도 (8208), 몬스터 효과도 (8209),
-// 결계석 드롭 확률 (8210).
+// 스탯 id로 키가 지정된 집계 스탯 — 예: 결계석의 아이템 희귀도 (8102),
+// 무리 크기 (8103), 몬스터 희귀도 (8104), 몬스터 효과도 (8105),
+// 결계석 드롭 확률 (8106).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // statId를 라벨로 직접 매핑하세요; 값은 부호 있는 백분율입니다
 }
@@ -1845,7 +1845,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Component struct | 컴포넌트 타입당 하나씩, 총 21개의 리더 |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | 엔티티에 적용된 활성 버프 |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | `Actor` 컴포넌트로부터 얻는 스킬 목록 (ActiveSkill 필드 표는 §7 참고) |
-| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 단 하나의 스킬에 대해 평가된 스탯 세트 (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat 행 + 1) — 세트 0은 현재 컨텍스트이며 스킬 패널 DPS (692, ×100)를 포함; §7 참고 |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | 단 하나의 스킬에 대해 평가된 스탯 세트 (`{SetIndex, StatId, Value}`, `StatId` = Stats.dat 행 + 1) — 세트 0은 현재 컨텍스트이며 스킬 패널 DPS (691, ×100)를 포함; §7 참고 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | 아이템 + 버프에서 비롯된 스탯 |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | `Mods` 컴포넌트로부터 도달 가능한 모드 |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | `ObjectMagicProperties` 컴포넌트(`Components.OMP`)의 몬스터 모드 — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; 어떤 버프보다 먼저 스폰 시점에 감지 |
@@ -1876,7 +1876,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | 호스트 `.csd` 포매터를 통해 스탯 키 + 값(들)의 게임 내 스타일 텍스트로 변환; 설명이 로드되기 전까지는 빈 문자열 반환 |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 같은 텍스트를 게임 언어로 반환 (`"Korean"`, `"ru"`, ...), UTF-8; 선택적인 다섯 번째 인수 `bool* pending`은 해당 언어 로드 중에 설정됨 (나중에 다시 요청); 알 수 없는 언어 또는 347 이전 호스트에서는 빈 문자열 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 기본 방어 수치 (계산된 에너지 실드; 기본 Ward/Armour/Evasion); Armour 컴포넌트 없이는 `Valid` false; WorldItem 컨테이너 자동 해결 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8206 / 무리 크기 8207 / 몬스터 희귀도 8208 / 몬스터 효과도 8209 / 결계석 드롭 확률 8210); WorldItem 컨테이너 자동 해결 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8102 / 무리 크기 8103 / 몬스터 희귀도 8104 / 몬스터 효과도 8105 / 결계석 드롭 확률 8106); WorldItem 컨테이너 자동 해결 |
 | `ScanMerchantTabs()` | — | 불러온 각 상인 탭(`10100+`)을 게시된 상태로 유지: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` 다음 `Scan(-1)`; 보여 주는 동안 250–1000 ms마다(desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | 아이템의 판매 등록: 노트, 그 안의 가격(종류, 금액, 통화 코드), 잠금 상태; `Status` 1 / -1 / -2(desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | 아이템이 부여하는 스킬: 각 젬의 경로, 게임 언어로 된 이름, 레벨; `Status` = 그 수, -1 또는 -2(desktop 395+, §8) |

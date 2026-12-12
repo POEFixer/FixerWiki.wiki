@@ -60,7 +60,7 @@ O **Agente TLS remoto** é opcional e acessa o site por um agente configurado se
 ### Inicie sua primeira busca
 
 1. Configure o [Trade Bridge](Trade-Bridge-PT) ou os [cookies de comércio](Trade-Cookies-PT).
-2. Abra o [site oficial de comércio do PoE 2](https://www.pathofexile.com/trade2/) no navegador. Entre na conta que usará para negociar.
+2. Abra o [site oficial de comércio do PoE 2](https://pathofexile2.com/trade) no navegador. Entre na conta que usará para negociar.
 3. Escolha a liga correta. Defina os filtros do item e o preço que aceita pagar, depois faça a busca.
 4. Copie o endereço completo da busca no navegador.
 5. No POEFixer, abra **Comércio → Links** e clique em **+** acima das buscas. Cole o endereço, dê um nome claro à busca e pressione **Rastrear URL**.
@@ -106,7 +106,7 @@ Enquanto alguma linha estiver marcada, a busca só compra itens com preço em um
 - Arraste uma busca pela alça de pontos antes do nome: solte-a sobre outra busca para colocá-la naquele lugar, ou sobre o cabeçalho de um grupo para movê-la para esse grupo, mesmo recolhido ou vazio. Para tirar uma busca do grupo, solte-a sobre o cabeçalho **Desagrupado** no fim; se nenhuma busca estiver fora de grupo, uma faixa para isso aparece ali enquanto você arrasta. Arraste um grupo pela alça antes do cabeçalho para mudar a ordem dos grupos. A ordem é salva.
 - O botão de controles deslizantes de um grupo (**Configurações do grupo**) o renomeia, o copia para a área de transferência com **Exportar grupo** ou o remove com **Excluir o grupo e suas pesquisas**: clique nesse botão duas vezes; após o primeiro clique ele mostra quantas buscas serão excluídas. As buscas do grupo em execução são paradas antes. Um nome que outro grupo já usa é recusado. Nas opções **Integrado (tls-client)** e **Agente TLS remoto**, **Configurações do grupo** também guarda o **POESESSID** próprio do grupo; veja [POESESSID de um grupo](Trade-Cookies-PT#group-poesessid). Com vários agentes TLS remotos, **Configurações do grupo** também escolhe o **Agente** do grupo; veja [Vários agentes](Trade-Bridge-PT#several-agents). Na opção **Integrado (tls-client)**, **Conectar por** em **Configurações do grupo** escolhe um endereço deste PC para as buscas ao vivo e o carregamento de anúncios do grupo (útil com várias conexões de rede ou um segundo IP); as compras sempre usam a conexão habitual. Se esse endereço deixar de existir, as buscas do grupo param e mostram **Endereço ausente** em vez de usar outro endereço.
 - O botão de exportar acima das buscas (**Exportar todos os grupos e pesquisas**) copia todos os grupos e buscas para a área de transferência. O botão de importar (**Importar pesquisas**) abre uma janela: cole ali esse texto (Ctrl+V ou **Colar da área de transferência**), confira a prévia de grupos, buscas a adicionar e entradas ignoradas e clique em **Importar**.
-- A importação soma ao que você já tem: um grupo com o mesmo nome recebe as buscas novas, grupos novos vão para o fim, e buscas que você já tem ou endereços que não são buscas do site de comércio do PoE 2 são ignorados. As buscas importadas não são iniciadas. POESESSID, estado de execução e estatísticas nunca fazem parte do texto. O painel do TradeNode importa o mesmo texto, mas só os endereços de www.pathofexile.com. A janela de importação recebe texto colado: para trazer um arquivo salvo pelo painel do TradeNode, abra-o em um editor de texto e copie o texto dele.
+- A importação soma ao que você já tem: um grupo com o mesmo nome recebe as buscas novas, grupos novos vão para o fim, e buscas que você já tem ou endereços que não são buscas do site de comércio do PoE 2 são ignorados. As buscas importadas não são iniciadas. POESESSID, estado de execução e estatísticas nunca fazem parte do texto. O painel do TradeNode importa o mesmo texto, mas só os endereços de pathofexile2.com (os antigos de www.pathofexile.com também são aceitos). A janela de importação recebe texto colado: para trazer um arquivo salvo pelo painel do TradeNode, abra-o em um editor de texto e copie o texto dele.
 - Clique com o botão direito no nome de uma busca e escolha um grupo em **Mover para grupo** para movê-la sem arrastar.
 
 <a name="auto-stash"></a>
@@ -870,7 +870,7 @@ Abra **Configuração → Configurações → Preços**.
 2. Escolha **poe.ninja** ou **poe2scout**.
 3. Confira na linha de estado a liga e a fonte carregadas.
 
-Os preços são atualizados automaticamente. Se o estado indicar cache ou indisponibilidade, as estimativas podem estar antigas ou ausentes. Escolha uma liga atual quando a antiga não estiver mais disponível.
+Os preços e a lista de ligas são atualizados automaticamente: as ligas encerradas saem da lista e as novas aparecem. Quando termina uma liga que o programa escolheu por você, ele passa para a nova liga do mesmo tipo (uma liga HC para a nova liga HC), e uma linha abaixo do estado mostra as duas. Uma liga que você mesmo escolheu continua selecionada e aparece como indisponível ao terminar: escolha então uma liga atual. Se o estado indicar cache ou indisponibilidade, as estimativas podem estar antigas ou ausentes.
 
 <a name="notifications"></a>
 <a name="13-notifications"></a>

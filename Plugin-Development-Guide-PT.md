@@ -560,20 +560,20 @@ Cada `SkillStatEntry` retornado é `{SetIndex, StatId, Value}`:
 
 IDs de runtime úteis:
 
-| StatId | Stat (linha de Stats.dat + 1) | Escala |
+| StatId (PoE2 1.0) | Stat (linha de Stats.dat + 1) | Escala |
 |---|---|---|
-| 691 | `hundred_times_attacks_per_second` | ×100 |
-| 692 | `hundred_times_damage_per_second` | ×100 |
-| 695 | `hundred_times_casts_per_second` | ×100 |
-| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
-| 694 | `base_spell_cast_time_ms` | ms |
-| 2079 | `skill_show_average_damage_instead_of_dps` | flag |
+| 690 | `hundred_times_attacks_per_second` | ×100 |
+| 691 | `hundred_times_damage_per_second` | ×100 |
+| 694 | `hundred_times_casts_per_second` | ×100 |
+| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 693 | `base_spell_cast_time_ms` | ms |
+| 2062 | `skill_show_average_damage_instead_of_dps` | flag |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
 for (const auto& s : skills) {
     for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
-        if (st.StatId == 692) {  // hundred_times_damage_per_second
+        if (st.StatId == 691) {  // hundred_times_damage_per_second
             ctx()->Log.Info((s.Name + " DPS: " +
                              std::to_string(st.Value / 100.0)).c_str());
         }
@@ -957,9 +957,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Estatísticas agregadas indexadas por stat id — ex.: Item Rarity de uma pedra do caminho (8206),
-// Pack Size (8207), Monster Rarity (8208), Monster Effectiveness (8209),
-// Waystone Drop Chance (8210).
+// Estatísticas agregadas indexadas por stat id — ex.: Item Rarity de uma pedra do caminho (8102),
+// Pack Size (8103), Monster Rarity (8104), Monster Effectiveness (8105),
+// Waystone Drop Chance (8106).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // mapeie statId -> rótulo você mesmo; os valores são percentuais com sinal
 }
@@ -1845,7 +1845,7 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Struct do componente | 21 leitores, um por tipo de componente |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Buffs ativos na entidade |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Skills de um componente `Actor` (ver §7 para a tabela de campos de ActiveSkill) |
-| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Conjuntos de stats avaliadas de UMA skill (`{SetIndex, StatId, Value}`, `StatId` = linha de Stats.dat + 1) — o conjunto 0 é o contexto atual, incl. o DPS do painel de skills (692, ×100); ver §7 |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Conjuntos de stats avaliadas de UMA skill (`{SetIndex, StatId, Value}`, `StatId` = linha de Stats.dat + 1) — o conjunto 0 é o contexto atual, incl. o DPS do painel de skills (691, ×100); ver §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Stats originadas de itens + buffs |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Mods acessíveis a partir de um componente `Mods` |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Mods de monstro de um componente `ObjectMagicProperties` (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; detecte no spawn, antes de qualquer buff |
@@ -1876,7 +1876,7 @@ Resumo de uma linha de cada método público em cada serviço. Use as seções e
 | `FormatStat(statKey, v0, v1)` | `std::string` | Texto no estilo do jogo para uma chave de stat + valor(es) via formatador `.csd` do host; vazio até que as descrições sejam carregadas |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | O mesmo texto em um idioma do jogo (`"Korean"`, `"ru"`, ...), UTF-8; o 5º argumento opcional `bool* pending` é definido enquanto esse idioma carrega (peça de novo mais tarde); vazio para um idioma desconhecido ou em um host anterior ao 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Valores defensivos base (Energy Shield calculado; Ward/Armour/Evasion base); `Valid` falso sem componente Armour; resolve automaticamente contêineres WorldItem |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, valor}` agregados (pedra do caminho: Item Rarity 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); resolve automaticamente contêineres WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, valor}` agregados (pedra do caminho: Item Rarity 8102 / Pack Size 8103 / Monster Rarity 8104 / Monster Effectiveness 8105 / Waystone Drop Chance 8106); resolve automaticamente contêineres WorldItem |
 | `ScanMerchantTabs()` | — | Manter publicada cada aba de mercador carregada (`10100+`): `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` e depois `Scan(-1)`; a cada 250–1000 ms enquanto as mostra (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | O anúncio de um item: a sua nota, o preço nela (tipo, valor, código da moeda) e o seu estado de bloqueio; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | As habilidades que um item concede: o caminho, o nome no idioma do jogo e o nível de cada gema; `Status` = o número delas, -1 ou -2 (desktop 395+, §8) |

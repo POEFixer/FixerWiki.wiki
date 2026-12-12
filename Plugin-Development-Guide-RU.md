@@ -560,20 +560,20 @@ for (const auto& s : skills) {
 
 Полезные рантайм-id:
 
-| StatId | Стат (строка Stats.dat + 1) | Масштаб |
+| StatId (PoE2 1.0) | Стат (строка Stats.dat + 1) | Масштаб |
 |---|---|---|
-| 691 | `hundred_times_attacks_per_second` | ×100 |
-| 692 | `hundred_times_damage_per_second` | ×100 |
-| 695 | `hundred_times_casts_per_second` | ×100 |
-| 1982 / 1983 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
-| 694 | `base_spell_cast_time_ms` | мс |
-| 2079 | `skill_show_average_damage_instead_of_dps` | флаг |
+| 690 | `hundred_times_attacks_per_second` | ×100 |
+| 691 | `hundred_times_damage_per_second` | ×100 |
+| 694 | `hundred_times_casts_per_second` | ×100 |
+| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 693 | `base_spell_cast_time_ms` | мс |
+| 2062 | `skill_show_average_damage_instead_of_dps` | флаг |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
 for (const auto& s : skills) {
     for (const auto& st : ctx()->Components.EnumerateSkillStats(s.SkillDetailsAddr)) {
-        if (st.StatId == 692) {  // hundred_times_damage_per_second
+        if (st.StatId == 691) {  // hundred_times_damage_per_second
             ctx()->Log.Info((s.Name + " DPS: " +
                              std::to_string(st.Value / 100.0)).c_str());
         }
@@ -957,9 +957,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Агрегированные статы с ключом по id стата — например, Item Rarity (8206) вейстоуна,
-// Pack Size (8207), Monster Rarity (8208), Monster Effectiveness (8209),
-// Waystone Drop Chance (8210).
+// Агрегированные статы с ключом по id стата — например, Item Rarity (8102) вейстоуна,
+// Pack Size (8103), Monster Rarity (8104), Monster Effectiveness (8105),
+// Waystone Drop Chance (8106).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // сопоставьте statId → метку самостоятельно; значения — знаковые проценты
 }
@@ -1846,7 +1846,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `ReadLife / ReadRender / ReadPositioned / ReadTargetable / ReadChest / ReadShrine / ReadStack / ReadCharges / ReadPlayer / ReadAnimated / ReadTransitionable / ReadTriggerableBlockage / ReadMinimapIcon / ReadStateMachine / ReadBase / ReadMods / ReadStats / ReadBuffs / ReadActor / ReadNpc / ReadDiesAfterTime` | Структура компонента | 21 ридер — по одному на каждый тип компонента |
 | `EnumerateBuffs(addr)` | `std::vector<Buff>` | Активные баффы на сущности |
 | `EnumerateActiveSkills(addr)` | `std::vector<ActiveSkill>` | Скиллы из компонента `Actor` (см. §7 — таблица полей ActiveSkill) |
-| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Вычисленные наборы статов ОДНОГО скилла (`{SetIndex, StatId, Value}`, `StatId` = строка Stats.dat + 1) — набор 0 — это текущий контекст, включая DPS панели скиллов (692, ×100); см. §7 |
+| `EnumerateSkillStats(skillDetailsAddr)` | `std::vector<SkillStatEntry>` | Вычисленные наборы статов ОДНОГО скилла (`{SetIndex, StatId, Value}`, `StatId` = строка Stats.dat + 1) — набор 0 — это текущий контекст, включая DPS панели скиллов (691, ×100); см. §7 |
 | `EnumerateStats(addr)` | `std::vector<StatEntry>` | Статы от предметов и баффов |
 | `EnumerateItemMods(addr)` | `std::vector<Mod>` | Модификаторы, доступные из компонента `Mods` |
 | `EnumerateMonsterMods(ompAddr)` | `std::vector<MonsterMod>` | Модификаторы монстра из компонента `ObjectMagicProperties` (`Components.OMP`) — `Id` / `Name` / `Metadata` + `Hash16` / `Hash32`; определяйте при появлении, до любого баффа |
@@ -1877,7 +1877,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | Текст стата в стиле игры для ключа + значения(й) через форматтер `.csd` хоста; пустой до загрузки описаний |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Тот же текст на языке игры (`"Korean"`, `"ru"`, ...), UTF-8; необязательный 5-й аргумент `bool* pending` выставляется, пока этот язык загружается (запросите позже); пустой для неизвестного языка или на хосте до 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Базовые защитные значения (вычисленный Energy Shield; базовые Ward/Armour/Evasion); `Valid` false без компонента Armour; авторазрешение контейнеров WorldItem |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агрегированные `{statId, value}` (Item Rarity вейстоуна 8206 / Pack Size 8207 / Monster Rarity 8208 / Monster Effectiveness 8209 / Waystone Drop Chance 8210); авторазрешение контейнеров WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агрегированные `{statId, value}` (Item Rarity вейстоуна 8102 / Pack Size 8103 / Monster Rarity 8104 / Monster Effectiveness 8105 / Waystone Drop Chance 8106); авторазрешение контейнеров WorldItem |
 | `ScanMerchantTabs()` | — | Держать каждую загруженную вкладку торговца (`10100+`) опубликованной: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`, затем `Scan(-1)`; каждые 250–1000 мс, пока вы их показываете (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | Лот предмета: его заметка, цена в ней (вид, сумма, код валюты) и состояние блокировки; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | Навыки, которые даёт предмет: путь, имя на языке игры и уровень каждого камня; `Status` = их число, -1 или -2 (desktop 395+, §8) |
