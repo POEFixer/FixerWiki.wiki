@@ -463,6 +463,8 @@ On normal maps, **Target radius on normal maps** controls how far the planner lo
 
 **Waiting for expedition charge count** means the planner is waiting for game information. Wait until the encounter is ready before using the route.
 
+An explosive placed on the marked point does not start a new calculation: the route moves on to the next point. The route is calculated again when you place an explosive away from it or undo a placement (it is hidden until the new route is ready), and when new targets come into view as you walk. In that case the rune window shows **plan outdated**, then **computing route...**, and the old route stays on screen until the new one replaces it.
+
 <a name="atlas"></a>
 <a name="11-atlas"></a>
 
@@ -498,6 +500,8 @@ On **Highlights**, hover an Uncharted Waters ship to highlight the maps its char
 On **Map groups**, the cards of a group's maps take its colours. On the atlas, Ctrl + left click a map card to put the map in a group or a saved search. **Use as saved search** turns a group into a saved search.
 
 If every card sits off its map icon by the same amount, shift the overlay on **Advanced**.
+
+If the overlay shows nothing on your atlas, press **Atlas report** at the top of the tab and open the Atlas at the map device; press **The Atlas is open now** if the report does not start by itself. A text file is saved in the `Logs\Atlas` folder, and **Open folder** shows it. Send that file to support. It describes the program, the game and your Atlas settings and holds no license key, account or character data.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

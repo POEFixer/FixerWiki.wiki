@@ -463,6 +463,8 @@ Sur les cartes normales, **Rayon des cibles sur les cartes normales** définit l
 
 **En attente du nombre de charges de l'expédition** signifie que le planificateur attend des informations du jeu. Attendez que la rencontre soit prête avant d’utiliser l’itinéraire.
 
+Un explosif placé sur le point indiqué ne lance pas de nouveau calcul : l’itinéraire passe simplement au point suivant. L’itinéraire est recalculé lorsque vous placez un explosif à l’écart ou annulez un placement (il est masqué jusqu’à ce que le nouvel itinéraire soit prêt), et lorsque de nouvelles cibles apparaissent pendant que vous marchez. Dans ce cas, la fenêtre des runes affiche **plan obsolète**, puis **calcul de la route...**, et l’ancien itinéraire reste à l’écran jusqu’à ce que le nouveau le remplace.
+
 <a name="atlas"></a>
 <a name="11-atlas"></a>
 
@@ -498,6 +500,8 @@ Dans l’onglet **Surbrillances**, survolez un navire d’Uncharted Waters pour 
 Dans l’onglet **Groupes de cartes**, les étiquettes des cartes d’un groupe prennent ses couleurs. Sur l’atlas, faites Ctrl + clic gauche sur l’étiquette d’une carte pour placer la carte dans un groupe ou une recherche sauvegardée. **Utiliser comme recherche sauvegardée** transforme un groupe en recherche sauvegardée.
 
 Si chaque étiquette est décalée de son icône de carte de la même distance, décalez la superposition dans l’onglet **Avancé**.
+
+Si la superposition n’affiche rien sur votre atlas, cliquez sur **Rapport de l'Atlas** en haut de l’onglet et ouvrez l’Atlas à l’appareil cartographique ; si le rapport ne démarre pas tout seul, cliquez sur **L'Atlas est ouvert**. Un fichier texte est enregistré dans le dossier `Logs\Atlas`, et **Ouvrir le dossier** l’affiche. Envoyez ce fichier au support. Il décrit le programme, le jeu et vos réglages de l’Atlas, et ne contient ni clé de licence, ni données de compte ou de personnage.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

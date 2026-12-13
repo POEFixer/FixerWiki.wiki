@@ -463,6 +463,8 @@ Em mapas normais, **Raio dos alvos em mapas normais** define a distância em que
 
 **Aguardando a quantidade de cargas da expedição** significa que o planejador está aguardando informações do jogo. Espere a expedição ficar pronta antes de usar a rota.
 
+Um explosivo colocado no ponto marcado não inicia um novo cálculo: a rota apenas avança para o próximo ponto. A rota é recalculada quando você coloca um explosivo fora dela ou desfaz uma colocação (ela fica oculta até a nova rota ficar pronta) e quando novos alvos entram no campo de visão enquanto você anda. Nesse caso, a janela de runas mostra **plano desatualizado** e depois **calculando rota...**, e a rota antiga continua na tela até a nova substituí-la.
+
 <a name="atlas"></a>
 <a name="11-atlas"></a>
 
@@ -498,6 +500,8 @@ Em **Destaques**, passe o cursor sobre um navio de Uncharted Waters para destaca
 Em **Grupos de mapas**, os cartões dos mapas de um grupo assumem as cores dele. No atlas, use Ctrl + clique esquerdo no cartão de um mapa para colocá-lo em um grupo ou em uma busca salva. **Usar como busca salva** transforma um grupo em uma busca salva.
 
 Se todos os cartões ficam deslocados do ícone do mapa na mesma medida, desloque o overlay em **Avançado**.
+
+Se o overlay não mostra nada no seu atlas, clique em **Relatório do Atlas** no topo da aba e abra o Atlas no dispositivo de mapas; se o relatório não começar sozinho, clique em **O Atlas está aberto**. Um arquivo de texto é salvo na pasta `Logs\Atlas`, e **Abrir pasta** o mostra. Envie esse arquivo ao suporte. Ele descreve o programa, o jogo e suas configurações do Atlas, e não contém chave de licença nem dados de conta ou de personagens.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

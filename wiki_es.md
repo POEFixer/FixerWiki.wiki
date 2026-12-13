@@ -463,6 +463,8 @@ En mapas normales, **Radio de objetivos en mapas normales** controla hasta dónd
 
 **Esperando el número de cargas de la expedición** significa que el planificador espera información del juego. Espera a que el encuentro esté listo antes de usar la ruta.
 
+Un explosivo colocado en el punto marcado no inicia un cálculo nuevo: la ruta pasa al punto siguiente. La ruta se vuelve a calcular cuando colocas un explosivo fuera de ella o deshaces una colocación (se oculta hasta que la nueva ruta está lista), y cuando aparecen objetivos nuevos mientras caminas. En ese caso, la ventana de runas muestra **plan desactualizado** y después **calculando ruta...**, y la ruta anterior sigue en pantalla hasta que la nueva la sustituye.
+
 <a name="atlas"></a>
 <a name="11-atlas"></a>
 
@@ -498,6 +500,8 @@ En **Resaltados**, pasa el cursor sobre un barco de Uncharted Waters para resalt
 En **Grupos de mapas**, las tarjetas de los mapas de un grupo toman sus colores. En el atlas, haz Ctrl + clic izquierdo en la tarjeta de un mapa para ponerlo en un grupo o en una búsqueda guardada. **Usar como búsqueda guardada** convierte un grupo en una búsqueda guardada.
 
 Si todas las tarjetas quedan desplazadas de su icono de mapa en la misma medida, desplaza la superposición en **Avanzado**.
+
+Si la superposición no muestra nada en tu atlas, pulsa **Informe del Atlas** en la parte superior de la pestaña y abre el Atlas en el dispositivo de mapas; si el informe no empieza solo, pulsa **El Atlas ya está abierto**. Se guarda un archivo de texto en la carpeta `Logs\Atlas`, y **Abrir carpeta** lo muestra. Envía ese archivo a soporte. Describe el programa, el juego y tus ajustes del Atlas, y no contiene la clave de licencia ni datos de cuenta o de personajes.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>

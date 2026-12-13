@@ -463,6 +463,8 @@ Auf normalen Karten bestimmt **Zielradius auf normalen Karten**, wie weit der Pl
 
 **Warte auf die Sprengladungsanzahl der Expedition** bedeutet, dass der Planer auf Spieldaten wartet. Nutze die Route erst, wenn die Begegnung bereit ist.
 
+Eine Sprengladung, die du auf den markierten Punkt setzt, löst keine neue Berechnung aus: Die Route geht einfach zum nächsten Punkt weiter. Neu berechnet wird die Route, wenn du eine Sprengladung abseits davon platzierst oder eine Platzierung rückgängig machst (sie wird ausgeblendet, bis die neue Route fertig ist), und wenn unterwegs neue Ziele in Sicht kommen. Dann zeigt das Runenfenster **Plan veraltet**, danach **Route wird berechnet...**, und die alte Route bleibt sichtbar, bis die neue sie ersetzt.
+
 <a name="atlas"></a>
 <a name="11-atlas"></a>
 
@@ -498,6 +500,8 @@ Fahre unter **Hervorhebungen** mit der Maus über ein Uncharted-Waters-Schiff, u
 Unter **Kartengruppen** übernehmen die Kacheln der Karten einer Gruppe deren Farben. Mache im Atlas Ctrl + Linksklick auf eine Kartenkachel, um die Karte einer Gruppe oder einer gespeicherten Suche hinzuzufügen. **Als gespeicherte Suche verwenden** macht aus einer Gruppe eine gespeicherte Suche.
 
 Wenn jede Kachel um denselben Betrag neben ihrem Karten-Icon sitzt, verschiebe das Overlay unter **Erweitert**.
+
+Wenn das Overlay auf deinem Atlas nichts zeigt, klicke oben im Tab auf **Atlas-Bericht** und öffne den Atlas an der Kartenvorrichtung; beginnt der Bericht nicht von selbst, klicke auf **Der Atlas ist jetzt offen**. Im Ordner `Logs\Atlas` wird eine Textdatei gespeichert, **Ordner öffnen** zeigt sie. Sende diese Datei an den Support. Sie beschreibt das Programm, das Spiel und deine Atlas-Einstellungen und enthält keinen Lizenzschlüssel und keine Konto- oder Charakterdaten.
 
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
