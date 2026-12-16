@@ -459,6 +459,8 @@ El total cuenta una recompensa elegida o la mejor disponible por monolito, sin s
 
 En mapas normales, **Radio de objetivos en mapas normales** controla hasta dónde busca objetivos el planificador. Auméntalo si faltan objetivos tuyos; redúcelo si la ruta incluye una expedición cercana. No cambia las Grand Expeditions.
 
+**Pesos de runas** define cuánto vale cada runa en el Remnant que la añade. **Pesos de transferencia** define cuánto vale una runa brillante en cada Remnant posterior al que la cadena la lleva. Da a una runa un peso de transferencia alto y el planificador colocará su Remnant al principio de la cadena, de modo que la runa refuerce todos los Remnants posteriores. Una runa sin peso de transferencia propio sigue su peso de runa, y su control deslizante aparece atenuado; haz clic derecho en un control deslizante para que vuelva a seguirlo.
+
 ![Radar → Grand Expedition → Ajustes del planificador](https://i.imgur.com/QV1C1lX.png)
 
 **Esperando el número de cargas de la expedición** significa que el planificador espera información del juego. Espera a que el encuentro esté listo antes de usar la ruta.

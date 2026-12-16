@@ -459,6 +459,8 @@ O total considera uma recompensa escolhida ou a melhor disponível por monólito
 
 Em mapas normais, **Raio dos alvos em mapas normais** define a distância em que o planejador procura alvos. Aumente se os seus alvos estiverem faltando; reduza se a rota incluir uma expedição vizinha. Isso não altera Grand Expeditions.
 
+**Pesos das runas** define quanto cada runa vale no Remnant que a adiciona. **Pesos de transferência** define quanto uma runa brilhante vale em cada Remnant posterior para o qual a cadeia a leva. Dê a uma runa um peso de transferência alto e o planejador coloca o Remnant dela no início da cadeia, de modo que a runa fortaleça todos os Remnants seguintes. Uma runa sem peso de transferência próprio segue o peso da runa, e o controle deslizante dela fica esmaecido; clique com o botão direito em um controle deslizante para que ela volte a seguir.
+
 ![Radar → Grand Expedition → Configurações do planejador](https://i.imgur.com/QV1C1lX.png)
 
 **Aguardando a quantidade de cargas da expedição** significa que o planejador está aguardando informações do jogo. Espere a expedição ficar pronta antes de usar a rota.

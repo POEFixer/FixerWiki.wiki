@@ -1665,7 +1665,7 @@ El `AtlasServiceAbi` pasado por valor está congelado (otro miembro de HostAbi s
 
 ## 17. Datos del trial de Sekhema
 
-`ctx()->Sekhema` expone los datos del mapa de piso del **Trial of the Sekhemas** — el grafo estático de salas, las elecciones de la run actual y las filas de FK de contenido de cada sala — además de las lecturas de flags de StateMachine que las salas del trial necesitan. Las llamadas de grafo toman explícitamente la dirección UI del panel del trial: parte de `GetPanel()` (la resolución directa por índice de hijo del anfitrión) o ejecuta tu propio BFS del árbol de UI prefiltrado con el barato `ProbeFloor()`. Esto es lo que impulsa el plugin de referencia **SekhemaHelper**.
+`ctx()->Sekhema` expone los datos del mapa de piso del **Trial of the Sekhemas** — el grafo estático de salas, las elecciones de la run actual y las filas de FK de contenido de cada sala — además de las lecturas de flags de StateMachine que las salas del trial necesitan. Las llamadas de grafo toman explícitamente la dirección UI del panel del trial: parte de `GetPanel()` (el anfitrión encuentra el panel por sí mismo, dondequiera que el juego lo coloque entre sus ventanas) o ejecuta tu propio BFS del árbol de UI prefiltrado con el barato `ProbeFloor()`. Esto es lo que impulsa el plugin de referencia **SekhemaHelper**.
 
 ```cpp
 uintptr_t panel = ctx()->Sekhema.GetPanel();

@@ -1663,7 +1663,7 @@ uint32_t seed = ctx()->Atlas.GetLineSeed();               // 0 = no Rite line
 
 ## 17. Sekhema 트라이얼 데이터
 
-`ctx()->Sekhema`는 **Trial of the Sekhemas** 층 맵 데이터를 노출합니다 — 정적 방 그래프, 현재 런의 선택, 각 방의 콘텐츠 FK 행 — 그리고 트라이얼 방에 필요한 StateMachine 플래그 읽기도 제공합니다. 그래프 호출은 트라이얼 패널 UI 주소를 명시적으로 받습니다: `GetPanel()`(호스트의 직접적인 자식 인덱스 해석)에서 시작하거나, 저렴한 `ProbeFloor()`로 사전 필터링한 자체 UI 트리 BFS를 실행하세요. 이것이 참조 플러그인 **SekhemaHelper**를 구동합니다.
+`ctx()->Sekhema`는 **Trial of the Sekhemas** 층 맵 데이터를 노출합니다 — 정적 방 그래프, 현재 런의 선택, 각 방의 콘텐츠 FK 행 — 그리고 트라이얼 방에 필요한 StateMachine 플래그 읽기도 제공합니다. 그래프 호출은 트라이얼 패널 UI 주소를 명시적으로 받습니다: `GetPanel()`(게임이 창들 사이 어디에 두든 호스트가 패널을 직접 찾습니다)에서 시작하거나, 저렴한 `ProbeFloor()`로 사전 필터링한 자체 UI 트리 BFS를 실행하세요. 이것이 참조 플러그인 **SekhemaHelper**를 구동합니다.
 
 ```cpp
 uintptr_t panel = ctx()->Sekhema.GetPanel();

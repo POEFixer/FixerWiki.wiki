@@ -1662,7 +1662,7 @@ uint32_t seed = ctx()->Atlas.GetLineSeed();               // 0 = no Rite line
 
 ## 17. 絲克瑪試煉資料
 
-`ctx()->Sekhema` 公開 **絲克瑪試煉** 的樓層地圖資料——靜態房間圖、本次挑戰的選擇以及每個房間的內容 FK 行——外加試煉房間所需的 StateMachine 旗標讀取。圖相關的呼叫需要明確傳入試煉面板的 UI 位址：從 `GetPanel()`（宿主的直接子索引解析）開始，或使用低成本的 `ProbeFloor()` 預篩選自行執行 UI 樹 BFS。這正是參考外掛 **SekhemaHelper** 的資料來源。
+`ctx()->Sekhema` 公開 **絲克瑪試煉** 的樓層地圖資料——靜態房間圖、本次挑戰的選擇以及每個房間的內容 FK 行——外加試煉房間所需的 StateMachine 旗標讀取。圖相關的呼叫需要明確傳入試煉面板的 UI 位址：從 `GetPanel()`（無論遊戲把它放在哪個視窗位置，宿主都會自行找到面板）開始，或使用低成本的 `ProbeFloor()` 預篩選自行執行 UI 樹 BFS。這正是參考外掛 **SekhemaHelper** 的資料來源。
 
 ```cpp
 uintptr_t panel = ctx()->Sekhema.GetPanel();

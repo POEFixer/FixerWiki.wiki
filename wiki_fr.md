@@ -459,6 +459,8 @@ Le total compte une récompense choisie ou la meilleure disponible par monolithe
 
 Sur les cartes normales, **Rayon des cibles sur les cartes normales** définit la distance à laquelle le planificateur cherche des cibles. Augmentez-la si vos cibles manquent ; réduisez-la si le chemin inclut une expédition voisine. Cela ne modifie pas les Grand Expeditions.
 
+**Poids des runes** définit la valeur de chaque rune sur le Remnant qui l’ajoute. **Poids de transfert** définit la valeur d’une rune lumineuse sur chaque Remnant suivant vers lequel la chaîne la transporte. Donnez à une rune un poids de transfert élevé et le planificateur place son Remnant tôt dans la chaîne, de sorte que la rune renforce tous les Remnants qui suivent. Une rune sans poids de transfert propre suit son poids de rune, et son curseur est atténué ; faites un clic droit sur un curseur pour qu’elle le suive de nouveau.
+
 ![Radar → Grand Expedition → Paramètres du planificateur](https://i.imgur.com/QV1C1lX.png)
 
 **En attente du nombre de charges de l'expédition** signifie que le planificateur attend des informations du jeu. Attendez que la rencontre soit prête avant d’utiliser l’itinéraire.

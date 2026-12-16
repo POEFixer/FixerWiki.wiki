@@ -459,6 +459,8 @@ Der Gesamtwert zählt pro Monolith eine gewählte oder die beste verfügbare Bel
 
 Auf normalen Karten bestimmt **Zielradius auf normalen Karten**, wie weit der Planer nach Zielen sucht. Erhöhe den Wert, wenn eigene Ziele fehlen; verringere ihn, wenn die Route eine benachbarte Expedition einbezieht. Grand Expeditions werden dadurch nicht verändert.
 
+**Runengewichte** legen fest, was jede Rune auf dem Remnant wert ist, das sie hinzufügt. **Übertragungsgewichte** legen fest, was eine leuchtende Rune auf jedem späteren Remnant wert ist, zu dem die Kette sie mitnimmt. Gib einer Rune ein hohes Übertragungsgewicht, und der Planer setzt ihr Remnant früh in die Kette, sodass die Rune jedes Remnant danach verstärkt. Eine Rune ohne eigenes Übertragungsgewicht folgt ihrem Runengewicht, und ihr Regler ist abgedunkelt; mit einem Rechtsklick auf den Regler folgt sie wieder.
+
 ![Radar → Grand Expedition → Planereinstellungen](https://i.imgur.com/QV1C1lX.png)
 
 **Warte auf die Sprengladungsanzahl der Expedition** bedeutet, dass der Planer auf Spieldaten wartet. Nutze die Route erst, wenn die Begegnung bereit ist.

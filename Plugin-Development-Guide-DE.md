@@ -1663,7 +1663,7 @@ Das by-value übergebene `AtlasServiceAbi` ist eingefroren (nach ihm wurde ein w
 
 ## 17. Sekhema-Trial-Daten
 
-`ctx()->Sekhema` stellt die Etagenkarten-Daten des **Trial of the Sekhemas** bereit — den statischen Raum-Graphen, die Auswahlen des aktuellen Runs und die Content-FK-Zeilen jedes Raums — plus die StateMachine-Flag-Reads, die Trial-Räume benötigen. Die Graph-Aufrufe nehmen die UI-Adresse des Trial-Panels explizit entgegen: Starten Sie bei `GetPanel()` (der direkten Kindindex-Auflösung des Hosts) oder führen Sie Ihre eigene UI-Baum-BFS aus, vorgefiltert mit dem günstigen `ProbeFloor()`. Dies ist dasselbe, was das Referenz-Plugin **SekhemaHelper** antreibt.
+`ctx()->Sekhema` stellt die Etagenkarten-Daten des **Trial of the Sekhemas** bereit — den statischen Raum-Graphen, die Auswahlen des aktuellen Runs und die Content-FK-Zeilen jedes Raums — plus die StateMachine-Flag-Reads, die Trial-Räume benötigen. Die Graph-Aufrufe nehmen die UI-Adresse des Trial-Panels explizit entgegen: Starten Sie bei `GetPanel()` (der Host findet das Panel selbst, wo immer das Spiel es unter seinen Fenstern hält) oder führen Sie Ihre eigene UI-Baum-BFS aus, vorgefiltert mit dem günstigen `ProbeFloor()`. Dies ist dasselbe, was das Referenz-Plugin **SekhemaHelper** antreibt.
 
 ```cpp
 uintptr_t panel = ctx()->Sekhema.GetPanel();

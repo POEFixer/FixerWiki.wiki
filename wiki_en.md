@@ -459,6 +459,8 @@ The reward total uses one chosen or best available reward per monolith, not ever
 
 On normal maps, **Target radius on normal maps** controls how far the planner looks for targets. Increase it if your own targets are missing; reduce it if the route includes a nearby expedition. It does not change Grand Expeditions.
 
+**Rune weights** set what each rune is worth on the Remnant that adds it. **Transfer weights** set what a glowing rune is worth on every later Remnant the chain carries it to. Give a rune a high transfer weight and the planner puts its Remnant early in the chain, so the rune strengthens every Remnant after it. A rune without a transfer weight of its own follows its rune weight, and its slider is dimmed; right-click a slider to make it follow again.
+
 ![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
 **Waiting for expedition charge count** means the planner is waiting for game information. Wait until the encounter is ready before using the route.

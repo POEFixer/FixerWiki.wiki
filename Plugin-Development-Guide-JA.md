@@ -1663,7 +1663,7 @@ by-valueの`AtlasServiceAbi`は凍結されています (その後ろに別のHo
 
 ## 17. Sekhemaトライアルデータ
 
-`ctx()->Sekhema`は **Trial of the Sekhemas** のフロアマップデータを公開します — 静的な部屋グラフ、ラン中の選択、各部屋のコンテンツFK行 — さらにトライアルの部屋に必要なStateMachineフラグ読み取りも提供します。グラフ系の呼び出しはトライアルパネルのUIアドレスを明示的に受け取ります: `GetPanel()` (ホストによる直接の子インデックス解決) から始めるか、低コストの`ProbeFloor()`で事前フィルタリングした独自のUIツリーBFSを実行してください。これはリファレンスプラグイン **SekhemaHelper** を動かしているものです。
+`ctx()->Sekhema`は **Trial of the Sekhemas** のフロアマップデータを公開します — 静的な部屋グラフ、ラン中の選択、各部屋のコンテンツFK行 — さらにトライアルの部屋に必要なStateMachineフラグ読み取りも提供します。グラフ系の呼び出しはトライアルパネルのUIアドレスを明示的に受け取ります: `GetPanel()` (ゲームがウィンドウの中のどこに置いても、ホストがパネルを自分で見つけます) から始めるか、低コストの`ProbeFloor()`で事前フィルタリングした独自のUIツリーBFSを実行してください。これはリファレンスプラグイン **SekhemaHelper** を動かしているものです。
 
 ```cpp
 uintptr_t panel = ctx()->Sekhema.GetPanel();

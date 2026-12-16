@@ -1665,7 +1665,7 @@ The by-value `AtlasServiceAbi` is frozen (another HostAbi member was appended af
 
 ## 17. Sekhema trial data
 
-`ctx()->Sekhema` exposes **Trial of the Sekhemas** floor-map data — the static room graph, the per-run choices, and each room's content FK rows — plus the StateMachine flag reads trial rooms need. The graph calls take the trial panel UI address explicitly: start from `GetPanel()` (the host's direct child-index resolution) or run your own UI-tree BFS pre-filtered with the cheap `ProbeFloor()`. This is what powers the **SekhemaHelper** reference plugin.
+`ctx()->Sekhema` exposes **Trial of the Sekhemas** floor-map data — the static room graph, the per-run choices, and each room's content FK rows — plus the StateMachine flag reads trial rooms need. The graph calls take the trial panel UI address explicitly: start from `GetPanel()` (the host finds the panel itself, wherever the game puts it among its windows) or run your own UI-tree BFS pre-filtered with the cheap `ProbeFloor()`. This is what powers the **SekhemaHelper** reference plugin.
 
 ```cpp
 uintptr_t panel = ctx()->Sekhema.GetPanel();
