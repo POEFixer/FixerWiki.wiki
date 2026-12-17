@@ -441,6 +441,10 @@ You can show walkable paths and save object filters. Add a room target from the 
 
 ![Radar → Objects with path, point-of-interest and object filter settings](https://i.imgur.com/StyMbBp.png)
 
+Under **Icon Management → League mechanics**, choose what the radar marks on endgame maps: Supplies, Ritual, Breach, Monolith and Waygate. The gear of a row opens its settings: whether it is shown, the path to it and the path color. An opened Supplies chest and a closed Breach leave the map. A finished Ritual, Monolith or Waygate keeps an inactive icon and loses its path.
+
+Some monsters hide underground until you come near. The radar shows their icons too. To see a monster type only after it comes out, open the gear of that type in **Icon Management → Base Icons** and clear **Show monsters hidden underground**. The icon size of the type still applies: 0 hides it.
+
 Under **Azmeri Wisps**, choose the wisp markers you need. The Wildwood options can show remaining light, fuel wisps, light bombs and routes to the helpers. To move the light display, open the POEFixer menu and drag it. Its gear button can also lock it or take it out of the game ([Arrange information windows](#info-windows)).
 
 <a name="expedition"></a>
@@ -715,7 +719,7 @@ Prices are estimates. Check the item and current trade listings before making an
 | GGPK Explorer | An advanced tool that browses and extracts the game's content files; not needed for normal play |
 | Get Back My Zoom | Restores a much further camera zoom-out, removes Atlas fog, reveals the whole map and enlarges the light radius; undone when switched off |
 | Ground Effects | Draws coloured circles at their real size on dangerous ground effects: shocked, chilled and ignited ground, caustic clouds and your own rules |
-| Ninja Pricer | Shows prices on dropped items, inventory and stash items, in the Ritual shop and on Runeshape rewards ([details](#ninja-pricer)) |
+| Ninja Pricer | Shows prices on dropped items, inventory and stash items, in the Ritual shop, in NPC shops and on Runeshape rewards ([details](#ninja-pricer)) |
 | Pick My Loot | Picks up the ground items you tick, or anything above a price you set, nearest first, using POEFixer prices; pauses on open panels, near enemies, in town and in the menu |
 | Quick Stash | Moves items from your backpack into the open stash, vendor or trade window in one click, and takes items from the stash by the game's own item search |
 | Radar | A separate, simpler map display of monsters, NPCs, chests, exits and the walkable map; the main map settings are in the **Radar** tab |
@@ -898,6 +902,8 @@ Choose which desktop alerts you want. If remote notifications are available with
 | I cannot see the POEFixer menu | Press Insert, or your chosen menu key. |
 | A feature is locked | Check that your license is active and includes this feature. |
 | The map overlay, health bars or a plugin show nothing | Enter your character in PoE 2, enable the feature and check the selected game instance. Packages alone does not provide the game-window overlays. |
+| The overlay freezes for a few seconds in heavy fights | Open **Configuration → Settings** and set **Draw the overlay with** to **Processor**, then restart POEFixer. If you prefer to keep the graphics card, turn on **GPU priority for the overlay** instead; some graphics drivers become unstable with it. |
+| POEFixer restarts and says the graphics driver stopped responding | With **Draw the overlay with** on **Automatic** it restarts once, and the processor draws the overlay for the next 7 days. If it keeps restarting, choose **Processor** in **Configuration → Settings** and restart POEFixer. Update the graphics driver too. |
 | A feature shows **Waiting for game data** | Wait until the strip above the tabs has finished after you sign in. If it shows an error, follow its reason and press **Retry** ([Game data](#game-data)). |
 | Game text is in the wrong language | Check **Game language** in **Configuration → Settings** ([Program and game language](#languages)). |
 | A setting cannot be changed | Stop active searches and purchases, then try again. |

@@ -441,6 +441,10 @@ Você pode mostrar caminhos transitáveis e salvar filtros de objetos. Adicione 
 
 ![Radar → Objetos com configurações de caminhos, pontos de interesse e filtros de objetos](https://i.imgur.com/StyMbBp.png)
 
+Em **Gerenciamento de Ícones → Mecânicas de liga**, escolha o que o radar marca nos mapas de endgame: Supplies, Ritual, Breach, Monolith e Waygate. A engrenagem de uma linha abre as configurações dela: se é exibida, o caminho até ela e a cor do caminho. Um baú Supplies aberto e um Breach fechado somem do mapa. Um Ritual, Monolith ou Waygate concluído mantém um ícone inativo e perde o caminho.
+
+Alguns monstros se escondem no subsolo até você se aproximar. O radar também mostra os ícones deles. Para ver um tipo de monstro só depois que ele sair, abra a engrenagem desse tipo em **Gerenciamento de Ícones → Ícones base** e desmarque **Mostrar monstros escondidos no subsolo**. O tamanho do ícone do tipo continua valendo: 0 o oculta.
+
 Em **Fogos-fátuos de Azmeri**, escolha os marcadores de wisps desejados. As opções de Wildwood podem mostrar a luz restante, wisps que repõem luz, bombas de luz e rotas até os ajudantes. Para mover o indicador de luz, abra o menu do POEFixer e arraste-o. A engrenagem dele também permite travá-lo ou tirá-lo do jogo ([Organizar as janelas de informações](#info-windows)).
 
 <a name="expedition"></a>
@@ -715,7 +719,7 @@ Os preços são estimativas. Confira o item e os anúncios atuais antes de uma d
 | GGPK Explorer | Uma ferramenta avançada para navegar e extrair os arquivos do jogo; não é necessária para jogar normalmente |
 | Get Back My Zoom | Restaura um afastamento de câmera muito maior, remove a névoa do Atlas, revela o mapa inteiro e aumenta o raio de luz; desfeito ao desligar |
 | Ground Effects | Desenha círculos coloridos em tamanho real sobre efeitos de chão perigosos: chão eletrificado, congelante ou em chamas, nuvens cáusticas e suas próprias regras |
-| Ninja Pricer | Mostra preços em itens no chão, no inventário e no baú, na loja do Ritual e nas recompensas de Runeshape ([detalhes](#ninja-pricer)) |
+| Ninja Pricer | Mostra preços em itens no chão, no inventário e no baú, na loja do Ritual, nas lojas de NPC e nas recompensas de Runeshape ([detalhes](#ninja-pricer)) |
 | Pick My Loot | Coleta os itens do chão que você marcar, ou tudo acima de um preço definido, começando pelos mais próximos, com os preços do POEFixer; pausa com painéis abertos, inimigos por perto, na cidade e no menu |
 | Quick Stash | Move itens da mochila para o baú, a janela do vendedor ou de troca aberta com um clique, e retira itens do baú pela busca do próprio jogo |
 | Radar | Uma exibição de mapa separada e mais simples, com monstros, NPCs, baús, saídas e a área andável; as configurações principais do mapa ficam na aba **Radar** |
@@ -898,6 +902,8 @@ Escolha os alertas que deseja receber no computador. Se a licença incluir notif
 | Não vejo o menu do POEFixer | Pressione Insert ou a tecla de menu que escolheu. |
 | Uma função está indisponível | Confira se sua licença está ativa e inclui essa função. |
 | A sobreposição do mapa, as barras de vida ou um plugin não mostram nada | Entre com seu personagem no PoE 2, ative a função e confira a instância do jogo selecionada. Packages sozinho não fornece as sobreposições da janela do jogo. |
+| O overlay trava por alguns segundos em combates intensos | Abra **Configuração → Configurações** e defina **Desenhar o overlay com** como **Processador**; depois reinicie o POEFixer. Se preferir manter a placa de vídeo, ative **Prioridade de GPU para o overlay**; alguns drivers de vídeo ficam instáveis com ela. |
+| O POEFixer reinicia e avisa que o driver de vídeo parou de responder | Com **Desenhar o overlay com** em **Automático**, ele reinicia uma vez e o processador desenha o overlay pelos 7 dias seguintes. Se continuar reiniciando, escolha **Processador** em **Configuração → Configurações** e reinicie o POEFixer. Atualize também o driver de vídeo. |
 | Uma função mostra **Aguardando os dados do jogo** | Aguarde até a faixa acima das abas terminar depois que você entrar. Se ela mostrar um erro, siga o motivo indicado e pressione **Tentar de novo** ([Dados do jogo](#game-data)). |
 | Os textos do jogo estão no idioma errado | Confira **Idioma do jogo** em **Configuração → Configurações** ([Idioma do programa e do jogo](#languages)). |
 | Não consigo mudar uma opção | Pare as buscas e compras ativas e tente novamente. |

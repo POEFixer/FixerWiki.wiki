@@ -441,6 +441,10 @@ Vous pouvez afficher les chemins praticables et enregistrer des filtres d’obje
 
 ![Radar → Objets avec les réglages de recherche de chemin, des points d’intérêt et des filtres d’objets](https://i.imgur.com/StyMbBp.png)
 
+Dans **Gestion des Icônes → Mécaniques de ligue**, choisissez ce que le radar marque sur les cartes de fin de jeu : Supplies, Ritual, Breach, Monolith et Waygate. L'engrenage d'une ligne ouvre ses paramètres : son affichage, le chemin qui y mène et la couleur du chemin. Un coffre Supplies ouvert et un Breach fermé disparaissent de la carte. Un Ritual, un Monolith ou un Waygate terminé garde une icône inactive et perd son chemin.
+
+Certains monstres se cachent sous terre jusqu'à votre approche. Le radar affiche aussi leurs icônes. Pour ne voir un type de monstre qu'une fois sorti, ouvrez l'engrenage de ce type dans **Gestion des Icônes → Icônes de base** et décochez **Afficher les monstres cachés sous terre**. La taille d'icône du type s'applique toujours : 0 la masque.
+
 Dans **Feux follets d'Azmeri**, choisissez les marqueurs de feux follets souhaités. Les options du Wildwood peuvent afficher la lumière restante, les feux follets qui la rechargent, les bombes lumineuses et les chemins vers ces aides. Pour déplacer la jauge de lumière, ouvrez le menu POEFixer et faites-la glisser. La roue dentée de la jauge permet aussi de la verrouiller ou de la sortir du jeu ([Organiser les fenêtres d’information](#info-windows)).
 
 <a name="expedition"></a>
@@ -715,7 +719,7 @@ Les prix sont des estimations. Vérifiez l’objet et les annonces actuelles ava
 | GGPK Explorer | Un outil avancé pour parcourir et extraire les fichiers du jeu ; inutile pour jouer normalement |
 | Get Back My Zoom | Rétablit un dézoom de caméra bien plus large, retire le brouillard de l’Atlas, révèle toute la carte et agrandit le rayon de lumière ; annulé quand il est désactivé |
 | Ground Effects | Dessine des cercles colorés à leur taille réelle sur les effets au sol dangereux : sol électrisé, glacé ou enflammé, nuages caustiques et vos propres règles |
-| Ninja Pricer | Affiche les prix sur les objets au sol, dans l’inventaire et la réserve, dans la boutique de Ritual et sur les récompenses de Runeshape ([détails](#ninja-pricer)) |
+| Ninja Pricer | Affiche les prix sur les objets au sol, dans l’inventaire et la réserve, dans la boutique de Ritual, dans les boutiques des PNJ et sur les récompenses de Runeshape ([détails](#ninja-pricer)) |
 | Pick My Loot | Ramasse les objets au sol que vous cochez, ou tout ce qui dépasse un prix choisi, du plus proche au plus loin, avec les prix de POEFixer ; se met en pause quand un panneau est ouvert, près d’ennemis, en ville et dans le menu |
 | Quick Stash | Déplace en un clic les objets du sac vers la réserve, la fenêtre de marchand ou d’échange ouverte, et prend des objets dans la réserve grâce à la recherche du jeu |
 | Radar | Un affichage de carte séparé et plus simple : monstres, PNJ, coffres, sorties et zone praticable ; les réglages principaux de la carte sont dans l’onglet **Radar** |
@@ -898,6 +902,8 @@ Choisissez vos alertes sur le bureau. Si votre licence permet les notifications 
 | Le menu POEFixer n’apparaît pas | Appuyez sur Insert ou sur votre touche de menu. |
 | Une fonction est verrouillée | Vérifiez que votre licence est active et inclut cette fonction. |
 | La superposition de la carte, les barres de vie ou un plugin n’affichent rien | Entrez en jeu avec votre personnage dans PoE 2, activez la fonction et vérifiez l’instance sélectionnée. Packages seul ne fournit pas les affichages dans la fenêtre du jeu. |
+| L’overlay se fige quelques secondes pendant les gros combats | Ouvrez **Paramètres → Paramètres** et réglez **Afficher l'overlay avec** sur **Processeur**, puis redémarrez POEFixer. Si vous préférez garder la carte graphique, activez plutôt **Priorité GPU pour l'overlay** ; certains pilotes graphiques deviennent instables avec cette option. |
+| POEFixer redémarre et indique que le pilote graphique a cessé de répondre | Avec **Afficher l'overlay avec** sur **Automatique**, il redémarre une fois et le processeur affiche l'overlay pendant les 7 jours suivants. S'il continue de redémarrer, choisissez **Processeur** dans **Paramètres → Paramètres** et redémarrez POEFixer. Mettez aussi à jour le pilote graphique. |
 | Une fonction affiche **En attente des données du jeu** | Attendez que le bandeau au-dessus des onglets ait terminé après votre connexion. S’il affiche une erreur, suivez sa raison et appuyez sur **Réessayer** ([Données du jeu](#game-data)). |
 | Les textes du jeu sont dans la mauvaise langue | Vérifiez **Langue du jeu** dans **Paramètres → Paramètres** ([Langue du programme et du jeu](#languages)). |
 | Un réglage ne peut pas être changé | Arrêtez les recherches et achats actifs, puis réessayez. |

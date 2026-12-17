@@ -441,6 +441,10 @@ Du kannst begehbare Wege anzeigen und Objektfilter speichern. Füge auf der Kart
 
 ![Radar → Objekte mit Einstellungen für Wegfindung, interessante Orte und Objektfilter](https://i.imgur.com/StyMbBp.png)
 
+Unter **Symbolverwaltung → Liga-Mechaniken** wählen Sie, was das Radar auf Endgame-Karten markiert: Supplies, Ritual, Breach, Monolith und Waygate. Das Zahnrad einer Zeile öffnet ihre Einstellungen: ob sie angezeigt wird, den Pfad dorthin und die Pfadfarbe. Eine geöffnete Supplies-Truhe und ein geschlossener Breach verschwinden von der Karte. Ein abgeschlossenes Ritual, ein Monolith oder ein Waygate behält ein inaktives Symbol und verliert den Pfad.
+
+Manche Monster verbergen sich unter der Erde, bis Sie sich nähern. Das Radar zeigt auch ihre Symbole. Wenn Sie einen Monstertyp erst sehen möchten, nachdem er herausgekommen ist, öffnen Sie das Zahnrad dieses Typs unter **Symbolverwaltung → Basis-Symbole** und deaktivieren Sie **Unter der Erde verborgene Monster anzeigen**. Die Symbolgröße des Typs gilt weiterhin: 0 blendet ihn aus.
+
 Wähle unter **Azmeri-Irrlichter** die gewünschten Irrlichtmarkierungen. Die Wildwood-Optionen können verbleibendes Licht, lichtauffüllende Irrlichter, Lichtbomben und Wege zu diesen Hilfen anzeigen. Öffne das POEFixer-Menü und ziehe die Lichtanzeige, um sie zu verschieben. Über ihr Zahnrad kannst du sie auch fixieren oder aus dem Spiel nehmen ([Informationsfenster anordnen](#info-windows)).
 
 <a name="expedition"></a>
@@ -715,7 +719,7 @@ Preise sind Schätzungen. Prüfe den Gegenstand und aktuelle Handelsangebote vor
 | GGPK Explorer | Ein Werkzeug für Fortgeschrittene zum Durchsuchen und Entpacken der Spieldateien; für das normale Spielen nicht nötig |
 | Get Back My Zoom | Stellt ein viel weiteres Herauszoomen der Kamera wieder her, entfernt den Atlasnebel, deckt die ganze Karte auf und vergrößert den Lichtradius; beim Ausschalten rückgängig gemacht |
 | Ground Effects | Zeichnet farbige Kreise in echter Größe auf gefährliche Bodeneffekte: schockenden, kühlenden und brennenden Boden, ätzende Wolken und eigene Regeln |
-| Ninja Pricer | Zeigt Preise auf Bodengegenständen, Inventar- und Truhengegenständen, im Ritual-Shop und auf Runeshape-Belohnungen ([Details](#ninja-pricer)) |
+| Ninja Pricer | Zeigt Preise auf Bodengegenständen, Inventar- und Truhengegenständen, im Ritual-Shop, in NPC-Läden und auf Runeshape-Belohnungen ([Details](#ninja-pricer)) |
 | Pick My Loot | Hebt die angehakten Bodengegenstände oder alles über einem festgelegten Preis auf, die nächsten zuerst, mit den Preisen von POEFixer; pausiert bei offenen Fenstern, Gegnern in der Nähe, in der Stadt und im Menü |
 | Quick Stash | Verschiebt Gegenstände mit einem Klick aus dem Rucksack in die offene Truhe, das Händler- oder Handelsfenster und nimmt Gegenstände über die spieleigene Suche aus der Truhe |
 | Radar | Eine separate, einfachere Kartenanzeige mit Monstern, NPCs, Truhen, Übergängen und begehbarer Fläche; die Haupteinstellungen der Karte findest du im Tab **Radar** |
@@ -898,6 +902,8 @@ Wähle die gewünschten Desktopmeldungen. Sind Fernbenachrichtigungen in deiner 
 | Das POEFixer-Menü ist nicht sichtbar | Drücke Insert oder deine gewählte Menütaste. |
 | Eine Funktion ist gesperrt | Prüfe, ob deine Lizenz aktiv ist und diese Funktion enthält. |
 | Das Karten-Overlay, die Lebensbalken oder ein Plugin zeigen nichts | Betrete PoE 2 mit deinem Charakter, aktiviere die Funktion und prüfe die gewählte Spielinstanz. Packages allein liefert keine Overlays im Spielfenster. |
+| Das Overlay friert in heftigen Kämpfen einige Sekunden ein | Öffne **Konfiguration → Einstellungen** und stelle **Overlay zeichnen mit** auf **Prozessor**, dann starte POEFixer neu. Wenn du die Grafikkarte behalten möchtest, schalte stattdessen **GPU-Priorität für das Overlay** ein; manche Grafiktreiber werden damit instabil. |
+| POEFixer startet neu und meldet, dass der Grafiktreiber nicht mehr reagiert hat | Steht **Overlay zeichnen mit** auf **Automatisch**, startet es einmal neu und der Prozessor zeichnet das Overlay die nächsten 7 Tage. Wenn es weiter neu startet, wähle **Prozessor** unter **Konfiguration → Einstellungen** und starte POEFixer neu. Aktualisiere auch den Grafiktreiber. |
 | Eine Funktion zeigt **Warten auf Spieldaten** | Warte, bis der Streifen über den Tabs nach der Anmeldung fertig ist. Zeigt er einen Fehler, folge seinem Grund und drücke **Erneut versuchen** ([Spieldaten](#game-data)). |
 | Spieltexte erscheinen in der falschen Sprache | Prüfe **Spielsprache** unter **Konfiguration → Einstellungen** ([Programm- und Spielsprache](#languages)). |
 | Eine Einstellung lässt sich nicht ändern | Stoppe aktive Suchen und Käufe und versuche es erneut. |

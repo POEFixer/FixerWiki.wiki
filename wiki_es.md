@@ -441,6 +441,10 @@ Puedes mostrar caminos transitables y guardar filtros de objetos. Añade una sal
 
 ![Radar → Objetos con ajustes de caminos, puntos de interés y filtros de objetos](https://i.imgur.com/StyMbBp.png)
 
+En **Gestión de Iconos → Mecánicas de liga**, elija qué marca el radar en los mapas de endgame: Supplies, Ritual, Breach, Monolith y Waygate. El engranaje de una fila abre sus ajustes: si se muestra, la ruta hasta ella y el color de la ruta. Un cofre de Supplies abierto y un Breach cerrado desaparecen del mapa. Un Ritual, Monolith o Waygate completado conserva un icono inactivo y pierde su ruta.
+
+Algunos monstruos se esconden bajo tierra hasta que usted se acerca. El radar también muestra sus iconos. Para ver un tipo de monstruo solo cuando ya ha salido, abra el engranaje de ese tipo en **Gestión de Iconos → Iconos base** y desmarque **Mostrar monstruos ocultos bajo tierra**. El tamaño del icono del tipo sigue aplicándose: 0 lo oculta.
+
 En **Fuegos fatuos de Azmeri**, elige los marcadores de fuegos fatuos que necesites. Las opciones de Wildwood pueden mostrar la luz restante, los fuegos fatuos que la reponen, las bombas de luz y rutas hacia estas ayudas. Para mover el indicador de luz, abre el menú de POEFixer y arrástralo. Su engranaje también permite bloquearlo o sacarlo del juego ([Organizar las ventanas de información](#info-windows)).
 
 <a name="expedition"></a>
@@ -715,7 +719,7 @@ Los precios son estimaciones. Comprueba el objeto y los anuncios actuales antes 
 | GGPK Explorer | Una herramienta avanzada para explorar y extraer los archivos del juego; no hace falta para jugar con normalidad |
 | Get Back My Zoom | Recupera un alejamiento de cámara mucho mayor, quita la niebla del Atlas, revela todo el mapa y amplía el radio de luz; se deshace al desactivarlo |
 | Ground Effects | Dibuja círculos de colores a tamaño real sobre efectos de suelo peligrosos: suelo electrificado, helado o en llamas, nubes cáusticas y tus propias reglas |
-| Ninja Pricer | Muestra precios en objetos del suelo, del inventario y del alijo, en la tienda de Ritual y en las recompensas de Runeshape ([detalles](#ninja-pricer)) |
+| Ninja Pricer | Muestra precios en objetos del suelo, del inventario y del alijo, en la tienda de Ritual, en las tiendas de PNJ y en las recompensas de Runeshape ([detalles](#ninja-pricer)) |
 | Pick My Loot | Recoge los objetos del suelo que marques, o todo lo que supere un precio elegido, empezando por los más cercanos, con los precios de POEFixer; se pausa con paneles abiertos, enemigos cerca, en la ciudad y en el menú |
 | Quick Stash | Mueve objetos de la mochila al alijo, la ventana del vendedor o de intercambio abierta con un clic, y saca objetos del alijo con la búsqueda del propio juego |
 | Radar | Una vista de mapa aparte y más sencilla con monstruos, PNJ, cofres, salidas y la zona transitable; los ajustes principales del mapa están en la pestaña **Radar** |
@@ -898,6 +902,8 @@ Elige los avisos de escritorio que quieras. Si tu licencia permite notificacione
 | No veo el menú de POEFixer | Pulsa Insert o tu tecla de menú. |
 | Una función no está disponible | Comprueba que tu licencia esté activa e incluya esta función. |
 | La superposición del mapa, las barras de vida o un plugin no muestran nada | Entra con tu personaje en PoE 2, activa la función y comprueba la instancia elegida. Packages por sí solo no proporciona superposiciones en la ventana del juego. |
+| El overlay se congela unos segundos en combates intensos | Abre **Configuración → Configuración** y establece **Dibujar el overlay con** en **Procesador**; después reinicia POEFixer. Si prefieres conservar la tarjeta gráfica, activa en su lugar **Prioridad de GPU para el overlay**; algunos controladores gráficos se vuelven inestables con ella. |
+| POEFixer se reinicia y avisa de que el controlador gráfico dejó de responder | Con **Dibujar el overlay con** en **Automático**, se reinicia una vez y el procesador dibuja el overlay durante los 7 días siguientes. Si sigue reiniciándose, elige **Procesador** en **Configuración → Configuración** y reinicia POEFixer. Actualiza también el controlador gráfico. |
 | Una función muestra **Esperando los datos del juego** | Espera a que termine la franja sobre las pestañas después de iniciar sesión. Si muestra un error, sigue su motivo y pulsa **Reintentar** ([Datos del juego](#game-data)). |
 | Los textos del juego están en el idioma equivocado | Revisa **Idioma del juego** en **Configuración → Configuración** ([Idioma del programa y del juego](#languages)). |
 | No puedo cambiar un ajuste | Detén las búsquedas y compras activas y vuelve a intentarlo. |
