@@ -229,7 +229,6 @@ Onde os dois jogos diferem:
 | Função | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Qualquer um da lista do painel; **Texas (US)** está marcado como **Best** | **Texas (US)** |
-| **Go home after every purchase** | Ligado ou desligado, você escolhe | Sempre: o personagem volta para casa depois de cada compra |
 | Anunciar na sua loja os itens comprados | Sim | Não |
 | Visualizador **Show stash** | Sim | Não |
 | Seção **Currency Exchange** | Sim | Não |
@@ -252,7 +251,6 @@ O TradeNode resolve isso para você, nos dois jogos. Além do servidor da própr
 Para as compras mais rápidas:
 
 - Mantenha o **Game realm** em **Texas (US)**, marcado como **Best**. O painel pede confirmação para um reino fora dos EUA, porque a velocidade de compra cai bastante ali.
-- No POE2, mantenha **Deposit the backpack into the stash after buying** (em **Auto-stash**) e **Go home after every purchase** marcados, como vêm em uma conta nova: as compras do POE2 de vendedores distantes só passam pelos servidores regionais enquanto os dois estiverem marcados. Voltar para casa custa uma viagem depois de cada compra, e nada é comprado durante ela.
 
 Para ver como foi uma compra, abra **Trade Logs**. Cada linha mostra a cidade do vendedor com a bandeira dela, ou um traço quando ela não é conhecida. Embaixo aparece por onde a compra passou: **Helper** (um servidor regional compartilhado), **Your helper** (o seu helper), **Your helper slot** (a sua vaga de Super Helper) ou **Node** (o servidor em que a sua conta roda), com a cidade e a bandeira desse servidor quando são conhecidas. Um traço ali significa que a tentativa terminou antes de o local da compra ser escolhido. Cada linha mostra o tempo total; abra uma linha para ver o tempo de cada etapa em **Purchase cycle**. Cada busca também mostra seu tempo médio de compra. Para incluir a cidade do helper e a cidade do vendedor nas mensagens de compra, marque **Helper region** e **Purchase region** em **Notifications → Message contents**.
 
@@ -403,13 +401,13 @@ Configure isto no bloco **Auto-stash** da conta, em **Trade**, de cima para baix
 
 1. Marque **Deposit the backpack into the stash after buying**.
 2. Defina **Deposit when the backpack is over**.
-3. Em **Protected inventory slots**, pressione uma célula para protegê-la junto com as células antes dela. Até 48 células podem ser protegidas; doze células no canto inferior direito ficam livres para os itens comprados. Clique com o botão direito em uma célula protegida para fixar uma moeda e a quantidade de reposição: amarelo significa que ela espera essa moeda, verde confirma que a moeda está nessa célula.
+3. Em **Protected inventory slots**, pressione uma célula para protegê-la junto com as células antes dela. Até 48 células podem ser protegidas; doze células no canto inferior direito ficam livres para os itens comprados. Clique com o botão direito em uma célula protegida para fixar uma moeda e a quantidade de reposição: amarelo significa que ela espera essa moeda, verde confirma que a moeda está nessa célula. Em um telefone ou tablet, mantenha o dedo sobre a célula protegida em vez de clicar com o botão direito.
 4. Defina **Minimum gold**: o comércio para abaixo desse valor. O bloco também mostra o ouro da conta.
 5. Se você fixou uma moeda, indique as abas de onde ela é reabastecida em **Refill currency from these tabs**.
 6. Indique as abas de depósito em **Deposit into these stash tabs**.
 7. Escolha **When the target tabs are full**: **Stop and tell me** ou **Use any tab with room**.
 
-Nos dois jogos você escolhe, em **Deposit into** e **Refill protected cells from**, **Your own stash** ou **The guild stash**, e indica as abas a usar. No POE1, as moedas são reabastecidas de uma aba de moedas da guilda da qual o seu cargo na guilda permite retirar; se o baú da guilda não puder ser usado (sem guilda, ou o seu cargo não permite depositar ou retirar), o comércio para com uma mensagem dizendo por quê, e nada vai para o seu próprio baú em vez disso. No POE2 você também escolhe **Go home after every purchase** (deixe marcado para as [compras por servidores regionais](#tradenode-regional)). No POE1 o personagem volta para casa depois de cada compra: indique pelo menos uma aba de depósito (ou escolha **Use any tab with room**) e, antes de fixar uma moeda, as abas de onde ela é reabastecida. As mudanças valem sem parar e iniciar a conta (**When changes apply**).
+Nos dois jogos você escolhe, em **Deposit into** e **Refill protected cells from**, **Your own stash** ou **The guild stash**, e indica as abas a usar. No POE1, as moedas são reabastecidas de uma aba de moedas da guilda da qual o seu cargo na guilda permite retirar; se o baú da guilda não puder ser usado (sem guilda, ou o seu cargo não permite depositar ou retirar), o comércio para com uma mensagem dizendo por quê, e nada vai para o seu próprio baú em vez disso. Nos dois jogos o personagem volta para casa depois de cada compra. No POE1, indique pelo menos uma aba de depósito (ou escolha **Use any tab with room**) e, antes de fixar uma moeda, as abas de onde ela é reabastecida. As mudanças valem sem parar e iniciar a conta (**When changes apply**).
 
 Mantenha moedas e ouro suficientes para as buscas ativadas. Com o **Auto-stash** desligado, o comércio para quando a mochila não tem espaço para o item que está sendo comprado; libere espaço dentro do jogo e depois pressione **Resume**, ou ative o **Auto-stash** (salvar a alteração retoma o comércio). As outras paradas do baú também mostram um aviso com o que fazer e um botão **Resume**.
 
@@ -694,7 +692,9 @@ Os contadores de Hiveblood e de sinalizadores de Atziri também estão disponív
 
 Escolha a liga e a fonte em **Configuração → Configurações → Preços** e ative os locais desejados no Ninja Pricer.
 
-Os preços podem aparecer em itens no chão, no inventário e no baú, nas recompensas de Ritual e nas opções de Runeshape. Há uma janela separada de Runeshape para comparar recompensas ao lado do jogo.
+Os preços podem aparecer em itens no chão, no inventário e no baú, nas recompensas de Ritual, nas lojas de NPC, nos baús de recompensa e nas opções de Runeshape. Há uma janela separada de Runeshape para comparar recompensas ao lado do jogo.
+
+Um baú de recompensa é um baú que abre uma janela de itens, na qual você pega um deles. Os preços nele exigem POEFixer 415 ou mais recente e Ninja Pricer 1.1.0 ou mais recente; a opção é **Baús de recompensa** na aba **Overlays** do plugin.
 
 Escolha uma moeda de exibição e um valor mínimo para reduzir a quantidade de informações. O mínimo considera a pilha ou recompensa inteira. Cada moeda de exibição tem seu próprio mínimo; **0** desativa esse limite.
 
@@ -719,7 +719,7 @@ Os preços são estimativas. Confira o item e os anúncios atuais antes de uma d
 | GGPK Explorer | Uma ferramenta avançada para navegar e extrair os arquivos do jogo; não é necessária para jogar normalmente |
 | Get Back My Zoom | Restaura um afastamento de câmera muito maior, remove a névoa do Atlas, revela o mapa inteiro e aumenta o raio de luz; desfeito ao desligar |
 | Ground Effects | Desenha círculos coloridos em tamanho real sobre efeitos de chão perigosos: chão eletrificado, congelante ou em chamas, nuvens cáusticas e suas próprias regras |
-| Ninja Pricer | Mostra preços em itens no chão, no inventário e no baú, na loja do Ritual, nas lojas de NPC e nas recompensas de Runeshape ([detalhes](#ninja-pricer)) |
+| Ninja Pricer | Mostra preços em itens no chão, no inventário e no baú, na loja do Ritual, nas lojas de NPC, nos baús de recompensa e nas recompensas de Runeshape ([detalhes](#ninja-pricer)) |
 | Pick My Loot | Coleta os itens do chão que você marcar, ou tudo acima de um preço definido, começando pelos mais próximos, com os preços do POEFixer; pausa com painéis abertos, inimigos por perto, na cidade e no menu |
 | Quick Stash | Move itens da mochila para o baú, a janela do vendedor ou de troca aberta com um clique, e retira itens do baú pela busca do próprio jogo |
 | Radar | Uma exibição de mapa separada e mais simples, com monstros, NPCs, baús, saídas e a área andável; as configurações principais do mapa ficam na aba **Radar** |

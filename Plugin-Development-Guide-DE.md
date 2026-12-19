@@ -688,9 +688,9 @@ Oder, wenn Sie nur den Item-Vektor ohne das umschließende Struct wollen:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10001` der geöffnete Ritual-Laden (das Fenster "Favours", `"RitualShop"`), `10002` der geöffnete Gildentruhen-Tab (siehe unten), `10003` der geöffnete Tab eines NPC-Ladens (siehe unten; nur per ID, nie in `GetAll()`), `10100` bis `10163` die Tabs des eigenen Händlerladens des Spielers (siehe unten; nur per ID, nie in `GetAll()`). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Crafting-Automatisierung des Hosts läuft (sie setzt `ctx()->Game.IsHostAutomationActive()` auf `true`, §6).
+Häufige IDs: `1` der Rucksack (`MainInventory1`, 12x5), `12` der Kolbengürtel, `13` das Item am Cursor (`Cursor1`), `10001` der geöffnete Ritual-Laden (das Fenster "Favours", `"RitualShop"`), `10002` der geöffnete Gildentruhen-Tab (siehe unten), `10003` der geöffnete Tab eines NPC-Ladens (siehe unten; nur per ID, nie in `GetAll()`), `10004` das geöffnete Item-Fenster einer Truhe (siehe unten; nur per ID, nie in `GetAll()`), `10100` bis `10163` die Tabs des eigenen Händlerladens des Spielers (siehe unten; nur per ID, nie in `GetAll()`). Tabs der eigenen Truhe erscheinen als weitere IDs, solange ihr Panel sichtbar ist. Listen werden erst nach `Scan` aktualisiert: Lesen Sie sie ein oder zwei Frames (≥ 60 ms) später und rechnen Sie damit, dass Plugin-Scans übersprungen werden, solange die Crafting-Automatisierung des Hosts läuft (sie setzt `ctx()->Game.IsHostAutomationActive()` auf `true`, §6).
 
-`PluginAbi.h` benennt die reservierten IDs: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`) sowie `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) mit `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Verwenden Sie die Namen statt der Zahlen.
+`PluginAbi.h` benennt die reservierten IDs: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`) sowie `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) mit `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Verwenden Sie die Namen statt der Zahlen. Der Item-Container `10004` (siehe unten) hat dort noch keinen Namen: Verwenden Sie die Zahl.
 
 ### Gildentruhe — die reservierte ID `10002`
 
@@ -744,6 +744,36 @@ Vertragsdetails:
 - **Mods.** `item.Address` funktioniert mit jedem `ReadItem*`-Aufruf und mit `ReadItemMods`. Das gewöhnliche Angebot eines Händlers trägt seine Mods; das Angebot eines Glücksspielhändlers trägt keine (das Spiel kennt sie vor dem Kauf nicht), daher liefert `ReadItemMods` dort leere Listen. Lesen Sie die Mods eines Items einmal statt in jedem Frame, und halten Sie sie nach `item.Address` zusammen mit `item.Path`, `SlotX` und `SlotY` vor; verwerfen Sie sie, wenn `10003` verschwindet oder das Gebiet wechselt, denn das Spiel verwendet Item-Adressen nach dem Auffüllen des Angebots wieder.
 - Die Währung des Ladens wird nicht in den Währungssummen des Snapshots gezählt: Sie gehört nicht dem Spieler.
 - Dies ist ein Vertrag auf Datenebene (keine ABI-Änderung, das SDK bleibt v6). Ein älterer Host veröffentlicht die ID nie, und sein `GetName(10003)` liefert `"Inventory_10003"`; daran erkennt ein Plugin, auf welchem Host es läuft.
+
+### Item-Container — die reservierte ID `10004` (desktop 415+)
+
+Das geöffnete Item-Fenster einer Truhe in der Spielwelt (der `GenericItemContainer` des Spiels; zum Beispiel die Belohnungstruhe **"War Spoils"**, in der **"Take 1 item"** steht) wird als eigenes, synthetisiertes Inventar unter der reservierten ID `10004` veröffentlicht; `GetName()` liefert dafür `"ItemContainer"`. Die Items der Truhe stehen nicht in der Spieler-Inventarliste des Spiels, daher ist dies der Weg, sie zu lesen, ohne mit der Maus über ein Item zu fahren: Jedes Item kommt mit seiner `Address` und seinem Rechteck auf dem Bildschirm.
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // noch kein Name PSDK_INVENTORY_ID_*
+
+// Fragen Sie alle paar hundert ms an, solange Sie zeichnen, nicht in jedem Frame; ein vollständiger Scan(-1), den Sie ohnehin ausführen, liest sie ebenfalls.
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // asynchron: das Ergebnis kommt ein oder zwei Frames später
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: das Rechteck des Items auf dem Bildschirm
+    }
+}
+```
+
+Vertragsdetails:
+
+- **Nur per ID.** `Get(10004)`, `GetItems(10004)` und `ReadSnapshot(10004)` liefern sie; `GetAll()` listet sie nie auf (Plugins, die `GetAll()` durchlaufen, halten jedes Raster, das kein Spielerinventar ist, für einen geöffneten Truhen-Tab, und ein Ctrl+Klick im Fenster der Truhe nimmt das Item). Der Host liest das Fenster bei Ihrem `Scan(10004)` und, anders als beim NPC-Laden, bei jedem vollständigen Scan, solange das Fenster geöffnet ist, gleich wer diesen Scan angefordert hat (der Host selbst oder ein beliebiges Plugin); solange `10004` veröffentlicht ist, lesen auch Scans anderer Inventare es erneut. Wenn Sie selbst keine vollständigen Scans ausführen, rufen Sie `Scan(10004)` weiter auf (alle 250–1000 ms), solange Sie zeichnen.
+- **Schließen des Fensters.** Nur ein Scan ändert das Ergebnis. Nachdem das Fenster geschlossen wurde, entfernt `Scan(10004)` oder ein vollständiger `Scan(-1)` die ID `10004`; ein Scan eines anderen Inventars behält das letzte Ergebnis für `Get` / `GetItems` bei, mit `Grid.Valid == false`, jedem `ScreenValid == false` und der eigenen `Address` des Inventars auf 0, und `ReadSnapshot(10004)` ist dann nicht `Ready`. Bis irgendein Scan läuft, bleibt das letzte Ergebnis genau so, wie es war, weiterhin `Grid.Valid`.
+- **Jedes Item hat sein Rechteck.** Das Raster der Truhe ist gleichmäßig (12x12 bei War Spoils), daher ist `ScreenValid` bei jedem Item eines Ergebnisses `true`, dessen `Grid.Valid` `true` ist.
+- **Mods.** `item.Address` funktioniert mit jedem `ReadItem*`-Aufruf und mit `ReadItemMods`. Verwerfen Sie, was Sie nach `item.Address` vorhalten, wenn `10004` verschwindet oder das Gebiet wechselt: Das Spiel verwendet Item-Adressen wieder.
+- Die Währung der Truhe wird nicht in den Währungssummen des Snapshots gezählt: Sie gehört nicht dem Spieler.
+- Dies ist ein Vertrag auf Datenebene (keine ABI-Änderung, das SDK bleibt v6). Ein älterer Host veröffentlicht die ID nie, und sein `GetName(10004)` liefert `"Inventory_10004"`; daran erkennt ein Plugin, auf welchem Host es läuft.
 
 ### Händler-Tabs — die reservierten IDs `10100+` (desktop 395+)
 

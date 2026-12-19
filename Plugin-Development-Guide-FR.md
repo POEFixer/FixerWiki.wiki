@@ -688,9 +688,9 @@ Ou si vous voulez uniquement le vecteur d'items sans la structure enveloppante :
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Identifiants courants : `1` le sac à dos (`MainInventory1`, 12x5), `12` la ceinture de fioles, `13` l'item sur le curseur (`Cursor1`), `10001` la boutique du Rituel ouverte (la fenêtre « Favours », `"RitualShop"`), `10002` l'onglet de réserve de guilde ouvert (ci-dessous), `10003` l'onglet ouvert d'une boutique de PNJ (ci-dessous ; uniquement par identifiant, jamais dans `GetAll()`), de `10100` à `10163` les onglets de la propre boutique de marchand du joueur (ci-dessous ; uniquement par identifiant, jamais dans `GetAll()`). Les onglets de la réserve personnelle apparaissent comme des identifiants supplémentaires tant que leur panneau est visible. Les listes ne sont rafraîchies qu'après `Scan` : lisez-les une ou deux frames (≥ 60 ms) plus tard, et attendez-vous à ce que les scans des plugins soient ignorés pendant que l'automatisation de craft de l'hôte s'exécute (elle active `ctx()->Game.IsHostAutomationActive()`, §6).
+Identifiants courants : `1` le sac à dos (`MainInventory1`, 12x5), `12` la ceinture de fioles, `13` l'item sur le curseur (`Cursor1`), `10001` la boutique du Rituel ouverte (la fenêtre « Favours », `"RitualShop"`), `10002` l'onglet de réserve de guilde ouvert (ci-dessous), `10003` l'onglet ouvert d'une boutique de PNJ (ci-dessous ; uniquement par identifiant, jamais dans `GetAll()`), `10004` la fenêtre d'items ouverte d'un coffre (ci-dessous ; uniquement par identifiant, jamais dans `GetAll()`), de `10100` à `10163` les onglets de la propre boutique de marchand du joueur (ci-dessous ; uniquement par identifiant, jamais dans `GetAll()`). Les onglets de la réserve personnelle apparaissent comme des identifiants supplémentaires tant que leur panneau est visible. Les listes ne sont rafraîchies qu'après `Scan` : lisez-les une ou deux frames (≥ 60 ms) plus tard, et attendez-vous à ce que les scans des plugins soient ignorés pendant que l'automatisation de craft de l'hôte s'exécute (elle active `ctx()->Game.IsHostAutomationActive()`, §6).
 
-`PluginAbi.h` nomme les identifiants réservés : `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`), ainsi que `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) avec `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Utilisez les noms plutôt que les nombres.
+`PluginAbi.h` nomme les identifiants réservés : `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`), ainsi que `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) avec `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Utilisez les noms plutôt que les nombres. Le conteneur d'items `10004` (ci-dessous) n'y a pas encore de nom : utilisez le nombre.
 
 ### Réserve de guilde — l'identifiant réservé `10002`
 
@@ -744,6 +744,36 @@ Détails du contrat :
 - **Mods.** `item.Address` fonctionne avec chaque appel `ReadItem*` et avec `ReadItemMods`. La marchandise ordinaire d'un marchand porte ses mods ; celle d'un marchand de jeux de hasard n'en porte aucun (le jeu ne les connaît pas avant l'achat), donc `ReadItemMods` y renvoie des listes vides. Lisez les mods d'un item une seule fois plutôt qu'à chaque frame, et conservez-les par `item.Address` avec `item.Path`, `SlotX` et `SlotY` ; oubliez-les quand `10003` disparaît ou que la zone change, car le jeu réutilise les adresses d'items après un réassort.
 - La monnaie de la boutique n'est pas comptée dans les totaux de monnaie de l'instantané : ce n'est pas celle du joueur.
 - Il s'agit d'un contrat au niveau des données (aucun changement d'ABI, le SDK reste en v6). Un hôte plus ancien ne publie jamais l'identifiant, et son `GetName(10003)` renvoie `"Inventory_10003"`, ce qui indique à un plugin sur quel hôte il s'exécute.
+
+### Conteneur d'items — l'identifiant réservé `10004` (desktop 415+)
+
+La fenêtre d'items ouverte d'un coffre (le `GenericItemContainer` du jeu ; par exemple le coffre de récompense **« War Spoils »**, qui indique **« Take 1 item »**) est publiée comme son propre inventaire synthétisé sous l'identifiant réservé `10004`, dont `GetName()` renvoie `"ItemContainer"`. Les items du coffre ne figurent pas dans la liste d'inventaires du joueur tenue par le jeu ; c'est donc le moyen de les lire sans survoler le moindre item : chaque item arrive avec son `Address` et son rectangle à l'écran.
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // pas encore de nom PSDK_INVENTORY_ID_*
+
+// Demandez toutes les quelques centaines de ms tant que vous dessinez, pas à chaque frame ; un Scan(-1) complet que vous lancez de toute façon le lit aussi.
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // asynchrone : la lecture arrive une ou deux frames plus tard
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH : le rectangle de l'item à l'écran
+    }
+}
+```
+
+Détails du contrat :
+
+- **Uniquement par identifiant.** `Get(10004)`, `GetItems(10004)` et `ReadSnapshot(10004)` y répondent ; `GetAll()` ne le liste jamais (les plugins qui parcourent `GetAll()` prennent toute grille qui n'est pas un inventaire du joueur pour une réserve ouverte, et un Ctrl+clic dans la fenêtre du coffre prend l'item). L'hôte lit la fenêtre lors de votre `Scan(10004)` et, contrairement à la boutique de PNJ, lors de chaque scan complet tant que la fenêtre est ouverte, quel que soit celui qui a demandé ce scan (l'hôte lui-même ou n'importe quel plugin) ; tant que `10004` est publié, les scans d'autres inventaires le relisent aussi. Si vous ne lancez pas vous-même de scans complets, continuez à appeler `Scan(10004)` (toutes les 250–1000 ms) tant que vous dessinez.
+- **Fermeture de la fenêtre.** Seul un scan change la lecture. Après la fermeture de la fenêtre, `Scan(10004)` ou un `Scan(-1)` complet retire `10004` ; un scan d'un autre inventaire conserve la dernière lecture pour `Get` / `GetItems` avec `Grid.Valid == false`, chaque `ScreenValid == false` et le propre `Address` de l'inventaire à 0, et `ReadSnapshot(10004)` n'est alors pas `Ready`. Tant qu'aucun scan ne s'exécute, la dernière lecture reste exactement telle qu'elle était, toujours `Grid.Valid`.
+- **Chaque item a son rectangle.** La grille du coffre est uniforme (12x12 pour War Spoils), donc `ScreenValid` vaut `true` sur chaque item d'une lecture dont le `Grid.Valid` vaut `true`.
+- **Mods.** `item.Address` fonctionne avec chaque appel `ReadItem*` et avec `ReadItemMods`. Oubliez ce que vous conservez par `item.Address` quand `10004` disparaît ou que la zone change : le jeu réutilise les adresses d'items.
+- La monnaie du coffre n'est pas comptée dans les totaux de monnaie de l'instantané : ce n'est pas celle du joueur.
+- Il s'agit d'un contrat au niveau des données (aucun changement d'ABI, le SDK reste en v6). Un hôte plus ancien ne publie jamais l'identifiant, et son `GetName(10004)` renvoie `"Inventory_10004"`, ce qui indique à un plugin sur quel hôte il s'exécute.
 
 ### Onglets de marchand — les identifiants réservés `10100+` (desktop 395+)
 

@@ -229,7 +229,6 @@ Ce qui diffère entre les deux jeux :
 | Fonction | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Tous les royaumes que propose le panneau ; **Texas (US)** est marqué **Best** | **Texas (US)** |
-| **Go home after every purchase** | Activé ou non, à votre choix | Toujours : le personnage rentre au repaire après chaque achat |
 | Mise en vente des objets achetés dans votre boutique | Oui | Non |
 | Visionneuse **Show stash** | Oui | Non |
 | Section **Currency Exchange** | Oui | Non |
@@ -252,7 +251,6 @@ TradeNode s’en charge pour vous, sur les deux jeux. En plus du serveur propre 
 Pour des achats aussi rapides que possible :
 
 - Gardez le **Game realm** sur **Texas (US)**, marqué **Best**. Le panneau vous demande de confirmer un royaume hors des États-Unis, car la vitesse d’achat y baisse nettement.
-- Sur POE2, laissez cochées les options **Deposit the backpack into the stash after buying** (dans **Auto-stash**) et **Go home after every purchase**, comme sur un nouveau compte : les achats POE2 auprès de vendeurs éloignés ne passent par les serveurs régionaux que si ces deux options restent cochées. Le retour au repaire coûte un trajet après chaque achat, pendant lequel rien n’est acheté.
 
 Pour voir comment s’est passé un achat, ouvrez **Trade Logs**. Chaque ligne indique la ville du vendeur avec son drapeau, ou un tiret quand elle n’est pas connue. En dessous figure ce par quoi l’achat est passé : **Helper** (un serveur régional partagé), **Your helper** (votre helper), **Your helper slot** (votre place Super Helper) ou **Node** (le serveur sur lequel tourne votre compte), avec la ville et le drapeau de ce serveur quand ils sont connus. Un tiret à cet endroit signifie que la tentative s’est arrêtée avant le choix du lieu d’achat. Chaque ligne indique la durée totale ; ouvrez une ligne pour voir la durée de chaque étape sous **Purchase cycle**. Chaque recherche affiche aussi sa durée d’achat moyenne. Pour ajouter la ville du helper et la ville du vendeur aux messages d’achat, cochez **Helper region** et **Purchase region** sous **Notifications → Message contents**.
 
@@ -403,13 +401,13 @@ Réglez ces options dans le bloc **Auto-stash** du compte, dans **Trade**, de ha
 
 1. Cochez **Deposit the backpack into the stash after buying**.
 2. Réglez **Deposit when the backpack is over**.
-3. Sous **Protected inventory slots**, cliquez sur une case pour la protéger, ainsi que les cases qui la précèdent. Jusqu’à 48 cases peuvent être protégées ; douze cases en bas à droite restent libres pour les objets achetés. Faites un clic droit sur une case protégée pour lui attribuer une monnaie et sa quantité de réapprovisionnement : en jaune, la case attend cette monnaie ; en vert, la monnaie est bien dans cette case.
+3. Sous **Protected inventory slots**, cliquez sur une case pour la protéger, ainsi que les cases qui la précèdent. Jusqu’à 48 cases peuvent être protégées ; douze cases en bas à droite restent libres pour les objets achetés. Faites un clic droit sur une case protégée pour lui attribuer une monnaie et sa quantité de réapprovisionnement : en jaune, la case attend cette monnaie ; en vert, la monnaie est bien dans cette case. Sur un téléphone ou une tablette, maintenez le doigt sur la case protégée au lieu du clic droit.
 4. Réglez **Minimum gold** : le commerce s’arrête sous ce montant. Le bloc affiche aussi l’or du compte.
 5. Si vous avez attribué une monnaie, indiquez les onglets d’où elle est réapprovisionnée dans **Refill currency from these tabs**.
 6. Indiquez les onglets de dépôt dans **Deposit into these stash tabs**.
 7. Choisissez **When the target tabs are full** : **Stop and tell me** ou **Use any tab with room**.
 
-Sur les deux jeux, vous choisissez, sous **Deposit into** et **Refill protected cells from**, **Your own stash** ou **The guild stash**, et vous indiquez les onglets à utiliser. Sur POE1, les monnaies sont réapprovisionnées depuis un onglet de monnaies de la guilde dans lequel votre rang de guilde vous autorise à retirer des objets ; si la réserve de guilde ne peut pas être utilisée (pas de guilde, ou votre rang ne vous autorise pas à y déposer ou à y retirer des objets), le commerce s’arrête avec un message qui en indique la raison, et rien ne va dans votre réserve personnelle à la place. Sur POE2, vous choisissez aussi **Go home after every purchase** (laissez-la cochée pour les [achats par les serveurs régionaux](#tradenode-regional)). Sur POE1, le personnage rentre au repaire après chaque achat : indiquez au moins un onglet de dépôt (ou choisissez **Use any tab with room**) et, avant d’attribuer une monnaie, les onglets d’où elle est réapprovisionnée. Les modifications s’appliquent sans arrêter ni redémarrer le compte (**When changes apply**).
+Sur les deux jeux, vous choisissez, sous **Deposit into** et **Refill protected cells from**, **Your own stash** ou **The guild stash**, et vous indiquez les onglets à utiliser. Sur POE1, les monnaies sont réapprovisionnées depuis un onglet de monnaies de la guilde dans lequel votre rang de guilde vous autorise à retirer des objets ; si la réserve de guilde ne peut pas être utilisée (pas de guilde, ou votre rang ne vous autorise pas à y déposer ou à y retirer des objets), le commerce s’arrête avec un message qui en indique la raison, et rien ne va dans votre réserve personnelle à la place. Sur les deux jeux, le personnage rentre au repaire après chaque achat. Sur POE1, indiquez au moins un onglet de dépôt (ou choisissez **Use any tab with room**) et, avant d’attribuer une monnaie, les onglets d’où elle est réapprovisionnée. Les modifications s’appliquent sans arrêter ni redémarrer le compte (**When changes apply**).
 
 Gardez assez de monnaies et d’or pour les recherches que vous activez. Si **Auto-stash** est désactivé, le commerce s’arrête quand l’inventaire n’a pas de place pour l’objet en cours d’achat ; libérez de la place en jeu puis cliquez sur **Resume**, ou activez **Auto-stash** (l’enregistrement de la modification relance le commerce). Les autres arrêts liés à la réserve affichent aussi un bandeau qui indique quoi faire, avec un bouton **Resume**.
 
@@ -694,7 +692,9 @@ Les compteurs de Hiveblood et de balises d’Atziri sont aussi disponibles dans 
 
 Choisissez la ligue et le fournisseur dans **Paramètres → Paramètres → Prix**, puis activez les emplacements souhaités dans Ninja Pricer.
 
-Les prix peuvent apparaître sur les objets au sol, dans l’inventaire ou la réserve, sur les récompenses de Ritual et les choix de Runeshape. Une fenêtre Runeshape séparée permet de comparer les récompenses à côté du jeu.
+Les prix peuvent apparaître sur les objets au sol, dans l’inventaire ou la réserve, sur les récompenses de Ritual, dans les boutiques des PNJ, dans les coffres de récompense et sur les choix de Runeshape. Une fenêtre Runeshape séparée permet de comparer les récompenses à côté du jeu.
+
+Un coffre de récompense est un coffre qui ouvre une fenêtre d’objets, dans laquelle vous prenez l’un d’eux. Les prix y demandent POEFixer 415 ou plus récent et Ninja Pricer 1.1.0 ou plus récent ; l’option est **Coffres de récompense** dans l’onglet **Overlays** du plugin.
 
 Choisissez une monnaie d’affichage et une valeur minimale pour alléger l’écran. Le minimum porte sur la pile ou la récompense entière. Chaque monnaie d’affichage a son propre minimum ; **0** le désactive.
 
@@ -719,7 +719,7 @@ Les prix sont des estimations. Vérifiez l’objet et les annonces actuelles ava
 | GGPK Explorer | Un outil avancé pour parcourir et extraire les fichiers du jeu ; inutile pour jouer normalement |
 | Get Back My Zoom | Rétablit un dézoom de caméra bien plus large, retire le brouillard de l’Atlas, révèle toute la carte et agrandit le rayon de lumière ; annulé quand il est désactivé |
 | Ground Effects | Dessine des cercles colorés à leur taille réelle sur les effets au sol dangereux : sol électrisé, glacé ou enflammé, nuages caustiques et vos propres règles |
-| Ninja Pricer | Affiche les prix sur les objets au sol, dans l’inventaire et la réserve, dans la boutique de Ritual, dans les boutiques des PNJ et sur les récompenses de Runeshape ([détails](#ninja-pricer)) |
+| Ninja Pricer | Affiche les prix sur les objets au sol, dans l’inventaire et la réserve, dans la boutique de Ritual, dans les boutiques des PNJ, dans les coffres de récompense et sur les récompenses de Runeshape ([détails](#ninja-pricer)) |
 | Pick My Loot | Ramasse les objets au sol que vous cochez, ou tout ce qui dépasse un prix choisi, du plus proche au plus loin, avec les prix de POEFixer ; se met en pause quand un panneau est ouvert, près d’ennemis, en ville et dans le menu |
 | Quick Stash | Déplace en un clic les objets du sac vers la réserve, la fenêtre de marchand ou d’échange ouverte, et prend des objets dans la réserve grâce à la recherche du jeu |
 | Radar | Un affichage de carte séparé et plus simple : monstres, PNJ, coffres, sorties et zone praticable ; les réglages principaux de la carte sont dans l’onglet **Radar** |

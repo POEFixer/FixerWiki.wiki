@@ -229,7 +229,6 @@ En qué se diferencian los dos juegos:
 | Función | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Todos los reinos que muestra el panel; **Texas (US)** está marcado como **Best** | **Texas (US)** |
-| **Go home after every purchase** | Activado o desactivado, como prefieras | Siempre: el personaje vuelve a casa tras cada compra |
 | Poner a la venta en tu tienda los objetos comprados | Sí | No |
 | Visor **Show stash** | Sí | No |
 | Sección **Currency Exchange** | Sí | No |
@@ -252,7 +251,6 @@ TradeNode se encarga de esto por ti, en los dos juegos. Además del propio servi
 Para las compras más rápidas:
 
 - Deja el **Game realm** en **Texas (US)**, marcado como **Best**. El panel te pide confirmar un reino fuera de EE. UU., porque allí la velocidad de compra baja considerablemente.
-- En POE2, deja marcadas **Deposit the backpack into the stash after buying** (en **Auto-stash**) y **Go home after every purchase**, como vienen en una cuenta nueva: las compras de POE2 a vendedores lejanos pasan por servidores regionales solo mientras ambas están marcadas. Volver a casa cuesta un viaje después de cada compra, durante el cual no se compra nada.
 
 Para ver cómo fue una compra, abre **Trade Logs**. Cada fila muestra la ciudad del vendedor con su bandera, o un guion cuando no se conoce. Debajo aparece por dónde pasó la compra: **Helper** (un servidor regional compartido), **Your helper** (tu helper), **Your helper slot** (tu plaza de Super Helper) o **Node** (el servidor en el que funciona tu cuenta), con la ciudad y la bandera de ese servidor cuando se conocen. Un guion ahí significa que el intento terminó antes de elegir el lugar de la compra. Cada fila muestra el tiempo total; abre una fila para ver el tiempo de cada etapa en **Purchase cycle**. Cada búsqueda muestra también su tiempo medio de compra. Para añadir la ciudad del helper y la ciudad del vendedor a los mensajes de compra, marca **Helper region** y **Purchase region** en **Notifications → Message contents**.
 
@@ -403,13 +401,13 @@ Configúralo en el bloque **Auto-stash** de la cuenta en **Trade**, de arriba ab
 
 1. Marca **Deposit the backpack into the stash after buying**.
 2. Fija **Deposit when the backpack is over**.
-3. En **Protected inventory slots**, pulsa una casilla para protegerla a ella y a las anteriores. Se pueden proteger hasta 48 casillas; doce casillas de la parte inferior derecha quedan libres para los objetos comprados. Haz clic derecho en una casilla protegida para fijar en ella una moneda y su cantidad de reposición: amarillo significa que espera esa moneda, y verde confirma que está en esa casilla.
+3. En **Protected inventory slots**, pulsa una casilla para protegerla a ella y a las anteriores. Se pueden proteger hasta 48 casillas; doce casillas de la parte inferior derecha quedan libres para los objetos comprados. Haz clic derecho en una casilla protegida para fijar en ella una moneda y su cantidad de reposición: amarillo significa que espera esa moneda, y verde confirma que está en esa casilla. En un teléfono o una tableta, mantén el dedo sobre la casilla protegida en lugar del clic derecho.
 4. Fija **Minimum gold**: el comercio se detiene por debajo de esa cantidad. El bloque también muestra el oro de la cuenta.
 5. Si fijaste una moneda, indica en **Refill currency from these tabs** las pestañas desde las que se repone.
 6. Indica en **Deposit into these stash tabs** las pestañas en las que depositar.
 7. Elige **When the target tabs are full**: **Stop and tell me** o **Use any tab with room**.
 
-En los dos juegos eliges, en **Deposit into** y **Refill protected cells from**, **Your own stash** o **The guild stash**, e indicas las pestañas que se usan. En POE1, las monedas se reponen desde una pestaña de monedas de la hermandad de la que tu rango en ella te permita sacar; si no se puede usar el alijo de la hermandad (no tienes hermandad o tu rango no permite añadir o sacar), el comercio se detiene con un mensaje que explica el motivo, y nada va a tu propio alijo en su lugar. En POE2 también eliges **Go home after every purchase** (déjalo marcado para las [compras a través de servidores regionales](#tradenode-regional)). En POE1 el personaje vuelve a casa tras cada compra: indica al menos una pestaña en la que depositar (o elige **Use any tab with room**) y, antes de fijar una moneda, las pestañas desde las que se repone. Los cambios se aplican sin detener ni volver a iniciar la cuenta (**When changes apply**).
+En los dos juegos eliges, en **Deposit into** y **Refill protected cells from**, **Your own stash** o **The guild stash**, e indicas las pestañas que se usan. En POE1, las monedas se reponen desde una pestaña de monedas de la hermandad de la que tu rango en ella te permita sacar; si no se puede usar el alijo de la hermandad (no tienes hermandad o tu rango no permite añadir o sacar), el comercio se detiene con un mensaje que explica el motivo, y nada va a tu propio alijo en su lugar. En los dos juegos el personaje vuelve a casa tras cada compra. En POE1, indica al menos una pestaña en la que depositar (o elige **Use any tab with room**) y, antes de fijar una moneda, las pestañas desde las que se repone. Los cambios se aplican sin detener ni volver a iniciar la cuenta (**When changes apply**).
 
 Mantén suficientes monedas y oro para las búsquedas que actives. Con **Auto-stash** desactivado, el comercio se detiene cuando la mochila no tiene espacio para el objeto que se está comprando; haz sitio dentro del juego y luego pulsa **Resume**, o activa **Auto-stash** (al guardar el cambio, el comercio se reanuda). Las demás paradas del alijo también muestran un aviso con lo que debes hacer y un botón **Resume**.
 
@@ -694,7 +692,9 @@ Los contadores de Hiveblood y balizas de Atziri también están disponibles en l
 
 Elige la liga y el proveedor en **Configuración → Configuración → Precios** y después activa las ubicaciones que necesites en Ninja Pricer.
 
-Los precios pueden mostrarse en objetos del suelo, inventario y alijo, recompensas de Ritual y opciones de Runeshape. Hay una ventana independiente de Runeshape para comparar recompensas al lado del juego.
+Los precios pueden mostrarse en objetos del suelo, inventario y alijo, recompensas de Ritual, tiendas de PNJ, cofres de recompensa y opciones de Runeshape. Hay una ventana independiente de Runeshape para comparar recompensas al lado del juego.
+
+Un cofre de recompensa es un cofre que abre una ventana de objetos en la que tomas uno de ellos. Los precios ahí necesitan POEFixer 415 o posterior y Ninja Pricer 1.1.0 o posterior; el interruptor es **Cofres de recompensa** en la pestaña **Overlays** del plugin.
 
 Elige una moneda de visualización y un valor mínimo para reducir el ruido visual. El mínimo usa el valor de toda la pila o recompensa. Cada moneda de visualización tiene su propio mínimo; **0** lo desactiva.
 
@@ -719,7 +719,7 @@ Los precios son estimaciones. Comprueba el objeto y los anuncios actuales antes 
 | GGPK Explorer | Una herramienta avanzada para explorar y extraer los archivos del juego; no hace falta para jugar con normalidad |
 | Get Back My Zoom | Recupera un alejamiento de cámara mucho mayor, quita la niebla del Atlas, revela todo el mapa y amplía el radio de luz; se deshace al desactivarlo |
 | Ground Effects | Dibuja círculos de colores a tamaño real sobre efectos de suelo peligrosos: suelo electrificado, helado o en llamas, nubes cáusticas y tus propias reglas |
-| Ninja Pricer | Muestra precios en objetos del suelo, del inventario y del alijo, en la tienda de Ritual, en las tiendas de PNJ y en las recompensas de Runeshape ([detalles](#ninja-pricer)) |
+| Ninja Pricer | Muestra precios en objetos del suelo, del inventario y del alijo, en la tienda de Ritual, en las tiendas de PNJ, en los cofres de recompensa y en las recompensas de Runeshape ([detalles](#ninja-pricer)) |
 | Pick My Loot | Recoge los objetos del suelo que marques, o todo lo que supere un precio elegido, empezando por los más cercanos, con los precios de POEFixer; se pausa con paneles abiertos, enemigos cerca, en la ciudad y en el menú |
 | Quick Stash | Mueve objetos de la mochila al alijo, la ventana del vendedor o de intercambio abierta con un clic, y saca objetos del alijo con la búsqueda del propio juego |
 | Radar | Una vista de mapa aparte y más sencilla con monstruos, PNJ, cofres, salidas y la zona transitable; los ajustes principales del mapa están en la pestaña **Radar** |

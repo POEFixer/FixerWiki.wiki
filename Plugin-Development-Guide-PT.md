@@ -688,9 +688,9 @@ Ou se você só quer o vetor de itens sem o struct envoltório:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Ids comuns: `1` a mochila (`MainInventory1`, 12x5), `12` o cinto de frascos, `13` o item no cursor (`Cursor1`), `10001` a loja do Ritual aberta (a janela "Favours", `"RitualShop"`), `10002` a aba aberta do stash da guilda (abaixo), `10003` a aba aberta de uma loja de NPC (abaixo; só por id, nunca em `GetAll()`), de `10100` a `10163` as abas da própria loja de mercador do jogador (abaixo; só por id, nunca em `GetAll()`). As abas do stash próprio aparecem como ids adicionais enquanto o seu painel está visível. As listagens só são atualizadas depois de `Scan`: leia-as um ou dois frames (≥ 60 ms) depois e espere que as varreduras de plugins sejam puladas enquanto a automação de crafting do host estiver em execução (ela ativa `ctx()->Game.IsHostAutomationActive()`, §6).
+Ids comuns: `1` a mochila (`MainInventory1`, 12x5), `12` o cinto de frascos, `13` o item no cursor (`Cursor1`), `10001` a loja do Ritual aberta (a janela "Favours", `"RitualShop"`), `10002` a aba aberta do stash da guilda (abaixo), `10003` a aba aberta de uma loja de NPC (abaixo; só por id, nunca em `GetAll()`), `10004` a janela de itens aberta de um baú (abaixo; só por id, nunca em `GetAll()`), de `10100` a `10163` as abas da própria loja de mercador do jogador (abaixo; só por id, nunca em `GetAll()`). As abas do stash próprio aparecem como ids adicionais enquanto o seu painel está visível. As listagens só são atualizadas depois de `Scan`: leia-as um ou dois frames (≥ 60 ms) depois e espere que as varreduras de plugins sejam puladas enquanto a automação de crafting do host estiver em execução (ela ativa `ctx()->Game.IsHostAutomationActive()`, §6).
 
-`PluginAbi.h` dá nome aos ids reservados: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`) e `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) com `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Use os nomes em vez dos números.
+`PluginAbi.h` dá nome aos ids reservados: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`) e `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) com `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Use os nomes em vez dos números. O contêiner de itens `10004` (abaixo) ainda não tem nome ali: use o número.
 
 ### Stash da guilda — o id reservado `10002`
 
@@ -744,6 +744,36 @@ Detalhes do contrato:
 - **Mods.** `item.Address` funciona com todas as chamadas `ReadItem*` e com `ReadItemMods`. O estoque comum de um vendedor traz os seus mods; o estoque de um apostador não traz nenhum (o jogo não os conhece antes da compra), então `ReadItemMods` retorna listas vazias nesse caso. Leia os mods de um item uma vez em vez de a cada frame e guarde-os por `item.Address` junto com `item.Path`, `SlotX` e `SlotY`; descarte-os quando o `10003` desaparecer ou a área mudar, porque o jogo reutiliza endereços de itens depois de uma reposição do estoque.
 - A moeda da loja não entra nos totais de moeda do snapshot: ela não é do jogador.
 - Este é um contrato em nível de dados (sem mudança de ABI, o SDK continua v6). Um host mais antigo nunca publica o id, e o seu `GetName(10003)` retorna `"Inventory_10003"`, o que diz ao plugin em qual host ele está rodando.
+
+### Contêiner de itens — o id reservado `10004` (desktop 415+)
+
+A janela de itens aberta de um baú (o `GenericItemContainer` do jogo; por exemplo, o baú de recompensa **"War Spoils"**, que diz **"Take 1 item"**) é publicada como um inventário sintetizado próprio, sob o id reservado `10004`, com `GetName()` retornando `"ItemContainer"`. Os itens do baú não estão na lista de inventários do jogador do jogo, então esta é a forma de lê-los sem passar o mouse sobre nenhum item: cada item vem com o seu `Address` e o seu retângulo na tela.
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // ainda sem nome PSDK_INVENTORY_ID_*
+
+// Peça a cada poucas centenas de ms enquanto desenha, não a cada frame; um Scan(-1) completo que você já faz também o lê.
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // assíncrono: a leitura chega um ou dois frames depois
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: o retângulo do item na tela
+    }
+}
+```
+
+Detalhes do contrato:
+
+- **Só por id.** `Get(10004)`, `GetItems(10004)` e `ReadSnapshot(10004)` respondem por ele; `GetAll()` nunca o lista (plugins que percorrem `GetAll()` tomam qualquer grade que não seja um inventário do jogador por um stash aberto, e um Ctrl+clique na janela do baú pega o item). O host lê a janela no seu `Scan(10004)` e, ao contrário da loja de NPC, em toda varredura completa enquanto a janela estiver aberta, seja quem for que a pediu (o próprio host ou qualquer plugin); enquanto o `10004` estiver publicado, as varreduras de outros inventários também o leem de novo. Se você mesmo não faz varreduras completas, continue chamando `Scan(10004)` (a cada 250–1000 ms) enquanto desenha.
+- **Fechar a janela.** Só uma varredura muda a leitura. Depois que a janela fecha, `Scan(10004)` ou um `Scan(-1)` completo remove o `10004`; uma varredura de outro inventário mantém a última leitura para `Get` / `GetItems` com `Grid.Valid == false`, todo `ScreenValid == false` e o `Address` do próprio inventário em 0, e `ReadSnapshot(10004)` então não está `Ready`. Até que alguma varredura rode, a última leitura permanece exatamente como estava, ainda `Grid.Valid`.
+- **Todo item tem o seu retângulo.** A grade do baú é uniforme (12x12 no War Spoils), então `ScreenValid` é `true` em todo item de uma leitura cujo `Grid.Valid` é `true`.
+- **Mods.** `item.Address` funciona com todas as chamadas `ReadItem*` e com `ReadItemMods`. Descarte o que você guarda por `item.Address` quando o `10004` desaparecer ou a área mudar: o jogo reutiliza endereços de itens.
+- A moeda do baú não entra nos totais de moeda do snapshot: ela não é do jogador.
+- Este é um contrato em nível de dados (sem mudança de ABI, o SDK continua v6). Um host mais antigo nunca publica o id, e o seu `GetName(10004)` retorna `"Inventory_10004"`, o que diz ao plugin em qual host ele está rodando.
 
 ### Abas de mercador — os ids reservados `10100+` (desktop 395+)
 

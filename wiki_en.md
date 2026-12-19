@@ -229,7 +229,6 @@ Where the two games differ:
 | Feature | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Every realm the panel lists; **Texas (US)** is marked **Best** | **Texas (US)** |
-| **Go home after every purchase** | On or off, your choice | Always: the character goes home after every purchase |
 | Listing bought items in your shop | Yes | No |
 | **Show stash** viewer | Yes | No |
 | **Currency Exchange** section | Yes | No |
@@ -252,7 +251,6 @@ TradeNode handles this for you, on both games. Besides your account's own server
 For the fastest purchases:
 
 - Keep the **Game realm** at **Texas (US)**, marked **Best**. The panel asks you to confirm a realm outside the USA, because purchase speed decreases significantly there.
-- On POE2, keep **Deposit the backpack into the stash after buying** (in **Auto-stash**) and **Go home after every purchase** ticked, as they are for a new account: POE2 purchases from distant sellers go through regional servers only while both are ticked. Going home costs one trip after each purchase, during which nothing is bought.
 
 To see how a purchase went, open **Trade Logs**. Each row shows the seller's city with its flag, or a dash when it is not known. Under it is what the purchase went through: **Helper** (a shared regional server), **Your helper**, **Your helper slot** (your Super Helper slot) or **Node** (the server your account runs on), with that server's city and flag when they are known. A dash there means the attempt ended before a place of purchase was chosen. Each row shows the total time; open a row to see the time of every stage under **Purchase cycle**. Each search also shows its average purchase time. To add the helper's city and the seller's city to purchase messages, tick **Helper region** and **Purchase region** under **Notifications → Message contents**.
 
@@ -403,13 +401,13 @@ Set these up in the account's **Auto-stash** block in **Trade**, from top to bot
 
 1. Tick **Deposit the backpack into the stash after buying**.
 2. Set **Deposit when the backpack is over**.
-3. Under **Protected inventory slots**, press a cell to protect it and the cells before it. Up to 48 cells can be protected; twelve cells at the lower right stay free for purchased items. Right-click a protected cell to pin a currency and its top-up amount: yellow means it waits for that currency, green confirms it is in that cell.
+3. Under **Protected inventory slots**, press a cell to protect it and the cells before it. Up to 48 cells can be protected; twelve cells at the lower right stay free for purchased items. Right-click a protected cell to pin a currency and its top-up amount: yellow means it waits for that currency, green confirms it is in that cell. On a phone or tablet, hold a finger on the protected cell instead of right-clicking.
 4. Set **Minimum gold**: trading stops below this amount. The block also shows the account's gold.
 5. If you pinned a currency, name the tabs it is refilled from in **Refill currency from these tabs**.
 6. Name the tabs to deposit into in **Deposit into these stash tabs**.
 7. Choose **When the target tabs are full**: **Stop and tell me** or **Use any tab with room**.
 
-On both games you choose, under **Deposit into** and **Refill protected cells from**, **Your own stash** or **The guild stash**, and name the tabs to use. On POE1, currency is refilled from a guild Currency tab your guild rank may take from; if the guild stash cannot be used (no guild, or your rank may not add or take), trading stops with a message saying why, and nothing goes to your own stash instead. On POE2 you also choose **Go home after every purchase** (keep it ticked for [purchases through regional servers](#tradenode-regional)). On POE1 the character goes home after every purchase: name at least one tab to deposit into (or choose **Use any tab with room**) and, before you pin a currency, the tabs it is refilled from. Changes apply without stopping and starting the account (**When changes apply**).
+On both games you choose, under **Deposit into** and **Refill protected cells from**, **Your own stash** or **The guild stash**, and name the tabs to use. On POE1, currency is refilled from a guild Currency tab your guild rank may take from; if the guild stash cannot be used (no guild, or your rank may not add or take), trading stops with a message saying why, and nothing goes to your own stash instead. On both games the character goes home after every purchase. On POE1, name at least one tab to deposit into (or choose **Use any tab with room**) and, before you pin a currency, the tabs it is refilled from. Changes apply without stopping and starting the account (**When changes apply**).
 
 Keep enough currency and gold available for the searches you enable. With **Auto-stash** off, trading stops when the backpack has no room for the item being bought; make room in game, then press **Resume**, or turn **Auto-stash** on (saving the change resumes trading). Other stash stops also show a banner with what to do and a **Resume** button.
 
@@ -694,7 +692,9 @@ Hiveblood and Atziri beacon counters are also available in the overlay settings.
 
 Choose the league and provider in **Configuration → Settings → Prices**, then enable the locations you need in Ninja Pricer.
 
-Prices can appear on ground items, inventory and stash items, Ritual rewards and Runeshape choices. A separate Runeshape window is available if you want to compare rewards beside the game.
+Prices can appear on ground items, inventory and stash items, Ritual rewards, NPC shops, reward chests and Runeshape choices. A separate Runeshape window is available if you want to compare rewards beside the game.
+
+A reward chest is a chest that opens a window of items, such as War Spoils, where you take one of them. Prices there need POEFixer 415 or later and Ninja Pricer 1.1.0 or later; switch them with **Reward chests** on the plugin's **Overlay Toggles** tab.
 
 Choose a display currency and minimum value to reduce clutter. The minimum uses the whole stack or reward value. Each display currency has its own minimum; **0** turns that minimum off.
 
@@ -719,7 +719,7 @@ Prices are estimates. Check the item and current trade listings before making an
 | GGPK Explorer | An advanced tool that browses and extracts the game's content files; not needed for normal play |
 | Get Back My Zoom | Restores a much further camera zoom-out, removes Atlas fog, reveals the whole map and enlarges the light radius; undone when switched off |
 | Ground Effects | Draws coloured circles at their real size on dangerous ground effects: shocked, chilled and ignited ground, caustic clouds and your own rules |
-| Ninja Pricer | Shows prices on dropped items, inventory and stash items, in the Ritual shop, in NPC shops and on Runeshape rewards ([details](#ninja-pricer)) |
+| Ninja Pricer | Shows prices on dropped items, inventory and stash items, in the Ritual shop, in NPC shops, in reward chests and on Runeshape rewards ([details](#ninja-pricer)) |
 | Pick My Loot | Picks up the ground items you tick, or anything above a price you set, nearest first, using POEFixer prices; pauses on open panels, near enemies, in town and in the menu |
 | Quick Stash | Moves items from your backpack into the open stash, vendor or trade window in one click, and takes items from the stash by the game's own item search |
 | Radar | A separate, simpler map display of monsters, NPCs, chests, exits and the walkable map; the main map settings are in the **Radar** tab |

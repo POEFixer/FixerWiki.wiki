@@ -229,7 +229,6 @@ TradeNode 在我們的伺服器上持續替你購買，支援 Path of Exile 2 �
 | 功能 | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | 面板列出的所有登入分流；**Texas (US)** 標示為 **Best** | **Texas (US)** |
-| **Go home after every purchase** | 可開可關，由你決定 | 一律開啟：角色每次購買後都會回到藏身處 |
 | 把買到的物品上架到你的商店 | 支援 | 不支援 |
 | **Show stash** 倉庫檢視器 | 支援 | 不支援 |
 | **Currency Exchange** 區段 | 支援 | 不支援 |
@@ -252,7 +251,6 @@ TradeNode 在我們的伺服器上持續替你購買，支援 Path of Exile 2 �
 想要最快的購買速度：
 
 - 將 **Game realm** 保持為標示 **Best** 的 **Texas (US)**。選擇美國以外的登入分流時，面板會要求你確認，因為在那裡購買速度會明顯下降。
-- 在 POE2 中，請保持勾選 **Deposit the backpack into the stash after buying**（在 **Auto-stash** 中）和 **Go home after every purchase**，新帳號預設就是如此：只有兩者都勾選時，POE2 向遠方賣家的購買才會透過區域伺服器進行。每次購買後回藏身處要多跑一趟，這段期間不會購買任何物品。
 
 要查看購買的經過，請開啟 **Trade Logs**。每一列都會顯示賣家所在的城市及其國旗，未知時顯示破折號。其下方顯示這次購買經由什麼進行：**Helper**（共用的區域伺服器）、**Your helper**（你的協助伺服器）、**Your helper slot**（你的 Super Helper 名額）或 **Node**（你的帳號運行所在的伺服器），已知時會一併顯示該伺服器的城市和國旗。這裡顯示破折號，表示這次嘗試在選定購買地點之前就已結束。每一列都會顯示總時間；開啟某一列，可在 **Purchase cycle** 下查看每個階段的時間。每個搜尋也會顯示其平均購買時間。要把協助伺服器的城市和賣家的城市加入購買通知，請在 **Notifications → Message contents** 中勾選 **Helper region** 和 **Purchase region**。
 
@@ -403,13 +401,13 @@ TradeNode 沒有消費上限：請在交易網站上把通貨和價格篩選設�
 
 1. 勾選 **Deposit the backpack into the stash after buying**。
 2. 設定 **Deposit when the backpack is over**。
-3. 在 **Protected inventory slots** 下，點擊某個格子即可保護它以及它之前的格子。最多可保護 48 個格子；右下角的十二個格子保留給購買的物品。右鍵點擊受保護的格子可固定一種通貨及其補充數量：黃色表示正在等待該通貨，綠色表示確認它已在該格子中。
+3. 在 **Protected inventory slots** 下，點擊某個格子即可保護它以及它之前的格子。最多可保護 48 個格子；右下角的十二個格子保留給購買的物品。右鍵點擊受保護的格子可固定一種通貨及其補充數量：黃色表示正在等待該通貨，綠色表示確認它已在該格子中。 在手機或平板上，請長按受保護的格子來代替右鍵點擊。
 4. 設定 **Minimum gold**：金幣低於此數量時交易會停止。此區塊也會顯示帳號的金幣。
 5. 如果你固定了通貨，請在 **Refill currency from these tabs** 中指定補充通貨的來源倉庫頁。
 6. 在 **Deposit into these stash tabs** 中指定要存入的倉庫頁。
 7. 選擇 **When the target tabs are full**：**Stop and tell me** 或 **Use any tab with room**。
 
-在兩款遊戲中，你都可以在 **Deposit into** 和 **Refill protected cells from** 下選擇 **Your own stash** 或 **The guild stash**，並指定要使用的倉庫頁。在 POE1 中，通貨會從你的公會階級可以取用的公會通貨倉庫頁補充；如果無法使用公會倉庫（沒有公會，或你的階級不能存入或取用），交易會停止並顯示說明原因的訊息，物品也不會改存到你自己的倉庫。在 POE2 中，你還可以選擇 **Go home after every purchase**（要[透過區域伺服器購買](#tradenode-regional)，請保持勾選）。在 POE1 中，角色每次購買後都會回到藏身處：請至少指定一個要存入的倉庫頁（或選擇 **Use any tab with room**），並在固定通貨之前指定補充通貨的來源倉庫頁。變更無需停止再啟動帳號即可生效（**When changes apply**）。
+在兩款遊戲中，你都可以在 **Deposit into** 和 **Refill protected cells from** 下選擇 **Your own stash** 或 **The guild stash**，並指定要使用的倉庫頁。在 POE1 中，通貨會從你的公會階級可以取用的公會通貨倉庫頁補充；如果無法使用公會倉庫（沒有公會，或你的階級不能存入或取用），交易會停止並顯示說明原因的訊息，物品也不會改存到你自己的倉庫。在兩款遊戲中，角色每次購買後都會回到藏身處。在 POE1 中，請至少指定一個要存入的倉庫頁（或選擇 **Use any tab with room**），並在固定通貨之前指定補充通貨的來源倉庫頁。變更無需停止再啟動帳號即可生效（**When changes apply**）。
 
 為啟用的搜尋準備足夠的通貨和金幣。關閉 **Auto-stash** 時，如果背包沒有空間放下正在購買的物品，交易會停止；請在遊戲中騰出空間後按 **Resume**，或開啟 **Auto-stash**（儲存變更後交易會恢復）。其他倉庫相關的停止也會顯示橫幅，說明該怎麼做，並附有 **Resume** 按鈕。
 
@@ -694,7 +692,9 @@ Farm Counter 顯示地圖和本次工作階段的戰利品、估算價值、擊�
 
 在 **組態 → 設定 → 價格** 中選擇聯盟和提供者，再在 Ninja Pricer 中啟用所需的顯示位置。
 
-價格可顯示在地面、背包、倉庫物品、祭壇獎勵和 Runeshape 選項上。若想在遊戲旁比較獎勵，也可使用獨立的 Runeshape 視窗。
+價格可顯示在地面、背包、倉庫物品、祭壇獎勵、NPC 商店、獎勵寶箱和 Runeshape 選項上。若想在遊戲旁比較獎勵，也可使用獨立的 Runeshape 視窗。
+
+獎勵寶箱是會開啟物品視窗、讓你從中拿走一件物品的寶箱。在這裡顯示價格需要 POEFixer 415 或更新版本，以及 Ninja Pricer 1.1.0 或更新版本；開關是外掛 **覆蓋層開關** 分頁中的 **獎勵寶箱**。
 
 選擇顯示通貨和最低價值可減少雜亂。最低值按整組堆疊或完整獎勵的價值計算。每種顯示通貨有獨立的最低值，設為 **0** 即關閉該最低值限制。
 
@@ -719,7 +719,7 @@ Farm Counter 顯示地圖和本次工作階段的戰利品、估算價值、擊�
 | GGPK Explorer | 瀏覽和擷取遊戲資料檔案的進階工具；正常遊戲不需要 |
 | Get Back My Zoom | 恢復更遠的鏡頭縮放，移除輿圖迷霧，顯示整張地圖並擴大光照半徑；關閉後即還原 |
 | Ground Effects | 在危險的地面效果上按實際大小繪製彩色圓圈：感電、冰緩、燃燒地面、腐蝕雲以及你自己的規則 |
-| Ninja Pricer | 在地面物品、背包和倉庫物品、祭壇商店、NPC 商店以及 Runeshape 獎勵上顯示價格（[詳情](#ninja-pricer)） |
+| Ninja Pricer | 在地面物品、背包和倉庫物品、祭壇商店、NPC 商店、獎勵寶箱以及 Runeshape 獎勵上顯示價格（[詳情](#ninja-pricer)） |
 | Pick My Loot | 按 POEFixer 價格從近到遠拾取你勾選的地面物品，或高於設定價格的任何物品；開啟面板、附近有敵人、在城鎮或選單中時暫停 |
 | Quick Stash | 一鍵把背包物品移到已開啟的倉庫、商人或交易視窗，並透過遊戲內建的物品搜尋從倉庫取出物品 |
 | Radar | 獨立的簡易地圖顯示，顯示怪物、NPC、寶箱、出口和可行走區域；主要地圖設定位於 **雷達** 標籤頁 |

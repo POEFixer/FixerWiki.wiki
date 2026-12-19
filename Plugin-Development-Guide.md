@@ -688,9 +688,9 @@ Or if you only want the item vector without the wrapping struct:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Common ids: `1` the backpack (`MainInventory1`, 12x5), `12` the flask belt, `13` the item on the cursor (`Cursor1`), `10001` the open Ritual shop (the "Favours" window, `"RitualShop"`), `10002` the open guild stash tab (below), `10003` the open tab of an NPC shop (below; by id only, never in `GetAll()`), `10100` to `10163` the tabs of the player's own merchant shop (below; by id only, never in `GetAll()`). Own stash tabs appear as further ids while their panel is visible. Listings refresh only after `Scan`: read them a frame or two (≥ 60 ms) later, and expect plugin scans to be skipped while the host's crafting automation runs (it raises `ctx()->Game.IsHostAutomationActive()`, §6).
+Common ids: `1` the backpack (`MainInventory1`, 12x5), `12` the flask belt, `13` the item on the cursor (`Cursor1`), `10001` the open Ritual shop (the "Favours" window, `"RitualShop"`), `10002` the open guild stash tab (below), `10003` the open tab of an NPC shop (below; by id only, never in `GetAll()`), `10004` the open item window of a chest (below; by id only, never in `GetAll()`), `10100` to `10163` the tabs of the player's own merchant shop (below; by id only, never in `GetAll()`). Own stash tabs appear as further ids while their panel is visible. Listings refresh only after `Scan`: read them a frame or two (≥ 60 ms) later, and expect plugin scans to be skipped while the host's crafting automation runs (it raises `ctx()->Game.IsHostAutomationActive()`, §6).
 
-`PluginAbi.h` names the reserved ids: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`), and `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) with `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Use the names rather than the numbers.
+`PluginAbi.h` names the reserved ids: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`), and `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) with `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Use the names rather than the numbers. The item container `10004` (below) has no name there yet: use the number.
 
 ### Guild stash — the reserved id `10002`
 
@@ -744,6 +744,36 @@ Contract details:
 - **Mods.** `item.Address` works with every `ReadItem*` call and with `ReadItemMods`. A vendor's ordinary stock carries its mods; a gambler's stock carries none (the game does not know them before the purchase), so `ReadItemMods` returns empty lists there. Read an item's mods once rather than every frame, and keep them by `item.Address` together with `item.Path`, `SlotX` and `SlotY`; forget them when `10003` disappears or the area changes, because the game reuses item addresses after a restock.
 - The shop's currency is not counted in the snapshot's currency totals: it is not the player's.
 - This is a data-level contract (no ABI change, SDK stays v6). An older host never publishes the id, and its `GetName(10003)` returns `"Inventory_10003"`, which tells a plugin which host it runs on.
+
+### Item container — the reserved id `10004` (desktop 415+)
+
+The open item window of a chest (the game's `GenericItemContainer`; for example the **"War Spoils"** reward chest, which says **"Take 1 item"**) is published as its own synthesized inventory under the reserved id `10004`, with `GetName()` returning `"ItemContainer"`. The chest's items are not in the game's player-inventory list, so this is the way to read them without hovering any item: every item comes with its `Address` and its rectangle on screen.
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // no PSDK_INVENTORY_ID_* name yet
+
+// Ask every few hundred ms while you draw, not every frame; a full Scan(-1) you run anyway reads it too.
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // asynchronous: the reading arrives a frame or two later
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: the item's rectangle on screen
+    }
+}
+```
+
+Contract details:
+
+- **By id only.** `Get(10004)`, `GetItems(10004)` and `ReadSnapshot(10004)` answer it; `GetAll()` never lists it (plugins that walk `GetAll()` take any grid that is not a player inventory for an open stash, and a Ctrl+click in the chest's window takes the item). The host reads the window on your `Scan(10004)` and, unlike the NPC shop, on every full scan while the window is open, whoever asked for that scan (the host itself or any plugin); while `10004` is published, scans of other inventories read it again too. If you do not run full scans yourself, keep calling `Scan(10004)` (every 250–1000 ms) while you draw.
+- **Closing the window.** Only a scan changes the reading. After the window closes, `Scan(10004)` or a full `Scan(-1)` removes `10004`; a scan of another inventory keeps the last reading for `Get` / `GetItems` with `Grid.Valid == false`, every `ScreenValid == false` and the inventory's own `Address` 0, and `ReadSnapshot(10004)` is then not `Ready`. Until some scan runs, the last reading stays exactly as it was, still `Grid.Valid`.
+- **Every item has its rectangle.** The chest's grid is uniform (12x12 for War Spoils), so `ScreenValid` is `true` on every item of a reading whose `Grid.Valid` is `true`.
+- **Mods.** `item.Address` works with every `ReadItem*` call and with `ReadItemMods`. Forget what you keep by `item.Address` when `10004` disappears or the area changes: the game reuses item addresses.
+- The chest's currency is not counted in the snapshot's currency totals: it is not the player's.
+- This is a data-level contract (no ABI change, SDK stays v6). An older host never publishes the id, and its `GetName(10004)` returns `"Inventory_10004"`, which tells a plugin which host it runs on.
 
 ### Merchant tabs — the reserved ids `10100+` (desktop 395+)
 

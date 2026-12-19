@@ -229,7 +229,6 @@ So unterscheiden sich die beiden Spiele:
 | Funktion | POE2 | POE1 |
 |---|---|---|
 | **Game realm** | Jeder Realm, den das Panel auflistet; **Texas (US)** ist als **Best** markiert | **Texas (US)** |
-| **Go home after every purchase** | An oder aus, nach deiner Wahl | Immer: Der Charakter geht nach jedem Kauf nach Hause |
 | Gekaufte Gegenstände in deinem Shop einstellen | Ja | Nein |
 | Truhenansicht **Show stash** | Ja | Nein |
 | Bereich **Currency Exchange** | Ja | Nein |
@@ -252,7 +251,6 @@ TradeNode übernimmt das für dich, in beiden Spielen. Neben dem eigenen Server 
 Für die schnellsten Käufe:
 
 - Lass den **Game realm** auf **Texas (US)**, das als **Best** markiert ist. Für einen Realm außerhalb der USA verlangt das Panel eine Bestätigung, weil die Kaufgeschwindigkeit dort deutlich sinkt.
-- Lass bei POE2 **Deposit the backpack into the stash after buying** (in **Auto-stash**) und **Go home after every purchase** angehakt, wie sie es bei einem neuen Konto sind: POE2-Käufe bei weit entfernten Verkäufern laufen nur über regionale Server, solange beide angehakt sind. Die Rückkehr nach Hause kostet nach jedem Kauf eine Reise, während der nichts gekauft wird.
 
 Wie ein Kauf gelaufen ist, siehst du in **Trade Logs**. Jede Zeile zeigt die Stadt des Verkäufers mit ihrer Flagge oder einen Strich, wenn sie nicht bekannt ist. Darunter steht, worüber der Kauf lief: **Helper** (ein gemeinsam genutzter regionaler Server), **Your helper** (dein Helfer), **Your helper slot** (dein Super-Helper-Platz) oder **Node** (der Server, auf dem dein Konto läuft), mit Stadt und Flagge dieses Servers, wenn sie bekannt sind. Ein Strich bedeutet dort, dass der Versuch endete, bevor ein Ort für den Kauf gewählt war. Jede Zeile zeigt die Gesamtzeit; öffne eine Zeile, um unter **Purchase cycle** die Zeit jeder Phase zu sehen. Jede Suche zeigt außerdem ihre durchschnittliche Kaufzeit. Um die Stadt des Helfers und die Stadt des Verkäufers in Kaufnachrichten aufzunehmen, hake **Helper region** und **Purchase region** unter **Notifications → Message contents** an.
 
@@ -403,13 +401,13 @@ Richte das im Block **Auto-stash** des Kontos in **Trade** ein, von oben nach un
 
 1. Hake **Deposit the backpack into the stash after buying** an.
 2. Lege **Deposit when the backpack is over** fest.
-3. Klicke unter **Protected inventory slots** auf ein Feld, um es und die Felder davor zu schützen. Bis zu 48 Felder lassen sich schützen; zwölf Felder unten rechts bleiben für gekaufte Gegenstände frei. Klicke mit der rechten Maustaste auf ein geschütztes Feld, um ihm eine Währung und ihre Auffüllmenge zuzuweisen: Gelb bedeutet, dass es auf diese Währung wartet, Grün bestätigt, dass sie in diesem Feld liegt.
+3. Klicke unter **Protected inventory slots** auf ein Feld, um es und die Felder davor zu schützen. Bis zu 48 Felder lassen sich schützen; zwölf Felder unten rechts bleiben für gekaufte Gegenstände frei. Klicke mit der rechten Maustaste auf ein geschütztes Feld, um ihm eine Währung und ihre Auffüllmenge zuzuweisen: Gelb bedeutet, dass es auf diese Währung wartet, Grün bestätigt, dass sie in diesem Feld liegt. Auf einem Telefon oder Tablet hältst du stattdessen den Finger auf dem geschützten Feld.
 4. Lege **Minimum gold** fest: Unter diesem Betrag stoppt der Handel. Der Block zeigt auch das Gold des Kontos.
 5. Hast du eine Währung zugewiesen, gib unter **Refill currency from these tabs** die Fächer an, aus denen sie aufgefüllt wird.
 6. Gib unter **Deposit into these stash tabs** die Fächer an, in die eingelagert wird.
 7. Wähle unter **When the target tabs are full** zwischen **Stop and tell me** und **Use any tab with room**.
 
-In beiden Spielen wählst du unter **Deposit into** und **Refill protected cells from** zwischen **Your own stash** und **The guild stash** und gibst die Fächer an, die verwendet werden. Bei POE1 wird Währung aus einem Währungsfach der Gildentruhe aufgefüllt, aus dem dein Gildenrang entnehmen darf; lässt sich die Gildentruhe nicht verwenden (keine Gilde, oder dein Rang darf nichts einlagern oder entnehmen), stoppt der Handel mit einer Meldung, die den Grund nennt, und es kommt stattdessen nichts in deine eigene Truhe. Bei POE2 wählst du außerdem **Go home after every purchase** (lass es für [Käufe über regionale Server](#tradenode-regional) angehakt). Bei POE1 geht der Charakter nach jedem Kauf nach Hause: Gib mindestens ein Fach zum Einlagern an (oder wähle **Use any tab with room**) und, bevor du eine Währung zuweist, die Fächer, aus denen sie aufgefüllt wird. Änderungen gelten, ohne dass du das Konto stoppen und neu starten musst (**When changes apply**).
+In beiden Spielen wählst du unter **Deposit into** und **Refill protected cells from** zwischen **Your own stash** und **The guild stash** und gibst die Fächer an, die verwendet werden. Bei POE1 wird Währung aus einem Währungsfach der Gildentruhe aufgefüllt, aus dem dein Gildenrang entnehmen darf; lässt sich die Gildentruhe nicht verwenden (keine Gilde, oder dein Rang darf nichts einlagern oder entnehmen), stoppt der Handel mit einer Meldung, die den Grund nennt, und es kommt stattdessen nichts in deine eigene Truhe. In beiden Spielen geht der Charakter nach jedem Kauf nach Hause. Bei POE1 gib mindestens ein Fach zum Einlagern an (oder wähle **Use any tab with room**) und, bevor du eine Währung zuweist, die Fächer, aus denen sie aufgefüllt wird. Änderungen gelten, ohne dass du das Konto stoppen und neu starten musst (**When changes apply**).
 
 Halte genug Währung und Gold für die aktivierten Suchen bereit. Ist **Auto-stash** aus, stoppt der Handel, wenn im Inventar kein Platz für den zu kaufenden Gegenstand ist; schaffe im Spiel Platz und drücke dann **Resume**, oder schalte **Auto-stash** ein (das Speichern der Änderung setzt den Handel fort). Andere Stopps beim Einlagern zeigen ebenfalls ein Banner mit den nötigen Schritten und einer Schaltfläche **Resume**.
 
@@ -694,7 +692,9 @@ Zähler für Hiveblood und Atziri-Leuchtfeuer sind ebenfalls in den Overlay-Eins
 
 Wähle Liga und Anbieter unter **Konfiguration → Einstellungen → Preise** und aktiviere anschließend die gewünschten Anzeigeorte in Ninja Pricer.
 
-Preise können bei Boden-, Inventar- und Truhengegenständen, Ritualbelohnungen und Runeshape-Auswahlen erscheinen. Ein separates Runeshape-Fenster erlaubt den Vergleich von Belohnungen neben dem Spiel.
+Preise können bei Boden-, Inventar- und Truhengegenständen, Ritualbelohnungen, in NPC-Läden, in Belohnungstruhen und bei Runeshape-Auswahlen erscheinen. Ein separates Runeshape-Fenster erlaubt den Vergleich von Belohnungen neben dem Spiel.
+
+Eine Belohnungstruhe ist eine Truhe, die ein Fenster mit Gegenständen öffnet, aus dem du einen davon nimmst. Preise dort brauchen POEFixer 415 oder neuer und Ninja Pricer 1.1.0 oder neuer; der Schalter ist **Belohnungstruhen** im Tab **Overlay-Schalter** des Plugins.
 
 Wähle Anzeigewährung und Mindestwert, um die Anzeige zu vereinfachen. Der Mindestwert gilt für den gesamten Stapel oder die gesamte Belohnung. Jede Anzeigewährung hat einen eigenen Mindestwert; **0** schaltet ihn aus.
 
@@ -719,7 +719,7 @@ Preise sind Schätzungen. Prüfe den Gegenstand und aktuelle Handelsangebote vor
 | GGPK Explorer | Ein Werkzeug für Fortgeschrittene zum Durchsuchen und Entpacken der Spieldateien; für das normale Spielen nicht nötig |
 | Get Back My Zoom | Stellt ein viel weiteres Herauszoomen der Kamera wieder her, entfernt den Atlasnebel, deckt die ganze Karte auf und vergrößert den Lichtradius; beim Ausschalten rückgängig gemacht |
 | Ground Effects | Zeichnet farbige Kreise in echter Größe auf gefährliche Bodeneffekte: schockenden, kühlenden und brennenden Boden, ätzende Wolken und eigene Regeln |
-| Ninja Pricer | Zeigt Preise auf Bodengegenständen, Inventar- und Truhengegenständen, im Ritual-Shop, in NPC-Läden und auf Runeshape-Belohnungen ([Details](#ninja-pricer)) |
+| Ninja Pricer | Zeigt Preise auf Bodengegenständen, Inventar- und Truhengegenständen, im Ritual-Shop, in NPC-Läden, in Belohnungstruhen und auf Runeshape-Belohnungen ([Details](#ninja-pricer)) |
 | Pick My Loot | Hebt die angehakten Bodengegenstände oder alles über einem festgelegten Preis auf, die nächsten zuerst, mit den Preisen von POEFixer; pausiert bei offenen Fenstern, Gegnern in der Nähe, in der Stadt und im Menü |
 | Quick Stash | Verschiebt Gegenstände mit einem Klick aus dem Rucksack in die offene Truhe, das Händler- oder Handelsfenster und nimmt Gegenstände über die spieleigene Suche aus der Truhe |
 | Radar | Eine separate, einfachere Kartenanzeige mit Monstern, NPCs, Truhen, Übergängen und begehbarer Fläche; die Haupteinstellungen der Karte findest du im Tab **Radar** |

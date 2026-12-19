@@ -688,9 +688,9 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-常用 id：`1` 為主背包（`MainInventory1`，12x5），`12` 為藥劑腰帶，`13` 為游標上的物品（`Cursor1`），`10001` 為當前開啟的儀式商店（"Favours" 視窗，`"RitualShop"`），`10002` 為當前開啟的公會倉庫頁（見下文），`10003` 為 NPC 商店當前開啟的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中），`10100` 至 `10163` 為玩家自己的商人商店的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中）。自己的倉庫頁在其面板可見時會以額外的 id 出現。清單僅在 `Scan` 之後重新整理：請在一到兩幀（≥ 60 ms）之後讀取，並預期在宿主的製作自動化執行期間外掛掃描會被跳過（它會使 `ctx()->Game.IsHostAutomationActive()` 為 true，§6）。
+常用 id：`1` 為主背包（`MainInventory1`，12x5），`12` 為藥劑腰帶，`13` 為游標上的物品（`Cursor1`），`10001` 為當前開啟的儀式商店（"Favours" 視窗，`"RitualShop"`），`10002` 為當前開啟的公會倉庫頁（見下文），`10003` 為 NPC 商店當前開啟的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中），`10004` 為寶箱當前開啟的物品視窗（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中），`10100` 至 `10163` 為玩家自己的商人商店的標籤頁（見下文；只能按 id 取得，永遠不會出現在 `GetAll()` 中）。自己的倉庫頁在其面板可見時會以額外的 id 出現。清單僅在 `Scan` 之後重新整理：請在一到兩幀（≥ 60 ms）之後讀取，並預期在宿主的製作自動化執行期間外掛掃描會被跳過（它會使 `ctx()->Game.IsHostAutomationActive()` 為 true，§6）。
 
-`PluginAbi.h` 為保留 id 提供了名稱：`PSDK_INVENTORY_ID_RITUAL_SHOP`（`10001`）、`PSDK_INVENTORY_ID_GUILD_STASH`（`10002`）、`PSDK_INVENTORY_ID_NPC_SHOP`（`10003`），以及 `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST`（`10100`）與 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT`（`64`）。請使用名稱而不是數字。
+`PluginAbi.h` 為保留 id 提供了名稱：`PSDK_INVENTORY_ID_RITUAL_SHOP`（`10001`）、`PSDK_INVENTORY_ID_GUILD_STASH`（`10002`）、`PSDK_INVENTORY_ID_NPC_SHOP`（`10003`），以及 `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST`（`10100`）與 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT`（`64`）。請使用名稱而不是數字。物品容器 `10004`（見下文）在 `PluginAbi.h` 中尚無名稱：請使用數字。
 
 ### 公會倉庫——保留 id `10002`
 
@@ -744,6 +744,36 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **詞綴。** `item.Address` 適用於所有 `ReadItem*` 呼叫以及 `ReadItemMods`。商人的一般商品帶有詞綴；賭博商人的商品則沒有（遊戲在購買之前並不知道它們），因此在那裡 `ReadItemMods` 會傳回空清單。物品的詞綴請只讀取一次，而不要每幀讀取，並以 `item.Address` 連同 `item.Path`、`SlotX` 和 `SlotY` 為鍵保存；當 `10003` 消失或區域變更時請將它們丟棄，因為商店補貨之後遊戲會重複使用物品位址。
 - 商店的通貨不計入快照的通貨總計：它不屬於玩家。
 - 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布該 id，其 `GetName(10003)` 會傳回 `"Inventory_10003"`，外掛可據此判斷自己執行在哪個宿主上。
+
+### 物品容器——保留 id `10004`（desktop 415+）
+
+寶箱當前開啟的物品視窗（遊戲的 `GenericItemContainer`；例如顯示 **"Take 1 item"** 的獎勵寶箱 **"War Spoils"**）會以保留 id `10004` 發布為一個單獨合成的背包，其 `GetName()` 傳回 `"ItemContainer"`。寶箱的物品不在遊戲的玩家背包清單中，因此這是無需懸停任何物品就能讀取它們的方法：每個物品都附帶其 `Address` 以及它在螢幕上的矩形。
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // 尚無 PSDK_INVENTORY_ID_* 名稱
+
+// 繪製期間請每隔幾百 ms 請求一次，不要每幀請求；你本來就會執行的完整 Scan(-1) 也會讀取它。
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // 非同步：讀取結果會在一到兩幀之後到達
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH：物品在螢幕上的矩形
+    }
+}
+```
+
+約定細節：
+
+- **只能按 id 取得。** `Get(10004)`、`GetItems(10004)` 和 `ReadSnapshot(10004)` 會回應它；`GetAll()` 永遠不會列出它（走訪 `GetAll()` 的外掛會把任何不是玩家背包的網格當成開啟的倉庫，而在寶箱視窗中 Ctrl+點擊就會把該物品拿走）。宿主會在你呼叫 `Scan(10004)` 時讀取該視窗；與 NPC 商店不同，只要視窗開著，每一次完整掃描都會讀取它，不論該掃描是誰請求的（宿主自己或任何外掛）；只要 `10004` 已經發布，對其他背包的掃描也會重新讀取它。如果你自己不執行完整掃描，請在繪製期間持續呼叫 `Scan(10004)`（每 250–1000 ms 一次）。
+- **關閉視窗。** 只有掃描會改變讀取結果。視窗關閉之後，`Scan(10004)` 或完整的 `Scan(-1)` 會移除 `10004`；對其他背包的掃描則會為 `Get` / `GetItems` 保留最後一次讀取的結果，其 `Grid.Valid == false`、每個 `ScreenValid == false`，且背包本身的 `Address` 為 0，此時 `ReadSnapshot(10004)` 不是 `Ready`。在任何掃描執行之前，最後一次讀取的結果會原封不動地保留，仍為 `Grid.Valid`。
+- **每個物品都有自己的矩形。** 寶箱的網格是均勻的（War Spoils 為 12x12），因此在 `Grid.Valid` 為 `true` 的讀取結果中，每個物品的 `ScreenValid` 都為 `true`。
+- **詞綴。** `item.Address` 適用於所有 `ReadItem*` 呼叫以及 `ReadItemMods`。當 `10004` 消失或區域變更時，請丟棄你以 `item.Address` 為鍵保存的內容：遊戲會重複使用物品位址。
+- 寶箱的通貨不計入快照的通貨總計：它不屬於玩家。
+- 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布該 id，其 `GetName(10004)` 會傳回 `"Inventory_10004"`，外掛可據此判斷自己執行在哪個宿主上。
 
 ### 商人標籤頁——保留 id `10100+`（desktop 395+）
 

@@ -688,9 +688,9 @@ O si solo quieres el vector de ítems sin la estructura envolvente:
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-Ids habituales: `1` la mochila (`MainInventory1`, 12x5), `12` el cinturón de frascos, `13` el ítem en el cursor (`Cursor1`), `10001` la tienda del Ritual abierta (la ventana "Favours", `"RitualShop"`), `10002` la pestaña abierta del alijo del gremio (ver más abajo), `10003` la pestaña abierta de una tienda de NPC (ver más abajo; solo por id, nunca en `GetAll()`), de `10100` a `10163` las pestañas de la tienda de mercader propia del jugador (ver más abajo; solo por id, nunca en `GetAll()`). Las pestañas del alijo propio aparecen como ids adicionales mientras su panel está visible. Los listados solo se actualizan tras `Scan`: léelos uno o dos frames (≥ 60 ms) después, y cuenta con que los escaneos de plugins se omiten mientras se ejecuta la automatización de crafteo del anfitrión (que activa `ctx()->Game.IsHostAutomationActive()`, §6).
+Ids habituales: `1` la mochila (`MainInventory1`, 12x5), `12` el cinturón de frascos, `13` el ítem en el cursor (`Cursor1`), `10001` la tienda del Ritual abierta (la ventana "Favours", `"RitualShop"`), `10002` la pestaña abierta del alijo del gremio (ver más abajo), `10003` la pestaña abierta de una tienda de NPC (ver más abajo; solo por id, nunca en `GetAll()`), `10004` la ventana de ítems abierta de un cofre (ver más abajo; solo por id, nunca en `GetAll()`), de `10100` a `10163` las pestañas de la tienda de mercader propia del jugador (ver más abajo; solo por id, nunca en `GetAll()`). Las pestañas del alijo propio aparecen como ids adicionales mientras su panel está visible. Los listados solo se actualizan tras `Scan`: léelos uno o dos frames (≥ 60 ms) después, y cuenta con que los escaneos de plugins se omiten mientras se ejecuta la automatización de crafteo del anfitrión (que activa `ctx()->Game.IsHostAutomationActive()`, §6).
 
-`PluginAbi.h` da nombre a los ids reservados: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`), y `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) con `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Usa los nombres en lugar de los números.
+`PluginAbi.h` da nombre a los ids reservados: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`), `PSDK_INVENTORY_ID_GUILD_STASH` (`10002`), `PSDK_INVENTORY_ID_NPC_SHOP` (`10003`), y `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) con `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`). Usa los nombres en lugar de los números. El contenedor de ítems `10004` (ver más abajo) todavía no tiene nombre ahí: usa el número.
 
 ### Alijo del gremio — el id reservado `10002`
 
@@ -744,6 +744,36 @@ Detalles del contrato:
 - **Mods.** `item.Address` funciona con cada llamada `ReadItem*` y con `ReadItemMods`. La mercancía normal de un vendedor lleva sus mods; la de un vendedor de apuestas no lleva ninguno (el juego no los conoce antes de la compra), así que `ReadItemMods` devuelve listas vacías ahí. Lee los mods de un ítem una vez en lugar de en cada frame, y guárdalos por `item.Address` junto con `item.Path`, `SlotX` y `SlotY`; olvídalos cuando `10003` desaparezca o cambie el área, porque el juego reutiliza las direcciones de los ítems tras reponer la mercancía.
 - La moneda de la tienda no se cuenta en los totales de moneda de la instantánea: no es del jugador.
 - Es un contrato a nivel de datos (sin cambio de ABI, el SDK sigue en v6). Un anfitrión antiguo nunca publica el id, y su `GetName(10003)` devuelve `"Inventory_10003"`, lo que le indica a un plugin en qué anfitrión se ejecuta.
+
+### Contenedor de ítems — el id reservado `10004` (desktop 415+)
+
+La ventana de ítems abierta de un cofre (el `GenericItemContainer` del juego; por ejemplo, el cofre de recompensa **"War Spoils"**, que dice **"Take 1 item"**) se publica como un inventario sintetizado propio bajo el id reservado `10004`, y `GetName()` devuelve `"ItemContainer"`. Los ítems del cofre no están en la lista de inventarios del jugador del juego, así que esta es la forma de leerlos sin pasar el cursor por encima de ningún ítem: cada ítem viene con su `Address` y su rectángulo en pantalla.
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // todavía sin nombre PSDK_INVENTORY_ID_*
+
+// Pídelo cada pocos cientos de ms mientras dibujas, no en cada frame; un Scan(-1) completo que ya hagas también lo lee.
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // asíncrono: la lectura llega uno o dos frames después
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: el rectángulo del ítem en pantalla
+    }
+}
+```
+
+Detalles del contrato:
+
+- **Solo por id.** `Get(10004)`, `GetItems(10004)` y `ReadSnapshot(10004)` lo responden; `GetAll()` nunca lo lista (los plugins que recorren `GetAll()` toman cualquier cuadrícula que no sea un inventario del jugador por un alijo abierto, y un Ctrl+clic en la ventana del cofre se lleva el ítem). El anfitrión lee la ventana con tu `Scan(10004)` y, a diferencia de la tienda de NPC, con cada escaneo completo mientras la ventana está abierta, sin importar quién lo haya pedido (el propio anfitrión o cualquier plugin); mientras `10004` está publicado, los escaneos de otros inventarios también lo vuelven a leer. Si no haces escaneos completos tú mismo, sigue llamando a `Scan(10004)` (cada 250–1000 ms) mientras dibujas.
+- **Cierre de la ventana.** Solo un escaneo cambia la lectura. Cuando la ventana se cierra, `Scan(10004)` o un `Scan(-1)` completo elimina `10004`; un escaneo de otro inventario conserva la última lectura para `Get` / `GetItems` con `Grid.Valid == false`, cada `ScreenValid == false` y el propio `Address` del inventario a 0, y `ReadSnapshot(10004)` entonces no está `Ready`. Hasta que se ejecute algún escaneo, la última lectura se queda exactamente como estaba, todavía `Grid.Valid`.
+- **Cada ítem tiene su rectángulo.** La cuadrícula del cofre es uniforme (12x12 en War Spoils), así que `ScreenValid` es `true` en cada ítem de una lectura cuyo `Grid.Valid` es `true`.
+- **Mods.** `item.Address` funciona con cada llamada `ReadItem*` y con `ReadItemMods`. Olvida lo que guardes por `item.Address` cuando `10004` desaparezca o cambie el área: el juego reutiliza las direcciones de los ítems.
+- La moneda del cofre no se cuenta en los totales de moneda de la instantánea: no es del jugador.
+- Es un contrato a nivel de datos (sin cambio de ABI, el SDK sigue en v6). Un anfitrión antiguo nunca publica el id, y su `GetName(10004)` devuelve `"Inventory_10004"`, lo que le indica a un plugin en qué anfitrión se ejecuta.
 
 ### Pestañas de mercader — los ids reservados `10100+` (desktop 395+)
 

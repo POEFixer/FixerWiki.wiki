@@ -688,9 +688,9 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-よく使うID: `1`はバックパック (`MainInventory1`、12x5)、`12`はフラスコベルト、`13`はカーソル上のアイテム (`Cursor1`)、`10001`は開いているリチュアルショップ ("Favours"ウィンドウ、`"RitualShop"`)、`10002`は開いているギルドスタッシュタブ (下記)、`10003`は開いているNPCショップのタブ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません)、`10100`〜`10163`はプレイヤー自身のマーチャントショップのタブ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません) です。自分のスタッシュタブは、そのパネルが表示されている間、追加のIDとして現れます。リストは`Scan`の後にしか更新されません: 1〜2フレーム (≥ 60 ms) 後に読み取ってください。また、ホストのクラフト自動化の実行中 (このとき`ctx()->Game.IsHostAutomationActive()`が`true`になります、§6) はプラグインのスキャンがスキップされることを想定してください。
+よく使うID: `1`はバックパック (`MainInventory1`、12x5)、`12`はフラスコベルト、`13`はカーソル上のアイテム (`Cursor1`)、`10001`は開いているリチュアルショップ ("Favours"ウィンドウ、`"RitualShop"`)、`10002`は開いているギルドスタッシュタブ (下記)、`10003`は開いているNPCショップのタブ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません)、`10004`は宝箱の開いているアイテムウィンドウ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません)、`10100`〜`10163`はプレイヤー自身のマーチャントショップのタブ (下記。IDでのみ取得でき、`GetAll()`には決して含まれません) です。自分のスタッシュタブは、そのパネルが表示されている間、追加のIDとして現れます。リストは`Scan`の後にしか更新されません: 1〜2フレーム (≥ 60 ms) 後に読み取ってください。また、ホストのクラフト自動化の実行中 (このとき`ctx()->Game.IsHostAutomationActive()`が`true`になります、§6) はプラグインのスキャンがスキップされることを想定してください。
 
-`PluginAbi.h`は予約IDに名前を付けています: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`)、`PSDK_INVENTORY_ID_GUILD_STASH` (`10002`)、`PSDK_INVENTORY_ID_NPC_SHOP` (`10003`)、そして`PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) と`PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`) です。数値ではなく名前を使ってください。
+`PluginAbi.h`は予約IDに名前を付けています: `PSDK_INVENTORY_ID_RITUAL_SHOP` (`10001`)、`PSDK_INVENTORY_ID_GUILD_STASH` (`10002`)、`PSDK_INVENTORY_ID_NPC_SHOP` (`10003`)、そして`PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST` (`10100`) と`PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT` (`64`) です。数値ではなく名前を使ってください。アイテムコンテナ`10004` (下記) には`PluginAbi.h`での名前がまだないため、数値を使ってください。
 
 ### ギルドスタッシュ — 予約ID `10002`
 
@@ -744,6 +744,36 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **Mod。** `item.Address`は、すべての`ReadItem*`呼び出しと`ReadItemMods`で使えます。商人の通常の商品はModを持っていますが、ギャンブラーの商品は持っていません (ゲームは購入前にそれを知りません)。そのため、そこでは`ReadItemMods`は空のリストを返します。アイテムのModは毎フレーム読むのではなく一度だけ読み、`item.Address`に`item.Path`、`SlotX`、`SlotY`を合わせたものをキーに保持してください。`10003`が消えたとき、またはエリアが変わったときは破棄してください。ゲームは商品の入れ替え後にアイテムのアドレスを再利用するためです。
 - ショップの通貨は、プレイヤーのものではないため、スナップショットの通貨合計には含まれません。
 - これはデータレベルの契約です (ABIの変更なし、SDKはv6のまま)。旧ホストはこのIDを公開せず、その`GetName(10003)`は`"Inventory_10003"`を返すため、プラグインは自分がどのホストで動作しているかを判別できます。
+
+### アイテムコンテナ — 予約ID `10004` (desktop 415+)
+
+宝箱の開いているアイテムウィンドウ (ゲームの`GenericItemContainer`。たとえば **"Take 1 item"** と表示される報酬の宝箱 **"War Spoils"**) は、予約ID `10004`の下に独自の合成されたインベントリとして公開され、`GetName()`は`"ItemContainer"`を返します。宝箱のアイテムはゲームのプレイヤーインベントリのリストには存在しないため、これがアイテムにホバーせずにそれらを読み取る方法です: すべてのアイテムに、その`Address`と画面上の矩形が付いてきます。
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // PSDK_INVENTORY_ID_* の名前はまだない
+
+// 描画している間は、毎フレームではなく数百msごとにリクエストする。どのみち実行している全体のScan(-1)でも読み取られる。
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // 非同期: 読み取り結果は1〜2フレーム後に届く
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: 画面上のアイテムの矩形
+    }
+}
+```
+
+契約の詳細:
+
+- **IDでのみ読み取られます。** `Get(10004)`、`GetItems(10004)`、`ReadSnapshot(10004)`はこのIDに応答しますが、`GetAll()`がこれを列挙することはありません (`GetAll()`を走査するプラグインは、プレイヤーインベントリではないグリッドをすべて開いているスタッシュとみなします。そして宝箱のウィンドウでCtrl+クリックすると、そのアイテムを取ってしまいます)。ホストは、`Scan(10004)`が呼ばれたときにウィンドウを読み取り、NPCショップとは違って、ウィンドウが開いている間はすべての全体スキャンでも読み取ります。そのスキャンを誰がリクエストしたか (ホスト自身か、どのプラグインか) は問いません。`10004`が公開されている間は、他のインベントリのスキャンでも再び読み取られます。自分で全体スキャンを実行しない場合は、描画している間`Scan(10004)`を (250〜1000 msごとに) 呼び続けてください。
+- **ウィンドウを閉じたとき。** 読み取り結果を変えるのはスキャンだけです。ウィンドウを閉じた後は、`Scan(10004)`または全体の`Scan(-1)`が`10004`を削除します。他のインベントリのスキャンでは、最後の読み取り結果が`Get` / `GetItems`向けに`Grid.Valid == false`、すべての`ScreenValid == false`、インベントリ自体の`Address`が0の状態で残り、このとき`ReadSnapshot(10004)`は`Ready`になりません。何らかのスキャンが実行されるまでは、最後の読み取り結果はまったくそのまま、`Grid.Valid`のまま残ります。
+- **すべてのアイテムが矩形を持ちます。** 宝箱のグリッドは均一 (War Spoilsでは12x12) なので、`Grid.Valid`が`true`である読み取り結果では、すべてのアイテムで`ScreenValid`が`true`になります。
+- **Mod。** `item.Address`は、すべての`ReadItem*`呼び出しと`ReadItemMods`で使えます。`10004`が消えたとき、またはエリアが変わったときは、`item.Address`をキーに保持しているものを破棄してください。ゲームはアイテムのアドレスを再利用するためです。
+- 宝箱の通貨は、プレイヤーのものではないため、スナップショットの通貨合計には含まれません。
+- これはデータレベルの契約です (ABIの変更なし、SDKはv6のまま)。旧ホストはこのIDを公開せず、その`GetName(10004)`は`"Inventory_10004"`を返すため、プラグインは自分がどのホストで動作しているかを判別できます。
 
 ### マーチャントタブ — 予約ID `10100+` (desktop 395+)
 

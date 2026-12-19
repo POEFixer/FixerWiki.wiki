@@ -688,9 +688,9 @@ PluginSDK::Inventory backpack = ctx()->Inventory.Get(/*inventoryId=*/1);   // 1 
 std::vector<PluginSDK::InventoryItem> items = ctx()->Inventory.GetItems(1);
 ```
 
-자주 쓰는 id: `1` 가방(`MainInventory1`, 12x5), `12` 플라스크 벨트, `13` 커서에 들린 아이템(`Cursor1`), `10001` 열려 있는 의식 상점("Favours" 창, `"RitualShop"`), `10002` 열려 있는 길드 보관함 탭(아래 참조), `10003` 열려 있는 NPC 상점 탭(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음), `10100`~`10163` 플레이어 자신의 상인 상점 탭(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음). 내 보관함 탭은 해당 패널이 보이는 동안 추가 id로 나타납니다. 목록은 `Scan` 이후에만 갱신됩니다: 한두 프레임(≥ 60 ms) 뒤에 읽고, 호스트의 제작 자동화가 실행되는 동안(이때 `ctx()->Game.IsHostAutomationActive()`가 `true`가 됩니다, §6)에는 플러그인 스캔을 건너뛴다는 점을 염두에 두세요.
+자주 쓰는 id: `1` 가방(`MainInventory1`, 12x5), `12` 플라스크 벨트, `13` 커서에 들린 아이템(`Cursor1`), `10001` 열려 있는 의식 상점("Favours" 창, `"RitualShop"`), `10002` 열려 있는 길드 보관함 탭(아래 참조), `10003` 열려 있는 NPC 상점 탭(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음), `10004` 열려 있는 상자의 아이템 창(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음), `10100`~`10163` 플레이어 자신의 상인 상점 탭(아래 참조; id로만 조회되며 `GetAll()`에는 절대 나오지 않음). 내 보관함 탭은 해당 패널이 보이는 동안 추가 id로 나타납니다. 목록은 `Scan` 이후에만 갱신됩니다: 한두 프레임(≥ 60 ms) 뒤에 읽고, 호스트의 제작 자동화가 실행되는 동안(이때 `ctx()->Game.IsHostAutomationActive()`가 `true`가 됩니다, §6)에는 플러그인 스캔을 건너뛴다는 점을 염두에 두세요.
 
-`PluginAbi.h`는 예약 id에 이름을 붙여 둡니다: `PSDK_INVENTORY_ID_RITUAL_SHOP`(`10001`), `PSDK_INVENTORY_ID_GUILD_STASH`(`10002`), `PSDK_INVENTORY_ID_NPC_SHOP`(`10003`), 그리고 `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST`(`10100`)와 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT`(`64`)입니다. 숫자 대신 이름을 사용하세요.
+`PluginAbi.h`는 예약 id에 이름을 붙여 둡니다: `PSDK_INVENTORY_ID_RITUAL_SHOP`(`10001`), `PSDK_INVENTORY_ID_GUILD_STASH`(`10002`), `PSDK_INVENTORY_ID_NPC_SHOP`(`10003`), 그리고 `PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST`(`10100`)와 `PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT`(`64`)입니다. 숫자 대신 이름을 사용하세요. 아이템 컨테이너 `10004`(아래 참조)는 아직 `PluginAbi.h`에 이름이 없으므로 숫자를 사용하세요.
 
 ### 길드 보관함 — 예약 id `10002`
 
@@ -744,6 +744,36 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **모드.** `item.Address`는 모든 `ReadItem*` 호출과 `ReadItemMods`에서 사용할 수 있습니다. 상인의 일반 판매 물품에는 모드가 있지만, 도박 상인의 판매 물품에는 모드가 없으므로(게임은 구매 전에는 모드를 알지 못합니다) 그곳에서 `ReadItemMods`는 빈 목록을 반환합니다. 아이템의 모드는 매 프레임 읽지 말고 한 번 읽어 `item.Address`와 함께 `item.Path`, `SlotX`, `SlotY`를 키로 보관하세요. 게임은 판매 물품이 갱신된 뒤 아이템 주소를 재사용하므로, `10003`이 사라지거나 지역이 바뀌면 보관한 모드를 버리세요.
 - 상점의 통화는 플레이어의 것이 아니므로 스냅샷의 통화 합계에 포함되지 않습니다.
 - 이는 데이터 수준의 계약입니다(ABI 변경 없음, SDK는 v6 유지). 이전 호스트는 이 id를 게시하지 않으며, 그 호스트의 `GetName(10003)`은 `"Inventory_10003"`을 반환하므로 플러그인은 자신이 어떤 호스트에서 실행 중인지 알 수 있습니다.
+
+### 아이템 컨테이너 — 예약 id `10004` (desktop 415+)
+
+열려 있는 상자의 아이템 창(게임의 `GenericItemContainer`; 예를 들어 **"Take 1 item"**이라고 표시되는 보상 상자 **"War Spoils"**)은 예약 id `10004`로 합성된 별도의 인벤토리로 게시되며, `GetName()`은 `"ItemContainer"`를 반환합니다. 상자의 아이템은 게임의 플레이어 인벤토리 목록에 없으므로, 이것이 아이템에 호버하지 않고 그 아이템들을 읽는 방법입니다: 모든 아이템에 `Address`와 화면상의 사각형이 함께 제공됩니다.
+
+```cpp
+constexpr int kItemContainerInventoryId = 10004;   // 아직 PSDK_INVENTORY_ID_* 이름이 없음
+
+// 그리는 동안에는 매 프레임이 아니라 수백 ms마다 요청하세요. 어차피 실행하는 전체 Scan(-1)도 이를 읽습니다.
+if (now - lastChestScan >= std::chrono::milliseconds(250)) {
+    ctx()->Inventory.Scan(kItemContainerInventoryId);   // 비동기: 읽은 결과는 한두 프레임 뒤에 도착합니다
+    lastChestScan = now;
+}
+PluginSDK::InventorySnapshot chest = ctx()->Inventory.ReadSnapshot(kItemContainerInventoryId);
+if (chest.Ready && chest.Value.Grid.Valid) {
+    for (const auto& item : chest.Value.Items) {
+        if (!item.ScreenValid) continue;
+        // item.ScreenX / ScreenY / ScreenW / ScreenH: 화면상의 아이템 사각형
+    }
+}
+```
+
+계약 세부 사항:
+
+- **id로만 읽힙니다.** `Get(10004)`, `GetItems(10004)`, `ReadSnapshot(10004)`은 이 id에 응답하지만, `GetAll()`은 이를 절대 나열하지 않습니다(`GetAll()`을 순회하는 플러그인은 플레이어 인벤토리가 아닌 그리드를 모두 열린 보관함으로 간주하는데, 상자 창에서 Ctrl+클릭하면 그 아이템을 가져가게 됩니다). 호스트는 플러그인이 `Scan(10004)`을 호출할 때 창을 읽고, NPC 상점과 달리 창이 열려 있는 동안에는 모든 전체 스캔 때에도 읽습니다. 그 스캔을 누가 요청했는지(호스트 자신이든 어떤 플러그인이든)는 상관없습니다. `10004`가 게시되어 있는 동안에는 다른 인벤토리의 스캔도 이를 다시 읽습니다. 직접 전체 스캔을 실행하지 않는다면, 그리는 동안 `Scan(10004)`을 계속 호출하세요(250–1000 ms마다).
+- **창 닫기.** 읽기 결과를 바꾸는 것은 스캔뿐입니다. 창이 닫힌 뒤에는 `Scan(10004)` 또는 전체 `Scan(-1)`이 `10004`를 제거합니다. 다른 인벤토리의 스캔은 마지막 읽기 결과를 `Get` / `GetItems`용으로 `Grid.Valid == false`, 모든 `ScreenValid == false`, 인벤토리 자체의 `Address`가 0인 상태로 유지하며, 이때 `ReadSnapshot(10004)`은 `Ready`가 아닙니다. 어떤 스캔이든 실행되기 전까지는 마지막 읽기 결과가 정확히 그대로, 여전히 `Grid.Valid`인 상태로 남습니다.
+- **모든 아이템에 사각형이 있습니다.** 상자의 그리드는 균일하므로(War Spoils는 12x12), `Grid.Valid`가 `true`인 읽기 결과에서는 모든 아이템의 `ScreenValid`가 `true`입니다.
+- **모드.** `item.Address`는 모든 `ReadItem*` 호출과 `ReadItemMods`에서 사용할 수 있습니다. 게임은 아이템 주소를 재사용하므로, `10004`가 사라지거나 지역이 바뀌면 `item.Address`를 키로 보관한 것을 버리세요.
+- 상자의 통화는 플레이어의 것이 아니므로 스냅샷의 통화 합계에 포함되지 않습니다.
+- 이는 데이터 수준의 계약입니다(ABI 변경 없음, SDK는 v6 유지). 이전 호스트는 이 id를 게시하지 않으며, 그 호스트의 `GetName(10004)`은 `"Inventory_10004"`를 반환하므로 플러그인은 자신이 어떤 호스트에서 실행 중인지 알 수 있습니다.
 
 ### 상인 탭 — 예약 id `10100+` (desktop 395+)
 
