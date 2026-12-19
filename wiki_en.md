@@ -598,6 +598,12 @@ Put alternatives in the same group. Every enabled group must be satisfied.
 
 For example, put Life in one group and several acceptable resistances in another. The item must have Life and at least one of those resistances.
 
+**Link selected** joins the ticked modifiers of a group into one condition: a single modifier on the item must have all of their stats. Use it only for hybrid modifiers. If a link can never match, a warning under it says why.
+
+To require two separate modifiers, put them in different groups. To accept either two modifiers together or a third one alone, put the first and the third in group 1, and the second and the third in group 2.
+
+Open the **History** tab of AutoCraft to see your finished crafts, the currency they used and the average amount spent per find.
+
 Save repeated setups as templates.
 
 <a name="smoother"></a>

@@ -598,6 +598,12 @@ Ordne Alternativen derselben Gruppe zu. Jede aktivierte Gruppe muss erfüllt sei
 
 Lege beispielsweise Leben in eine Gruppe und mehrere akzeptable Widerstände in eine zweite. Der Gegenstand muss Leben und mindestens einen dieser Widerstände besitzen.
 
+**Auswahl verknüpfen** fasst die markierten Modifikatoren einer Gruppe zu einer Bedingung zusammen: Ein einzelner Modifikator auf dem Gegenstand muss alle ihre Werte besitzen. Nutze es nur für Hybrid-Modifikatoren. Wenn eine Verknüpfung nie zutreffen kann, erklärt eine Warnung darunter den Grund.
+
+Wenn zwei getrennte Modifikatoren nötig sind, lege sie in verschiedene Gruppen. Soll entweder ein Paar zusammen oder ein dritter allein genügen, lege den ersten und den dritten in Gruppe 1 und den zweiten und den dritten in Gruppe 2.
+
+Auf dem Tab **Verlauf** von AutoCraft siehst du deine abgeschlossenen Crafts, die verbrauchte Währung und den durchschnittlichen Verbrauch pro Fund.
+
 Speichere wiederkehrende Einstellungen als Vorlagen.
 
 <a name="smoother"></a>

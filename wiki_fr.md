@@ -598,6 +598,12 @@ Placez les alternatives dans le même groupe. Chaque groupe activé doit être s
 
 Par exemple, placez la vie dans un groupe et plusieurs résistances acceptables dans un autre. L’objet doit avoir de la vie et au moins une de ces résistances.
 
+**Lier la sélection** réunit les modificateurs cochés d’un groupe en une seule condition : un seul modificateur de l’objet doit avoir toutes leurs stats. Utilisez-le uniquement pour les modificateurs hybrides. Si un lien ne peut jamais correspondre, un avertissement placé dessous en donne la raison.
+
+Pour exiger deux modificateurs distincts, placez-les dans des groupes différents. Pour accepter soit deux modificateurs ensemble, soit un troisième seul, placez le premier et le troisième dans le groupe 1, et le deuxième et le troisième dans le groupe 2.
+
+Ouvrez l’onglet **Historique** d’AutoCraft pour voir vos crafts terminés, les devises utilisées et la dépense moyenne par trouvaille.
+
 Enregistrez vos configurations récurrentes en modèles.
 
 <a name="smoother"></a>

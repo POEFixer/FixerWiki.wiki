@@ -598,6 +598,12 @@ Coloque alternativas no mesmo grupo. Todos os grupos ativados precisam ser atend
 
 Por exemplo, coloque Vida em um grupo e várias resistências aceitáveis em outro. O item precisa ter Vida e pelo menos uma dessas resistências.
 
+**Vincular selecionados** une os modificadores marcados de um grupo em uma única condição: um único modificador do item precisa ter todos os stats deles. Use apenas para modificadores híbridos. Se um vínculo nunca puder corresponder, um aviso abaixo dele explica o motivo.
+
+Para exigir dois modificadores separados, coloque-os em grupos diferentes. Para aceitar dois modificadores juntos ou um terceiro sozinho, coloque o primeiro e o terceiro no grupo 1, e o segundo e o terceiro no grupo 2.
+
+Abra a aba **Histórico** do AutoCraft para ver seus crafts concluídos, a moeda que eles usaram e o gasto médio por achado.
+
 Salve configurações repetidas como modelos.
 
 <a name="smoother"></a>

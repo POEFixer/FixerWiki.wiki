@@ -598,6 +598,12 @@ Pon las alternativas en el mismo grupo. Todos los grupos activados deben cumplir
 
 Por ejemplo, pon Vida en un grupo y varias resistencias aceptables en otro. El objeto debe tener Vida y al menos una de esas resistencias.
 
+**Vincular selección** une los modificadores marcados de un grupo en una sola condición: un único modificador del objeto debe tener todos sus stats. Úsalo solo para modificadores híbridos. Si un vínculo no puede coincidir nunca, una advertencia debajo explica el motivo.
+
+Para exigir dos modificadores independientes, ponlos en grupos distintos. Para aceptar o bien dos modificadores juntos o bien un tercero solo, pon el primero y el tercero en el grupo 1, y el segundo y el tercero en el grupo 2.
+
+Abre la pestaña **Historial** de AutoCraft para ver tus crafteos terminados, la moneda que usaron y el gasto medio por hallazgo.
+
 Guarda como plantillas las configuraciones que repitas.
 
 <a name="smoother"></a>
