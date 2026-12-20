@@ -584,27 +584,31 @@ Puedes cambiar las teclas en los ajustes. Ctrl+Alt también tiene funciones en l
 
 ### AutoCraft: detenerse cuando el objeto cumpla los requisitos
 
-1. Activa **AutoCraft** y abre el inventario.
+1. Abre **AutoCraft**, activa **Activar AutoCraft** y abre el inventario.
 2. Pasa el cursor sobre el objeto y pulsa **Ctrl+Alt**.
-3. Elige la moneda de fabricación y limita su consumo.
-4. Añade los modificadores deseados, con sus valores mínimos o niveles.
-5. Revisa los objetivos y pulsa **Iniciar Crafteo**. Pulsa **Esc** para detenerlo.
+3. Elige el objeto monetario para el crafteo y fija un **Límite** para su consumo. Una plantilla que todavía no tiene objeto monetario, como una nueva, toma el Orbe del caos si tienes alguno en el inventario.
+4. En **Modificadores buscados**, escribe parte del texto de un modificador y añade los que necesites. Para cada uno eliges un grado («T1+» significa este grado o uno mejor para este tipo de objeto) o introduces valores.
+5. Ordena las condiciones, revísalas en **El crafteo termina cuando el objeto tiene** y pulsa **Iniciar crafteo**. Pulsa **Esc** o **Ctrl+Alt** para detenerlo.
 
-![Ventana de AutoCraft en el juego con la moneda de fabricación, su límite y los modificadores deseados](https://i.imgur.com/yrUOjc8.png)
+La búsqueda de modificadores también acepta el texto de los modificadores y los nombres de afijos en el idioma de tu juego; la lista muestra entonces los modificadores en ese idioma, con el texto en inglés en la información emergente. Los modificadores híbridos, que dan varios stats a la vez, están en la misma lista.
 
-La búsqueda de modificadores también acepta el texto de los modificadores y los nombres de afijos en el idioma de tu juego; la lista muestra entonces los modificadores en ese idioma, con el texto en inglés en la información emergente.
+Cómo se combinan los modificadores que añades:
 
-Pon las alternativas en el mismo grupo. Todos los grupos activados deben cumplirse.
+- **O**: las entradas separadas son alternativas. Cualquiera de ellas termina el crafteo.
+- **Y**: arrastra un modificador sobre otro para unirlos en un conjunto. El objeto debe tener todos los modificadores del conjunto. Un conjunto puede tener más de dos.
+- **Y UNO DE**: un modificador que debe aparecer junto con cualquier modificador de un conjunto. Arrástralo a la franja discontinua bajo el conjunto. Puede emparejarse con varios conjuntos.
 
-Por ejemplo, pon Vida en un grupo y varias resistencias aceptables en otro. El objeto debe tener Vida y al menos una de esas resistencias.
+Haz clic en una etiqueta para cambiarla; **Deshacer** revierte tu último cambio. El botón del lápiz cambia el grado o los valores de un modificador.
 
-**Vincular selección** une los modificadores marcados de un grupo en una sola condición: un único modificador del objeto debe tener todos sus stats. Úsalo solo para modificadores híbridos. Si un vínculo no puede coincidir nunca, una advertencia debajo explica el motivo.
+Por ejemplo, une Vida y Resistencia al fuego en un conjunto y luego empareja Espíritu con ese conjunto. El crafteo termina con Vida y Resistencia al fuego, con Espíritu y Vida, o con Espíritu y Resistencia al fuego.
 
-Para exigir dos modificadores independientes, ponlos en grupos distintos. Para aceptar o bien dos modificadores juntos o bien un tercero solo, pon el primero y el tercero en el grupo 1, y el segundo y el tercero en el grupo 2.
+**El crafteo termina cuando el objeto tiene** muestra cada variante que termina el crafteo. Cuando una variante nunca puede darse en este objeto con el objeto monetario elegido, la lista explica por qué: por ejemplo, un Orbe del caos sustituye un modificador por otro, así que un objeto con un modificador nunca tendrá dos. Si ninguna variante es posible, **Iniciar crafteo** queda desactivado.
 
-Abre la pestaña **Historial** de AutoCraft para ver tus crafteos terminados, la moneda que usaron y el gasto medio por hallazgo.
+Las plantillas creadas en versiones anteriores se convierten. Una plantilla que no se puede convertir con exactitud se abre con sus modificadores desactivados y un aviso: revísalos y activa lo que necesites.
 
-Guarda como plantillas las configuraciones que repitas.
+Abre la pestaña **Historial** de AutoCraft para ver tus crafteos terminados, los objetos monetarios que usaron y el gasto medio por hallazgo.
+
+Guarda como plantillas las configuraciones que repitas; la pestaña **Plantillas** las exporta e importa.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>

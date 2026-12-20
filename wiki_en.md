@@ -584,27 +584,31 @@ Keys can change in settings. Ctrl+Alt also has actions on Atlas screens, so use 
 
 ### AutoCraft: stop when the item matches
 
-1. Enable **AutoCraft** and open your inventory.
+1. Open **AutoCraft**, turn on **Enable AutoCraft** and open your inventory.
 2. Hover the item and press **Ctrl+Alt**.
-3. Choose the crafting currency and set a limit on its use.
-4. Add the modifiers you want, including their minimum values or tiers.
-5. Check the targets, then press **Start Crafting**. Press **Esc** to stop.
+3. Choose the crafting currency and set a **Limit** on its use. A template with no currency yet, such as a new one, takes the Chaos Orb when you have one in your inventory.
+4. Under **Modifiers you want**, type part of a modifier's text and add the modifiers you need. Each one asks for a tier ("T1+" means this tier or a better one for this type of item) or for values you enter.
+5. Arrange the conditions, read **The craft ends when the item has**, then press **Start Crafting**. Press **Esc** or **Ctrl+Alt** to stop.
 
-![AutoCraft window in game with the crafting currency, its limit and target modifiers](https://i.imgur.com/yrUOjc8.png)
+The modifier search also accepts modifier text and affix names in your game's language; the list then shows the modifiers in that language, with the English text in the tooltip. Hybrid modifiers, which give several stats at once, are in the same list.
 
-The modifier search also accepts modifier text and affix names in your game's language; the list then shows the modifiers in that language, with the English text in the tooltip.
+How the modifiers you add work together:
 
-Put alternatives in the same group. Every enabled group must be satisfied.
+- **OR**: entries that stand apart are alternatives. Any one of them ends the craft.
+- **AND**: drag one modifier onto another to bind them into a set. The item must have every modifier of the set. A set can hold more than two.
+- **AND ANY OF**: a modifier that must come together with any one modifier of a set. Drag it onto the dashed strip under the set. It can be paired with several sets.
 
-For example, put Life in one group and several acceptable resistances in another. The item must have Life and at least one of those resistances.
+Click a tag to change it; **Undo** takes back your last change. The pencil button changes a modifier's tier or values.
 
-**Link selected** joins the ticked modifiers of a group into one condition: a single modifier on the item must have all of their stats. Use it only for hybrid modifiers. If a link can never match, a warning under it says why.
+For example, bind Life and Fire Resistance into a set, then pair Spirit with that set. The craft ends on Life with Fire Resistance, on Spirit with Life, or on Spirit with Fire Resistance.
 
-To require two separate modifiers, put them in different groups. To accept either two modifiers together or a third one alone, put the first and the third in group 1, and the second and the third in group 2.
+**The craft ends when the item has** lists every variant that ends the craft. When a variant can never happen on this item with this currency, the list says why: for example, a Chaos Orb replaces one modifier with another, so an item with one modifier never gets two. When no variant is possible, **Start Crafting** is disabled.
+
+Templates made in earlier versions are converted. One that cannot be converted exactly opens with its modifiers switched off and a notice: check them and switch on what you need.
 
 Open the **History** tab of AutoCraft to see your finished crafts, the currency they used and the average amount spent per find.
 
-Save repeated setups as templates.
+Save repeated setups as templates; the **Templates** tab exports and imports them.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>

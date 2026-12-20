@@ -584,27 +584,31 @@ As teclas podem ser alteradas nas configurações. Ctrl+Alt também realiza aç�
 
 ### AutoCraft: pare quando o item atender aos critérios
 
-1. Ative **AutoCraft** e abra o inventário.
+1. Abra **AutoCraft**, ative **Ativar AutoCraft** e abra o inventário.
 2. Passe o cursor sobre o item e pressione **Ctrl+Alt**.
-3. Escolha a moeda de criação e limite seu uso.
-4. Adicione os modificadores desejados, incluindo valores mínimos ou níveis.
-5. Confira os critérios e pressione **Iniciar Craft**. Pressione **Esc** para parar.
+3. Escolha a moeda do craft e defina um **Limite** para o uso dela. Um modelo que ainda não tem moeda, como um modelo novo, pega o Orbe do Caos se você tiver um no inventário.
+4. Em **Modificadores desejados**, digite parte do texto de um modificador e adicione os de que você precisa. Para cada um, escolha uma categoria ("T1+" significa esta categoria ou uma melhor para este tipo de item) ou digite valores.
+5. Organize as condições, confira-as em **O craft termina quando o item tem** e pressione **Iniciar Craft**. Pressione **Esc** ou **Ctrl+Alt** para parar.
 
-![Janela do AutoCraft no jogo com a moeda de criação, seu limite e os modificadores desejados](https://i.imgur.com/yrUOjc8.png)
+A busca de modificadores também aceita o texto dos modificadores e os nomes de afixos no idioma do seu jogo; nesse caso, a lista mostra os modificadores nesse idioma, com o texto em inglês na dica. Modificadores híbridos, que dão vários stats de uma vez, ficam na mesma lista.
 
-A busca de modificadores também aceita o texto dos modificadores e os nomes de afixos no idioma do seu jogo; a lista então mostra os modificadores nesse idioma, com o texto em inglês na dica.
+Como os modificadores adicionados se combinam:
 
-Coloque alternativas no mesmo grupo. Todos os grupos ativados precisam ser atendidos.
+- **OU**: entradas separadas são alternativas. Qualquer uma delas termina o craft.
+- **E**: arraste um modificador sobre outro para uni-los em um conjunto. O item precisa ter todos os modificadores do conjunto. Um conjunto pode ter mais de dois.
+- **E UM DE**: um modificador que precisa vir junto com qualquer modificador de um conjunto. Arraste-o para a faixa tracejada abaixo do conjunto. Ele pode ser pareado com vários conjuntos.
 
-Por exemplo, coloque Vida em um grupo e várias resistências aceitáveis em outro. O item precisa ter Vida e pelo menos uma dessas resistências.
+Clique em uma etiqueta para mudá-la; **Desfazer** desfaz sua última alteração. O botão de lápis muda a categoria ou os valores de um modificador.
 
-**Vincular selecionados** une os modificadores marcados de um grupo em uma única condição: um único modificador do item precisa ter todos os stats deles. Use apenas para modificadores híbridos. Se um vínculo nunca puder corresponder, um aviso abaixo dele explica o motivo.
+Por exemplo, una Vida e Resistência a Fogo em um conjunto e depois pareie Espírito com esse conjunto. O craft termina com Vida e Resistência a Fogo, com Espírito e Vida, ou com Espírito e Resistência a Fogo.
 
-Para exigir dois modificadores separados, coloque-os em grupos diferentes. Para aceitar dois modificadores juntos ou um terceiro sozinho, coloque o primeiro e o terceiro no grupo 1, e o segundo e o terceiro no grupo 2.
+**O craft termina quando o item tem** lista cada variante que termina o craft. Quando uma variante nunca pode acontecer neste item com esta moeda, a lista diz por quê: por exemplo, um Orbe do Caos troca um modificador por outro, então um item com um modificador nunca terá dois. Quando nenhuma variante é possível, **Iniciar Craft** fica desativado.
+
+Modelos criados em versões anteriores são convertidos. Um modelo que não pode ser convertido com exatidão abre com os modificadores desligados e um aviso: confira-os e ligue o que precisar.
 
 Abra a aba **Histórico** do AutoCraft para ver seus crafts concluídos, a moeda que eles usaram e o gasto médio por achado.
 
-Salve configurações repetidas como modelos.
+Salve como modelos as configurações que você repete; a aba **Modelos** exporta e importa esses modelos.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>

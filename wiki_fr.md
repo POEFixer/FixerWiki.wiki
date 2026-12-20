@@ -584,27 +584,31 @@ Les touches peuvent être modifiées dans les réglages. Ctrl+Alt sert aussi sur
 
 ### AutoCraft : arrêter quand l’objet correspond
 
-1. Activez **AutoCraft** et ouvrez votre inventaire.
+1. Ouvrez **AutoCraft**, activez **Activer AutoCraft** et ouvrez votre inventaire.
 2. Survolez l’objet et appuyez sur **Ctrl+Alt**.
-3. Choisissez la monnaie de fabrication et fixez une limite de consommation.
-4. Ajoutez les modificateurs souhaités, avec leurs valeurs minimales ou leurs paliers.
-5. Vérifiez les cibles, puis cliquez sur **Lancer la fabrication**. Appuyez sur **Esc** pour arrêter.
+3. Choisissez l’objet monétaire du craft et fixez une **Limite** à sa consommation. Un modèle qui n’a pas encore d’objet monétaire, un nouveau modèle par exemple, prend l’Orbe du chaos si vous en avez dans votre inventaire.
+4. Dans **Modificateurs voulus**, tapez une partie du texte d’un modificateur et ajoutez ceux dont vous avez besoin. Pour chacun, choisissez un palier (« T1+ » signifie ce palier ou un meilleur pour ce type d’objet) ou saisissez des valeurs.
+5. Disposez les conditions, vérifiez-les dans **Le craft se termine quand l'objet a**, puis cliquez sur **Lancer le craft**. Appuyez sur **Esc** ou **Ctrl+Alt** pour arrêter.
 
-![Fenêtre AutoCraft en jeu avec la monnaie de fabrication, sa limite et les modificateurs cibles](https://i.imgur.com/yrUOjc8.png)
+La recherche de modificateurs accepte aussi le texte des modificateurs et les noms d’affixes dans la langue de votre jeu ; la liste affiche alors les modificateurs dans cette langue, avec le texte anglais dans l’infobulle. Les modificateurs hybrides, qui donnent plusieurs stats à la fois, figurent dans la même liste.
 
-La recherche de modificateurs accepte aussi le texte des modificateurs et les noms d’affixes dans la langue de votre jeu ; la liste affiche alors les modificateurs dans cette langue, avec le texte anglais dans l’infobulle.
+Comment les modificateurs ajoutés se combinent :
 
-Placez les alternatives dans le même groupe. Chaque groupe activé doit être satisfait.
+- **OU** : les entrées séparées sont des alternatives. N’importe laquelle d’entre elles termine le craft.
+- **ET** : glissez un modificateur sur un autre pour les lier en un ensemble. L’objet doit avoir tous les modificateurs de l’ensemble. Un ensemble peut en contenir plus de deux.
+- **ET L'UN DE** : un modificateur qui doit être présent avec n’importe quel modificateur d’un ensemble. Glissez-le sur la bande en pointillés sous l’ensemble. Il peut être associé à plusieurs ensembles.
 
-Par exemple, placez la vie dans un groupe et plusieurs résistances acceptables dans un autre. L’objet doit avoir de la vie et au moins une de ces résistances.
+Cliquez sur une étiquette pour la changer ; **Annuler** revient sur votre dernière modification. Le bouton crayon change le palier ou les valeurs d’un modificateur.
 
-**Lier la sélection** réunit les modificateurs cochés d’un groupe en une seule condition : un seul modificateur de l’objet doit avoir toutes leurs stats. Utilisez-le uniquement pour les modificateurs hybrides. Si un lien ne peut jamais correspondre, un avertissement placé dessous en donne la raison.
+Par exemple, liez Vie et Résistance au feu en un ensemble, puis associez Esprit à cet ensemble. Le craft se termine sur Vie avec Résistance au feu, sur Esprit avec Vie ou sur Esprit avec Résistance au feu.
 
-Pour exiger deux modificateurs distincts, placez-les dans des groupes différents. Pour accepter soit deux modificateurs ensemble, soit un troisième seul, placez le premier et le troisième dans le groupe 1, et le deuxième et le troisième dans le groupe 2.
+**Le craft se termine quand l'objet a** liste chaque variante qui termine le craft. Quand une variante est impossible sur cet objet avec l’objet monétaire choisi, la liste en donne la raison : par exemple, un Orbe du chaos remplace un modificateur par un autre, donc un objet à un seul modificateur n’en aura jamais deux. Quand aucune variante n’est possible, **Lancer le craft** est désactivé.
 
-Ouvrez l’onglet **Historique** d’AutoCraft pour voir vos crafts terminés, les devises utilisées et la dépense moyenne par trouvaille.
+Les modèles créés dans des versions précédentes sont convertis. Un modèle qui ne peut pas être converti exactement s’ouvre avec ses modificateurs désactivés et un avertissement : vérifiez-les et activez ce qu’il vous faut.
 
-Enregistrez vos configurations récurrentes en modèles.
+Ouvrez l’onglet **Historique** d’AutoCraft pour voir vos crafts terminés, les objets monétaires utilisés et la dépense moyenne par trouvaille.
+
+Enregistrez en modèles les réglages que vous réutilisez ; l’onglet **Modèles** les exporte et les importe.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>

@@ -584,27 +584,31 @@ Tasten können in den Einstellungen geändert werden. Ctrl+Alt hat auch auf Atla
 
 ### AutoCraft: stoppen, wenn der Gegenstand passt
 
-1. Aktiviere **AutoCraft** und öffne dein Inventar.
-2. Fahre über den Gegenstand und drücke **Ctrl+Alt**.
-3. Wähle die Herstellungswährung und begrenze ihren Verbrauch.
-4. Füge die gewünschten Modifikatoren mit Mindestwerten oder Stufen hinzu.
-5. Prüfe die Ziele und klicke auf **Crafting starten**. Mit **Esc** stoppst du.
+1. Öffne **AutoCraft**, schalte **AutoCraft aktivieren** ein und öffne dein Inventar.
+2. Fahre mit der Maus über den Gegenstand und drücke **Ctrl+Alt**.
+3. Wähle die Währung für den Craft und setze ein **Limit** für ihren Verbrauch. Eine Vorlage, die noch keine Währung hat, etwa eine neue, nimmt die Chaossphäre, wenn du eine im Inventar hast.
+4. Gib unter **Gewünschte Modifikatoren** einen Teil des Modifikatortexts ein und füge die Modifikatoren hinzu, die du brauchst. Für jeden legst du ein Level fest („T1+“ heißt: dieses Level oder ein besseres für diesen Gegenstandstyp) oder gibst Werte ein.
+5. Ordne die Bedingungen an, prüfe sie unter **Der Craft endet, sobald der Gegenstand Folgendes hat** und klicke dann auf **Craft starten**. Mit **Esc** oder **Ctrl+Alt** stoppst du.
 
-![AutoCraft-Fenster im Spiel mit der Herstellungswährung, ihrem Limit und den Zielmodifikatoren](https://i.imgur.com/yrUOjc8.png)
+Die Modifikatorsuche versteht auch Modifikatortexte und Affixnamen in der Sprache deines Spiels; die Liste zeigt die Modifikatoren dann in dieser Sprache und den englischen Text im Tooltip. Hybrid-Modifikatoren, die mehrere Werte auf einmal geben, stehen in derselben Liste.
 
-Die Modifikatorsuche akzeptiert auch Modifikatortexte und Affixnamen in der Sprache deines Spiels; die Liste zeigt die Modifikatoren dann in dieser Sprache, mit dem englischen Text im Tooltip.
+So wirken die hinzugefügten Modifikatoren zusammen:
 
-Ordne Alternativen derselben Gruppe zu. Jede aktivierte Gruppe muss erfüllt sein.
+- **ODER**: Einträge, die einzeln stehen, sind Alternativen. Jeder davon beendet den Craft.
+- **UND**: Ziehe einen Modifikator auf einen anderen, um sie zu einem Bündel zu verbinden. Der Gegenstand muss jeden Modifikator des Bündels haben. Ein Bündel kann mehr als zwei enthalten.
+- **UND EINER VON**: ein Modifikator, der zusammen mit einem beliebigen Modifikator eines Bündels vorkommen muss. Ziehe ihn auf den gestrichelten Streifen unter dem Bündel. Er lässt sich mit mehreren Bündeln koppeln.
 
-Lege beispielsweise Leben in eine Gruppe und mehrere akzeptable Widerstände in eine zweite. Der Gegenstand muss Leben und mindestens einen dieser Widerstände besitzen.
+Klicke auf ein Tag, um es zu ändern; **Rückgängig** nimmt deine letzte Änderung zurück. Die Stift-Schaltfläche ändert das Level oder die Werte eines Modifikators.
 
-**Auswahl verknüpfen** fasst die markierten Modifikatoren einer Gruppe zu einer Bedingung zusammen: Ein einzelner Modifikator auf dem Gegenstand muss alle ihre Werte besitzen. Nutze es nur für Hybrid-Modifikatoren. Wenn eine Verknüpfung nie zutreffen kann, erklärt eine Warnung darunter den Grund.
+Verbinde zum Beispiel Leben und Feuerwiderstand zu einem Bündel und kopple dann Geist an dieses Bündel. Der Craft endet bei Leben mit Feuerwiderstand, bei Geist mit Leben oder bei Geist mit Feuerwiderstand.
 
-Wenn zwei getrennte Modifikatoren nötig sind, lege sie in verschiedene Gruppen. Soll entweder ein Paar zusammen oder ein dritter allein genügen, lege den ersten und den dritten in Gruppe 1 und den zweiten und den dritten in Gruppe 2.
+**Der Craft endet, sobald der Gegenstand Folgendes hat** listet jede Variante auf, die den Craft beendet. Kann eine Variante auf diesem Gegenstand mit dieser Währung nie eintreten, nennt die Liste den Grund: Eine Chaossphäre ersetzt zum Beispiel einen Modifikator durch einen anderen, deshalb bekommt ein Gegenstand mit einem Modifikator nie zwei. Ist keine Variante möglich, lässt sich **Craft starten** nicht anklicken.
+
+Vorlagen aus früheren Versionen werden umgewandelt. Eine Vorlage, die sich nicht genau umwandeln lässt, öffnet sich mit ausgeschalteten Modifikatoren und einem Hinweis: Prüfe sie und schalte ein, was du brauchst.
 
 Auf dem Tab **Verlauf** von AutoCraft siehst du deine abgeschlossenen Crafts, die verbrauchte Währung und den durchschnittlichen Verbrauch pro Fund.
 
-Speichere wiederkehrende Einstellungen als Vorlagen.
+Speichere Einstellungen, die du oft brauchst, als Vorlagen; auf dem Tab **Vorlagen** exportierst und importierst du sie.
 
 <a name="smoother"></a>
 <a name="8-smoother"></a>
