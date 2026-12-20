@@ -140,7 +140,7 @@ if (ctx()->ImGuiContext)
 
 Seul `GetName` est obligatoire ; le reste a des valeurs par défaut sûres.
 
-Avant `CreatePlugin`, l'hôte lit le bloc d'informations du plugin (§26) et refuse une DLL qui n'en a pas, ou qui a été compilée pour une autre version du SDK ou d'ImGui. L'hôte appelle également `GetSDKVersion()` (défini sur la base, NE PAS redéfinir) immédiatement après `CreatePlugin` pour vérifier que le plugin et l'hôte s'accordent. Inadéquation → plugin refusé.
+Avant `CreatePlugin`, l'hôte lit le bloc d'informations du plugin (§26) et refuse une DLL qui n'en a pas, ou qui a été compilée pour une autre version du SDK ou d'ImGui. Juste après `CreatePlugin`, l'hôte lit ce que renvoie `GetName()` comme des données non fiables : tout ce qui n'est pas un texte lisible d'au plus 256 octets sans caractère de contrôle fait refuser le plugin (§26).
 
 ---
 
@@ -2070,7 +2070,7 @@ Les textes propres à votre plugin passent par `PluginSDK::I18n::Tr` / `TrF` / `
 constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-Au chargement, l'hôte appelle `plugin->GetSDKVersion()` et compare à sa propre `PLUGIN_SDK_VERSION`. Inadéquation → l'hôte journalise un avertissement et refuse de charger le plugin.
+Avant `CreatePlugin`, l'hôte compare le `sdk_version` de votre bloc d'informations (`PluginSDK_GetInfo`, §26) à sa propre `PLUGIN_SDK_VERSION` ; en cas d'écart, le plugin est refusé. `GetSDKVersion()` est une aide de la classe de base que l'hôte n'appelle pas.
 
 La version du SDK n'est pas la version de votre plugin. La version `X.Y.Z` propre au plugin se trouve dans `POEFIXER_PLUGIN_INFO` et pilote les mises à jour (§26, §28) ; `PluginSDK_GetInfo` indique aussi les versions du SDK et d'ImGui avec lesquelles la DLL a été compilée, et l'hôte vérifie les deux avant `CreatePlugin`.
 
@@ -2146,6 +2146,12 @@ La macro vérifie l'id, le format de version et la longueur de la description à
 - la version ou l'id enfreint les règles ci-dessus.
 
 Un plugin refusé reste dans la liste avec la raison, et son onglet comme le Gestionnaire de plugins proposent la mise à jour. La vérification d'ImGui existe parce qu'un plugin compile sa propre copie de Dear ImGui (§3) mais dessine dans le contexte ImGui de l'hôte. Les structures du contexte changent d'une version d'ImGui à l'autre : un plugin compilé avec une autre version corromprait l'état de l'interface de l'hôte ou ferait planter l'overlay.
+
+**Après `CreatePlugin`**, l'hôte refuse un plugin dont les réponses ne peuvent pas venir de ce SDK : `CreatePlugin` ne renvoie aucun objet utilisable, `PluginSDK_AttachHost` ou `GetName()` plante, ou `GetName()` renvoie autre chose qu'un texte lisible d'au plus 256 octets sans caractère de contrôle (un pointeur nul est accepté : le nom du dossier est alors utilisé). C'est ce que fait une DLL compilée avec un compilateur dont l'ABI C++ diffère de celle de Visual C++ (MinGW / GCC, clang en mode GNU) ou avec un `PluginSDK.h` modifié. L'hôte n'appelle plus ce plugin et garde sa DLL chargée jusqu'à la fin du programme : une mise à jour de celui-ci prend donc effet au démarrage suivant. Compilez avec Visual C++ (v143, x64) et les en-têtes du SDK non modifiés.
+
+**Un plugin qui arrête le programme pendant son chargement** (un plantage qu'aucun gestionnaire d'exceptions n'intercepte, comme un tas corrompu, ou une sortie du programme depuis le code du plugin pendant `DllMain`, `CreatePlugin` ou l'`OnEnable` d'un démarrage) est ignoré au démarrage suivant. L'utilisateur en voit la raison dans son onglet et peut le charger à nouveau ; une nouvelle version de la DLL est de nouveau chargée d'elle-même.
+
+**Un plugin qui fait planter ou figer le programme en cours d'exécution** est nommé et mémorisé (POEFixer 415+). Lorsque la première frame d'un plantage après le code de Windows et du runtime C++ se trouve dans votre DLL (sur n'importe quel thread, y compris les vôtres : par exemple une exception qui sort de l'un de vos callbacks ou threads), ou que le programme cesse de répondre dans votre callback de frame (`Events.Subscribe` avec `Frame`) ou votre `DrawUI`, le démarrage suivant l'impute à votre plugin. La première fois en 7 jours, l'utilisateur est prévenu une fois. La deuxième fois en 7 jours, le programme démarre sans votre plugin (le choix de l'utilisateur de l'utiliser est conservé) jusqu'à ce que l'utilisateur clique sur **Réactiver** dans son onglet ; ensuite, seul un nouveau plantage ou blocage l'arrête lors d'un démarrage ultérieur. Une nouvelle build de votre DLL (une mise à jour) remet le compte à zéro, et une semaine sans incident l'efface. Les plugins du catalogue du programme suivent la même règle. Attrapez donc toute exception dans vos propres threads et callbacks, n'en laissez jamais une sortir d'un thread ou d'un callback Windows, et gardez les callbacks de frame et `DrawUI` courts.
 
 ---
 

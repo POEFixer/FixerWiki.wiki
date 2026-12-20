@@ -483,25 +483,25 @@ En **Búsqueda**, escribe un nombre de mapa, un contenido como Breach o un modif
 - Elige **Ruta a través de mapas** para ver el camino por el atlas revelado. El número junto al destino indica cuántos mapas debes completar antes de que esté disponible.
 - **Límite de distancia** ignora las coincidencias en regiones lejanas.
 - Escribe un término entre comillas para encontrar solo ese nombre exacto, incluidas mayúsculas y minúsculas: `"Headhunter"` encuentra Headhunter como recompensa de una Guarida de jugador, pero no el modificador Headhunters. Sin comillas, coincide cualquier parte de un nombre, sin distinguir mayúsculas y minúsculas.
-- **Buscar también en propiedades del mapa** encuentra contenido y modificadores, por ejemplo con la consulta en inglés `All Verisium Remnants` o `Area contains +3 Verisium Remnants`. También encuentra una Guarida de jugador por su recompensa, por ejemplo `Divine Orb`; la recompensa aparece como etiqueta sobre la tarjeta de esa guarida.
-- Las casillas que hay debajo eligen qué se busca: **Recompensas de Guarida de jugador**, **Contenido y modificadores**, **Rumores de islas** y **Biomas**. Desactiva **Nombres de mapas** para encontrar mapas solo por sus propiedades.
+- **Buscar también en propiedades del mapa** encuentra contenido y modificadores, por ejemplo con la consulta en inglés `All Verisium Remnants` o `Area contains +3 Verisium Remnants`. También encuentra una Guarida de jugador por su recompensa, por ejemplo `Divine Orb`, en el idioma del juego o en inglés; la recompensa aparece como etiqueta sobre la tarjeta de esa guarida, y su descripción emergente indica la recompensa en inglés cuando el juego la escribe en otro idioma. También encuentra un Puesto de avanzada de reclutamiento por las tropas que ofrece, por ejemplo `Nigromante espinoso`, en el idioma del juego o en inglés. Las tropas aparecen como etiqueta sobre la tarjeta del puesto; mientras están listas para contratar, la etiqueta empieza por su número, por ejemplo `27x Gigantón aplacado`, y las tropas Veterano o Élite muestran su rango tras el nombre.
+- Las casillas que hay debajo eligen qué se busca: **Recompensas de Guarida de jugador**, **Tropas de los puestos de avanzada**, **Contenido y modificadores**, **Rumores de islas** y **Biomas**. Desactiva **Nombres de mapas** para encontrar mapas solo por sus propiedades.
 - Guarda las búsquedas frecuentes en **Búsquedas guardadas** y activa o desactiva cada una. Cada una se dibuja con su propio color y puede tener **Ajustes de visualización propios**. El orden es la prioridad: un mapa que encuentran varias búsquedas toma el color y los ajustes de líneas de la más alta, y el cuadro de búsqueda siempre va primero. Arrastra una búsqueda por el asa a la izquierda de su fila para moverla.
 
 ![Pestaña Búsqueda de la Superposición del Atlas](https://i.imgur.com/mArESoU.png)
 
-En **Visualización**, la **Vista previa** muestra tus tarjetas de mapa tal como se ven en el juego. Ajusta **Tamaño general**, los colores de las tarjetas, **Ocultar mapas completados** y **Ocultar mapas a los que aún no puedes entrar**. **Vista de niebla de guerra** muestra los mapas que siguen en la niebla dentro de la pantalla, con sus conexiones. **Líneas de disponibilidad** colorea cada conexión según si ya puedes entrar en el mapa.
+En **Visualización**, la **Vista previa** muestra tus tarjetas de mapa tal como se ven en el juego. Ajusta **Tamaño general**, los colores de las tarjetas, **Ocultar mapas completados** y **Ocultar mapas a los que aún no puedes entrar**. **Vista de niebla de guerra** muestra los mapas que siguen en la niebla dentro de la pantalla, con sus conexiones. **Líneas de disponibilidad** colorea cada conexión según si ya puedes entrar en el mapa. El juego marca un puesto de avanzada como completado en cuanto contratas sus tropas, así que **Ocultar mapas completados** también lo oculta.
 
 ![Pestaña Visualización de la Superposición del Atlas con la Vista previa de las tarjetas de mapa](https://i.imgur.com/0ZhoXMe.png)
 
-En **Iconos y biomas**, elige dónde aparecen los iconos de contenido y qué tipos de contenido se muestran; pasa el cursor sobre un icono del atlas para ver su descripción. Los bordes de bioma colorean cada tarjeta según el bioma de su mapa.
+En **Iconos y biomas**, elige dónde aparecen los iconos de contenido y qué tipos de contenido se muestran (la etiqueta **Tropas del Puesto de avanzada de reclutamiento** es uno de ellos); pasa el cursor sobre un icono del atlas para ver su descripción. Los bordes de bioma colorean cada tarjeta según el bioma de su mapa.
 
 ![Pestaña Iconos y biomas de la Superposición del Atlas](https://i.imgur.com/zfNvUlu.png)
 
-En **Resaltados**, pasa el cursor sobre un barco de Uncharted Waters para resaltar los mapas que abre su cartografía. Mantén **Ctrl**, o tu **Tecla de fijación**, para conservar el resaltado al mover el ratón. Mientras el Gran Espejo elige un mapa, cada objetivo válido brilla. La tabla de rumores de islas aparece al pasar el cursor; Ctrl+Alt la mueve y la fija.
+En **Resaltados**, pasa el cursor sobre un barco de Uncharted Waters para resaltar los mapas que abre su cartografía. Mantén **Ctrl**, o tu **Tecla de fijación**, para conservar el resaltado al mover el ratón. Mientras el Gran Espejo elige un mapa, cada objetivo válido brilla. La tabla de rumores de islas aparece al pasar el cursor; Ctrl+Alt la mueve y la fija. Un rumor se muestra tal como lo escribe el juego en su idioma (un juego en inglés muestra la línea en inglés propia del overlay), y su actividad en el idioma del programa; la búsqueda encuentra ambos y también el texto en inglés.
 
 ![Resaltado de un barco de Uncharted Waters fijado con Ctrl, con la tabla de rumores de islas](https://i.imgur.com/kFXvcf0.png)
 
-En **Grupos de mapas**, las tarjetas de los mapas de un grupo toman sus colores. En el atlas, haz Ctrl + clic izquierdo en la tarjeta de un mapa para ponerlo en un grupo o en una búsqueda guardada. **Usar como búsqueda guardada** convierte un grupo en una búsqueda guardada.
+En **Grupos de mapas**, las tarjetas de los mapas de un grupo toman sus colores. Los nombres de un grupo coinciden no solo con nombres de mapas, sino también con la recompensa de una Guarida de jugador, las tropas de un Puesto de avanzada de reclutamiento y el contenido, los modificadores y el rumor de isla de un mapa. En el atlas, haz Ctrl + clic izquierdo en la tarjeta de un mapa para ponerlo en un grupo o en una búsqueda guardada. **Usar como búsqueda guardada** convierte un grupo en una búsqueda guardada.
 
 Si todas las tarjetas quedan desplazadas de su icono de mapa en la misma medida, desplaza la superposición en **Avanzado**.
 
@@ -630,6 +630,8 @@ Las herramientas de colores, efectos de habilidades y pantalla negra son opciona
 
 En **Usuario limitado**, elige o crea el usuario de Windows, selecciona el ejecutable del juego y pulsa **Iniciar Juego**. Para una instalación de Steam, selecciona **steam.exe**.
 
+Mientras Windows crea o elimina un usuario, lee la lista de usuarios o inicia el juego, la pestaña muestra una línea que dice lo que está haciendo y sus botones esperan; el resto de POEFixer sigue funcionando. El primer inicio de un usuario nuevo puede tardar un minuto o más mientras Windows prepara su perfil.
+
 Un usuario de Windows es distinto de tu cuenta de Path of Exile.
 
 <a name="plugins"></a>
@@ -660,6 +662,16 @@ Una actualización recarga el plugin en su sitio. Sus ajustes y su estado activa
 Cada comprobación, descarga, instalación y error del Gestor de plugins se escribe en **Registros del Sistema**, en líneas que empiezan por `[Plugins]`.
 
 Para cambiar el orden de las pestañas de los plugins, arrastra un plugin en **Instalados** por el asa que hay a la izquierda de su nombre y suéltalo donde deba ir: las pestañas siguen la lista. Al hacer clic en el nombre de un plugin se abre su página en GitHub.
+
+Si un plugin da problemas, POEFixer lo detiene, y una línea bajo el nombre del plugin, en su pestaña y en **Instalados**, explica por qué y qué hacer. Tu elección de usar el plugin se conserva siempre:
+
+- **Ralentiza el overlay:** se pausa 30 segundos y luego vuelve a arrancar solo; sus ajustes siguen disponibles. Tras tres pausas en 10 minutos queda desactivado hasta que pulses **Volver a activar** en su pestaña o reinicies POEFixer. Desactiva las opciones del plugin que no necesites.
+- **POEFixer se cerró mientras se cargaba el plugin:** el plugin se omite en el siguiente inicio. Instala su actualización si el Gestor de plugins ofrece una (un plugin actualizado se carga solo). Si POEFixer se cerró por otro motivo, pulsa **Volver a cargar**.
+- **Hizo fallar o congeló POEFixer:** la primera vez solo ves un aviso. Si vuelve a pasar en 7 días, POEFixer se inicia sin el plugin: actualízalo o pulsa **Volver a activar** para iniciarlo ahora. Si habías desactivado el plugin, no ves ningún aviso, y aparece **Volver a cargar** en su lugar: el plugin se carga y sigue desactivado.
+- **Se creó para otra interfaz de plugins:** no se carga. Actualízalo en el Gestor de plugins; la actualización se carga en el siguiente inicio.
+- **Una actualización pide reiniciar:** reinicia POEFixer para usar la nueva versión.
+
+Si el problema vuelve y no hay actualización, avisa al autor del plugin o desactiva el plugin en su pestaña.
 
 ### Después de actualizar a POEFixer 364
 

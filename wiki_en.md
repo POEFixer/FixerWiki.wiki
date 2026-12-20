@@ -483,25 +483,25 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 - Choose **Route through maps** to see the path through the revealed atlas. The number beside the target shows how many maps you must complete before it becomes available.
 - **Distance limit** ignores matches in far regions.
 - Put a term in quotes to find only that exact name, letter case included: `"Headhunter"` finds the Player Hideout reward Headhunter but not the modifier Headhunters. Without quotes, any part of a name matches in any letter case.
-- **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`. It also finds a Player Hideout by its reward, for example `Divine Orb`; the reward is shown as a label above that hideout's card.
-- The boxes under it choose what is searched: **Player Hideout rewards**, **Content and modifiers**, **Island rumours** and **Biomes**. Switch off **Map names** to find maps only by their properties.
+- **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`. It also finds a Player Hideout by its reward, for example `Divine Orb`, in the game's language or in English; the reward is shown as a label above that hideout's card, and its tooltip names the English reward when the game writes it in another language. It also finds a Recruitment Outpost by the troops it offers, for example `Spined Necromancer`, in the game's language or in English. The troops are shown as a label above the outpost's card; while they are ready to recruit, the label starts with their number, for example `27x Subdued Behemoth`, and Veteran or Elite troops show their rank after the name.
+- The boxes under it choose what is searched: **Player Hideout rewards**, **Outpost recruits**, **Content and modifiers**, **Island rumours** and **Biomes**. Switch off **Map names** to find maps only by their properties.
 - Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**. The order is the priority: a map that several searches find takes the colour and line settings of the highest one, and the search box always comes first. Drag a search by the handle at the left of its row to move it.
 
 ![Atlas overlay Search tab](https://i.imgur.com/mArESoU.png)
 
-On **Display**, the **Preview** shows your map cards as they look in game. Set **Overall size**, the card colours, **Hide completed maps** and **Hide maps you cannot enter yet**. **Fog of War view** shows the maps still in the fog within the screen, with their connections. **Availability lines** colour each connection by whether the map can be entered now.
+On **Display**, the **Preview** shows your map cards as they look in game. Set **Overall size**, the card colours, **Hide completed maps** and **Hide maps you cannot enter yet**. **Fog of War view** shows the maps still in the fog within the screen, with their connections. **Availability lines** colour each connection by whether the map can be entered now. The game marks an outpost completed once you recruit its troops, so **Hide completed maps** hides it too.
 
 ![Atlas overlay Display tab with the Preview of map cards](https://i.imgur.com/0ZhoXMe.png)
 
-On **Icons and biomes**, choose where content icons appear and which content types show; hover an icon on the atlas for its description. Biome borders colour each card by its map's biome.
+On **Icons and biomes**, choose where content icons appear and which content types show (the **Recruitment Outpost troops** label is one of them); hover an icon on the atlas for its description. Biome borders colour each card by its map's biome.
 
 ![Atlas overlay Icons and biomes tab](https://i.imgur.com/zfNvUlu.png)
 
-On **Highlights**, hover an Uncharted Waters ship to highlight the maps its charting opens. Hold **Ctrl**, or your **Pin key**, to keep the highlight while you move the mouse. While the Grand Mirror chooses a map, every valid target glows. The island-rumours table appears on hover; Ctrl+Alt moves it and pins it.
+On **Highlights**, hover an Uncharted Waters ship to highlight the maps its charting opens. Hold **Ctrl**, or your **Pin key**, to keep the highlight while you move the mouse. While the Grand Mirror chooses a map, every valid target glows. The island-rumours table appears on hover; Ctrl+Alt moves it and pins it. A rumour reads as the game writes it in your game language (an English game shows the overlay's own English line), its activity in the program's language; the search finds both, and the English words too.
 
 ![Uncharted Waters ship highlight pinned with Ctrl, with the island-rumours table](https://i.imgur.com/kFXvcf0.png)
 
-On **Map groups**, the cards of a group's maps take its colours. On the atlas, Ctrl + left click a map card to put the map in a group or a saved search. **Use as saved search** turns a group into a saved search.
+On **Map groups**, the cards of a group's maps take its colours. A group's names match not only map names but also a Player Hideout's reward, a Recruitment Outpost's troops, and a map's content, modifiers and island rumour. On the atlas, Ctrl + left click a map card to put the map in a group or a saved search. **Use as saved search** turns a group into a saved search.
 
 If every card sits off its map icon by the same amount, shift the overlay on **Advanced**.
 
@@ -630,6 +630,8 @@ Use this only if you want a separate Windows user for the game.
 
 In **Limited User**, choose or create the Windows user, select the game's executable and press **Launch Game**. For a Steam installation, select **steam.exe**.
 
+While Windows creates or deletes a user, reads the list of users or starts the game, the tab shows one line saying what it is doing and its buttons wait; the rest of POEFixer keeps working. The first start of a new user can take a minute or more while Windows prepares its profile.
+
 A Windows user is different from your Path of Exile account.
 
 <a name="plugins"></a>
@@ -660,6 +662,16 @@ An update reloads the plugin in place. Its settings and on/off state are kept. *
 Every check, download, installation and error of the Plugin Manager is written to **System Logs**, in lines that start with `[Plugins]`.
 
 To change the order of the plugin tabs, drag a plugin in **Installed** by the handle on the left of its name and drop it where it should go: the tabs follow the list. Click a plugin's name to open its page on GitHub.
+
+If a plugin causes a problem, POEFixer stops it, and a line under the plugin's name, in its tab and in **Installed**, says why and what to do. Your choice to use the plugin is kept in every case:
+
+- **It slows the overlay down:** it pauses for 30 seconds and then starts again by itself; its settings stay available. After three pauses in 10 minutes it stays off until you press **Turn on again** in its tab or restart POEFixer. Turn off the options of the plugin that you do not need.
+- **POEFixer closed while the plugin was loading:** the plugin is skipped at the next start. Install its update if the Plugin Manager offers one (an updated plugin loads by itself). If POEFixer closed for another reason, press **Load again**.
+- **It crashed or froze POEFixer:** the first time you only see a notice. If it happens again within 7 days, POEFixer starts without the plugin: update it, or press **Turn on again** to start it now. If you had turned the plugin off, you see no notice, and it shows **Load again** instead: the plugin loads and stays off.
+- **It was made for another plugin interface:** it is not loaded. Update it in the Plugin Manager; the update loads at the next start.
+- **An update asks for a restart:** restart POEFixer to use the new version.
+
+If the problem keeps coming back and there is no update, tell the plugin's author or turn the plugin off in its tab.
 
 ### After updating to POEFixer 364
 

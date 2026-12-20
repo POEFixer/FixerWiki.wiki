@@ -140,7 +140,7 @@ if (ctx()->ImGuiContext)
 
 只有 `GetName` 是必須實作的；其餘都有安全的預設實作。
 
-在 `CreatePlugin` 之前，宿主會讀取外掛的資訊區塊（§26），並拒絕沒有資訊區塊、或為其他 SDK 或 ImGui 版本建置的 DLL。 宿主還會在 `CreatePlugin` 之後立即呼叫 `GetSDKVersion()`（在基底類別中定義，請勿覆寫），用以驗證外掛與宿主版本一致。不符 → 拒絕載入外掛。
+在 `CreatePlugin` 之前，宿主會讀取外掛的資訊區塊（§26），並拒絕沒有資訊區塊、或為其他 SDK 或 ImGui 版本建置的 DLL。 宿主會在 `CreatePlugin` 之後立即把 `GetName()` 的傳回值當作不可信任的資料讀取：只要不是不含控制字元、最多 256 位元組的可讀文字，外掛就會被拒絕（§26）。
 
 ---
 
@@ -2069,7 +2069,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-載入時宿主呼叫 `plugin->GetSDKVersion()`，並與自身的 `PLUGIN_SDK_VERSION` 比對。不匹配 → 宿主記錄警告並拒絕載入該外掛。
+宿主會在 `CreatePlugin` 之前，將你資訊區塊（`PluginSDK_GetInfo`，§26）中的 `sdk_version` 與自身的 `PLUGIN_SDK_VERSION` 比對；不符時會拒絕載入外掛。`GetSDKVersion()` 是基底類別的輔助函式，宿主不會呼叫它。
 
 SDK 版本不是你的外掛版本。外掛自己的 `X.Y.Z` 版本寫在 `POEFIXER_PLUGIN_INFO` 中，用於決定更新（§26、§28）；`PluginSDK_GetInfo` 還會回報建置該 DLL 時使用的 SDK 和 ImGui 版本，宿主會在 `CreatePlugin` 之前檢查這兩者。
 
@@ -2145,6 +2145,12 @@ POEFIXER_PLUGIN_INFO(
 - 版本或 id 違反上述規則。
 
 被拒絕的外掛會帶著原因留在清單中，其分頁和外掛管理員會提供更新。之所以檢查 ImGui，是因為外掛編譯自己的一份 Dear ImGui（§3），卻繪製到宿主的 ImGui 上下文中。上下文的結構會隨 ImGui 版本變化，因此用其他版本建置的外掛會破壞宿主的介面狀態或導致覆蓋層當機。
+
+**`CreatePlugin` 之後**，宿主會拒絕回應不可能來自此 SDK 的外掛：`CreatePlugin` 沒有傳回可用的物件、`PluginSDK_AttachHost` 或 `GetName()` 當機，或 `GetName()` 傳回的不是不含控制字元、最多 256 位元組的可讀文字（允許空指標：此時使用資料夾名稱）。以 C++ ABI 與 Visual C++ 不同的編譯器（MinGW / GCC、GNU 模式的 clang）或修改過的 `PluginSDK.h` 建置的 DLL 就會這樣。宿主不會再呼叫這種外掛，並在程式結束前一直保持其 DLL 載入，因此它的更新會在下次啟動時生效。請使用 Visual C++（v143，x64）與未經修改的 SDK 標頭檔建置。
+
+**在載入時讓程式結束的外掛**（任何例外處理常式都攔截不到的當機，例如損毀的堆積，或在啟動時的 `DllMain`、`CreatePlugin`、`OnEnable` 期間由外掛程式碼結束程式）會在下次啟動時被略過。使用者可在它的分頁看到原因並再次載入；新版本的 DLL 會自動再次載入。
+
+**使執行中的程式當機或凍結的外掛**會被指名並記錄下來（POEFixer 415 以上）。當一次當機在 Windows 與 C++ 執行階段程式碼之後的第一個框架位於你的 DLL 中（任何執行緒，包括你自己的：例如從你的回呼或執行緒中拋出的例外），或程式在你的逐幀回呼（以 `Frame` 呼叫 `Events.Subscribe`）或你的 `DrawUI` 中停止回應時，下次啟動會將它記在你的外掛上。7 天內的第一次會告知使用者一次。7 天內的第二次，程式會在不啟動你的外掛的情況下開啟（使用者使用它的選擇會保留），直到使用者在它的分頁中按下 **重新開啟**；之後只有新的當機或凍結才會在之後的啟動中停止它。你的 DLL 的新版本（更新）會重新開始計數，一週沒有發生則會清除。程式本身目錄中的外掛也遵循同樣的規則。因此，請在你自己的執行緒與回呼中攔截所有例外，絕不讓例外離開執行緒或 Windows 回呼，並讓逐幀回呼與 `DrawUI` 保持簡短。
 
 ---
 

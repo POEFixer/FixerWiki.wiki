@@ -483,25 +483,25 @@ Dans l’onglet **Recherche**, saisissez un nom de carte, un contenu comme Breac
 - Choisissez **Itinéraire via les cartes** pour voir le chemin à travers l’atlas révélé. Le nombre à côté de la destination indique combien de cartes terminer avant qu’elle devienne accessible.
 - **Limite de distance** ignore les résultats dans les régions éloignées.
 - Mettez un terme entre guillemets pour ne trouver que ce nom exact, casse comprise : `"Headhunter"` trouve la récompense Headhunter d’un Repaire de joueur, mais pas le modificateur Headhunters. Sans guillemets, n’importe quelle partie d’un nom correspond, quelle que soit la casse.
-- **Rechercher aussi dans les propriétés de carte** trouve les contenus et les modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Elle trouve aussi un Repaire de joueur par sa récompense, par exemple `Divine Orb` ; la récompense s'affiche dans un petit libellé au-dessus de l'étiquette de ce repaire.
-- Les cases en dessous choisissent ce qui est recherché : **Récompenses des Repaires de joueur**, **Contenu et modificateurs**, **Rumeurs d'îles** et **Biomes**. Désactivez **Noms de cartes** pour ne trouver les cartes que par leurs propriétés.
+- **Rechercher aussi dans les propriétés de carte** trouve les contenus et les modificateurs, par exemple avec la recherche en anglais `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Elle trouve aussi un Repaire de joueur par sa récompense, par exemple `Divine Orb`, dans la langue du jeu ou en anglais ; la récompense s'affiche dans un petit libellé au-dessus de l'étiquette de ce repaire, et son infobulle donne la récompense en anglais quand le jeu l'écrit dans une autre langue. Elle trouve aussi un Avant-poste de Recrutement par les troupes qu'il propose, par exemple `Nécromancien épineux`, dans la langue du jeu ou en anglais. Les troupes s'affichent dans un petit libellé au-dessus de l'étiquette de l'avant-poste ; tant qu'elles sont prêtes à être recrutées, le libellé commence par leur nombre, par exemple `27x Béhémoth assujetti`, et les troupes Vétéran ou Élite portent leur rang après le nom.
+- Les cases en dessous choisissent ce qui est recherché : **Récompenses des Repaires de joueur**, **Troupes des avant-postes**, **Contenu et modificateurs**, **Rumeurs d'îles** et **Biomes**. Désactivez **Noms de cartes** pour ne trouver les cartes que par leurs propriétés.
 - Gardez les recherches fréquentes dans **Recherches sauvegardées** et activez ou désactivez chacune. Chacune s’affiche dans sa propre couleur et peut avoir des **Réglages d'affichage propres**. L'ordre est la priorité : une carte que plusieurs recherches trouvent prend la couleur et les réglages de lignes de la plus haute d'entre elles, et la barre de recherche passe toujours en premier. Glissez une recherche par la poignée à gauche de sa ligne pour la déplacer.
 
 ![Superposition de l'Atlas, onglet Recherche](https://i.imgur.com/mArESoU.png)
 
-Dans l’onglet **Affichage**, l’**Aperçu** montre vos étiquettes de carte telles qu’elles apparaissent en jeu. Réglez **Taille générale**, les couleurs des étiquettes, **Masquer les cartes terminées** et **Masquer les cartes encore inaccessibles**. **Vue du brouillard de guerre** affiche les cartes encore dans le brouillard à l’intérieur de l’écran, avec leurs connexions. **Lignes de disponibilité** colore chaque connexion selon que la carte est accessible maintenant ou non.
+Dans l’onglet **Affichage**, l’**Aperçu** montre vos étiquettes de carte telles qu’elles apparaissent en jeu. Réglez **Taille générale**, les couleurs des étiquettes, **Masquer les cartes terminées** et **Masquer les cartes encore inaccessibles**. **Vue du brouillard de guerre** affiche les cartes encore dans le brouillard à l’intérieur de l’écran, avec leurs connexions. **Lignes de disponibilité** colore chaque connexion selon que la carte est accessible maintenant ou non. Le jeu marque un avant-poste comme terminé dès que vous recrutez ses troupes, donc **Masquer les cartes terminées** le masque aussi.
 
 ![Superposition de l'Atlas, onglet Affichage avec l’Aperçu des étiquettes de carte](https://i.imgur.com/0ZhoXMe.png)
 
-Dans l’onglet **Icônes et biomes**, choisissez où apparaissent les icônes de contenu et quels types de contenu s’affichent ; survolez une icône sur l’atlas pour voir sa description. Les bordures de biome colorent chaque étiquette selon le biome de sa carte.
+Dans l’onglet **Icônes et biomes**, choisissez où apparaissent les icônes de contenu et quels types de contenu s’affichent (le libellé **Troupes de l'Avant-poste de Recrutement** en fait partie) ; survolez une icône sur l’atlas pour voir sa description. Les bordures de biome colorent chaque étiquette selon le biome de sa carte.
 
 ![Superposition de l'Atlas, onglet Icônes et biomes](https://i.imgur.com/zfNvUlu.png)
 
-Dans l’onglet **Surbrillances**, survolez un navire d’Uncharted Waters pour mettre en surbrillance les cartes que sa cartographie ouvre. Maintenez **Ctrl**, ou votre **Touche d'épinglage**, pour garder la surbrillance en déplaçant la souris. Pendant que le Grand Miroir choisit une carte, chaque cible valide brille. Le tableau des rumeurs des îles apparaît au survol ; Ctrl+Alt le déplace et l’épingle.
+Dans l’onglet **Surbrillances**, survolez un navire d’Uncharted Waters pour mettre en surbrillance les cartes que sa cartographie ouvre. Maintenez **Ctrl**, ou votre **Touche d'épinglage**, pour garder la surbrillance en déplaçant la souris. Pendant que le Grand Miroir choisit une carte, chaque cible valide brille. Le tableau des rumeurs des îles apparaît au survol ; Ctrl+Alt le déplace et l’épingle. Une rumeur s’affiche telle que le jeu l’écrit dans sa langue (un jeu en anglais affiche la ligne anglaise propre à l’overlay), et son activité dans la langue du programme ; la recherche trouve les deux, ainsi que le texte anglais.
 
 ![Surbrillance d’un navire d’Uncharted Waters épinglée avec Ctrl, avec le tableau des rumeurs des îles](https://i.imgur.com/kFXvcf0.png)
 
-Dans l’onglet **Groupes de cartes**, les étiquettes des cartes d’un groupe prennent ses couleurs. Sur l’atlas, faites Ctrl + clic gauche sur l’étiquette d’une carte pour placer la carte dans un groupe ou une recherche sauvegardée. **Utiliser comme recherche sauvegardée** transforme un groupe en recherche sauvegardée.
+Dans l’onglet **Groupes de cartes**, les étiquettes des cartes d’un groupe prennent ses couleurs. Les noms d’un groupe correspondent non seulement aux noms de cartes, mais aussi à la récompense d’un Repaire de joueur, aux troupes d’un Avant-poste de Recrutement, ainsi qu’au contenu, aux modificateurs et à la rumeur d’île d’une carte. Sur l’atlas, faites Ctrl + clic gauche sur l’étiquette d’une carte pour placer la carte dans un groupe ou une recherche sauvegardée. **Utiliser comme recherche sauvegardée** transforme un groupe en recherche sauvegardée.
 
 Si chaque étiquette est décalée de son icône de carte de la même distance, décalez la superposition dans l’onglet **Avancé**.
 
@@ -630,6 +630,8 @@ Utilisez cette fonction seulement si vous souhaitez un utilisateur Windows disti
 
 Dans **Utilisateur limité**, choisissez ou créez l’utilisateur Windows, sélectionnez l’exécutable du jeu et cliquez sur **Lancer le Jeu**. Pour une installation Steam, sélectionnez **steam.exe**.
 
+Pendant que Windows crée ou supprime un utilisateur, lit la liste des utilisateurs ou lance le jeu, l’onglet affiche une ligne qui indique l’opération en cours et ses boutons attendent ; le reste de POEFixer continue de fonctionner. Le premier lancement d’un nouvel utilisateur peut prendre une minute ou plus, le temps que Windows prépare son profil.
+
 Un utilisateur Windows est différent de votre compte Path of Exile.
 
 <a name="plugins"></a>
@@ -660,6 +662,16 @@ Une mise à jour recharge le plugin sur place. Ses réglages et son état activ�
 Chaque vérification, téléchargement, installation et erreur du Gestionnaire de plugins est inscrit dans **Journaux Système**, sur des lignes qui commencent par `[Plugins]`.
 
 Pour changer l’ordre des onglets des plugins, faites glisser un plugin dans **Installés** par la poignée à gauche de son nom et déposez-le à l’endroit voulu : les onglets suivent la liste. Un clic sur le nom d’un plugin ouvre sa page sur GitHub.
+
+Si un plugin pose problème, POEFixer l’arrête, et une ligne sous le nom du plugin, dans son onglet et dans **Installés**, indique pourquoi et quoi faire. Votre choix d’utiliser le plugin est toujours conservé :
+
+- **Il ralentit l’overlay :** il se met en pause 30 secondes puis repart tout seul ; ses réglages restent accessibles. Après trois pauses en 10 minutes, il reste désactivé jusqu’à ce que vous appuyiez sur **Réactiver** dans son onglet ou que vous redémarriez POEFixer. Désactivez les options du plugin dont vous n’avez pas besoin.
+- **POEFixer s’est fermé pendant le chargement du plugin :** le plugin est ignoré au démarrage suivant. Installez sa mise à jour si le Gestionnaire de plugins en propose une (un plugin mis à jour se charge tout seul). Si POEFixer s’est fermé pour une autre raison, appuyez sur **Charger à nouveau**.
+- **Il a fait planter ou figer POEFixer :** la première fois, vous voyez seulement un avis. Si cela se reproduit dans les 7 jours, POEFixer démarre sans le plugin : mettez-le à jour, ou appuyez sur **Réactiver** pour le lancer tout de suite. Si vous aviez désactivé le plugin, aucun avis ne s'affiche, et c'est **Charger à nouveau** qui apparaît : le plugin est chargé et reste désactivé.
+- **Il a été compilé pour une autre interface de plugins :** il n’est pas chargé. Mettez-le à jour dans le Gestionnaire de plugins ; la mise à jour se charge au démarrage suivant.
+- **Une mise à jour demande un redémarrage :** redémarrez POEFixer pour utiliser la nouvelle version.
+
+Si le problème revient et qu’il n’y a pas de mise à jour, prévenez l’auteur du plugin ou désactivez le plugin dans son onglet.
 
 ### Après la mise à jour vers POEFixer 364
 

@@ -140,7 +140,7 @@ if (ctx()->ImGuiContext)
 
 Only `GetName` is mandatory; the rest have safe defaults.
 
-Before `CreatePlugin`, the host reads the plugin's info block (§26) and refuses a DLL without one, or one built for another SDK or ImGui version. It also calls `GetSDKVersion()` (defined on the base, do NOT override) immediately after `CreatePlugin` to verify the plugin and host agree. Mismatch → plugin refused.
+Before `CreatePlugin`, the host reads the plugin's info block (§26) and refuses a DLL without one, or one built for another SDK or ImGui version. Right after `CreatePlugin` the host reads what `GetName()` returns as untrusted data: anything but a readable text of at most 256 bytes without control characters refuses the plugin (§26).
 
 ---
 
@@ -2073,7 +2073,7 @@ Your plugin's own texts go through `PluginSDK::I18n::Tr` / `TrF` / `TrId` / `Lan
 constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-At load time the host calls `plugin->GetSDKVersion()` and compares against its own `PLUGIN_SDK_VERSION`. Mismatch → the host logs a warning and refuses to load the plugin.
+The host compares the `sdk_version` of your info block (`PluginSDK_GetInfo`, §26) with its own `PLUGIN_SDK_VERSION` before `CreatePlugin`; a mismatch refuses the plugin. `GetSDKVersion()` is a helper on the base class that the host does not call.
 
 The SDK version is not your plugin's version. Your plugin's own `X.Y.Z` version lives in `POEFIXER_PLUGIN_INFO` and drives updates (§26, §28); `PluginSDK_GetInfo` also reports the SDK and ImGui versions the DLL was built with, and the host checks both before `CreatePlugin`.
 
@@ -2149,6 +2149,12 @@ The macro checks the id, the version format and the description length at compil
 - the version or the id breaks the rules above.
 
 A refused plugin stays in the list with the reason, and its tab and the Plugin Manager offer the update. The ImGui check exists because a plugin compiles its own copy of Dear ImGui (§3) but draws into the host's ImGui context. The context's structures change between ImGui versions, so a plugin built with another version would corrupt the host's interface state or crash the overlay.
+
+**After `CreatePlugin`** the host refuses a plugin whose answers cannot come from this SDK: `CreatePlugin` returns no usable object, `PluginSDK_AttachHost` or `GetName()` crashes, or `GetName()` returns something other than a readable text of at most 256 bytes without control characters (a null pointer is allowed: the folder name is used). This is what a DLL built with a compiler whose C++ ABI differs from Visual C++ (MinGW / GCC, clang in GNU mode) or with an edited `PluginSDK.h` does. The host does not call into such a plugin again and keeps its DLL loaded until the program ends, so an update of it takes effect at the next start. Build with Visual C++ (v143, x64) and the SDK headers unchanged.
+
+**A plugin that ends the program while it loads** (a crash no exception handler catches, such as a corrupted heap, or an exit from plugin code during `DllMain`, `CreatePlugin` or the `OnEnable` of a start) is skipped at the next start. The user sees why in its tab and can load it again; a new build of the DLL is loaded again by itself.
+
+**A plugin that crashes or freezes the running program** is named and remembered (POEFixer 415+). When the first frame of a crash after the code of Windows and of the C++ runtime lies in your DLL (on any thread, your own included: for example an exception that leaves one of your callbacks or threads), or the program stops responding inside your frame callback (`Events.Subscribe` with `Frame`) or your `DrawUI`, the next start counts it against your plugin. The first time in 7 days the user is told once. The second time within 7 days the program starts without your plugin (the user's choice to use it is kept) until the user clicks **Turn on again** in its tab; after that only a new crash or freeze stops it at a later start. A new build of your DLL (an update) starts the count again, and a week without one clears it. The program's own catalog plugins follow the same rule. So catch every exception in your own threads and callbacks, never let one leave a thread or a Windows callback, and keep frame callbacks and `DrawUI` short.
 
 ---
 

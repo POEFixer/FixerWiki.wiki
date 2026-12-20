@@ -140,7 +140,7 @@ if (ctx()->ImGuiContext)
 
 Nur `GetName` ist verpflichtend; alle übrigen besitzen sichere Defaults.
 
-Vor `CreatePlugin` liest der Host den Info-Block des Plugins (§26) und lehnt eine DLL ohne diesen Block oder eine für eine andere SDK- oder ImGui-Version gebaute DLL ab. Der Host ruft außerdem `GetSDKVersion()` (auf der Basisklasse definiert, NICHT überschreiben) unmittelbar nach `CreatePlugin` auf, um zu prüfen, dass Plugin und Host übereinstimmen. Bei einer Diskrepanz → Plugin abgelehnt.
+Vor `CreatePlugin` liest der Host den Info-Block des Plugins (§26) und lehnt eine DLL ohne diesen Block oder eine für eine andere SDK- oder ImGui-Version gebaute DLL ab. Unmittelbar nach `CreatePlugin` liest der Host, was `GetName()` zurückgibt, als nicht vertrauenswürdige Daten: Alles außer einem lesbaren Text von höchstens 256 Bytes ohne Steuerzeichen führt zur Ablehnung des Plugins (§26).
 
 ---
 
@@ -2070,7 +2070,7 @@ Die eigenen Texte Ihres Plugins laufen über `PluginSDK::I18n::Tr` / `TrF` / `Tr
 constexpr int PLUGIN_SDK_VERSION = 6;
 ```
 
-Beim Laden ruft der Host `plugin->GetSDKVersion()` auf und vergleicht es mit seinem eigenen `PLUGIN_SDK_VERSION`. Bei einer Diskrepanz → der Host loggt eine Warnung und lehnt das Laden des Plugins ab.
+Der Host vergleicht vor `CreatePlugin` die `sdk_version` aus Ihrem Info-Block (`PluginSDK_GetInfo`, §26) mit seiner eigenen `PLUGIN_SDK_VERSION`; bei einer Abweichung wird das Plugin abgelehnt. `GetSDKVersion()` ist eine Hilfsfunktion der Basisklasse, die der Host nicht aufruft.
 
 Die SDK-Version ist nicht die Version Ihres Plugins. Die eigene `X.Y.Z`-Version des Plugins steht in `POEFIXER_PLUGIN_INFO` und steuert die Updates (§26, §28); `PluginSDK_GetInfo` meldet außerdem die SDK- und ImGui-Version, mit der die DLL gebaut wurde, und der Host prüft beide vor `CreatePlugin`.
 
@@ -2146,6 +2146,12 @@ Das Makro prüft ID, Versionsformat und Beschreibungslänge zur Kompilierzeit (`
 - Version oder ID gegen die obigen Regeln verstoßen.
 
 Ein abgelehntes Plugin bleibt mit dem Grund in der Liste, und sein Tab sowie der Plugin-Manager bieten das Update an. Die ImGui-Prüfung gibt es, weil ein Plugin seine eigene Kopie von Dear ImGui kompiliert (§3), aber in den ImGui-Kontext des Hosts zeichnet. Die Strukturen des Kontexts ändern sich zwischen ImGui-Versionen, daher würde ein mit einer anderen Version gebautes Plugin den Oberflächenzustand des Hosts beschädigen oder das Overlay abstürzen lassen.
+
+**Nach `CreatePlugin`** lehnt der Host ein Plugin ab, dessen Antworten nicht von diesem SDK stammen können: `CreatePlugin` liefert kein brauchbares Objekt, `PluginSDK_AttachHost` oder `GetName()` stürzt ab, oder `GetName()` liefert etwas anderes als einen lesbaren Text von höchstens 256 Bytes ohne Steuerzeichen (ein Nullzeiger ist erlaubt: dann gilt der Ordnername). Das passiert bei einer DLL, die mit einem Compiler mit anderer C++-ABI als Visual C++ (MinGW / GCC, clang im GNU-Modus) oder mit einer geänderten `PluginSDK.h` gebaut wurde. Der Host ruft ein solches Plugin nicht mehr auf und hält seine DLL bis zum Programmende geladen, daher wirkt ein Update davon erst beim nächsten Start. Bauen Sie mit Visual C++ (v143, x64) und unveränderten SDK-Headern.
+
+**Ein Plugin, das beim Laden das Programm beendet** (ein Absturz, den kein Exception-Handler abfängt, etwa ein beschädigter Heap, oder ein Beenden aus Plugin-Code während `DllMain`, `CreatePlugin` oder des `OnEnable` eines Starts), wird beim nächsten Start übersprungen. Der Benutzer sieht den Grund in seinem Tab und kann es erneut laden; ein neuer Build der DLL wird von selbst wieder geladen.
+
+**Ein Plugin, das das laufende Programm abstürzen lässt oder einfriert**, wird benannt und gemerkt (POEFixer 415+). Liegt der erste Frame eines Absturzes nach dem Code von Windows und der C++-Laufzeit in deiner DLL (in jedem Thread, auch deinen eigenen: zum Beispiel eine Ausnahme, die einen deiner Callbacks oder Threads verlässt), oder reagiert das Programm innerhalb deines Frame-Callbacks (`Events.Subscribe` mit `Frame`) oder deines `DrawUI` nicht mehr, rechnet der nächste Start es deinem Plugin an. Beim ersten Mal in 7 Tagen wird der Nutzer einmal informiert. Beim zweiten Mal innerhalb von 7 Tagen startet das Programm ohne dein Plugin (die Wahl des Nutzers, es zu verwenden, bleibt erhalten), bis der Nutzer in seinem Tab auf **Wieder einschalten** klickt; danach hält es bei späteren Starts nur ein neuer Absturz oder ein neues Einfrieren an. Ein neuer Build deiner DLL (ein Update) beginnt die Zählung neu, und eine Woche ohne Vorfall löscht sie. Die Katalog-Plugins des Programms folgen derselben Regel. Fange also jede Ausnahme in deinen eigenen Threads und Callbacks ab, lass nie eine einen Thread oder einen Windows-Callback verlassen, und halte Frame-Callbacks und `DrawUI` kurz.
 
 ---
 

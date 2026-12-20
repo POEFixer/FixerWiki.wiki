@@ -483,25 +483,25 @@ Em **Busca**, digite um nome de mapa, um conteúdo como Breach ou um modificador
 - Escolha **Rota pelos mapas** para ver o caminho pelo atlas revelado. O número ao lado do destino indica quantos mapas você precisa concluir antes que ele fique disponível.
 - **Limite de distância** ignora correspondências em regiões distantes.
 - Coloque um termo entre aspas para encontrar só esse nome exato, diferenciando maiúsculas e minúsculas: `"Headhunter"` encontra a recompensa Headhunter do Refúgio do Jogador, mas não o modificador Headhunters. Sem aspas, qualquer parte de um nome corresponde, sem diferenciar maiúsculas e minúsculas.
-- **Buscar também nas propriedades do mapa** encontra conteúdos e modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Também encontra um Refúgio do Jogador pela recompensa, por exemplo `Divine Orb`; a recompensa aparece como rótulo acima do cartão desse refúgio.
-- As caixas abaixo dessa opção escolhem o que é buscado: **Recompensas do Refúgio do Jogador**, **Conteúdo e modificadores**, **Rumores das ilhas** e **Biomas**. Desmarque **Nomes de mapas** para encontrar mapas só pelas propriedades.
+- **Buscar também nas propriedades do mapa** encontra conteúdos e modificadores, por exemplo com a busca em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Também encontra um Refúgio do Jogador pela recompensa, por exemplo `Divine Orb`, no idioma do jogo ou em inglês; a recompensa aparece como rótulo acima do cartão desse refúgio, e a dica dela mostra a recompensa em inglês quando o jogo a escreve em outro idioma. Também encontra um Entreposto de Recrutamento pelas tropas que ele oferece, por exemplo `Necromante Espinhento`, no idioma do jogo ou em inglês. As tropas aparecem como rótulo acima do cartão do entreposto; enquanto estão prontas para recrutar, o rótulo começa pelo número delas, por exemplo `27x Gigante Subjugado`, e tropas Veterano ou Elite mostram a patente depois do nome.
+- As caixas abaixo dessa opção escolhem o que é buscado: **Recompensas do Refúgio do Jogador**, **Tropas dos entrepostos**, **Conteúdo e modificadores**, **Rumores das ilhas** e **Biomas**. Desmarque **Nomes de mapas** para encontrar mapas só pelas propriedades.
 - Guarde buscas frequentes em **Buscas salvas** e ative ou desative cada uma. Cada uma é desenhada na própria cor e pode ter **Configurações de exibição próprias**. A ordem é a prioridade: um mapa que várias buscas encontram recebe a cor e as configurações de linhas da mais alta, e a caixa de busca sempre vem primeiro. Arraste uma busca pela alça à esquerda da sua linha para movê-la.
 
 ![Aba Busca do Overlay do Atlas](https://i.imgur.com/mArESoU.png)
 
-Em **Exibição**, a **Prévia** mostra seus cartões de mapa como aparecem no jogo. Ajuste **Tamanho geral**, as cores dos cartões, **Ocultar mapas concluídos** e **Ocultar mapas em que você ainda não pode entrar**. **Visão da névoa de guerra** mostra os mapas ainda na névoa dentro da tela, com suas conexões. **Linhas de disponibilidade** colore cada conexão conforme você já pode ou não entrar no mapa.
+Em **Exibição**, a **Prévia** mostra seus cartões de mapa como aparecem no jogo. Ajuste **Tamanho geral**, as cores dos cartões, **Ocultar mapas concluídos** e **Ocultar mapas em que você ainda não pode entrar**. **Visão da névoa de guerra** mostra os mapas ainda na névoa dentro da tela, com suas conexões. **Linhas de disponibilidade** colore cada conexão conforme você já pode ou não entrar no mapa. O jogo marca um entreposto como concluído assim que você recruta as tropas dele, então **Ocultar mapas concluídos** também o oculta.
 
 ![Aba Exibição do Overlay do Atlas com a Prévia dos cartões de mapa](https://i.imgur.com/0ZhoXMe.png)
 
-Em **Ícones e biomas**, escolha onde os ícones de conteúdo aparecem e quais tipos de conteúdo são exibidos; passe o cursor sobre um ícone no atlas para ver a descrição dele. As bordas de bioma colorem cada cartão conforme o bioma do mapa.
+Em **Ícones e biomas**, escolha onde os ícones de conteúdo aparecem e quais tipos de conteúdo são exibidos (o rótulo **Tropas do Entreposto de Recrutamento** é um deles); passe o cursor sobre um ícone no atlas para ver a descrição dele. As bordas de bioma colorem cada cartão conforme o bioma do mapa.
 
 ![Aba Ícones e biomas do Overlay do Atlas](https://i.imgur.com/zfNvUlu.png)
 
-Em **Destaques**, passe o cursor sobre um navio de Uncharted Waters para destacar os mapas que o mapeamento dele abre. Segure **Ctrl**, ou a sua **Tecla de fixação**, para manter o destaque ao mover o mouse. Enquanto o Grande Espelho escolhe um mapa, todo alvo válido brilha. A tabela de rumores sobre ilhas aparece ao passar o cursor; Ctrl+Alt move a tabela e a fixa.
+Em **Destaques**, passe o cursor sobre um navio de Uncharted Waters para destacar os mapas que o mapeamento dele abre. Segure **Ctrl**, ou a sua **Tecla de fixação**, para manter o destaque ao mover o mouse. Enquanto o Grande Espelho escolhe um mapa, todo alvo válido brilha. A tabela de rumores sobre ilhas aparece ao passar o cursor; Ctrl+Alt move a tabela e a fixa. Um rumor aparece como o jogo o escreve no idioma dele (um jogo em inglês mostra a linha em inglês do próprio overlay), e a atividade no idioma do programa; a busca encontra os dois e também o texto em inglês.
 
 ![Destaque de um navio de Uncharted Waters fixado com Ctrl, com a tabela de rumores sobre ilhas](https://i.imgur.com/kFXvcf0.png)
 
-Em **Grupos de mapas**, os cartões dos mapas de um grupo assumem as cores dele. No atlas, use Ctrl + clique esquerdo no cartão de um mapa para colocá-lo em um grupo ou em uma busca salva. **Usar como busca salva** transforma um grupo em uma busca salva.
+Em **Grupos de mapas**, os cartões dos mapas de um grupo assumem as cores dele. Os nomes de um grupo correspondem não só a nomes de mapas, mas também à recompensa de um Refúgio do Jogador, às tropas de um Entreposto de Recrutamento e ao conteúdo, aos modificadores e ao rumor de ilha de um mapa. No atlas, use Ctrl + clique esquerdo no cartão de um mapa para colocá-lo em um grupo ou em uma busca salva. **Usar como busca salva** transforma um grupo em uma busca salva.
 
 Se todos os cartões ficam deslocados do ícone do mapa na mesma medida, desloque o overlay em **Avançado**.
 
@@ -630,6 +630,8 @@ Use esta opção somente se quiser um usuário separado do Windows para o jogo.
 
 Em **Usuário limitado**, escolha ou crie o usuário do Windows, selecione o executável do jogo e pressione **Iniciar Jogo**. Para uma instalação do Steam, selecione **steam.exe**.
 
+Enquanto o Windows cria ou exclui um usuário, lê a lista de usuários ou inicia o jogo, a aba mostra uma linha dizendo o que está fazendo e os botões dela esperam; o restante do POEFixer continua funcionando. O primeiro início de um novo usuário pode levar um minuto ou mais enquanto o Windows prepara o perfil dele.
+
 Um usuário do Windows é diferente da sua conta do Path of Exile.
 
 <a name="plugins"></a>
@@ -660,6 +662,16 @@ Uma atualização recarrega o plugin no lugar. As configurações e o estado lig
 Cada verificação, download, instalação e erro do Gerenciador de plugins é registrado em **Logs do Sistema**, em linhas que começam com `[Plugins]`.
 
 Para mudar a ordem das abas dos plugins, arraste um plugin em **Instalados** pela alça à esquerda do nome dele e solte-o onde ele deve ficar: as abas seguem a lista. Clicar no nome de um plugin abre a página dele no GitHub.
+
+Se um plugin causar problemas, o POEFixer o interrompe, e uma linha abaixo do nome do plugin, na aba dele e em **Instalados**, diz o motivo e o que fazer. Sua escolha de usar o plugin é sempre mantida:
+
+- **Ele deixa o overlay lento:** ele pausa por 30 segundos e depois volta sozinho; as configurações dele continuam disponíveis. Depois de três pausas em 10 minutos, ele fica desligado até você pressionar **Ligar de novo** na aba dele ou reiniciar o POEFixer. Desligue as opções do plugin de que você não precisa.
+- **O POEFixer fechou enquanto o plugin carregava:** o plugin é pulado na próxima inicialização. Instale a atualização dele se o Gerenciador de plugins oferecer uma (um plugin atualizado carrega sozinho). Se o POEFixer fechou por outro motivo, pressione **Carregar de novo**.
+- **Ele fez o POEFixer fechar com erro ou travar:** na primeira vez você só vê um aviso. Se acontecer de novo em até 7 dias, o POEFixer inicia sem o plugin: atualize-o ou pressione **Ligar de novo** para iniciá-lo agora. Se você tinha desligado o plugin, nenhum aviso é mostrado e aparece **Carregar de novo** no lugar: o plugin é carregado e continua desligado.
+- **Ele foi feito para outra interface de plugins:** ele não é carregado. Atualize-o no Gerenciador de plugins; a atualização carrega na próxima inicialização.
+- **Uma atualização pede reinício:** reinicie o POEFixer para usar a nova versão.
+
+Se o problema voltar e não houver atualização, avise o autor do plugin ou desligue o plugin na aba dele.
 
 ### Depois de atualizar para o POEFixer 364
 

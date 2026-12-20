@@ -483,25 +483,25 @@ Gib unter **Suche** einen Kartennamen, einen Inhalt wie Breach oder einen Modifi
 - Wähle **Route durch Karten**, um den Weg durch den aufgedeckten Atlas zu sehen. Die Zahl neben dem Ziel gibt an, wie viele Karten du abschließen musst, bevor es verfügbar wird.
 - **Entfernungslimit** ignoriert Treffer in weit entfernten Regionen.
 - Setze einen Begriff in Anführungszeichen, um nur genau diesen Namen zu finden, auch in Groß- und Kleinschreibung: `"Headhunter"` findet die Belohnung Headhunter eines Spielerverstecks, aber nicht den Modifikator Headhunters. Ohne Anführungszeichen passt jeder Teil eines Namens, unabhängig von Groß- und Kleinschreibung.
-- **Auch in Karteneigenschaften suchen** findet Inhalte und Modifikatoren, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`. Die Option findet außerdem ein Spielerversteck über dessen Belohnung, zum Beispiel `Divine Orb`; die Belohnung steht als Beschriftung über der Kachel dieses Verstecks.
-- Die Kästchen darunter legen fest, was durchsucht wird: **Belohnungen der Spielerverstecke**, **Inhalte und Modifikatoren**, **Insel-Gerüchte** und **Biome**. Schalte **Kartennamen** aus, um Karten nur über ihre Eigenschaften zu finden.
+- **Auch in Karteneigenschaften suchen** findet Inhalte und Modifikatoren, etwa mit der englischen Suchanfrage `All Verisium Remnants` oder `Area contains +3 Verisium Remnants`. Die Option findet außerdem ein Spielerversteck über dessen Belohnung, zum Beispiel `Divine Orb`, in der Sprache des Spiels oder auf Englisch; die Belohnung steht als Beschriftung über der Kachel dieses Verstecks, und ihr Tooltip nennt die englische Belohnung, wenn das Spiel sie in einer anderen Sprache schreibt. Außerdem findet sie einen Rekrutierungsaußenposten über die Truppen, die er anbietet, zum Beispiel `Stachelbewehrter Totenbeschwörer`, in der Sprache des Spiels oder auf Englisch. Die Truppen stehen als Beschriftung über der Kachel des Außenpostens; solange sie zum Anheuern bereitstehen, beginnt die Beschriftung mit ihrer Anzahl, zum Beispiel `27x Gebändigter Behemoth`, und Veteranen- und Elite-Truppen tragen ihren Rang hinter dem Namen.
+- Die Kästchen darunter legen fest, was durchsucht wird: **Belohnungen der Spielerverstecke**, **Truppen der Außenposten**, **Inhalte und Modifikatoren**, **Insel-Gerüchte** und **Biome**. Schalte **Kartennamen** aus, um Karten nur über ihre Eigenschaften zu finden.
 - Lege häufige Suchen unter **Gespeicherte Suchen** ab und schalte jede einzeln ein oder aus. Jede zeichnet in ihrer eigenen Farbe und kann **Eigene Anzeigeeinstellungen** haben. Die Reihenfolge ist die Priorität: Eine Karte, die mehrere Suchen finden, übernimmt Farbe und Linieneinstellungen der obersten davon, und das Suchfeld steht immer an erster Stelle. Ziehe eine Suche am Griff links in ihrer Zeile, um sie zu verschieben.
 
 ![Atlas-Overlay, Tab Suche](https://i.imgur.com/mArESoU.png)
 
-Unter **Anzeige** zeigt die **Vorschau** deine Kartenkacheln so, wie sie im Spiel aussehen. Lege **Gesamtgröße**, die Kachelfarben, **Abgeschlossene Karten ausblenden** und **Noch nicht betretbare Karten ausblenden** fest. **Nebel-des-Krieges-Ansicht** zeigt die Karten, die innerhalb des Bildschirms noch im Nebel liegen, mit ihren Verbindungen. **Verfügbarkeitslinien** färben jede Verbindung danach, ob die Karte jetzt betreten werden kann.
+Unter **Anzeige** zeigt die **Vorschau** deine Kartenkacheln so, wie sie im Spiel aussehen. Lege **Gesamtgröße**, die Kachelfarben, **Abgeschlossene Karten ausblenden** und **Noch nicht betretbare Karten ausblenden** fest. **Nebel-des-Krieges-Ansicht** zeigt die Karten, die innerhalb des Bildschirms noch im Nebel liegen, mit ihren Verbindungen. **Verfügbarkeitslinien** färben jede Verbindung danach, ob die Karte jetzt betreten werden kann. Sobald du die Truppen eines Außenpostens anheuerst, markiert das Spiel ihn als abgeschlossen, daher blendet **Abgeschlossene Karten ausblenden** ihn ebenfalls aus.
 
 ![Atlas-Overlay, Tab Anzeige mit der Vorschau der Kartenkacheln](https://i.imgur.com/0ZhoXMe.png)
 
-Wähle unter **Icons und Biome**, wo Inhalts-Icons erscheinen und welche Inhaltstypen angezeigt werden; fahre mit der Maus über ein Icon im Atlas, um seine Beschreibung zu sehen. Biomrahmen färben jede Kachel nach dem Biom ihrer Karte.
+Wähle unter **Icons und Biome**, wo Inhalts-Icons erscheinen und welche Inhaltstypen angezeigt werden (die Beschriftung **Truppen des Rekrutierungsaußenpostens** ist einer davon); fahre mit der Maus über ein Icon im Atlas, um seine Beschreibung zu sehen. Biomrahmen färben jede Kachel nach dem Biom ihrer Karte.
 
 ![Atlas-Overlay, Tab Icons und Biome](https://i.imgur.com/zfNvUlu.png)
 
-Fahre unter **Hervorhebungen** mit der Maus über ein Uncharted-Waters-Schiff, um die Karten hervorzuheben, die seine Kartierung öffnet. Halte **Ctrl** oder deine **Anheft-Taste**, um die Hervorhebung beim Bewegen der Maus beizubehalten. Während der Große Spiegel eine Karte auswählt, leuchtet jedes gültige Ziel. Die Tabelle mit Inselgerüchten erscheint beim Überfahren; Ctrl+Alt verschiebt sie und heftet sie an.
+Fahre unter **Hervorhebungen** mit der Maus über ein Uncharted-Waters-Schiff, um die Karten hervorzuheben, die seine Kartierung öffnet. Halte **Ctrl** oder deine **Anheft-Taste**, um die Hervorhebung beim Bewegen der Maus beizubehalten. Während der Große Spiegel eine Karte auswählt, leuchtet jedes gültige Ziel. Die Tabelle mit Inselgerüchten erscheint beim Überfahren; Ctrl+Alt verschiebt sie und heftet sie an. Ein Gerücht steht so da, wie das Spiel es in seiner Sprache schreibt (ein englisches Spiel zeigt die eigene englische Zeile des Overlays), die Aktivität in der Sprache des Programms; die Suche findet beides und auch den englischen Text.
 
 ![Mit Ctrl angeheftete Hervorhebung eines Uncharted-Waters-Schiffs mit der Tabelle der Inselgerüchte](https://i.imgur.com/kFXvcf0.png)
 
-Unter **Kartengruppen** übernehmen die Kacheln der Karten einer Gruppe deren Farben. Mache im Atlas Ctrl + Linksklick auf eine Kartenkachel, um die Karte einer Gruppe oder einer gespeicherten Suche hinzuzufügen. **Als gespeicherte Suche verwenden** macht aus einer Gruppe eine gespeicherte Suche.
+Unter **Kartengruppen** übernehmen die Kacheln der Karten einer Gruppe deren Farben. Die Namen einer Gruppe treffen nicht nur auf Kartennamen zu, sondern auch auf die Belohnung eines Spielerverstecks, die Truppen eines Rekrutierungsaußenpostens sowie Inhalte, Modifikatoren und das Insel-Gerücht einer Karte. Mache im Atlas Ctrl + Linksklick auf eine Kartenkachel, um die Karte einer Gruppe oder einer gespeicherten Suche hinzuzufügen. **Als gespeicherte Suche verwenden** macht aus einer Gruppe eine gespeicherte Suche.
 
 Wenn jede Kachel um denselben Betrag neben ihrem Karten-Icon sitzt, verschiebe das Overlay unter **Erweitert**.
 
@@ -630,6 +630,8 @@ Nutze dies nur, wenn du einen eigenen Windows-Benutzer für das Spiel möchtest.
 
 Wähle oder erstelle in **Eingeschränkter Benutzer** den Windows-Benutzer, wähle die ausführbare Datei des Spiels und klicke auf **Spiel starten**. Wähle bei einer Steam-Installation **steam.exe**.
 
+Während Windows einen Benutzer erstellt oder löscht, die Benutzerliste liest oder das Spiel startet, zeigt der Tab in einer Zeile, was gerade passiert, und seine Schaltflächen warten; der Rest von POEFixer arbeitet weiter. Der erste Start eines neuen Benutzers kann eine Minute oder länger dauern, während Windows sein Profil vorbereitet.
+
 Ein Windows-Benutzer ist etwas anderes als dein Path-of-Exile-Konto.
 
 <a name="plugins"></a>
@@ -660,6 +662,16 @@ Ein Update lädt das Plugin an Ort und Stelle neu. Seine Einstellungen und sein 
 Jede Prüfung, jeder Download, jede Installation und jeder Fehler des Plugin-Managers wird in **Systemprotokolle** festgehalten, in Zeilen, die mit `[Plugins]` beginnen.
 
 Um die Reihenfolge der Plugin-Tabs zu ändern, ziehe ein Plugin unter **Installiert** am Griff links neben seinem Namen und lasse es dort los, wo es hin soll: Die Tabs folgen der Liste. Ein Klick auf den Namen eines Plugins öffnet dessen Seite auf GitHub.
+
+Macht ein Plugin Probleme, hält POEFixer es an, und eine Zeile unter dem Namen des Plugins, in seinem Tab und unter **Installiert**, sagt, warum und was zu tun ist. Deine Wahl, das Plugin zu nutzen, bleibt dabei immer erhalten:
+
+- **Es verlangsamt das Overlay:** Es pausiert 30 Sekunden und startet dann von selbst wieder; seine Einstellungen bleiben erreichbar. Nach drei Pausen in 10 Minuten bleibt es aus, bis du in seinem Tab **Wieder einschalten** drückst oder POEFixer neu startest. Schalte die Optionen des Plugins aus, die du nicht brauchst.
+- **POEFixer wurde geschlossen, während das Plugin geladen wurde:** Beim nächsten Start wird das Plugin übersprungen. Installiere sein Update, wenn der Plugin-Manager eines anbietet (ein aktualisiertes Plugin lädt von selbst). Wurde POEFixer aus einem anderen Grund geschlossen, drücke **Erneut laden**.
+- **Es hat POEFixer abstürzen oder einfrieren lassen:** Beim ersten Mal siehst du nur einen Hinweis. Passiert es innerhalb von 7 Tagen erneut, startet POEFixer ohne das Plugin: Aktualisiere es oder drücke **Wieder einschalten**, um es sofort zu starten. Hast du das Plugin ausgeschaltet, erscheint kein Hinweis, und dort steht stattdessen **Erneut laden**: Das Plugin wird geladen und bleibt ausgeschaltet.
+- **Es wurde für eine andere Plugin-Schnittstelle gebaut:** Es wird nicht geladen. Aktualisiere es im Plugin-Manager; das Update lädt beim nächsten Start.
+- **Ein Update verlangt einen Neustart:** Starte POEFixer neu, um die neue Version zu nutzen.
+
+Kommt das Problem immer wieder und gibt es kein Update, sag dem Autor des Plugins Bescheid oder schalte das Plugin in seinem Tab aus.
 
 ### Nach dem Update auf POEFixer 364
 
