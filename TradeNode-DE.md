@@ -447,6 +447,8 @@ Ein grauer Schlüssel in der Kopfzeile der Gruppe bedeutet, dass sie eine eigene
 
 Ein Gegenstand, dessen Preis in einer Währung ohne angehakte Zeile steht, wird nicht gekauft. Die Suche bekommt diese Angebote trotzdem, der Filter ersetzt also nicht die Filter der Handelsseite: Eine zu weit gefasste Suche kann trotzdem **Rate limited** werden.
 
+Die Reise zum Verkäufer verlangsamt der Filter nicht: Der Preis kommt mit dem Angebot, und das liest TradeNode in jedem Fall. Aber auch ein Angebot, das der Filter ablehnt, muss erst gelesen werden, und das nächste Angebot desselben Accounts wartet so lange. Setz deine Preisgrenze deshalb auch in der Suche auf der Handelsseite und behalte diesen Filter als Absicherung.
+
 Zum Ausschalten nimm den Haken bei **Enable currency filter** weg.
 
 <a name="tradenode-force-teleport"></a>

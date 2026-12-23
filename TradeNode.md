@@ -473,6 +473,8 @@ A grey key in the group's header means it has its own POESESSID. A red key means
 
 An item priced in a currency without a ticked row is not bought. The search still receives those offers, so this does not replace the filters of the trade site: a search that is too wide can still be **Rate limited**.
 
+The filter does not slow the trip to the seller: the price comes with the offer, which TradeNode reads in any case. An offer that the filter refuses still takes the time of that read, though, and the next offer of the same account waits meanwhile. So set your price limit in the search on the trade site as well, and keep this filter as a safeguard.
+
 To turn it off, untick **Enable currency filter**.
 
 <a name="tradenode-force-teleport"></a>

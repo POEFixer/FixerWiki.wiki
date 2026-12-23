@@ -447,6 +447,8 @@ Una llave gris en la cabecera del grupo significa que tiene su propio POESESSID.
 
 Un objeto con precio en una moneda sin fila marcada no se compra. La búsqueda sigue recibiendo esas ofertas, así que esto no sustituye a los filtros de la web de comercio: una búsqueda demasiado amplia puede seguir quedando como **Rate limited**.
 
+El filtro no retrasa el viaje al vendedor: el precio llega con la oferta, que TradeNode lee en cualquier caso. Pero una oferta que el filtro rechaza también hay que leerla, y mientras tanto espera la siguiente oferta de la misma cuenta. Por eso, pon tu límite de precio también en la búsqueda de la web de comercio y deja este filtro como protección.
+
 Para desactivarlo, desmarca **Enable currency filter**.
 
 <a name="tradenode-force-teleport"></a>

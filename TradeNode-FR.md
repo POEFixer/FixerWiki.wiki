@@ -447,6 +447,8 @@ Une clé grise dans l'en-tête du groupe signifie qu'il a son propre POESESSID. 
 
 Un objet dont le prix est dans une monnaie sans ligne cochée n'est pas acheté. La recherche reçoit quand même ces offres : cela ne remplace donc pas les filtres du site de trade. Une recherche trop large peut toujours être **Rate limited**.
 
+Le filtre ne ralentit pas le trajet vers le vendeur : le prix arrive avec l'offre, que TradeNode lit de toute façon. Mais une offre refusée par le filtre doit quand même être lue, et l'offre suivante du même compte attend pendant ce temps. Fixez donc aussi votre limite de prix dans la recherche sur le site de trade, et gardez ce filtre comme sécurité.
+
 Pour le désactiver, décochez **Enable currency filter**.
 
 <a name="tradenode-force-teleport"></a>

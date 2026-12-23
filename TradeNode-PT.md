@@ -447,6 +447,8 @@ Uma chave cinza no cabeçalho do grupo significa que ele tem o próprio POESESSI
 
 Um item com preço em uma moeda sem linha marcada não é comprado. A pesquisa ainda recebe essas ofertas, então isso não substitui os filtros do site de comércio: uma pesquisa ampla demais ainda pode ficar **Rate limited**.
 
+O filtro não atrasa a viagem até o vendedor: o preço vem junto com a oferta, que o TradeNode lê de qualquer forma. Mas uma oferta que o filtro recusa também precisa ser lida, e enquanto isso a próxima oferta da mesma conta espera. Por isso, defina o limite de preço também na pesquisa do site de comércio e deixe este filtro como proteção.
+
 Para desligar, desmarque **Enable currency filter**.
 
 <a name="tradenode-force-teleport"></a>

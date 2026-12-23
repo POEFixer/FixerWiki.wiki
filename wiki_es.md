@@ -489,6 +489,8 @@ El botón del engranaje de una búsqueda abre **Configuración de Búsqueda**. S
 
 Mientras haya alguna fila marcada, la búsqueda solo compra objetos con precio en una moneda marcada y dentro del rango de esa fila. Sin ninguna fila marcada, compra a cualquier precio. Una búsqueda puede tener hasta 8 filas de moneda.
 
+El filtro no retrasa el viaje al vendedor: el precio llega con la oferta, que el programa lee en cualquier caso. Pero una oferta que el filtro rechaza también hay que leerla antes, así que pon tu límite de precio también en la búsqueda del sitio de comercio.
+
 ![Ventana Configuración de Búsqueda con los Filtros de Ganancia](https://i.imgur.com/FVWuORs.png)
 
 <a name="search-settings"></a>
@@ -980,6 +982,8 @@ En **Búsqueda**, escribe el nombre de un mapa, un contenido como Breach o un mo
 - Las casillas de debajo eligen en qué se busca: **Recompensas de Guarida de jugador**, **Tropas de los puestos de avanzada**, **Contenido y modificadores**, **Rumores de islas** y **Biomas**. Desactiva **Nombres de mapas** para encontrar mapas solo por sus propiedades. Mientras **Tropas de los puestos de avanzada** está activado, una palabra del nombre de una tropa, por ejemplo `Karui`, encuentra los puestos que ofrecen esas tropas, pero ningún mapa de batalla de ejércitos ni mapas por su bioma. Escribe más del nombre para encontrarlos, por ejemplo `Karui castle`.
 - Guarda las búsquedas frecuentes en **Búsquedas guardadas** y activa o desactiva cada una. Cada una dibuja en su propio color y puede tener **Ajustes de visualización propios**. El orden es la prioridad: un mapa que encuentran varias búsquedas toma el color y los ajustes de línea de la que está más arriba, y el cuadro de búsqueda siempre va primero. Arrastra una búsqueda por el tirador a la izquierda de su fila para moverla.
 
+Si un ajuste oculta mapas que tu búsqueda encuentra, una línea bajo el campo de búsqueda lo dice, por ejemplo *12 mapas encontrados, 8 de ellos están ocultos por «Ocultar mapas completados»*. Pulsa **Mostrarlos** para desactivar lo que nombra la línea: un ajuste o los dos. La línea solo aparece mientras el Atlas está abierto. <!-- since 423 -->
+
 ![Pestaña Búsqueda de la superposición del Atlas](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -998,6 +1002,7 @@ Si no se encuentra un mapa que esperas:
 - El juego carga el Atlas por partes, solo alrededor del lugar que estás mirando. Recorre una vez rápidamente todo el Atlas: la búsqueda encuentra los mapas que el juego ha cargado. Muy lejos, los nombres pueden tardar un momento en aparecer.
 - Ves un muro de niebla, o solo una pequeña parte del Atlas, también con la niebla eliminada: el propio juego muestra los mapas solo hasta cierta distancia de tus mapas abiertos. POEFixer no puede cambiarlo. Juega mapas en esa dirección.
 - **Ocultar mapas a los que aún no puedes entrar** y **Ocultar mapas completados**, en la página **Visualización**, ocultan también mapas que la búsqueda encuentra. Desactívalos.
+- Mira la línea bajo el campo de búsqueda: dice cuántos de los mapas encontrados ocultan estos dos ajustes. **Mostrarlos** desactiva el que nombra la línea, o los dos. Un mapa completado en el que aún puedes entrar no se oculta a una búsqueda. <!-- since 423 -->
 - Un **Límite de distancia** por debajo de su valor máximo deja fuera los mapas lejanos.
 - Escribe la recompensa en inglés o en el idioma de tu juego. Entre comillas tiene que estar escrita exactamente como en el juego, con las mismas mayúsculas: `"headhunter"` no encuentra nada. La cantidad no importa: `"Divine Orb"` encuentra también 10x Divine Orb.
 
@@ -1008,6 +1013,8 @@ Para dar a los mapas de un tipo su propio color, ponlos en un [grupo de mapas](#
 ### Atlas: visualización, iconos, resaltados y grupos de mapas
 
 En **Visualización**, la **Vista previa** muestra tus tarjetas de mapa tal como se ven en el juego. Define el **Tamaño general**, los colores de las tarjetas, **Ocultar mapas completados** y **Ocultar mapas a los que aún no puedes entrar**. **Vista de niebla de guerra** muestra los mapas que siguen en la niebla dentro de la pantalla, con sus conexiones. **Líneas de disponibilidad** colorea cada conexión según si se puede entrar ya en el mapa. El juego marca un puesto de avanzada como completado cuando reclutas sus tropas, así que **Ocultar mapas completados** también lo oculta.
+
+Un mapa completado en el que aún puedes entrar, también una ciudadela fallida, sigue visible mientras una búsqueda lo encuentra, aunque **Ocultar mapas completados** esté activado. Un mapa completado en el que ya no puedes entrar sigue oculto. <!-- since 423 -->
 
 ![Pestaña Visualización de la superposición del Atlas con la Vista previa de las tarjetas de mapa](https://i.imgur.com/0ZhoXMe.png)
 

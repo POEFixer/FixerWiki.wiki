@@ -489,6 +489,8 @@ O botão de engrenagem de uma pesquisa abre a **Configuração da Busca**. Os **
 
 Enquanto alguma linha estiver marcada, a pesquisa só compra itens com preço em uma moeda marcada, dentro da faixa daquela linha. Sem nenhuma linha marcada, ela compra por qualquer preço. Uma pesquisa pode ter até 8 linhas de moeda.
 
+O filtro não atrasa a viagem até o vendedor: o preço vem junto com a oferta, que o programa lê de qualquer forma. Mas uma oferta que o filtro recusa também precisa ser lida antes, então defina o limite de preço também na busca do site de trocas.
+
 ![Janela Configuração da Busca com Filtros de Lucro](https://i.imgur.com/FVWuORs.png)
 
 <a name="search-settings"></a>
@@ -980,6 +982,8 @@ Em **Busca**, digite o nome de um mapa, um conteúdo como Breach ou um modificad
 - As caixas abaixo escolhem o que é pesquisado: **Recompensas do Refúgio do Jogador**, **Tropas dos entrepostos**, **Conteúdo e modificadores**, **Rumores das ilhas** e **Biomas**. Desligue **Nomes de mapas** para encontrar mapas apenas pelas propriedades. Enquanto **Tropas dos entrepostos** está ligada, uma palavra do nome de uma tropa, por exemplo `Karui`, encontra os entrepostos que oferecem essas tropas, mas nenhum mapa de batalha de exércitos e nenhum mapa pelo bioma. Digite mais do nome para encontrá-los, por exemplo `Karui castle`.
 - Guarde as buscas frequentes em **Buscas salvas** e ligue ou desligue cada uma. Cada uma desenha na própria cor e pode ter **Configurações de exibição próprias**. A ordem é a prioridade: um mapa que várias buscas encontram recebe a cor e as configurações de linha da que está mais acima, e a caixa de busca sempre vem primeiro. Arraste uma busca pela alça à esquerda da linha para movê-la.
 
+Se uma configuração oculta mapas que a sua busca encontra, uma linha abaixo do campo de busca avisa, por exemplo *12 mapas encontrados, 8 deles estão ocultos por “Ocultar mapas concluídos”*. Clique em **Mostrar** para desligar o que a linha cita: uma configuração ou as duas. A linha só aparece enquanto o Atlas está aberto. <!-- since 423 -->
+
 ![Aba Busca da sobreposição do Atlas](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -998,6 +1002,7 @@ Se um mapa que você espera não for encontrado:
 - O jogo carrega o Atlas em partes, apenas em volta do lugar que você olha. Role uma vez rapidamente por todo o Atlas: a busca encontra os mapas que o jogo carregou. Longe dali, pode levar um momento até os nomes aparecerem.
 - Você vê uma parede de névoa, ou só uma pequena parte do Atlas, também com a névoa removida: o próprio jogo mostra os mapas apenas até uma certa distância dos seus mapas abertos. O POEFixer não pode mudar isso. Jogue mapas naquela direção.
 - **Ocultar mapas em que você ainda não pode entrar** e **Ocultar mapas concluídos**, na página **Exibição**, também ocultam mapas que a busca encontra. Desligue-os.
+- Veja a linha abaixo do campo de busca: ela diz quantos dos mapas encontrados essas duas configurações ocultam. **Mostrar** desliga a que a linha cita, ou as duas. Um mapa concluído em que você ainda pode entrar não é ocultado de uma busca. <!-- since 423 -->
 - Um **Limite de distância** abaixo do valor máximo deixa de fora os mapas distantes.
 - Digite a recompensa em inglês ou no idioma do seu jogo. Entre aspas ela precisa estar escrita exatamente como no jogo, com as mesmas letras maiúsculas: `"headhunter"` não encontra nada. A quantidade não importa: `"Divine Orb"` também encontra 10x Divine Orb.
 
@@ -1008,6 +1013,8 @@ Para dar a mapas de um tipo uma cor própria, coloque-os em um [grupo de mapas](
 ### Atlas: exibição, ícones, destaques e grupos de mapas
 
 Em **Exibição**, a **Prévia** mostra os seus cartões de mapa como eles aparecem no jogo. Defina o **Tamanho geral**, as cores dos cartões, **Ocultar mapas concluídos** e **Ocultar mapas em que você ainda não pode entrar**. A **Visão da névoa de guerra** mostra os mapas ainda na névoa dentro da tela, com as conexões deles. As **Linhas de disponibilidade** colorem cada conexão conforme se é possível entrar no mapa agora. O jogo marca um entreposto como concluído quando você recruta as tropas dele, então **Ocultar mapas concluídos** o oculta também.
+
+Um mapa concluído em que você ainda pode entrar, inclusive uma cidadela fracassada, continua visível enquanto uma busca o encontra, mesmo com **Ocultar mapas concluídos** ligado. Um mapa concluído em que você não pode mais entrar continua oculto. <!-- since 423 -->
 
 ![Aba Exibição da sobreposição do Atlas com a Prévia dos cartões de mapa](https://i.imgur.com/0ZhoXMe.png)
 
