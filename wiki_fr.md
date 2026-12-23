@@ -53,7 +53,7 @@ Avant de démarrer des achats automatiques, ouvrez **Raccourcis** et définissez
 
 ## Obtenir le programme
 
-1. Ouvrez poefixer.trade et appuyez sur **Download POE2Fixer**. Pour Path of Exile 1, il y a un téléchargement à part.
+1. Téléchargez POE2Fixer [depuis notre site](https://poefixer.trade/download/latest?product=poe2). Si le site ne s'ouvre pas chez vous, prenez-le [sur GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip). Pour Path of Exile 1, il y a un programme à part, [POE1Fixer](https://poefixer.trade/download/latest?product=poe1).
 2. Mettez le programme dans un dossier à lui, où Windows le laisse écrire des fichiers. Ses réglages, ses journaux et les données téléchargées sont conservés dans ce dossier.
 3. Lancez le programme et acceptez quand Windows demande les droits d'administrateur. POEFixer ne démarre pas sans eux.
 4. [Connectez-vous](#sign-in).
@@ -69,7 +69,7 @@ POE2Fixer est un programme pour Windows. Il n'existe pas de version pour Linux, 
 Suivez ces étapes dans l'ordre. Après chacune, essayez de relancer le programme.
 
 1. Décompressez toute l'archive dans un dossier normal et lancez le programme depuis ce dossier. Si les menus affichent des noms comme `atlas_search_group` au lieu de mots, le programme a été lancé depuis l'intérieur de l'archive, ou son dossier `Resources` manque.
-2. Windows Defender ou un autre antivirus a supprimé le fichier ou le bloque : ajoutez le dossier du programme aux exceptions, puis téléchargez à nouveau le programme depuis poefixer.trade. Defender peut se réactiver tout seul après un redémarrage ou une mise à jour de Windows.
+2. Windows Defender ou un autre antivirus a supprimé le fichier ou le bloque : ajoutez le dossier du programme aux exceptions, puis téléchargez à nouveau le programme depuis [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)). Defender peut se réactiver tout seul après un redémarrage ou une mise à jour de Windows.
 3. Installez le Microsoft Visual C++ Redistributable (x64) depuis microsoft.com et redémarrez l'ordinateur.
 4. Mettez un nouveau téléchargement dans un dossier neuf et vide, et lancez-le là, sans vos anciens réglages.
 5. Un message dit qu'une autre copie est en cours d'exécution : voir [ci-dessous](#second-copy).
@@ -1663,7 +1663,7 @@ Quand une mise à jour est disponible, POEFixer ouvre une fenêtre avec les chan
 
 L'ancien fichier du programme est conservé à côté du nouveau avec la terminaison .bak. Si vous avez fermé la fenêtre, cliquez sur la version jaune à droite de la rangée du haut pour la rouvrir.
 
-Avec **Update Required**, il n'y a pas moyen de passer : cette version ne peut plus être utilisée. Si le téléchargement échoue, la fenêtre dit pourquoi ; appuyez sur **Retry** (réessayer). S'il échoue à nouveau, vérifiez la connexion Internet, l'espace disque libre et votre antivirus, ou téléchargez le programme depuis poefixer.trade.
+Avec **Update Required**, il n'y a pas moyen de passer : cette version ne peut plus être utilisée. Si le téléchargement échoue, la fenêtre dit pourquoi ; appuyez sur **Retry** (réessayer). S'il échoue à nouveau, vérifiez la connexion Internet, l'espace disque libre et votre antivirus, ou téléchargez le programme depuis [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)).
 
 <a name="languages"></a>
 

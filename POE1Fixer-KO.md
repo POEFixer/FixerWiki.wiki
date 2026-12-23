@@ -30,7 +30,7 @@
 
 ## 빠른 시작
 
-1. [poefixer.trade](https://poefixer.trade)에서 POE1Fixer를 다운로드하세요. 같은 페이지에서 POE2Fixer도 받을 수 있습니다. 서로 다른 프로그램 두 개이며, 어느 것도 다른 게임으로 전환할 수 없습니다. 라이선스 키 하나로 둘 다 작동하지만 한 번에 하나만 실행됩니다.
+1. [poefixer.trade](https://poefixer.trade) ([직접 링크](https://poefixer.trade/download/latest?product=poe1))에서 POE1Fixer를 다운로드하세요. 같은 페이지에서 POE2Fixer도 받을 수 있습니다. 서로 다른 프로그램 두 개이며, 어느 것도 다른 게임으로 전환할 수 없습니다. 라이선스 키 하나로 둘 다 작동하지만 한 번에 하나만 실행됩니다.
 2. 압축 파일 전체를 전용 폴더에 푸세요. 드라이브 루트, Windows 폴더, 게임 폴더에는 풀지 마세요. 압축 파일 안에서 프로그램을 실행하지 마세요.
 3. `POE1Fixer.exe`를 실행하세요. Windows가 관리자 권한을 요청하면 허용하세요.
 4. 로그인 카드에서 **언어**를 고르세요. 처음에는 프로그램이 Windows의 언어를 사용합니다.
@@ -846,7 +846,7 @@ AutoPot은 마을과 은신처, 타이핑 중, 게임 창이 앞에 없을 때, 
 | "보안 연결을 설정할 수 없습니다.", "연결이 신뢰할 수 없습니다" | POE1Fixer에 대해 백신의 HTTPS 검사, 프록시, VPN을 끄세요 |
 | "무료 버전이 꺼져 있습니다" | 키로 로그인하거나 나중에 시도하세요 |
 | "업데이트가 필요합니다." | 제공되는 업데이트를 설치하세요 |
-| "제공된 업데이트를 확인할 수 없습니다." | [poefixer.trade](https://poefixer.trade)에서 POE1Fixer를 다시 다운로드하세요 |
+| "제공된 업데이트를 확인할 수 없습니다." | [poefixer.trade](https://poefixer.trade/download/latest?product=poe1)에서 POE1Fixer를 다시 다운로드하세요 |
 | "서버와 POE1Fixer이(가) 동의하지 못했습니다." | 잠시 뒤 다시 시도하세요. 계속되면 최신 버전을 다운로드하세요. |
 | "This key is now in use on another computer" | 키 하나는 한 번에 프로그램 하나를 실행합니다(POE1Fixer와 POE2Fixer 합쳐서). 가장 새로 시작한 것이 이전 것을 닫습니다. 다른 프로그램이나 다른 PC를 닫고 다시 시작하세요. |
 | "이 PC의 하드웨어 ID를 읽을 수 없습니다." | 프로그램을 닫고 마우스 오른쪽 버튼으로 클릭한 뒤 "관리자 권한으로 실행"을 고르세요 |
@@ -929,7 +929,7 @@ AutoPot은 마을과 은신처, 타이핑 중, 게임 창이 앞에 없을 때, 
 | "업데이트 서버에 연결할 수 없습니다" | 연결을 확인하고 다시 시도하세요 |
 | "다운로드가 손상되었습니다" | 다시 시도하세요 |
 | "이 업데이트를 설치할 수 있는 여유 디스크 공간이 부족합니다." | 디스크 공간을 비우세요 |
-| "업데이트가 실패하여 이전 버전이 복원되었습니다." | 계속 사용할 수 있습니다. 나중에 다시 시도하거나 [poefixer.trade](https://poefixer.trade)에서 프로그램을 다운로드하세요. |
+| "업데이트가 실패하여 이전 버전이 복원되었습니다." | 계속 사용할 수 있습니다. 나중에 다시 시도하거나 [poefixer.trade](https://poefixer.trade/download/latest?product=poe1)에서 프로그램을 다운로드하세요. |
 | "POE1Fixer.exe could not be restored" | `POE1Fixer.exe.bak`의 이름을 `POE1Fixer.exe`로 바꾸세요 |
 
 <a name="ask-for-help"></a>

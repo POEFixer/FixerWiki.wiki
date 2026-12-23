@@ -53,7 +53,7 @@
 
 ## 取得程式
 
-1. 開啟 poefixer.trade，按 **Download POE2Fixer**。Path of Exile 1 有另外的下載。
+1. 從[我們的網站](https://poefixer.trade/download/latest?product=poe2)下載 POE2Fixer。如果網站打不開，改從 [GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip) 下載。Path of Exile 1 有另一個程式，[POE1Fixer](https://poefixer.trade/download/latest?product=poe1)。
 2. 把程式放進它自己的資料夾，而且是 Windows 允許它寫入檔案的位置。它的設定、日誌和下載的資料都保存在該資料夾中。
 3. 啟動程式，當 Windows 要求系統管理員權限時同意。沒有這些權限 POEFixer 不會啟動。
 4. [登入](#sign-in)。
@@ -69,7 +69,7 @@ POE2Fixer 是 Windows 程式。沒有 Linux、macOS 或手機版本。
 請依序嘗試以下步驟。每一步之後再試著啟動程式。
 
 1. 把整個壓縮檔解壓縮到一般資料夾，從那裡啟動程式。如果選單顯示像 `atlas_search_group` 這樣的名稱而不是文字，代表程式是在壓縮檔裡啟動的，或缺少 `Resources` 資料夾。
-2. Windows Defender 或其他防毒軟體刪除了檔案或阻擋它：把程式的資料夾加入排除清單，然後從 poefixer.trade 重新下載程式。Defender 可能在重新啟動或 Windows 更新後又自行開啟。
+2. Windows Defender 或其他防毒軟體刪除了檔案或阻擋它：把程式的資料夾加入排除清單，然後從 [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)) 重新下載程式。Defender 可能在重新啟動或 Windows 更新後又自行開啟。
 3. 從 microsoft.com 安裝 Microsoft Visual C++ Redistributable (x64)，並重新啟動電腦。
 4. 把新下載的版本放進一個新的空資料夾，在那裡啟動，不要帶舊設定。
 5. 出現訊息表示另一份正在執行：見[下方](#second-copy)。
@@ -1663,7 +1663,7 @@ Esc 隨時停止。聖化（Sanctified）的碑牌永遠不會被拿取。如果
 
 舊的程式檔案以 .bak 結尾保存在新檔案旁。如果你關閉了視窗，點擊最上面一排右端黃色的版本號即可再開啟。
 
-出現 **Update Required** 時無法略過：該版本不能再使用。如果下載失敗，視窗會說明原因；按 **Retry**。如果再次失敗，檢查網路連線、可用磁碟空間和防毒軟體，或從 poefixer.trade 下載程式。
+出現 **Update Required** 時無法略過：該版本不能再使用。如果下載失敗，視窗會說明原因；按 **Retry**。如果再次失敗，檢查網路連線、可用磁碟空間和防毒軟體，或從 [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)) 下載程式。
 
 <a name="languages"></a>
 

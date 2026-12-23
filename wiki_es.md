@@ -53,7 +53,7 @@ Antes de iniciar compras automáticas, abre **Atajos** y asigna una tecla a **De
 
 ## Conseguir el programa
 
-1. Abre poefixer.trade y pulsa **Download POE2Fixer**. Para Path of Exile 1 hay una descarga aparte.
+1. Descarga POE2Fixer [desde nuestra web](https://poefixer.trade/download/latest?product=poe2). Si la web no se te abre, descárgalo [desde GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip). Para Path of Exile 1 hay un programa aparte, [POE1Fixer](https://poefixer.trade/download/latest?product=poe1).
 2. Pon el programa en una carpeta propia, donde Windows le permita escribir archivos. Sus ajustes, registros y datos descargados se guardan en esa carpeta.
 3. Inicia el programa y acepta cuando Windows pida permisos de administrador. POEFixer no se inicia sin ellos.
 4. [Inicia sesión](#sign-in).
@@ -69,7 +69,7 @@ POE2Fixer es un programa para Windows. No hay versión para Linux, macOS ni tel�
 Sigue estos pasos en orden. Después de cada uno, intenta iniciar el programa otra vez.
 
 1. Descomprime el archivo entero en una carpeta normal e inicia el programa desde ahí. Si los menús muestran nombres como `atlas_search_group` en vez de palabras, el programa se inició desde dentro del archivo comprimido o falta su carpeta `Resources`.
-2. Windows Defender u otro antivirus ha borrado el archivo o lo bloquea: añade la carpeta del programa a las exclusiones y vuelve a descargar el programa desde poefixer.trade. Defender puede volver a activarse solo después de un reinicio o de una actualización de Windows.
+2. Windows Defender u otro antivirus ha borrado el archivo o lo bloquea: añade la carpeta del programa a las exclusiones y vuelve a descargar el programa desde [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)). Defender puede volver a activarse solo después de un reinicio o de una actualización de Windows.
 3. Instala Microsoft Visual C++ Redistributable (x64) desde microsoft.com y reinicia el ordenador.
 4. Pon una descarga nueva en una carpeta nueva y vacía e inícialo ahí, sin tus ajustes antiguos.
 5. Un mensaje dice que hay otra copia en ejecución: mira [más abajo](#second-copy).
@@ -1663,7 +1663,7 @@ Cuando hay una actualización disponible, POEFixer abre una ventana con los camb
 
 El archivo antiguo del programa se conserva junto al nuevo con la terminación .bak. Si cerraste la ventana, haz clic en la versión amarilla del extremo derecho de la fila superior para abrirla otra vez.
 
-Con **Update Required** no hay forma de saltárselo: esa versión ya no se puede usar. Si la descarga falla, la ventana dice por qué; pulsa **Retry**. Si vuelve a fallar, comprueba la conexión a internet, el espacio libre en disco y tu antivirus, o descarga el programa desde poefixer.trade.
+Con **Update Required** no hay forma de saltárselo: esa versión ya no se puede usar. Si la descarga falla, la ventana dice por qué; pulsa **Retry**. Si vuelve a fallar, comprueba la conexión a internet, el espacio libre en disco y tu antivirus, o descarga el programa desde [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)).
 
 <a name="languages"></a>
 

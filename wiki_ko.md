@@ -53,7 +53,7 @@
 
 ## 프로그램 내려받기
 
-1. poefixer.trade를 열고 **Download POE2Fixer**를 누릅니다. Path of Exile 1용은 따로 내려받습니다.
+1. POE2Fixer를 [웹사이트](https://poefixer.trade/download/latest?product=poe2)에서 내려받습니다. 웹사이트가 열리지 않으면 [GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)에서 받으세요. Path of Exile 1용은 별도의 프로그램인 [POE1Fixer](https://poefixer.trade/download/latest?product=poe1)입니다.
 2. 프로그램은 전용 폴더에, Windows가 파일 쓰기를 허용하는 곳에 두세요. 설정, 로그, 내려받은 데이터가 모두 그 폴더에 저장됩니다.
 3. 프로그램을 실행하고, Windows가 관리자 권한을 요청하면 동의하세요. 관리자 권한이 없으면 POEFixer는 시작되지 않습니다.
 4. [로그인](#sign-in)하세요.
@@ -69,7 +69,7 @@ POE2Fixer는 Windows용 프로그램입니다. Linux, macOS, 휴대전화용 버
 아래 단계를 순서대로 해 보세요. 각 단계를 마칠 때마다 프로그램을 다시 실행해 보세요.
 
 1. 압축 파일 전체를 일반 폴더에 풀고 거기서 프로그램을 실행하세요. 메뉴에 단어 대신 `atlas_search_group` 같은 이름이 보이면, 압축 파일 안에서 실행했거나 `Resources` 폴더가 없는 것입니다.
-2. Windows Defender나 다른 백신이 파일을 삭제했거나 실행을 막는다면: 프로그램 폴더를 예외에 추가한 뒤 poefixer.trade에서 프로그램을 다시 내려받으세요. Defender는 재부팅이나 Windows 업데이트 후에 스스로 다시 켜질 수 있습니다.
+2. Windows Defender나 다른 백신이 파일을 삭제했거나 실행을 막는다면: 프로그램 폴더를 예외에 추가한 뒤 [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip))에서 프로그램을 다시 내려받으세요. Defender는 재부팅이나 Windows 업데이트 후에 스스로 다시 켜질 수 있습니다.
 3. microsoft.com에서 Microsoft Visual C++ Redistributable (x64)를 설치하고 컴퓨터를 다시 시작하세요.
 4. 새로 내려받은 파일을 새 빈 폴더에 넣고, 이전 설정 없이 거기서 실행하세요.
 5. 다른 사본이 이미 실행 중이라는 메시지가 나오면: [아래](#second-copy)를 보세요.
@@ -1663,7 +1663,7 @@ Follow Bot은 실제 키보드와 마우스 입력으로 두 번째 캐릭터를
 
 이전 프로그램 파일은 .bak 확장자로 새 파일 옆에 남습니다. 창을 닫았다면 맨 위 줄 오른쪽 끝의 노란 버전을 클릭해 다시 여세요.
 
-**Update Required**가 뜨면 건너뛸 수 없습니다. 그 버전은 더 이상 사용할 수 없습니다. 다운로드가 실패하면 창에 이유가 나옵니다. **Retry**를 누르세요. 다시 실패하면 인터넷 연결, 디스크 여유 공간, 백신을 확인하거나 poefixer.trade에서 프로그램을 내려받으세요.
+**Update Required**가 뜨면 건너뛸 수 없습니다. 그 버전은 더 이상 사용할 수 없습니다. 다운로드가 실패하면 창에 이유가 나옵니다. **Retry**를 누르세요. 다시 실패하면 인터넷 연결, 디스크 여유 공간, 백신을 확인하거나 [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip))에서 프로그램을 내려받으세요.
 
 <a name="languages"></a>
 

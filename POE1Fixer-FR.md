@@ -30,7 +30,7 @@ Les noms en gras sont les boutons, les onglets ou les sections à chercher dans 
 
 ## Démarrage rapide
 
-1. Téléchargez POE1Fixer sur [poefixer.trade](https://poefixer.trade). La même page propose POE2Fixer : ce sont deux programmes distincts, et aucun ne peut être basculé vers l'autre jeu. Une clé de licence fonctionne dans les deux, mais dans un seul à la fois.
+1. Téléchargez POE1Fixer sur [poefixer.trade](https://poefixer.trade) ([lien direct](https://poefixer.trade/download/latest?product=poe1)). La même page propose POE2Fixer : ce sont deux programmes distincts, et aucun ne peut être basculé vers l'autre jeu. Une clé de licence fonctionne dans les deux, mais dans un seul à la fois.
 2. Décompressez toute l'archive dans un dossier à elle, pas à la racine d'un disque, ni dans le dossier Windows ou le dossier du jeu. Ne lancez pas le programme depuis l'intérieur de l'archive.
 3. Lancez `POE1Fixer.exe`. Windows demande les droits d'administrateur ; accordez-les.
 4. Choisissez la **Langue** sur la carte de connexion. La première fois, le programme la reprend de Windows.
@@ -846,7 +846,7 @@ S'il se ferme toujours, indiquez au support votre version de Windows, l'antiviru
 | « Impossible d'établir une connexion sécurisée », « La connexion n'est pas fiable » | Désactivez pour POE1Fixer l'analyse HTTPS de l'antivirus, un proxy ou un VPN |
 | « La version gratuite est désactivée » | Connectez-vous avec une clé, ou réessayez plus tard |
 | « Une mise à jour est nécessaire » | Installez la mise à jour proposée |
-| « La mise à jour proposée n'a pas pu être vérifiée » | Téléchargez à nouveau POE1Fixer sur [poefixer.trade](https://poefixer.trade) |
+| « La mise à jour proposée n'a pas pu être vérifiée » | Téléchargez à nouveau POE1Fixer sur [poefixer.trade](https://poefixer.trade/download/latest?product=poe1) |
 | « Le serveur et POE1Fixer n'ont pas pu se mettre d'accord » | Réessayez sous peu. Si cela continue, téléchargez la dernière version. |
 | "This key is now in use on another computer" (cette clé est maintenant utilisée sur un autre ordinateur) | Une clé fait tourner un seul programme à la fois, POE1Fixer et POE2Fixer confondus. Le démarrage le plus récent ferme le plus ancien. Fermez l'autre programme ou l'autre PC, puis redémarrez. |
 | « Impossible de lire l'ID matériel de ce PC » | Fermez le programme, faites un clic droit dessus et choisissez « Exécuter en tant qu'administrateur » |
@@ -929,7 +929,7 @@ Une fenêtre « Mauvais compte » signifie que le navigateur ou les cookies appa
 | « Impossible d'atteindre le serveur de mise à jour » | Vérifiez la connexion et réessayez |
 | « Le téléchargement est corrompu » | Réessayez |
 | « Espace disque disponible insuffisant » | Libérez de la place sur le disque |
-| « La mise à jour a échoué et la version précédente a été restaurée » | Vous pouvez continuer. Réessayez plus tard, ou téléchargez le programme sur [poefixer.trade](https://poefixer.trade). |
+| « La mise à jour a échoué et la version précédente a été restaurée » | Vous pouvez continuer. Réessayez plus tard, ou téléchargez le programme sur [poefixer.trade](https://poefixer.trade/download/latest?product=poe1). |
 | « POE1Fixer.exe n'a pas pu être restauré » | Renommez `POE1Fixer.exe.bak` en `POE1Fixer.exe` |
 
 <a name="ask-for-help"></a>

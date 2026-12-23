@@ -53,7 +53,7 @@
 
 ## プログラムを入手する
 
-1. poefixer.trade を開いて **Download POE2Fixer** を押します。Path of Exile 1 には別のダウンロードがあります。
+1. POE2Fixer を[公式サイト](https://poefixer.trade/download/latest?product=poe2)からダウンロードします。サイトが開けない場合は [GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip) からダウンロードしてください。Path of Exile 1 には別のプログラム [POE1Fixer](https://poefixer.trade/download/latest?product=poe1) があります。
 2. プログラムは、Windows がファイルを書き込める専用のフォルダーに入れてください。設定、ログ、ダウンロードしたデータは、そのフォルダーに保存されます。
 3. プログラムを起動し、Windows が管理者権限を求めたら許可します。権限がないと POEFixer は起動しません。
 4. [サインイン](#sign-in)します。
@@ -69,7 +69,7 @@ POE2Fixer は Windows 用のプログラムです。Linux、macOS、スマート
 次の手順を順番に試してください。1 つ行うたびに、もう一度プログラムを起動してみてください。
 
 1. アーカイブ全体を通常のフォルダーに展開して、そこでプログラムを起動します。メニューに言葉ではなく `atlas_search_group` のような名前が表示される場合は、アーカイブの中から起動しているか、`Resources` フォルダーがありません。
-2. Windows Defender などのウイルス対策ソフトがファイルを削除したか、動作を止めています。プログラムのフォルダーを除外に追加してから、poefixer.trade からプログラムをもう一度ダウンロードしてください。Defender は、再起動や Windows の更新の後に、自分で再び有効になることがあります。
+2. Windows Defender などのウイルス対策ソフトがファイルを削除したか、動作を止めています。プログラムのフォルダーを除外に追加してから、[poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)) からプログラムをもう一度ダウンロードしてください。Defender は、再起動や Windows の更新の後に、自分で再び有効になることがあります。
 3. microsoft.com から Microsoft Visual C++ 再頒布可能パッケージ（x64）をインストールして、パソコンを再起動します。
 4. 新しくダウンロードしたものを、新しい空のフォルダーに入れ、古い設定なしで起動します。
 5. 別のコピーが起動中だというメッセージが出る場合は、[下](#second-copy)を参照してください。
@@ -1663,7 +1663,7 @@ Esc でいつでも停止できます。聖別化された（Sanctified）石板
 
 古いプログラムファイルは、末尾に .bak を付けて、新しいものの横に残されます。ウィンドウを閉じた場合は、上の列の右端の黄色いバージョンをクリックすると再び開きます。
 
-**Update Required** の場合は飛ばせません。そのバージョンはもう使えません。ダウンロードに失敗した場合は、ウィンドウに理由が表示されます。**Retry** を押してください。また失敗する場合は、インターネット接続、ディスクの空き、ウイルス対策ソフトを確認するか、poefixer.trade からプログラムをダウンロードしてください。
+**Update Required** の場合は飛ばせません。そのバージョンはもう使えません。ダウンロードに失敗した場合は、ウィンドウに理由が表示されます。**Retry** を押してください。また失敗する場合は、インターネット接続、ディスクの空き、ウイルス対策ソフトを確認するか、[poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)) からプログラムをダウンロードしてください。
 
 <a name="languages"></a>
 

@@ -30,7 +30,7 @@ Die fett gedruckten Namen sind Knöpfe, Tabs oder Bereiche, nach denen du im Pro
 
 ## Schnellstart
 
-1. Lade POE1Fixer von [poefixer.trade](https://poefixer.trade) herunter. Dieselbe Seite bietet auch POE2Fixer an: Das sind zwei getrennte Programme, und keines von beiden lässt sich auf das andere Spiel umschalten. Ein Lizenzschlüssel funktioniert in beiden, aber immer nur in einem gleichzeitig.
+1. Lade POE1Fixer von [poefixer.trade](https://poefixer.trade) ([Direktlink](https://poefixer.trade/download/latest?product=poe1)) herunter. Dieselbe Seite bietet auch POE2Fixer an: Das sind zwei getrennte Programme, und keines von beiden lässt sich auf das andere Spiel umschalten. Ein Lizenzschlüssel funktioniert in beiden, aber immer nur in einem gleichzeitig.
 2. Entpacke das ganze Archiv in einen eigenen Ordner, nicht in das Stammverzeichnis eines Laufwerks, in den Windows-Ordner oder in den Spielordner. Starte das Programm nicht aus dem Archiv heraus.
 3. Starte `POE1Fixer.exe`. Windows fragt nach Administratorrechten; erlaube sie.
 4. Wähle auf der Anmeldekarte die **Sprache**. Beim ersten Mal übernimmt das Programm sie von Windows.
@@ -846,7 +846,7 @@ Schließt es sich immer noch, nenne dem Support deine Windows-Version, das Antiv
 | "Es konnte keine sichere Verbindung hergestellt werden", "Die Verbindung ist nicht vertrauenswürdig" | Schalte das HTTPS-Scannen im Antivirenprogramm, einen Proxy oder ein VPN für POE1Fixer aus |
 | "Die kostenlose Version ist ausgeschaltet" | Melde dich mit einem Schlüssel an oder versuche es später |
 | "Ein Update ist erforderlich" | Installiere das angebotene Update |
-| "Das angebotene Update konnte nicht verifiziert werden" | Lade POE1Fixer neu von [poefixer.trade](https://poefixer.trade) herunter |
+| "Das angebotene Update konnte nicht verifiziert werden" | Lade POE1Fixer neu von [poefixer.trade](https://poefixer.trade/download/latest?product=poe1) herunter |
 | "Der Server und POE1Fixer konnten sich nicht einigen" | Versuche es gleich noch einmal. Geht es so weiter, lade die neueste Version herunter. |
 | "This key is now in use on another computer" (dieser Schlüssel wird jetzt auf einem anderen Computer benutzt) | Ein Schlüssel führt immer nur ein Programm gleichzeitig aus, POE1Fixer und POE2Fixer zusammengenommen. Der neueste Start schließt den älteren. Schließe das andere Programm oder den anderen PC und starte erneut. |
 | "Die Hardware-ID dieses PCs konnte nicht gelesen werden" | Schließe das Programm, klicke mit rechts darauf und wähle "Als Administrator ausführen" |
@@ -929,7 +929,7 @@ Ein Fenster "Falsches Konto" bedeutet, dass der Browser oder die Cookies zu eine
 | "Der Update-Server konnte nicht erreicht werden" | Prüfe die Verbindung und versuche es erneut |
 | "Der Download ist beschädigt" | Versuche es erneut |
 | "Nicht genügend freier Speicherplatz" | Schaffe Platz auf der Festplatte |
-| "Das Update ist fehlgeschlagen und die vorherige Version wurde wiederhergestellt" | Du kannst weitermachen. Versuche es später oder lade das Programm von [poefixer.trade](https://poefixer.trade) herunter. |
+| "Das Update ist fehlgeschlagen und die vorherige Version wurde wiederhergestellt" | Du kannst weitermachen. Versuche es später oder lade das Programm von [poefixer.trade](https://poefixer.trade/download/latest?product=poe1) herunter. |
 | "POE1Fixer.exe konnte nicht wiederhergestellt werden" | Benenne `POE1Fixer.exe.bak` in `POE1Fixer.exe` um |
 
 <a name="ask-for-help"></a>

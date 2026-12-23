@@ -31,7 +31,7 @@ The names in bold are buttons, tabs or sections to look for in the program.
 ## Quick start
 <!-- kb: Get POE1Fixer, sign in with Paid or Free, connect it to the game, first steps -->
 
-1. Download POE1Fixer from [poefixer.trade](https://poefixer.trade). The same page offers POE2Fixer: they are two separate programs, and neither can be switched to the other game. One license key works in both, but only in one of them at a time.
+1. Download POE1Fixer from [poefixer.trade](https://poefixer.trade) ([direct link](https://poefixer.trade/download/latest?product=poe1)). The same page offers POE2Fixer: they are two separate programs, and neither can be switched to the other game. One license key works in both, but only in one of them at a time.
 2. Unpack the whole archive into a folder of its own, not into the root of a drive, the Windows folder or the game folder. Do not start the program from inside the archive.
 3. Start `POE1Fixer.exe`. Windows asks for administrator rights; allow them.
 4. Choose the **Language** on the sign-in card. The program takes it from Windows the first time.
@@ -895,7 +895,7 @@ If it still closes, tell support your Windows version, the antivirus and the exa
 | "Could not set up a secure connection", "The connection is not trustworthy" | Switch off HTTPS scanning in the antivirus, a proxy or a VPN for POE1Fixer |
 | "Free version is switched off" | Sign in with a key, or try later |
 | "An update is required" | Install the offered update |
-| "The offered update could not be verified" | Download POE1Fixer again from [poefixer.trade](https://poefixer.trade) |
+| "The offered update could not be verified" | Download POE1Fixer again from [poefixer.trade](https://poefixer.trade/download/latest?product=poe1) |
 | "The server and POE1Fixer could not agree" | Try again shortly. If it goes on, download the latest version. |
 | "This key is now in use on another computer" | One key runs one program at a time, POE1Fixer and POE2Fixer together. The newest start closes the older one. Close the other program or the other PC, then start again. |
 | "Could not read this PC's hardware ID" | Close the program, right-click it and choose "Run as administrator" |
@@ -983,7 +983,7 @@ A window "Wrong account" means that the browser or the cookies belong to another
 | "Could not reach the update server" | Check the connection and try again |
 | "The download is corrupted" | Try again |
 | "Not enough free disk space" | Free up space on the disk |
-| "The update failed and the previous version was restored" | You can go on. Try later, or download the program from [poefixer.trade](https://poefixer.trade). |
+| "The update failed and the previous version was restored" | You can go on. Try later, or download the program from [poefixer.trade](https://poefixer.trade/download/latest?product=poe1). |
 | "POE1Fixer.exe could not be restored" | Rename `POE1Fixer.exe.bak` to `POE1Fixer.exe` |
 
 <a name="ask-for-help"></a>

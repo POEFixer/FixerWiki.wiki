@@ -30,7 +30,7 @@ Os nomes em negrito são botões, abas ou seções que você deve procurar no pr
 
 ## Início rápido
 
-1. Baixe o POE1Fixer em [poefixer.trade](https://poefixer.trade). A mesma página oferece o POE2Fixer: são dois programas separados, e nenhum deles pode ser mudado para o outro jogo. Uma mesma chave de licença funciona nos dois, mas só em um deles por vez.
+1. Baixe o POE1Fixer em [poefixer.trade](https://poefixer.trade) ([link direto](https://poefixer.trade/download/latest?product=poe1)). A mesma página oferece o POE2Fixer: são dois programas separados, e nenhum deles pode ser mudado para o outro jogo. Uma mesma chave de licença funciona nos dois, mas só em um deles por vez.
 2. Descompacte o arquivo inteiro em uma pasta própria, não na raiz de uma unidade, na pasta do Windows nem na pasta do jogo. Não inicie o programa de dentro do arquivo compactado.
 3. Inicie o `POE1Fixer.exe`. O Windows pede direitos de administrador; permita.
 4. Escolha o **Idioma** no cartão de login. Na primeira vez, o programa o pega do Windows.
@@ -846,7 +846,7 @@ Se ele ainda fechar, informe ao suporte a sua versão do Windows, o antivírus e
 | "Não foi possível configurar uma conexão segura", "A conexão não é confiável" | Desligue a verificação de HTTPS do antivírus, um proxy ou uma VPN para o POE1Fixer |
 | "A versão gratuita está desativada" | Entre com uma chave, ou tente mais tarde |
 | "É necessária uma atualização" | Instale a atualização oferecida |
-| "A atualização oferecida não pôde ser verificada" | Baixe o POE1Fixer novamente em [poefixer.trade](https://poefixer.trade) |
+| "A atualização oferecida não pôde ser verificada" | Baixe o POE1Fixer novamente em [poefixer.trade](https://poefixer.trade/download/latest?product=poe1) |
 | "O servidor e POE1Fixer não concordaram" | Tente de novo daqui a pouco. Se continuar, baixe a versão mais recente. |
 | "Esta chave está em uso em outro computador agora" | Uma chave roda um programa por vez, contando POE1Fixer e POE2Fixer juntos. A inicialização mais nova fecha a mais antiga. Feche o outro programa ou o do outro PC e inicie de novo. |
 | "Não foi possível ler o ID de hardware deste PC" | Feche o programa, clique nele com o botão direito e escolha "Executar como administrador" |
@@ -929,7 +929,7 @@ Uma janela "Conta errada" significa que o navegador ou os cookies são de uma co
 | "Não foi possível acessar o servidor de atualização" | Verifique a conexão e tente de novo |
 | "O download está corrompido" | Tente de novo |
 | "Não há espaço livre suficiente em disco" | Libere espaço no disco |
-| "A atualização falhou e a versão anterior foi restaurada" | Você pode continuar. Tente mais tarde, ou baixe o programa em [poefixer.trade](https://poefixer.trade). |
+| "A atualização falhou e a versão anterior foi restaurada" | Você pode continuar. Tente mais tarde, ou baixe o programa em [poefixer.trade](https://poefixer.trade/download/latest?product=poe1). |
 | "POE1Fixer.exe não pôde ser restaurado" | Renomeie `POE1Fixer.exe.bak` para `POE1Fixer.exe` |
 
 <a name="ask-for-help"></a>
