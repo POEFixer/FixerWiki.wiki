@@ -543,11 +543,23 @@ Cela fonctionne avec les deux méthodes de scan. Ce qui doit être vrai pour le 
 
 - Le coffre est posé dans votre repaire et peut être atteint. Pour le coffre de guilde, placez-le aussi là.
 - La liste des onglets du coffre est visible, et vos onglets cibles ne sont pas à l'intérieur de dossiers.
-- **Touche de déplacement :** (T par défaut) est la touche que vous utilisez dans le jeu pour vous déplacer, et le type de contrôle du jeu est « Click to Move » (cliquer pour se déplacer).
+- **Touche de déplacement :** (T par défaut) est la touche que vous utilisez dans le jeu pour vous déplacer, et le type de contrôle du jeu est « Click to Move » (cliquer pour se déplacer). Dans le jeu, réglez « Mode de contrôle » sur « Cliquer pour se déplacer » (Click to Move) : [comment faire](#click-to-move).
 
 Un onglet compte comme plein au **Seuil de coffre plein** (90 % par défaut). Avec Packages, il est sur la même page. Avec **Mémoire (Mode Utilisateur)**, il se trouve derrière **Paramètres avancés...**, avec les délais pour les connexions lentes, par exemple **Délai d'ouverture coffre (ms)**. Laissez-les tels quels sauf si les dépôts échouent.
 
 Si un dépôt s'arrête, vérifiez les noms des onglets, la place libre et l'accès à ce coffre.
+
+<a name="click-to-move"></a>
+
+### Régler le jeu sur « Cliquer pour se déplacer » (Click to Move)
+
+Partout où POEFixer déplace votre personnage, le jeu lui-même doit être réglé sur « Cliquer pour se déplacer » (Click to Move). Cela vaut pour le trajet vers le coffre ([Auto-Stash](#auto-stash) et [recharge de devises](#currency-refill) avec **Mémoire (Mode Utilisateur)**), vers le PNJ du [marché d'échange](#currency-exchange), et pour [Follow Bot](#follow-bot). Avec « Touches ZQSD » (WASD), le personnage reste sur place, et le coffre ou le marché ne s'ouvre pas.
+
+1. Dans le jeu, ouvrez « Options » → « Contrôles ».
+2. Réglez « Mode de contrôle » sur « Cliquer pour se déplacer ».
+3. Fermez les options et relancez la fonction.
+
+Le commerce avec **Paquets (Snipe par paquets)** n'en a pas besoin : rien n'y est cliqué dans la fenêtre du jeu.
 
 <a name="currency-refill"></a>
 
@@ -600,7 +612,7 @@ Bon à savoir :
 
 Ouvrez **Échange → Marché d'échange**. POEFixer place tout seul des ordres d'achat et de vente au marché d'échange de monnaies du jeu (Currency Exchange), entre les achats ou à part, récupère ce qui est terminé et le range dans le coffre.
 
-Le Marché d'échange fonctionne avec Mémoire et avec Packages. En Mémoire, il clique dans la vraie fenêtre du marché : il attend donc que le personnage soit dans un repaire, que le jeu soit la fenêtre active et que vous n'ayez pas touché la souris ni le clavier depuis 10 secondes, et il cède la place à tout achat ; la page dit ce qu'il attend. Avec une clé sans commerce par paquets, la page est verrouillée tant que Packages est sélectionné. Le personnage doit être dans un repaire avec un PNJ du marché d'échange.
+Le Marché d'échange fonctionne avec Mémoire et avec Packages. En Mémoire, il clique dans la vraie fenêtre du marché : il attend donc que le personnage soit dans un repaire, que le jeu soit la fenêtre active et que vous n'ayez pas touché la souris ni le clavier depuis 10 secondes, et il cède la place à tout achat ; la page dit ce qu'il attend. Avec une clé sans commerce par paquets, la page est verrouillée tant que Packages est sélectionné. Le personnage doit être dans un repaire avec un PNJ du marché d'échange. Dans le jeu, réglez « Mode de contrôle » sur « Cliquer pour se déplacer » (Click to Move) : [comment faire](#click-to-move).
 
 1. Ouvrez **Règles** et appuyez sur **Ajouter une règle**. Choisissez **Vente**, **Achat** ou **Revente**, l'objet, ce contre quoi vous l'échangez et la quantité.
 2. Fixez le prix : un **Prix exact**, ou un **Pourcentage du marché**. Une règle de Revente achète d'abord, puis vend ce qu'elle a reçu, avec la marge que vous fixez.

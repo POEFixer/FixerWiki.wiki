@@ -543,11 +543,23 @@ Funciona nos dois métodos de escaneamento. O que precisa ser verdade para o com
 
 - O baú está no seu esconderijo e pode ser alcançado. Para o baú da guilda, coloque-o ali também.
 - A lista de abas do baú está visível, e as suas abas alvo não estão dentro de pastas.
-- **Tecla de Movimento:** (T por padrão) é a tecla que você usa no jogo para se mover, e o tipo de controle do jogo é Click to Move.
+- **Tecla de Movimento:** (T por padrão) é a tecla que você usa no jogo para se mover, e o tipo de controle do jogo é Click to Move. No jogo, coloque "Método de Entrada" em "Clique para se mover" (Click to Move): [como fazer](#click-to-move).
 
 Uma aba conta como cheia a partir do **Limite de baú cheio** (90 % por padrão). Com os Pacotes, ele fica na mesma página. Com **Memória (Modo Usuário)**, fica atrás de **Configurações avançadas...**, junto com os tempos para conexões lentas, por exemplo **Atraso ao abrir baú (ms)**. Deixe como estão, a menos que o armazenamento falhe.
 
 Se um armazenamento parar, confira os nomes das abas, o espaço livre e o acesso a esse baú.
+
+<a name="click-to-move"></a>
+
+### Coloque o jogo em "Clique para se mover" (Click to Move)
+
+Sempre que o POEFixer move o seu personagem, o próprio jogo precisa estar em "Clique para se mover" (Click to Move). Isso vale para o caminho até o baú ([Auto-Stash](#auto-stash) e [reposição de moeda](#currency-refill) com **Memória (Modo Usuário)**), até o NPC da [Casa de Câmbio](#currency-exchange) e para o [Follow Bot](#follow-bot). Com "WASD" o personagem fica parado, e o baú ou a casa de câmbio não abre.
+
+1. No jogo, abra "Opções" → "Entrada".
+2. Coloque "Método de Entrada" em "Clique para se mover".
+3. Feche as opções e inicie a função de novo.
+
+O comércio com **Pacotes (Snipe por pacotes)** não precisa disso: ali nada é clicado na janela do jogo.
 
 <a name="currency-refill"></a>
 
@@ -600,7 +612,7 @@ Bom saber:
 
 Abra **Comércio → Casa de Câmbio**. O POEFixer coloca ordens de compra e venda na Casa de Câmbio do jogo sozinho, entre as compras ou por conta própria, coleta o que terminou e guarda no baú.
 
-A Casa de Câmbio funciona em Memória e em Pacotes. Em Memória, ele clica na janela real da casa de câmbio, então espera até o personagem estar em um esconderijo, o jogo ser a janela ativa e você não ter tocado no mouse nem no teclado por 10 segundos, e dá lugar a qualquer compra; a página diz o que ele está esperando. Com uma chave sem comércio por pacotes, a página fica bloqueada enquanto Pacotes estiver selecionado. O personagem precisa estar em um esconderijo com um NPC da Casa de Câmbio.
+A Casa de Câmbio funciona em Memória e em Pacotes. Em Memória, ele clica na janela real da casa de câmbio, então espera até o personagem estar em um esconderijo, o jogo ser a janela ativa e você não ter tocado no mouse nem no teclado por 10 segundos, e dá lugar a qualquer compra; a página diz o que ele está esperando. Com uma chave sem comércio por pacotes, a página fica bloqueada enquanto Pacotes estiver selecionado. O personagem precisa estar em um esconderijo com um NPC da Casa de Câmbio. No jogo, coloque "Método de Entrada" em "Clique para se mover" (Click to Move): [como fazer](#click-to-move).
 
 1. Abra **Regras** e clique em **Adicionar regra**. Escolha **Venda**, **Compra** ou **Revenda**, o item, pelo que você o troca e a quantidade.
 2. Defina o preço: um **Preço exato**, ou uma **Porcentagem do mercado**. Uma Revenda primeiro compra e depois vende o que recebeu, com a margem que você definir.

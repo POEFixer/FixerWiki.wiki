@@ -543,11 +543,23 @@ Funciona con los dos métodos de escaneo. Lo que tiene que cumplirse para comerc
 
 - El alijo está en tu escondite y se puede llegar a él. Para el cofre del gremio, colócalo también ahí.
 - La lista de pestañas del alijo está visible, y tus pestañas de destino no están dentro de carpetas.
-- **Tecla de movimiento:** (T de forma predeterminada) es la tecla que usas en el juego para moverte, y el tipo de control del juego es Click to Move.
+- **Tecla de movimiento:** (T de forma predeterminada) es la tecla que usas en el juego para moverte, y el tipo de control del juego es Click to Move. En el juego, pon «Método de entrada» en «Haz clic para moverte» (Click to Move): [cómo se hace](#click-to-move).
 
 Una pestaña cuenta como llena al llegar al **Umbral de alijo lleno** (90 % de forma predeterminada). Con Packages está en la misma página. Con **Memoria (Modo Usuario)** está detrás de **Ajustes avanzados...**, junto con los tiempos para conexiones lentas, por ejemplo **Retraso al abrir alijo (ms)**. Déjalos como están salvo que fallen los depósitos.
 
 Si un depósito se detiene, comprueba los nombres de las pestañas, el espacio libre y el acceso a ese cofre.
+
+<a name="click-to-move"></a>
+
+### Pon el juego en «Haz clic para moverte» (Click to Move)
+
+Siempre que POEFixer mueve a tu personaje, el propio juego tiene que estar en «Haz clic para moverte» (Click to Move). Vale para el camino al alijo ([Auto-Stash](#auto-stash) y [reponer moneda](#currency-refill) con **Memoria (Modo Usuario)**), al PNJ del [intercambio de objetos](#currency-exchange) y para [Follow Bot](#follow-bot). Con «WASD» el personaje se queda donde está, y el alijo o el intercambio no se abre.
+
+1. En el juego abre «Opciones» → «Entrada».
+2. Pon «Método de entrada» en «Haz clic para moverte».
+3. Cierra las opciones e inicia la función de nuevo.
+
+Comerciar con **Paquetes (Snipe por paquetes)** no lo necesita: ahí no se hace clic en nada en la ventana del juego.
 
 <a name="currency-refill"></a>
 
@@ -600,7 +612,7 @@ Conviene saber:
 
 Abre **Comercio → Intercambio de objetos**. POEFixer coloca por sí solo órdenes de compra y de venta en el Intercambio de objetos del juego (el Currency Exchange), entre compras o por su cuenta, recoge lo que ha terminado y lo guarda en el alijo.
 
-El Intercambio de objetos funciona con Memoria y con Packages. Con Memoria hace clic en la ventana real del intercambio, así que espera hasta que el personaje esté en un escondite, el juego sea la ventana activa y no hayas tocado el ratón ni el teclado durante 10 segundos, y se aparta ante cualquier compra; la página dice a qué está esperando. Con una clave sin comercio por paquetes, la página está bloqueada mientras esté seleccionado Packages. El personaje debe estar en un escondite con un PNJ de Currency Exchange.
+El Intercambio de objetos funciona con Memoria y con Packages. Con Memoria hace clic en la ventana real del intercambio, así que espera hasta que el personaje esté en un escondite, el juego sea la ventana activa y no hayas tocado el ratón ni el teclado durante 10 segundos, y se aparta ante cualquier compra; la página dice a qué está esperando. Con una clave sin comercio por paquetes, la página está bloqueada mientras esté seleccionado Packages. El personaje debe estar en un escondite con un PNJ de Currency Exchange. En el juego, pon «Método de entrada» en «Haz clic para moverte» (Click to Move): [cómo se hace](#click-to-move).
 
 1. Abre **Reglas** y pulsa **Añadir regla**. Elige **Venta**, **Compra** o **Reventa**, el objeto, a cambio de qué lo comercias y la cantidad.
 2. Define el precio: un **Precio exacto** o un **Porcentaje del mercado**. Una regla de Reventa primero compra y después vende lo que recibió, con el margen que definas.

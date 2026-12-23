@@ -543,11 +543,23 @@ Es funktioniert in beiden Scanmethoden. Was beim Handeln über das Spielfenster 
 
 - Die Truhe steht in deinem Versteck und ist erreichbar. Für die Gildentruhe stelle sie auch dort auf.
 - Die Tab-Liste der Truhe ist sichtbar, und deine Ziel-Tabs liegen nicht in Ordnern.
-- **Bewegungstaste:** (standardmäßig T) ist die Taste, mit der du dich im Spiel bewegst, und die Steuerungsart des Spiels ist Click to Move.
+- **Bewegungstaste:** (standardmäßig T) ist die Taste, mit der du dich im Spiel bewegst, und die Steuerungsart des Spiels ist Click to Move. Stelle im Spiel „Eingabemethode“ auf „Klicken, um zu bewegen“ (Click to Move): [so geht es](#click-to-move).
 
 Ein Tab gilt bei **Truhe-Füllschwelle** als voll (standardmäßig 90 %). Bei Packages steht sie auf derselben Seite. Bei **Speicher (User-Mode)** liegt sie hinter **Erweiterte Einstellungen...**, zusammen mit Zeiten für langsame Verbindungen, zum Beispiel **Stash-Öffnungsverzögerung (ms)**. Lass diese Werte, wie sie sind, sofern das Einlagern nicht fehlschlägt.
 
 Stoppt ein Einlagern, prüfe die Tab-Namen, den freien Platz und den Zugang zu dieser Truhe.
+
+<a name="click-to-move"></a>
+
+### Das Spiel auf „Klicken, um zu bewegen“ (Click to Move) stellen
+
+Überall, wo POEFixer deinen Charakter bewegt, muss im Spiel selbst „Klicken, um zu bewegen“ (Click to Move) eingestellt sein. Das gilt für den Weg zur Truhe ([Auto-Stash](#auto-stash) und [Währung nachfüllen](#currency-refill) mit **Speicher (User-Mode)**), zum NPC des [Währungsmarkts](#currency-exchange) und für [Follow Bot](#follow-bot). Mit „WASD“ bleibt der Charakter stehen, und die Truhe oder der Markt öffnet sich nicht.
+
+1. Öffne im Spiel „Optionen“ → „Eingabe“.
+2. Stelle „Eingabemethode“ auf „Klicken, um zu bewegen“.
+3. Schließe die Optionen und starte die Funktion erneut.
+
+Der Handel mit **Pakete (Paket-Snipe)** braucht das nicht: Dort wird im Spielfenster nichts angeklickt.
 
 <a name="currency-refill"></a>
 
@@ -600,7 +612,7 @@ Gut zu wissen:
 
 Öffne **Handel → Währungsmarkt**. POEFixer erteilt von selbst Kauf- und Verkaufsaufträge an der Currency Exchange im Spiel, zwischen Käufen oder für sich allein, holt Erledigtes ab und legt es in die Truhe.
 
-Der Währungsmarkt funktioniert in Speicher und in Packages. Im Speicher-Modus klickt er das echte Börsenfenster an, deshalb wartet er, bis der Charakter in einem Versteck steht, das Spiel das aktive Fenster ist und du Maus und Tastatur 10 Sekunden nicht berührt hast, und er tritt für jeden Kauf zur Seite; die Seite sagt, worauf er wartet. Bei einem Schlüssel ohne Paket-Handel ist die Seite gesperrt, solange Packages gewählt ist. Der Charakter muss in einem Versteck mit einem NPC der Currency Exchange sein.
+Der Währungsmarkt funktioniert in Speicher und in Packages. Im Speicher-Modus klickt er das echte Börsenfenster an, deshalb wartet er, bis der Charakter in einem Versteck steht, das Spiel das aktive Fenster ist und du Maus und Tastatur 10 Sekunden nicht berührt hast, und er tritt für jeden Kauf zur Seite; die Seite sagt, worauf er wartet. Bei einem Schlüssel ohne Paket-Handel ist die Seite gesperrt, solange Packages gewählt ist. Der Charakter muss in einem Versteck mit einem NPC der Currency Exchange sein. Stelle im Spiel „Eingabemethode“ auf „Klicken, um zu bewegen“ (Click to Move): [so geht es](#click-to-move).
 
 1. Öffne **Regeln** und klicke auf **Regel hinzufügen**. Wähle **Verkauf**, **Kauf** oder **Flip**, den Gegenstand, wofür du ihn handelst, und die Menge.
 2. Setze den Preis: **Fester Preis** oder **Prozent vom Markt**. Ein Flip kauft zuerst und verkauft dann, was er erhalten hat, mit der Spanne, die du festlegst.

@@ -571,11 +571,24 @@ It works in both scan methods. What must be true for trading through the game wi
 
 - The stash stands in your hideout and can be reached. For the guild stash, place it there too.
 - The stash's tab list is visible, and your target tabs are not inside folders.
-- **Move Key:** (T by default) is the key you use in the game for moving, and the game's control type is Click to Move.
+- **Move Key:** (T by default) is the key you use in the game for moving, and the game's control type is Click to Move. In the game, set "Input Method" to "Click to Move": [how](#click-to-move).
 
 A tab counts as full at **Stash Full Threshold** (90 % by default). With Packages it stands on the same page. With **Memory (User-Mode)** it is behind **Advanced Settings...**, together with timing for slow connections, for example **Stash Open Delay (ms)**. Leave these as they are unless deposits fail.
 
 If a deposit stops, check the tab names, the free space and the access to that stash.
+
+<a name="click-to-move"></a>
+
+### Set the game to Click to Move
+<!-- kb: Character does not walk to the stash, the exchange NPC or the leader: in the game Options, Input, Input Method = Click to Move, not WASD -->
+
+Whenever POEFixer moves your character, the game itself has to be set to "Click to Move". This goes for the way to the stash ([Auto-Stash](#auto-stash) and [currency refill](#currency-refill) with **Memory (User-Mode)**), to the NPC of the [Currency Exchange](#currency-exchange), and for [Follow Bot](#follow-bot). With "WASD" the character stays where it is, and the stash or the exchange does not open.
+
+1. In the game open "Options" → "Input".
+2. Set "Input Method" to "Click to Move".
+3. Close the options and start the function again.
+
+Trading with **Packages (Packet Snipe)** does not need it: there nothing is clicked in the game window.
 
 <a name="currency-refill"></a>
 
@@ -631,7 +644,7 @@ Good to know:
 
 Open **Trade → Currency Exchange**. POEFixer places buy and sell orders on the in-game Currency Exchange by itself, between purchases or on its own, collects what finished and puts it in the stash.
 
-Currency Exchange works in Memory and in Packages. In Memory it clicks the real exchange window, so it waits until the character stands in a hideout, the game is the active window and you have not touched the mouse or keyboard for 10 seconds, and it steps aside for any purchase; the page says what it is waiting for. With a key without packet trade the page is locked while Packages is selected. The character must be in a hideout with a Currency Exchange NPC.
+Currency Exchange works in Memory and in Packages. In Memory it clicks the real exchange window, so it waits until the character stands in a hideout, the game is the active window and you have not touched the mouse or keyboard for 10 seconds, and it steps aside for any purchase; the page says what it is waiting for. With a key without packet trade the page is locked while Packages is selected. The character must be in a hideout with a Currency Exchange NPC. In the game, set "Input Method" to "Click to Move": [how](#click-to-move).
 
 1. Open **Rules** and press **Add rule**. Choose **Sell**, **Buy** or **Flip**, the item, what you trade it for and the amount.
 2. Set the price: an **Exact price**, or a **Percent of market**. A Flip buys first and then sells what it received, with the spread you set.
