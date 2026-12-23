@@ -28,7 +28,8 @@ The panel is in English, so every button and message is written here exactly as 
 | Buy faster from distant sellers | [Speed and helpers](#tradenode-regional) |
 | Run more searches at once | [Additional IPs](#tradenode-ips) |
 | Know why a purchase failed | [Trade Logs](#tradenode-logs) |
-| Know why expensive items are lost | [Expensive items](#tradenode-popular-items) |
+| Know why so many purchases fail, and why more in the evening | [Why purchases fail](#tradenode-why-lost) |
+| Know why wanted items are lost | [Wanted items](#tradenode-popular-items) |
 | Know why no helper was used | [Without a helper](#tradenode-no-helper) |
 | Get trading going again | [Trading stopped](#tradenode-stopped) |
 | Get the account to start | [The account does not start](#tradenode-not-starting) |
@@ -484,7 +485,7 @@ To turn it off, untick **Enable currency filter**.
 - **Off**: the character asks for an ordinary trip. If the game answers that another buyer is already buying the item, it asks once more and goes anyway. The log then shows **Travel requests: 2**.
 - **On**: it asks to go anyway at once, without the ordinary request.
 
-So such items are tried in both cases. It does not make the item yours: the other buyer can still be first, and the game can refuse the forced trip too.
+So such items are tried in both cases. It does not make the item yours: the first buyer usually has it. Turning it off does not get you more items either: in our data we saw no difference.
 
 The risk is yours. The POEFixer program warns about the same function: it can lead to a permanent ban of the game account.
 
@@ -572,7 +573,7 @@ To turn it off, untick the first box. Bought items then stay in the backpack, an
 Two more settings:
 
 - **Wait between items**: 30 to 1000 ms between two stash moves, 100 at first.
-- **Give a purchase this long to confirm**: 1 to 60 seconds, 10 at first. It also limits the wait for the seller's shop to open, which is never shorter than 3 seconds. It applies with Auto-stash off too. If purchases end as `purchase_timeout`, raise it.
+- **Give a purchase this long to confirm**: 1 to 60 seconds, 10 at first. It also limits the wait for the seller's shop to open, which is never shorter than 3 seconds. It applies with Auto-stash off too. If purchases end as `purchase_timeout` and the opened row shows **Buy attempts** 1 or more, raise it. When no shop appeared, a longer time does not help.
 
 <a name="tradenode-protected-cells"></a>
 
@@ -811,7 +812,7 @@ If a service cannot be bought, the panel says why: sales are paused, everything 
 
 This is often normal and does not mean that helpers are broken. Reasons:
 
-- The purchase ended before the character was in the seller's hideout: the trip was refused, or the item was gone. Such a row shows a dash, or **Node** on a failed trip. This happens most with items that many buyers want. A helper changes nothing there.
+- The purchase ended before the character was in the seller's hideout: the item was already sold, or the hideout did not let the character in. Such a row shows a dash, or **Node** on a failed trip. This happens most with items that many buyers want. A helper changes nothing there.
 - The trip failed at the seller's door: **Hideout loading** in the opened row says `timeout` or `failed`. The row then shows **Node** even if a helper had taken the trip.
 - The seller is close to the main server, or no helper is near the seller. A helper you bought is for its own city, not for every city of that country.
 - All places of the included helper were taken at that moment.
@@ -886,8 +887,8 @@ Every attempt is written down with the item, price, seller, result and time.
 |---|---|
 | **Success** | The item was bought. |
 | **Unknown** | The buy was sent, but the answer did not come. The item may have been bought. Check the backpack and the stash. |
-| **In Demand** | Another buyer was already buying it. |
-| **Travel failed** | The game refused the trip to the seller, or it took too long. Nothing was bought and nothing was paid. Common with [wanted items](#tradenode-popular-items). |
+| **In Demand** | Another buyer had already secured the item. |
+| **Travel failed** | The character did not get into the seller's hideout. Most often the item was already sold. Nothing was bought and nothing was paid. Common with [wanted items](#tradenode-popular-items). |
 | **Buy failed** | The character was there, but the purchase did not happen. |
 | **Skipped hideout** | TradeNode cannot buy in this seller's hideout yet. Not counted as an attempt. |
 | **Lost to buyer** | Another buyer was first. |
@@ -897,39 +898,95 @@ Every attempt is written down with the item, price, seller, result and time.
 | **Not In Game**, **Unauthorized**, **Bad Query**, **Blocked** | The trade site refused the request. See the reasons below. |
 | **Skipped spend limit** | Not expected: TradeNode has no spending limit. If you see it, write to support. |
 
-Losing items to other buyers is normal, most of all with cheap and popular ones. It is not a fault of your settings.
+Losing items to other buyers is normal, most of all with cheap and popular ones. It is not a fault of your settings. The numbers are in [Why purchases fail](#tradenode-why-lost).
+
+<a name="tradenode-why-lost"></a>
+
+### Why purchases fail, and why more in the evening
+<!-- kb: "Travel failed" again and again, "why do I lose items", far more in the evening, "only one buyer in the hideout": the true reasons. -->
+
+The numbers are from our data: purchases on Path of Exile 2 in December 2026 with **Force Teleport** on. They are not a promise.
+
+**Most losses are lost races.** In about six of ten the game accepted the trip, but the item was sold before the character arrived. In about one of five it was sold before the trip was even asked for.
+
+**In the afternoon and evening more purchases fail.** This has been so since 19 December 2026, somewhere between 11:00 and 21:00 UTC. The hours differ from day to day.
+
+- Since 21 December the trade site sends new listings late at these hours. Normally they come 1 to 2 seconds after they were listed. At peak half of them come 5 to 10 seconds late, sometimes 15 or more.
+- On 19 and 20 December the trade site and the game answered slowly instead.
+- It hits all accounts and all searches at the same time. It arises before the listing reaches TradeNode, so no setting changes it. We do not know whether it stays.
+
+What the lateness costs:
+
+| When TradeNode asks for the trip | The item is already gone |
+|---|---|
+| 3 to 4 seconds after the listing | in about 2 of 100 attempts |
+| 8 to 11 seconds after it | in about 20 of 100 |
+| 15 seconds after it | in more than half |
+
+If the item is still for sale at that moment, the chance is as good as in quiet hours.
+
+**A hideout is not limited to one buyer.** We found no sign of such a rule. In two of three visits, at peak too, two or more other players were there. A hideout takes about 30 players. Then the game says that it is full: that happened about once in 2,000 trips.
+
+**One item belongs to one buyer.** The game reserves an item for the first buyer it lets in. With **Force Teleport** the others may come too, but the first one usually has it.
+
+**Who is there first decides.** When nobody else was there on arrival, about 9 of 10 items were bought. With two or more others it was about 1 in 5, with more than ten almost none.
+
+**A rush can keep a hideout shut.** For very wanted items the seller's hideout sometimes does not let the character in at all, mostly when many buyers go there at once. Nothing is paid. No setting changes it.
+
+**What you search for matters most:**
+
+| Item | Bought |
+|---|---|
+| Few other buyers go for it, or it is listed in large numbers | about 8 of 10 |
+| Very wanted | 3 to 4 of 10 |
+| The most famous ones | about 1 of 10 |
+| Priced below half the usual price | about 2 of 10 |
+| Priced near the usual price | 4 to 5 of 10 |
+
+A high price by itself is no handicap.
+
+What you can do:
+
+- Have enough currency. Too little is the one frequent cause you can fix: about 5 of 100 failures, but in a few accounts the main one. Such a row shows `send_failed` and **Buy attempts** 1 or more. See [protected cells](#tradenode-protected-cells).
+- Search only for what you need. While the account is away for one item, the next one waits, and every second lowers its chance. Many searches are no problem by themselves; finds you do not need are.
+- Add searches for items that fewer people look for.
+
+What does not help: turning **Force Teleport** off, trying a sold item again at once (it almost never comes back a moment later), or avoiding far sellers (once the trip is accepted, a far seller is no disadvantage).
 
 <a name="tradenode-log-reasons"></a>
 
 ### Reasons and what to do
-<!-- kb: Every reason code of a failed purchase (send_failed, continue_refused, travel_timeout...) and "The game refused the next step": cause, remedy. -->
+<!-- kb: Every reason code of a failed purchase (send_failed, continue_refused, whisper_refused, travel_timeout...) and its message: cause, remedy. -->
 
-**Reason** in an opened row shows one of these codes. Messages in Discord and Telegram say the same in words: "The game refused the next step" is `continue_refused`, "The game refused the trip to the seller" is `whisper_refused`, "Travel to the seller took too long" is `travel_timeout`, "The request could not be sent" is `send_failed`.
+**Reason** in an opened row shows one of these codes. Messages in Discord and Telegram say the same in words. Older messages were shorter: "The game refused the next step" is `continue_refused`, and "The game refused the trip to the seller" is `whisper_refused`.
 
-Nothing to fix, another buyer was faster or the item was gone:
+Nothing to fix:
 
-| Reason | Cause |
+| Reason | What happened |
 |---|---|
-| `lost_to_other_buyer` | The seller's shop opened, another buyer took the item first. |
-| `sold_before_entry` | It was sold before the character could enter the hideout. |
-| `item_gone` | The game said before the trip that the item is no longer for sale. |
-| `not_found` | The item was not in the shop on arrival. |
-| `continue_refused` | The game refused the forced trip too, the one that asks to go anyway. Most often the item was already sold. Nothing was bought and nothing was paid. It is no fault of **Force Teleport**. |
+| `continue_refused`, `item_gone` | The item was already sold when the game got the request, so the trip did not start. Nothing was paid. Trying again at once does not help. |
+| `continue_refused`, and **Travel request** took 13.5 seconds or more | The seller's hideout did not answer in time. Many buyers may have gone there at once. Nothing was paid. |
+| `sold_before_entry` | Another buyer bought the item while the character was on the way. Nothing was paid. |
+| `lost_to_other_buyer`, `not_found` | The character was at the seller's shop, but the item was already taken. Nothing was paid. |
+| `send_failed` with **Travel failed**, **Travel request** `ok` | The game accepted the trip, but the seller's hideout did not let the character in. This happens mostly with very wanted items, when many buyers go there at once. Nothing was paid. |
+| `send_failed` with **Travel failed**, **Travel request** `failed` | The request could not be sent. Nothing was paid. |
+| `purchase_timeout`, **Buy attempts** 0 | The character was in the hideout, but no shop appeared. Nothing was paid. A longer time to confirm does not help. |
 | `unlearned` | The seller's hideout is one TradeNode does not know yet. It learns new ones over time. |
 
 Something you can check:
 
 | Reason | Cause | What to do |
 |---|---|---|
-| `send_failed` | The buy was not sent. Often there is not enough of the currency the item costs. Also: no room in the backpack for the item, or the seller moved the item, changed its price or sold it meanwhile. | Now and then: nothing. Every time: put more currency into the refill tab and the protected cells. Free the backpack. Read **Recent activity**: it names the missing currency. |
+| `send_failed` with **Buy failed**, **Buy attempts** 1 or more | There was not enough currency for the price. The game did not sell the item. | Put more of that currency into the refill tab and the protected cells, or set a **Max** in the [currency filter](#tradenode-currency-filter). |
+| `send_failed` with **Buy failed**, **Buy attempts** 0 | The character was at the shop, but the purchase was stopped before paying: not enough currency, no room in the backpack, or the seller had changed the listing. | If it repeats: check currency and backpack. |
 | `failed_after_5_attempts` | Five buy requests were not accepted. | POE2: buy one item from Ange by hand in the game client. Check currency, gold and backpack room. |
-| `purchase_timeout` | The character was in the hideout, but the purchase was not confirmed in time. | Raise **Give a purchase this long to confirm** if you made it short. Check the backpack: the item may be there. |
+| `purchase_timeout`, **Buy attempts** 1 or more | The purchase was sent, but the game did not confirm it in time. | Look in the backpack. Make sure it has room. Raise **Give a purchase this long to confirm** if you made it short. |
 | `travel_timeout` | The game did not let the character into the hideout in time. It happens when many buyers go to the same seller, or when the game's servers are slow. | Normal for wanted items. If trips to cheap, ordinary items end so too, write to support. |
-| `whisper_refused` | The game refused the trip, for example because the seller's hideout is full: only a limited number of players fit in. | Normal for wanted items. If every trip is refused, write to support. |
+| `whisper_refused` | The trip did not start. Most often the character was still busy or reconnecting, sometimes the item was already sold. Nothing was paid. | If it goes on for more than an hour: stop and start the account, then write to support. |
 | `session_lost` | The game session ended during the purchase. | Do not sign in to this account elsewhere. Check the account's card. |
 | `not_in_game` | The trade site does not see this account in the game. | The POESESSID must be from the same game account. Copy it again and paste it. The account must be **Online**. |
 | `unauthorized` | The trade site refused the POESESSID. | Copy a fresh one and paste it. |
-| `rate_limited` | Too many requests to the trade site. | Wait. Use fewer and narrower searches. Do not use the same POESESSID anywhere else. |
+| `rate_limited` | Too many requests in a short time, so this one was skipped. | Nothing. Fewer or narrower searches help. Do not use the same POESESSID anywhere else. |
 | `bad_query` | The trade site did not accept the search. | Open it on the trade site, check the league, add it again. |
 | `cancelled_before_send` | Stopped before the buy: you or the service stopped the search or the account. Nothing was bought. | Nothing. |
 | `cancelled_after_send` | Stopped after the buy was sent. | Check the backpack and the stash. |
@@ -962,20 +1019,18 @@ Two travel requests are normal and are not two purchases. You never pay twice fo
 
 <a name="tradenode-popular-items"></a>
 
-### Expensive items are often lost
-<!-- kb: Many Travel failed on expensive items, on some days far more: why, what does not help, how to test that buying works. -->
+### Wanted items are often lost
+<!-- kb: Many Travel failed on famous or expensive items and on items far below their usual price: what is normal, how to test that buying works. -->
 
-**Travel failed** means that the game refused the trip to the seller, or it took too long. Nothing was bought and nothing was paid.
+An item that many people want, or one far below its usual price, is seen by a great many buyers in the same second. It goes to the first one the game lets in. So **Travel failed**, **In Demand** and **Lost to buyer** are normal for such items. In our data about 1 of 10 purchases of the most famous items worked, 3 to 4 of 10 of other very wanted ones, and about 2 of 10 of items below half their usual price.
 
-A wanted item at a good price is seen by a great many buyers in the same second. All of them ask for the trip at once. The game refuses many of them before the trip even starts, and there all buyers are equal. A hideout also takes only a limited number of players. So **Travel failed**, **In Demand** and **Lost to buyer** are normal for such items. No setting changes that, and a helper can only make the part after the trip begins faster.
+A high price by itself is no handicap. No setting wins the race for a wanted item. A helper can only make the part after the trip begins faster.
 
-On some days it is much worse than on others, although you changed nothing. It depends on how many buyers there are and how the game's servers work.
+On some days, and most of all in the afternoon and evening, it is much worse, although you changed nothing. Do not change your settings because of it: see [Why purchases fail, and why more in the evening](#tradenode-why-lost).
 
 To test that everything works, add a search for a cheap item that nobody hurries for. If it is bought, your account is fine. If trips to such items fail too, all day, write to support with some **Case** numbers.
 
 To buy more, use searches for items that fewer people look for.
-
-On evenings and after game updates the trade site and the game are often slow for everybody. Then more trips fail. Do not change your settings because of it.
 
 <a name="tradenode-no-purchases"></a>
 

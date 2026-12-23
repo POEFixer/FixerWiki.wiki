@@ -349,8 +349,12 @@ Ouvrez les réglages d'une recherche pour ajuster ses [filtres de monnaie](#curr
 | **Doublon** | La même recherche tourne déjà dans un autre groupe, sur un autre agent. |
 | **Agent non prêt** | L'[agent distant](Trade-Bridge-FR#several-agents) de cette recherche est hors ligne, a refusé la clé d'appairage ou est périmé. La recherche démarre d'elle-même quand l'agent revient. |
 | **Adresse absente** | L'adresse choisie sous **Se connecter via** a disparu. Voir les [groupes](#trade-groups). |
+| **Recherche refusée** par le site | Avec **Extension de navigateur** : le site d'échange a fermé cette recherche trois fois juste après sa connexion, POEFixer l'a donc arrêtée. Chaque essai consomme aussi les connexions de vos autres recherches. Refaites la recherche en anglais sur le site d'échange, vérifiez que sa ligue est toujours en cours, mettez le nouveau lien et démarrez la recherche. |
+| **Pas en anglais** | Le lien contient le nom d'un objet dans une autre langue, et POEFixer n'a pas trouvé son nom anglais. Voir [ci-dessous](#search-link-language). |
 
 La ligne compte aussi combien de fois la recherche a voyagé, acheté et échoué ; survolez un nombre pour voir ce qu'il signifie. Les **Journaux d'échange** donnent la raison pour chaque achat.
+
+Si POEFixer affiche **L'extension est active dans deux navigateurs. Désactivez-la dans l'un des deux.** au-dessus des recherches : les deux navigateurs se prennent la connexion l'un à l'autre, et les recherches se coupent sans arrêt. Ouvrez la page des extensions dans l'un des navigateurs et désactivez-y Trade Bridge.
 
 <a name="search-does-not-connect"></a>
 
@@ -361,10 +365,12 @@ La ligne compte aussi combien de fois la recherche a voyagé, acheté et échou�
 3. Avec **Extension de navigateur** : mettez l'extension à jour après chaque mise à jour de POEFixer ([comment](Trade-Bridge-FR#install)), et laissez ses onglets épinglés ouverts.
 4. Arrêtez quelques recherches s'il y en a environ 20 en cours, y compris celles ouvertes dans votre navigateur.
 5. Une recherche d'une ligue terminée ne fonctionne pas. Refaites-la pour la ligue dans laquelle vous jouez.
-6. Tant que le site de trade vous fait attendre, aucune recherche ne se connecte. L'attente peut durer des minutes, parfois jusqu'à une heure. Relancer encore et encore ne la raccourcit pas.
+6. N'arrêtez pas et ne relancez pas la recherche sans arrêt. Le programme se connecte tout seul ; après des échecs, il réessaie à des intervalles allant jusqu'à 5 minutes. Tant que le site de trade vous fait attendre, aucune recherche ne se connecte. L'attente peut durer des minutes, parfois jusqu'à une heure. Relancer ne la raccourcit pas.
 7. Si elle ne se connecte toujours pas, [envoyez le journal au support](#logs).
 
 L'onglet que l'extension a ouvert affiche `Failed to load search state. The search is no longer valid.` Le site n'a pas pu ouvrir la recherche pour votre compte. Un nouveau lien aide rarement. Le plus souvent, ce navigateur n'est plus connecté à pathofexile2.com, même si les recherches y marchent encore : une recherche ne demande pas de connexion, mais ouvrir une recherche enregistrée et la recherche en direct, si. Une connexion sur l'ancien site pathofexile.com ne compte pas.
+
+Aux heures de pointe, surtout le soir, le même message rouge peut aussi signifier que le site de trade est surchargé. Appuyez alors sur F5 dans cet onglet, avec des pauses d'environ 20 secondes, jusqu'à ce que la recherche s'ouvre. Si elle ne s'ouvre toujours pas, suivez ces étapes :
 
 1. Dans le même navigateur, ouvrez pathofexile2.com, déconnectez-vous et reconnectez-vous.
 2. Testez sur le site : faites une recherche et appuyez sur F5. Si la recherche s'ouvre à nouveau sans le message rouge, lancez-y une recherche en direct avec le bouton du site.
@@ -375,7 +381,11 @@ L'onglet que l'extension a ouvert affiche `Failed to load search state. The sear
 
 ### Un lien de recherche du site dans une autre langue
 
-Dans POEFixer 420 et les versions plus anciennes, une recherche faite sur le site d'échange dans une autre langue que l'anglais ne se connecte pas. Le lien le montre : après `pathofexile2.com` se trouve une courte étiquette comme `/ru/`, `/de/` ou `/br/`. La recherche reste sur **Liaison...** et son onglet affiche `Failed to load search state. The search is no longer valid.` Le lien contient le nom de l'objet dans cette langue, mais le programme l'ouvre sur le site anglais, qui ne connaît pas ce nom.
+À partir de POEFixer 422, vous pouvez utiliser un lien du site d'échange dans n'importe laquelle de ses langues. Le programme met lui-même les noms d'objets du lien en anglais quand vous l'ajoutez, le modifiez ou l'importez, et aussi dans les recherches déjà enregistrées. Il affiche alors par exemple : `Le lien était en russe. POEFixer utilise sa version anglaise.` Le nom, le groupe et les réglages de la recherche restent.
+
+Parfois, il ne le peut pas : il ne connaît pas le nom, ou plusieurs objets portent le même nom dans cette langue. Il le dit alors au-dessus des recherches, et la recherche affiche **Pas en anglais**. Refaites le lien avec les étapes ci-dessous. Les mots que vous avez tapés vous-même dans la recherche ne sont pas traduits non plus : écrivez-les en anglais.
+
+Dans POEFixer 421 et les versions plus anciennes, une recherche faite sur le site d'échange dans une autre langue que l'anglais ne se connecte pas. Le lien le montre : après `pathofexile2.com` se trouve une courte étiquette comme `/ru/`, `/de/` ou `/br/`. La recherche reste sur **Liaison...** et son onglet affiche `Failed to load search state. The search is no longer valid.` Le lien contient le nom de l'objet dans cette langue, mais le programme l'ouvre sur le site anglais, qui ne connaît pas ce nom.
 
 1. Ouvrez `https://pathofexile2.com/trade`, sans étiquette de ce type dans l'adresse.
 2. Choisissez le même objet par son nom anglais et réglez les mêmes filtres.
@@ -397,7 +407,7 @@ La plupart des achats manqués sont normaux : un autre acheteur a été plus rap
 |---|---|
 | **Succès** | L'objet a été acheté. |
 | **Achat échoué** | Le personnage est arrivé, mais l'objet n'a pas été acheté. En général, il était déjà parti. |
-| **Téléportation échouée** | Le voyage a été refusé ou n'a pas commencé à temps. Ouvrez l'entrée : elle montre la réponse. C'est fréquent avec les objets chers : seul un nombre limité de joueurs peut se trouver dans un repaire en même temps, et le jeu refuse les autres. Aucun réglage n'y change rien. |
+| **Téléportation échouée** | Le personnage n'est pas arrivé chez le vendeur. Le plus souvent, l'objet était déjà vendu. Ouvrez l'entrée : elle montre la réponse. C'est fréquent avec les objets recherchés et ceux bien en dessous de leur prix habituel. Aucun réglage n'y change rien. |
 | **Très demandé** | Un autre acheteur est déjà en train d'acheter cet objet. Avec **Mémoire (Mode Utilisateur)**, **L'objet est demandé, se téléporter quand même !** redemande une fois ([Réglages de téléportation](#trade-teleport)). |
 | **Perdu face à un autre acheteur** | Vous avez voyagé, mais l'objet a été vendu avant votre achat. |
 | **Objet vendu** | L'annonce a été vendue ou retirée avant que vous puissiez voyager. |

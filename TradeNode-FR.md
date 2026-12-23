@@ -27,7 +27,8 @@ Le panneau est en anglais : chaque bouton et message est donc écrit ici exactem
 | Acheter plus vite chez des vendeurs éloignés | [Vitesse et assistants](#tradenode-regional) |
 | Faire tourner plus de recherches à la fois | [IP supplémentaires](#tradenode-ips) |
 | Savoir pourquoi un achat a échoué | [Trade Logs](#tradenode-logs) |
-| Savoir pourquoi les objets chers sont perdus | [Objets chers](#tradenode-popular-items) |
+| Savoir pourquoi tant d'achats échouent, et encore plus le soir | [Pourquoi les achats échouent](#tradenode-why-lost) |
+| Savoir pourquoi les objets recherchés sont perdus | [Objets recherchés](#tradenode-popular-items) |
 | Savoir pourquoi aucun assistant n'a été utilisé | [Sans assistant](#tradenode-no-helper) |
 | Relancer le trade | [Trade arrêté](#tradenode-stopped) |
 | Faire démarrer le compte | [Le compte ne démarre pas](#tradenode-not-starting) |
@@ -457,7 +458,7 @@ Pour le désactiver, décochez **Enable currency filter**.
 - **Désactivé** : le personnage demande un voyage ordinaire. Si le jeu répond qu'un autre acheteur est déjà en train d'acheter l'objet, il redemande une fois et y va quand même. Le journal affiche alors **Travel requests: 2**.
 - **Activé** : il demande tout de suite à y aller quand même, sans la demande ordinaire.
 
-De tels objets sont donc essayés dans les deux cas. Cela ne fait pas de l'objet le vôtre : l'autre acheteur peut toujours être le premier, et le jeu peut aussi refuser le voyage forcé.
+De tels objets sont donc essayés dans les deux cas. Cela ne fait pas de l'objet le vôtre : c'est en général le premier acheteur qui l'a. La désactiver ne vous donne pas plus d'objets non plus : dans nos données, nous n'avons vu aucune différence.
 
 Le risque est pour vous. Le programme POEFixer avertit à propos de la même fonction : elle peut conduire à un bannissement définitif du compte de jeu.
 
@@ -540,7 +541,7 @@ Pour le désactiver, décochez la première case. Les objets achetés restent al
 Deux autres réglages :
 
 - **Wait between items** : de 30 à 1000 ms entre deux déplacements vers le coffre, 100 au départ.
-- **Give a purchase this long to confirm** : de 1 à 60 secondes, 10 au départ. Il limite aussi l'attente de l'ouverture de la boutique du vendeur, qui n'est jamais inférieure à 3 secondes. Il s'applique aussi avec le rangement automatique désactivé. Si des achats finissent en `purchase_timeout`, augmentez-le.
+- **Give a purchase this long to confirm** : de 1 à 60 secondes, 10 au départ. Il limite aussi l'attente de l'ouverture de la boutique du vendeur, qui n'est jamais inférieure à 3 secondes. Il s'applique aussi avec le rangement automatique désactivé. Si des achats finissent en `purchase_timeout` et que la ligne ouverte affiche **Buy attempts** 1 ou plus, augmentez-le. Quand aucune boutique n'est apparue, un délai plus long n'aide pas.
 
 <a name="tradenode-protected-cells"></a>
 
@@ -765,7 +766,7 @@ Si un service ne peut pas être acheté, le panneau dit pourquoi : les ventes so
 
 C'est souvent normal et cela ne signifie pas que les assistants sont en panne. Raisons :
 
-- L'achat s'est terminé avant que le personnage soit dans le repaire du vendeur : le voyage a été refusé, ou l'objet était parti. Une telle ligne affiche un tiret, ou **Node** sur un voyage raté. Cela arrive surtout avec les objets que beaucoup d'acheteurs veulent. Un assistant n'y change rien.
+- L'achat s'est terminé avant que le personnage soit dans le repaire du vendeur : l'objet était déjà vendu, ou le repaire n'a pas laissé entrer le personnage. Une telle ligne affiche un tiret, ou **Node** sur un voyage raté. Cela arrive surtout avec les objets que beaucoup d'acheteurs veulent. Un assistant n'y change rien.
 - Le voyage a échoué à la porte du vendeur : **Hideout loading** dans la ligne ouverte dit `timeout` ou `failed`. La ligne affiche alors **Node** même si un assistant avait pris le voyage.
 - Le vendeur est proche du serveur principal, ou aucun assistant n'est près du vendeur. Un assistant que vous avez acheté sert sa propre ville, pas toutes les villes de ce pays.
 - Toutes les places de l'assistant inclus étaient prises à ce moment-là.
@@ -835,8 +836,8 @@ Chaque essai est noté avec l'objet, le prix, le vendeur, le résultat et l'heur
 |---|---|
 | **Success** | L'objet a été acheté. |
 | **Unknown** | L'achat a été envoyé, mais la réponse n'est pas venue. L'objet a peut-être été acheté. Vérifiez le sac et le coffre. |
-| **In Demand** | Un autre acheteur était déjà en train de l'acheter. |
-| **Travel failed** | Le jeu a refusé le voyage vers le vendeur, ou il a pris trop de temps. Rien n'a été acheté et rien n'a été payé. Fréquent avec les [objets recherchés](#tradenode-popular-items). |
+| **In Demand** | Un autre acheteur avait déjà réservé l'objet. |
+| **Travel failed** | Le personnage n'est pas entré dans le repaire du vendeur. Le plus souvent, l'objet était déjà vendu. Rien n'a été acheté et rien n'a été payé. Fréquent avec les [objets recherchés](#tradenode-popular-items). |
 | **Buy failed** | Le personnage était là, mais l'achat n'a pas eu lieu. |
 | **Skipped hideout** | TradeNode ne peut pas encore acheter dans le repaire de ce vendeur. Non compté comme un essai. |
 | **Lost to buyer** | Un autre acheteur a été le premier. |
@@ -846,38 +847,93 @@ Chaque essai est noté avec l'objet, le prix, le vendeur, le résultat et l'heur
 | **Not In Game**, **Unauthorized**, **Bad Query**, **Blocked** | Le site de trade a refusé la requête. Voir les raisons ci-dessous. |
 | **Skipped spend limit** | Non prévu : TradeNode n'a pas de limite de dépenses. Si vous le voyez, écrivez au support. |
 
-Perdre des objets face à d'autres acheteurs est normal, surtout avec les objets bon marché et populaires. Ce n'est pas un défaut de vos réglages.
+Perdre des objets face à d'autres acheteurs est normal, surtout avec les objets bon marché et populaires. Ce n'est pas un défaut de vos réglages. Les chiffres sont dans [Pourquoi les achats échouent](#tradenode-why-lost).
+
+<a name="tradenode-why-lost"></a>
+
+### Pourquoi les achats échouent, et plus encore le soir
+
+Les chiffres viennent de nos données : des achats sur Path of Exile 2 en décembre 2026 avec **Force Teleport** activé. Ce n'est pas une promesse.
+
+**La plupart des échecs sont des courses perdues.** Dans environ six cas sur dix, le jeu a accepté le voyage, mais l'objet a été vendu avant l'arrivée du personnage. Dans environ un cas sur cinq, il était vendu avant même que le voyage soit demandé.
+
+**L'après-midi et le soir, plus d'achats échouent.** C'est ainsi depuis le 19 décembre 2026, quelque part entre 11:00 et 21:00 UTC. Les heures changent d'un jour à l'autre.
+
+- Depuis le 21 décembre, à ces heures-là, le site de trade envoie les nouvelles annonces en retard. Normalement, elles arrivent 1 à 2 secondes après la mise en vente. Aux heures de pointe, la moitié arrive avec 5 à 10 secondes de retard, parfois 15 ou plus.
+- Les 19 et 20 décembre, c'étaient plutôt le site de trade et le jeu qui répondaient lentement.
+- Cela touche tous les comptes et toutes les recherches en même temps. Le retard se produit avant que l'annonce arrive à TradeNode, donc aucun réglage n'y change rien. Nous ne savons pas si cela va durer.
+
+Ce que coûte ce retard :
+
+| Quand TradeNode demande le voyage | L'objet est déjà parti |
+|---|---|
+| 3 à 4 secondes après l'annonce | dans environ 2 essais sur 100 |
+| 8 à 11 secondes après | dans environ 20 sur 100 |
+| 15 secondes après | dans plus de la moitié |
+
+Si l'objet est encore en vente à ce moment-là, les chances sont aussi bonnes qu'aux heures calmes.
+
+**Un repaire n'est pas limité à un seul acheteur.** Nous n'avons trouvé aucune trace d'une telle règle. Dans deux visites sur trois, aux heures de pointe aussi, deux autres joueurs ou plus étaient là. Un repaire accueille environ 30 joueurs. Au-delà, le jeu dit qu'il est plein : c'est arrivé environ une fois sur 2000 voyages.
+
+**Un objet revient à un seul acheteur.** Le jeu réserve l'objet au premier acheteur qu'il laisse entrer. Avec **Force Teleport**, les autres peuvent venir aussi, mais c'est en général le premier qui l'a.
+
+**Le premier sur place l'emporte.** Quand personne d'autre n'était là à l'arrivée, environ 9 objets sur 10 ont été achetés. Avec deux autres joueurs ou plus, environ 1 sur 5, avec plus de dix presque aucun.
+
+**La foule peut laisser un repaire fermé.** Pour des objets très recherchés, le repaire du vendeur ne laisse parfois pas du tout entrer le personnage, surtout quand beaucoup d'acheteurs y vont en même temps. Rien n'est payé. Aucun réglage n'y change rien.
+
+**Ce que vous cherchez compte le plus :**
+
+| Objet | Acheté |
+|---|---|
+| Peu d'autres acheteurs le visent, ou il est en vente en grand nombre | environ 8 sur 10 |
+| Très recherché | 3 à 4 sur 10 |
+| Les plus célèbres | environ 1 sur 10 |
+| Affiché à moins de la moitié du prix habituel | environ 2 sur 10 |
+| Affiché près du prix habituel | 4 à 5 sur 10 |
+
+Un prix élevé n'est pas un handicap en soi.
+
+Ce que vous pouvez faire :
+
+- Ayez assez de monnaie. En manquer est la seule cause fréquente que vous pouvez corriger : environ 5 échecs sur 100, mais la cause principale sur quelques comptes. Une telle ligne affiche `send_failed` et **Buy attempts** 1 ou plus. Voir les [cases protégées](#tradenode-protected-cells).
+- Ne cherchez que ce qu'il vous faut. Pendant que le compte est parti pour un objet, le suivant attend, et chaque seconde réduit ses chances. Avoir beaucoup de recherches n'est pas un problème en soi ; trouver des objets dont vous n'avez pas besoin, si.
+- Ajoutez des recherches d'objets que moins de gens visent.
+
+Ce qui n'aide pas : désactiver **Force Teleport**, réessayer tout de suite un objet vendu (il ne revient presque jamais un instant plus tard) ou éviter les vendeurs éloignés (une fois le voyage accepté, la distance n'est pas un handicap).
 
 <a name="tradenode-log-reasons"></a>
 
 ### Raisons et quoi faire
 
-**Reason** dans une ligne ouverte montre l'un de ces codes. Les messages dans Discord et Telegram disent la même chose en mots (en anglais) : "The game refused the next step" est `continue_refused`, "The game refused the trip to the seller" est `whisper_refused`, "Travel to the seller took too long" est `travel_timeout`, "The request could not be sent" est `send_failed`.
+**Reason** dans une ligne ouverte montre l'un de ces codes. Les messages dans Discord et Telegram disent la même chose en mots (en anglais). Les anciens messages étaient plus courts : "The game refused the next step" est `continue_refused` et "The game refused the trip to the seller" est `whisper_refused`.
 
-Rien à corriger, un autre acheteur a été plus rapide ou l'objet était parti :
+Rien à corriger :
 
-| Raison | Cause |
+| Raison | Ce qui s'est passé |
 |---|---|
-| `lost_to_other_buyer` | La boutique du vendeur s'est ouverte, un autre acheteur a pris l'objet en premier. |
-| `sold_before_entry` | Il a été vendu avant que le personnage puisse entrer dans le repaire. |
-| `item_gone` | Le jeu a dit avant le voyage que l'objet n'est plus à vendre. |
-| `not_found` | L'objet n'était pas dans la boutique à l'arrivée. |
-| `continue_refused` | Le jeu a aussi refusé le voyage forcé, celui qui demande à y aller quand même. Le plus souvent, l'objet était déjà vendu. Rien n'a été acheté et rien n'a été payé. Ce n'est pas la faute de **Force Teleport**. |
+| `continue_refused`, `item_gone` | L'objet était déjà vendu quand le jeu a reçu la demande, le voyage n'a donc pas commencé. Rien n'a été payé. Réessayer tout de suite n'aide pas. |
+| `continue_refused`, et **Travel request** a duré 13,5 secondes ou plus | Le repaire du vendeur n'a pas répondu à temps. Beaucoup d'acheteurs y sont peut-être allés en même temps. Rien n'a été payé. |
+| `sold_before_entry` | Un autre acheteur a acheté l'objet pendant que le personnage était en route. Rien n'a été payé. |
+| `lost_to_other_buyer`, `not_found` | Le personnage était à la boutique du vendeur, mais l'objet était déjà pris. Rien n'a été payé. |
+| `send_failed` avec **Travel failed**, **Travel request** `ok` | Le jeu a accepté le voyage, mais le repaire du vendeur n'a pas laissé entrer le personnage. Cela arrive surtout avec des objets très recherchés, quand beaucoup d'acheteurs y vont en même temps. Rien n'a été payé. |
+| `send_failed` avec **Travel failed**, **Travel request** `failed` | La demande n'a pas pu être envoyée. Rien n'a été payé. |
+| `purchase_timeout`, **Buy attempts** 0 | Le personnage était dans le repaire, mais aucune boutique n'est apparue. Rien n'a été payé. Un délai de confirmation plus long n'aide pas. |
 | `unlearned` | Le repaire du vendeur est un de ceux que TradeNode ne connaît pas encore. Il en apprend de nouveaux avec le temps. |
 
 Quelque chose que vous pouvez vérifier :
 
 | Raison | Cause | Quoi faire |
 |---|---|---|
-| `send_failed` | L'achat n'a pas été envoyé. Souvent, il n'y a pas assez de la monnaie que coûte l'objet. Aussi : pas de place dans le sac pour l'objet, ou le vendeur a entre-temps déplacé l'objet, changé son prix ou l'a vendu. | De temps en temps : rien. À chaque fois : mettez plus de monnaie dans l'onglet de réapprovisionnement et les cases protégées. Libérez le sac. Lisez **Recent activity** : la monnaie qui manque y est nommée. |
+| `send_failed` avec **Buy failed**, **Buy attempts** 1 ou plus | Il n'y avait pas assez de monnaie pour le prix. Le jeu n'a pas vendu l'objet. | Mettez plus de cette monnaie dans l'onglet de réapprovisionnement et les cases protégées, ou fixez un **Max** dans le [filtre de monnaie](#tradenode-currency-filter). |
+| `send_failed` avec **Buy failed**, **Buy attempts** 0 | Le personnage était à la boutique, mais l'achat a été arrêté avant le paiement : pas assez de monnaie, pas de place dans le sac, ou le vendeur avait modifié l'annonce. | Si cela se répète : vérifiez la monnaie et le sac. |
 | `failed_after_5_attempts` | Cinq demandes d'achat n'ont pas été acceptées. | POE2 : achetez à la main un objet à Ange dans le client du jeu. Vérifiez la monnaie, l'or et la place dans le sac. |
-| `purchase_timeout` | Le personnage était dans le repaire, mais l'achat n'a pas été confirmé à temps. | Augmentez **Give a purchase this long to confirm** si vous l'avez raccourci. Vérifiez le sac : l'objet y est peut-être. |
+| `purchase_timeout`, **Buy attempts** 1 ou plus | L'achat a été envoyé, mais le jeu ne l'a pas confirmé à temps. | Regardez dans le sac. Vérifiez qu'il y reste de la place. Augmentez **Give a purchase this long to confirm** si vous l'avez raccourci. |
 | `travel_timeout` | Le jeu n'a pas laissé le personnage entrer dans le repaire à temps. Cela arrive quand beaucoup d'acheteurs vont chez le même vendeur, ou quand les serveurs du jeu sont lents. | Normal pour les objets recherchés. Si les voyages vers des objets ordinaires et bon marché finissent aussi ainsi, écrivez au support. |
-| `whisper_refused` | Le jeu a refusé le voyage, par exemple parce que le repaire du vendeur est plein : seul un nombre limité de joueurs peut y entrer. | Normal pour les objets recherchés. Si chaque voyage est refusé, écrivez au support. |
+| `whisper_refused` | Le voyage n'a pas commencé. Le plus souvent, le personnage était encore occupé ou en train de se reconnecter, parfois l'objet était déjà vendu. Rien n'a été payé. | Si cela dure plus d'une heure : arrêtez et redémarrez le compte, puis écrivez au support. |
 | `session_lost` | La session de jeu s'est terminée pendant l'achat. | Ne vous connectez pas ailleurs à ce compte. Vérifiez la carte du compte. |
 | `not_in_game` | Le site de trade ne voit pas ce compte dans le jeu. | Le POESESSID doit venir du même compte de jeu. Copiez-le à nouveau et collez-le. Le compte doit être **Online**. |
 | `unauthorized` | Le site de trade a refusé le POESESSID. | Copiez-en un nouveau et collez-le. |
-| `rate_limited` | Trop de requêtes vers le site de trade. | Attendez. Utilisez des recherches moins nombreuses et plus précises. N'utilisez le même POESESSID nulle part ailleurs. |
+| `rate_limited` | Trop de requêtes en peu de temps, celle-ci a donc été ignorée. | Rien. Des recherches moins nombreuses ou plus précises aident. N'utilisez le même POESESSID nulle part ailleurs. |
 | `bad_query` | Le site de trade n'a pas accepté la recherche. | Ouvrez-la sur le site de trade, vérifiez la ligue, ajoutez-la à nouveau. |
 | `cancelled_before_send` | Arrêté avant l'achat : vous ou le service avez arrêté la recherche ou le compte. Rien n'a été acheté. | Rien. |
 | `cancelled_after_send` | Arrêté après l'envoi de l'achat. | Vérifiez le sac et le coffre. |
@@ -909,19 +965,17 @@ Deux demandes de voyage sont normales et ne sont pas deux achats. Vous ne payez 
 
 <a name="tradenode-popular-items"></a>
 
-### Les objets chers sont souvent perdus
+### Les objets recherchés sont souvent perdus
 
-**Travel failed** signifie que le jeu a refusé le voyage vers le vendeur, ou qu'il a pris trop de temps. Rien n'a été acheté et rien n'a été payé.
+Un objet que beaucoup de gens veulent, ou un objet bien en dessous de son prix habituel, est vu par un très grand nombre d'acheteurs dans la même seconde. Il va au premier que le jeu laisse entrer. **Travel failed**, **In Demand** et **Lost to buyer** sont donc normaux pour de tels objets. Dans nos données, environ 1 achat sur 10 a réussi pour les objets les plus célèbres, 3 à 4 sur 10 pour les autres objets très recherchés, et environ 2 sur 10 pour les objets à moins de la moitié de leur prix habituel.
 
-Un objet recherché à bon prix est vu par un très grand nombre d'acheteurs dans la même seconde. Tous demandent le voyage en même temps. Le jeu en refuse beaucoup avant même que le voyage commence, et là tous les acheteurs sont égaux. Un repaire n'accepte aussi qu'un nombre limité de joueurs. **Travel failed**, **In Demand** et **Lost to buyer** sont donc normaux pour de tels objets. Aucun réglage n'y change rien, et un assistant ne peut rendre plus rapide que la partie qui suit le début du voyage.
+Un prix élevé n'est pas un handicap en soi. Aucun réglage ne fait gagner la course pour un objet recherché. Un assistant ne peut accélérer que la partie qui suit le début du voyage.
 
-Certains jours, c'est bien pire que d'autres, alors que vous n'avez rien changé. Cela dépend du nombre d'acheteurs et de la façon dont les serveurs du jeu fonctionnent.
+Certains jours, et surtout l'après-midi et le soir, c'est bien pire, alors que vous n'avez rien changé. Ne changez pas vos réglages à cause de cela : voir [Pourquoi les achats échouent, et plus encore le soir](#tradenode-why-lost).
 
 Pour tester que tout marche, ajoutez une recherche pour un objet bon marché que personne ne se presse d'acheter. S'il est acheté, votre compte va bien. Si les voyages vers de tels objets échouent aussi, toute la journée, écrivez au support avec quelques numéros de **Case**.
 
 Pour acheter plus, utilisez des recherches d'objets que moins de gens cherchent.
-
-Le soir et après les mises à jour du jeu, le site de trade et le jeu sont souvent lents pour tout le monde. Plus de voyages échouent alors. Ne changez pas vos réglages à cause de cela.
 
 <a name="tradenode-no-purchases"></a>
 

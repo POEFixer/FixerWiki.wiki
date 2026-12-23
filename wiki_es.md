@@ -349,8 +349,12 @@ Abre los ajustes de una búsqueda para cambiar sus [filtros de moneda](#currency
 | **Duplicada** | La misma búsqueda ya se ejecuta en otro grupo, en otro agente. |
 | **Agente no listo** | El [agente remoto](Trade-Bridge-ES#several-agents) de esta búsqueda está desconectado, ha rechazado la clave de emparejamiento o está desactualizado. La búsqueda arranca sola cuando el agente vuelve. |
 | **Dirección ausente** | La dirección elegida en **Conectar a través de** ya no existe. Mira [grupos](#trade-groups). |
+| **Búsqueda rechazada** por el sitio | Con **Extensión del navegador**: el sitio de comercio cerró esta búsqueda tres veces justo después de conectarse, así que POEFixer la detuvo. Cada intento gasta también las conexiones de tus otras búsquedas. Haz la búsqueda de nuevo en inglés en el sitio de comercio, comprueba que su liga siga activa, pon el enlace nuevo e inicia la búsqueda. |
+| **No está en inglés** | El enlace contiene el nombre de un objeto en otro idioma y POEFixer no encontró su nombre en inglés. Mira [más abajo](#search-link-language). |
 
 La fila también cuenta cuántas veces la búsqueda viajó, compró y falló; pasa el ratón por un número para ver qué significa. Los **Registros de comercio** dan el motivo de cada compra.
+
+Si POEFixer muestra **La extensión está activa en dos navegadores. Desactívala en uno de ellos.** encima de las búsquedas: los dos navegadores se quitan la conexión el uno al otro y las búsquedas se cortan una y otra vez. Abre la página de extensiones en uno de los navegadores y desactiva allí Trade Bridge.
 
 <a name="search-does-not-connect"></a>
 
@@ -361,10 +365,12 @@ La fila también cuenta cuántas veces la búsqueda viajó, compró y falló; pa
 3. Con **Extensión del navegador**: actualiza la extensión después de cada actualización de POEFixer ([cómo](Trade-Bridge-ES#install)) y deja abiertas sus pestañas fijadas.
 4. Detén algunas búsquedas si hay unas 20 en marcha, contando las abiertas en tu navegador.
 5. Una búsqueda de una liga que ha terminado no funciona. Vuelve a crearla para la liga en la que juegas.
-6. Mientras la web de comercio te hace esperar, ninguna búsqueda conecta. La espera puede durar minutos, a veces hasta una hora. Iniciar una y otra vez no la acorta.
+6. No detengas e inicies la búsqueda una y otra vez. El programa conecta solo; después de un fallo vuelve a intentarlo a intervalos de hasta 5 minutos. Mientras la web de comercio te hace esperar, ninguna búsqueda conecta. La espera puede durar minutos, a veces hasta una hora. Volver a iniciar la búsqueda no acorta la espera.
 7. Si sigue sin conectar, [envía el registro al soporte](#logs).
 
 La pestaña que abrió la extensión dice `Failed to load search state. The search is no longer valid.` El sitio no pudo abrir la búsqueda para tu cuenta. Un enlace nuevo rara vez ayuda. Casi siempre este navegador ya no tiene la sesión iniciada en pathofexile2.com, aunque buscar allí siga funcionando: para buscar no hace falta iniciar sesión, pero para abrir una búsqueda guardada y para la búsqueda en vivo sí. Una sesión en el sitio antiguo pathofexile.com no cuenta.
+
+En horas de mucho tráfico, sobre todo por la noche, el mismo mensaje rojo también puede significar que la web de comercio está sobrecargada. Entonces pulsa F5 en esa pestaña, con pausas de unos 20 segundos, hasta que se abra la búsqueda. Si sigue sin abrirse, sigue estos pasos:
 
 1. En el mismo navegador, abre pathofexile2.com, cierra la sesión y vuelve a iniciarla.
 2. Pruébalo en el sitio: haz cualquier búsqueda y pulsa F5. Si la búsqueda se abre otra vez sin el mensaje rojo, inicia allí una búsqueda en vivo con el botón del sitio.
@@ -375,7 +381,11 @@ La pestaña que abrió la extensión dice `Failed to load search state. The sear
 
 ### Un enlace de búsqueda del sitio en otro idioma
 
-En POEFixer 420 y anteriores no se conecta una búsqueda hecha en el sitio de comercio en un idioma que no sea inglés. Se ve en el enlace: después de `pathofexile2.com` hay una etiqueta corta como `/ru/`, `/de/` o `/br/`. La búsqueda se queda en **Vinculando...** y su pestaña dice `Failed to load search state. The search is no longer valid.` El enlace guarda el nombre del objeto en ese idioma, pero el programa lo abre en el sitio en inglés, que no conoce ese nombre.
+Desde POEFixer 422 puedes usar un enlace del sitio de comercio en cualquiera de sus idiomas. El programa pasa por sí solo al inglés los nombres de objetos del enlace cuando lo añades, lo cambias o lo importas, y también en las búsquedas que ya tienes guardadas. Entonces dice, por ejemplo: `El enlace estaba en ruso. POEFixer usa su versión en inglés.` El nombre, el grupo y los ajustes de la búsqueda se conservan.
+
+A veces no puede: no conoce el nombre, o varios objetos se llaman igual en ese idioma. Entonces lo dice encima de las búsquedas, y la búsqueda muestra **No está en inglés**. Haz el enlace de nuevo con los pasos de abajo. Las palabras que escribiste tú en la búsqueda tampoco se traducen: escríbelas en inglés.
+
+En POEFixer 421 y anteriores no se conecta una búsqueda hecha en el sitio de comercio en un idioma que no sea inglés. Se ve en el enlace: después de `pathofexile2.com` hay una etiqueta corta como `/ru/`, `/de/` o `/br/`. La búsqueda se queda en **Vinculando...** y su pestaña dice `Failed to load search state. The search is no longer valid.` El enlace guarda el nombre del objeto en ese idioma, pero el programa lo abre en el sitio en inglés, que no conoce ese nombre.
 
 1. Abre `https://pathofexile2.com/trade`, sin una etiqueta así en la dirección.
 2. Elige el mismo objeto por su nombre en inglés y pon los mismos filtros.
@@ -397,7 +407,7 @@ La mayoría de las compras fallidas son normales: otro comprador fue más rápid
 |---|---|
 | **Éxito** | El objeto se compró. |
 | **Compra fallida** | El personaje llegó, pero el objeto no se compró. Normalmente ya no estaba. |
-| **Teletransporte fallido** | El viaje fue rechazado o no empezó a tiempo. Abre la entrada: muestra la respuesta. Es común con objetos caros: solo un número limitado de jugadores puede estar a la vez en un escondite, y el juego rechaza a los demás. Ningún ajuste cambia eso. |
+| **Teletransporte fallido** | El personaje no llegó hasta el vendedor. La mayoría de las veces el objeto ya se había vendido. Abre la entrada: muestra la respuesta. Es común con objetos muy buscados y con objetos muy por debajo de su precio habitual. Ningún ajuste cambia eso. |
 | **Muy solicitado** | Otro comprador ya está comprando este objeto. Con **Memoria (Modo Usuario)**, **¡El objeto tiene demanda, teletransportarse de todos modos!** lo pide una vez más ([Ajustes de teletransporte](#trade-teleport)). |
 | **Otro comprador se adelantó** | Viajaste, pero el objeto se vendió antes de tu compra. |
 | **Artículo vendido** | La publicación se vendió o se retiró antes de que pudieras viajar. |

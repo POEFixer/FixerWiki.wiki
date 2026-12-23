@@ -365,8 +365,12 @@ Open a search's settings to adjust its [currency filters](#currency-filters) and
 | **Duplicate search** | The same search already runs in another group, on another agent. |
 | **Agent unavailable** | The [remote agent](Trade-Bridge#several-agents) of this search is offline, refused the pairing key or is outdated. The search starts by itself when the agent is back. |
 | **Address unavailable** | The address chosen under **Connect through** is gone. See [groups](#trade-groups). |
+| **Search refused** by the site | With **Browser extension**: the trade site closed this search right after it connected, three times, so POEFixer stopped it. Each attempt also uses up the connections of your other searches. Make the search again on the trade site in English, check that its league is still open, put the new link in and start the search. <!-- since 422 --> |
+| **Not in English** | The link names an item in another language, and POEFixer could not find its English name. See [below](#search-link-language). <!-- since 422 --> |
 
 The row also counts how many times the search travelled, bought and failed; hover a number to see what it means. **Trade Logs** gives the reason for each purchase.
+
+If POEFixer says **The extension is active in two browsers. Turn it off in one of them.** above the searches: the two browsers take the connection from each other, and the searches keep dropping. Open the extensions page in one of the browsers and switch Trade Bridge off there. <!-- since 422 -->
 
 <a name="search-does-not-connect"></a>
 
@@ -378,10 +382,12 @@ The row also counts how many times the search travelled, bought and failed; hove
 3. With **Browser extension**: update the extension after every update of POEFixer ([how](Trade-Bridge#install)), and keep its pinned tabs open.
 4. Stop some searches if about 20 of them run, also those open in your browser.
 5. A search of a league that has ended does not work. Make it again for the league you play.
-6. While the trade site makes you wait, no search connects. The wait can take minutes, sometimes up to an hour. Starting again and again does not shorten it.
+6. Do not press stop and start again and again. The program connects by itself; after failures it tries again at intervals of up to 5 minutes. While the trade site makes you wait, no search connects. The wait can take minutes, sometimes up to an hour. Starting again does not shorten it.
 7. If it still does not connect, [send the log to support](#logs).
 
 The browser tab that the extension opened says `Failed to load search state. The search is no longer valid.`: the site could not open the search for your account. A new link seldom helps. Most often this browser is not signed in to pathofexile2.com any more, although searching there still works: a search needs no login, but opening a saved search and live search do. A login on the old site pathofexile.com does not count.
+
+In busy hours, mostly in the evening, the same red message can also mean that the trade site is overloaded. Then press F5 in that tab, with pauses of about 20 seconds, until the search opens. If it still does not open, go through these steps:
 
 1. In the same browser, open pathofexile2.com, log out and log in again.
 2. Test it on the site: make any search and press F5. If the search opens again without the red message, start a live search there with the site's own button.
@@ -393,7 +399,13 @@ The browser tab that the extension opened says `Failed to load search state. The
 ### A search link from the site in another language
 <!-- kb: Link with /ru/, /de/, /br/ in it: search stays at Linking, tab says "Failed to load search state. The search is no longer valid" -->
 
-In POEFixer 420 and older, a search made on the trade site in another language than English does not connect. You see it in the link: after `pathofexile2.com` there is a short label such as `/ru/`, `/de/` or `/br/`. The search stays at **Linking...**, and its browser tab says `Failed to load search state. The search is no longer valid.` The link holds the item's name in that language, but the program opens it on the English site, which does not know the name.
+<!-- since 422 -->
+From POEFixer 422 on, you can use a link from the trade site in any of its languages. The program turns the item names in it into English by itself when you add, change or import the link, and also in the searches you have already saved. It then says, for example: `The link was in Russian. POEFixer uses its English form.` Name, group and settings of the search stay.
+
+Sometimes it cannot do that: it does not know the name, or several items have the same name in that language. Then it says so above the searches, and the search shows **Not in English**. Make the link again with the steps below. Words that you typed into the search yourself are not translated either: write them in English.
+<!-- /since -->
+
+In POEFixer 421 and older, a search made on the trade site in another language than English does not connect. You see it in the link: after `pathofexile2.com` there is a short label such as `/ru/`, `/de/` or `/br/`. The search stays at **Linking...**, and its browser tab says `Failed to load search state. The search is no longer valid.` The link holds the item's name in that language, but the program opens it on the English site, which does not know the name.
 
 1. Open `https://pathofexile2.com/trade`, without such a label in the address.
 2. Choose the same item by its English name and set the same filters.
@@ -416,7 +428,7 @@ Most failed purchases are normal: another buyer was faster. **Trade Logs** names
 |---|---|
 | **Success** | The item was bought. |
 | **Buy Failed** | The character arrived, but the item was not bought. Usually it was already gone. |
-| **Failed teleport** | The trip was refused or did not start in time. Open the entry: it shows the answer. It is common with expensive items: only a limited number of players can be in one hideout at a time, and the game refuses the others. No setting changes that. |
+| **Failed teleport** | The character did not get to the seller. Most often the item was already sold. Open the entry: it shows the answer. It is common with wanted items and with items far below their usual price. No setting changes that. |
 | **In Demand** | Another buyer is already buying this item. With **Memory (User-Mode)**, **Item is in demand, teleport anyway!** asks once more ([Teleport settings](#trade-teleport)). |
 | **Lost to Another Buyer** | You travelled, but the item was sold before your purchase. |
 | **Item Gone** | The listing was sold or removed before you could travel. |

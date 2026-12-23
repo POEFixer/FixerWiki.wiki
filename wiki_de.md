@@ -349,8 +349,12 @@ Geht etwas Ernstes schief, stoppt POEFixer alles Kaufen und zeigt **Handel gesto
 | **Doppelte Suche** | Dieselbe Suche läuft schon in einer anderen Gruppe, auf einem anderen Agenten. |
 | **Agent nicht bereit** | Der [Remote-Agent](Trade-Bridge-DE#several-agents) dieser Suche ist offline, hat den Pairing-Code abgelehnt oder ist veraltet. Die Suche startet von selbst, wenn der Agent wieder da ist. |
 | **Adresse fehlt** | Die unter **Verbinden über** gewählte Adresse ist weg. Siehe [Gruppen](#trade-groups). |
+| **Suche abgelehnt** von der Seite | Mit **Browser-Erweiterung**: Die Handelsseite hat diese Suche dreimal direkt nach dem Verbinden geschlossen, daher hat POEFixer sie gestoppt. Jeder Versuch verbraucht auch Verbindungen deiner anderen Suchen. Erstelle die Suche auf der Handelsseite auf Englisch neu, prüfe, ob ihre Liga noch läuft, trag den neuen Link ein und starte die Suche. |
+| **Nicht englisch** | Der Link nennt einen Gegenstand in einer anderen Sprache, und POEFixer hat den englischen Namen nicht gefunden. Siehe [unten](#search-link-language). |
 
 Die Zeile zählt außerdem, wie oft die Suche gereist ist, gekauft hat und gescheitert ist; halte die Maus über eine Zahl, um zu sehen, was sie bedeutet. Die **Handelsprotokolle** nennen den Grund für jeden Kauf.
+
+Wenn POEFixer über den Suchen **Die Erweiterung ist in zwei Browsern aktiv. Schalten Sie sie in einem davon aus.** meldet: Die beiden Browser nehmen sich gegenseitig die Verbindung weg, und die Suchen brechen immer wieder ab. Öffne in einem der Browser die Erweiterungsseite und schalte Trade Bridge dort aus.
 
 <a name="search-does-not-connect"></a>
 
@@ -361,10 +365,12 @@ Die Zeile zählt außerdem, wie oft die Suche gereist ist, gekauft hat und gesch
 3. Bei **Browser-Erweiterung**: Aktualisiere die Erweiterung nach jedem Update von POEFixer ([wie](Trade-Bridge-DE#install)) und lass ihre angehefteten Tabs offen.
 4. Stoppe einige Suchen, wenn etwa 20 davon laufen, auch die im Browser geöffneten.
 5. Eine Suche einer beendeten Liga funktioniert nicht. Erstelle sie neu für die Liga, die du spielst.
-6. Solange die Handelsseite dich warten lässt, verbindet sich keine Suche. Die Wartezeit kann Minuten dauern, manchmal bis zu einer Stunde. Immer wieder neu zu starten, verkürzt sie nicht.
+6. Stoppe und starte die Suche nicht immer wieder. Das Programm verbindet sich von selbst; nach Fehlschlägen versucht es das in Abständen von bis zu 5 Minuten erneut. Solange die Handelsseite dich warten lässt, verbindet sich keine Suche. Die Wartezeit kann Minuten dauern, manchmal bis zu einer Stunde. Neu zu starten verkürzt sie nicht.
 7. Verbindet sie sich immer noch nicht, [schicke dem Support das Protokoll](#logs).
 
 Der Browser-Tab, den die Erweiterung geöffnet hat, zeigt `Failed to load search state. The search is no longer valid.` Die Seite konnte die Suche für dein Konto nicht öffnen. Ein neuer Link hilft selten. Meistens ist dieser Browser nicht mehr bei pathofexile2.com angemeldet, obwohl das Suchen dort noch geht: Für eine Suche brauchst du keine Anmeldung, zum Öffnen einer gespeicherten Suche und für die Live-Suche schon. Eine Anmeldung auf der alten Seite pathofexile.com zählt nicht.
+
+Zu Stoßzeiten, meist am Abend, kann dieselbe rote Meldung auch bedeuten, dass die Handelsseite überlastet ist. Dann drück in diesem Tab F5, mit Pausen von etwa 20 Sekunden, bis sich die Suche öffnet. Öffnet sie sich trotzdem nicht, geh diese Schritte durch:
 
 1. Öffne im selben Browser pathofexile2.com, melde dich ab und wieder an.
 2. Teste es auf der Seite: Mach irgendeine Suche und drück F5. Öffnet sich die Suche wieder ohne die rote Meldung, starte dort eine Live-Suche mit dem Knopf der Seite.
@@ -375,7 +381,11 @@ Der Browser-Tab, den die Erweiterung geöffnet hat, zeigt `Failed to load search
 
 ### Ein Suchlink von der Seite in einer anderen Sprache
 
-In POEFixer 420 und älter verbindet sich eine Suche nicht, die auf der Handelsseite in einer anderen Sprache als Englisch erstellt wurde. Du siehst es am Link: Nach `pathofexile2.com` steht ein kurzes Kürzel wie `/ru/`, `/de/` oder `/br/`. Die Suche bleibt bei **Verbinde...**, und ihr Browser-Tab zeigt `Failed to load search state. The search is no longer valid.` Im Link steht der Name des Gegenstands in dieser Sprache, das Programm öffnet ihn aber auf der englischen Seite, die den Namen nicht kennt.
+Ab POEFixer 422 kannst du einen Link der Handelsseite in jeder ihrer Sprachen verwenden. Das Programm macht aus den Gegenstandsnamen darin von selbst die englischen, wenn du den Link hinzufügst, änderst oder importierst, und auch in den schon gespeicherten Suchen. Dann meldet es zum Beispiel: `Der Link war auf Russisch. POEFixer verwendet seine englische Form.` Name, Gruppe und Einstellungen der Suche bleiben.
+
+Manchmal geht das nicht: Das Programm kennt den Namen nicht, oder mehrere Gegenstände heißen in dieser Sprache gleich. Dann sagt es das über den Suchen, und die Suche zeigt **Nicht englisch**. Erstelle den Link mit den Schritten unten neu. Auch Wörter, die du selbst in die Suche getippt hast, werden nicht übersetzt: Schreib sie auf Englisch.
+
+In POEFixer 421 und älter verbindet sich eine Suche nicht, die auf der Handelsseite in einer anderen Sprache als Englisch erstellt wurde. Du siehst es am Link: Nach `pathofexile2.com` steht ein kurzes Kürzel wie `/ru/`, `/de/` oder `/br/`. Die Suche bleibt bei **Verbinde...**, und ihr Browser-Tab zeigt `Failed to load search state. The search is no longer valid.` Im Link steht der Name des Gegenstands in dieser Sprache, das Programm öffnet ihn aber auf der englischen Seite, die den Namen nicht kennt.
 
 1. Öffne `https://pathofexile2.com/trade`, ohne so ein Kürzel in der Adresse.
 2. Wähle denselben Gegenstand mit seinem englischen Namen und stell dieselben Filter ein.
@@ -397,7 +407,7 @@ Die meisten fehlgeschlagenen Käufe sind normal: Ein anderer Käufer war schnell
 |---|---|
 | **Erfolg** | Der Gegenstand wurde gekauft. |
 | **Kauf fehlgeschlagen** | Der Charakter kam an, aber der Gegenstand wurde nicht gekauft. Meist war er schon weg. |
-| **Teleport fehlgeschlagen** | Die Reise wurde abgelehnt oder begann nicht rechtzeitig. Öffne den Eintrag: Er zeigt die Antwort. Bei teuren Gegenständen ist das häufig: Nur eine begrenzte Zahl von Spielern kann gleichzeitig in einem Versteck sein, und das Spiel lehnt die anderen ab. Keine Einstellung ändert das. |
+| **Teleport fehlgeschlagen** | Der Charakter kam nicht beim Verkäufer an. Meist war der Gegenstand schon verkauft. Öffne den Eintrag: Er zeigt die Antwort. Das ist häufig bei begehrten Gegenständen und bei solchen weit unter dem üblichen Preis. Keine Einstellung ändert das. |
 | **Begehrt** | Ein anderer Käufer kauft diesen Gegenstand gerade. Bei **Speicher (User-Mode)** fragt **Gegenstand ist gefragt, trotzdem teleportieren!** noch einmal nach ([Teleport-Einstellungen](#trade-teleport)). |
 | **An anderen Käufer verloren** | Du bist gereist, aber der Gegenstand wurde vor deinem Kauf verkauft. |
 | **Artikel verkauft** | Das Angebot wurde verkauft oder entfernt, bevor du reisen konntest. |

@@ -27,7 +27,8 @@ Das Panel ist auf Englisch, deshalb steht jeder Knopf und jede Meldung hier gena
 | Bei weit entfernten Verkäufern schneller kaufen | [Geschwindigkeit und Helfer](#tradenode-regional) |
 | Mehr Suchen gleichzeitig laufen lassen | [Zusätzliche IPs](#tradenode-ips) |
 | Wissen, warum ein Kauf gescheitert ist | [Trade Logs](#tradenode-logs) |
-| Wissen, warum teure Gegenstände verloren gehen | [Teure Gegenstände](#tradenode-popular-items) |
+| Wissen, warum so viele Käufe scheitern und abends noch mehr | [Warum Käufe scheitern](#tradenode-why-lost) |
+| Wissen, warum begehrte Gegenstände verloren gehen | [Begehrte Gegenstände](#tradenode-popular-items) |
 | Wissen, warum kein Helfer genutzt wurde | [Ohne Helfer](#tradenode-no-helper) |
 | Den Handel wieder in Gang bringen | [Der Handel wurde gestoppt](#tradenode-stopped) |
 | Das Konto zum Starten bringen | [Das Konto startet nicht](#tradenode-not-starting) |
@@ -457,7 +458,7 @@ Zum Ausschalten nimm den Haken bei **Enable currency filter** weg.
 - **Aus**: Der Charakter bittet um eine gewöhnliche Reise. Antwortet das Spiel, dass ein anderer Käufer den Gegenstand gerade kauft, fragt er noch einmal und geht trotzdem. Das Protokoll zeigt dann **Travel requests: 2**.
 - **An**: Er bittet sofort darum, trotzdem zu gehen, ohne die gewöhnliche Anfrage.
 
-Solche Gegenstände werden also in beiden Fällen versucht. Der Gegenstand gehört dir damit nicht: Der andere Käufer kann trotzdem schneller sein, und das Spiel kann auch die erzwungene Reise ablehnen.
+Solche Gegenstände werden also in beiden Fällen versucht. Der Gegenstand gehört dir damit nicht: Meist bekommt ihn der erste Käufer. Die Funktion auszuschalten bringt dir auch nicht mehr Gegenstände: In unseren Daten haben wir keinen Unterschied gesehen.
 
 Das Risiko liegt bei dir. Das Programm POEFixer warnt vor derselben Funktion: Sie kann zu einem dauerhaften Bann des Spielkontos führen.
 
@@ -540,7 +541,7 @@ Zum Ausschalten nimm den Haken beim ersten Kästchen weg. Gekaufte Gegenstände 
 Zwei weitere Einstellungen:
 
 - **Wait between items**: 30 bis 1000 ms zwischen zwei Bewegungen in der Truhe, anfangs 100.
-- **Give a purchase this long to confirm**: 1 bis 60 Sekunden, anfangs 10. Er begrenzt auch die Wartezeit darauf, dass sich der Laden des Verkäufers öffnet, die nie kürzer als 3 Sekunden ist. Er gilt auch bei ausgeschaltetem Auto-stash. Enden Käufe als `purchase_timeout`, erhöhe ihn.
+- **Give a purchase this long to confirm**: 1 bis 60 Sekunden, anfangs 10. Er begrenzt auch die Wartezeit darauf, dass sich der Laden des Verkäufers öffnet, die nie kürzer als 3 Sekunden ist. Er gilt auch bei ausgeschaltetem Auto-stash. Enden Käufe als `purchase_timeout` und zeigt die geöffnete Zeile **Buy attempts** 1 oder mehr, erhöhe ihn. Erschien kein Laden, hilft eine längere Zeit nicht.
 
 <a name="tradenode-protected-cells"></a>
 
@@ -765,7 +766,7 @@ Lässt sich ein Dienst nicht kaufen, sagt das Panel, warum: Der Verkauf ist paus
 
 Das ist oft normal und heißt nicht, dass Helfer kaputt sind. Gründe:
 
-- Der Kauf endete, bevor der Charakter im Versteck des Verkäufers war: Die Reise wurde abgelehnt, oder der Gegenstand war weg. Eine solche Zeile zeigt einen Strich, oder **Node** bei einer gescheiterten Reise. Das passiert am häufigsten bei Gegenständen, die viele Käufer wollen. Ein Helfer ändert daran nichts.
+- Der Kauf endete, bevor der Charakter im Versteck des Verkäufers war: Der Gegenstand war schon verkauft, oder das Versteck hat den Charakter nicht hineingelassen. Eine solche Zeile zeigt einen Strich, oder **Node** bei einer gescheiterten Reise. Das passiert am häufigsten bei Gegenständen, die viele Käufer wollen. Ein Helfer ändert daran nichts.
 - Die Reise scheiterte an der Tür des Verkäufers: **Hideout loading** in der geöffneten Zeile sagt `timeout` oder `failed`. Die Zeile zeigt dann **Node**, auch wenn ein Helfer die Reise übernommen hatte.
 - Der Verkäufer ist nahe am Hauptserver, oder kein Helfer ist beim Verkäufer. Ein gekaufter Helfer gilt für seine eigene Stadt, nicht für jede Stadt jenes Landes.
 - In dem Moment waren alle Plätze des enthaltenen Helfers belegt.
@@ -835,8 +836,8 @@ Jeder Versuch wird mit Gegenstand, Preis, Verkäufer, Ergebnis und Zeit festgeha
 |---|---|
 | **Success** | Der Gegenstand wurde gekauft. |
 | **Unknown** | Der Kauf wurde gesendet, aber die Antwort kam nicht. Der Gegenstand kann gekauft sein. Prüfe Rucksack und Truhe. |
-| **In Demand** | Ein anderer Käufer war schon dabei, ihn zu kaufen. |
-| **Travel failed** | Das Spiel hat die Reise zum Verkäufer abgelehnt, oder sie dauerte zu lange. Nichts wurde gekauft und nichts bezahlt. Häufig bei [begehrten Gegenständen](#tradenode-popular-items). |
+| **In Demand** | Ein anderer Käufer hatte sich den Gegenstand schon gesichert. |
+| **Travel failed** | Der Charakter ist nicht ins Versteck des Verkäufers gekommen. Meist war der Gegenstand schon verkauft. Nichts wurde gekauft und nichts bezahlt. Häufig bei [begehrten Gegenständen](#tradenode-popular-items). |
 | **Buy failed** | Der Charakter war dort, aber der Kauf fand nicht statt. |
 | **Skipped hideout** | TradeNode kann in diesem Versteck noch nicht kaufen. Zählt nicht als Versuch. |
 | **Lost to buyer** | Ein anderer Käufer war schneller. |
@@ -846,38 +847,93 @@ Jeder Versuch wird mit Gegenstand, Preis, Verkäufer, Ergebnis und Zeit festgeha
 | **Not In Game**, **Unauthorized**, **Bad Query**, **Blocked** | Die Handelsseite hat die Anfrage abgelehnt. Siehe die Gründe unten. |
 | **Skipped spend limit** | Nicht zu erwarten: TradeNode hat kein Ausgabelimit. Siehst du es, schreibe dem Support. |
 
-Gegenstände an andere Käufer zu verlieren ist normal, vor allem bei billigen und beliebten. Das liegt nicht an deinen Einstellungen.
+Gegenstände an andere Käufer zu verlieren ist normal, vor allem bei billigen und beliebten. Das liegt nicht an deinen Einstellungen. Die Zahlen stehen unter [Warum Käufe scheitern](#tradenode-why-lost).
+
+<a name="tradenode-why-lost"></a>
+
+### Warum Käufe scheitern, und abends noch öfter
+
+Die Zahlen stammen aus unseren Daten: Käufe in Path of Exile 2 im Dezember 2026 mit eingeschaltetem **Force Teleport**. Sie sind kein Versprechen.
+
+**Meistens verliert man einfach das Rennen.** In etwa sechs von zehn Fällen nahm das Spiel die Reise an, aber der Gegenstand wurde verkauft, bevor der Charakter ankam. In etwa einem von fünf war er schon verkauft, bevor überhaupt nach der Reise gefragt wurde.
+
+**Nachmittags und abends scheitern mehr Käufe.** Das ist seit dem 19. Dezember 2026 so, irgendwann zwischen 11:00 und 21:00 UTC. Die Stunden sind von Tag zu Tag verschieden.
+
+- Seit dem 21. Dezember schickt die Handelsseite in diesen Stunden neue Angebote verspätet. Normalerweise kommen sie 1 bis 2 Sekunden nach dem Einstellen. Zur Stoßzeit kommt die Hälfte 5 bis 10 Sekunden zu spät, manchmal 15 oder mehr.
+- Am 19. und 20. Dezember haben stattdessen die Handelsseite und das Spiel langsam geantwortet.
+- Es trifft alle Konten und alle Suchen gleichzeitig. Die Verspätung entsteht, bevor das Angebot bei TradeNode ankommt, deshalb ändert keine Einstellung etwas daran. Ob es so bleibt, wissen wir nicht.
+
+Was die Verspätung kostet:
+
+| Wann TradeNode um die Reise bittet | Der Gegenstand ist schon weg |
+|---|---|
+| 3 bis 4 Sekunden nach dem Angebot | bei etwa 2 von 100 Versuchen |
+| 8 bis 11 Sekunden danach | bei etwa 20 von 100 |
+| 15 Sekunden danach | bei mehr als der Hälfte |
+
+Ist der Gegenstand in dem Moment noch zu haben, stehen die Chancen so gut wie in ruhigen Stunden.
+
+**Ein Versteck ist nicht auf einen Käufer begrenzt.** Wir haben keine Spur einer solchen Regel gefunden. Bei zwei von drei Besuchen, auch zur Stoßzeit, waren zwei oder mehr andere Spieler da. In ein Versteck passen etwa 30 Spieler. Dann meldet das Spiel, dass es voll ist: Das kam etwa einmal in 2000 Reisen vor.
+
+**Ein Gegenstand geht an einen Käufer.** Das Spiel reserviert einen Gegenstand für den ersten Käufer, den es hineinlässt. Mit **Force Teleport** können auch die anderen kommen, aber meist bekommt ihn der erste.
+
+**Wer zuerst da ist, entscheidet.** War bei der Ankunft niemand sonst da, wurden etwa 9 von 10 Gegenständen gekauft. Bei zwei oder mehr anderen etwa 1 von 5, bei mehr als zehn fast keiner.
+
+**Bei großem Andrang kann ein Versteck zubleiben.** Bei sehr begehrten Gegenständen lässt das Versteck des Verkäufers den Charakter manchmal gar nicht hinein, meist wenn viele Käufer gleichzeitig hingehen. Bezahlt wird nichts. Keine Einstellung ändert das.
+
+**Am meisten kommt es darauf an, wonach du suchst:**
+
+| Gegenstand | Gekauft |
+|---|---|
+| Wenige andere Käufer wollen ihn, oder er wird in großen Mengen angeboten | etwa 8 von 10 |
+| Sehr begehrt | 3 bis 4 von 10 |
+| Die berühmtesten | etwa 1 von 10 |
+| Unter dem halben üblichen Preis | etwa 2 von 10 |
+| Nahe am üblichen Preis | 4 bis 5 von 10 |
+
+Ein hoher Preis allein ist kein Nachteil.
+
+Was du tun kannst:
+
+- Hab genug Währung dabei. Zu wenig davon ist die einzige häufige Ursache, die du selbst beheben kannst: etwa 5 von 100 Fehlschlägen, bei einigen Konten aber die Hauptursache. Eine solche Zeile zeigt `send_failed` und **Buy attempts** 1 oder mehr. Siehe [geschützte Felder](#tradenode-protected-cells).
+- Such nur, was du brauchst. Solange das Konto wegen eines Gegenstands unterwegs ist, wartet der nächste, und jede Sekunde senkt seine Chance. Viele Suchen sind an sich kein Problem, Funde, die du nicht brauchst, schon.
+- Füge Suchen nach Gegenständen hinzu, hinter denen weniger Leute her sind.
+
+Was nicht hilft: **Force Teleport** ausschalten, einen verkauften Gegenstand sofort noch einmal versuchen (er kommt fast nie einen Moment später zurück) oder weit entfernte Verkäufer meiden (ist die Reise erst angenommen, ist die Entfernung kein Nachteil).
 
 <a name="tradenode-log-reasons"></a>
 
 ### Gründe und was zu tun ist
 
-**Reason** in einer geöffneten Zeile zeigt einen dieser Codes. Meldungen in Discord und Telegram sagen dasselbe in Worten: "The game refused the next step" ist `continue_refused`, "The game refused the trip to the seller" ist `whisper_refused`, "Travel to the seller took too long" ist `travel_timeout`, "The request could not be sent" ist `send_failed`.
+**Reason** in einer geöffneten Zeile zeigt einen dieser Codes. Meldungen in Discord und Telegram sagen dasselbe in Worten. Ältere Meldungen waren kürzer: "The game refused the next step" ist `continue_refused` und "The game refused the trip to the seller" ist `whisper_refused`.
 
-Nichts zu beheben, ein anderer Käufer war schneller oder der Gegenstand war weg:
+Nichts zu beheben:
 
-| Grund | Ursache |
+| Grund | Was passiert ist |
 |---|---|
-| `lost_to_other_buyer` | Der Laden des Verkäufers öffnete sich, ein anderer Käufer nahm den Gegenstand zuerst. |
-| `sold_before_entry` | Er war verkauft, bevor der Charakter das Versteck betreten konnte. |
-| `item_gone` | Das Spiel sagte vor der Reise, dass der Gegenstand nicht mehr zu verkaufen ist. |
-| `not_found` | Der Gegenstand war bei der Ankunft nicht im Laden. |
-| `continue_refused` | Das Spiel hat auch die erzwungene Reise abgelehnt, die darum bittet, trotzdem zu gehen. Meist war der Gegenstand schon verkauft. Nichts wurde gekauft und nichts bezahlt. An **Force Teleport** liegt es nicht. |
+| `continue_refused`, `item_gone` | Der Gegenstand war schon verkauft, als das Spiel die Anfrage bekam, also begann die Reise nicht. Nichts wurde bezahlt. Es gleich noch einmal zu versuchen, hilft nicht. |
+| `continue_refused`, und **Travel request** dauerte 13,5 Sekunden oder länger | Das Versteck des Verkäufers hat nicht rechtzeitig geantwortet. Vielleicht sind viele Käufer gleichzeitig hingegangen. Nichts wurde bezahlt. |
+| `sold_before_entry` | Ein anderer Käufer hat den Gegenstand gekauft, während der Charakter unterwegs war. Nichts wurde bezahlt. |
+| `lost_to_other_buyer`, `not_found` | Der Charakter war beim Laden des Verkäufers, aber der Gegenstand war schon weg. Nichts wurde bezahlt. |
+| `send_failed` mit **Travel failed**, **Travel request** `ok` | Das Spiel hat die Reise angenommen, aber das Versteck des Verkäufers hat den Charakter nicht hineingelassen. Das passiert meist bei sehr begehrten Gegenständen, wenn viele Käufer gleichzeitig hingehen. Nichts wurde bezahlt. |
+| `send_failed` mit **Travel failed**, **Travel request** `failed` | Die Anfrage konnte nicht gesendet werden. Nichts wurde bezahlt. |
+| `purchase_timeout`, **Buy attempts** 0 | Der Charakter war im Versteck, aber es erschien kein Laden. Nichts wurde bezahlt. Eine längere Zeit für die Bestätigung hilft nicht. |
 | `unlearned` | Das Versteck des Verkäufers ist eines, das TradeNode noch nicht kennt. Mit der Zeit lernt es neue. |
 
 Etwas, das du prüfen kannst:
 
 | Grund | Ursache | Was zu tun ist |
 |---|---|---|
-| `send_failed` | Der Kauf wurde nicht gesendet. Oft reicht die Währung nicht, die der Gegenstand kostet. Auch: kein Platz im Rucksack für den Gegenstand, oder der Verkäufer hat ihn inzwischen verschoben, den Preis geändert oder ihn verkauft. | Hin und wieder: nichts. Jedes Mal: Lege mehr Währung in den Nachfüll-Tab und die geschützten Felder. Schaffe Platz im Rucksack. Lies **Recent activity**: Dort steht, welche Währung fehlt. |
+| `send_failed` mit **Buy failed**, **Buy attempts** 1 oder mehr | Für den Preis war nicht genug Währung da. Das Spiel hat den Gegenstand nicht verkauft. | Lege mehr von dieser Währung in den Nachfüll-Tab und die geschützten Felder, oder setze ein **Max** im [Währungsfilter](#tradenode-currency-filter). |
+| `send_failed` mit **Buy failed**, **Buy attempts** 0 | Der Charakter war beim Laden, aber der Kauf wurde vor dem Bezahlen gestoppt: nicht genug Währung, kein Platz im Rucksack, oder der Verkäufer hatte das Angebot geändert. | Wiederholt sich das: Prüfe Währung und Rucksack. |
 | `failed_after_5_attempts` | Fünf Kaufanfragen wurden nicht angenommen. | POE2: Kaufe im Spielclient von Hand einen Gegenstand bei Ange. Prüfe Währung, Gold und Platz im Rucksack. |
-| `purchase_timeout` | Der Charakter war im Versteck, aber der Kauf wurde nicht rechtzeitig bestätigt. | Erhöhe **Give a purchase this long to confirm**, falls du ihn kurz gesetzt hast. Prüfe den Rucksack: Vielleicht ist der Gegenstand dort. |
+| `purchase_timeout`, **Buy attempts** 1 oder mehr | Der Kauf wurde gesendet, aber das Spiel hat ihn nicht rechtzeitig bestätigt. | Schau in den Rucksack. Achte darauf, dass darin Platz ist. Erhöhe **Give a purchase this long to confirm**, falls du ihn kurz gesetzt hast. |
 | `travel_timeout` | Das Spiel hat den Charakter nicht rechtzeitig ins Versteck gelassen. Das passiert, wenn viele Käufer zum selben Verkäufer gehen oder die Spielserver langsam sind. | Bei begehrten Gegenständen normal. Enden auch Reisen zu billigen, gewöhnlichen Gegenständen so, schreibe dem Support. |
-| `whisper_refused` | Das Spiel hat die Reise abgelehnt, zum Beispiel weil das Versteck des Verkäufers voll ist: Es passt nur eine begrenzte Zahl von Spielern hinein. | Bei begehrten Gegenständen normal. Wird jede Reise abgelehnt, schreibe dem Support. |
+| `whisper_refused` | Die Reise begann nicht. Meist war der Charakter noch beschäftigt oder verband sich neu, manchmal war der Gegenstand schon verkauft. Nichts wurde bezahlt. | Hält das länger als eine Stunde an: Stoppe und starte das Konto, dann schreibe dem Support. |
 | `session_lost` | Die Spielsitzung endete während des Kaufs. | Melde dich mit diesem Konto nirgendwo anders an. Prüfe die Karte des Kontos. |
 | `not_in_game` | Die Handelsseite sieht dieses Konto nicht im Spiel. | Die POESESSID muss vom selben Spielkonto stammen. Kopiere sie erneut und füge sie ein. Das Konto muss **Online** sein. |
 | `unauthorized` | Die Handelsseite hat die POESESSID abgelehnt. | Kopiere eine frische und füge sie ein. |
-| `rate_limited` | Zu viele Anfragen an die Handelsseite. | Warte. Nutze weniger und enger gefasste Suchen. Verwende dieselbe POESESSID nirgendwo sonst. |
+| `rate_limited` | Zu viele Anfragen in kurzer Zeit, deshalb wurde diese übersprungen. | Nichts. Weniger oder enger gefasste Suchen helfen. Verwende dieselbe POESESSID nirgendwo sonst. |
 | `bad_query` | Die Handelsseite hat die Suche nicht angenommen. | Öffne sie auf der Handelsseite, prüfe die Liga, füge sie neu hinzu. |
 | `cancelled_before_send` | Vor dem Kauf gestoppt: Du oder der Dienst hat die Suche oder das Konto gestoppt. Nichts wurde gekauft. | Nichts. |
 | `cancelled_after_send` | Gestoppt, nachdem der Kauf gesendet war. | Prüfe Rucksack und Truhe. |
@@ -909,19 +965,17 @@ Zwei Reiseanfragen sind normal und sind keine zwei Käufe. Du bezahlt dafür nie
 
 <a name="tradenode-popular-items"></a>
 
-### Teure Gegenstände gehen oft verloren
+### Begehrte Gegenstände gehen oft verloren
 
-**Travel failed** heißt, dass das Spiel die Reise zum Verkäufer abgelehnt hat oder sie zu lange dauerte. Nichts wurde gekauft und nichts bezahlt.
+Einen Gegenstand, den viele wollen, oder einen weit unter dem üblichen Preis sehen in derselben Sekunde sehr viele Käufer. Er geht an den ersten, den das Spiel hineinlässt. Darum sind **Travel failed**, **In Demand** und **Lost to buyer** bei solchen Gegenständen normal. In unseren Daten klappte bei den berühmtesten Gegenständen etwa 1 von 10 Käufen, bei anderen sehr begehrten 3 bis 4 von 10 und bei Gegenständen unter dem halben üblichen Preis etwa 2 von 10.
 
-Ein begehrter Gegenstand zu gutem Preis wird in derselben Sekunde von sehr vielen Käufern gesehen. Alle bitten gleichzeitig um die Reise. Das Spiel lehnt viele von ihnen ab, noch bevor die Reise beginnt, und dort sind alle Käufer gleich. Ein Versteck nimmt außerdem nur eine begrenzte Zahl von Spielern auf. Daher sind **Travel failed**, **In Demand** und **Lost to buyer** bei solchen Gegenständen normal. Keine Einstellung ändert das, und ein Helfer kann nur den Teil nach Beginn der Reise schneller machen.
+Ein hoher Preis allein ist kein Nachteil. Keine Einstellung gewinnt das Rennen um einen begehrten Gegenstand. Ein Helfer kann nur den Teil nach Beginn der Reise schneller machen.
 
-An manchen Tagen ist es viel schlimmer als an anderen, obwohl du nichts geändert hast. Es hängt davon ab, wie viele Käufer es gibt und wie die Spielserver arbeiten.
+An manchen Tagen, vor allem nachmittags und abends, ist es viel schlimmer, obwohl du nichts geändert hast. Ändere deswegen nicht deine Einstellungen: siehe [Warum Käufe scheitern, und abends noch öfter](#tradenode-why-lost).
 
 Um zu testen, ob alles funktioniert, füge eine Suche nach einem billigen Gegenstand hinzu, auf den es niemand eilig hat. Wird er gekauft, ist dein Konto in Ordnung. Scheitern auch Reisen zu solchen Gegenständen den ganzen Tag, schreibe dem Support mit einigen **Case**-Nummern.
 
 Um mehr zu kaufen, nutze Suchen nach Gegenständen, nach denen weniger Leute suchen.
-
-Abends und nach Spielupdates sind die Handelsseite und das Spiel oft für alle langsam. Dann scheitern mehr Reisen. Ändere deswegen nicht deine Einstellungen.
 
 <a name="tradenode-no-purchases"></a>
 

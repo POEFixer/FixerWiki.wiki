@@ -349,8 +349,12 @@ Abra as configurações de uma pesquisa para ajustar os [filtros de moeda](#curr
 | **Duplicada** | A mesma pesquisa já está rodando em outro grupo, em outro agente. |
 | **Agente fora do ar** | O [agente remoto](Trade-Bridge-PT#several-agents) desta pesquisa está offline, recusou a chave de pareamento ou está desatualizado. A pesquisa inicia sozinha quando o agente voltar. |
 | **Endereço ausente** | O endereço escolhido em **Conectar por** não existe mais. Veja [grupos](#trade-groups). |
+| **Pesquisa recusada** pelo site | Com **Extensão do navegador**: o site de trocas fechou esta busca três vezes logo depois de ela conectar, então o POEFixer a parou. Cada tentativa também gasta as conexões das suas outras buscas. Faça a busca de novo em inglês no site de trocas, confira se a liga dela ainda está ativa, coloque o link novo e inicie a busca. |
+| **Não está em inglês** | O link traz o nome de um item em outro idioma, e o POEFixer não encontrou o nome em inglês. Veja [abaixo](#search-link-language). |
 
 A linha também conta quantas vezes a pesquisa viajou, comprou e falhou; passe o mouse sobre um número para ver o que ele significa. Os **Registros de comércio** dão o motivo de cada compra.
+
+Se o POEFixer mostrar **A extensão está ativa em dois navegadores. Desative-a em um deles.** acima das buscas: os dois navegadores tiram a conexão um do outro, e as buscas caem o tempo todo. Abra a página de extensões em um dos navegadores e desative o Trade Bridge ali.
 
 <a name="search-does-not-connect"></a>
 
@@ -361,10 +365,12 @@ A linha também conta quantas vezes a pesquisa viajou, comprou e falhou; passe o
 3. Com a **Extensão do navegador**: atualize a extensão depois de cada atualização do POEFixer ([como](Trade-Bridge-PT#install)) e deixe as abas fixadas dela abertas.
 4. Pare algumas pesquisas se cerca de 20 estiverem rodando, contando também as abertas no seu navegador.
 5. Uma pesquisa de uma liga que já acabou não funciona. Faça-a de novo para a liga que você joga.
-6. Enquanto o site de comércio faz você esperar, nenhuma pesquisa conecta. A espera pode levar minutos, às vezes até uma hora. Iniciar de novo e de novo não a encurta.
+6. Não fique parando e iniciando a pesquisa toda hora. O programa conecta sozinho; depois de uma falha ele tenta de novo em intervalos de até 5 minutos. Enquanto o site de comércio faz você esperar, nenhuma pesquisa conecta. A espera pode levar minutos, às vezes até uma hora. Iniciar de novo não a encurta.
 7. Se ainda assim não conectar, [envie o log ao suporte](#logs).
 
 A aba que a extensão abriu diz `Failed to load search state. The search is no longer valid.` O site não conseguiu abrir a busca para a sua conta. Um link novo raramente ajuda. Quase sempre este navegador não está mais com login em pathofexile2.com, mesmo que buscar lá ainda funcione: uma busca não precisa de login, mas abrir uma busca salva e a busca ao vivo precisam. Um login no site antigo pathofexile.com não conta.
+
+Em horários de muito movimento, principalmente à noite, a mesma mensagem vermelha também pode significar que o site de comércio está sobrecarregado. Então aperte F5 nessa aba, com pausas de uns 20 segundos, até a busca abrir. Se ainda assim não abrir, siga estes passos:
 
 1. No mesmo navegador, abra pathofexile2.com, saia da conta e entre de novo.
 2. Teste no site: faça qualquer busca e aperte F5. Se a busca abrir de novo sem a mensagem vermelha, inicie lá uma busca ao vivo com o botão do site.
@@ -375,7 +381,11 @@ A aba que a extensão abriu diz `Failed to load search state. The search is no l
 
 ### Um link de busca do site em outro idioma
 
-No POEFixer 420 e anteriores, uma busca feita no site de trocas em um idioma que não seja inglês não conecta. Dá para ver no link: depois de `pathofexile2.com` há uma etiqueta curta como `/ru/`, `/de/` ou `/br/`. A busca fica em **Vinculando...** e a aba dela no navegador diz `Failed to load search state. The search is no longer valid.` O link guarda o nome do item nesse idioma, mas o programa o abre no site em inglês, que não conhece esse nome.
+A partir do POEFixer 422, você pode usar um link do site de trocas em qualquer um dos idiomas dele. O programa passa sozinho os nomes de itens do link para o inglês quando você o adiciona, altera ou importa, e também nas buscas que você já salvou. Ele então avisa, por exemplo: `O link estava em russo. O POEFixer usa a versão dele em inglês.` O nome, o grupo e as configurações da busca continuam os mesmos.
+
+Às vezes ele não consegue: não conhece o nome, ou vários itens têm o mesmo nome nesse idioma. Aí ele avisa acima das buscas, e a busca mostra **Não está em inglês**. Faça o link de novo com os passos abaixo. As palavras que você mesmo digitou na busca também não são traduzidas: escreva-as em inglês.
+
+No POEFixer 421 e anteriores, uma busca feita no site de trocas em um idioma que não seja inglês não conecta. Dá para ver no link: depois de `pathofexile2.com` há uma etiqueta curta como `/ru/`, `/de/` ou `/br/`. A busca fica em **Vinculando...** e a aba dela no navegador diz `Failed to load search state. The search is no longer valid.` O link guarda o nome do item nesse idioma, mas o programa o abre no site em inglês, que não conhece esse nome.
 
 1. Abra `https://pathofexile2.com/trade`, sem essa etiqueta no endereço.
 2. Escolha o mesmo item pelo nome em inglês e ponha os mesmos filtros.
@@ -397,7 +407,7 @@ A maioria das compras que falham é normal: outro comprador foi mais rápido. Os
 |---|---|
 | **Sucesso** | O item foi comprado. |
 | **Compra falhou** | O personagem chegou, mas o item não foi comprado. Geralmente ele já não estava lá. |
-| **Falha no teleporte** | A viagem foi recusada ou não começou a tempo. Abra o registro: ele mostra a resposta. É comum com itens caros: só um número limitado de jogadores pode estar em um esconderijo ao mesmo tempo, e o jogo recusa os demais. Nenhuma configuração muda isso. |
+| **Falha no teleporte** | O personagem não chegou até o vendedor. Na maioria das vezes, o item já tinha sido vendido. Abra o registro: ele mostra a resposta. É comum com itens disputados e com itens muito abaixo do preço normal. Nenhuma configuração muda isso. |
 | **Em demanda** | Outro comprador já está comprando este item. Com **Memória (Modo Usuário)**, **O item está em demanda, teleportar mesmo assim!** pede mais uma vez ([Configurações de teleporte](#trade-teleport)). |
 | **Outro comprador foi mais rápido** | Você viajou, mas o item foi vendido antes da sua compra. |
 | **Item vendido** | O anúncio foi vendido ou removido antes de você poder viajar. |

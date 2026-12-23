@@ -27,7 +27,8 @@ O painel é em inglês, por isso cada botão e mensagem está escrito aqui exata
 | Comprar mais rápido de vendedores distantes | [Velocidade e helpers](#tradenode-regional) |
 | Rodar mais pesquisas ao mesmo tempo | [IPs adicionais](#tradenode-ips) |
 | Saber por que uma compra falhou | [Trade Logs](#tradenode-logs) |
-| Saber por que itens caros são perdidos | [Itens caros](#tradenode-popular-items) |
+| Saber por que tantas compras falham, e por que mais à tarde e à noite | [Por que as compras falham](#tradenode-why-lost) |
+| Saber por que itens disputados são perdidos | [Itens disputados](#tradenode-popular-items) |
 | Saber por que nenhum helper foi usado | [Sem um helper](#tradenode-no-helper) |
 | Fazer o comércio voltar a funcionar | [O comércio parou](#tradenode-stopped) |
 | Fazer a conta iniciar | [A conta não inicia](#tradenode-not-starting) |
@@ -457,7 +458,7 @@ Para desligar, desmarque **Enable currency filter**.
 - **Desligada**: o personagem pede uma viagem comum. Se o jogo responder que outro comprador já está comprando o item, ele pede mais uma vez e vai assim mesmo. O registro então mostra **Travel requests: 2**.
 - **Ligada**: ele pede para ir assim mesmo de imediato, sem a requisição comum.
 
-Então esses itens são tentados nos dois casos. Isso não torna o item seu: o outro comprador ainda pode chegar primeiro, e o jogo também pode recusar a viagem forçada.
+Então esses itens são tentados nos dois casos. Isso não torna o item seu: o primeiro comprador costuma ficar com ele. Desligar a opção também não traz mais itens para você: nos nossos dados não vimos diferença nenhuma.
 
 O risco é seu. O programa POEFixer avisa sobre a mesma função: ela pode levar a um banimento permanente da conta do jogo.
 
@@ -540,7 +541,7 @@ Para desligar, desmarque a primeira caixa. Os itens comprados então ficam na mo
 Mais duas configurações:
 
 - **Wait between items**: de 30 a 1000 ms entre dois movimentos no baú, 100 no início.
-- **Give a purchase this long to confirm**: de 1 a 60 segundos, 10 no início. Também limita a espera até a loja do vendedor abrir, que nunca é menor que 3 segundos. Vale também com o Auto-stash desligado. Se as compras terminam como `purchase_timeout`, aumente.
+- **Give a purchase this long to confirm**: de 1 a 60 segundos, 10 no início. Também limita a espera até a loja do vendedor abrir, que nunca é menor que 3 segundos. Vale também com o Auto-stash desligado. Se as compras terminam como `purchase_timeout` e a linha aberta mostra **Buy attempts** 1 ou mais, aumente. Quando nenhuma loja apareceu, um tempo maior não ajuda.
 
 <a name="tradenode-protected-cells"></a>
 
@@ -765,7 +766,7 @@ Se um serviço não pode ser comprado, o painel diz o motivo: as vendas estão p
 
 Muitas vezes isso é normal e não significa que os helpers estejam com defeito. Motivos:
 
-- A compra terminou antes de o personagem chegar ao esconderijo do vendedor: a viagem foi recusada, ou o item já tinha ido embora. Uma linha assim mostra um traço, ou **Node** em uma viagem que falhou. Isso acontece mais com itens que muitos compradores querem. Um helper não muda nada nesse ponto.
+- A compra terminou antes de o personagem chegar ao esconderijo do vendedor: o item já tinha sido vendido, ou o esconderijo não deixou o personagem entrar. Uma linha assim mostra um traço, ou **Node** em uma viagem que falhou. Isso acontece mais com itens que muitos compradores querem. Um helper não muda nada nesse ponto.
 - A viagem falhou na porta do vendedor: **Hideout loading**, na linha aberta, diz `timeout` ou `failed`. A linha então mostra **Node** mesmo que um helper tenha pegado a viagem.
 - O vendedor está perto do servidor principal, ou nenhum helper está perto do vendedor. Um helper que você comprou é para a própria cidade, não para todas as cidades daquele país.
 - Todos os lugares do helper incluído estavam ocupados naquele momento.
@@ -835,8 +836,8 @@ Cada tentativa é anotada com o item, o preço, o vendedor, o resultado e a hora
 |---|---|
 | **Success** | O item foi comprado. |
 | **Unknown** | A compra foi enviada, mas a resposta não chegou. O item pode ter sido comprado. Confira a mochila e o baú. |
-| **In Demand** | Outro comprador já estava comprando. |
-| **Travel failed** | O jogo recusou a viagem até o vendedor, ou ela demorou demais. Nada foi comprado e nada foi pago. Comum com [itens disputados](#tradenode-popular-items). |
+| **In Demand** | Outro comprador já tinha garantido o item. |
+| **Travel failed** | O personagem não entrou no esconderijo do vendedor. Na maioria das vezes, o item já tinha sido vendido. Nada foi comprado e nada foi pago. Comum com [itens disputados](#tradenode-popular-items). |
 | **Buy failed** | O personagem estava lá, mas a compra não aconteceu. |
 | **Skipped hideout** | O TradeNode ainda não consegue comprar no esconderijo deste vendedor. Não é contado como tentativa. |
 | **Lost to buyer** | Outro comprador chegou primeiro. |
@@ -846,38 +847,93 @@ Cada tentativa é anotada com o item, o preço, o vendedor, o resultado e a hora
 | **Not In Game**, **Unauthorized**, **Bad Query**, **Blocked** | O site de comércio recusou a requisição. Veja os motivos abaixo. |
 | **Skipped spend limit** | Não é esperado: o TradeNode não tem limite de gastos. Se você o vir, escreva ao suporte. |
 
-Perder itens para outros compradores é normal, sobretudo com os baratos e populares. Não é um erro das suas configurações.
+Perder itens para outros compradores é normal, sobretudo com os baratos e populares. Não é um erro das suas configurações. Os números estão em [Por que as compras falham](#tradenode-why-lost).
+
+<a name="tradenode-why-lost"></a>
+
+### Por que as compras falham, e por que mais à tarde e à noite
+
+Os números vêm dos nossos dados: compras no Path of Exile 2 em dezembro de 2026 com **Force Teleport** ligado. Não são uma promessa.
+
+**A maior parte das perdas é corrida perdida.** Em cerca de seis em cada dez, o jogo aceitou a viagem, mas o item foi vendido antes de o personagem chegar. Em cerca de uma em cada cinco, ele foi vendido antes mesmo de a viagem ser pedida.
+
+**À tarde e à noite mais compras falham.** É assim desde 19 de dezembro de 2026, em algum momento entre 11:00 e 21:00 UTC. O horário muda de um dia para o outro.
+
+- Desde 21 de dezembro, o site de comércio manda os anúncios novos atrasados nesses horários. Normalmente eles chegam 1 a 2 segundos depois de anunciados. No pico, metade chega 5 a 10 segundos atrasada, às vezes 15 ou mais.
+- Em 19 e 20 de dezembro, o que houve foi o site de comércio e o jogo respondendo devagar.
+- Isso atinge todas as contas e todas as pesquisas ao mesmo tempo. Acontece antes de o anúncio chegar ao TradeNode, então nenhuma configuração muda isso. Não sabemos se vai continuar.
+
+O que o atraso custa:
+
+| Quando o TradeNode pede a viagem | O item já foi embora |
+|---|---|
+| 3 a 4 segundos depois do anúncio | em cerca de 2 de cada 100 tentativas |
+| 8 a 11 segundos depois | em cerca de 20 de cada 100 |
+| 15 segundos depois | em mais da metade |
+
+Se o item ainda está à venda nesse momento, a chance é tão boa quanto nos horários calmos.
+
+**Um esconderijo não é limitado a um único comprador.** Não encontramos nenhum sinal dessa regra. Em duas de cada três visitas, no pico também, havia dois ou mais outros jogadores lá. Um esconderijo comporta cerca de 30 jogadores. Aí o jogo diz que está cheio: isso aconteceu mais ou menos uma vez a cada 2.000 viagens.
+
+**Um item é de um único comprador.** O jogo reserva o item para o primeiro comprador que ele deixa entrar. Com **Force Teleport**, os outros podem ir também, mas o primeiro costuma ficar com ele.
+
+**Quem chega primeiro decide.** Quando não havia mais ninguém lá na chegada, cerca de 9 em cada 10 itens foram comprados. Com dois ou mais outros, foi cerca de 1 em 5; com mais de dez, quase nenhum.
+
+**Uma correria pode manter o esconderijo fechado.** Com itens muito disputados, às vezes o esconderijo do vendedor não deixa o personagem entrar de jeito nenhum, principalmente quando muitos compradores vão ao mesmo tempo. Nada é pago. Nenhuma configuração muda isso.
+
+**O que mais pesa é o que você procura:**
+
+| Item | Comprado |
+|---|---|
+| Poucos compradores vão atrás dele, ou há muitos anúncios dele | cerca de 8 em cada 10 |
+| Muito disputado | 3 a 4 em cada 10 |
+| Os mais famosos | cerca de 1 em cada 10 |
+| Anunciado abaixo da metade do preço de costume | cerca de 2 em cada 10 |
+| Anunciado perto do preço de costume | 4 a 5 em cada 10 |
+
+Um preço alto por si só não é desvantagem.
+
+O que você pode fazer:
+
+- Tenha moeda suficiente. Faltar moeda é a única causa frequente que você pode resolver: cerca de 5 em cada 100 falhas, mas em algumas contas é a principal. Uma linha assim mostra `send_failed` e **Buy attempts** 1 ou mais. Veja as [células protegidas](#tradenode-protected-cells).
+- Procure só o que você precisa. Enquanto a conta está fora atrás de um item, o próximo espera, e cada segundo diminui a chance dele. Ter muitas pesquisas não é problema por si só; achados de que você não precisa são.
+- Adicione pesquisas de itens que menos gente procura.
+
+O que não ajuda: desligar o **Force Teleport**, tentar de novo na hora um item vendido (ele quase nunca volta logo depois) ou evitar vendedores distantes (depois que a viagem é aceita, um vendedor distante não é desvantagem).
 
 <a name="tradenode-log-reasons"></a>
 
 ### Motivos e o que fazer
 
-**Reason**, em uma linha aberta, mostra um destes códigos. As mensagens no Discord e no Telegram dizem o mesmo em palavras: "The game refused the next step" é `continue_refused`, "The game refused the trip to the seller" é `whisper_refused`, "Travel to the seller took too long" é `travel_timeout`, "The request could not be sent" é `send_failed`.
+**Reason**, em uma linha aberta, mostra um destes códigos. As mensagens no Discord e no Telegram dizem o mesmo em palavras. As mensagens antigas eram mais curtas: "The game refused the next step" é `continue_refused` e "The game refused the trip to the seller" é `whisper_refused`.
 
-Nada a consertar, outro comprador foi mais rápido ou o item já tinha ido embora:
+Nada a consertar:
 
-| Motivo | Causa |
+| Motivo | O que aconteceu |
 |---|---|
-| `lost_to_other_buyer` | A loja do vendedor abriu, outro comprador levou o item primeiro. |
-| `sold_before_entry` | Foi vendido antes de o personagem poder entrar no esconderijo. |
-| `item_gone` | O jogo disse antes da viagem que o item não está mais à venda. |
-| `not_found` | O item não estava na loja na chegada. |
-| `continue_refused` | O jogo recusou também a viagem forçada, a que pede para ir assim mesmo. Quase sempre o item já tinha sido vendido. Nada foi comprado e nada foi pago. Não é culpa do **Force Teleport**. |
+| `continue_refused`, `item_gone` | O item já tinha sido vendido quando o jogo recebeu o pedido, então a viagem não começou. Nada foi pago. Tentar de novo na hora não ajuda. |
+| `continue_refused`, e **Travel request** levou 13,5 segundos ou mais | O esconderijo do vendedor não respondeu a tempo. Muitos compradores podem ter ido para lá ao mesmo tempo. Nada foi pago. |
+| `sold_before_entry` | Outro comprador comprou o item enquanto o personagem estava a caminho. Nada foi pago. |
+| `lost_to_other_buyer`, `not_found` | O personagem estava na loja do vendedor, mas o item já tinha sido levado. Nada foi pago. |
+| `send_failed` com **Travel failed**, **Travel request** `ok` | O jogo aceitou a viagem, mas o esconderijo do vendedor não deixou o personagem entrar. Acontece principalmente com itens muito disputados, quando muitos compradores vão lá ao mesmo tempo. Nada foi pago. |
+| `send_failed` com **Travel failed**, **Travel request** `failed` | Não foi possível enviar a solicitação. Nada foi pago. |
+| `purchase_timeout`, **Buy attempts** 0 | O personagem estava no esconderijo, mas nenhuma loja apareceu. Nada foi pago. Um tempo maior para confirmar não ajuda. |
 | `unlearned` | O esconderijo do vendedor é um que o TradeNode ainda não conhece. Ele aprende novos com o tempo. |
 
 Algo que você pode conferir:
 
 | Motivo | Causa | O que fazer |
 |---|---|---|
-| `send_failed` | A compra não foi enviada. Muitas vezes não há o bastante da moeda que o item custa. Também: não há espaço na mochila para o item, ou o vendedor moveu o item, mudou o preço ou o vendeu nesse meio-tempo. | De vez em quando: nada. Toda vez: coloque mais moeda na aba de reposição e nas células protegidas. Libere a mochila. Leia **Recent activity**: ali é citada a moeda que falta. |
+| `send_failed` com **Buy failed**, **Buy attempts** 1 ou mais | Não havia moeda suficiente para o preço. O jogo não vendeu o item. | Coloque mais dessa moeda na aba de reposição e nas células protegidas, ou defina um **Max** no [filtro de moeda](#tradenode-currency-filter). |
+| `send_failed` com **Buy failed**, **Buy attempts** 0 | O personagem estava na loja, mas a compra foi interrompida antes de pagar: moeda insuficiente, falta de espaço na mochila ou o vendedor tinha mudado o anúncio. | Se repetir: confira a moeda e a mochila. |
 | `failed_after_5_attempts` | Cinco requisições de compra não foram aceitas. | POE2: compre à mão um item de Ange no cliente do jogo. Confira a moeda, o ouro e o espaço na mochila. |
-| `purchase_timeout` | O personagem estava no esconderijo, mas a compra não foi confirmada a tempo. | Aumente **Give a purchase this long to confirm** se você o deixou curto. Confira a mochila: o item pode estar lá. |
+| `purchase_timeout`, **Buy attempts** 1 ou mais | A compra foi enviada, mas o jogo não a confirmou a tempo. | Olhe na mochila. Veja se há espaço. Aumente **Give a purchase this long to confirm** se você o deixou curto. |
 | `travel_timeout` | O jogo não deixou o personagem entrar no esconderijo a tempo. Acontece quando muitos compradores vão ao mesmo vendedor, ou quando os servidores do jogo estão lentos. | Normal para itens disputados. Se as viagens para itens baratos e comuns também terminam assim, escreva ao suporte. |
-| `whisper_refused` | O jogo recusou a viagem, por exemplo porque o esconderijo do vendedor está cheio: só cabe um número limitado de jogadores. | Normal para itens disputados. Se todas as viagens são recusadas, escreva ao suporte. |
+| `whisper_refused` | A viagem não começou. Na maioria das vezes, o personagem ainda estava ocupado ou reconectando; às vezes o item já tinha sido vendido. Nada foi pago. | Se continuar por mais de uma hora: pare e inicie a conta, depois escreva ao suporte. |
 | `session_lost` | A sessão do jogo terminou durante a compra. | Não entre nesta conta em outro lugar. Confira o cartão da conta. |
 | `not_in_game` | O site de comércio não vê esta conta no jogo. | O POESESSID precisa ser da mesma conta do jogo. Copie-o de novo e cole. A conta precisa estar **Online**. |
 | `unauthorized` | O site de comércio recusou o POESESSID. | Copie um novo e cole. |
-| `rate_limited` | Requisições demais ao site de comércio. | Espere. Use pesquisas em menor número e mais específicas. Não use o mesmo POESESSID em nenhum outro lugar. |
+| `rate_limited` | Requisições demais em pouco tempo, então esta foi pulada. | Nada. Menos pesquisas, ou mais específicas, ajudam. Não use o mesmo POESESSID em nenhum outro lugar. |
 | `bad_query` | O site de comércio não aceitou a pesquisa. | Abra-a no site de comércio, confira a liga, adicione-a de novo. |
 | `cancelled_before_send` | Parada antes da compra: você ou o serviço parou a pesquisa ou a conta. Nada foi comprado. | Nada. |
 | `cancelled_after_send` | Parada depois que a compra foi enviada. | Confira a mochila e o baú. |
@@ -909,19 +965,17 @@ Duas requisições de viagem são normais e não são duas compras. Você nunca 
 
 <a name="tradenode-popular-items"></a>
 
-### Itens caros são perdidos com frequência
+### Itens disputados são perdidos com frequência
 
-**Travel failed** significa que o jogo recusou a viagem até o vendedor, ou que ela demorou demais. Nada foi comprado e nada foi pago.
+Um item que muita gente quer, ou um bem abaixo do preço de costume, é visto por muitíssimos compradores no mesmo segundo. Ele fica com o primeiro que o jogo deixa entrar. Por isso, **Travel failed**, **In Demand** e **Lost to buyer** são normais para esses itens. Nos nossos dados, deu certo cerca de 1 em cada 10 compras dos itens mais famosos, 3 a 4 em cada 10 de outros muito disputados e cerca de 2 em cada 10 de itens abaixo da metade do preço de costume.
 
-Um item disputado a um bom preço é visto por muitíssimos compradores no mesmo segundo. Todos pedem a viagem ao mesmo tempo. O jogo recusa muitos deles antes mesmo de a viagem começar, e ali todos os compradores são iguais. Um esconderijo também aceita apenas um número limitado de jogadores. Por isso, **Travel failed**, **In Demand** e **Lost to buyer** são normais para esses itens. Nenhuma configuração muda isso, e um helper só pode deixar mais rápida a parte que vem depois que a viagem começa.
+Um preço alto por si só não é desvantagem. Nenhuma configuração ganha a corrida por um item disputado. Um helper só pode deixar mais rápida a parte que vem depois que a viagem começa.
 
-Em alguns dias é muito pior do que em outros, embora você não tenha mudado nada. Depende de quantos compradores há e de como os servidores do jogo estão funcionando.
+Em alguns dias, e principalmente à tarde e à noite, é muito pior, embora você não tenha mudado nada. Não mude as suas configurações por causa disso: veja [Por que as compras falham, e por que mais à tarde e à noite](#tradenode-why-lost).
 
 Para testar se tudo funciona, adicione uma pesquisa de um item barato que ninguém tem pressa de levar. Se ele for comprado, a sua conta está bem. Se as viagens para itens assim também falharem, o dia todo, escreva ao suporte com alguns números de **Case**.
 
 Para comprar mais, use pesquisas de itens que menos pessoas procuram.
-
-À noite e depois de atualizações do jogo, o site de comércio e o jogo costumam ficar lentos para todo mundo. Então mais viagens falham. Não mude as suas configurações por causa disso.
 
 <a name="tradenode-no-purchases"></a>
 
