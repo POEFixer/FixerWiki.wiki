@@ -378,6 +378,8 @@ En horas de mucho tráfico, sobre todo por la noche, el mismo mensaje rojo tambi
 3. Si las dos cosas funcionan, cierra la pestaña que abrió POEFixer, detén la búsqueda en POEFixer e iníciala de nuevo.
 4. Si el mensaje rojo vuelve tras F5, prueba sin VPN y con las demás extensiones desactivadas. Si solo falla esta búsqueda, hazla de nuevo: es de una liga terminada o el enlace está dañado.
 
+Con **Extensión del navegador**, la pestaña de la búsqueda se abre bien, pero el programa se queda en **Vinculando...**: la extensión solo se conecta unas 15 a 18 veces por hora, todas las búsquedas juntas, para que el sitio de comercio no limite tu cuenta. Iniciar y detener muchas veces, o una búsqueda que no puede conectarse, gastan ese número. Entonces espera, hasta una hora, y se conecta sola. Para empezar de cero, cierra una vez el navegador por completo, con todas sus ventanas, ábrelo de nuevo e inicia las búsquedas una por una.
+
 <a name="search-link-language"></a>
 
 ### Un enlace de búsqueda del sitio en otro idioma

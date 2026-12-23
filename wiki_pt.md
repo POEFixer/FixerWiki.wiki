@@ -378,6 +378,8 @@ Em horários de muito movimento, principalmente à noite, a mesma mensagem verme
 3. Se as duas coisas funcionarem, feche a aba que o POEFixer abriu, pare a busca no POEFixer e inicie de novo.
 4. Se a mensagem vermelha voltar depois do F5, tente sem VPN e com as outras extensões desligadas. Se só esta busca falhar, faça-a de novo: ela é de uma liga encerrada ou o link está danificado.
 
+Com **Extensão do navegador**, a aba da busca abre bem, mas o programa fica em **Vinculando...**: a extensão só conecta umas 15 a 18 vezes por hora, todas as buscas juntas, para o site de trocas não limitar a sua conta. Muitos inícios e paradas, ou uma busca que não consegue conectar, gastam esse número. Aí ela espera, até uma hora, e conecta sozinha. Para começar do zero, feche o navegador por completo uma vez, com todas as janelas, abra de novo e inicie as buscas uma por uma.
+
 <a name="search-link-language"></a>
 
 ### Um link de busca do site em outro idioma

@@ -378,6 +378,8 @@ Aux heures de pointe, surtout le soir, le même message rouge peut aussi signifi
 3. Si les deux marchent, fermez l'onglet que POEFixer a ouvert, arrêtez la recherche dans POEFixer et relancez-la.
 4. Si le message rouge revient après F5, essayez sans VPN et avec les autres extensions désactivées. Si seule cette recherche échoue, refaites-la : elle est pour une ligue terminée, ou le lien est abîmé.
 
+Avec **Extension de navigateur**, l'onglet de la recherche s'ouvre bien, mais le programme reste sur **Liaison...** : l'extension ne se connecte qu'environ 15 à 18 fois par heure, toutes les recherches ensemble, pour que le site d'échange ne limite pas votre compte. Des démarrages et arrêts fréquents, ou une recherche qui n'arrive pas à se connecter, épuisent ce nombre. Elle attend alors, jusqu'à une heure, et se connecte toute seule. Pour repartir à zéro, fermez une fois le navigateur complètement, avec toutes ses fenêtres, rouvrez-le et lancez les recherches une par une.
+
 <a name="search-link-language"></a>
 
 ### Un lien de recherche du site dans une autre langue

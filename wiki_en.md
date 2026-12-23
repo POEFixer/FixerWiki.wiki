@@ -395,6 +395,8 @@ In busy hours, mostly in the evening, the same red message can also mean that th
 3. If both work, close the tab that POEFixer opened, stop the search in POEFixer and start it again.
 4. If the red message comes back after F5, try without a VPN and with the other extensions turned off. If only this one search fails, make it again: it is for a league that has ended, or the link is damaged.
 
+With **Browser extension**, the tab of the search opens well, but the program stays at **Linking...**: the extension connects only about 15 to 18 times an hour, all searches together, so that the trade site does not limit your account. Many starts and stops, or a search that cannot connect, use that up. Then it waits, up to an hour, and connects by itself. To begin anew, close the browser completely once, with all its windows, open it again and start the searches one by one.
+
 <a name="search-link-language"></a>
 
 ### A search link from the site in another language

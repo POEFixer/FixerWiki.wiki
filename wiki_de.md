@@ -378,6 +378,8 @@ Zu Stoßzeiten, meist am Abend, kann dieselbe rote Meldung auch bedeuten, dass d
 3. Klappt beides, schließ den Tab, den POEFixer geöffnet hat, stoppe die Suche in POEFixer und starte sie neu.
 4. Kommt die rote Meldung nach F5 wieder, versuch es ohne VPN und mit ausgeschalteten anderen Erweiterungen. Geht nur diese eine Suche nicht, erstelle sie neu: Sie ist für eine beendete Liga, oder der Link ist beschädigt.
 
+Mit **Browser-Erweiterung** öffnet sich der Tab der Suche normal, aber das Programm bleibt bei **Verbinde...**: Die Erweiterung verbindet sich nur etwa 15- bis 18-mal pro Stunde, alle Suchen zusammen, damit die Handelsseite dein Konto nicht begrenzt. Häufiges Starten und Stoppen oder eine Suche, die sich nicht verbinden kann, brauchen das auf. Dann wartet sie, bis zu einer Stunde, und verbindet sich von selbst. Für einen Neuanfang schließ den Browser einmal ganz, mit allen Fenstern, öffne ihn wieder und starte die Suchen nacheinander.
+
 <a name="search-link-language"></a>
 
 ### Ein Suchlink von der Seite in einer anderen Sprache
