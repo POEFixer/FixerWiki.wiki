@@ -178,6 +178,7 @@ Il ne vous en faut qu'une. La clé avec commerce par paquets inclut la clé ordi
 
 Pour ajouter le commerce par paquets à une clé ordinaire : connectez-vous avec elle, ouvrez **Échange → Paramètres**, choisissez **Paquets (Snipe par paquets)** sous **Méthode de scan** et appuyez sur **Débloquer le commerce par paquets**. La page qui s'ouvre affiche le prix pour les jours qu'il reste à votre clé. Si elle indique qu'une commande de mise à niveau impayée existe, le lien de paiement est dans votre e-mail.
 
+- Où acheter : sur poefixer.trade en cryptomonnaie. Par carte bancaire : sur les places de marché Digiseller, Plati et FunPay, ou auprès d'un revendeur (Reseller) sur notre serveur Discord.
 - Une clé fonctionne dans POE2Fixer et dans POE1Fixer. Le commerce par paquets fait partie de POE2Fixer uniquement. [TradeNode](TradeNode-FR) est un abonnement à part ; aucune clé ne l'inclut.
 - Une clé n'est pas liée à un ordinateur : vous pouvez vous connecter avec elle sur un autre PC. Elle fonctionne dans une seule copie du programme à la fois.
 - La durée d'une clé commence quand vous l'utilisez pour la première fois, pas quand vous l'achetez.
@@ -1544,10 +1545,10 @@ Follow Bot déplace votre second personnage avec de vraies entrées clavier et s
 
 **Deux personnages sur un seul PC : non.** Seule la fenêtre au premier plan reçoit les entrées : le suiveur ne peut donc pas tourner à l'arrière-plan à côté de votre propre jeu. Il lui faut un second PC ou une machine virtuelle avec sa propre copie du jeu et de POEFixer.
 
-**Fonctionne-t-il en ce moment ?** Pas de manière fiable : depuis la version 1.0 du jeu, Follow Bot peut s'arrêter ou ne pas suivre comme il le devrait. C'est un problème connu et il n'y a pas encore de date pour la réparation. Surveillez les mises à jour dans le Gestionnaire de plugins.
+**Fonctionne-t-il en ce moment ?** Oui. Certains défauts apparus avec la version 1.0 du jeu sont en cours de réparation : gardez donc le plugin à jour en appuyant sur **Tout mettre à jour** dans le Gestionnaire de plugins.
 
-1. Dans le jeu, ouvrez Options → Input et liez « Move Only » (se déplacer uniquement) à une touche que vous n'utilisez pas autrement. La touche par défaut du bot est T.
-2. Installez et activez Follow Bot, puis ouvrez son onglet. Sur **General** (Général), saisissez le nom du personnage meneur et réglez la même touche Move.
+1. Dans le jeu, cliquez sur un emplacement libre de la barre de compétences et choisissez « Move only » (se déplacer uniquement) dans la liste. La touche de cet emplacement sert maintenant à marcher. Le bot attend T : donnez donc cette touche à l'emplacement dans Options → Input, ou utilisez une autre touche qui ne fait rien d'autre.
+2. Installez et activez Follow Bot, puis ouvrez son onglet. Sur **General** (Général), saisissez le nom du personnage meneur et réglez la touche de cet emplacement comme touche Move.
 3. Placez-vous près du meneur et appuyez sur F8 pour démarrer ou arrêter. La touche Pause arrête toute action immédiatement.
 
 Vos propres entrées souris ou clavier dans le jeu le mettent en pause un instant. Quand il reste immobile, sa fenêtre d'état dit pourquoi. Les voyages du meneur par point de passage ou point de contrôle ne peuvent pas être suivis. Le butin, les compétences, le coffre et la réapparition ont leurs propres pages dans l'onglet.

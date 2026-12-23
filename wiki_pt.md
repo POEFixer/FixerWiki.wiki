@@ -178,6 +178,7 @@ Você só precisa de uma delas. A chave com comércio por pacotes inclui a comum
 
 Para adicionar o comércio por pacotes a uma chave comum: entre com ela, abra **Comércio → Configurações**, escolha **Pacotes (Snipe por pacotes)** em **Método de Escaneamento** e clique em **Desbloquear comércio por pacotes**. A página que abre mostra o preço pelos dias que a sua chave ainda tem. Se ela disser que existe um pedido de upgrade não pago, o link de pagamento está no seu e-mail.
 
+- Onde comprar: em poefixer.trade, com criptomoeda. Com cartão bancário: nas lojas online Digiseller, Plati e FunPay, ou com um Reseller (revendedor) no nosso servidor do Discord.
 - Uma chave funciona no POE2Fixer e no POE1Fixer. O comércio por pacotes faz parte apenas do POE2Fixer. O [TradeNode](TradeNode-PT) é uma assinatura separada; nenhuma chave o inclui.
 - Uma chave não é presa a um computador: você pode entrar com ela em outro PC. Ela roda em uma cópia do programa por vez.
 - O tempo de uma chave começa a contar quando você a usa pela primeira vez, não quando você a compra.
@@ -1544,10 +1545,10 @@ O Follow Bot move o seu segundo personagem com entrada real de teclado e mouse. 
 
 **Dois personagens em um PC: não.** Só a janela da frente recebe a entrada, então o seguidor não consegue rodar em segundo plano ao lado do seu próprio jogo. Ele precisa de um segundo PC ou de uma máquina virtual com a própria cópia do jogo e do POEFixer.
 
-**Funciona agora?** Não de forma confiável: desde a versão 1.0 do jogo, o Follow Bot pode parar ou não seguir como deveria. Isso é conhecido e ainda não há data para o conserto. Procure uma atualização no Gerenciador de plugins.
+**Funciona agora?** Sim. Algumas falhas que vieram com a versão 1.0 do jogo estão sendo consertadas, então mantenha o plugin atualizado: clique em **Atualizar todos** no Gerenciador de plugins.
 
-1. No jogo, abra Options → Input e coloque Move Only em uma tecla que você não use de outra forma. O padrão do bot é T.
-2. Instale e ligue o Follow Bot e depois abra a aba dele. Em **General** (Geral), digite o nome do personagem líder e defina a mesma tecla Move.
+1. No jogo, clique em um espaço livre da barra de habilidades e escolha Move only (somente mover) na lista. A tecla desse espaço agora faz o personagem andar. O bot espera a tecla T, então dê essa tecla ao espaço em Options → Input, ou use outra tecla que não faça mais nada.
+2. Instale e ligue o Follow Bot e depois abra a aba dele. Em **General** (Geral), digite o nome do personagem líder e defina a tecla desse espaço como a tecla Move.
 3. Fique perto do líder e pressione F8 para iniciar ou parar. A tecla Pause para todas as ações na hora.
 
 A sua própria entrada de mouse ou teclado no jogo o pausa por um momento. Quando ele fica parado, a janela de status dele diz o motivo. Viagens do líder por waypoint e checkpoint não podem ser seguidas. Loot, habilidades, o baú e o renascimento têm páginas próprias na aba.

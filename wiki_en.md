@@ -186,6 +186,7 @@ You need only one of them. The key with packet trade includes the ordinary one, 
 
 To add packet trade to an ordinary key: sign in with it, open **Trade → Settings**, choose **Packages (Packet Snipe)** under **Scan Method** and press **Unlock packet trade**. The page that opens shows the price for the days your key still has. If it says that an unpaid upgrade order exists, the payment link is in your e-mail.
 
+- Where to buy: on poefixer.trade with cryptocurrency. With a bank card: on the marketplaces Digiseller, Plati and FunPay, or from a Reseller on our Discord server.
 - One key works in POE2Fixer and in POE1Fixer. Packet trade is part of POE2Fixer only. [TradeNode](TradeNode) is a separate subscription; no key includes it.
 - A key is not tied to one computer: you can sign in with it on another PC. It runs in one copy of the program at a time.
 - The time of a key starts when you use it for the first time, not when you buy it.
@@ -1617,16 +1618,16 @@ Plugins can change between versions. Each plugin's tab explains its own settings
 <a name="follow-bot"></a>
 
 ### Follow Bot: a second character that follows
-<!-- kb: Follow Bot plugin (free): second character follows a leader; needs its own PC or virtual machine, state since game version 1.0, setup, F8, why it stands still -->
+<!-- kb: Follow Bot plugin (free): second character follows a leader; needs its own PC or virtual machine, does it work now, setup, F8, why it stands still -->
 
 Follow Bot moves your second character with real keyboard and mouse input. It acts only while the game window is in front and the POEFixer menu is closed. Use it within the game's rules.
 
 **Two characters on one PC: no.** Only the window in front gets the input, so the follower cannot run in the background beside your own game. It needs a second PC or a virtual machine with its own copy of the game and of POEFixer.
 
-**Does it work now?** Not reliably: since version 1.0 of the game, Follow Bot can stop or not follow as it should. This is known and there is no date for the repair yet. Look for an update in the Plugin Manager.
+**Does it work now?** Yes. Some faults that came with version 1.0 of the game are being repaired, so keep the plugin up to date: press **Update all** in the Plugin Manager.
 
-1. In the game, open Options → Input and bind Move Only to a key you do not use otherwise. The bot's default is T.
-2. Install and turn on Follow Bot, then open its tab. On **General**, enter the leader's character name and set the same Move key.
+1. In the game, click a free slot of the skill bar and choose Move only in the list. The key of that slot now walks. The bot expects T, so give the slot this key under Options → Input, or use another key that does nothing else.
+2. Install and turn on Follow Bot, then open its tab. On **General**, enter the leader's character name and set the key of that slot as the Move key.
 3. Stand near the leader and press F8 to start or stop. The Pause key stops every action at once.
 
 Your own mouse or keyboard input in the game pauses it for a moment. When it stands still, its status window says why. Waypoint and checkpoint travel of the leader cannot be followed. Loot, skills, the stash and respawning have their own pages in the tab.

@@ -1216,9 +1216,9 @@ At times there is no free place for a new subscription, or the first 30 days cos
 <a name="tradenode-pay"></a>
 
 ### Pay an order
-<!-- kb: Pay with crypto, order statuses, resume or cancel an invoice, what to do if a payment is not counted. -->
+<!-- kb: Pay with crypto or by bank card, no trial, no refund, order statuses, resume or cancel an invoice, payment not counted. -->
 
-You pay with cryptocurrency. The panel takes no bank cards and no PayPal. Choose the coin in **Pay with**: it lists the coins you can use now. Send exactly the amount shown, in the same network, before the invoice ends.
+In the panel you pay with cryptocurrency. It takes no bank cards and no PayPal. Choose the coin in **Pay with**: it lists the coins you can use now. Send exactly the amount shown, in the same network, before the invoice ends.
 
 | Order status | What to do |
 |---|---|
@@ -1227,6 +1227,10 @@ You pay with cryptocurrency. The panel takes no bank cards and no PayPal. Choose
 | **Under review** | The payment has to be checked by hand, for example because the amount differs. Write to support if it lasts. |
 | **Expired** | The time ran out. Do not pay it: make a new order. |
 | **Canceled** | It was cancelled. |
+
+**With a bank card:** buy a TradeNode key on one of the marketplaces Digiseller, Plati or FunPay, then [redeem it as a voucher](#tradenode-vouchers) in **Billing**.
+
+**Trial and refunds:** TradeNode has no trial period, and payments are not refunded. If you are not sure, read [what TradeNode does](#tradenode) first and ask in our Discord server before you pay.
 
 A crypto payment needs some time to be confirmed by the network. If you paid and the order does not change, write to support with the order number.
 
@@ -1305,7 +1309,7 @@ Send: which game, the name of the account in the panel, the text of the message 
 <a name="tradenode-faq"></a>
 
 ### Common questions
-<!-- kb: Short answers: computer off, character online on my PC, two accounts, spending limit, POEFixer key, which realm, is it safe. -->
+<!-- kb: Short answers: computer off, character online on my PC, two accounts, spending limit, POEFixer key, bank card, trial, refund, is it safe. -->
 
 *Must my computer be on?* No. TradeNode works with your computer off. Close the panel when the searches run.
 
@@ -1333,8 +1337,10 @@ Send: which game, the name of the account in the panel, the text of the message 
 
 *Does it work after a game update?* It can pause until the service is ready for the new version. The **Changelog** and our Discord server say when.
 
-*Can I pay with a bank card?* Not in the panel: see [Pay an order](#tradenode-pay).
+*Can I pay with a bank card?* Not in the panel, but on the marketplaces Digiseller, Plati and FunPay: see [Pay an order](#tradenode-pay).
 
-*Is it safe for my game account?* No, nobody can promise that. TradeNode plays the account for you, and the game's terms of use restrict automated play. Game accounts that trade by themselves do get banned. Do not use an account you cannot afford to lose. The decision is yours.
+*Is there a trial, or a refund?* No. TradeNode has no trial period, and payments are not refunded.
+
+*Is it safe for my game account?* No, nobody can promise that. Automatic trading is riskier than the other functions of our programs. TradeNode plays the account for you, and the game's terms of use restrict automated play. Game accounts that trade by themselves do get banned. Do not use an account you cannot afford to lose. The decision is yours.
 
 [Back to contents](#contents)

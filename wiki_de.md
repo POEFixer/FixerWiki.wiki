@@ -178,6 +178,7 @@ Du brauchst nur einen davon. Der Schlüssel mit Paket-Handel enthält den gewöh
 
 Um Paket-Handel zu einem gewöhnlichen Schlüssel hinzuzufügen: Melde dich damit an, öffne **Handel → Einstellungen**, wähle unter **Scanmethode** **Pakete (Paket-Snipe)** und klicke auf **Paket-Handel freischalten**. Die Seite, die sich öffnet, zeigt den Preis für die Tage, die dein Schlüssel noch hat. Sagt sie, dass es eine unbezahlte Upgrade-Bestellung gibt, liegt der Zahlungslink in deiner E-Mail.
 
+- Wo du kaufst: auf poefixer.trade mit Kryptowährung. Mit Bankkarte: auf den Marktplätzen Digiseller, Plati und FunPay oder bei einem Reseller auf unserem Discord-Server.
 - Ein Schlüssel funktioniert in POE2Fixer und in POE1Fixer. Paket-Handel gehört nur zu POE2Fixer. [TradeNode](TradeNode-DE) ist ein eigenes Abonnement; kein Schlüssel enthält es.
 - Ein Schlüssel ist nicht an einen Computer gebunden: Du kannst dich damit auch auf einem anderen PC anmelden. Er läuft immer nur in einer Kopie des Programms.
 - Die Zeit eines Schlüssels beginnt, wenn du ihn zum ersten Mal benutzt, nicht wenn du ihn kaufst.
@@ -1544,10 +1545,10 @@ Follow Bot bewegt deinen zweiten Charakter mit echten Tastatur- und Mauseingaben
 
 **Zwei Charaktere auf einem PC: nein.** Nur das Fenster im Vordergrund bekommt die Eingaben, der Folgende kann also nicht im Hintergrund neben deinem eigenen Spiel laufen. Er braucht einen zweiten PC oder eine virtuelle Maschine mit eigener Kopie des Spiels und von POEFixer.
 
-**Funktioniert er jetzt?** Nicht zuverlässig: Seit Version 1.0 des Spiels kann Follow Bot stehen bleiben oder nicht so folgen, wie er soll. Das ist bekannt, und einen Termin für die Reparatur gibt es noch nicht. Sieh im Plugin-Manager nach einem Update.
+**Funktioniert er jetzt?** Ja. Einige Fehler, die mit Version 1.0 des Spiels gekommen sind, werden gerade behoben. Halte das Plugin deshalb aktuell: Klicke im Plugin-Manager auf **Alle aktualisieren**.
 
-1. Öffne im Spiel Optionen → Eingabe und lege Nur bewegen auf eine Taste, die du sonst nicht benutzt. Der Bot benutzt standardmäßig T.
-2. Installiere Follow Bot, schalte ihn ein und öffne seinen Tab. Gib unter **General** (Allgemein) den Charakternamen des Anführers ein und stelle dieselbe Move-Taste ein.
+1. Klicke im Spiel auf einen freien Platz der Fertigkeitsleiste und wähle in der Liste Nur bewegen (Move only). Mit der Taste dieses Platzes läuft der Charakter jetzt. Der Bot erwartet T: Gib dem Platz also diese Taste unter Optionen → Eingabe, oder nimm eine andere Taste, die sonst nichts tut.
+2. Installiere Follow Bot, schalte ihn ein und öffne seinen Tab. Gib unter **General** (Allgemein) den Charakternamen des Anführers ein und stelle die Taste dieses Platzes als Move-Taste ein.
 3. Stell dich in die Nähe des Anführers und drücke F8, um zu starten oder zu stoppen. Die Pause-Taste stoppt jede Aktion sofort.
 
 Deine eigene Maus- oder Tastatureingabe im Spiel pausiert ihn kurz. Steht er still, sagt sein Statusfenster warum. Reisen des Anführers per Wegpunkt oder Checkpoint kann er nicht folgen. Beute, Fertigkeiten, Truhe und Wiederbeleben haben eigene Seiten im Tab.

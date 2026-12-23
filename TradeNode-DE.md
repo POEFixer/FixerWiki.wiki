@@ -1150,7 +1150,7 @@ Zeitweise gibt es keinen freien Platz für ein neues Abonnement, oder die ersten
 
 ### Eine Bestellung bezahlen
 
-Du bezahlst mit Kryptowährung. Das Panel nimmt keine Bankkarten und kein PayPal. Wähle die Münze bei **Pay with**: Dort stehen die Münzen, die du gerade nutzen kannst. Sende genau den angezeigten Betrag im selben Netzwerk, bevor die Rechnung abläuft.
+Im Panel bezahlst du mit Kryptowährung. Es nimmt keine Bankkarten und kein PayPal. Wähle die Münze bei **Pay with**: Dort stehen die Münzen, die du gerade nutzen kannst. Sende genau den angezeigten Betrag im selben Netzwerk, bevor die Rechnung abläuft.
 
 | Status der Bestellung | Was zu tun ist |
 |---|---|
@@ -1159,6 +1159,10 @@ Du bezahlst mit Kryptowährung. Das Panel nimmt keine Bankkarten und kein PayPal
 | **Under review** | Die Zahlung muss von Hand geprüft werden, zum Beispiel weil der Betrag abweicht. Dauert es an, schreibe dem Support. |
 | **Expired** | Die Zeit ist abgelaufen. Bezahle sie nicht: Erstelle eine neue Bestellung. |
 | **Canceled** | Sie wurde storniert. |
+
+**Mit Bankkarte:** Kaufe einen TradeNode-Schlüssel auf einem der Marktplätze Digiseller, Plati oder FunPay und [löse ihn dann als Voucher ein](#tradenode-vouchers), unter **Billing**.
+
+**Testzeitraum und Rückerstattung:** TradeNode hat keinen Testzeitraum, und Zahlungen werden nicht erstattet. Bist du nicht sicher, lies zuerst, [was TradeNode tut](#tradenode), und frage auf unserem Discord-Server, bevor du bezahlst.
 
 Eine Krypto-Zahlung braucht einige Zeit, bis das Netzwerk sie bestätigt. Hast du bezahlt und die Bestellung ändert sich nicht, schreibe dem Support mit der Bestellnummer.
 
@@ -1259,8 +1263,10 @@ Schicke mit: welches Spiel, den Namen des Kontos im Panel, den Text der Meldung 
 
 *Funktioniert es nach einem Spielupdate?* Es kann pausieren, bis der Dienst für die neue Version bereit ist. Der **Changelog** und unser Discord-Server sagen, wann.
 
-*Kann ich mit Bankkarte bezahlen?* Nicht im Panel: siehe [Eine Bestellung bezahlen](#tradenode-pay).
+*Kann ich mit Bankkarte bezahlen?* Nicht im Panel, aber auf den Marktplätzen Digiseller, Plati und FunPay: siehe [Eine Bestellung bezahlen](#tradenode-pay).
 
-*Ist es sicher für mein Spielkonto?* Nein, das kann niemand versprechen. TradeNode spielt das Konto für dich, und die Nutzungsbedingungen des Spiels schränken automatisiertes Spielen ein. Spielkonten, die von selbst handeln, werden gebannt. Benutze kein Konto, dessen Verlust du dir nicht leisten kannst. Die Entscheidung liegt bei dir.
+*Gibt es einen Testzeitraum oder eine Rückerstattung?* Nein. TradeNode hat keinen Testzeitraum, und Zahlungen werden nicht erstattet.
+
+*Ist es sicher für mein Spielkonto?* Nein, das kann niemand versprechen. Automatisches Handeln ist riskanter als die anderen Funktionen unserer Programme. TradeNode spielt das Konto für dich, und die Nutzungsbedingungen des Spiels schränken automatisiertes Spielen ein. Spielkonten, die von selbst handeln, werden gebannt. Benutze kein Konto, dessen Verlust du dir nicht leisten kannst. Die Entscheidung liegt bei dir.
 
 [Zurück zum Inhalt](#contents)

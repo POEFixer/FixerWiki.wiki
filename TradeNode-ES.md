@@ -1151,7 +1151,7 @@ A veces no hay ninguna plaza libre para una suscripción nueva, o los primeros 3
 
 ### Pagar un pedido
 
-Se paga con criptomoneda. El panel no admite tarjetas bancarias ni PayPal. Elige la moneda en **Pay with**: enumera las monedas que puedes usar ahora. Envía exactamente la cantidad que se muestra, en la misma red, antes de que la factura termine.
+En el panel se paga con criptomoneda. No admite tarjetas bancarias ni PayPal. Elige la moneda en **Pay with**: enumera las monedas que puedes usar ahora. Envía exactamente la cantidad que se muestra, en la misma red, antes de que la factura termine.
 
 | Estado del pedido | Qué hacer |
 |---|---|
@@ -1160,6 +1160,10 @@ Se paga con criptomoneda. El panel no admite tarjetas bancarias ni PayPal. Elige
 | **Under review** | El pago se tiene que revisar a mano, por ejemplo porque la cantidad es distinta. Escribe al soporte si dura. |
 | **Expired** | Se acabó el tiempo. No lo pagues: haz un pedido nuevo. |
 | **Canceled** | Se canceló. |
+
+**Con tarjeta bancaria:** compra una clave de TradeNode en una de las tiendas en línea Digiseller, Plati o FunPay y después [canjéala como vale](#tradenode-vouchers) en **Billing**.
+
+**Prueba y reembolsos:** TradeNode no tiene período de prueba y los pagos no se reembolsan. Si no estás seguro, lee antes [qué hace TradeNode](#tradenode) y pregunta en nuestro servidor de Discord antes de pagar.
 
 Un pago con criptomoneda necesita un tiempo para que la red lo confirme. Si has pagado y el pedido no cambia, escribe al soporte con el número de pedido.
 
@@ -1260,8 +1264,10 @@ Envía: qué juego, el nombre de la cuenta en el panel, el texto del mensaje o d
 
 *¿Funciona después de una actualización del juego?* Puede hacer una pausa hasta que el servicio esté listo para la nueva versión. El **Changelog** y nuestro servidor de Discord dicen cuándo.
 
-*¿Puedo pagar con tarjeta bancaria?* En el panel no: mira [Pagar un pedido](#tradenode-pay).
+*¿Puedo pagar con tarjeta bancaria?* En el panel no, pero sí en las tiendas en línea Digiseller, Plati y FunPay: mira [Pagar un pedido](#tradenode-pay).
 
-*¿Es seguro para mi cuenta del juego?* No, nadie puede prometerlo. TradeNode juega la cuenta por ti, y las condiciones de uso del juego restringen el juego automatizado. Las cuentas del juego que comercian solas sí reciben baneos. No uses una cuenta que no puedas permitirte perder. La decisión es tuya.
+*¿Hay período de prueba o reembolso?* No. TradeNode no tiene período de prueba y los pagos no se reembolsan.
+
+*¿Es seguro para mi cuenta del juego?* No, nadie puede prometerlo. El comercio automático es más arriesgado que las demás funciones de nuestros programas. TradeNode juega la cuenta por ti, y las condiciones de uso del juego restringen el juego automatizado. Las cuentas del juego que comercian solas sí reciben baneos. No uses una cuenta que no puedas permitirte perder. La decisión es tuya.
 
 [Volver al índice](#contents)

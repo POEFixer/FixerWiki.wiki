@@ -1150,7 +1150,7 @@ Par moments, il n'y a pas de place libre pour un nouvel abonnement, ou les 30 pr
 
 ### Payer une commande
 
-Vous payez en cryptomonnaie. Le panneau n'accepte ni carte bancaire ni PayPal. Choisissez la monnaie dans **Pay with** : la liste montre celles que vous pouvez utiliser en ce moment. Envoyez exactement le montant affiché, sur le même réseau, avant la fin de la facture.
+Dans le panneau, vous payez en cryptomonnaie. Il n'accepte ni carte bancaire ni PayPal. Choisissez la monnaie dans **Pay with** : la liste montre celles que vous pouvez utiliser en ce moment. Envoyez exactement le montant affiché, sur le même réseau, avant la fin de la facture.
 
 | État de la commande | Quoi faire |
 |---|---|
@@ -1159,6 +1159,10 @@ Vous payez en cryptomonnaie. Le panneau n'accepte ni carte bancaire ni PayPal. C
 | **Under review** | Le paiement doit être vérifié à la main, par exemple parce que le montant diffère. Écrivez au support si cela dure. |
 | **Expired** | Le temps est écoulé. Ne la payez pas : faites une nouvelle commande. |
 | **Canceled** | Elle a été annulée. |
+
+**Par carte bancaire :** achetez une clé TradeNode sur l'une des places de marché Digiseller, Plati ou FunPay, puis [utilisez-la comme bon](#tradenode-vouchers) dans **Billing**.
+
+**Essai et remboursements :** TradeNode n'a pas de période d'essai, et les paiements ne sont pas remboursés. Si vous n'êtes pas sûr, lisez d'abord [ce que fait TradeNode](#tradenode) et posez vos questions sur notre serveur Discord avant de payer.
 
 Un paiement en crypto a besoin d'un peu de temps pour être confirmé par le réseau. Si vous avez payé et que la commande ne change pas, écrivez au support avec le numéro de commande.
 
@@ -1259,8 +1263,10 @@ Envoyez : quel jeu, le nom du compte dans le panneau, le texte du message ou du 
 
 *Fonctionne-t-il après une mise à jour du jeu ?* Il peut se mettre en pause jusqu'à ce que le service soit prêt pour la nouvelle version. Le **Changelog** et notre serveur Discord disent quand.
 
-*Puis-je payer par carte bancaire ?* Pas dans le panneau : voir [Payer une commande](#tradenode-pay).
+*Puis-je payer par carte bancaire ?* Pas dans le panneau, mais sur les places de marché Digiseller, Plati et FunPay : voir [Payer une commande](#tradenode-pay).
 
-*Est-ce sans danger pour mon compte de jeu ?* Non, personne ne peut le promettre. TradeNode joue le compte à votre place, et les conditions d'utilisation du jeu limitent le jeu automatisé. Des comptes de jeu qui font du trade tout seuls sont bel et bien bannis. N'utilisez pas un compte que vous ne pouvez pas vous permettre de perdre. La décision vous appartient.
+*Y a-t-il un essai ou un remboursement ?* Non. TradeNode n'a pas de période d'essai, et les paiements ne sont pas remboursés.
+
+*Est-ce sans danger pour mon compte de jeu ?* Non, personne ne peut le promettre. Le trade automatique est plus risqué que les autres fonctions de nos programmes. TradeNode joue le compte à votre place, et les conditions d'utilisation du jeu limitent le jeu automatisé. Des comptes de jeu qui font du trade tout seuls sont bel et bien bannis. N'utilisez pas un compte que vous ne pouvez pas vous permettre de perdre. La décision vous appartient.
 
 [Retour au sommaire](#contents)
