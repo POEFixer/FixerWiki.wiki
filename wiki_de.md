@@ -584,11 +584,17 @@ Tasten können in den Einstellungen geändert werden. Ctrl+Alt hat auch auf Atla
 
 ### AutoCraft: stoppen, wenn der Gegenstand passt
 
-1. Öffne **AutoCraft**, schalte **AutoCraft aktivieren** ein und öffne dein Inventar.
-2. Fahre mit der Maus über den Gegenstand und drücke **Ctrl+Alt**.
-3. Wähle die Währung für den Craft und setze ein **Limit** für ihren Verbrauch. Eine Vorlage, die noch keine Währung hat, etwa eine neue, nimmt die Chaossphäre, wenn du eine im Inventar hast.
-4. Gib unter **Gewünschte Modifikatoren** einen Teil des Modifikatortexts ein und füge die Modifikatoren hinzu, die du brauchst. Für jeden legst du ein Level fest („T1+“ heißt: dieses Level oder ein besseres für diesen Gegenstandstyp) oder gibst Werte ein.
+1. Öffne **AutoCraft**, schalte **AutoCraft aktivieren** ein und öffne im Spiel dein Inventar oder deine Truhe.
+2. Fahre mit der Maus über den Gegenstand und drücke **Ctrl+Alt**. Um mehrere Gegenstände in einem Durchgang zu craften, drücke **Ctrl+Alt** über jedem von ihnen; über einem schon gewählten Gegenstand nimmt es ihn wieder heraus.
+3. Wähle die Währung für den Craft und setze ein **Limit** für ihren Verbrauch. Bei mehreren Gegenständen gilt das Limit für jeden einzelnen. Eine Vorlage, die noch keine Währung hat, etwa eine neue, nimmt die Chaossphäre, wenn dort eine liegt, wo der Craft seine Währung hernimmt (**Nehmen aus**, standardmäßig dein Inventar).
+4. Gib unter **Gewünschte Modifikatoren** einen Teil des Modifikatortexts ein und füge die Modifikatoren hinzu, die du brauchst. Für jeden legst du ein Level fest („T1+“ heißt: dieses Level oder ein besseres für diesen Gegenstandstyp) oder gibst Werte ein. Ein Level, das auf dem Basistyp des Gegenstands nicht vorkommt, ist in der Liste grau: Ein Wegstein (Level 15) bekommt zum Beispiel nur T2. Ein Modifikator, der auf diesem Basistyp gar nicht vorkommt, etwa Ausweichwert auf einer reinen Rüstungs-Körperrüstung, steht mit einem Symbol am Ende der Liste.
 5. Ordne die Bedingungen an, prüfe sie unter **Der Craft endet, sobald der Gegenstand Folgendes hat** und klicke dann auf **Craft starten**. Mit **Esc** oder **Ctrl+Alt** stoppst du.
+
+**Mehrere Gegenstände.** Gewählte Gegenstände haben im Spiel einen farbigen Rahmen: Blau wartet, Orange wird gerade gecraftet, Grün hat die Modifikatoren, Rot wurde ohne sie beendet. Der Craft nimmt die Gegenstände der Reihe nach, mit derselben Währung und denselben Bedingungen, und geht zum nächsten über, wenn ein Gegenstand fertig ist, sein Limit erreicht oder die Modifikatoren nicht bekommen kann. Die Liste **Gegenstände** im Craft-Fenster zeigt, wie es um jeden steht. Der nächste Gegenstand, den du nach einem Craft wählst, beginnt eine neue Liste ohne die Gegenstände, mit denen der Craft fertig ist.
+
+**Gegenstände und Währung in der Truhe.** Gegenstände können in deinem Inventar und in verschiedenen Truhe-Tabs liegen. **Nehmen aus** legt fest, woher die Währung kommt: aus deinem Inventar (Standard) oder aus einem Truhe-Tab. Öffne die Truhe einmal, damit ihre Tabs in der Liste erscheinen. Die Tabs öffnet der Craft selbst, nicht aber die Seiten innerhalb eines Tabs, etwa eines Karten-Tabs: Öffne die Seite mit den Gegenständen vor dem Start. Liegt ein Gegenstand in einem anderen Tab als die Währung, werden zuerst Stapel der Währung in dein Inventar verschoben: Halte dort ein Feld frei. Was übrig ist, bleibt in deinem Inventar.
+
+Ein Craft, der in der Truhe arbeitet, benutzt deine Maus. Lass die Truhe offen und das Spielfenster im Vordergrund und rühre die Maus nicht an, bis der Craft endet; ein kleiner Streifen oben auf dem Bildschirm zeigt den Fortschritt. **Esc** oder **Ctrl+Alt** stoppt den Craft.
 
 Die Modifikatorsuche versteht auch Modifikatortexte und Affixnamen in der Sprache deines Spiels; die Liste zeigt die Modifikatoren dann in dieser Sprache und den englischen Text im Tooltip. Hybrid-Modifikatoren, die mehrere Werte auf einmal geben, stehen in derselben Liste.
 
@@ -602,7 +608,7 @@ Klicke auf ein Tag, um es zu ändern; **Rückgängig** nimmt deine letzte Änder
 
 Verbinde zum Beispiel Leben und Feuerwiderstand zu einem Bündel und kopple dann Geist an dieses Bündel. Der Craft endet bei Leben mit Feuerwiderstand, bei Geist mit Leben oder bei Geist mit Feuerwiderstand.
 
-**Der Craft endet, sobald der Gegenstand Folgendes hat** listet jede Variante auf, die den Craft beendet. Kann eine Variante auf diesem Gegenstand mit dieser Währung nie eintreten, nennt die Liste den Grund: Eine Chaossphäre ersetzt zum Beispiel einen Modifikator durch einen anderen, deshalb bekommt ein Gegenstand mit einem Modifikator nie zwei. Ist keine Variante möglich, lässt sich **Craft starten** nicht anklicken.
+**Der Craft endet, sobald der Gegenstand Folgendes hat** listet jede Variante auf, die den Craft beendet. Kann eine Variante auf diesem Gegenstand mit dieser Währung nie eintreten, nennt die Liste den Grund: Eine Chaossphäre ersetzt zum Beispiel einen Modifikator durch einen anderen, deshalb bekommt ein Gegenstand mit einem Modifikator nie zwei. Ist keine Variante möglich, lässt sich **Craft starten** nicht anklicken; bei mehreren Gegenständen überspringt der Craft einen solchen Gegenstand.
 
 Vorlagen aus früheren Versionen werden umgewandelt. Eine Vorlage, die sich nicht genau umwandeln lässt, öffnet sich mit ausgeschalteten Modifikatoren und einem Hinweis: Prüfe sie und schalte ein, was du brauchst.
 

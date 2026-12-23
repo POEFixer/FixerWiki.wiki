@@ -584,11 +584,17 @@ Puedes cambiar las teclas en los ajustes. Ctrl+Alt también tiene funciones en l
 
 ### AutoCraft: detenerse cuando el objeto cumpla los requisitos
 
-1. Abre **AutoCraft**, activa **Activar AutoCraft** y abre el inventario.
-2. Pasa el cursor sobre el objeto y pulsa **Ctrl+Alt**.
-3. Elige el objeto monetario para el crafteo y fija un **Límite** para su consumo. Una plantilla que todavía no tiene objeto monetario, como una nueva, toma el Orbe del caos si tienes alguno en el inventario.
-4. En **Modificadores buscados**, escribe parte del texto de un modificador y añade los que necesites. Para cada uno eliges un grado («T1+» significa este grado o uno mejor para este tipo de objeto) o introduces valores.
+1. Abre **AutoCraft**, activa **Activar AutoCraft** y abre el inventario o el alijo en el juego.
+2. Pasa el cursor sobre el objeto y pulsa **Ctrl+Alt**. Para craftear varios objetos en una sola tanda, pulsa **Ctrl+Alt** sobre cada uno; si lo pulsas sobre un objeto ya elegido, ese objeto se quita.
+3. Elige el objeto monetario para el crafteo y fija un **Límite** para su consumo. Con varios objetos, el límite es para cada objeto. Una plantilla que todavía no tiene objeto monetario, como una nueva, toma el Orbe del caos si hay alguno en el sitio del que el crafteo saca el objeto monetario (**Tomar de**, por defecto tu inventario).
+4. En **Modificadores buscados**, escribe parte del texto de un modificador y añade los que necesites. Para cada uno eliges un grado («T1+» significa este grado o uno mejor para este tipo de objeto) o introduces valores. Un grado que no puede aparecer en el tipo base del objeto se ve en gris en la lista: una Piedra guía (grado 15), por ejemplo, solo obtiene T2. Un modificador que nunca aparece en este tipo base, como la evasión en una armadura corporal que solo tiene armadura, queda al final de la lista con un símbolo.
 5. Ordena las condiciones, revísalas en **El crafteo termina cuando el objeto tiene** y pulsa **Iniciar crafteo**. Pulsa **Esc** o **Ctrl+Alt** para detenerlo.
+
+**Varios objetos.** Los objetos elegidos tienen un marco de color en el juego: el azul está en espera, el naranja se está crafteando, el verde tiene los modificadores y el rojo terminó sin ellos. El crafteo pasa por los objetos uno tras otro con el mismo objeto monetario y las mismas condiciones, y sigue con el siguiente cuando un objeto está listo, llega a su límite o no puede obtener los modificadores. La lista **Objetos** de la ventana de crafteo muestra cómo va cada uno. El primer objeto que elijas después de un crafteo empieza una lista nueva, sin los objetos con los que el crafteo ya acabó.
+
+**Objetos y objetos monetarios en el alijo.** Los objetos pueden estar en tu inventario y en distintas pestañas del alijo. **Tomar de** fija de dónde sale el objeto monetario: de tu inventario (por defecto) o de una pestaña del alijo. Abre el alijo una vez para que sus pestañas aparezcan en la lista. El crafteo abre las pestañas por sí solo, pero no las páginas dentro de una pestaña, como las de una pestaña de mapas: abre la página de los objetos antes de iniciar. Cuando un objeto está en una pestaña distinta de la del objeto monetario, primero se pasan pilas del objeto monetario a tu inventario: deja una casilla libre en él. Lo que sobre se queda en tu inventario.
+
+Un crafteo que trabaja en el alijo usa tu ratón. Mantén el alijo abierto y la ventana del juego en primer plano, y no toques el ratón hasta que termine el crafteo; una pequeña franja en la parte superior de la pantalla muestra el progreso. **Esc** o **Ctrl+Alt** lo detiene.
 
 La búsqueda de modificadores también acepta el texto de los modificadores y los nombres de afijos en el idioma de tu juego; la lista muestra entonces los modificadores en ese idioma, con el texto en inglés en la información emergente. Los modificadores híbridos, que dan varios stats a la vez, están en la misma lista.
 
@@ -602,7 +608,7 @@ Haz clic en una etiqueta para cambiarla; **Deshacer** revierte tu último cambio
 
 Por ejemplo, une Vida y Resistencia al fuego en un conjunto y luego empareja Espíritu con ese conjunto. El crafteo termina con Vida y Resistencia al fuego, con Espíritu y Vida, o con Espíritu y Resistencia al fuego.
 
-**El crafteo termina cuando el objeto tiene** muestra cada variante que termina el crafteo. Cuando una variante nunca puede darse en este objeto con el objeto monetario elegido, la lista explica por qué: por ejemplo, un Orbe del caos sustituye un modificador por otro, así que un objeto con un modificador nunca tendrá dos. Si ninguna variante es posible, **Iniciar crafteo** queda desactivado.
+**El crafteo termina cuando el objeto tiene** muestra cada variante que termina el crafteo. Cuando una variante nunca puede darse en este objeto con el objeto monetario elegido, la lista explica por qué: por ejemplo, un Orbe del caos sustituye un modificador por otro, así que un objeto con un modificador nunca tendrá dos. Si ninguna variante es posible, **Iniciar crafteo** queda desactivado; con varios objetos, el crafteo se salta ese objeto.
 
 Las plantillas creadas en versiones anteriores se convierten. Una plantilla que no se puede convertir con exactitud se abre con sus modificadores desactivados y un aviso: revísalos y activa lo que necesites.
 

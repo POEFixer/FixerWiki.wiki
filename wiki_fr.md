@@ -584,11 +584,17 @@ Les touches peuvent être modifiées dans les réglages. Ctrl+Alt sert aussi sur
 
 ### AutoCraft : arrêter quand l’objet correspond
 
-1. Ouvrez **AutoCraft**, activez **Activer AutoCraft** et ouvrez votre inventaire.
-2. Survolez l’objet et appuyez sur **Ctrl+Alt**.
-3. Choisissez l’objet monétaire du craft et fixez une **Limite** à sa consommation. Un modèle qui n’a pas encore d’objet monétaire, un nouveau modèle par exemple, prend l’Orbe du chaos si vous en avez dans votre inventaire.
-4. Dans **Modificateurs voulus**, tapez une partie du texte d’un modificateur et ajoutez ceux dont vous avez besoin. Pour chacun, choisissez un palier (« T1+ » signifie ce palier ou un meilleur pour ce type d’objet) ou saisissez des valeurs.
+1. Ouvrez **AutoCraft**, activez **Activer AutoCraft** et ouvrez votre inventaire ou votre réserve dans le jeu.
+2. Survolez l’objet et appuyez sur **Ctrl+Alt**. Pour crafter plusieurs objets en un seul lancement, faites **Ctrl+Alt** sur chacun d’eux ; sur un objet déjà choisi, la combinaison le retire.
+3. Choisissez l’objet monétaire du craft et fixez une **Limite** à sa consommation. Quand vous craftez plusieurs objets, la limite vaut pour chacun d’eux. Un modèle qui n’a pas encore d’objet monétaire, un nouveau modèle par exemple, prend l’Orbe du chaos s’il y en a un là où le craft prend l’objet monétaire (**Prendre dans**, votre inventaire par défaut).
+4. Dans **Modificateurs voulus**, tapez une partie du texte d’un modificateur et ajoutez ceux dont vous avez besoin. Pour chacun, choisissez un palier (« T1+ » signifie ce palier ou un meilleur pour ce type d’objet) ou saisissez des valeurs. Un palier qui ne peut pas apparaître sur le type de base de l’objet est grisé dans la liste : une Pierre de téléportation (Palier 15), par exemple, n’obtient que T2. Un modificateur qui n’apparaît jamais sur ce type de base, par exemple l’évasion sur une armure qui n’a que de l’armure, se trouve en fin de liste avec un symbole.
 5. Disposez les conditions, vérifiez-les dans **Le craft se termine quand l'objet a**, puis cliquez sur **Lancer le craft**. Appuyez sur **Esc** ou **Ctrl+Alt** pour arrêter.
+
+**Plusieurs objets.** Les objets choisis ont un cadre coloré dans le jeu : bleu pour ceux qui attendent, orange pour celui en cours de craft, vert pour ceux qui ont les modificateurs, rouge pour ceux terminés sans eux. Le craft prend les objets l’un après l’autre, avec le même objet monétaire et les mêmes conditions, et passe au suivant quand un objet est terminé, atteint sa limite ou ne peut pas obtenir les modificateurs. La liste **Objets** de la fenêtre de craft montre où en est chacun. Le premier objet choisi après un craft commence une nouvelle liste, sans les objets dont le craft est terminé.
+
+**Objets et objet monétaire dans la réserve.** Les objets peuvent se trouver dans votre inventaire et dans différents onglets de réserve. **Prendre dans** définit d’où vient l’objet monétaire : de votre inventaire (par défaut) ou d’un onglet de réserve. Ouvrez la réserve une fois pour que ses onglets apparaissent dans la liste. Le craft ouvre les onglets lui-même, mais pas les pages à l’intérieur d’un onglet, comme celles d’un onglet de cartes : ouvrez la page des objets avant de lancer. Quand un objet se trouve dans un autre onglet que l’objet monétaire, des piles de cet objet monétaire sont d’abord déplacées dans votre inventaire : gardez-y une case libre. Ce qui n’est pas utilisé reste dans votre inventaire.
+
+Un craft qui travaille dans la réserve utilise votre souris. Gardez la réserve ouverte et la fenêtre du jeu au premier plan, et ne touchez pas à la souris jusqu’à la fin du craft ; un petit bandeau en haut de l’écran montre la progression. **Esc** ou **Ctrl+Alt** arrête le craft.
 
 La recherche de modificateurs accepte aussi le texte des modificateurs et les noms d’affixes dans la langue de votre jeu ; la liste affiche alors les modificateurs dans cette langue, avec le texte anglais dans l’infobulle. Les modificateurs hybrides, qui donnent plusieurs stats à la fois, figurent dans la même liste.
 
@@ -602,7 +608,7 @@ Cliquez sur une étiquette pour la changer ; **Annuler** revient sur votre derni
 
 Par exemple, liez Vie et Résistance au feu en un ensemble, puis associez Esprit à cet ensemble. Le craft se termine sur Vie avec Résistance au feu, sur Esprit avec Vie ou sur Esprit avec Résistance au feu.
 
-**Le craft se termine quand l'objet a** liste chaque variante qui termine le craft. Quand une variante est impossible sur cet objet avec l’objet monétaire choisi, la liste en donne la raison : par exemple, un Orbe du chaos remplace un modificateur par un autre, donc un objet à un seul modificateur n’en aura jamais deux. Quand aucune variante n’est possible, **Lancer le craft** est désactivé.
+**Le craft se termine quand l'objet a** liste chaque variante qui termine le craft. Quand une variante est impossible sur cet objet avec l’objet monétaire choisi, la liste en donne la raison : par exemple, un Orbe du chaos remplace un modificateur par un autre, donc un objet à un seul modificateur n’en aura jamais deux. Quand aucune variante n’est possible, **Lancer le craft** est désactivé ; avec plusieurs objets, le craft passe cet objet et continue avec les autres.
 
 Les modèles créés dans des versions précédentes sont convertis. Un modèle qui ne peut pas être converti exactement s’ouvre avec ses modificateurs désactivés et un avertissement : vérifiez-les et activez ce qu’il vous faut.
 

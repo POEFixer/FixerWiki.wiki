@@ -584,11 +584,17 @@ Keys can change in settings. Ctrl+Alt also has actions on Atlas screens, so use 
 
 ### AutoCraft: stop when the item matches
 
-1. Open **AutoCraft**, turn on **Enable AutoCraft** and open your inventory.
-2. Hover the item and press **Ctrl+Alt**.
-3. Choose the crafting currency and set a **Limit** on its use. A template with no currency yet, such as a new one, takes the Chaos Orb when you have one in your inventory.
-4. Under **Modifiers you want**, type part of a modifier's text and add the modifiers you need. Each one asks for a tier ("T1+" means this tier or a better one for this type of item) or for values you enter.
+1. Open **AutoCraft**, turn on **Enable AutoCraft** and open your inventory or stash in the game.
+2. Hover the item and press **Ctrl+Alt**. To craft several items in one run, press **Ctrl+Alt** over each of them; over a picked item it takes that item out again.
+3. Choose the crafting currency and set a **Limit** on its use. With several items, the limit is for each item. A template with no currency yet, such as a new one, takes the Chaos Orb when there is one where the craft takes its currency from (**Take from**, your inventory by default).
+4. Under **Modifiers you want**, type part of a modifier's text and add the modifiers you need. Each one asks for a tier ("T1+" means this tier or a better one for this type of item) or for values you enter. A tier that cannot roll on the item's base is grey in the list: a Waystone (Tier 15), for example, only gets T2. A modifier this base never gets at all, such as evasion on a body armour with armour only, is at the end of the list with a mark.
 5. Arrange the conditions, read **The craft ends when the item has**, then press **Start Crafting**. Press **Esc** or **Ctrl+Alt** to stop.
+
+**Several items.** Picked items have a coloured frame in the game: blue is waiting, orange is being crafted, green has the modifiers, red ended without them. The craft takes the items in turn with the same currency and conditions, and goes on to the next one when an item is done, reaches its limit or cannot get the modifiers. The **Items** list in the craft window shows how each one stands. The next item you pick after a craft starts a new list, without the items the craft is done with.
+
+**Items and currency in the stash.** Items can lie in your inventory and in different stash tabs. **Take from** sets where the currency comes from: your inventory (the default) or a stash tab. Open the stash once so that its tabs appear in the list. The craft opens the tabs itself, but not the pages inside a tab, such as those of a map tab: open the page with the items before you start. When an item lies in another tab than the currency, stacks of the currency are first moved into your inventory: keep a cell free there. What is left stays in your inventory.
+
+A craft that works in the stash uses your mouse. Keep the stash open and the game window in front, and leave the mouse alone until the craft ends; a small strip at the top of the screen shows the progress. **Esc** or **Ctrl+Alt** stops it.
 
 The modifier search also accepts modifier text and affix names in your game's language; the list then shows the modifiers in that language, with the English text in the tooltip. Hybrid modifiers, which give several stats at once, are in the same list.
 
@@ -602,7 +608,7 @@ Click a tag to change it; **Undo** takes back your last change. The pencil butto
 
 For example, bind Life and Fire Resistance into a set, then pair Spirit with that set. The craft ends on Life with Fire Resistance, on Spirit with Life, or on Spirit with Fire Resistance.
 
-**The craft ends when the item has** lists every variant that ends the craft. When a variant can never happen on this item with this currency, the list says why: for example, a Chaos Orb replaces one modifier with another, so an item with one modifier never gets two. When no variant is possible, **Start Crafting** is disabled.
+**The craft ends when the item has** lists every variant that ends the craft. When a variant can never happen on this item with this currency, the list says why: for example, a Chaos Orb replaces one modifier with another, so an item with one modifier never gets two. When no variant is possible, **Start Crafting** is disabled; with several items, the craft passes over such an item.
 
 Templates made in earlier versions are converted. One that cannot be converted exactly opens with its modifiers switched off and a notice: check them and switch on what you need.
 

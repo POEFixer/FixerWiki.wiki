@@ -584,11 +584,17 @@ As teclas podem ser alteradas nas configurações. Ctrl+Alt também realiza aç�
 
 ### AutoCraft: pare quando o item atender aos critérios
 
-1. Abra **AutoCraft**, ative **Ativar AutoCraft** e abra o inventário.
-2. Passe o cursor sobre o item e pressione **Ctrl+Alt**.
-3. Escolha a moeda do craft e defina um **Limite** para o uso dela. Um modelo que ainda não tem moeda, como um modelo novo, pega o Orbe do Caos se você tiver um no inventário.
-4. Em **Modificadores desejados**, digite parte do texto de um modificador e adicione os de que você precisa. Para cada um, escolha uma categoria ("T1+" significa esta categoria ou uma melhor para este tipo de item) ou digite valores.
+1. Abra **AutoCraft**, ative **Ativar AutoCraft** e abra o inventário ou o baú no jogo.
+2. Passe o cursor sobre o item e pressione **Ctrl+Alt**. Para craftar vários itens de uma vez, pressione **Ctrl+Alt** sobre cada um deles; se pressionar sobre um item já escolhido, esse item sai da lista.
+3. Escolha a moeda do craft e defina um **Limite** para o uso dela. Com vários itens, o limite vale para cada item. Um modelo que ainda não tem moeda, como um modelo novo, pega o Orbe do Caos se houver um no lugar de onde o craft tira a moeda (**Pegar de**, por padrão o seu inventário).
+4. Em **Modificadores desejados**, digite parte do texto de um modificador e adicione os de que você precisa. Para cada um, escolha uma categoria ("T1+" significa esta categoria ou uma melhor para este tipo de item) ou digite valores. Uma categoria que não pode aparecer no tipo base do item fica cinza na lista: uma Pedra-guia (Nível 15), por exemplo, só recebe T2. Um modificador que nunca aparece neste tipo base, como evasão em um peitoral só de armadura, fica no fim da lista com um símbolo.
 5. Organize as condições, confira-as em **O craft termina quando o item tem** e pressione **Iniciar Craft**. Pressione **Esc** ou **Ctrl+Alt** para parar.
+
+**Vários itens.** Os itens escolhidos têm uma moldura colorida no jogo: o azul está aguardando, o laranja está sendo craftado, o verde tem os modificadores e o vermelho terminou sem eles. O craft passa pelos itens um após o outro, com a mesma moeda e as mesmas condições, e segue para o próximo quando um item fica pronto, atinge seu limite ou não pode receber os modificadores. A lista **Itens** na janela de craft mostra como está cada um. O próximo item escolhido depois de um craft começa uma lista nova, sem os itens com os quais o craft já terminou.
+
+**Itens e moeda no baú.** Os itens podem estar no seu inventário e em abas diferentes do baú. **Pegar de** define de onde vem a moeda: do seu inventário (o padrão) ou de uma aba do baú. Abra o baú uma vez para que as abas dele apareçam na lista. O craft abre as abas sozinho, mas não as páginas dentro de uma aba, como as de uma aba de mapas: abra a página dos itens antes de iniciar. Quando um item está em uma aba diferente da aba da moeda, pilhas da moeda são primeiro passadas para o seu inventário: deixe um espaço livre nele. O que sobrar fica no seu inventário.
+
+Um craft que trabalha no baú usa seu mouse. Mantenha o baú aberto e a janela do jogo em primeiro plano, e não mexa no mouse até o craft terminar; uma pequena faixa no topo da tela mostra o progresso. Pressione **Esc** ou **Ctrl+Alt** para parar.
 
 A busca de modificadores também aceita o texto dos modificadores e os nomes de afixos no idioma do seu jogo; nesse caso, a lista mostra os modificadores nesse idioma, com o texto em inglês na dica. Modificadores híbridos, que dão vários stats de uma vez, ficam na mesma lista.
 
@@ -602,7 +608,7 @@ Clique em uma etiqueta para mudá-la; **Desfazer** desfaz sua última alteraçã
 
 Por exemplo, una Vida e Resistência a Fogo em um conjunto e depois pareie Espírito com esse conjunto. O craft termina com Vida e Resistência a Fogo, com Espírito e Vida, ou com Espírito e Resistência a Fogo.
 
-**O craft termina quando o item tem** lista cada variante que termina o craft. Quando uma variante nunca pode acontecer neste item com esta moeda, a lista diz por quê: por exemplo, um Orbe do Caos troca um modificador por outro, então um item com um modificador nunca terá dois. Quando nenhuma variante é possível, **Iniciar Craft** fica desativado.
+**O craft termina quando o item tem** lista cada variante que termina o craft. Quando uma variante nunca pode acontecer neste item com esta moeda, a lista diz por quê: por exemplo, um Orbe do Caos troca um modificador por outro, então um item com um modificador nunca terá dois. Quando nenhuma variante é possível, **Iniciar Craft** fica desativado; com vários itens, o craft pula esse item.
 
 Modelos criados em versões anteriores são convertidos. Um modelo que não pode ser convertido com exatidão abre com os modificadores desligados e um aviso: confira-os e ligue o que precisar.
 
