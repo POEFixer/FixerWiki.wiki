@@ -866,6 +866,8 @@ Si sigue cerrándose, di al soporte tu versión de Windows, el antivirus y el te
 | "el proceso seleccionado no es el juego" | Haz clic en el icono y elige **Automático (recomendado)** |
 | "el proceso ha finalizado" | Inicia el juego otra vez |
 
+El icono del enchufe está verde, pero no se ve nada en el juego: pon el juego en "Windowed Fullscreen" (pantalla completa en ventana) en sus propias opciones gráficas. En pantalla completa exclusiva no se puede dibujar nada encima.
+
 <a name="nothing-is-bought"></a>
 
 ### No se compra nada

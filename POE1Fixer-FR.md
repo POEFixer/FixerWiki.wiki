@@ -866,6 +866,8 @@ S'il se ferme toujours, indiquez au support votre version de Windows, l'antiviru
 | "the selected process is not the game" (le processus choisi n'est pas le jeu) | Cliquez sur l'icône et choisissez **Automatique (recommandé)** |
 | "the process has exited" (le processus s'est terminé) | Relancez le jeu |
 
+L'icône de prise est verte, mais rien ne s'affiche dans le jeu : mettez le jeu en "Windowed Fullscreen" (plein écran fenêtré) dans ses propres options graphiques. En plein écran exclusif, rien ne peut s'afficher par-dessus.
+
 <a name="nothing-is-bought"></a>
 
 ### Rien n'est acheté

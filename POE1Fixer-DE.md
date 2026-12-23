@@ -866,6 +866,8 @@ Schließt es sich immer noch, nenne dem Support deine Windows-Version, das Antiv
 | "der ausgewählte Prozess ist nicht das Spiel" | Klicke auf das Symbol und wähle **Automatisch (empfohlen)** |
 | "der Prozess wurde beendet" | Starte das Spiel neu |
 
+Das Stecker-Symbol ist grün, aber im Spiel ist nichts zu sehen: Stell das Spiel in seinen Grafikoptionen auf "Windowed Fullscreen" (Fenster-Vollbild). Im exklusiven Vollbild kann nichts darüber gezeichnet werden.
+
 <a name="nothing-is-bought"></a>
 
 ### Es wird nichts gekauft

@@ -83,9 +83,10 @@ S'il se ferme toujours, écrivez au support : votre version de Windows, la versi
 POE2Fixer ne trouve que Path of Exile 2. Steam, Epic et le client autonome fonctionnent tous. Aucune clé n'est nécessaire pour cela.
 
 1. Lancez Path of Exile 2. Si Path of Exile 1 est en cours d'exécution, fermez-le : ce programme ne peut pas l'utiliser, et il n'y a pas de bouton pour changer cela. [POE1Fixer](POE1Fixer-FR) se télécharge à part.
-2. Dans **Paramètres → Paramètres**, décochez **Ne pas chercher le jeu**.
-3. Deux fenêtres du jeu ou plus sont ouvertes : activez **Sélection manuelle du processus** et choisissez la bonne sous **Processus :**. Le programme travaille avec une seule fenêtre du jeu à la fois.
-4. Redémarrez POEFixer pendant que le jeu est lancé.
+2. Mettez le jeu en "Windowed Fullscreen" (plein écran fenêtré) dans ses propres options graphiques. En plein écran exclusif, rien ne peut s'afficher par-dessus le jeu, et on dirait que le programme n'est pas connecté.
+3. Dans **Paramètres → Paramètres**, décochez **Ne pas chercher le jeu**.
+4. Deux fenêtres du jeu ou plus sont ouvertes : activez **Sélection manuelle du processus** et choisissez la bonne sous **Processus :**. Le programme travaille avec une seule fenêtre du jeu à la fois.
+5. Redémarrez POEFixer pendant que le jeu est lancé.
 
 <a name="second-copy"></a>
 

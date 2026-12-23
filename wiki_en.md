@@ -82,14 +82,15 @@ If it still closes, write to support: your Windows version, the program version,
 <a name="game-not-found"></a>
 
 ### The program does not find the game
-<!-- kb: Only searching for the game, no game processes found, nothing shown in the game; PoE 1 is running instead of PoE 2 -->
+<!-- kb: Fixer does not connect to the game, only searches for it, nothing shown in the game; window mode Windowed Fullscreen; PoE 1 runs instead of PoE 2 -->
 
 POE2Fixer finds only Path of Exile 2. Steam, Epic and the standalone client all work. No key is needed for it.
 
 1. Start Path of Exile 2. If Path of Exile 1 is running, close it: this program cannot use it, and there is no switch for it. [POE1Fixer](POE1Fixer) is a separate download.
-2. In **Configuration → Settings**, clear **Don't search for the game**.
-3. Two or more game windows are open: turn on **Manual process selection** and choose the right one under **Process:**. The program works with one game window at a time.
-4. Restart POEFixer while the game is running.
+2. Set the game to "Windowed Fullscreen" in its own graphics options. In exclusive fullscreen nothing can be drawn over the game, and it looks as if the program were not connected.
+3. In **Configuration → Settings**, clear **Don't search for the game**.
+4. Two or more game windows are open: turn on **Manual process selection** and choose the right one under **Process:**. The program works with one game window at a time.
+5. Restart POEFixer while the game is running.
 
 <a name="second-copy"></a>
 

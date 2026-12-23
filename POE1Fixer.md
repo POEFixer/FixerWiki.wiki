@@ -916,6 +916,8 @@ If it still closes, tell support your Windows version, the antivirus and the exa
 | "the selected process is not the game" | Click the icon and choose **Auto (recommended)** |
 | "the process has exited" | Start the game again |
 
+The plug icon is green, but nothing is shown in the game: set the game to "Windowed Fullscreen" in its own graphics options. In exclusive fullscreen nothing can be drawn over it.
+
 <a name="nothing-is-bought"></a>
 
 ### Nothing is bought

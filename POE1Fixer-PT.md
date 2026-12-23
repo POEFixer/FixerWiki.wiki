@@ -866,6 +866,8 @@ Se ele ainda fechar, informe ao suporte a sua versão do Windows, o antivírus e
 | "o processo selecionado não é o jogo" | Clique no ícone e escolha **Automático (recomendado)** |
 | "o processo foi encerrado" | Inicie o jogo de novo |
 
+O ícone de tomada está verde, mas nada aparece no jogo: coloque o jogo em "Windowed Fullscreen" (tela cheia em janela) nas opções gráficas dele. Em tela cheia exclusiva nada pode ser desenhado por cima.
+
 <a name="nothing-is-bought"></a>
 
 ### Nada é comprado
