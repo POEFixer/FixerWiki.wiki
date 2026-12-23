@@ -1552,9 +1552,9 @@ Follow Bot déplace votre second personnage avec de vraies entrées clavier et s
 
 **Deux personnages sur un seul PC : non.** Seule la fenêtre au premier plan reçoit les entrées : le suiveur ne peut donc pas tourner à l'arrière-plan à côté de votre propre jeu. Il lui faut un second PC ou une machine virtuelle avec sa propre copie du jeu et de POEFixer.
 
-**Fonctionne-t-il en ce moment ?** Oui. Certains défauts apparus avec la version 1.0 du jeu sont en cours de réparation : gardez donc le plugin à jour en appuyant sur **Tout mettre à jour** dans le Gestionnaire de plugins.
+**Fonctionne-t-il en ce moment ?** Oui. La version 1.0.7 du plugin a réparé les défauts apparus avec la version 1.0 du jeu. Si vous en avez une plus ancienne, appuyez sur **Tout mettre à jour** dans le Gestionnaire de plugins. Une chose qu'il ne sait pas encore faire : entrer dans une arène de boss dont la porte s'est refermée derrière le meneur.
 
-1. Dans le jeu, cliquez sur un emplacement libre de la barre de compétences et choisissez « Move only » (se déplacer uniquement) dans la liste. La touche de cet emplacement sert maintenant à marcher. Le bot attend T : donnez donc cette touche à l'emplacement dans Options → Input, ou utilisez une autre touche qui ne fait rien d'autre.
+1. Dans le jeu, cliquez sur un emplacement libre de la barre de compétences et choisissez « Déplacement forcé » (Move only) dans la liste. La touche de cet emplacement sert maintenant à marcher. Le bot attend T : donnez donc cette touche à l'emplacement dans Options → Input, ou utilisez une autre touche qui ne fait rien d'autre.
 2. Installez et activez Follow Bot, puis ouvrez son onglet. Sur **General** (Général), saisissez le nom du personnage meneur et réglez la touche de cet emplacement comme touche Move.
 3. Placez-vous près du meneur et appuyez sur F8 pour démarrer ou arrêter. La touche Pause arrête toute action immédiatement.
 

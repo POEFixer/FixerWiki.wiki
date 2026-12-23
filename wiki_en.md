@@ -1631,7 +1631,7 @@ Follow Bot moves your second character with real keyboard and mouse input. It ac
 
 **Two characters on one PC: no.** Only the window in front gets the input, so the follower cannot run in the background beside your own game. It needs a second PC or a virtual machine with its own copy of the game and of POEFixer.
 
-**Does it work now?** Yes. Some faults that came with version 1.0 of the game are being repaired, so keep the plugin up to date: press **Update all** in the Plugin Manager.
+**Does it work now?** Yes. Version 1.0.7 of the plugin repaired the faults that came with version 1.0 of the game. If you have an older one, press **Update all** in the Plugin Manager. One thing it cannot do yet: enter a boss arena whose gate has closed behind the leader.
 
 1. In the game, click a free slot of the skill bar and choose Move only in the list. The key of that slot now walks. The bot expects T, so give the slot this key under Options → Input, or use another key that does nothing else.
 2. Install and turn on Follow Bot, then open its tab. On **General**, enter the leader's character name and set the key of that slot as the Move key.

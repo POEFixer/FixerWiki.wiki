@@ -1552,7 +1552,7 @@ Follow Bot bewegt deinen zweiten Charakter mit echten Tastatur- und Mauseingaben
 
 **Zwei Charaktere auf einem PC: nein.** Nur das Fenster im Vordergrund bekommt die Eingaben, der Folgende kann also nicht im Hintergrund neben deinem eigenen Spiel laufen. Er braucht einen zweiten PC oder eine virtuelle Maschine mit eigener Kopie des Spiels und von POEFixer.
 
-**Funktioniert er jetzt?** Ja. Einige Fehler, die mit Version 1.0 des Spiels gekommen sind, werden gerade behoben. Halte das Plugin deshalb aktuell: Klicke im Plugin-Manager auf **Alle aktualisieren**.
+**Funktioniert er jetzt?** Ja. Version 1.0.7 des Plugins hat die Fehler behoben, die mit Version 1.0 des Spiels gekommen sind. Hast du eine ältere, klicke im Plugin-Manager auf **Alle aktualisieren**. Eines kann er noch nicht: eine Boss-Arena betreten, deren Tor sich hinter dem Anführer geschlossen hat.
 
 1. Klicke im Spiel auf einen freien Platz der Fertigkeitsleiste und wähle in der Liste Nur bewegen (Move only). Mit der Taste dieses Platzes läuft der Charakter jetzt. Der Bot erwartet T: Gib dem Platz also diese Taste unter Optionen → Eingabe, oder nimm eine andere Taste, die sonst nichts tut.
 2. Installiere Follow Bot, schalte ihn ein und öffne seinen Tab. Gib unter **General** (Allgemein) den Charakternamen des Anführers ein und stelle die Taste dieses Platzes als Move-Taste ein.

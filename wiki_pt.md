@@ -1552,9 +1552,9 @@ O Follow Bot move o seu segundo personagem com entrada real de teclado e mouse. 
 
 **Dois personagens em um PC: não.** Só a janela da frente recebe a entrada, então o seguidor não consegue rodar em segundo plano ao lado do seu próprio jogo. Ele precisa de um segundo PC ou de uma máquina virtual com a própria cópia do jogo e do POEFixer.
 
-**Funciona agora?** Sim. Algumas falhas que vieram com a versão 1.0 do jogo estão sendo consertadas, então mantenha o plugin atualizado: clique em **Atualizar todos** no Gerenciador de plugins.
+**Funciona agora?** Sim. A versão 1.0.7 do plugin consertou as falhas que vieram com a versão 1.0 do jogo. Se a sua for mais antiga, clique em **Atualizar todos** no Gerenciador de plugins. O que ele ainda não consegue: entrar na arena de um chefe cujo portão se fechou atrás do líder.
 
-1. No jogo, clique em um espaço livre da barra de habilidades e escolha Move only (somente mover) na lista. A tecla desse espaço agora faz o personagem andar. O bot espera a tecla T, então dê essa tecla ao espaço em Options → Input, ou use outra tecla que não faça mais nada.
+1. No jogo, clique em um espaço livre da barra de habilidades e escolha “Mover apenas” (Move only) na lista. A tecla desse espaço agora faz o personagem andar. O bot espera a tecla T, então dê essa tecla ao espaço em Options → Input, ou use outra tecla que não faça mais nada.
 2. Instale e ligue o Follow Bot e depois abra a aba dele. Em **General** (Geral), digite o nome do personagem líder e defina a tecla desse espaço como a tecla Move.
 3. Fique perto do líder e pressione F8 para iniciar ou parar. A tecla Pause para todas as ações na hora.
 
