@@ -1032,8 +1032,6 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 - The boxes under it choose what is searched: **Player Hideout rewards**, **Outpost recruits**, **Content and modifiers**, **Island rumours** and **Biomes**. Switch off **Map names** to find maps only by their properties. While **Outpost recruits** is on, a word of a troop's name, for example `Karui`, finds the outposts that offer those troops, but no army battle maps and no maps by their biome. Type more of the name to find those, for example `Karui castle`.
 - Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**. The order is the priority: a map that several searches find takes the colour and line settings of the highest one, and the search box always comes first. Drag a search by the handle at the left of its row to move it.
 
-If a setting hides maps that your search finds, a line under the search field says so, for example *Found 12 maps, 8 of them are hidden by Hide completed maps*. Press **Show them** to turn off what the line names, one setting or both. The line shows only while the Atlas is open. <!-- since 423 -->
-
 ![Atlas overlay Search tab](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -1053,7 +1051,6 @@ If a map you expect is not found:
 - The game loads the Atlas in parts, only around the place you look at. Scroll once quickly over the whole Atlas: the search finds the maps the game has loaded. Far away it can take a moment until the names appear.
 - You see a wall of fog, or only a small part of the Atlas, also with the fog removed: the game itself shows the maps only up to a certain distance from your open maps. POEFixer cannot change that. Play maps in that direction.
 - **Hide maps you cannot enter yet** and **Hide completed maps** on the **Display** page also hide maps the search finds. Turn them off.
-- Look at the line under the search field: it says how many of the found maps these two settings hide. **Show them** turns off the one the line names, or both. A completed map you can still enter is not hidden from a search. <!-- since 423 -->
 - A **Distance limit** below its highest value leaves out far maps.
 - Type the reward in English or in the language of your game. In quotes it must be written exactly as in the game, capital letters included: `"headhunter"` finds nothing. The amount does not matter: `"Divine Orb"` also finds 10x Divine Orb.
 
@@ -1065,8 +1062,6 @@ To give maps of one kind their own colour, put them in a [map group](#atlas-disp
 <!-- kb: Atlas pages Display, Icons and biomes, Highlights and Map groups: map cards, hiding completed maps, fog of war, colours -->
 
 On **Display**, the **Preview** shows your map cards as they look in game. Set **Overall size**, the card colours, **Hide completed maps** and **Hide maps you cannot enter yet**. **Fog of War view** shows the maps still in the fog within the screen, with their connections. **Availability lines** colour each connection by whether the map can be entered now. The game marks an outpost completed once you recruit its troops, so **Hide completed maps** hides it too.
-
-A completed map that you can still enter, a failed citadel too, stays visible while a search finds it, although **Hide completed maps** is on. A completed map that you can no longer enter stays hidden. <!-- since 423 -->
 
 ![Atlas overlay Display tab with the Preview of map cards](https://i.imgur.com/0ZhoXMe.png)
 

@@ -982,8 +982,6 @@ Sur **Recherche**, saisissez un nom de carte, un contenu comme Breach, ou un mod
 - Les cases en dessous choisissent ce qui est recherché : **Récompenses des Repaires de joueur**, **Troupes des avant-postes**, **Contenu et modificateurs**, **Rumeurs d'îles** et **Biomes**. Désactivez **Noms de cartes** pour trouver les cartes uniquement par leurs propriétés. Tant que **Troupes des avant-postes** est activé, un mot du nom d'une troupe, par exemple `Karui`, trouve les avant-postes qui proposent ces troupes, mais pas de cartes de bataille d'armées ni de cartes par leur biome. Tapez une plus grande partie du nom pour trouver celles-ci, par exemple `Karui castle`.
 - Gardez vos recherches fréquentes sous **Recherches sauvegardées** et activez ou désactivez chacune. Chacune dessine dans sa propre couleur et peut avoir ses **Réglages d'affichage propres**. L'ordre fait la priorité : une carte trouvée par plusieurs recherches prend la couleur et les réglages de ligne de la plus haute, et le champ de recherche passe toujours en premier. Faites glisser une recherche par la poignée à gauche de sa ligne pour la déplacer.
 
-Si un réglage masque des cartes que votre recherche trouve, une ligne sous le champ de recherche le dit, par exemple *12 cartes trouvées, dont 8 masquées par « Masquer les cartes terminées »*. Appuyez sur **Les afficher** pour désactiver ce que la ligne nomme : un réglage ou les deux. La ligne n'apparaît que lorsque l'Atlas est ouvert. <!-- since 423 -->
-
 ![Onglet Recherche de la superposition de l'Atlas](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -1002,7 +1000,6 @@ Si une carte que vous attendez n'est pas trouvée :
 - Le jeu charge l'Atlas par parties, seulement autour de l'endroit que vous regardez. Faites défiler une fois rapidement tout l'Atlas : la recherche trouve les cartes que le jeu a chargées. Au loin, il peut falloir un moment avant que les noms apparaissent.
 - Vous voyez un mur de brouillard, ou seulement une petite partie de l'Atlas, même avec le brouillard supprimé : le jeu lui-même ne montre les cartes que jusqu'à une certaine distance de vos cartes ouvertes. POEFixer ne peut pas changer cela. Jouez des cartes dans cette direction.
 - **Masquer les cartes encore inaccessibles** et **Masquer les cartes terminées** sur la page **Affichage** masquent aussi les cartes que la recherche trouve. Désactivez-les.
-- Regardez la ligne sous le champ de recherche : elle dit combien de cartes trouvées ces deux réglages masquent. **Les afficher** désactive celui que la ligne nomme, ou les deux. Une carte terminée où vous pouvez encore entrer n'est pas masquée à la recherche. <!-- since 423 -->
 - Une **Limite de distance** inférieure à sa valeur maximale laisse de côté les cartes lointaines.
 - Tapez la récompense en anglais ou dans la langue de votre jeu. Entre guillemets, elle doit être écrite exactement comme dans le jeu, majuscules comprises : `"headhunter"` ne trouve rien. La quantité n'a pas d'importance : `"Divine Orb"` trouve aussi 10x Divine Orb.
 
@@ -1013,8 +1010,6 @@ Pour donner aux cartes d'un même genre leur propre couleur, mettez-les dans un 
 ### Atlas : affichage, icônes, surbrillances et groupes de cartes
 
 Sur **Affichage**, l'**Aperçu** montre vos étiquettes de carte telles qu'elles apparaissent en jeu. Réglez la **Taille générale**, les couleurs des étiquettes, **Masquer les cartes terminées** et **Masquer les cartes encore inaccessibles**. **Vue du brouillard de guerre** montre les cartes encore dans le brouillard à l'écran, avec leurs connexions. **Lignes de disponibilité** colorent chaque connexion selon que la carte est accessible maintenant ou non. Le jeu marque un avant-poste comme terminé une fois que vous avez recruté ses troupes : **Masquer les cartes terminées** le masque donc aussi.
-
-Une carte terminée où vous pouvez encore entrer, y compris une citadelle échouée, reste visible tant qu'une recherche la trouve, même si **Masquer les cartes terminées** est activé. Une carte terminée où vous ne pouvez plus entrer reste masquée. <!-- since 423 -->
 
 ![Onglet Affichage de la superposition de l'Atlas avec l'Aperçu des étiquettes de carte](https://i.imgur.com/0ZhoXMe.png)
 
