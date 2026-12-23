@@ -1363,7 +1363,7 @@ Primero cierra el juego del todo y vuelve a iniciar el parcheo. Es el remedio ha
 
 ### Usuario limitado: ejecutar el juego con otro usuario de Windows
 
-Usa esto solo si quieres un usuario de Windows aparte para el juego. Un usuario de Windows es distinto de tu cuenta de Path of Exile.
+Lo recomendamos si usas POEFixer sin comerciar, por ejemplo por el radar, el Atlas o AutoPot: el juego se ejecuta entonces con un usuario de Windows aparte y no puede analizar tus otros programas. Es una precaución más, no una promesa, y no ayuda contra un baneo por comercio automático. Un usuario de Windows es distinto de tu cuenta de Path of Exile.
 
 1. Abre **Usuario limitado** en la fila superior. La página tiene el título **Usuario Limitado**.
 2. En **Seleccionar Usuario**, elige un usuario de Windows, o pulsa **Crear Nuevo** y define su nombre y contraseña.
@@ -1755,6 +1755,8 @@ Para detener la recogida automática, desmarca **Recoger objetos automáticament
 - Un valor nuevo se usa la próxima vez que el juego lee su ID, por ejemplo en el siguiente inicio de sesión.
 - **Copiar** copia el valor guardado.
 - Al desactivar la opción se recupera el valor original.
+
+**A menudo no funciona.** Tiene que coincidir con la versión exacta del juego y la actualizamos con menos frecuencia que el resto del programa, así que tras la mayoría de las actualizaciones del juego no coincide. No cuentes con ella.
 
 POEFixer no promete nada sobre lo que esto hace para una cuenta del juego. Úsalo bajo tu propio riesgo.
 

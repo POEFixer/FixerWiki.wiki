@@ -730,7 +730,7 @@ To repair the game files:
 ## Limited User
 <!-- kb: Start the game under a separate Windows account: create a user, launch, delete -->
 
-This tab starts Path of Exile under a separate Windows account that has no access to POE1Fixer's folder. The page itself is titled **Restricted User**. It is optional, and we do not promise that it protects your account.
+This tab starts Path of Exile under a separate Windows account that has no access to POE1Fixer's folder, so the game cannot scan your other programs. The page itself is titled **Restricted User**. We recommend it if you use the program without trading. It is an extra precaution, not a promise, and it does not help against a ban for automatic trading.
 
 1. Put POE1Fixer into a folder of its own. It must not be the root of a drive, a Windows folder, Desktop, Downloads or Documents, and the game must not be inside it.
 2. Open **Limited User**, press **Create New** and type a **Username** and a **Password** twice.

@@ -1363,7 +1363,7 @@ Schließe zuerst das Spiel vollständig und starte dann das Patchen erneut. Das 
 
 ### Eingeschränkter Benutzer: das Spiel als anderer Windows-Benutzer starten
 
-Nutze das nur, wenn du einen eigenen Windows-Benutzer für das Spiel willst. Ein Windows-Benutzer ist etwas anderes als dein Path-of-Exile-Konto.
+Wir empfehlen das, wenn du POEFixer ohne Handel nutzt, zum Beispiel für Radar, Atlas oder AutoPot: Das Spiel läuft dann als eigener Windows-Benutzer und kann deine anderen Programme nicht durchsuchen. Es ist eine zusätzliche Vorsichtsmaßnahme, kein Versprechen, und gegen einen Bann wegen automatischen Handels hilft es nicht. Ein Windows-Benutzer ist etwas anderes als dein Path-of-Exile-Konto.
 
 1. Öffne **Eingeschränkter Benutzer** in der oberen Leiste. Die Seite trägt die Überschrift **Eingeschränkter Benutzer**.
 2. Wähle unter **Benutzer auswählen** einen Windows-Benutzer oder klicke auf **Neu erstellen** und lege Namen und Passwort fest.
@@ -1755,6 +1755,8 @@ Um das automatische Aufheben zu beenden, nimm den Haken bei **Gegenstände autom
 - Ein neuer Wert wird benutzt, wenn das Spiel seine ID das nächste Mal liest, zum Beispiel bei der nächsten Anmeldung.
 - **Kopieren** kopiert den gespeicherten Wert.
 - Schaltest du die Option aus, kommt der ursprüngliche Wert zurück.
+
+**Oft funktioniert sie nicht.** Sie muss zur genauen Version des Spiels passen, und wir aktualisieren sie seltener als den Rest des Programms. Nach den meisten Spiel-Updates passt sie deshalb nicht. Verlass dich nicht darauf.
 
 POEFixer verspricht nichts darüber, was das für ein Spielkonto bewirkt. Nutze es auf eigenes Risiko.
 

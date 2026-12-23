@@ -690,7 +690,7 @@ Pour réparer les fichiers du jeu :
 
 ## Utilisateur limité
 
-Cet onglet lance Path of Exile sous un compte Windows séparé qui n'a pas accès au dossier de POE1Fixer. La page elle-même s'intitule **Utilisateur Limité**. C'est facultatif, et nous ne promettons pas que cela protège votre compte.
+Cet onglet lance Path of Exile sous un compte Windows séparé qui n'a pas accès au dossier de POE1Fixer : le jeu ne peut donc pas analyser vos autres programmes. La page elle-même s'intitule **Utilisateur Limité**. Nous le recommandons si vous utilisez le programme sans échanges. C'est une précaution supplémentaire, pas une promesse, et cela n'aide pas contre un bannissement pour échanges automatiques.
 
 1. Mettez POE1Fixer dans un dossier à lui. Ce ne doit pas être la racine d'un disque, un dossier Windows, le Bureau, Téléchargements ou Documents, et le jeu ne doit pas se trouver dedans.
 2. Ouvrez **Utilisateur limité**, appuyez sur **Créer Nouveau** et tapez un **Nom d'utilisateur** et un **Mot de passe** deux fois.

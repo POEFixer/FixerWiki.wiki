@@ -690,7 +690,7 @@ So reparierst du die Spieldateien:
 
 ## Eingeschränkter Benutzer
 
-Dieser Tab startet Path of Exile unter einem eigenen Windows-Konto, das keinen Zugriff auf den Ordner von POE1Fixer hat. Die Seite selbst heißt **Eingeschränkter Benutzer**. Er ist freiwillig, und wir versprechen nicht, dass er dein Konto schützt.
+Dieser Tab startet Path of Exile unter einem eigenen Windows-Konto, das keinen Zugriff auf den Ordner von POE1Fixer hat. So kann das Spiel deine anderen Programme nicht durchsuchen. Die Seite selbst heißt **Eingeschränkter Benutzer**. Wir empfehlen ihn, wenn du das Programm ohne Handel nutzt. Es ist eine zusätzliche Vorsichtsmaßnahme, kein Versprechen, und gegen einen Bann wegen automatischen Handels hilft es nicht.
 
 1. Lege POE1Fixer in einen eigenen Ordner. Er darf nicht das Stammverzeichnis eines Laufwerks, ein Windows-Ordner, Desktop, Downloads oder Dokumente sein, und das Spiel darf nicht darin liegen.
 2. Öffne **Eingeschränkter Benutzer**, klicke auf **Neu erstellen** und tippe einen **Benutzername** und zweimal ein **Passwort** ein.

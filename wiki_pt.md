@@ -1363,7 +1363,7 @@ Primeiro feche o jogo por completo e depois inicie a aplicação de novo. Essa �
 
 ### Usuário limitado: rode o jogo como outro usuário do Windows
 
-Use isto apenas se você quiser um usuário do Windows separado para o jogo. Um usuário do Windows é diferente da sua conta do Path of Exile.
+Recomendamos se você usa o POEFixer sem trocas, por exemplo pelo radar, pelo Atlas ou pelo AutoPot: o jogo roda então como um usuário separado do Windows e não consegue analisar os seus outros programas. É uma precaução a mais, não uma promessa, e não ajuda contra um banimento por trocas automáticas. Um usuário do Windows é diferente da sua conta do Path of Exile.
 
 1. Abra **Usuário limitado** na fileira de cima. A página tem o título **Usuário Limitado**.
 2. Em **Selecionar Usuário**, escolha um usuário do Windows, ou clique em **Criar Novo** e defina o nome e a senha dele.
@@ -1755,6 +1755,8 @@ Para parar a coleta automática, desmarque **Coletar itens automaticamente** ou 
 - Um valor novo é usado na próxima vez que o jogo ler o ID dele, por exemplo no próximo login.
 - **Copiar** copia o valor salvo.
 - Desligar a opção restaura o valor original.
+
+**Muitas vezes ela não funciona.** Precisa bater com a versão exata do jogo, e nós a atualizamos com menos frequência que o resto do programa, então depois da maioria das atualizações do jogo ela não bate. Não conte com ela.
 
 O POEFixer não faz nenhuma promessa sobre o efeito disso em uma conta do jogo. Use por sua conta e risco.
 

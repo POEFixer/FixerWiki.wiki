@@ -1363,7 +1363,7 @@ Fermez d'abord complètement le jeu, puis relancez le patch. C'est le remède ha
 
 ### Utilisateur limité : lancer le jeu sous un autre utilisateur Windows
 
-N'utilisez ceci que si vous voulez un utilisateur Windows séparé pour le jeu. Un utilisateur Windows est différent de votre compte Path of Exile.
+Nous le recommandons si vous utilisez POEFixer sans échanges, par exemple pour le radar, l'Atlas ou AutoPot : le jeu tourne alors sous un utilisateur Windows séparé et ne peut pas analyser vos autres programmes. C'est une précaution supplémentaire, pas une promesse, et cela n'aide pas contre un bannissement pour échanges automatiques. Un utilisateur Windows est différent de votre compte Path of Exile.
 
 1. Ouvrez **Utilisateur limité** dans la rangée du haut. La page s'intitule **Utilisateur Limité**.
 2. Sous **Sélectionner Utilisateur**, choisissez un utilisateur Windows, ou appuyez sur **Créer Nouveau** et définissez son nom et son mot de passe.
@@ -1755,6 +1755,8 @@ Pour arrêter le ramassage automatique, décochez **Ramasser les objets automati
 - Une nouvelle valeur est utilisée la prochaine fois que le jeu lit son ID, par exemple à la prochaine connexion.
 - **Copier** copie la valeur enregistrée.
 - Désactiver l'option rétablit la valeur d'origine.
+
+**Souvent, elle ne marche pas.** Elle doit correspondre à la version exacte du jeu, et nous la mettons à jour moins souvent que le reste du programme : après la plupart des mises à jour du jeu, elle ne correspond plus. Ne comptez pas dessus.
 
 POEFixer ne promet rien sur ce que cela fait pour un compte de jeu. Utilisez-le à vos risques et périls.
 

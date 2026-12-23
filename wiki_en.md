@@ -1432,7 +1432,7 @@ Close the game completely first, then start the patching again. This is the usua
 ### Limited User: run the game as another Windows user
 <!-- kb: Limited User tab (heading Restricted User): create a Windows user, choose the game file, Launch Game, what Manage All deletes -->
 
-Use this only if you want a separate Windows user for the game. A Windows user is different from your Path of Exile account.
+We recommend it if you use POEFixer without trading, for example for the radar, the Atlas or AutoPot: the game then runs as a separate Windows user and cannot scan your other programs. It is an extra precaution, not a promise, and it does not help against a ban for automatic trading. A Windows user is different from your Path of Exile account.
 
 1. Open **Limited User** in the top row. The page is headed **Restricted User**.
 2. Under **Select User**, choose a Windows user, or press **Create New** and set its name and password.
@@ -1849,6 +1849,8 @@ To stop auto loot, clear **Pick up items automatically** or press your toggle ke
 - A new value is used the next time the game reads its ID, for example at the next login.
 - **Copy** copies the saved value.
 - Turning the option off restores the original value.
+
+**It often does not work.** It has to fit the exact version of the game, and we update it less often than the rest of the program, so after most game updates it does not fit. Do not count on it.
 
 POEFixer makes no promise about what this does for a game account. Use it at your own risk.
 
