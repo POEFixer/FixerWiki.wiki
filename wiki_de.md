@@ -957,7 +957,7 @@ Tippe unter **Suchen** einen Kartennamen, einen Inhalt wie Breach oder einen Mod
 **Spielerverstecke im offenen Teil des Atlas: ja.** Öffne **Atlas → Suchen** und tippe:
 
 - `Player Hideout`, um alle zu finden, in der Sprache deines Spiels, wenn es nicht Englisch ist;
-- oder die Belohnung, zum Beispiel `Divine Orb`, `Headhunter` oder `Mageblood`. **Auch in Karteneigenschaften suchen** und **Belohnungen der Spielerverstecke** müssen angehakt sein; sie sind es von Anfang an. Die Belohnung steht über dem Kärtchen des Verstecks.
+- oder die Belohnung in Anführungszeichen, zum Beispiel `"Headhunter"`. Mehrere trennst du mit Kommas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. In Anführungszeichen findet die Suche nur diese Belohnung. Ohne sie findet `Headhunter` auch jede Karte mit dem Modifikator Headhunters, und diese Karten stören. **Auch in Karteneigenschaften suchen** und **Belohnungen der Spielerverstecke** müssen angehakt sein; sie sind es von Anfang an. Die Belohnung steht über dem Kärtchen des Verstecks.
 
 Wird eine erwartete Karte nicht gefunden:
 
@@ -965,7 +965,7 @@ Wird eine erwartete Karte nicht gefunden:
 - Du siehst eine Nebelwand oder nur einen kleinen Teil des Atlas, auch mit entferntem Nebel: Das Spiel selbst zeigt die Karten nur bis zu einer bestimmten Entfernung von deinen offenen Karten. POEFixer kann das nicht ändern. Spiele Karten in dieser Richtung.
 - **Noch nicht betretbare Karten ausblenden** und **Abgeschlossene Karten ausblenden** auf der Seite **Anzeige** blenden auch Karten aus, die die Suche findet. Schalte sie aus.
 - Ein **Entfernungslimit** unter seinem höchsten Wert lässt ferne Karten aus.
-- Tippe die Belohnung auf Englisch oder in der Sprache deines Spiels.
+- Tippe die Belohnung auf Englisch oder in der Sprache deines Spiels. In Anführungszeichen muss sie genau wie im Spiel geschrieben sein, auch mit den Großbuchstaben: `"headhunter"` findet nichts. Die Anzahl spielt keine Rolle: `"Divine Orb"` findet auch 10x Divine Orb.
 
 Um Karten einer Art eine eigene Farbe zu geben, lege sie in eine [Kartengruppe](#atlas-display).
 

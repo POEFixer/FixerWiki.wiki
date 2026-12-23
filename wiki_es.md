@@ -957,7 +957,7 @@ En **Búsqueda**, escribe el nombre de un mapa, un contenido como Breach o un mo
 **Guaridas de jugador en la parte abierta del Atlas: sí.** Abre **Atlas → Búsqueda** y escribe:
 
 - `Player Hideout` para encontrarlas todas, en el idioma de tu juego si no es inglés;
-- o la recompensa, por ejemplo `Divine Orb`, `Headhunter` o `Mageblood`. **Buscar también en propiedades del mapa** y **Recompensas de Guarida de jugador** deben estar marcadas; lo están desde el principio. La recompensa aparece encima de la tarjeta del escondite.
+- o la recompensa entre comillas, por ejemplo `"Headhunter"`. Separa varias con comas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. Entre comillas, la búsqueda encuentra solo esa recompensa. Sin comillas, `Headhunter` encuentra también todos los mapas con el modificador Headhunters, y esos mapas estorban. **Buscar también en propiedades del mapa** y **Recompensas de Guarida de jugador** deben estar marcadas; lo están desde el principio. La recompensa aparece encima de la tarjeta del escondite.
 
 Si no se encuentra un mapa que esperas:
 
@@ -965,7 +965,7 @@ Si no se encuentra un mapa que esperas:
 - Ves un muro de niebla, o solo una pequeña parte del Atlas, también con la niebla eliminada: el propio juego muestra los mapas solo hasta cierta distancia de tus mapas abiertos. POEFixer no puede cambiarlo. Juega mapas en esa dirección.
 - **Ocultar mapas a los que aún no puedes entrar** y **Ocultar mapas completados**, en la página **Visualización**, ocultan también mapas que la búsqueda encuentra. Desactívalos.
 - Un **Límite de distancia** por debajo de su valor máximo deja fuera los mapas lejanos.
-- Escribe la recompensa en inglés o en el idioma de tu juego.
+- Escribe la recompensa en inglés o en el idioma de tu juego. Entre comillas tiene que estar escrita exactamente como en el juego, con las mismas mayúsculas: `"headhunter"` no encuentra nada. La cantidad no importa: `"Divine Orb"` encuentra también 10x Divine Orb.
 
 Para dar a los mapas de un tipo su propio color, ponlos en un [grupo de mapas](#atlas-display).
 

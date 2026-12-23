@@ -1005,7 +1005,7 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 **Player Hideouts on the open part of the Atlas: yes.** Open **Atlas → Search** and type:
 
 - `Player Hideout` to find all of them, in the language of your game if it is not English;
-- or the reward, for example `Divine Orb`, `Headhunter` or `Mageblood`. **Also search map properties** and **Player Hideout rewards** must be ticked; they are from the start. The reward stands above the card of the hideout.
+- or the reward in quotes, for example `"Headhunter"`. Separate several with commas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. In quotes the search finds only this reward. Without quotes, `Headhunter` also finds every map with the modifier Headhunters, and those maps get in the way. **Also search map properties** and **Player Hideout rewards** must be ticked; they are from the start. The reward stands above the card of the hideout.
 
 If a map you expect is not found:
 
@@ -1013,7 +1013,7 @@ If a map you expect is not found:
 - You see a wall of fog, or only a small part of the Atlas, also with the fog removed: the game itself shows the maps only up to a certain distance from your open maps. POEFixer cannot change that. Play maps in that direction.
 - **Hide maps you cannot enter yet** and **Hide completed maps** on the **Display** page also hide maps the search finds. Turn them off.
 - A **Distance limit** below its highest value leaves out far maps.
-- Type the reward in English or in the language of your game.
+- Type the reward in English or in the language of your game. In quotes it must be written exactly as in the game, capital letters included: `"headhunter"` finds nothing. The amount does not matter: `"Divine Orb"` also finds 10x Divine Orb.
 
 To give maps of one kind their own colour, put them in a [map group](#atlas-display).
 

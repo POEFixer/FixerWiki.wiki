@@ -957,7 +957,7 @@ Em **Busca**, digite o nome de um mapa, um conteúdo como Breach ou um modificad
 **Refúgios do Jogador na parte aberta do Atlas: sim.** Abra **Atlas → Busca** e digite:
 
 - `Player Hideout` para encontrar todos eles, no idioma do seu jogo se não for inglês;
-- ou a recompensa, por exemplo `Divine Orb`, `Headhunter` ou `Mageblood`. **Buscar também nas propriedades do mapa** e **Recompensas do Refúgio do Jogador** precisam estar marcadas; elas vêm assim desde o início. A recompensa fica acima do cartão do esconderijo.
+- ou a recompensa entre aspas, por exemplo `"Headhunter"`. Separe várias com vírgulas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. Entre aspas, a busca encontra só essa recompensa. Sem aspas, `Headhunter` encontra também todos os mapas com o modificador Headhunters, e esses mapas atrapalham. **Buscar também nas propriedades do mapa** e **Recompensas do Refúgio do Jogador** precisam estar marcadas; elas vêm assim desde o início. A recompensa fica acima do cartão do esconderijo.
 
 Se um mapa que você espera não for encontrado:
 
@@ -965,7 +965,7 @@ Se um mapa que você espera não for encontrado:
 - Você vê uma parede de névoa, ou só uma pequena parte do Atlas, também com a névoa removida: o próprio jogo mostra os mapas apenas até uma certa distância dos seus mapas abertos. O POEFixer não pode mudar isso. Jogue mapas naquela direção.
 - **Ocultar mapas em que você ainda não pode entrar** e **Ocultar mapas concluídos**, na página **Exibição**, também ocultam mapas que a busca encontra. Desligue-os.
 - Um **Limite de distância** abaixo do valor máximo deixa de fora os mapas distantes.
-- Digite a recompensa em inglês ou no idioma do seu jogo.
+- Digite a recompensa em inglês ou no idioma do seu jogo. Entre aspas ela precisa estar escrita exatamente como no jogo, com as mesmas letras maiúsculas: `"headhunter"` não encontra nada. A quantidade não importa: `"Divine Orb"` também encontra 10x Divine Orb.
 
 Para dar a mapas de um tipo uma cor própria, coloque-os em um [grupo de mapas](#atlas-display).
 

@@ -957,7 +957,7 @@ Sur **Recherche**, saisissez un nom de carte, un contenu comme Breach, ou un mod
 **Les repaires de joueur dans la partie ouverte de l'Atlas : oui.** Ouvrez **Atlas → Recherche** et tapez :
 
 - `Player Hideout` pour les trouver tous, dans la langue de votre jeu si ce n'est pas l'anglais ;
-- ou la récompense, par exemple `Divine Orb`, `Headhunter` ou `Mageblood`. **Rechercher aussi dans les propriétés de carte** et **Récompenses des Repaires de joueur** doivent être cochés ; ils le sont dès le départ. La récompense se trouve au-dessus de l'étiquette du repaire.
+- ou la récompense entre guillemets, par exemple `"Headhunter"`. Séparez-en plusieurs par des virgules : `"Mageblood", "Headhunter", "Mirror of Kalandra"`. Entre guillemets, la recherche ne trouve que cette récompense. Sans guillemets, `Headhunter` trouve aussi toutes les cartes qui ont le modificateur Headhunters, et ces cartes gênent. **Rechercher aussi dans les propriétés de carte** et **Récompenses des Repaires de joueur** doivent être cochés ; ils le sont dès le départ. La récompense se trouve au-dessus de l'étiquette du repaire.
 
 Si une carte que vous attendez n'est pas trouvée :
 
@@ -965,7 +965,7 @@ Si une carte que vous attendez n'est pas trouvée :
 - Vous voyez un mur de brouillard, ou seulement une petite partie de l'Atlas, même avec le brouillard supprimé : le jeu lui-même ne montre les cartes que jusqu'à une certaine distance de vos cartes ouvertes. POEFixer ne peut pas changer cela. Jouez des cartes dans cette direction.
 - **Masquer les cartes encore inaccessibles** et **Masquer les cartes terminées** sur la page **Affichage** masquent aussi les cartes que la recherche trouve. Désactivez-les.
 - Une **Limite de distance** inférieure à sa valeur maximale laisse de côté les cartes lointaines.
-- Tapez la récompense en anglais ou dans la langue de votre jeu.
+- Tapez la récompense en anglais ou dans la langue de votre jeu. Entre guillemets, elle doit être écrite exactement comme dans le jeu, majuscules comprises : `"headhunter"` ne trouve rien. La quantité n'a pas d'importance : `"Divine Orb"` trouve aussi 10x Divine Orb.
 
 Pour donner aux cartes d'un même genre leur propre couleur, mettez-les dans un [groupe de cartes](#atlas-display).
 
