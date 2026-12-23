@@ -371,7 +371,7 @@ The row also counts how many times the search travelled, bought and failed; hove
 <a name="search-does-not-connect"></a>
 
 ### A search stays at Linking
-<!-- kb: Is auto trade or live search down right now? Search stays at Linking, finds nothing, stopped working suddenly, cookies updated and still no connection -->
+<!-- kb: Search stays at Linking, tab says "Failed to load search state. The search is no longer valid"; is live search down right now; finds nothing -->
 
 1. Open the trade site in your browser and start a live search there. If it does not work there either, the trade site has a problem, and everybody has it. It happens often in the evening and after game updates. POEFixer cannot change that: wait and try again later.
 2. With **Built-in (tls-client)** or **Remote TLS agent**: sign in to the trade site again and [copy a fresh POESESSID](Trade-Cookies#copy).
@@ -380,6 +380,13 @@ The row also counts how many times the search travelled, bought and failed; hove
 5. A search of a league that has ended does not work. Make it again for the league you play.
 6. While the trade site makes you wait, no search connects. The wait can take minutes, sometimes up to an hour. Starting again and again does not shorten it.
 7. If it still does not connect, [send the log to support](#logs).
+
+The browser tab that the extension opened says `Failed to load search state. The search is no longer valid.`: the site could not open the search for your account. A new link seldom helps. Most often this browser is not signed in to pathofexile2.com any more, although searching there still works: a search needs no login, but opening a saved search and live search do. A login on the old site pathofexile.com does not count.
+
+1. In the same browser, open pathofexile2.com, log out and log in again.
+2. Test it on the site: make any search and press F5. If the search opens again without the red message, start a live search there with the site's own button.
+3. If both work, close the tab that POEFixer opened, stop the search in POEFixer and start it again.
+4. If the red message comes back after F5, try without a VPN and with the other extensions turned off. If only this one search fails, make it again: it is for a league that has ended, or the link is damaged.
 
 <a name="trade-results"></a>
 
@@ -1970,7 +1977,7 @@ The list starts empty at each start of the program, so save it before you close 
 
 Send support:
 
-1. The program version (right end of the top row), and whether you use the Free or the Paid version.
+1. The program version (right end of the top row).
 2. The feature and, for trading, the scan method and the trade data source.
 3. What you did, what you expected and what happened.
 4. The time of the problem and the exact text of the message, best as a screenshot.

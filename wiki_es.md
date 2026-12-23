@@ -364,6 +364,13 @@ La fila también cuenta cuántas veces la búsqueda viajó, compró y falló; pa
 6. Mientras la web de comercio te hace esperar, ninguna búsqueda conecta. La espera puede durar minutos, a veces hasta una hora. Iniciar una y otra vez no la acorta.
 7. Si sigue sin conectar, [envía el registro al soporte](#logs).
 
+La pestaña que abrió la extensión dice `Failed to load search state. The search is no longer valid.` El sitio no pudo abrir la búsqueda para tu cuenta. Un enlace nuevo rara vez ayuda. Casi siempre este navegador ya no tiene la sesión iniciada en pathofexile2.com, aunque buscar allí siga funcionando: para buscar no hace falta iniciar sesión, pero para abrir una búsqueda guardada y para la búsqueda en vivo sí. Una sesión en el sitio antiguo pathofexile.com no cuenta.
+
+1. En el mismo navegador, abre pathofexile2.com, cierra la sesión y vuelve a iniciarla.
+2. Pruébalo en el sitio: haz cualquier búsqueda y pulsa F5. Si la búsqueda se abre otra vez sin el mensaje rojo, inicia allí una búsqueda en vivo con el botón del sitio.
+3. Si las dos cosas funcionan, cierra la pestaña que abrió POEFixer, detén la búsqueda en POEFixer e iníciala de nuevo.
+4. Si el mensaje rojo vuelve tras F5, prueba sin VPN y con las demás extensiones desactivadas. Si solo falla esta búsqueda, hazla de nuevo: es de una liga terminada o el enlace está dañado.
+
 <a name="trade-results"></a>
 
 ### Por qué no se compró un objeto
@@ -1871,7 +1878,7 @@ La lista empieza vacía en cada inicio del programa, así que guárdala antes de
 
 Envía al soporte:
 
-1. La versión del programa (extremo derecho de la fila superior), y si usas la versión gratuita o la de pago.
+1. La versión del programa (extremo derecho de la fila superior).
 2. La función y, para el comercio, el método de escaneo y la fuente de datos de comercio.
 3. Qué hiciste, qué esperabas y qué pasó.
 4. La hora del problema y el texto exacto del mensaje, mejor con una captura de pantalla.

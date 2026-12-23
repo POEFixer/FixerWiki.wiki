@@ -364,6 +364,13 @@ Die Zeile zählt außerdem, wie oft die Suche gereist ist, gekauft hat und gesch
 6. Solange die Handelsseite dich warten lässt, verbindet sich keine Suche. Die Wartezeit kann Minuten dauern, manchmal bis zu einer Stunde. Immer wieder neu zu starten, verkürzt sie nicht.
 7. Verbindet sie sich immer noch nicht, [schicke dem Support das Protokoll](#logs).
 
+Der Browser-Tab, den die Erweiterung geöffnet hat, zeigt `Failed to load search state. The search is no longer valid.` Die Seite konnte die Suche für dein Konto nicht öffnen. Ein neuer Link hilft selten. Meistens ist dieser Browser nicht mehr bei pathofexile2.com angemeldet, obwohl das Suchen dort noch geht: Für eine Suche brauchst du keine Anmeldung, zum Öffnen einer gespeicherten Suche und für die Live-Suche schon. Eine Anmeldung auf der alten Seite pathofexile.com zählt nicht.
+
+1. Öffne im selben Browser pathofexile2.com, melde dich ab und wieder an.
+2. Teste es auf der Seite: Mach irgendeine Suche und drück F5. Öffnet sich die Suche wieder ohne die rote Meldung, starte dort eine Live-Suche mit dem Knopf der Seite.
+3. Klappt beides, schließ den Tab, den POEFixer geöffnet hat, stoppe die Suche in POEFixer und starte sie neu.
+4. Kommt die rote Meldung nach F5 wieder, versuch es ohne VPN und mit ausgeschalteten anderen Erweiterungen. Geht nur diese eine Suche nicht, erstelle sie neu: Sie ist für eine beendete Liga, oder der Link ist beschädigt.
+
 <a name="trade-results"></a>
 
 ### Warum ein Gegenstand nicht gekauft wurde
@@ -1871,7 +1878,7 @@ Die Liste ist bei jedem Start des Programms leer, speichere sie also, bevor du P
 
 Schicke dem Support:
 
-1. Die Programmversion (rechtes Ende der oberen Leiste) und ob du die kostenlose oder die bezahlte Version nutzt.
+1. Die Programmversion (rechtes Ende der oberen Leiste).
 2. Die Funktion und beim Handeln die Scanmethode und die Handelsdatenquelle.
 3. Was du getan hast, was du erwartet hast und was passiert ist.
 4. Die Zeit des Problems und den genauen Text der Meldung, am besten als Screenshot.

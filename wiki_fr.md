@@ -364,6 +364,13 @@ La ligne compte aussi combien de fois la recherche a voyagé, acheté et échou�
 6. Tant que le site de trade vous fait attendre, aucune recherche ne se connecte. L'attente peut durer des minutes, parfois jusqu'à une heure. Relancer encore et encore ne la raccourcit pas.
 7. Si elle ne se connecte toujours pas, [envoyez le journal au support](#logs).
 
+L'onglet que l'extension a ouvert affiche `Failed to load search state. The search is no longer valid.` Le site n'a pas pu ouvrir la recherche pour votre compte. Un nouveau lien aide rarement. Le plus souvent, ce navigateur n'est plus connecté à pathofexile2.com, même si les recherches y marchent encore : une recherche ne demande pas de connexion, mais ouvrir une recherche enregistrée et la recherche en direct, si. Une connexion sur l'ancien site pathofexile.com ne compte pas.
+
+1. Dans le même navigateur, ouvrez pathofexile2.com, déconnectez-vous et reconnectez-vous.
+2. Testez sur le site : faites une recherche et appuyez sur F5. Si la recherche s'ouvre à nouveau sans le message rouge, lancez-y une recherche en direct avec le bouton du site.
+3. Si les deux marchent, fermez l'onglet que POEFixer a ouvert, arrêtez la recherche dans POEFixer et relancez-la.
+4. Si le message rouge revient après F5, essayez sans VPN et avec les autres extensions désactivées. Si seule cette recherche échoue, refaites-la : elle est pour une ligue terminée, ou le lien est abîmé.
+
 <a name="trade-results"></a>
 
 ### Pourquoi un objet n'a pas été acheté
@@ -1871,7 +1878,7 @@ La liste est vide à chaque démarrage du programme : enregistrez-la donc avant 
 
 Envoyez au support :
 
-1. La version du programme (à droite de la rangée du haut), et si vous utilisez la version Gratuite ou Payante.
+1. La version du programme (à droite de la rangée du haut).
 2. La fonction et, pour le trade, la méthode de scan et la source des données de trade.
 3. Ce que vous avez fait, ce que vous attendiez et ce qui s'est passé.
 4. L'heure du problème et le texte exact du message, de préférence en capture d'écran.
