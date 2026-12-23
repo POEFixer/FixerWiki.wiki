@@ -1863,6 +1863,8 @@ Les alertes Telegram et Discord nécessitent une licence payante :
 2. Cochez les événements voulus : **Problèmes de jeu pendant l'échange**, **Inventaire plein**, **Onglet de coffre plein**, **Mise à jour disponible**, **Limite de dépenses atteinte**, **Devise introuvable dans le coffre**, **Échanges arrêtés**, et ceux du [Marché d'échange](#currency-exchange).
 3. Appuyez sur **Tester**.
 
+Vous recevez sur Discord des messages privés dont vous ne voulez pas, par exemple à chaque nouvelle version ? Décochez cet événement ici, **Mise à jour disponible** pour les nouvelles versions ; c'est enregistré aussitôt et vaut pour Discord et Telegram. N'appuyez pas sur **Dissocier Discord** pour cela : le rôle Legend et la couleur du nom viennent du Discord lié et de la clé payante, pas des messages. Le programme affiche toujours sa propre fenêtre de mise à jour. Les cases sont liées à la clé : avec une nouvelle clé, elles sont de nouveau cochées.
+
 ![Paramètres → Notifications avec les alertes de bureau, Discord, Telegram et les événements](https://i.imgur.com/H4RFiGK.png)
 
 <a name="help"></a>

@@ -1944,7 +1944,7 @@ Prices refresh automatically, and so does the league list: ended leagues leave i
 <a name="13-notifications"></a>
 
 ### Receive alerts
-<!-- kb: Configuration → Notifications: desktop pop-ups, linking Discord and Telegram, list of events, test button -->
+<!-- kb: Configuration → Notifications: desktop pop-ups, link Discord and Telegram, events, stop private messages about new versions, test button -->
 
 Open **Configuration → Notifications**.
 
@@ -1962,6 +1962,8 @@ Telegram and Discord alerts need a paid licence:
 1. Press **Link Discord** or **Link Telegram** and follow the steps.
 2. Tick the events you want: **Game problems during trade**, **Inventory full**, **Stash tab full**, **Update available**, **Spend limit reached**, **Currency not found in stash**, **Trading stopped**, and those of the [Currency Exchange](#currency-exchange).
 3. Press **Test**.
+
+You get private messages in Discord that you do not want, for example at every new version? Untick that event here, **Update available** for new versions; it is saved at once and counts for Discord and Telegram. Do not press **Unlink Discord** for it: the Legend role and its name colour come from the linked Discord and the paid key, not from the messages. The program still shows its own update window. The boxes belong to the key: with a new key they are ticked again.
 
 ![Configuration → Notifications with desktop alerts, Discord, Telegram and events](https://i.imgur.com/H4RFiGK.png)
 

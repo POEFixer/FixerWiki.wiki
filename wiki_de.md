@@ -1863,6 +1863,8 @@ Telegram- und Discord-Benachrichtigungen brauchen eine bezahlte Lizenz:
 2. Hake die gewünschten Ereignisse an: **Spielprobleme beim Handeln**, **Inventar voll**, **Truhe-Tab voll**, **Update verfügbar**, **Ausgabelimit erreicht**, **Währung nicht in der Truhe gefunden**, **Handel gestoppt** und die des [Währungsmarkts](#currency-exchange).
 3. Klicke auf **Test**.
 
+Du bekommst in Discord private Nachrichten, die du nicht willst, zum Beispiel bei jeder neuen Version? Nimm hier den Haken bei diesem Ereignis weg, bei neuen Versionen ist es **Update verfügbar**; das wird sofort gespeichert und gilt für Discord und Telegram. Klicke dafür nicht auf **Discord trennen**: Die Rolle Legend und die Farbe des Namens kommen vom verknüpften Discord und dem bezahlten Schlüssel, nicht von den Nachrichten. Das Programm zeigt weiterhin sein eigenes Update-Fenster. Die Haken gehören zum Schlüssel: Mit einem neuen Schlüssel sind sie wieder gesetzt.
+
 ![Konfiguration → Benachrichtigungen mit Desktop-Meldungen, Discord, Telegram und Ereignissen](https://i.imgur.com/H4RFiGK.png)
 
 <a name="help"></a>

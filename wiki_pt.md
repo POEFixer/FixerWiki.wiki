@@ -1863,6 +1863,8 @@ Os avisos do Telegram e do Discord precisam de uma licença paga:
 2. Marque os eventos que você quer: **Problemas no jogo durante o comércio**, **Inventário cheio**, **Aba do baú cheia**, **Atualização disponível**, **Limite de gastos atingido**, **Moeda não encontrada no baú**, **Comércio interrompido** e os da [Casa de Câmbio](#currency-exchange).
 3. Clique em **Testar**.
 
+Você recebe no Discord mensagens privadas que não quer, por exemplo a cada versão nova? Desmarque aqui esse evento, **Atualização disponível** para versões novas; é salvo na hora e vale para Discord e Telegram. Não clique em **Desvincular Discord** por isso: o cargo Legend e a cor do nome vêm do Discord vinculado e da chave paga, não das mensagens. O programa continua mostrando a própria janela de atualização. As caixas pertencem à chave: com uma chave nova elas voltam a ficar marcadas.
+
 ![Configuração → Notificações com avisos na área de trabalho, Discord, Telegram e eventos](https://i.imgur.com/H4RFiGK.png)
 
 <a name="help"></a>
