@@ -371,6 +371,18 @@ La pestaña que abrió la extensión dice `Failed to load search state. The sear
 3. Si las dos cosas funcionan, cierra la pestaña que abrió POEFixer, detén la búsqueda en POEFixer e iníciala de nuevo.
 4. Si el mensaje rojo vuelve tras F5, prueba sin VPN y con las demás extensiones desactivadas. Si solo falla esta búsqueda, hazla de nuevo: es de una liga terminada o el enlace está dañado.
 
+<a name="search-link-language"></a>
+
+### Un enlace de búsqueda del sitio en otro idioma
+
+En POEFixer 420 y anteriores no se conecta una búsqueda hecha en el sitio de comercio en un idioma que no sea inglés. Se ve en el enlace: después de `pathofexile2.com` hay una etiqueta corta como `/ru/`, `/de/` o `/br/`. La búsqueda se queda en **Vinculando...** y su pestaña dice `Failed to load search state. The search is no longer valid.` El enlace guarda el nombre del objeto en ese idioma, pero el programa lo abre en el sitio en inglés, que no conoce ese nombre.
+
+1. Abre `https://pathofexile2.com/trade`, sin una etiqueta así en la dirección.
+2. Elige el mismo objeto por su nombre en inglés y pon los mismos filtros.
+3. Pon el enlace nuevo en el programa y borra la búsqueda antigua.
+
+Bórrala en cualquier caso: una búsqueda que no puede conectarse gasta también los intentos de las demás, unos 15 por hora como mucho. Si otra búsqueda se detuvo por eso, se conecta sola de nuevo en menos de una hora.
+
 <a name="trade-results"></a>
 
 ### Por qué no se compró un objeto

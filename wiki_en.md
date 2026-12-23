@@ -388,6 +388,19 @@ The browser tab that the extension opened says `Failed to load search state. The
 3. If both work, close the tab that POEFixer opened, stop the search in POEFixer and start it again.
 4. If the red message comes back after F5, try without a VPN and with the other extensions turned off. If only this one search fails, make it again: it is for a league that has ended, or the link is damaged.
 
+<a name="search-link-language"></a>
+
+### A search link from the site in another language
+<!-- kb: Link with /ru/, /de/, /br/ in it: search stays at Linking, tab says "Failed to load search state. The search is no longer valid" -->
+
+In POEFixer 420 and older, a search made on the trade site in another language than English does not connect. You see it in the link: after `pathofexile2.com` there is a short label such as `/ru/`, `/de/` or `/br/`. The search stays at **Linking...**, and its browser tab says `Failed to load search state. The search is no longer valid.` The link holds the item's name in that language, but the program opens it on the English site, which does not know the name.
+
+1. Open `https://pathofexile2.com/trade`, without such a label in the address.
+2. Choose the same item by its English name and set the same filters.
+3. Put the new link into the program and delete the old search.
+
+Delete it in any case: a search that cannot connect also uses up the attempts of your other searches, at most about 15 an hour. If another search stopped because of that, it connects again by itself within the hour.
+
 <a name="trade-results"></a>
 
 ### Why an item was not bought

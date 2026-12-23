@@ -371,6 +371,18 @@ Der Browser-Tab, den die Erweiterung geöffnet hat, zeigt `Failed to load search
 3. Klappt beides, schließ den Tab, den POEFixer geöffnet hat, stoppe die Suche in POEFixer und starte sie neu.
 4. Kommt die rote Meldung nach F5 wieder, versuch es ohne VPN und mit ausgeschalteten anderen Erweiterungen. Geht nur diese eine Suche nicht, erstelle sie neu: Sie ist für eine beendete Liga, oder der Link ist beschädigt.
 
+<a name="search-link-language"></a>
+
+### Ein Suchlink von der Seite in einer anderen Sprache
+
+In POEFixer 420 und älter verbindet sich eine Suche nicht, die auf der Handelsseite in einer anderen Sprache als Englisch erstellt wurde. Du siehst es am Link: Nach `pathofexile2.com` steht ein kurzes Kürzel wie `/ru/`, `/de/` oder `/br/`. Die Suche bleibt bei **Verbinde...**, und ihr Browser-Tab zeigt `Failed to load search state. The search is no longer valid.` Im Link steht der Name des Gegenstands in dieser Sprache, das Programm öffnet ihn aber auf der englischen Seite, die den Namen nicht kennt.
+
+1. Öffne `https://pathofexile2.com/trade`, ohne so ein Kürzel in der Adresse.
+2. Wähle denselben Gegenstand mit seinem englischen Namen und stell dieselben Filter ein.
+3. Füg den neuen Link ins Programm ein und lösch die alte Suche.
+
+Lösch sie auf jeden Fall: Eine Suche, die sich nicht verbinden kann, verbraucht auch die Versuche deiner anderen Suchen, höchstens etwa 15 pro Stunde. Ist deshalb eine andere Suche stehen geblieben, verbindet sie sich innerhalb der Stunde von selbst wieder.
+
 <a name="trade-results"></a>
 
 ### Warum ein Gegenstand nicht gekauft wurde
