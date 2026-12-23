@@ -357,6 +357,7 @@ Open a search's settings to adjust its [currency filters](#currency-filters) and
 |---|---|
 | **Monitoring** | The search is connected and waits for new listings. |
 | **Linking...** | It is connecting. If it stays like this, see [below](#search-does-not-connect). |
+| Waiting, with a number of minutes | With **Browser extension**: the connections of this hour are used up, the trade site asked your account to pause, or the last connections failed. The search connects by itself. Hover the status to see which of these it is and what to do. Do not stop and start searches meanwhile: that uses up more connections. See [below](#search-does-not-connect). <!-- since 423 --> |
 | **Paused** | It is connected but does not buy now: for example you are in a map (with **Memory (User-Mode)**), the account is not signed in (with Packages), you pressed the pause key, or a spend limit is reached. |
 | **Stopped** | It is off. Press its play button to start it. |
 | **Manual Buy** | It is buying from the listings that are already there. |
@@ -396,6 +397,8 @@ In busy hours, mostly in the evening, the same red message can also mean that th
 4. If the red message comes back after F5, try without a VPN and with the other extensions turned off. If only this one search fails, make it again: it is for a league that has ended, or the link is damaged.
 
 With **Browser extension**, the tab of the search opens well, but the program stays at **Linking...**: the extension connects only about 15 to 18 times an hour, all searches together, so that the trade site does not limit your account. Many starts and stops, or a search that cannot connect, use that up. Then it waits, up to an hour, and connects by itself. To begin anew, close the browser completely once, with all its windows, open it again and start the searches one by one.
+
+Since version 423 the program shows how long: the search then says "Waiting" with the minutes that are left instead of **Linking...**. <!-- since 423 -->
 
 <a name="search-link-language"></a>
 
@@ -983,7 +986,7 @@ For the look of the map tag, press the gear of Runeshape in **Radar → Icon Man
 <a name="expedition"></a>
 
 ### Expedition: plan explosives and compare rewards
-<!-- kb: Expedition helper: where to place explosives, best route, rune and relic weights, reward prices; in the Radar tab (paid key), not a plugin -->
+<!-- kb: Expedition helper: explosives, best route, gold frame in the combinations list, rune and relic weights, reward prices; Radar tab (paid key), not a plugin -->
 
 The Expedition helper is not a plugin. It is in the program: **Radar → Grand Expedition**, and it needs a paid key like the rest of the radar. The default settings work; change the weights later if your build suffers from a certain rune.
 
@@ -1002,6 +1005,8 @@ On normal maps, **Target radius on normal maps** controls how far the planner lo
 **Prioritize expensive rewards** makes a Remnant whose reward is worth at least **Expensive from** a fixed stop of the route. **Biggest pack last** moves the largest group of monsters to the end of the route. Under **Chests/Strongboxes/Other weights** and **Relic weights**, 0 ignores a target and 100 always goes for it; a relic with a bad modifier can be set below 0 to avoid it.
 
 **Rune weights** set what each rune is worth on the Remnant that adds it. **Transfer weights** set what a glowing rune is worth on every later Remnant the chain carries it to. Give a rune a high transfer weight and the planner puts its Remnant early in the chain, so the rune strengthens every Remnant after it. A rune without a transfer weight of its own follows its rune weight, and its slider is dimmed; right-click a slider to make it follow again.
+
+A gold frame in the game's Runeshape Combinations list marks the combination the planned route counts on for this Remnant: one row, and only when the Remnant is on the route. It is chosen by **Rune weights** and **Transfer weights**. With **Prioritize expensive rewards** (on from the start) a combination whose reward is worth at least **Expensive from** goes first; below that the frame does not follow the price. You can pick another row, and the planner then plans with it. Turning off **Enable Expedition planner** removes the frame together with the route. Green and red numbers beside the rows are something else: the [Ninja Pricer](#ninja-pricer) plugin writes the total rune weight there, from the separate weights in **Radar → RuneShape**.
 
 ![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
@@ -1032,6 +1037,8 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 - The boxes under it choose what is searched: **Player Hideout rewards**, **Outpost recruits**, **Content and modifiers**, **Island rumours** and **Biomes**. Switch off **Map names** to find maps only by their properties. While **Outpost recruits** is on, a word of a troop's name, for example `Karui`, finds the outposts that offer those troops, but no army battle maps and no maps by their biome. Type more of the name to find those, for example `Karui castle`.
 - Keep frequent searches under **Saved searches** and switch each on or off. Each draws in its own colour and can have **Own display settings**. The order is the priority: a map that several searches find takes the colour and line settings of the highest one, and the search box always comes first. Drag a search by the handle at the left of its row to move it.
 
+If a setting hides maps that your search finds, a line under the search field says so, for example *Found 12 maps, 8 of them are hidden by Hide completed maps*. Press **Show them** to turn off what the line names, one setting or both. The line shows only while the Atlas is open. <!-- since 423 -->
+
 ![Atlas overlay Search tab](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -1043,16 +1050,26 @@ On **Search**, type a map name, a content such as Breach, or a modifier; separat
 
 **Player Hideouts on the open part of the Atlas: yes.** Open **Atlas → Search** and type:
 
-- `Player Hideout` to find all of them, in the language of your game if it is not English;
+- `"Player Hideout"`, in quotes, to find all of them, in the language of your game if it is not English. The word `hideout` alone also finds the maps you can claim as a hideout of your own and the maps with the Player Hideout Modifier, and those get in the way;
 - or the reward in quotes, for example `"Headhunter"`. Separate several with commas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. In quotes the search finds only this reward. Without quotes, `Headhunter` also finds every map with the modifier Headhunters, and those maps get in the way. **Also search map properties** and **Player Hideout rewards** must be ticked; they are from the start. The reward stands above the card of the hideout.
 
 If a map you expect is not found:
 
 - The game loads the Atlas in parts, only around the place you look at. Scroll once quickly over the whole Atlas: the search finds the maps the game has loaded. Far away it can take a moment until the names appear.
 - You see a wall of fog, or only a small part of the Atlas, also with the fog removed: the game itself shows the maps only up to a certain distance from your open maps. POEFixer cannot change that. Play maps in that direction.
-- **Hide maps you cannot enter yet** and **Hide completed maps** on the **Display** page also hide maps the search finds. Turn them off.
-- A **Distance limit** below its highest value leaves out far maps.
 - Type the reward in English or in the language of your game. In quotes it must be written exactly as in the game, capital letters included: `"headhunter"` finds nothing. The amount does not matter: `"Divine Orb"` also finds 10x Divine Orb.
+
+**Settings that can hide a Player Hideout**, or another map, on the open part of the Atlas:
+
+- **Hide maps you cannot enter yet** (Display, off from the start): hides every map without a completed map next to it, also when the search finds it. A Player Hideout you have not reached yet is such a map. Turn it off.
+- **Hide completed maps** (Display, on from the start): hides the maps you have already completed, also from the search. Turn it off.
+- Look at the line under the search field: it says how many of the found maps these two settings hide. **Show them** turns off the one the line names, or both. A completed map you can still enter is not hidden from a search. <!-- since 423 -->
+- **Distance limit** (Search): below its highest value it leaves out far maps.
+- **Map names** (Search): without this tick `"Player Hideout"` finds nothing. Without **Also search map properties** or **Player Hideout rewards** the reward finds nothing.
+- A saved search that is switched on: while any search is on, only the maps that one of the searches finds have a card.
+- **Fog of War view** (Display): while it is on, a map on the open part has a card only when a search finds it.
+- **Draw a line to every match** (Search): without it nothing points to a found hideout outside the screen; you see it only when you scroll there.
+- **Player Hideout reward** hidden on **Icons and biomes**: only the label with the reward goes, the card stays.
 
 To give maps of one kind their own colour, put them in a [map group](#atlas-display).
 
@@ -1062,6 +1079,8 @@ To give maps of one kind their own colour, put them in a [map group](#atlas-disp
 <!-- kb: Atlas pages Display, Icons and biomes, Highlights and Map groups: map cards, hiding completed maps, fog of war, colours -->
 
 On **Display**, the **Preview** shows your map cards as they look in game. Set **Overall size**, the card colours, **Hide completed maps** and **Hide maps you cannot enter yet**. **Fog of War view** shows the maps still in the fog within the screen, with their connections. **Availability lines** colour each connection by whether the map can be entered now. The game marks an outpost completed once you recruit its troops, so **Hide completed maps** hides it too.
+
+A completed map that you can still enter, a failed citadel too, stays visible while a search finds it, although **Hide completed maps** is on. A completed map that you can no longer enter stays hidden. <!-- since 423 -->
 
 ![Atlas overlay Display tab with the Preview of map cards](https://i.imgur.com/0ZhoXMe.png)
 

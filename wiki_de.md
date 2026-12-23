@@ -341,6 +341,7 @@ Geht etwas Ernstes schief, stoppt POEFixer alles Kaufen und zeigt **Handel gesto
 |---|---|
 | **Überwachung** | Die Suche ist verbunden und wartet auf neue Angebote. |
 | **Verbinde...** | Sie verbindet sich. Bleibt das so, siehe [unten](#search-does-not-connect). |
+| Wartet, mit einer Anzahl Minuten | Mit **Browser-Erweiterung**: Die Verbindungen dieser Stunde sind aufgebraucht, die Handelsseite hat für dein Konto eine Pause verlangt, oder die letzten Verbindungen sind fehlgeschlagen. Die Suche verbindet sich von selbst. Fahre mit der Maus über den Status: Dort steht, was davon zutrifft und was zu tun ist. Stoppe und starte die Suchen inzwischen nicht: Das verbraucht weitere Verbindungen. Siehe [unten](#search-does-not-connect). <!-- since 423 --> |
 | **Pausiert** | Sie ist verbunden, kauft aber gerade nicht: Zum Beispiel bist du in einer Karte (bei **Speicher (User-Mode)**), das Konto ist nicht angemeldet (bei Packages), du hast die Pause-Taste gedrückt, oder ein Ausgabelimit ist erreicht. |
 | **Gestoppt** | Sie ist aus. Klicke auf ihren Play-Knopf, um sie zu starten. |
 | **Manueller Kauf** | Sie kauft aus den schon vorhandenen Angeboten. |
@@ -379,6 +380,8 @@ Zu Stoßzeiten, meist am Abend, kann dieselbe rote Meldung auch bedeuten, dass d
 4. Kommt die rote Meldung nach F5 wieder, versuch es ohne VPN und mit ausgeschalteten anderen Erweiterungen. Geht nur diese eine Suche nicht, erstelle sie neu: Sie ist für eine beendete Liga, oder der Link ist beschädigt.
 
 Mit **Browser-Erweiterung** öffnet sich der Tab der Suche normal, aber das Programm bleibt bei **Verbinde...**: Die Erweiterung verbindet sich nur etwa 15- bis 18-mal pro Stunde, alle Suchen zusammen, damit die Handelsseite dein Konto nicht begrenzt. Häufiges Starten und Stoppen oder eine Suche, die sich nicht verbinden kann, brauchen das auf. Dann wartet sie, bis zu einer Stunde, und verbindet sich von selbst. Für einen Neuanfang schließ den Browser einmal ganz, mit allen Fenstern, öffne ihn wieder und starte die Suchen nacheinander.
+
+Seit Version 423 zeigt das Programm, wie lange noch: Bei der Suche steht dann „Wartet“ mit den restlichen Minuten statt **Verbinde...**. <!-- since 423 -->
 
 <a name="search-link-language"></a>
 
@@ -954,6 +957,8 @@ Auf normalen Karten bestimmt **Zielradius auf normalen Karten**, wie weit der Pl
 
 **Runengewichte** legen fest, was jede Rune auf dem Remnant wert ist, der sie hinzufügt. **Übertragungsgewichte** legen fest, was eine leuchtende Rune auf jedem späteren Remnant wert ist, zu dem die Kette sie trägt. Gib einer Rune ein hohes Übertragungsgewicht, und der Planer setzt ihren Remnant früh in die Kette, sodass die Rune jeden Remnant danach verstärkt. Eine Rune ohne eigenes Übertragungsgewicht folgt ihrem Runengewicht, und ihr Schieberegler ist abgedunkelt; klicke mit rechts auf einen Regler, damit er wieder folgt.
 
+Ein goldener Rahmen in der Liste der Runenkombinationen im Spiel markiert die Kombination, mit der die geplante Route bei diesem Remnant rechnet: eine Zeile, und nur, wenn der Remnant auf der Route liegt. Ausgewählt wird sie nach **Runengewichte** und **Übertragungsgewichte**. Mit **Teure Belohnungen priorisieren** (von Anfang an eingeschaltet) kommt eine Kombination, deren Belohnung mindestens **Teuer ab** wert ist, zuerst; darunter richtet sich der Rahmen nicht nach dem Preis. Du kannst eine andere Zeile wählen, dann plant der Planer mit ihr. Schaltest du **Expeditionsplaner aktivieren** aus, verschwindet der Rahmen zusammen mit der Route. Grüne und rote Zahlen neben den Zeilen sind etwas anderes: Das Plugin [Ninja Pricer](#ninja-pricer) schreibt dort das gesamte Runengewicht hin, aus den getrennten Gewichten unter **Radar → RuneShape**.
+
 ![Radar → Grand Expedition → Planereinstellungen](https://i.imgur.com/QV1C1lX.png)
 
 **Warte auf die Sprengladungsanzahl der Expedition** heißt, dass der Planer auf Spielinformationen wartet. Warte, bis die Begegnung bereit ist, bevor du die Route benutzt.
@@ -982,6 +987,8 @@ Tippe unter **Suchen** einen Kartennamen, einen Inhalt wie Breach oder einen Mod
 - Die Kästchen darunter wählen, was durchsucht wird: **Belohnungen der Spielerverstecke**, **Truppen der Außenposten**, **Inhalte und Modifikatoren**, **Insel-Gerüchte** und **Biome**. Schalte **Kartennamen** aus, um Karten nur nach ihren Eigenschaften zu finden. Während **Truppen der Außenposten** an ist, findet ein Wort eines Truppennamens, zum Beispiel `Karui`, die Außenposten, die diese Truppen anbieten, aber keine Armee-Schlachtkarten und keine Karten nach ihrem Biom. Tippe mehr vom Namen, um diese zu finden, zum Beispiel `Karui castle`.
 - Halte häufige Suchen unter **Gespeicherte Suchen** fest und schalte jede ein oder aus. Jede zeichnet in ihrer eigenen Farbe und kann **Eigene Anzeigeeinstellungen** haben. Die Reihenfolge ist die Priorität: Eine Karte, die mehrere Suchen finden, nimmt Farbe und Linieneinstellungen der höchsten, und das Suchfeld kommt immer zuerst. Ziehe eine Suche am Griff links in ihrer Zeile, um sie zu verschieben.
 
+Wenn eine Einstellung Karten ausblendet, die deine Suche findet, sagt das eine Zeile unter dem Suchfeld, zum Beispiel *12 Karten gefunden, 8 davon sind durch „Abgeschlossene Karten ausblenden“ verborgen*. Drücke **Anzeigen**, um auszuschalten, was die Zeile nennt: eine Einstellung oder beide. Die Zeile erscheint nur, solange der Atlas offen ist. <!-- since 423 -->
+
 ![Tab Suchen des Atlas-Overlays](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -992,16 +999,26 @@ Tippe unter **Suchen** einen Kartennamen, einen Inhalt wie Breach oder einen Mod
 
 **Spielerverstecke im offenen Teil des Atlas: ja.** Öffne **Atlas → Suchen** und tippe:
 
-- `Player Hideout`, um alle zu finden, in der Sprache deines Spiels, wenn es nicht Englisch ist;
+- `"Player Hideout"` in Anführungszeichen, um alle zu finden, in der Sprache deines Spiels, wenn es nicht Englisch ist. Das Wort `hideout` allein findet auch die Karten, die du selbst als Versteck beanspruchen kannst, und die Karten mit dem Player Hideout Modifier, und die stören;
 - oder die Belohnung in Anführungszeichen, zum Beispiel `"Headhunter"`. Mehrere trennst du mit Kommas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. In Anführungszeichen findet die Suche nur diese Belohnung. Ohne sie findet `Headhunter` auch jede Karte mit dem Modifikator Headhunters, und diese Karten stören. **Auch in Karteneigenschaften suchen** und **Belohnungen der Spielerverstecke** müssen angehakt sein; sie sind es von Anfang an. Die Belohnung steht über dem Kärtchen des Verstecks.
 
 Wird eine erwartete Karte nicht gefunden:
 
 - Das Spiel lädt den Atlas in Teilen, nur um die Stelle herum, die du ansiehst. Scrolle einmal schnell über den ganzen Atlas: Die Suche findet die Karten, die das Spiel geladen hat. Weit weg kann es einen Moment dauern, bis die Namen erscheinen.
 - Du siehst eine Nebelwand oder nur einen kleinen Teil des Atlas, auch mit entferntem Nebel: Das Spiel selbst zeigt die Karten nur bis zu einer bestimmten Entfernung von deinen offenen Karten. POEFixer kann das nicht ändern. Spiele Karten in dieser Richtung.
-- **Noch nicht betretbare Karten ausblenden** und **Abgeschlossene Karten ausblenden** auf der Seite **Anzeige** blenden auch Karten aus, die die Suche findet. Schalte sie aus.
-- Ein **Entfernungslimit** unter seinem höchsten Wert lässt ferne Karten aus.
 - Tippe die Belohnung auf Englisch oder in der Sprache deines Spiels. In Anführungszeichen muss sie genau wie im Spiel geschrieben sein, auch mit den Großbuchstaben: `"headhunter"` findet nichts. Die Anzahl spielt keine Rolle: `"Divine Orb"` findet auch 10x Divine Orb.
+
+**Einstellungen, die ein Player Hideout** oder eine andere Karte auf dem offenen Teil des Atlas verbergen können:
+
+- **Noch nicht betretbare Karten ausblenden** (Anzeige, anfangs aus): blendet jede Karte aus, neben der keine abgeschlossene Karte liegt, auch wenn die Suche sie findet. Ein Player Hideout, das du noch nicht erreicht hast, ist so eine Karte. Schalte es aus.
+- **Abgeschlossene Karten ausblenden** (Anzeige, anfangs an): blendet die Karten aus, die du schon abgeschlossen hast, auch vor der Suche. Schalte es aus.
+- Sieh dir die Zeile unter dem Suchfeld an: Sie sagt, wie viele der gefundenen Karten diese beiden Einstellungen ausblenden. **Anzeigen** schaltet die genannte Einstellung aus, oder beide. Eine abgeschlossene Karte, die du noch betreten kannst, wird vor einer Suche nicht verborgen. <!-- since 423 -->
+- **Entfernungslimit** (Suche): lässt unter seinem höchsten Wert ferne Karten aus.
+- **Kartennamen** (Suche): Ohne dieses Häkchen findet `"Player Hideout"` nichts. Ohne **Auch in Karteneigenschaften suchen** oder **Belohnungen der Spielerverstecke** findet die Belohnung nichts.
+- Eine eingeschaltete gespeicherte Suche: Solange irgendeine Suche an ist, haben nur die Karten ein Kärtchen, die eine der Suchen findet.
+- **Nebel-des-Krieges-Ansicht** (Anzeige): Solange sie an ist, hat eine Karte auf dem offenen Teil nur dann ein Kärtchen, wenn eine Suche sie findet.
+- **Linie zu jedem Treffer zeichnen** (Suche): Ohne sie zeigt nichts auf ein gefundenes Versteck außerhalb des Bildschirms; du siehst es erst, wenn du dorthin scrollst.
+- **Belohnung des Spielerverstecks** auf **Icons und Biome** ausgeblendet: Nur die Beschriftung mit der Belohnung verschwindet, das Kärtchen bleibt.
 
 Um Karten einer Art eine eigene Farbe zu geben, lege sie in eine [Kartengruppe](#atlas-display).
 
@@ -1010,6 +1027,8 @@ Um Karten einer Art eine eigene Farbe zu geben, lege sie in eine [Kartengruppe](
 ### Atlas: Anzeige, Icons, Hervorhebungen und Kartengruppen
 
 Unter **Anzeige** zeigt die **Vorschau** deine Kartenbeschriftungen so, wie sie im Spiel aussehen. Stelle **Gesamtgröße** und die Farben der Kärtchen ein, dazu **Abgeschlossene Karten ausblenden** und **Noch nicht betretbare Karten ausblenden**. **Nebel-des-Krieges-Ansicht** zeigt die noch im Nebel liegenden Karten innerhalb des Bildschirms mit ihren Verbindungen. **Verfügbarkeitslinien** färben jede Verbindung danach, ob die Karte jetzt betreten werden kann. Das Spiel markiert einen Außenposten als abgeschlossen, sobald du seine Truppen rekrutierst, deshalb blendet **Abgeschlossene Karten ausblenden** ihn auch aus.
+
+Eine abgeschlossene Karte, die du noch betreten kannst, auch eine gescheiterte Zitadelle, bleibt sichtbar, solange eine Suche sie findet, obwohl **Abgeschlossene Karten ausblenden** an ist. Eine abgeschlossene Karte, die du nicht mehr betreten kannst, bleibt verborgen. <!-- since 423 -->
 
 ![Tab Anzeige des Atlas-Overlays mit der Vorschau der Kartenbeschriftungen](https://i.imgur.com/0ZhoXMe.png)
 

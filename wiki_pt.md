@@ -341,6 +341,7 @@ Abra as configurações de uma pesquisa para ajustar os [filtros de moeda](#curr
 |---|---|
 | **Monitorando** | A pesquisa está conectada e espera anúncios novos. |
 | **Vinculando...** | Está conectando. Se continuar assim, veja [abaixo](#search-does-not-connect). |
+| Espera, com um número de minutos | Com **Extensão do navegador**: as conexões desta hora acabaram, o site de comércio pediu uma pausa à sua conta ou as últimas conexões falharam. A pesquisa se conecta sozinha. Passe o mouse sobre o status para ver qual desses é o caso e o que fazer. Enquanto isso, não pare nem inicie as pesquisas: isso gasta mais conexões. Veja [abaixo](#search-does-not-connect). <!-- since 423 --> |
 | **Pausada** | Está conectada, mas não compra agora: por exemplo, você está em um mapa (com **Memória (Modo Usuário)**), a conta não está conectada (com os Pacotes), você pressionou a tecla de pausa ou um limite de gastos foi atingido. |
 | **Parado** | Está desligada. Clique no botão de play dela para iniciá-la. |
 | **Compra manual** | Está comprando dos anúncios que já existem. |
@@ -379,6 +380,8 @@ Em horários de muito movimento, principalmente à noite, a mesma mensagem verme
 4. Se a mensagem vermelha voltar depois do F5, tente sem VPN e com as outras extensões desligadas. Se só esta busca falhar, faça-a de novo: ela é de uma liga encerrada ou o link está danificado.
 
 Com **Extensão do navegador**, a aba da busca abre bem, mas o programa fica em **Vinculando...**: a extensão só conecta umas 15 a 18 vezes por hora, todas as buscas juntas, para o site de trocas não limitar a sua conta. Muitos inícios e paradas, ou uma busca que não consegue conectar, gastam esse número. Aí ela espera, até uma hora, e conecta sozinha. Para começar do zero, feche o navegador por completo uma vez, com todas as janelas, abra de novo e inicie as buscas uma por uma.
+
+Desde a versão 423 o programa mostra quanto falta: a pesquisa mostra então "Espera" e os minutos restantes em vez de **Vinculando...**. <!-- since 423 -->
 
 <a name="search-link-language"></a>
 
@@ -954,6 +957,8 @@ Em mapas normais, **Raio dos alvos em mapas normais** controla até que distânc
 
 **Pesos das runas** definem quanto cada runa vale no Remnant que a adiciona. **Pesos de transferência** definem quanto uma runa brilhante vale em cada Remnant posterior ao qual a corrente a leva. Dê a uma runa um peso de transferência alto e o planejador coloca o Remnant dela cedo na corrente, para que a runa fortaleça todos os Remnants depois dele. Uma runa sem peso de transferência próprio segue o peso dela, e o controle deslizante fica esmaecido; clique com o botão direito em um controle para fazê-lo seguir de novo.
 
+Uma moldura dourada na lista de combinações de runas do jogo marca a combinação com que a rota planejada conta para esse Remnant: uma única linha, e só se o Remnant estiver na rota. Ela é escolhida por **Pesos das runas** e **Pesos de transferência**. Com **Priorizar recompensas caras** (ligado desde o início), uma combinação cuja recompensa vale pelo menos **Cara a partir de** vem primeiro; abaixo disso a moldura não segue o preço. Você pode escolher outra linha, e o planejador calcula então com ela. Desligar **Ativar planejador de Expedição** remove a moldura junto com a rota. Os números verdes e vermelhos ao lado das linhas são outra coisa: o plugin [Ninja Pricer](#ninja-pricer) escreve ali o peso total das runas, com os pesos separados de **Radar → RuneShape**.
+
 ![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
 **Aguardando a quantidade de cargas da expedição** significa que o planejador está esperando informações do jogo. Espere o encontro estar pronto antes de usar a rota.
@@ -982,6 +987,8 @@ Em **Busca**, digite o nome de um mapa, um conteúdo como Breach ou um modificad
 - As caixas abaixo escolhem o que é pesquisado: **Recompensas do Refúgio do Jogador**, **Tropas dos entrepostos**, **Conteúdo e modificadores**, **Rumores das ilhas** e **Biomas**. Desligue **Nomes de mapas** para encontrar mapas apenas pelas propriedades. Enquanto **Tropas dos entrepostos** está ligada, uma palavra do nome de uma tropa, por exemplo `Karui`, encontra os entrepostos que oferecem essas tropas, mas nenhum mapa de batalha de exércitos e nenhum mapa pelo bioma. Digite mais do nome para encontrá-los, por exemplo `Karui castle`.
 - Guarde as buscas frequentes em **Buscas salvas** e ligue ou desligue cada uma. Cada uma desenha na própria cor e pode ter **Configurações de exibição próprias**. A ordem é a prioridade: um mapa que várias buscas encontram recebe a cor e as configurações de linha da que está mais acima, e a caixa de busca sempre vem primeiro. Arraste uma busca pela alça à esquerda da linha para movê-la.
 
+Se uma configuração oculta mapas que a sua busca encontra, uma linha abaixo do campo de busca avisa, por exemplo *12 mapas encontrados, 8 deles estão ocultos por “Ocultar mapas concluídos”*. Clique em **Mostrar** para desligar o que a linha cita: uma configuração ou as duas. A linha só aparece enquanto o Atlas está aberto. <!-- since 423 -->
+
 ![Aba Busca da sobreposição do Atlas](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -992,16 +999,26 @@ Em **Busca**, digite o nome de um mapa, um conteúdo como Breach ou um modificad
 
 **Refúgios do Jogador na parte aberta do Atlas: sim.** Abra **Atlas → Busca** e digite:
 
-- `Player Hideout` para encontrar todos eles, no idioma do seu jogo se não for inglês;
+- `"Player Hideout"`, entre aspas, para encontrar todos eles, no idioma do seu jogo se não for inglês. A palavra `hideout` sozinha encontra também os mapas que você pode tomar como seu próprio esconderijo e os que têm o Player Hideout Modifier, e esses mapas atrapalham;
 - ou a recompensa entre aspas, por exemplo `"Headhunter"`. Separe várias com vírgulas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. Entre aspas, a busca encontra só essa recompensa. Sem aspas, `Headhunter` encontra também todos os mapas com o modificador Headhunters, e esses mapas atrapalham. **Buscar também nas propriedades do mapa** e **Recompensas do Refúgio do Jogador** precisam estar marcadas; elas vêm assim desde o início. A recompensa fica acima do cartão do esconderijo.
 
 Se um mapa que você espera não for encontrado:
 
 - O jogo carrega o Atlas em partes, apenas em volta do lugar que você olha. Role uma vez rapidamente por todo o Atlas: a busca encontra os mapas que o jogo carregou. Longe dali, pode levar um momento até os nomes aparecerem.
 - Você vê uma parede de névoa, ou só uma pequena parte do Atlas, também com a névoa removida: o próprio jogo mostra os mapas apenas até uma certa distância dos seus mapas abertos. O POEFixer não pode mudar isso. Jogue mapas naquela direção.
-- **Ocultar mapas em que você ainda não pode entrar** e **Ocultar mapas concluídos**, na página **Exibição**, também ocultam mapas que a busca encontra. Desligue-os.
-- Um **Limite de distância** abaixo do valor máximo deixa de fora os mapas distantes.
 - Digite a recompensa em inglês ou no idioma do seu jogo. Entre aspas ela precisa estar escrita exatamente como no jogo, com as mesmas letras maiúsculas: `"headhunter"` não encontra nada. A quantidade não importa: `"Divine Orb"` também encontra 10x Divine Orb.
+
+**Configurações que podem ocultar um Player Hideout**, ou outro mapa, na parte aberta do Atlas:
+
+- **Ocultar mapas em que você ainda não pode entrar** (Exibição, desligada no início): oculta todo mapa sem um mapa concluído ao lado, também quando a busca o encontra. Um Player Hideout a que você ainda não chegou é um desses mapas. Desligue-a.
+- **Ocultar mapas concluídos** (Exibição, ligada no início): oculta os mapas que você já concluiu, também da busca. Desligue-a.
+- Veja a linha abaixo do campo de busca: ela diz quantos dos mapas encontrados essas duas configurações ocultam. **Mostrar** desliga a que a linha cita, ou as duas. Um mapa concluído em que você ainda pode entrar não é ocultado de uma busca. <!-- since 423 -->
+- **Limite de distância** (Busca): abaixo do valor máximo deixa de fora os mapas distantes.
+- **Nomes de mapas** (Busca): sem essa marca, `"Player Hideout"` não encontra nada. Sem **Buscar também nas propriedades do mapa** ou **Recompensas do Refúgio do Jogador**, a recompensa não encontra nada.
+- Uma busca salva que está ligada: enquanto houver alguma busca ativa, só têm cartão os mapas que uma das buscas encontra.
+- **Visão da névoa de guerra** (Exibição): enquanto está ligada, um mapa da parte aberta só tem cartão se uma busca o encontrar.
+- **Desenhar uma linha até cada correspondência** (Busca): sem isso, nada aponta para um esconderijo encontrado fora da tela; você só o vê ao rolar até lá.
+- **Recompensa do Refúgio do Jogador** oculta em **Ícones e biomas**: só some o rótulo com a recompensa, o cartão fica.
 
 Para dar a mapas de um tipo uma cor própria, coloque-os em um [grupo de mapas](#atlas-display).
 
@@ -1010,6 +1027,8 @@ Para dar a mapas de um tipo uma cor própria, coloque-os em um [grupo de mapas](
 ### Atlas: exibição, ícones, destaques e grupos de mapas
 
 Em **Exibição**, a **Prévia** mostra os seus cartões de mapa como eles aparecem no jogo. Defina o **Tamanho geral**, as cores dos cartões, **Ocultar mapas concluídos** e **Ocultar mapas em que você ainda não pode entrar**. A **Visão da névoa de guerra** mostra os mapas ainda na névoa dentro da tela, com as conexões deles. As **Linhas de disponibilidade** colorem cada conexão conforme se é possível entrar no mapa agora. O jogo marca um entreposto como concluído quando você recruta as tropas dele, então **Ocultar mapas concluídos** o oculta também.
+
+Um mapa concluído em que você ainda pode entrar, inclusive uma cidadela fracassada, continua visível enquanto uma busca o encontra, mesmo com **Ocultar mapas concluídos** ligado. Um mapa concluído em que você não pode mais entrar continua oculto. <!-- since 423 -->
 
 ![Aba Exibição da sobreposição do Atlas com a Prévia dos cartões de mapa](https://i.imgur.com/0ZhoXMe.png)
 

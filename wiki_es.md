@@ -341,6 +341,7 @@ Abre los ajustes de una búsqueda para cambiar sus [filtros de moneda](#currency
 |---|---|
 | **Monitoreando** | La búsqueda está conectada y espera nuevas publicaciones. |
 | **Vinculando...** | Se está conectando. Si se queda así, mira [más abajo](#search-does-not-connect). |
+| Espera, con un número de minutos | Con **Extensión del navegador**: las conexiones de esta hora se han agotado, la web de comercio pidió una pausa a tu cuenta o las últimas conexiones fallaron. La búsqueda se conecta sola. Pasa el ratón por el estado para ver cuál de estas cosas es y qué hacer. Mientras tanto no detengas ni inicies las búsquedas: eso gasta más conexiones. Mira [más abajo](#search-does-not-connect). <!-- since 423 --> |
 | **Pausado** | Está conectada pero ahora no compra: por ejemplo, estás en un mapa (con **Memoria (Modo Usuario)**), la cuenta no tiene la sesión iniciada (con Packages), has pulsado la tecla de pausa o se ha alcanzado un límite de gasto. |
 | **Detenido** | Está apagada. Pulsa su botón de reproducir para iniciarla. |
 | **Compra manual** | Está comprando de las publicaciones que ya existen. |
@@ -379,6 +380,8 @@ En horas de mucho tráfico, sobre todo por la noche, el mismo mensaje rojo tambi
 4. Si el mensaje rojo vuelve tras F5, prueba sin VPN y con las demás extensiones desactivadas. Si solo falla esta búsqueda, hazla de nuevo: es de una liga terminada o el enlace está dañado.
 
 Con **Extensión del navegador**, la pestaña de la búsqueda se abre bien, pero el programa se queda en **Vinculando...**: la extensión solo se conecta unas 15 a 18 veces por hora, todas las búsquedas juntas, para que el sitio de comercio no limite tu cuenta. Iniciar y detener muchas veces, o una búsqueda que no puede conectarse, gastan ese número. Entonces espera, hasta una hora, y se conecta sola. Para empezar de cero, cierra una vez el navegador por completo, con todas sus ventanas, ábrelo de nuevo e inicia las búsquedas una por una.
+
+Desde la versión 423 el programa muestra cuánto falta: la búsqueda dice entonces «Espera» y los minutos que quedan, en lugar de **Vinculando...**. <!-- since 423 -->
 
 <a name="search-link-language"></a>
 
@@ -954,6 +957,8 @@ En los mapas normales, **Radio de objetivos en mapas normales** controla hasta d
 
 **Pesos de runas** define cuánto vale cada runa en el Remnant que la añade. **Pesos de transferencia** define cuánto vale una runa brillante en cada Remnant posterior al que la lleva la cadena. Da a una runa un peso de transferencia alto y el planificador pone su Remnant al principio de la cadena, para que la runa refuerce todos los Remnants que vienen después. Una runa sin peso de transferencia propio sigue su peso de runa, y su control deslizante aparece atenuado; haz clic derecho en un control deslizante para que vuelva a seguirlo.
 
+Un marco dorado en la lista de combinaciones de runas del juego señala la combinación con la que cuenta la ruta planeada para ese Remnant: una sola fila, y solo si el Remnant está en la ruta. Se elige por **Pesos de runas** y **Pesos de transferencia**. Con **Priorizar recompensas caras** (activado desde el principio), una combinación cuya recompensa vale al menos **Cara desde** va primero; por debajo de eso, el marco no sigue el precio. Puedes elegir otra fila, y el planificador calcula entonces con ella. Al desactivar **Activar planificador de Expedition** desaparecen el marco y la ruta. Los números verdes y rojos junto a las filas son otra cosa: el plugin [Ninja Pricer](#ninja-pricer) escribe ahí el peso total de las runas, con los pesos separados de **Radar → RuneShape**.
+
 ![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
 **Esperando el número de cargas de la expedición** significa que el planificador está esperando información del juego. Espera a que el encuentro esté listo antes de usar la ruta.
@@ -982,6 +987,8 @@ En **Búsqueda**, escribe el nombre de un mapa, un contenido como Breach o un mo
 - Las casillas de debajo eligen en qué se busca: **Recompensas de Guarida de jugador**, **Tropas de los puestos de avanzada**, **Contenido y modificadores**, **Rumores de islas** y **Biomas**. Desactiva **Nombres de mapas** para encontrar mapas solo por sus propiedades. Mientras **Tropas de los puestos de avanzada** está activado, una palabra del nombre de una tropa, por ejemplo `Karui`, encuentra los puestos que ofrecen esas tropas, pero ningún mapa de batalla de ejércitos ni mapas por su bioma. Escribe más del nombre para encontrarlos, por ejemplo `Karui castle`.
 - Guarda las búsquedas frecuentes en **Búsquedas guardadas** y activa o desactiva cada una. Cada una dibuja en su propio color y puede tener **Ajustes de visualización propios**. El orden es la prioridad: un mapa que encuentran varias búsquedas toma el color y los ajustes de línea de la que está más arriba, y el cuadro de búsqueda siempre va primero. Arrastra una búsqueda por el tirador a la izquierda de su fila para moverla.
 
+Si un ajuste oculta mapas que tu búsqueda encuentra, una línea bajo el campo de búsqueda lo dice, por ejemplo *12 mapas encontrados, 8 de ellos están ocultos por «Ocultar mapas completados»*. Pulsa **Mostrarlos** para desactivar lo que nombra la línea: un ajuste o los dos. La línea solo aparece mientras el Atlas está abierto. <!-- since 423 -->
+
 ![Pestaña Búsqueda de la superposición del Atlas](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -992,16 +999,26 @@ En **Búsqueda**, escribe el nombre de un mapa, un contenido como Breach o un mo
 
 **Guaridas de jugador en la parte abierta del Atlas: sí.** Abre **Atlas → Búsqueda** y escribe:
 
-- `Player Hideout` para encontrarlas todas, en el idioma de tu juego si no es inglés;
+- `"Player Hideout"`, entre comillas, para encontrarlas todas, en el idioma de tu juego si no es inglés. La palabra `hideout` sola encuentra también los mapas que puedes quedarte como escondite propio y los que tienen el Player Hideout Modifier, y esos mapas estorban;
 - o la recompensa entre comillas, por ejemplo `"Headhunter"`. Separa varias con comas: `"Mageblood", "Headhunter", "Mirror of Kalandra"`. Entre comillas, la búsqueda encuentra solo esa recompensa. Sin comillas, `Headhunter` encuentra también todos los mapas con el modificador Headhunters, y esos mapas estorban. **Buscar también en propiedades del mapa** y **Recompensas de Guarida de jugador** deben estar marcadas; lo están desde el principio. La recompensa aparece encima de la tarjeta del escondite.
 
 Si no se encuentra un mapa que esperas:
 
 - El juego carga el Atlas por partes, solo alrededor del lugar que estás mirando. Recorre una vez rápidamente todo el Atlas: la búsqueda encuentra los mapas que el juego ha cargado. Muy lejos, los nombres pueden tardar un momento en aparecer.
 - Ves un muro de niebla, o solo una pequeña parte del Atlas, también con la niebla eliminada: el propio juego muestra los mapas solo hasta cierta distancia de tus mapas abiertos. POEFixer no puede cambiarlo. Juega mapas en esa dirección.
-- **Ocultar mapas a los que aún no puedes entrar** y **Ocultar mapas completados**, en la página **Visualización**, ocultan también mapas que la búsqueda encuentra. Desactívalos.
-- Un **Límite de distancia** por debajo de su valor máximo deja fuera los mapas lejanos.
 - Escribe la recompensa en inglés o en el idioma de tu juego. Entre comillas tiene que estar escrita exactamente como en el juego, con las mismas mayúsculas: `"headhunter"` no encuentra nada. La cantidad no importa: `"Divine Orb"` encuentra también 10x Divine Orb.
+
+**Ajustes que pueden ocultar un Player Hideout**, u otro mapa, en la parte abierta del Atlas:
+
+- **Ocultar mapas a los que aún no puedes entrar** (Visualización, desactivado al principio): oculta cada mapa que no tiene al lado un mapa completado, también cuando la búsqueda lo encuentra. Un Player Hideout al que aún no has llegado es uno de esos mapas. Desactívalo.
+- **Ocultar mapas completados** (Visualización, activado al principio): oculta los mapas que ya has completado, también a la búsqueda. Desactívalo.
+- Mira la línea bajo el campo de búsqueda: dice cuántos de los mapas encontrados ocultan estos dos ajustes. **Mostrarlos** desactiva el que nombra la línea, o los dos. Un mapa completado en el que aún puedes entrar no se oculta a una búsqueda. <!-- since 423 -->
+- **Límite de distancia** (Búsqueda): por debajo de su valor máximo deja fuera los mapas lejanos.
+- **Nombres de mapas** (Búsqueda): sin esta marca, `"Player Hideout"` no encuentra nada. Sin **Buscar también en propiedades del mapa** o **Recompensas de Guarida de jugador**, la recompensa no encuentra nada.
+- Una búsqueda guardada que está activada: mientras haya alguna búsqueda activa, solo tienen tarjeta los mapas que encuentra una de las búsquedas.
+- **Vista de niebla de guerra** (Visualización): mientras está activada, un mapa de la parte abierta solo tiene tarjeta si una búsqueda lo encuentra.
+- **Dibujar una línea a cada coincidencia** (Búsqueda): sin esto, nada señala un escondite encontrado fuera de la pantalla; solo lo ves si te desplazas hasta allí.
+- **Recompensa de la Guarida de jugador** oculta en **Iconos y biomas**: solo desaparece el rótulo con la recompensa, la tarjeta se queda.
 
 Para dar a los mapas de un tipo su propio color, ponlos en un [grupo de mapas](#atlas-display).
 
@@ -1010,6 +1027,8 @@ Para dar a los mapas de un tipo su propio color, ponlos en un [grupo de mapas](#
 ### Atlas: visualización, iconos, resaltados y grupos de mapas
 
 En **Visualización**, la **Vista previa** muestra tus tarjetas de mapa tal como se ven en el juego. Define el **Tamaño general**, los colores de las tarjetas, **Ocultar mapas completados** y **Ocultar mapas a los que aún no puedes entrar**. **Vista de niebla de guerra** muestra los mapas que siguen en la niebla dentro de la pantalla, con sus conexiones. **Líneas de disponibilidad** colorea cada conexión según si se puede entrar ya en el mapa. El juego marca un puesto de avanzada como completado cuando reclutas sus tropas, así que **Ocultar mapas completados** también lo oculta.
+
+Un mapa completado en el que aún puedes entrar, también una ciudadela fallida, sigue visible mientras una búsqueda lo encuentra, aunque **Ocultar mapas completados** esté activado. Un mapa completado en el que ya no puedes entrar sigue oculto. <!-- since 423 -->
 
 ![Pestaña Visualización de la superposición del Atlas con la Vista previa de las tarjetas de mapa](https://i.imgur.com/0ZhoXMe.png)
 

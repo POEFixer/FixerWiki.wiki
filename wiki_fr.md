@@ -341,6 +341,7 @@ Ouvrez les réglages d'une recherche pour ajuster ses [filtres de monnaie](#curr
 |---|---|
 | **Surveillance** | La recherche est connectée et attend de nouvelles annonces. |
 | **Liaison...** | Elle se connecte. Si cela reste ainsi, voir [ci-dessous](#search-does-not-connect). |
+| Attente, avec un nombre de minutes | Avec **Extension de navigateur** : les connexions de cette heure sont épuisées, le site de trade a demandé une pause à votre compte, ou les dernières connexions ont échoué. La recherche se connecte toute seule. Survolez le statut pour voir laquelle de ces raisons est en cause et quoi faire. En attendant, n'arrêtez pas et ne relancez pas les recherches : cela consomme d'autres connexions. Voir [ci-dessous](#search-does-not-connect). <!-- since 423 --> |
 | **En pause** | Elle est connectée mais n'achète pas pour l'instant : par exemple vous êtes dans une carte (avec **Mémoire (Mode Utilisateur)**), le compte n'est pas connecté (avec Packages), vous avez appuyé sur la touche de pause, ou une limite de dépenses est atteinte. |
 | **Arrêté** | Elle est désactivée. Appuyez sur son bouton de lecture pour la démarrer. |
 | **Achat manuel** | Elle achète parmi les annonces déjà présentes. |
@@ -379,6 +380,8 @@ Aux heures de pointe, surtout le soir, le même message rouge peut aussi signifi
 4. Si le message rouge revient après F5, essayez sans VPN et avec les autres extensions désactivées. Si seule cette recherche échoue, refaites-la : elle est pour une ligue terminée, ou le lien est abîmé.
 
 Avec **Extension de navigateur**, l'onglet de la recherche s'ouvre bien, mais le programme reste sur **Liaison...** : l'extension ne se connecte qu'environ 15 à 18 fois par heure, toutes les recherches ensemble, pour que le site d'échange ne limite pas votre compte. Des démarrages et arrêts fréquents, ou une recherche qui n'arrive pas à se connecter, épuisent ce nombre. Elle attend alors, jusqu'à une heure, et se connecte toute seule. Pour repartir à zéro, fermez une fois le navigateur complètement, avec toutes ses fenêtres, rouvrez-le et lancez les recherches une par une.
+
+Depuis la version 423, le programme montre combien de temps il reste : la recherche affiche alors « Attente » et les minutes restantes au lieu de **Liaison...**. <!-- since 423 -->
 
 <a name="search-link-language"></a>
 
@@ -954,6 +957,8 @@ Sur les cartes normales, **Rayon des cibles sur les cartes normales** détermine
 
 **Poids des runes** fixe la valeur de chaque rune sur le Remnant qui l'ajoute. **Poids de transfert** fixe la valeur d'une rune lumineuse sur chaque Remnant suivant auquel la chaîne la transmet. Donnez à une rune un poids de transfert élevé et le planificateur place son Remnant tôt dans la chaîne, pour que la rune renforce chaque Remnant après lui. Une rune sans poids de transfert propre suit son poids de rune, et son curseur est grisé ; faites un clic droit sur un curseur pour qu'il suive à nouveau.
 
+Un cadre doré dans la liste des combinaisons de runes du jeu marque la combinaison sur laquelle compte le trajet prévu pour ce Remnant : une seule ligne, et seulement si le Remnant est sur le trajet. Elle est choisie d'après **Poids des runes** et **Poids de transfert**. Avec **Prioriser les récompenses chères** (activé dès le départ), une combinaison dont la récompense vaut au moins **Chère à partir de** passe en premier ; en dessous, le cadre ne suit pas le prix. Vous pouvez choisir une autre ligne, et le planificateur calcule alors avec elle. Désactiver **Activer le planificateur Expedition** retire le cadre en même temps que le trajet. Les nombres verts et rouges à côté des lignes sont autre chose : le plugin [Ninja Pricer](#ninja-pricer) y écrit le poids total des runes, d'après les poids séparés de **Radar → RuneShape**.
+
 ![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
 **En attente du nombre de charges de l'expédition** signifie que le planificateur attend des informations du jeu. Attendez que la rencontre soit prête avant d'utiliser l'itinéraire.
@@ -982,6 +987,8 @@ Sur **Recherche**, saisissez un nom de carte, un contenu comme Breach, ou un mod
 - Les cases en dessous choisissent ce qui est recherché : **Récompenses des Repaires de joueur**, **Troupes des avant-postes**, **Contenu et modificateurs**, **Rumeurs d'îles** et **Biomes**. Désactivez **Noms de cartes** pour trouver les cartes uniquement par leurs propriétés. Tant que **Troupes des avant-postes** est activé, un mot du nom d'une troupe, par exemple `Karui`, trouve les avant-postes qui proposent ces troupes, mais pas de cartes de bataille d'armées ni de cartes par leur biome. Tapez une plus grande partie du nom pour trouver celles-ci, par exemple `Karui castle`.
 - Gardez vos recherches fréquentes sous **Recherches sauvegardées** et activez ou désactivez chacune. Chacune dessine dans sa propre couleur et peut avoir ses **Réglages d'affichage propres**. L'ordre fait la priorité : une carte trouvée par plusieurs recherches prend la couleur et les réglages de ligne de la plus haute, et le champ de recherche passe toujours en premier. Faites glisser une recherche par la poignée à gauche de sa ligne pour la déplacer.
 
+Si un réglage masque des cartes que votre recherche trouve, une ligne sous le champ de recherche le dit, par exemple *12 cartes trouvées, dont 8 masquées par « Masquer les cartes terminées »*. Appuyez sur **Les afficher** pour désactiver ce que la ligne nomme : un réglage ou les deux. La ligne n'apparaît que lorsque l'Atlas est ouvert. <!-- since 423 -->
+
 ![Onglet Recherche de la superposition de l'Atlas](https://i.imgur.com/mArESoU.png)
 
 <a name="atlas-hideouts"></a>
@@ -992,16 +999,26 @@ Sur **Recherche**, saisissez un nom de carte, un contenu comme Breach, ou un mod
 
 **Les repaires de joueur dans la partie ouverte de l'Atlas : oui.** Ouvrez **Atlas → Recherche** et tapez :
 
-- `Player Hideout` pour les trouver tous, dans la langue de votre jeu si ce n'est pas l'anglais ;
+- `"Player Hideout"`, entre guillemets, pour les trouver tous, dans la langue de votre jeu si ce n'est pas l'anglais. Le mot `hideout` seul trouve aussi les cartes que vous pouvez prendre comme votre propre repaire et celles qui ont le Player Hideout Modifier, et ces cartes gênent ;
 - ou la récompense entre guillemets, par exemple `"Headhunter"`. Séparez-en plusieurs par des virgules : `"Mageblood", "Headhunter", "Mirror of Kalandra"`. Entre guillemets, la recherche ne trouve que cette récompense. Sans guillemets, `Headhunter` trouve aussi toutes les cartes qui ont le modificateur Headhunters, et ces cartes gênent. **Rechercher aussi dans les propriétés de carte** et **Récompenses des Repaires de joueur** doivent être cochés ; ils le sont dès le départ. La récompense se trouve au-dessus de l'étiquette du repaire.
 
 Si une carte que vous attendez n'est pas trouvée :
 
 - Le jeu charge l'Atlas par parties, seulement autour de l'endroit que vous regardez. Faites défiler une fois rapidement tout l'Atlas : la recherche trouve les cartes que le jeu a chargées. Au loin, il peut falloir un moment avant que les noms apparaissent.
 - Vous voyez un mur de brouillard, ou seulement une petite partie de l'Atlas, même avec le brouillard supprimé : le jeu lui-même ne montre les cartes que jusqu'à une certaine distance de vos cartes ouvertes. POEFixer ne peut pas changer cela. Jouez des cartes dans cette direction.
-- **Masquer les cartes encore inaccessibles** et **Masquer les cartes terminées** sur la page **Affichage** masquent aussi les cartes que la recherche trouve. Désactivez-les.
-- Une **Limite de distance** inférieure à sa valeur maximale laisse de côté les cartes lointaines.
 - Tapez la récompense en anglais ou dans la langue de votre jeu. Entre guillemets, elle doit être écrite exactement comme dans le jeu, majuscules comprises : `"headhunter"` ne trouve rien. La quantité n'a pas d'importance : `"Divine Orb"` trouve aussi 10x Divine Orb.
+
+**Réglages qui peuvent masquer un Player Hideout**, ou une autre carte, sur la partie ouverte de l'Atlas :
+
+- **Masquer les cartes encore inaccessibles** (Affichage, désactivé au départ) : masque chaque carte sans carte terminée à côté d'elle, même quand la recherche la trouve. Un Player Hideout que vous n'avez pas encore atteint est une telle carte. Désactivez ce réglage.
+- **Masquer les cartes terminées** (Affichage, activé au départ) : masque les cartes que vous avez déjà terminées, aussi pour la recherche. Désactivez ce réglage.
+- Regardez la ligne sous le champ de recherche : elle dit combien de cartes trouvées ces deux réglages masquent. **Les afficher** désactive celui que la ligne nomme, ou les deux. Une carte terminée où vous pouvez encore entrer n'est pas masquée à la recherche. <!-- since 423 -->
+- **Limite de distance** (Recherche) : en dessous de sa valeur maximale, elle laisse de côté les cartes lointaines.
+- **Noms de cartes** (Recherche) : sans cette coche, `"Player Hideout"` ne trouve rien. Sans **Rechercher aussi dans les propriétés de carte** ou **Récompenses des Repaires de joueur**, la récompense ne trouve rien.
+- Une recherche sauvegardée activée : tant qu'une recherche est active, seules les cartes trouvées par l'une des recherches ont une étiquette.
+- **Vue du brouillard de guerre** (Affichage) : tant qu'elle est activée, une carte de la partie ouverte n'a une étiquette que si une recherche la trouve.
+- **Tracer une ligne vers chaque résultat** (Recherche) : sans cela, rien n'indique un repaire trouvé hors de l'écran ; vous ne le voyez qu'en faisant défiler jusqu'à lui.
+- **Récompense du Repaire de joueur** masquée sur **Icônes et biomes** : seule l'inscription de la récompense disparaît, l'étiquette reste.
 
 Pour donner aux cartes d'un même genre leur propre couleur, mettez-les dans un [groupe de cartes](#atlas-display).
 
@@ -1010,6 +1027,8 @@ Pour donner aux cartes d'un même genre leur propre couleur, mettez-les dans un 
 ### Atlas : affichage, icônes, surbrillances et groupes de cartes
 
 Sur **Affichage**, l'**Aperçu** montre vos étiquettes de carte telles qu'elles apparaissent en jeu. Réglez la **Taille générale**, les couleurs des étiquettes, **Masquer les cartes terminées** et **Masquer les cartes encore inaccessibles**. **Vue du brouillard de guerre** montre les cartes encore dans le brouillard à l'écran, avec leurs connexions. **Lignes de disponibilité** colorent chaque connexion selon que la carte est accessible maintenant ou non. Le jeu marque un avant-poste comme terminé une fois que vous avez recruté ses troupes : **Masquer les cartes terminées** le masque donc aussi.
+
+Une carte terminée où vous pouvez encore entrer, y compris une citadelle échouée, reste visible tant qu'une recherche la trouve, même si **Masquer les cartes terminées** est activé. Une carte terminée où vous ne pouvez plus entrer reste masquée. <!-- since 423 -->
 
 ![Onglet Affichage de la superposition de l'Atlas avec l'Aperçu des étiquettes de carte](https://i.imgur.com/0ZhoXMe.png)
 
