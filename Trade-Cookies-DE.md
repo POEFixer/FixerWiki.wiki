@@ -1,78 +1,78 @@
 # Handels-Cookies
 
-[Alle Sprachen](Home) · [Benutzerhandbuch](wiki_de) · [Handel einrichten](wiki_de#trade)
+Diese Seite gilt für POE2Fixer, das Programm für Path of Exile 2, und für TradeNode. Für Path of Exile 1 lies [Handels-Cookies für POE1Fixer](POE1-Trade-Cookies-DE).
 
-Mit Cookies kann POEFixer deine Anmeldung auf der Handelsseite verwenden. Kopiere sie von demselben Spielkonto, mit dem du handeln möchtest. Halte ihre Werte geheim.
+[Alle Sprachen](Home) · [Benutzerhandbuch](wiki_de) · [Handel einrichten](wiki_de#trade) · [TradeNode](TradeNode-DE)
 
-[Einrichtung wählen](#setup) · [Cookies kopieren](#copy) · [POESESSID einer Gruppe](#group-poesessid) · [Koreanischer Realm](#korean-realm) · [Hilfe](#help)
+Mit Cookies nutzt POEFixer deine Anmeldung auf der Handelsseite. Kopiere sie von demselben Spielkonto, mit dem du handeln wirst. Halte ihre Werte geheim.
+
+[Setup wählen](#setup) · [Cookies kopieren](#copy) · [Gruppen-POESESSID](#group-poesessid) · [Koreanischer Realm](#korean-realm) · [Hilfe](#help)
 
 <a id="browser-selection"></a>
 <a id="setup"></a>
+## Wähle dein Setup
 
-## Einrichtung wählen
-
-| Deine Einrichtung | Was du eingibst |
+| Dein Setup | Was du einträgst |
 |---|---|
-| **Browser-Erweiterung** | Kein Kopieren nötig. Melde dich im Browser auf der Handelsseite an. Siehe [Trade Bridge](Trade-Bridge-DE). |
-| **Integriert (tls-client)** | **POESESSID** unter **Handel → Einstellungen → Trade-Cookies**. **Zusätzliche Cookies** ist optional. |
-| **Remote-TLS-Agent** | **POESESSID** auf derselben Seite. Der Agent verwendet nur POESESSID. |
-| **TradeNode** | **POESESSID** für dieses Konto im Bereich **Trade** des Webpanels. Siehe [TradeNode einrichten](wiki_de#tradenode). |
+| **Browser-Erweiterung** | Nichts zu kopieren. Melde dich im Browser auf der Handelsseite an. Siehe [Trade Bridge](Trade-Bridge-DE). |
+| **Integriert (tls-client)** | **POESESSID** unter **Handel → Einstellungen → Trade-Cookies**. **Zusätzliche Cookies** ist freiwillig. |
+| **Remote-TLS-Agent** | **POESESSID** auf derselben Seite. Der Agent verwendet nur die POESESSID. |
+| TradeNode | **POESESSID** für dieses Konto im Web-Panel. Siehe [POESESSID in TradeNode](TradeNode-DE#tradenode-poesessid). |
 
-Suchgruppen können in den Einrichtungen **Integriert (tls-client)** und **Remote-TLS-Agent** sowie bei TradeNode auch eine eigene POESESSID haben. Siehe [POESESSID einer Gruppe](#group-poesessid).
+Auch Suchgruppen können eine eigene POESESSID haben, in den Setups **Integriert (tls-client)** und **Remote-TLS-Agent** sowie in TradeNode. Siehe [Gruppen-POESESSID](#group-poesessid).
 
 <a id="how-to-get-them"></a>
 <a id="copy"></a>
+## Cookies kopieren und eintragen
 
-## Cookies kopieren und eingeben
+1. Stoppe den laufenden Handel, bevor du die Cookies im Programm änderst.
+2. Bei der integrierten Datenquelle wähle unter **Browser** **Google Chrome** oder **Firefox**. Kopiere die Cookies aus demselben Browser auf diesem PC.
+3. Öffne im Browser die offizielle [PoE-2-Handelsseite](https://pathofexile2.com/trade), melde dich an und schließe eine eventuelle Browserprüfung ab.
+4. Drücke F12. In Chrome öffnest du Application → Cookies (deutsch: Anwendung → Cookies). In Firefox öffnest du Storage → Cookies (deutsch: Web-Speicher → Cookies). Wähle `pathofexile2.com`, keine andere Path-of-Exile-Seite.
+5. Suche **POESESSID**, markiere ihren **Wert** (Value) und kopiere ihn. Füge den Wert in POEFixer in das Feld **POESESSID** ein. Kopiere nur den Wert, ohne den Namen des Cookies.
+6. Brauchst du weitere Cookies, setze den Haken bei **Zusätzliche Cookies** und trage sie in das erscheinende Feld ein, zum Beispiel `name=value; name2=value2`. Hier kannst du bei Bedarf auch `cf_clearance` angeben.
+7. Klicke außerhalb des Feldes. Änderungen werden automatisch gespeichert. Mit dem Augen-Knopf prüfst du, was du eingetragen hast.
 
-1. Stoppe den aktiven Handel, bevor du Cookies in der Desktopanwendung änderst.
-2. Wähle für die eingebaute Datenquelle **Google Chrome** oder **Firefox** unter **Browser**. Kopiere die Cookies aus genau diesem Browser auf diesem PC.
-3. Öffne die offizielle Path-of-Exile-Handelsseite im Browser, melde dich an und schließe eventuelle Browserprüfungen ab.
-4. Drücke **F12**. Öffne in Chrome **Application → Cookies**, in Firefox **Storage → Cookies**. Wähle die Domain der Handelsseite.
-5. Suche **POESESSID**, markiere ihren **Value** und kopiere ihn. Füge den Wert in das Feld **POESESSID** von POEFixer ein. Kopiere nur den Wert, ohne Cookie-Namen.
-6. Aktiviere bei Bedarf **Zusätzliche Cookies** und gib die Cookies im angezeigten Feld ein, zum Beispiel `name=value; name2=value2`. Bei Bedarf kannst du hier auch `cf_clearance` eintragen.
-7. Klicke außerhalb des Felds. Änderungen werden automatisch gespeichert. Mit dem Augensymbol prüfst du die Eingabe.
+Das Cookie-Formular hat keinen Knopf zum Speichern oder zum Prüfen der Cookies. Steht dort **Noch nicht gespeichert: Ein Handelsvorgang läuft. Die Änderung wird angewendet, sobald er beendet ist.**, warte, bis der Handelsvorgang endet, oder stoppe den Handel.
 
-Das Cookie-Formular in der Desktopanwendung hat keine Schaltfläche **Save** oder **Check cookies**. Meldet es, dass eine Änderung wegen laufenden Handels nicht gespeichert wurde, stoppe den Handel und warte auf die Speicherbestätigung.
-
-Lass **Zusätzliche Cookies** normalerweise ausgeschaltet: POESESSID ist erforderlich, weitere Cookies sind optional. Beim Ausschalten bleibt der Text gespeichert, wird aber nicht verwendet. Enthalten eingefügte Cookies eine andere POESESSID, hat das Hauptfeld **POESESSID** Vorrang. Zusätzliche Cookies gelten für die gemeinsame Sitzung der Anwendung; Gruppen mit eigener POESESSID behalten ihre eigenen Sitzungen. Im Modus **Remote-TLS-Agent** gelten zusätzliche Cookies nur für Anfragen der Anwendung selbst; der Agent verwendet nur POESESSID.
+Lass **Zusätzliche Cookies** im normalen Betrieb abgewählt: Die POESESSID ist erforderlich, weitere Cookies sind freiwillig. Beim Abwählen bleibt der gespeicherte Text erhalten, wird aber nicht mehr verwendet. Enthalten die eingefügten Cookies eine andere POESESSID, hat das Hauptfeld **POESESSID** Vorrang. Zusätzliche Cookies gelten für die gemeinsame Sitzung des Programms; Gruppen mit eigener POESESSID behalten ihre eigenen Sitzungen. Im Modus **Remote-TLS-Agent** gelten zusätzliche Cookies nur für Anfragen, die das Programm selbst schickt; der Agent verwendet nur die POESESSID.
 
 <a id="group-poesessid"></a>
+## Gruppen-POESESSID
 
-## POESESSID einer Gruppe
+Eine Suchgruppe kann ihre eigene POESESSID verwenden, zum Beispiel ein Handelskonto je Gruppe. Das geht mit **Integriert (tls-client)** und **Remote-TLS-Agent** sowie in TradeNode. Die **Browser-Erweiterung** nutzt sie nicht: Sie verwendet immer die Sitzung des Browsers, in dem sie läuft.
 
-Eine Suchgruppe kann ihre eigene POESESSID verwenden, zum Beispiel ein eigenes Handelskonto pro Gruppe. Das funktioniert mit **Integriert (tls-client)** und **Remote-TLS-Agent** sowie bei TradeNode. Die **Browser-Erweiterung** verwendet sie nicht: Sie arbeitet immer mit der Sitzung des Browsers, in dem sie läuft.
-
-1. Kopiere die POESESSID des Kontos, das diese Gruppe verwenden soll, wie unter [Cookies kopieren und eingeben](#copy) beschrieben.
-2. Klicke in **Handel → Links** auf die Schieberegler-Schaltfläche der Gruppe (**Gruppeneinstellungen**) und füge den Wert in **POESESSID** ein. Klicke außerhalb des Felds; der Wert wird von selbst gespeichert. Das Augensymbol zeigt den Wert, der Radiergummi (**Leeren**) löscht ihn.
+1. Kopiere die POESESSID des Kontos, das du für diese Gruppe willst, wie unter [Cookies kopieren und eintragen](#copy).
+2. Klicke unter **Handel → Links** auf den Regler-Knopf der Gruppe (**Gruppeneinstellungen**) und füge den Wert bei **POESESSID** ein. Klicke außerhalb des Feldes; es speichert von selbst. Der Augen-Knopf zeigt den Wert; der Radiergummi (**Löschen**) leert ihn.
 3. In der Kopfzeile der Gruppe erscheint ein Schlüssel.
 
-- Live-Suchen und Angebotsabrufe der Gruppe verwenden ihre eigene POESESSID. Käufe verwenden immer die gemeinsame POESESSID aus **Trade-Cookies**, die deshalb weiterhin nötig ist.
+- Die Live-Suchen und Angebotsabrufe der Gruppe verwenden ihre eigene POESESSID. Käufe verwenden immer die gemeinsame POESESSID aus **Trade-Cookies**; sie bleibt erforderlich.
 - Gruppen ohne eigene POESESSID verwenden die gemeinsame. Höchstens 10 Gruppen können eine eigene haben.
-- Wenn du sie änderst, verbinden sich die laufenden Suchen der Gruppe von selbst mit dem neuen Wert neu, sobald ein laufender Kauf abgeschlossen ist. Eine laufende Suche, die du in eine Gruppe mit einer anderen POESESSID verschiebst, verbindet sich ebenso neu.
-- Lehnt die Handelsseite die eigene POESESSID einer Gruppe ab, stoppen nur die Suchen, die sie verwenden (in jeder Gruppe mit dieser POESESSID), der Schlüssel ihrer Gruppe wird rot und POEFixer zeigt eine Meldung. Eine Gruppe, deren POESESSID mit der gemeinsamen übereinstimmt, zählt als die gemeinsame. Ist **Handel gestoppt** unter **Konfiguration → Benachrichtigungen** eingeschaltet, geht die Meldung auch an Discord oder Telegram. Kopiere eine frische POESESSID, füge sie in den **Gruppeneinstellungen** ein und starte die Gruppe dann erneut.
-- Im koreanischen Realm verwenden alle Suchen die gemeinsamen Cookies und das Gruppenfeld ist deaktiviert, solange **Zusätzliche Cookies** aktiviert und ausgefüllt ist.
-- Bei TradeNode hat das Zahnrad einer Gruppe (**Group settings**) dasselbe Feld, **POESESSID for this group**. Ein grauer Schlüssel in der Kopfzeile der Gruppe bedeutet, dass die Gruppe eine eigene POESESSID hat; ein roter, dass die Handelsseite sie abgelehnt hat und die Suchen dieser Gruppe gestoppt wurden. Der Bereich **Notifications** des Panels kann dich darüber per Discord, Telegram oder Pop-up informieren (**Group POESESSID refused**).
+- Wenn du sie änderst, verbinden sich die laufenden Suchen der Gruppe von selbst mit dem neuen Wert neu, nachdem ein laufender Kauf beendet ist. Verschiebst du eine laufende Suche in eine Gruppe mit anderer POESESSID, verbindet sie sich ebenso neu.
+- Lehnt die Handelsseite die eigene POESESSID einer Gruppe ab, stoppen nur die Suchen, die sie verwenden (jede Gruppe mit dieser POESESSID), der Schlüssel ihrer Gruppe wird rot, und POEFixer zeigt eine Meldung. Eine Gruppe, deren POESESSID mit der gemeinsamen übereinstimmt, zählt als gemeinsame. Ist **Handel gestoppt** unter **Konfiguration → Benachrichtigungen** eingeschaltet, erreicht die Meldung auch Discord oder Telegram. Kopiere eine frische POESESSID, füge sie in den **Gruppeneinstellungen** ein und starte die Gruppe erneut.
+- Für den koreanischen Realm verwendet, solange **Zusätzliche Cookies** angehakt und ausgefüllt ist, jede Suche die gemeinsamen Cookies, und das Gruppenfeld ist deaktiviert.
+- In TradeNode hat das Zahnrad an einer Gruppe (**Group settings**) dasselbe Feld, **POESESSID for this group**. Ein grauer Schlüssel in der Kopfzeile der Gruppe bedeutet, dass die Gruppe eine eigene POESESSID hat; ein roter Schlüssel bedeutet, dass die Handelsseite sie abgelehnt hat und die Suchen dieser Gruppe gestoppt wurden. Der Bereich **Notifications** des Panels kann dich darüber per Discord, Telegram oder Pop-up informieren (**A POESESSID was refused**).
 
 <a id="korean-realm"></a>
-
 ## Koreanischer Realm
 
-Aktiviere bei der eingebauten Datenquelle **Zusätzliche Cookies**, wenn die koreanische Handelsseite POESESSID allein ablehnt. Öffne in den Browser-Entwicklertools **Network**, wähle eine Anfrage an die koreanische Handelsseite und kopiere den vollständigen Wert von **Request Headers → Cookie** in das angezeigte Feld. Wenn du auch das Hauptfeld **POESESSID** ausfüllst, hat dessen Wert Vorrang.
+Bei der integrierten Datenquelle setze den Haken bei **Zusätzliche Cookies**, wenn die koreanische Handelsseite die POESESSID allein ablehnt. Öffne in den Entwicklerwerkzeugen deines Browsers Network (Netzwerk), wähle eine Anfrage an die koreanische Handelsseite und kopiere den vollständigen Wert von Request Headers → Cookie in das erscheinende Feld. Füllst du auch das Hauptfeld **POESESSID** aus, hat dessen Wert Vorrang.
 
 <a id="checking-the-cookies"></a>
 <a id="when-to-refresh"></a>
 <a id="security"></a>
 <a id="help"></a>
-
 ## Hilfe
 
-| Problem | Lösung |
+| Problem | Was zu tun ist |
 |---|---|
-| Der Bereich Trade Cookies fehlt | Prüfe die Datenquelle. Der Modus Browser extension blendet ihn aus, weil du dich über den Browser anmeldest. |
-| Die Handelsseite lehnt die Sitzung ab oder zeigt **401** | Melde dich erneut mit dem richtigen Konto an und kopiere eine neue POESESSID. |
-| Der Schlüssel einer Gruppe ist rot | Die Handelsseite hat die POESESSID dieser Gruppe abgelehnt. Kopiere eine frische für das Konto, das diese Gruppe verwendet, füge sie in den **Gruppeneinstellungen** ein und starte die Gruppe. Siehe [POESESSID einer Gruppe](#group-poesessid). |
-| Eingebauter Handel zeigt **403** oder eine Browserprüfung | Öffne die Seite im gewählten Browser, schließe die Prüfung ab und aktualisiere die Cookies. |
+| Der Bereich Trade-Cookies fehlt | Prüfe die Datenquelle. Im Modus Browser-Erweiterung ist er ausgeblendet, weil du dich über den Browser anmeldest. |
+| Die Handelsseite lehnt die Sitzung ab oder zeigt 401 | Melde dich noch einmal mit dem richtigen Konto an und kopiere eine frische POESESSID. Nimm sie von `pathofexile2.com`, nicht von einer anderen Path-of-Exile-Seite. Melde dich danach im Browser nicht ab: Das beendet die Sitzung, die du kopiert hast. |
+| Ich muss immer wieder eine neue POESESSID eintragen | Die Handelsseite beendet Sitzungen selbst, oft nach Spielupdates. Eine feste Zeit gibt es nicht. Auch das Abmelden im Browser beendet sie, und ebenso, wenn du sie von www.pathofexile.com statt von `pathofexile2.com` kopierst. Mit der **Browser-Erweiterung** gibt es nichts zu kopieren. |
+| "POESESSID refused", obwohl die Suche **Überwachung** anzeigt | Der Handel von Path of Exile 2 ist auf `pathofexile2.com` umgezogen: Ein Wert von www.pathofexile.com wird abgelehnt. Kopiere einen frischen von `pathofexile2.com` in das Hauptfeld (**Trade-Cookies** im Programm, das Konto in TradeNode) und in jede Gruppe, die eine eigene hat. Im Programm verwenden Käufe immer das Hauptfeld. |
+| Suchen bleiben bei **Verbinde...** | Kopiere eine frische POESESSID. Hilft das nicht, siehe [Eine Suche bleibt bei Verbinde...](wiki_de#search-does-not-connect). |
+| Der Schlüssel einer Gruppe ist rot | Die Handelsseite hat die POESESSID dieser Gruppe abgelehnt. Kopiere eine frische für das Konto, das diese Gruppe verwendet, füge sie in den **Gruppeneinstellungen** ein und starte dann die Gruppe. Siehe [Gruppen-POESESSID](#group-poesessid). |
+| Der integrierte Handel zeigt 403 oder eine Browserprüfung | Öffne die Seite im gewählten Browser, schließe die Prüfung ab und erneuere die Cookies. |
 | Cookies sind eingetragen, aber der Handel startet nicht | Prüfe die [Handelseinrichtung](wiki_de#trade) und den Kontostatus. Cookies melden deinen Charakter nicht im Spiel an. |
 
 [Zurück zum Benutzerhandbuch](wiki_de) · [Trade Bridge](Trade-Bridge-DE) · [Weitere Hilfe](wiki_de#help)
