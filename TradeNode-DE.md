@@ -407,8 +407,8 @@ Weniger und enger gefasste Suchen lassen das Konto also für die Gegenstände fr
 - 20 Suchen laufen gleichzeitig auf jeder IP-Adresse und 20 mit jeder POESESSID. Dein Abonnement bringt eine IP-Adresse mit.
 - Um mehr laufen zu lassen, braucht eine Gruppe sowohl eine [zusätzliche IP](#tradenode-ips) als auch eine eigene POESESSID. Eines ohne das andere hilft nicht.
 - Ein Konto behält bis zu 100 Gruppen. Bis zu 10 davon können eine eigene POESESSID haben.
-- Das Panel zeigt unter der Liste als "… of … searches", wie viele Suchen das Konto behalten kann. Gestoppte Suchen zählen mit. Es ist die Zahl, die du behalten kannst, nicht die Zahl, die gleichzeitig läuft. Du musst sie nicht ausschöpfen: Ein paar gute Suchen reichen.
-- Mehr als 10 zusätzliche IPs lassen ein Konto nicht mehr Suchen ausführen, weil nur 10 Gruppen eine eigene POESESSID haben können. Mit 11 IPs arbeiten also zehn für dieses Konto, und die elfte bringt ihm nichts. Sie kann dem Konto des anderen Spiels dienen.
+- Das Panel zeigt unter der Liste als "… of … searches", wie viele Suchen das Konto behalten kann. Gestoppte Suchen zählen mit. Es ist die Zahl, die du behalten kannst, nicht die Zahl, die gleichzeitig läuft. Du musst sie nicht ausschöpfen: Ein paar gute Suchen reichen. Ein Konto kann bis zu 220 Suchen behalten. Hat es schon mehr, bleiben alle erhalten, aber eine neue kannst du erst hinzufügen, wenn weniger als 220 übrig sind.
+- Ein Kunde kann bis zu 10 zusätzliche IPs haben. Mehr würden einem Konto nicht helfen: Nur 10 Gruppen können eine eigene POESESSID haben.
 
 Die Handelsseite selbst erlaubt etwa 20 Live-Suchen pro POESESSID. Eine in deinem Browser mit derselben POESESSID geöffnete Live-Suche belegt einen dieser Plätze: Schließe sie.
 
@@ -1295,7 +1295,7 @@ Zum Einlösen: Füge den Schlüssel in **Voucher key** ein, klicke auf **Redeem 
 
 Zum Kaufen: Wähle unter **Buy voucher keys**, wie viele, 1 bis 20 in einer Bestellung. Klicke nach der Zahlung in **Orders** auf **Reveal voucher keys**. Sie werden einmal angezeigt und auch per E-Mail geschickt. Bewahre sie auf.
 
-- Ein abgelehnter Schlüssel ist nicht verbraucht. Die Meldung sagt, warum: Zum Beispiel kann gerade kein Platz für ein neues Abonnement frei sein. Versuche es später oder frage den Support.
+- Ein abgelehnter Schlüssel ist nicht verbraucht. Die Meldung sagt, warum: Zum Beispiel kann gerade kein Platz für ein neues Abonnement frei sein. Versuche es später oder frage den Support. Ein Schlüssel, der zum höheren Preis gekauft wurde, als alle Plätze belegt waren, braucht keinen freien Platz, nur eine freie IP-Adresse. Ist keine frei, gibt das Panel dieselbe Antwort: "All places on the server are taken right now". Kaufe dann keinen weiteren Schlüssel, sondern schreibe dem Support.
 - **Pending subscription credits**: Klicke auf **Apply (+30 days)** und wähle das Spiel.
 
 <a name="tradenode-fixer-keys"></a>

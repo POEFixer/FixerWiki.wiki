@@ -407,8 +407,8 @@ Des recherches moins nombreuses et plus précises laissent donc le compte libre 
 - 20 recherches tournent à la fois sur chaque adresse IP, et 20 avec chaque POESESSID. Votre abonnement apporte une adresse IP.
 - Pour en faire tourner plus, un groupe a besoin à la fois d'une [IP supplémentaire](#tradenode-ips) et de son propre POESESSID. L'un sans l'autre ne sert à rien.
 - Un compte conserve jusqu'à 100 groupes. Jusqu'à 10 d'entre eux peuvent avoir leur propre POESESSID.
-- Le panneau montre combien de recherches le compte peut conserver, sous la forme « … of … searches », sous la liste. Les recherches arrêtées comptent aussi. C'est le nombre que vous pouvez conserver, pas celui qui tourne à la fois. Vous n'avez pas à le remplir : quelques bonnes recherches suffisent.
-- Plus de 10 IP supplémentaires ne permettent pas à un compte de faire tourner plus de recherches, car seuls 10 groupes peuvent avoir leur propre POESESSID. Avec 11 IP, dix travaillent donc pour ce compte et la onzième ne lui apporte rien. Elle peut servir le compte de l'autre jeu.
+- Le panneau montre combien de recherches le compte peut conserver, sous la forme « … of … searches », sous la liste. Les recherches arrêtées comptent aussi. C'est le nombre que vous pouvez conserver, pas celui qui tourne à la fois. Vous n'avez pas à le remplir : quelques bonnes recherches suffisent. Un compte peut conserver jusqu'à 220 recherches. S'il en a déjà plus, il les garde toutes, mais vous ne pouvez en ajouter une nouvelle que lorsqu'il en reste moins de 220.
+- Un client peut avoir jusqu'à 10 IP supplémentaires. Davantage n'aiderait pas un compte : seuls 10 groupes peuvent avoir leur propre POESESSID.
 
 Le site de trade lui-même autorise environ 20 recherches en direct par POESESSID. Une recherche en direct ouverte dans votre navigateur avec le même POESESSID prend l'une de ces places : fermez-la.
 
@@ -1295,7 +1295,7 @@ Pour l'utiliser : collez la clé dans **Voucher key**, appuyez sur **Redeem vouc
 
 Pour en acheter : sous **Buy voucher keys**, choisissez combien, de 1 à 20 en une commande. Après le paiement, appuyez sur **Reveal voucher keys** dans **Orders**. Elles sont montrées une seule fois et aussi envoyées par e-mail. Gardez-les.
 
-- Une clé refusée n'est pas consommée. Le message dit pourquoi : par exemple, il peut ne pas y avoir de place pour un nouvel abonnement en ce moment. Essayez plus tard ou demandez au support.
+- Une clé refusée n'est pas consommée. Le message dit pourquoi : par exemple, il peut ne pas y avoir de place pour un nouvel abonnement en ce moment. Essayez plus tard ou demandez au support. Une clé achetée au prix plus élevé, quand toutes les places étaient prises, n'a pas besoin d'une place libre, seulement d'une adresse IP libre. S'il n'y en a pas, le panneau donne la même réponse : « All places on the server are taken right now ». N'achetez alors pas d'autre clé, écrivez au support.
 - **Pending subscription credits** (crédits d'abonnement en attente) : appuyez sur **Apply (+30 days)** et choisissez le jeu.
 
 <a name="tradenode-fixer-keys"></a>

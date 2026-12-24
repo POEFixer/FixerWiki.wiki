@@ -407,8 +407,8 @@ Así que menos búsquedas y más concretas dejan la cuenta libre para los objeto
 - En cada dirección IP funcionan 20 búsquedas a la vez, y 20 con cada POESESSID. Tu suscripción incluye una dirección IP.
 - Para ejecutar más, un grupo necesita a la vez una [IP adicional](#tradenode-ips) y su propio POESESSID. Una cosa sin la otra no sirve.
 - Una cuenta guarda hasta 100 grupos. Hasta 10 de ellos pueden tener su propio POESESSID.
-- El panel muestra cuántas búsquedas puede guardar la cuenta, como "… of … searches", debajo de la lista. Las detenidas también cuentan. Es el número que puedes guardar, no el que funciona a la vez. No tienes que llenarlo: unas pocas búsquedas buenas bastan.
-- Más de 10 IP adicionales no permiten que una cuenta ejecute más búsquedas, porque solo 10 grupos pueden tener su propio POESESSID. Así que con 11 IP, diez trabajan para esta cuenta y la undécima no le aporta nada. Puede servir a la cuenta del otro juego.
+- El panel muestra cuántas búsquedas puede guardar la cuenta, como "… of … searches", debajo de la lista. Las detenidas también cuentan. Es el número que puedes guardar, no el que funciona a la vez. No tienes que llenarlo: unas pocas búsquedas buenas bastan. Una cuenta puede guardar hasta 220 búsquedas. Si ya tiene más, las conserva todas, pero solo puedes añadir una nueva cuando queden menos de 220.
+- Un cliente puede tener hasta 10 IP adicionales. Más no ayudarían a una cuenta: solo 10 grupos pueden tener su propio POESESSID.
 
 La propia web de comercio permite unas 20 búsquedas en vivo por cada POESESSID. Una búsqueda en vivo abierta en tu navegador con el mismo POESESSID ocupa una de esas plazas: ciérrala.
 
@@ -1296,7 +1296,7 @@ Para canjear: pega la clave en **Voucher key**, pulsa **Redeem voucher** y despu
 
 Para comprar: en **Buy voucher keys** elige cuántas, de 1 a 20 en un pedido. Después del pago pulsa **Reveal voucher keys** en **Orders**. Se muestran una sola vez y también se envían por correo. Guárdalas.
 
-- Una clave rechazada no se gasta. El mensaje dice por qué: por ejemplo, puede que ahora no haya plaza para una suscripción nueva. Prueba más tarde o pregunta al soporte.
+- Una clave rechazada no se gasta. El mensaje dice por qué: por ejemplo, puede que ahora no haya plaza para una suscripción nueva. Prueba más tarde o pregunta al soporte. Una clave comprada al precio más alto, cuando todas las plazas estaban ocupadas, no necesita una plaza libre, solo una dirección IP libre. Si no hay ninguna, el panel da la misma respuesta: "All places on the server are taken right now". En ese caso no compres otra clave, escribe al soporte.
 - **Pending subscription credits**: pulsa **Apply (+30 days)** y elige el juego.
 
 <a name="tradenode-fixer-keys"></a>

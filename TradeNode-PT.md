@@ -407,8 +407,8 @@ Por isso, menos pesquisas, e mais específicas, deixam a conta livre para os ite
 - 20 pesquisas rodam ao mesmo tempo em cada endereço IP, e 20 com cada POESESSID. A sua assinatura traz um endereço IP.
 - Para rodar mais, um grupo precisa de um [IP adicional](#tradenode-ips) e também do próprio POESESSID. Um sem o outro não ajuda.
 - Uma conta guarda até 100 grupos. Até 10 deles podem ter o próprio POESESSID.
-- O painel mostra quantas pesquisas a conta pode guardar, como "… of … searches", abaixo da lista. Pesquisas paradas também contam. É o número que você pode guardar, não o número que roda ao mesmo tempo. Você não precisa preenchê-lo: algumas boas pesquisas bastam.
-- Mais de 10 IPs adicionais não deixam uma conta rodar mais pesquisas, porque só 10 grupos podem ter o próprio POESESSID. Então, com 11 IPs, dez funcionam para esta conta e o décimo primeiro não traz nada a ela. Ele pode atender a conta do outro jogo.
+- O painel mostra quantas pesquisas a conta pode guardar, como "… of … searches", abaixo da lista. Pesquisas paradas também contam. É o número que você pode guardar, não o número que roda ao mesmo tempo. Você não precisa preenchê-lo: algumas boas pesquisas bastam. Uma conta pode guardar até 220 pesquisas. Se já tiver mais, todas ficam, mas você só pode adicionar uma nova quando restarem menos de 220.
+- Um cliente pode ter até 10 IPs adicionais. Mais não ajudariam uma conta: só 10 grupos podem ter o próprio POESESSID.
 
 O próprio site de comércio permite cerca de 20 pesquisas ao vivo para cada POESESSID. Uma pesquisa ao vivo aberta no seu navegador com o mesmo POESESSID ocupa um desses lugares: feche-a.
 
@@ -1295,7 +1295,7 @@ Para usar: cole a chave em **Voucher key**, clique em **Redeem voucher** e depoi
 
 Para comprar: em **Buy voucher keys**, escolha quantas, de 1 a 20 em um pedido. Depois do pagamento, clique em **Reveal voucher keys** em **Orders**. Elas são mostradas uma vez e também enviadas por e-mail. Guarde-as.
 
-- Uma chave recusada não é gasta. A mensagem diz o motivo: por exemplo, pode não haver lugar para uma nova assinatura agora. Tente mais tarde ou pergunte ao suporte.
+- Uma chave recusada não é gasta. A mensagem diz o motivo: por exemplo, pode não haver lugar para uma nova assinatura agora. Tente mais tarde ou pergunte ao suporte. Uma chave comprada pelo preço mais alto, quando todos os lugares estavam ocupados, não precisa de um lugar livre, só de um endereço IP livre. Se não houver nenhum, o painel dá a mesma resposta: "All places on the server are taken right now". Nesse caso não compre outra chave, escreva ao suporte.
 - **Pending subscription credits**: clique em **Apply (+30 days)** e escolha o jogo.
 
 <a name="tradenode-fixer-keys"></a>

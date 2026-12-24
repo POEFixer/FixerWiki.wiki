@@ -425,13 +425,13 @@ So fewer, narrower searches leave the account free for the items you want most.
 <a name="tradenode-limits"></a>
 
 ### How many searches
-<!-- kb: Limits: 20 running searches per IP and per POESESSID, at most 10 groups with an own POESESSID (why an 11th IP does not help), 100 groups. -->
+<!-- kb: Limits: 20 running searches per IP and per POESESSID, 220 saved per account, 10 additional IPs, 10 groups with an own POESESSID, 100 groups. -->
 
 - 20 searches run at once on each IP address, and 20 with each POESESSID. Your subscription brings one IP address.
 - To run more, a group needs both an [additional IP](#tradenode-ips) and its own POESESSID. One without the other does not help.
 - An account keeps up to 100 groups. Up to 10 of them can have their own POESESSID.
-- The panel shows how many searches the account can keep, as "… of … searches", under the list. Stopped searches count too. It is the number you can keep, not the number that runs at once. You do not have to fill it: a few good searches are enough.
-- More than 10 additional IPs do not let one account run more searches, because only 10 groups can have their own POESESSID. So with 11 IPs, ten work for this account and the eleventh brings it nothing. It can serve the account of the other game.
+- The panel shows how many searches the account can keep, as "… of … searches", under the list. Stopped searches count too. It is the number you can keep, not the number that runs at once. You do not have to fill it: a few good searches are enough. An account can keep up to 220 searches. An account that has more keeps them all, but you can add a new one only when fewer than 220 are left.
+- One customer can have up to 10 additional IPs. More would not help one account: only 10 groups can have their own POESESSID.
 
 The trade site itself allows about 20 live searches for each POESESSID. A live search open in your browser with the same POESESSID takes one of these places: close it.
 
@@ -1359,7 +1359,7 @@ Top up under **Balance**. The panel shows the smallest and largest amount. The b
 <a name="tradenode-vouchers"></a>
 
 ### Vouchers
-<!-- kb: Buy voucher keys, redeem a voucher for POE2 or POE1, pending credits, voucher refused. -->
+<!-- kb: Buy voucher keys, redeem a voucher for POE2 or POE1, pending credits, voucher refused: all places taken, also with a key bought at the higher price. -->
 
 A voucher key gives 30 days of TradeNode for the game you choose.
 
@@ -1367,7 +1367,7 @@ To redeem: paste the key into **Voucher key**, press **Redeem voucher**, then pr
 
 To buy: under **Buy voucher keys** choose how many, 1 to 20 in one order. After payment press **Reveal voucher keys** in **Orders**. They are shown once and also sent by e-mail. Keep them.
 
-- A refused key is not used up. The message says why: for example, there may be no place for a new subscription now. Try later or ask support.
+- A refused key is not used up. The message says why: for example, there may be no place for a new subscription now. Try later or ask support. A key bought at the higher price, while all places were taken, needs no free place, only a free IP address. If none is free, the panel gives the same answer, "All places on the server are taken right now". Do not buy another key then, write to support.
 - **Pending subscription credits**: press **Apply (+30 days)** and choose the game.
 
 <a name="tradenode-fixer-keys"></a>
