@@ -1533,6 +1533,8 @@ O Farm Counter mostra o loot do mapa e da sessão, o valor estimado, abates, our
 
 Penalidades de morte reduzem a XP líquida. Os cronômetros pausam com o menu de pausa do jogo solo, e o tempo de farm ativo pausa depois de uma estadia no esconderijo. Voltar ao mesmo mapa continua a corrida dele.
 
+Itens que você move entre a mochila e um baú, o seu ou o da guilda, não contam como loot em nenhum sentido, mesmo quando o baú fica dentro da área, como em The Burning Monolith (O Monólito Ardente) ou no Simulacrum. As Vaal Ruins (Ruínas Vaal), em frente ao Templo de Atziri, e o Monastery of the Keepers (Monastério dos Protetores) não contam como mapas. É preciso a versão 1.1.3 do plugin ou mais recente.
+
 Contadores de Hiveblood e de sinalizadores de Atziri também estão disponíveis nas configurações da sobreposição.
 
 <a name="ninja-pricer"></a>

@@ -1533,6 +1533,8 @@ Farm Counter muestra el botín del mapa y de la sesión, el valor estimado, las 
 
 Las penalizaciones por muerte reducen la experiencia neta. Los cronómetros se pausan con el menú de pausa del juego en solitario, y el tiempo de farmeo activo se pausa después de un rato en el escondite. Volver al mismo mapa continúa su recorrido.
 
+Los objetos que mueves entre la mochila y un alijo, el tuyo o el del gremio, no cuentan como botín en ningún sentido, aunque el alijo esté dentro de la zona, como en The Burning Monolith (El monolito ardiente) o en el Simulacro. Las Vaal Ruins (Ruinas vaal), delante del Templo de Atziri, y el Monastery of the Keepers (Monasterio de los protectores) no cuentan como mapas. Se necesita la versión 1.1.3 del plugin o una más reciente.
+
 Los contadores de Hiveblood y de balizas de Atziri también están disponibles en los ajustes del overlay.
 
 <a name="ninja-pricer"></a>

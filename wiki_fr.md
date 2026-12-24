@@ -1533,6 +1533,8 @@ Farm Counter montre le butin des cartes et des sessions, sa valeur estimée, les
 
 Les pénalités de mort réduisent l'XP nette. Les chronomètres se mettent en pause avec le menu de pause du jeu en solo, et le temps de farm actif se met en pause après un séjour dans le repaire. Revenir dans la même carte poursuit son run.
 
+Les objets que vous déplacez entre le sac et un coffre, le vôtre ou celui de la guilde, ne comptent pas comme butin, dans un sens comme dans l'autre, même quand le coffre se trouve dans la zone, comme dans The Burning Monolith (Le Monolithe ardent) ou le Simulacre. Les Vaal Ruins (Ruines vaal) devant le Temple d'Atziri et le Monastery of the Keepers (Monastère des Gardiens) ne comptent pas comme des cartes. Il faut la version 1.1.3 du plugin ou une version plus récente.
+
 Les compteurs de Hiveblood et de balises d'Atziri sont aussi disponibles dans les réglages de l'overlay.
 
 <a name="ninja-pricer"></a>

@@ -1612,6 +1612,8 @@ Farm Counter shows map and session loot, estimated value, kills, gold and XP.
 
 Death penalties reduce net XP. Timers pause with the solo game's pause menu, and active farming time pauses after a stay in the hideout. Returning to the same map continues its run.
 
+Items you move between the backpack and a stash, your own or the guild's, do not count as loot in either direction, even where the stash stands inside the area, as in The Burning Monolith or the Simulacrum. The Vaal Ruins in front of Atziri's Temple and the Monastery of the Keepers are not counted as maps. This needs plugin version 1.1.3 or newer.
+
 Hiveblood and Atziri beacon counters are also available in the overlay settings.
 
 <a name="ninja-pricer"></a>

@@ -1533,6 +1533,8 @@ Farm Counter zeigt Beute von Karte und Sitzung, geschätzten Wert, Kills, Gold u
 
 Todesstrafen verringern die Netto-XP. Die Zeitmesser pausieren mit dem Pausenmenü des Solospiels, und die aktive Farmzeit pausiert nach einem Aufenthalt im Versteck. Kehrst du zur selben Karte zurück, läuft ihr Durchlauf weiter.
 
+Gegenstände, die du zwischen Rucksack und Truhe verschiebst, der eigenen oder der Gildentruhe, zählen in keiner Richtung als Beute, auch wenn die Truhe im Gebiet selbst steht, wie in The Burning Monolith (Der Brennende Monolith) oder im Simulacrum. Die Vaal Ruins (Vaal-Ruinen) vor Atziris Tempel und das Monastery of the Keepers (Kloster der Hüter) zählen nicht als Karten. Dafür brauchst du Plugin-Version 1.1.3 oder neuer.
+
 Zähler für Hiveblood und Atziri-Leuchtfeuer gibt es auch in den Overlay-Einstellungen.
 
 <a name="ninja-pricer"></a>
