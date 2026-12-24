@@ -1038,6 +1038,19 @@ Wird eine erwartete Karte nicht gefunden:
 
 Um Karten einer Art eine eigene Farbe zu geben, lege sie in eine [Kartengruppe](#atlas-display).
 
+<a name="atlas-castles"></a>
+
+### Burgen auf dem Atlas finden
+
+Öffne **Atlas → Suche** und tippe den Namen der Burg: `Burg der Karui`, `Burg der Maraketh` oder `Burg der Ezomyten`, in einem englischen Spiel `Karui Castle`, `Maraketh Castle` oder `Ezomyte Castle`. Das Wort `burg` (`castle`) allein findet die Burgen aller Fraktionen.
+
+Die Karten der Region um eine Burg tragen ihren Namen als Biom, deshalb findet die Suche auch sie, oft Dutzende. So siehst du nur die Burgen:
+
+1. Entferne unter **Auch in Karteneigenschaften suchen** den Haken bei **Biome**. Lass **Kartennamen** angehakt.
+2. Tippe den Namen so, wie dein Spiel ihn schreibt.
+
+Nichts gefunden? Scrolle einmal schnell über den ganzen Atlas: Das Spiel lädt die Karten nur rund um die Stelle, die du ansiehst. Setze den Haken bei **Biome** wieder, wenn du Karten nach ihrem Biom suchst.
+
 <a name="atlas-display"></a>
 
 ### Atlas: Anzeige, Icons, Hervorhebungen und Kartengruppen

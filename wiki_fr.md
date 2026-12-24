@@ -1038,6 +1038,19 @@ Si une carte que vous attendez n'est pas trouvée :
 
 Pour donner aux cartes d'un même genre leur propre couleur, mettez-les dans un [groupe de cartes](#atlas-display).
 
+<a name="atlas-castles"></a>
+
+### Trouver les châteaux sur l'Atlas
+
+Ouvrez **Atlas → Recherche** et tapez le nom du château : `Château karui`, `Château maraketh` ou `Château ézomyte`, dans un jeu en anglais `Karui Castle`, `Maraketh Castle` ou `Ezomyte Castle`. Le mot `château` (`castle`) seul trouve les châteaux de toutes les factions.
+
+Les cartes de la région autour d'un château portent son nom comme biome ; la recherche les trouve donc aussi, souvent par dizaines. Pour ne voir que les châteaux :
+
+1. Sous **Rechercher aussi dans les propriétés de carte**, décochez **Biomes**. Laissez **Noms de cartes** coché.
+2. Tapez le nom tel que votre jeu l'écrit.
+
+Rien trouvé ? Faites défiler une fois rapidement tout l'Atlas : le jeu ne charge les cartes qu'autour de l'endroit que vous regardez. Recochez **Biomes** quand vous cherchez des cartes par leur biome.
+
 <a name="atlas-display"></a>
 
 ### Atlas : affichage, icônes, surbrillances et groupes de cartes

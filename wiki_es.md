@@ -1038,6 +1038,19 @@ Si no se encuentra un mapa que esperas:
 
 Para dar a los mapas de un tipo su propio color, ponlos en un [grupo de mapas](#atlas-display).
 
+<a name="atlas-castles"></a>
+
+### Encontrar castillos en el Atlas
+
+Abre **Atlas → Búsqueda** y escribe el nombre del castillo: `Castillo karui`, `Castillo maraketh` o `Castillo ezomita`; en un juego en inglés, `Karui Castle`, `Maraketh Castle` o `Ezomyte Castle`. La palabra `castillo` (`castle`) sola encuentra los castillos de todas las facciones.
+
+Los mapas de la región que rodea un castillo llevan su nombre como bioma, así que la búsqueda también los encuentra, a menudo decenas. Para ver solo los castillos:
+
+1. En **Buscar también en propiedades del mapa**, desmarca **Biomas**. Deja marcado **Nombres de mapas**.
+2. Escribe el nombre tal como lo escribe tu juego.
+
+¿No encuentra nada? Desplázate una vez rápido por todo el Atlas: el juego carga los mapas solo alrededor del lugar que miras. Vuelve a marcar **Biomas** cuando busques mapas por su bioma.
+
 <a name="atlas-display"></a>
 
 ### Atlas: visualización, iconos, resaltados y grupos de mapas

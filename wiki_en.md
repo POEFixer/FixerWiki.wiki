@@ -1090,6 +1090,20 @@ If a map you expect is not found:
 
 To give maps of one kind their own colour, put them in a [map group](#atlas-display).
 
+<a name="atlas-castles"></a>
+
+### Find castles on the Atlas
+<!-- kb: Find the castles of a faction (Karui, Maraketh, Ezomyte Castle) on the Atlas, and only the castles: untick Biomes -->
+
+Open **Atlas → Search** and type the name of the castle: `Karui Castle`, `Maraketh Castle` or `Ezomyte Castle`. The word `castle` alone finds the castles of all factions.
+
+The maps of the region around a castle have its name as their biome, so the search finds them too, often dozens. To see only the castles:
+
+1. Under **Also search map properties**, untick **Biomes**. Leave **Map names** ticked.
+2. Type the name as your game writes it, for example `Замок маракетов` in a Russian game.
+
+Nothing found? Scroll once quickly over the whole Atlas: the game loads its maps only around the place you look at. Tick **Biomes** again when you look for maps by their biome.
+
 <a name="atlas-display"></a>
 
 ### Atlas: display, icons, highlights and map groups
