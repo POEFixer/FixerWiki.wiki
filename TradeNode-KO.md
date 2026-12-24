@@ -21,6 +21,7 @@
 | 계정이 끊긴 이유 알기 | [스스로 다시 로그인](#tradenode-relogin) |
 | 계정이 스스로 번갈아 작동하게 하기 | [일정](#tradenode-schedule) |
 | 검색, 그룹, 필터 추가 | [검색과 그룹](#tradenode-searches) |
+| 라이브 검색이 놓친 매물 잡기 | [Search refresh](#tradenode-search-refresh) |
 | 구매품을 보관함에 넣기, 화폐 보충, 골드 확인 | [자동 보관과 골드](#tradenode-auto-stash) |
 | 구매품을 내 상점에 등록, 보관함 들여다보기 | [상점 등록과 Show stash](#tradenode-shop) |
 | Currency Exchange 주문 내기 | [Currency Exchange](#tradenode-exchange) |
@@ -194,6 +195,7 @@ TradeNode는 구매를 약속할 수 없습니다. 언제든 다른 구매자가
 | 스스로 다시 로그인 | **Save this password so the account can sign itself back in**에 체크하고 **Attempts after a session drop**을 0보다 크게 설정 | **Attempts after a session drop**을 0으로 설정 |
 | 일정 | **Game accounts** → **Schedule** → **Manual** 또는 **Auto**, **Save schedule** | **Off**, **Save schedule** |
 | 화폐 필터 | **Edit this search** → **Enable currency filter** | 체크 해제 |
+| 검색 하나의 Search refresh | **Edit this search** → **Also refresh this search** | 체크 해제 |
 | 그룹의 전용 POESESSID | **Group settings** → **POESESSID for this group** | **Remove this group’s POESESSID** |
 | 그룹의 전용 IP | **Group settings** → **Group IP** → **Auto** 또는 IP | **Common IP** |
 | **Force Teleport** | 계정의 거래 설정에서 체크 | 체크 해제 |
@@ -464,6 +466,59 @@ TradeNode는 구매를 약속할 수 없습니다. 언제든 다른 구매자가
 
 위험은 본인이 감수합니다. POEFixer 프로그램은 같은 기능에 대해 경고합니다. 게임 계정의 영구 밴으로 이어질 수 있습니다.
 
+<a name="tradenode-search-refresh"></a>
+
+### Search refresh
+
+라이브 검색은 거래 사이트가 매물을 알리는 순간에만 그 매물을 알 수 있습니다. Search refresh를 켜면 TradeNode가 거래 사이트에서 Search를 누른 것처럼 검색을 스스로 반복하기도 합니다. 몇 초에서 1분 간격으로 반복하며, 방금 나타난 매물을 구매합니다.
+
+- 한 번 더 보는 것이지 더 빨리 보는 것이 아닙니다. 라이브 검색은 계속 켜져 있고, 대부분의 매물은 여전히 라이브 검색이 먼저 압니다. Search refresh는 라이브 검색이 놓친 것을 잡습니다.
+- 새 매물만 구매합니다. 최근 몇 분 안에 등록된 것입니다. 새로 고침을 시작할 때 이미 등록되어 있던 것은 건너뜁니다.
+- 10분 넘게 중단되면(대기, 또는 계정이 게임 밖에 있을 때) 처음부터 다시 시작합니다. 중단된 동안 등록된 것도 건너뜁니다.
+- 검색은 실행 중인 검색 20개 중 자기 자리를 그대로 씁니다. Search refresh는 자리를 더 차지하지 않습니다.
+- 검색의 [화폐 필터](#tradenode-currency-filter)는 이런 매물에도 적용됩니다.
+
+켜는 방법:
+
+1. **Edit this search**를 여세요.
+2. **Also refresh this search**에 체크하세요. 스스로 저장됩니다.
+3. 검색과 계정이 중지되어 있으면 시작하세요. Search refresh는 캐릭터가 게임에 있는 동안 작동합니다.
+
+거래 사이트가 검색을 반복할 수 있는 빈도를 제한하므로, IP 주소마다 검색 하나만 새로 고칠 수 있습니다.
+
+- 그룹에 없는 검색과 전용 IP가 없는 그룹은 구독의 IP를 쓰므로, 새로 고치는 검색은 모두 합쳐 하나입니다.
+- 전용 [추가 IP](#tradenode-ips)가 있는 그룹은 각각 하나를 더 가질 수 있습니다.
+- 같은 IP의 다른 검색에서 스위치에 체크하면 Search refresh가 그 검색으로 옮겨 갑니다. 스위치 아래 줄에 지금 쓰고 있는 검색의 이름이 나옵니다.
+- 얼마나 자주 확인할지는 거래 사이트가 알려 주는 제한에 따라 TradeNode가 정하고, 스스로 속도를 늦춥니다. 직접 설정할 수 없습니다.
+- 같은 계정으로 브라우저에서 거래 사이트를 검색하면 같은 허용량을 씁니다. 그동안 확인이 느려집니다.
+- 좁은 검색이 가장 잘 맞습니다. 확인할 때마다 그 검색의 최신 매물 100개만 보입니다.
+
+새로 고치는 검색에는 상태 아래에 표시가 있습니다. 표시에 마우스를 올리면 더 자세히 읽을 수 있습니다. Search refresh가 기다리거나 실패하면 **Also refresh this search** 아래 줄에도 이유가 나옵니다.
+
+| 표시 | 의미 | 해야 할 일 |
+|---|---|---|
+| "every 12 s", 초록색 | Search refresh가 대략 그 간격으로 확인하고 있습니다. 표시에는 마지막 확인, 찾은 새 매물 수, 구매한 수도 나옵니다. | 할 일 없음. |
+| 같은 표시, 노란색 | 브라우저 탭 같은 다른 무언가가 거래 사이트에서 이 IP나 POESESSID의 검색을 쓰고 있습니다. 확인이 더 느립니다. | 이 계정을 쓰는 거래 사이트 탭을 닫으세요. |
+| **Refresh** | 시작하는 중이거나, 검색이 중지되었거나, 계정이 게임 밖에 있습니다. | 검색과 계정을 시작하세요. |
+| **Refresh paused** | 계정이 지금 구매할 수 없습니다. 또는 거래 사이트가 열 수 있는 매물 수를 제한하고 있어 라이브 검색이 먼저입니다. | 할 일 없음. 스스로 계속됩니다. |
+| **Refresh waits** | 거래 사이트가 속도를 늦추라고 했습니다. 확인이 언제 이어지는지 표시에 나옵니다. | 기다리세요. 중지했다가 시작해도 줄지 않습니다. |
+| **Refresh failed** | Search refresh가 작동하지 않습니다. 이유는 표시에 나옵니다. | 아래를 보세요. |
+
+**Refresh failed**일 때, 표시에 나온 내용별 해결 방법:
+
+- 거래 사이트가 이 검색을 받아들이지 않았거나 링크가 예전 형식입니다: 거래 사이트에서 링크를 열고, 거기에서 Search를 누른 뒤 새 주소를 **Live search address**에 붙여 넣으세요.
+- 거래 사이트가 검색 요청을 거부했습니다: 스스로 다시 시도합니다. 계속되면 새 [POESESSID](#tradenode-poesessid)를 붙여 넣으세요.
+- 거래 사이트가 검색 요청에 응답하지 않습니다: 스스로 다시 시도합니다.
+- 검색이 연결되어 있지 않습니다: [검색 상태](#tradenode-search-states)에서 그 검색의 상태를 확인하세요.
+
+같은 문제는 계정 카드의 **Recent activity** → **Trade**에도 기록되며, Search refresh가 사러 가는 새 매물도 하나하나 기록됩니다.
+
+켤 수 없을 때는 스위치가 회색입니다. 이유는 그 아래 줄에 나옵니다.
+
+- "Your trade node needs an update for search refresh": 내 계정의 서버를 업데이트하는 중입니다. 나중에 다시 시도하세요.
+- "Search refresh is switched off for now": 당분간 모두에게 꺼 두었습니다. 선택한 내용은 유지되며 나중에 다시 작동합니다.
+- "Search refresh is not available for Path of Exile 1 yet": 지금은 POE2에서만 작동합니다.
+
 <a name="tradenode-import"></a>
 
 ### 검색 내보내기와 가져오기
@@ -512,7 +567,7 @@ TradeNode는 구매를 약속할 수 없습니다. 언제든 다른 구매자가
 
 계정 위쪽의 단어가 전체를 요약합니다. **Buying**은 거래가 켜져 있다는 뜻이며, 지금 구매가 진행 중이라는 뜻은 아닙니다. **Held**와 빨간 **Stopped**에는 이유를 알려 주는 배너가 있습니다.
 
-검색에 **Monitoring**이 표시되는데 아이템이 거의 오지 않으면: 거래 사이트에서 그중 하나를 일반 검색으로 열어 보세요. 새 아이템이 계속 나타난다면, 거래 사이트가 라이브 검색에 일부만 전달하는 것입니다. 가끔 모두에게 일어나는 일입니다. 검색을 켜 두면 스스로 끝납니다.
+검색에 **Monitoring**이 표시되는데 아이템이 거의 오지 않으면: 거래 사이트에서 그중 하나를 일반 검색으로 열어 보세요. 새 아이템이 계속 나타난다면, 거래 사이트가 라이브 검색에 일부만 전달하는 것입니다. 가끔 모두에게 일어나는 일입니다. 검색을 켜 두면 스스로 끝납니다. 이럴 때 [Search refresh](#tradenode-search-refresh)는 IP마다 검색 하나를 한 번 더 살펴봅니다.
 
 거래 사이트는 때때로, 흔히 하루 한 번 03:00 UTC 무렵에 라이브 검색을 다시 시작합니다. 그때 모든 검색이 함께 연결을 잃고 많은 검색에 약 한 시간 동안 **Rate limited**가 표시됩니다. 스스로 돌아옵니다. 새 POESESSID나 중지 후 다시 시작해도 줄지 않습니다.
 
@@ -786,6 +841,8 @@ Personal helper를 교체하려면 **Billing** → **Optional services**를 열�
 ## 추가 IP
 
 추가 IP는 한 그룹의 검색 20개를 더 동시에 실행하게 해 줍니다. 그 그룹에는 전용 POESESSID도 필요하며, 없으면 IP는 아무것도 더하지 않습니다. 구매를 빠르게 해 주지 않습니다.
+
+IP마다 POE2 검색 하나가 [Search refresh](#tradenode-search-refresh)도 쓸 수 있으므로, 전용 IP가 있는 그룹은 새로 고치는 검색을 따로 하나 가질 수 있습니다.
 
 **Game accounts**의 **Additional IPs**에서 구매합니다. 패널에 "The IP address limit has been reached"가 나오면 모두 팔려 지금은 구매할 수 없습니다. 언제 다시 비는지는 아무도 알 수 없으니 나중에 확인하세요.
 
@@ -1302,6 +1359,8 @@ Discord나 Telegram에 메시지가 오지 않으면: 구독이 활성인지, �
 *거래하는 동안 플레이할 수 있나요?* 같은 게임 계정으로는 안 됩니다. 먼저 **Stop & release**를 누르거나 다른 계정으로 플레이하세요.
 
 *이미 등록된 아이템도 구매하나요?* 아니요. 검색은 시작한 뒤에 등록된 것만 구매합니다.
+
+*Search refresh를 쓰면 더 빨리 구매하나요?* 아니요. IP마다 검색 하나를 반복해 라이브 검색이 놓친 매물을 잡습니다. [Search refresh](#tradenode-search-refresh)를 보세요.
 
 *두 계정이 동시에 거래할 수 있나요?* 게임마다 하나씩, 게임마다 구독이 있으면 됩니다. 같은 게임의 두 계정은 구독이 두 개여도 번갈아 작동합니다. [일정](#tradenode-schedule)을 보세요.
 

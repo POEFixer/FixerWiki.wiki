@@ -21,6 +21,7 @@
 | 知道帳號為什麼掉線 | [自行重新登入](#tradenode-relogin) |
 | 讓帳號自動輪流執行 | [排程](#tradenode-schedule) |
 | 新增搜尋、群組、過濾條件 | [搜尋與群組](#tradenode-searches) |
+| 抓到即時搜尋漏掉的上架物品 | [Search refresh](#tradenode-search-refresh) |
 | 把買到的物品存倉、補充通貨、留意金幣 | [自動存倉與金幣](#tradenode-auto-stash) |
 | 把買到的物品上架到我的商店、查看我的倉庫 | [商店上架和 Show stash](#tradenode-shop) |
 | 下通貨交換訂單 | [通貨交換](#tradenode-exchange) |
@@ -194,6 +195,7 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 | 自行重新登入 | 勾選 **Save this password so the account can sign itself back in**；把 **Attempts after a session drop** 設為大於 0 | 把 **Attempts after a session drop** 設為 0 |
 | 排程 | **Game accounts** → **Schedule** → **Manual** 或 **Auto**，**Save schedule** | **Off**，**Save schedule** |
 | 通貨過濾 | **Edit this search** → **Enable currency filter** | 取消勾選 |
+| 單一搜尋的 Search refresh | **Edit this search** → **Also refresh this search** | 取消勾選 |
 | 群組自己的 POESESSID | **Group settings** → **POESESSID for this group** | **Remove this group’s POESESSID** |
 | 群組自己的 IP | **Group settings** → **Group IP** → **Auto** 或某個 IP | **Common IP** |
 | **Force Teleport** | 在帳號的交易設定中勾選 | 取消勾選 |
@@ -464,6 +466,59 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 
 風險由你承擔。POEFixer 程式對同一功能也有警告：它可能導致遊戲帳號被永久封鎖。
 
+<a name="tradenode-search-refresh"></a>
+
+### Search refresh
+
+即時搜尋只有在交易網站通知的那一刻，才會知道有物品上架。使用 Search refresh 時，TradeNode 還會自行重複執行該搜尋，就像你在交易網站上按下 Search 一樣，每隔幾秒到一分鐘一次，並購買剛剛出現的上架物品。
+
+- 這是再看一次，不是更快地看。即時搜尋仍然開著，大多數上架物品仍是它先知道。Search refresh 抓的是它漏掉的那些。
+- 只會購買新的上架物品：也就是最近幾分鐘內上架的。開始重新整理時已經上架的物品會被略過。
+- 中斷超過 10 分鐘後（等待，或帳號不在遊戲中），它會重新開始。中斷期間上架的物品也會被略過。
+- 該搜尋在 20 個執行中的搜尋裡保留原本的名額。Search refresh 不會多佔名額。
+- 該搜尋的[通貨過濾](#tradenode-currency-filter)也適用於這些上架物品。
+
+開啟方法：
+
+1. 開啟 **Edit this search**。
+2. 勾選 **Also refresh this search**。它會自動儲存。
+3. 如果搜尋和帳號已停止，請啟動它們。角色在遊戲中時，Search refresh 才會執行。
+
+每個 IP 位址可以重新整理一個搜尋，因為交易網站限制了搜尋可以重複執行的頻率：
+
+- 未分組的搜尋和沒有自己 IP 的群組使用你訂閱的 IP，所以它們合起來只有一個重新整理的搜尋。
+- 每個有自己[額外 IP](#tradenode-ips) 的群組可以再多一個。
+- 在同一個 IP 的另一個搜尋上勾選這個開關，Search refresh 就會移到那個搜尋。開關下方的文字會寫出目前使用它的是哪個搜尋。
+- TradeNode 會依交易網站公布的限制決定多久檢查一次，並自行放慢。你無法設定這一點。
+- 在瀏覽器中用同一個帳號在交易網站上搜尋，會用掉同一份額度。這段期間檢查會變慢。
+- 精確的搜尋效果最好：每次檢查只看得到該搜尋最新的 100 件上架物品。
+
+重新整理的搜尋在狀態下方有一個標記。把滑鼠指標停在標記上可看到更多說明。Search refresh 在等待或失敗時，**Also refresh this search** 下方的文字也會寫出原因。
+
+| 標記 | 代表什麼 | 怎麼做 |
+|---|---|---|
+| 「every 12 s」，綠色 | Search refresh 正在檢查，大約就是這個頻率。標記也會顯示上次檢查、找到多少新的上架物品，以及買到多少。 | 不用做任何事。 |
+| 同樣的標記，黃色 | 有其他東西正在交易網站上使用這個 IP 或 POESESSID 的搜尋，例如瀏覽器分頁。檢查會比較慢。 | 關閉使用這個帳號的交易網站分頁。 |
+| **Refresh** | 它正在啟動、搜尋已停止，或帳號不在遊戲中。 | 啟動搜尋和帳號。 |
+| **Refresh paused** | 帳號目前無法購買。或者交易網站限制了可以開啟多少上架物品，而即時搜尋優先。 | 不用做任何事。它會自行繼續。 |
+| **Refresh waits** | 交易網站要求放慢。標記會說明檢查何時繼續。 | 等待。停止再啟動並不會讓它縮短。 |
+| **Refresh failed** | Search refresh 無法運作。標記會說明原因。 | 見下方。 |
+
+**Refresh failed**，依標記上的說明處理：
+
+- 交易網站不接受這個搜尋，或連結是舊格式：在交易網站上開啟該連結，在那裡按 Search，再把新網址貼到 **Live search address**。
+- 交易網站拒絕了搜尋請求：它會自行再試。如果持續不好，貼上新的 [POESESSID](#tradenode-poesessid)。
+- 交易網站沒有回應搜尋請求：它會自行再試。
+- 搜尋沒有連線：在[搜尋狀態](#tradenode-search-states)中查看該搜尋的狀態。
+
+同樣的問題會寫在帳號卡片的 **Recent activity** → **Trade** 中，Search refresh 前去購買的每一件新上架物品也會寫在那裡。
+
+無法開啟時，開關會呈灰色。下方的文字會說明原因：
+
+- 「Your trade node needs an update for search refresh」：你帳號所在的伺服器正在更新。請稍後再試。
+- 「Search refresh is switched off for now」：我們暫時為所有人關閉了它。你的選擇會保留，之後會再次生效。
+- 「Search refresh is not available for Path of Exile 1 yet」：目前只適用於 POE2。
+
 <a name="tradenode-import"></a>
 
 ### 匯出和匯入搜尋
@@ -512,7 +567,7 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 
 帳號頂端的字樣是總結：**Buying** 表示交易是開啟的，不代表此刻正在進行購買。**Held** 和紅色的 **Stopped** 會有橫幅說明原因。
 
-搜尋顯示 **Monitoring**，但很少有物品進來：在交易網站上把其中一個當作一般搜尋開啟。如果那裡一直出現新物品，表示交易網站只把其中一部分傳給即時搜尋。這種情況偶爾發生，對所有人都一樣。讓搜尋繼續執行即可，它會自行結束。
+搜尋顯示 **Monitoring**，但很少有物品進來：在交易網站上把其中一個當作一般搜尋開啟。如果那裡一直出現新物品，表示交易網站只把其中一部分傳給即時搜尋。這種情況偶爾發生，對所有人都一樣。讓搜尋繼續執行即可，它會自行結束。在這種時候，[Search refresh](#tradenode-search-refresh) 會替每個 IP 上的一個搜尋再看一次。
 
 交易網站不時會重新啟動它的即時搜尋，通常是每天 03:00 UTC 左右一次。屆時所有搜尋會同時失去連線，許多會顯示 **Rate limited** 約一小時。它們會自行恢復。換新的 POESESSID 或停止再啟動，並不會讓它縮短。
 
@@ -786,6 +841,8 @@ Ange 必須在你的藏身處。
 ## 額外 IP
 
 額外 IP 讓一個群組可以再多同時執行 20 個搜尋。該群組還需要自己的 POESESSID；沒有的話，這個 IP 什麼也帶不來。它不會讓購買更快。
+
+每個 IP 上還可以有一個 POE2 搜尋使用 [Search refresh](#tradenode-search-refresh)，所以有自己 IP 的群組可以有自己的一個重新整理的搜尋。
 
 在 **Game accounts** 的 **Additional IPs** 下購買。如果面板顯示「The IP address limit has been reached」，代表全部賣完，目前無法購買。沒有人能說什麼時候會再有：請晚點再看。
 
@@ -1302,6 +1359,8 @@ IP 屬於你的網站帳號，而不是某一個遊戲帳號。如果你改用�
 *交易時我可以玩遊戲嗎？* 不能用同一個遊戲帳號。先按 **Stop & release**，或用另一個帳號玩。
 
 *它會買已經上架的物品嗎？* 不會。搜尋只買你啟動它之後才上架的物品。
+
+*Search refresh 會買得更快嗎？* 不會。它會重複執行每個 IP 上的一個搜尋，抓到即時搜尋漏掉的上架物品：參閱 [Search refresh](#tradenode-search-refresh)。
 
 *兩個帳號可以同時交易嗎？* 每款遊戲各一個，且每款遊戲各需一份訂閱。同一款遊戲的兩個帳號要輪流，即使有兩份訂閱也一樣：參閱[排程](#tradenode-schedule)。
 

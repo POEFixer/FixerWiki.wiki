@@ -21,6 +21,7 @@ Le panneau est en anglais : chaque bouton et message est donc écrit ici exactem
 | Savoir pourquoi le compte s'est déconnecté | [Reconnexion automatique](#tradenode-relogin) |
 | Laisser les comptes se relayer tout seuls | [Planning](#tradenode-schedule) |
 | Ajouter des recherches, des groupes, des filtres | [Recherches et groupes](#tradenode-searches) |
+| Attraper les annonces que la recherche en direct a manquées | [Search refresh](#tradenode-search-refresh) |
 | Ranger les achats dans le coffre, réapprovisionner la monnaie, surveiller l'or | [Rangement automatique et or](#tradenode-auto-stash) |
 | Mettre les achats en vente dans ma boutique, regarder dans mon coffre | [Mise en boutique et Show stash](#tradenode-shop) |
 | Placer des ordres au marché d'échange de monnaies | [Currency Exchange](#tradenode-exchange) |
@@ -194,6 +195,7 @@ Les réglages s'enregistrent tout seuls, sauf indication contraire dans le table
 | Reconnexion automatique | Cocher **Save this password so the account can sign itself back in** ; mettre **Attempts after a session drop** au-dessus de 0 | Mettre **Attempts after a session drop** à 0 |
 | Planning | **Game accounts** → **Schedule** → **Manual** ou **Auto**, **Save schedule** | **Off**, **Save schedule** |
 | Filtre de monnaie | **Edit this search** → **Enable currency filter** | Le décocher |
+| Search refresh d'une recherche | **Edit this search** → **Also refresh this search** | Le décocher |
 | POESESSID propre d'un groupe | **Group settings** → **POESESSID for this group** | **Remove this group’s POESESSID** |
 | IP propre d'un groupe | **Group settings** → **Group IP** → **Auto** ou une IP | **Common IP** |
 | **Force Teleport** | Le cocher dans les réglages de trade du compte | Le décocher |
@@ -464,6 +466,59 @@ De tels objets sont donc essayés dans les deux cas. Cela ne fait pas de l'objet
 
 Le risque est pour vous. Le programme POEFixer avertit à propos de la même fonction : elle peut conduire à un bannissement définitif du compte de jeu.
 
+<a name="tradenode-search-refresh"></a>
+
+### Search refresh
+
+Une recherche en direct n'apprend l'existence d'une annonce qu'au moment où le site de trade la signale. Avec Search refresh, TradeNode répète aussi la recherche tout seul, comme si vous appuyiez sur Search sur le site de trade, toutes les quelques secondes et jusqu'à une fois par minute, et achète les annonces qui viennent d'apparaître.
+
+- C'est un second regard, pas un regard plus rapide. La recherche en direct reste activée et apprend toujours la plupart des annonces en premier. Search refresh attrape celles qu'elle a manquées.
+- Seules les nouvelles annonces sont achetées : celles mises en vente dans les dernières minutes. Ce qui était déjà en vente au début de l'actualisation est ignoré.
+- Après une interruption de plus de 10 minutes (une attente, ou le compte hors du jeu), il recommence à zéro. Ce qui a été mis en vente pendant l'interruption est ignoré aussi.
+- La recherche garde sa place parmi les 20 recherches qui tournent. Search refresh ne prend pas de place en plus.
+- Le [filtre de monnaie](#tradenode-currency-filter) de la recherche s'applique aussi à ces annonces.
+
+Pour l'activer :
+
+1. Ouvrez **Edit this search**.
+2. Cochez **Also refresh this search**. Cela s'enregistre tout seul.
+3. Démarrez la recherche et le compte, s'ils sont arrêtés. Search refresh tourne tant que le personnage est dans le jeu.
+
+Une seule recherche peut être actualisée sur chaque adresse IP, car le site de trade limite la fréquence à laquelle une recherche peut être répétée :
+
+- Les recherches sans groupe et les groupes sans IP propre utilisent l'IP de votre abonnement : ils ont donc une seule recherche actualisée pour eux tous.
+- Chaque groupe avec sa propre [IP supplémentaire](#tradenode-ips) peut en avoir une de plus.
+- Cocher l'interrupteur sur une autre recherche de la même IP y déplace Search refresh. La ligne sous l'interrupteur nomme la recherche qui l'a en ce moment.
+- TradeNode choisit la fréquence des vérifications d'après les limites qu'indique le site de trade, et ralentit tout seul. Vous ne pouvez pas la régler.
+- Chercher sur le site de trade dans votre navigateur avec le même compte consomme le même quota. Les vérifications ralentissent pendant ce temps.
+- Une recherche précise fonctionne le mieux : chaque vérification ne voit que les 100 annonces les plus récentes de la recherche.
+
+Une recherche actualisée porte une étiquette sous son état. Gardez le pointeur sur l'étiquette pour en lire plus. Quand Search refresh attend ou échoue, la ligne sous **Also refresh this search** dit aussi pourquoi.
+
+| Étiquette | Ce que cela signifie | Quoi faire |
+|---|---|---|
+| "every 12 s" (toutes les 12 s), verte | Search refresh vérifie, à peu près à ce rythme. L'étiquette montre aussi la dernière vérification, combien de nouvelles annonces ont été trouvées et combien ont été achetées. | Rien. |
+| La même, jaune | Autre chose utilise les recherches de cette IP ou de ce POESESSID sur le site de trade, par exemple un onglet du navigateur. Les vérifications sont plus lentes. | Fermez les onglets du site de trade qui utilisent ce compte. |
+| **Refresh** | Il démarre, la recherche est arrêtée, ou le compte est hors du jeu. | Démarrez la recherche et le compte. |
+| **Refresh paused** | Le compte ne peut pas acheter pour le moment. Ou le site de trade limite le nombre d'annonces qu'on peut ouvrir, et la recherche en direct passe d'abord. | Rien. Il reprend tout seul. |
+| **Refresh waits** | Le site de trade a demandé de ralentir. L'étiquette dit quand les vérifications reprennent. | Attendez. Arrêter et démarrer ne raccourcit rien. |
+| **Refresh failed** | Search refresh ne fonctionne pas. L'étiquette dit pourquoi. | Voir ci-dessous. |
+
+**Refresh failed**, selon ce que dit l'étiquette :
+
+- Le site de trade n'a pas accepté cette recherche, ou le lien est dans un ancien format : ouvrez le lien sur le site de trade, appuyez là-bas sur Search et collez la nouvelle adresse dans **Live search address**.
+- Le site de trade a refusé la demande de recherche : il réessaie tout seul. Si cela dure, collez un nouveau [POESESSID](#tradenode-poesessid).
+- Le site de trade ne répond pas aux demandes de recherche : il réessaie tout seul.
+- La recherche n'est pas connectée : regardez l'état de la recherche dans [États d'une recherche](#tradenode-search-states).
+
+Les mêmes problèmes sont notés dans **Recent activity** → **Trade** sur la carte du compte, de même que chaque nouvelle annonce que Search refresh va acheter.
+
+L'interrupteur est grisé quand il ne peut pas être activé. La ligne en dessous dit pourquoi :
+
+- "Your trade node needs an update for search refresh" (votre nœud de trade a besoin d'une mise à jour) : le serveur de votre compte est en cours de mise à jour. Réessayez plus tard.
+- "Search refresh is switched off for now" (Search refresh est désactivé pour l'instant) : nous l'avons désactivé pour tout le monde pendant un moment. Votre choix est conservé et s'applique de nouveau ensuite.
+- "Search refresh is not available for Path of Exile 1 yet" (Search refresh n'est pas encore disponible pour Path of Exile 1) : il ne fonctionne que pour POE2 pour l'instant.
+
 <a name="tradenode-import"></a>
 
 ### Exporter et importer des recherches
@@ -512,7 +567,7 @@ Chaque recherche, groupe et compte compte les voyages, les achats et les échecs
 
 Le mot en haut du compte le résume : **Buying** signifie que le trade est activé, pas qu'un achat est en cours à cet instant. **Held** et un **Stopped** rouge ont un bandeau qui dit pourquoi.
 
-Les recherches affichent **Monitoring**, mais peu d'objets arrivent : ouvrez l'une d'elles sur le site de trade comme une recherche ordinaire. Si de nouveaux objets y apparaissent sans cesse, le site de trade n'en transmet qu'une partie aux recherches en direct. Cela arrive parfois, à tout le monde. Laissez les recherches tourner, cela s'arrête tout seul.
+Les recherches affichent **Monitoring**, mais peu d'objets arrivent : ouvrez l'une d'elles sur le site de trade comme une recherche ordinaire. Si de nouveaux objets y apparaissent sans cesse, le site de trade n'en transmet qu'une partie aux recherches en direct. Cela arrive parfois, à tout le monde. Laissez les recherches tourner, cela s'arrête tout seul. Dans ces moments, [Search refresh](#tradenode-search-refresh) donne un second regard à une recherche sur chaque IP.
 
 Le site de trade redémarre ses recherches en direct de temps en temps, souvent une fois par jour vers 03:00 UTC. Toutes les recherches perdent alors la connexion en même temps, et beaucoup affichent **Rate limited** pendant environ une heure. Elles reviennent toutes seules. Un nouveau POESESSID, ou un arrêt suivi d'un démarrage, ne raccourcit rien.
 
@@ -786,6 +841,8 @@ Si les achats dans la ville d'un assistant que vous avez acheté continuent d'af
 ## IP supplémentaires
 
 Une IP supplémentaire permet de faire tourner 20 recherches de plus d'un groupe à la fois. Le groupe a aussi besoin de son propre POESESSID ; sans lui, l'IP n'apporte rien. Elle ne rend pas les achats plus rapides.
+
+Une recherche POE2 sur chaque IP peut aussi utiliser [Search refresh](#tradenode-search-refresh) : un groupe avec sa propre IP peut donc avoir sa propre recherche actualisée.
 
 Vous l'achetez dans **Game accounts**, sous **Additional IPs**. Si le panneau dit "The IP address limit has been reached" (la limite d'adresses IP est atteinte), toutes sont vendues et aucune ne peut être achetée pour le moment. Personne ne peut dire quand une sera de nouveau libre : regardez plus tard.
 
@@ -1302,6 +1359,8 @@ Envoyez : quel jeu, le nom du compte dans le panneau, le texte du message ou du 
 *Puis-je jouer pendant qu'il fait du trade ?* Pas sur le même compte de jeu. Appuyez d'abord sur **Stop & release**, ou jouez sur un autre compte.
 
 *Achète-t-il des objets déjà en vente ?* Non. Une recherche n'achète que ce qui est mis en vente après que vous l'avez démarrée.
+
+*Search refresh achète-t-il plus vite ?* Non. Il répète une recherche sur chaque IP pour attraper les annonces que la recherche en direct a manquées : voir [Search refresh](#tradenode-search-refresh).
 
 *Deux comptes peuvent-ils faire du trade en même temps ?* Un de chaque jeu, avec un abonnement pour chaque jeu. Deux comptes du même jeu se relaient, même avec deux abonnements : voir [Planning](#tradenode-schedule).
 

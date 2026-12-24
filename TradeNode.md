@@ -22,6 +22,7 @@ The panel is in English, so every button and message is written here exactly as 
 | Know why the account dropped | [Signing back in by itself](#tradenode-relogin) |
 | Let accounts take turns by themselves | [Schedule](#tradenode-schedule) |
 | Add searches, groups, filters | [Searches and groups](#tradenode-searches) |
+| Catch listings the live search missed | [Search refresh](#tradenode-search-refresh) |
 | Put purchases into the stash, refill currency, watch gold | [Auto-stash and gold](#tradenode-auto-stash) |
 | List purchases in my shop, look into my stash | [Shop listing and Show stash](#tradenode-shop) |
 | Place Currency Exchange orders | [Currency Exchange](#tradenode-exchange) |
@@ -206,6 +207,7 @@ Settings save by themselves unless the table says otherwise.
 | Sign back in by itself | Tick **Save this password so the account can sign itself back in**; set **Attempts after a session drop** above 0 | Set **Attempts after a session drop** to 0 |
 | Schedule | **Game accounts** → **Schedule** → **Manual** or **Auto**, **Save schedule** | **Off**, **Save schedule** |
 | Currency filter | **Edit this search** → **Enable currency filter** | Untick it |
+| Search refresh of one search | **Edit this search** → **Also refresh this search** | Untick it |
 | Own POESESSID of a group | **Group settings** → **POESESSID for this group** | **Remove this group’s POESESSID** |
 | Own IP of a group | **Group settings** → **Group IP** → **Auto** or an IP | **Common IP** |
 | **Force Teleport** | Tick it in the account's trade settings | Untick it |
@@ -491,6 +493,60 @@ So such items are tried in both cases. It does not make the item yours: the firs
 
 The risk is yours. The POEFixer program warns about the same function: it can lead to a permanent ban of the game account.
 
+<a name="tradenode-search-refresh"></a>
+
+### Search refresh
+<!-- kb: Search refresh: one search per IP is also repeated by TradeNode to catch listings the live search missed; how to turn it on, its marks, its limits. -->
+
+A live search hears a listing only at the moment the trade site announces it. With search refresh TradeNode also repeats the search by itself, as if you pressed Search on the trade site, every few seconds to a minute, and buys the listings that have just appeared.
+
+- It is a second look, not a faster one. The live search stays on and still hears most listings first. Refresh catches the ones it missed.
+- Only new listings are bought: those listed in the last few minutes. What was already listed when refreshing started is skipped.
+- After a break of more than 10 minutes (a wait, or the account out of the game) it starts again. What was listed during the break is skipped too.
+- The search keeps its place among the 20 running searches. Refresh takes no extra place.
+- The [currency filter](#tradenode-currency-filter) of the search applies to these listings too.
+
+Turn it on:
+
+1. Open **Edit this search**.
+2. Tick **Also refresh this search**. It saves by itself.
+3. Start the search and the account, if they are stopped. Refresh runs while the character is in the game.
+
+One search on each IP address can be refreshed, because the trade site limits how often a search may be repeated:
+
+- Ungrouped searches and groups without their own IP use the IP of your subscription, so they have one refreshed search between them.
+- Each group with its own [additional IP](#tradenode-ips) can have one more.
+- Ticking the switch on another search of the same IP moves refresh to it. The line under the switch names the search that has it now.
+- TradeNode chooses how often to check from the limits the trade site states, and slows down by itself. You cannot set this.
+- Searching the trade site in your browser with the same account uses the same allowance. The checks get slower while you do.
+- A narrow search works best: each check sees only the 100 newest listings of the search.
+
+A refreshed search has a mark under its state. Hold the pointer over the mark to read more. When refresh waits or fails, the line under **Also refresh this search** says why too.
+
+| Mark | What it means | What to do |
+|---|---|---|
+| "every 12 s", green | Refresh is checking, about that often. The mark also shows the last check, how many new listings were found and how many were bought. | Nothing. |
+| The same, yellow | Something else is using the searches of this IP or POESESSID on the trade site, for example a browser tab. The checks are slower. | Close trade site tabs that use this account. |
+| **Refresh** | It is starting, the search is stopped, or the account is out of the game. | Start the search and the account. |
+| **Refresh paused** | The account cannot buy right now. Or the trade site limits how many listings can be opened, and the live search goes first. | Nothing. It continues by itself. |
+| **Refresh waits** | The trade site asked to slow down. The mark says when the checks continue. | Wait. Stopping and starting does not make it shorter. |
+| **Refresh failed** | Refresh is not working. The mark says why. | See below. |
+
+**Refresh failed**, by what the mark says:
+
+- The trade site did not accept this search, or the link is in an old format: open the link on the trade site, press Search there, and paste the new address into **Live search address**.
+- The trade site refused the search request: it retries by itself. If it lasts, paste a fresh [POESESSID](#tradenode-poesessid).
+- The trade site is not answering search requests: it retries by itself.
+- The search is not connected: look at the state of the search in [Search states](#tradenode-search-states).
+
+The same problems are written to **Recent activity** → **Trade** on the card of the account, and so is each new listing it goes to buy.
+
+The switch is grey when it cannot be turned on. The line under it says why:
+
+- "Your trade node needs an update for search refresh": the server of your account is being updated. Try again later.
+- "Search refresh is switched off for now": we have turned it off for everybody for a while. Your choice is kept and works again afterwards.
+- "Search refresh is not available for Path of Exile 1 yet": it works for POE2 only for now.
+
 <a name="tradenode-import"></a>
 
 ### Export and import searches
@@ -542,7 +598,7 @@ Each search, group and account counts trips, purchases and failures. The success
 
 The word at the top of the account sums it up: **Buying** means that trading is on, not that a purchase runs at this moment. **Held** and a red **Stopped** have a banner that says why.
 
-The searches show **Monitoring**, but few items come: open one of them on the trade site as an ordinary search. If new items appear there all the time, the trade site is passing on only a part of them to live searches. This happens at times, to everybody. Leave the searches running, it ends by itself.
+The searches show **Monitoring**, but few items come: open one of them on the trade site as an ordinary search. If new items appear there all the time, the trade site is passing on only a part of them to live searches. This happens at times, to everybody. Leave the searches running, it ends by itself. [Search refresh](#tradenode-search-refresh) gives one search on each IP a second look at such times.
 
 The trade site restarts its live searches from time to time, often once a day around 03:00 UTC. Then all searches lose the connection together, and many show **Rate limited** for about an hour. They come back by themselves. A new POESESSID, or stopping and starting, does not make it shorter.
 
@@ -833,6 +889,8 @@ If purchases in the city of a helper you bought keep showing **Node**, although 
 <!-- kb: Where to buy an additional IP, what it brings (20 more searches with an own POESESSID), sold out, use it for another account. -->
 
 An additional IP lets 20 more searches of one group run at once. The group also needs its own POESESSID; without one the IP brings nothing. It does not make purchases faster.
+
+One POE2 search on each IP can also use [search refresh](#tradenode-search-refresh), so a group with its own IP can have a refreshed search of its own.
 
 You buy it in **Game accounts**, under **Additional IPs**. If the panel says "The IP address limit has been reached", all are sold and none can be bought now. Nobody can say when one is free again: look later.
 
@@ -1377,6 +1435,8 @@ Send: which game, the name of the account in the panel, the text of the message 
 *Can I play while it trades?* Not on the same game account. Press **Stop & release** first, or play on another account.
 
 *Does it buy items that are already listed?* No. A search buys only what is listed after you started it.
+
+*Does search refresh buy faster?* No. It repeats one search on each IP to catch listings the live search missed: see [Search refresh](#tradenode-search-refresh).
 
 *Can two accounts trade at once?* One of each game, with a subscription for each game. Two accounts of the same game take turns, also with two subscriptions: see [Schedule](#tradenode-schedule).
 

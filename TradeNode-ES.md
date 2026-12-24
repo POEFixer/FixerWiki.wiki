@@ -21,6 +21,7 @@ El panel está en inglés, así que aquí cada botón y cada mensaje están escr
 | Saber por qué se cayó la cuenta | [Volver a iniciar sesión sola](#tradenode-relogin) |
 | Hacer que las cuentas se turnen solas | [Horario](#tradenode-schedule) |
 | Añadir búsquedas, grupos y filtros | [Búsquedas y grupos](#tradenode-searches) |
+| Captar publicaciones que la búsqueda en vivo no vio | [Search refresh](#tradenode-search-refresh) |
 | Guardar las compras en el alijo, reponer moneda, vigilar el oro | [Auto-stash y oro](#tradenode-auto-stash) |
 | Poner las compras en mi tienda, mirar mi alijo | [Publicar en la tienda y Show stash](#tradenode-shop) |
 | Colocar órdenes en el Currency Exchange | [Currency Exchange](#tradenode-exchange) |
@@ -194,6 +195,7 @@ Los ajustes se guardan solos salvo que la tabla diga otra cosa.
 | Volver a iniciar sesión sola | Marca **Save this password so the account can sign itself back in**; pon **Attempts after a session drop** por encima de 0 | Pon **Attempts after a session drop** en 0 |
 | Horario | **Game accounts** → **Schedule** → **Manual** o **Auto**, **Save schedule** | **Off**, **Save schedule** |
 | Filtro de moneda | **Edit this search** → **Enable currency filter** | Desmárcalo |
+| Search refresh de una búsqueda | **Edit this search** → **Also refresh this search** | Desmárcalo |
 | POESESSID propio de un grupo | **Group settings** → **POESESSID for this group** | **Remove this group’s POESESSID** |
 | IP propia de un grupo | **Group settings** → **Group IP** → **Auto** o una IP | **Common IP** |
 | **Force Teleport** | Márcalo en los ajustes de comercio de la cuenta | Desmárcalo |
@@ -464,6 +466,59 @@ Así que esos objetos se intentan en los dos casos. No hace que el objeto sea tu
 
 El riesgo es tuyo. El programa POEFixer advierte sobre la misma función: puede provocar un baneo permanente de la cuenta del juego.
 
+<a name="tradenode-search-refresh"></a>
+
+### Search refresh
+
+Una búsqueda en vivo se entera de una publicación solo en el momento en que la web de comercio la anuncia. Con Search refresh, TradeNode además repite la búsqueda por sí mismo, como si pulsaras Search en la web de comercio, cada pocos segundos o hasta una vez por minuto, y compra las publicaciones que acaban de aparecer.
+
+- Es una segunda mirada, no una más rápida. La búsqueda en vivo sigue activada y sigue enterándose primero de la mayoría de las publicaciones. Search refresh capta las que no vio.
+- Solo se compran publicaciones nuevas: las de los últimos minutos. Lo que ya estaba publicado cuando empezó a refrescar se salta.
+- Después de una pausa de más de 10 minutos (una espera, o la cuenta fuera del juego) empieza de nuevo. Lo que se publicó durante la pausa también se salta.
+- La búsqueda conserva su plaza entre las 20 búsquedas en marcha. Search refresh no ocupa ninguna plaza más.
+- El [filtro de moneda](#tradenode-currency-filter) de la búsqueda se aplica también a estas publicaciones.
+
+Para activarlo:
+
+1. Abre **Edit this search**.
+2. Marca **Also refresh this search**. Se guarda solo.
+3. Inicia la búsqueda y la cuenta, si están detenidas. Search refresh funciona mientras el personaje está en el juego.
+
+En cada dirección IP se puede refrescar una búsqueda, porque la web de comercio limita con qué frecuencia se puede repetir una búsqueda:
+
+- Las búsquedas sin grupo y los grupos sin IP propia usan la IP de tu suscripción, así que entre todos tienen una búsqueda refrescada.
+- Cada grupo con su propia [IP adicional](#tradenode-ips) puede tener una más.
+- Si marcas el interruptor en otra búsqueda de la misma IP, Search refresh pasa a ella. La línea bajo el interruptor nombra la búsqueda que lo tiene ahora.
+- TradeNode elige cada cuánto comprobar según los límites que indica la web de comercio, y va más despacio por sí mismo. No puedes ajustarlo.
+- Buscar en la web de comercio en tu navegador con la misma cuenta gasta el mismo cupo. Las comprobaciones van más lentas mientras lo haces.
+- Una búsqueda concreta funciona mejor: cada comprobación ve solo las 100 publicaciones más recientes de la búsqueda.
+
+Una búsqueda refrescada tiene una etiqueta debajo de su estado. Deja el puntero sobre la etiqueta para leer más. Cuando Search refresh espera o falla, la línea bajo **Also refresh this search** también dice por qué.
+
+| Etiqueta | Qué significa | Qué hacer |
+|---|---|---|
+| "every 12 s", verde | Search refresh está comprobando, más o menos con esa frecuencia. La etiqueta también muestra la última comprobación, cuántas publicaciones nuevas se encontraron y cuántas se compraron. | Nada. |
+| La misma, amarilla | Otra cosa está gastando las búsquedas de esta IP o de este POESESSID en la web de comercio, por ejemplo una pestaña del navegador. Las comprobaciones van más lentas. | Cierra las pestañas de la web de comercio que usan esta cuenta. |
+| **Refresh** | Está arrancando, la búsqueda está detenida o la cuenta está fuera del juego. | Inicia la búsqueda y la cuenta. |
+| **Refresh paused** | La cuenta no puede comprar ahora mismo. O la web de comercio limita cuántas publicaciones se pueden abrir, y la búsqueda en vivo va primero. | Nada. Continúa solo. |
+| **Refresh waits** | La web de comercio ha pedido ir más despacio. La etiqueta dice cuándo continúan las comprobaciones. | Espera. Detener e iniciar no lo acorta. |
+| **Refresh failed** | Search refresh no funciona. La etiqueta dice por qué. | Mira más abajo. |
+
+**Refresh failed**, según lo que diga la etiqueta:
+
+- La web de comercio no aceptó esta búsqueda, o el enlace tiene un formato antiguo: abre el enlace en la web de comercio, pulsa allí Search y pega la dirección nueva en **Live search address**.
+- La web de comercio rechazó la petición de búsqueda: vuelve a intentarlo solo. Si dura, pega un [POESESSID](#tradenode-poesessid) nuevo.
+- La web de comercio no responde a las peticiones de búsqueda: vuelve a intentarlo solo.
+- La búsqueda no está conectada: mira el estado de la búsqueda en [Estados de una búsqueda](#tradenode-search-states).
+
+Los mismos problemas se anotan en **Recent activity** → **Trade** en la tarjeta de la cuenta, igual que cada publicación nueva que Search refresh va a comprar.
+
+El interruptor está en gris cuando no se puede activar. La línea de debajo dice por qué:
+
+- "Your trade node needs an update for search refresh": el servidor de tu cuenta se está actualizando. Vuelve a intentarlo más tarde.
+- "Search refresh is switched off for now": lo hemos desactivado para todos durante un tiempo. Tu elección se conserva y después vuelve a funcionar.
+- "Search refresh is not available for Path of Exile 1 yet": por ahora solo funciona para POE2.
+
 <a name="tradenode-import"></a>
 
 ### Exportar e importar búsquedas
@@ -513,7 +568,7 @@ Cada búsqueda, cada grupo y cada cuenta llevan el recuento de viajes, compras y
 
 La palabra de la parte superior de la cuenta lo resume: **Buying** significa que el comercio está activado, no que haya una compra en este momento. **Held** y un **Stopped** rojo tienen un aviso que dice por qué.
 
-Las búsquedas muestran **Monitoring**, pero llegan pocos objetos: abre una de ellas en la web de comercio como una búsqueda normal. Si ahí aparecen objetos nuevos todo el tiempo, la web de comercio está pasando solo una parte de ellos a las búsquedas en vivo. Ocurre a veces, a todo el mundo. Deja las búsquedas en marcha, se acaba solo.
+Las búsquedas muestran **Monitoring**, pero llegan pocos objetos: abre una de ellas en la web de comercio como una búsqueda normal. Si ahí aparecen objetos nuevos todo el tiempo, la web de comercio está pasando solo una parte de ellos a las búsquedas en vivo. Ocurre a veces, a todo el mundo. Deja las búsquedas en marcha, se acaba solo. En esos momentos, [Search refresh](#tradenode-search-refresh) da una segunda mirada a una búsqueda en cada IP.
 
 La web de comercio reinicia sus búsquedas en vivo de vez en cuando, a menudo una vez al día hacia las 03:00 UTC. Entonces todas las búsquedas pierden la conexión a la vez, y muchas muestran **Rate limited** durante cerca de una hora. Vuelven solas. Un POESESSID nuevo, o detener e iniciar, no lo acorta.
 
@@ -787,6 +842,8 @@ Si las compras en la ciudad de un ayudante que compraste siguen mostrando **Node
 ## IP adicionales
 
 Una IP adicional permite que funcionen a la vez 20 búsquedas más de un grupo. El grupo necesita además su propio POESESSID; sin él la IP no aporta nada. No hace las compras más rápidas.
+
+Una búsqueda de POE2 en cada IP también puede usar [Search refresh](#tradenode-search-refresh), así que un grupo con su propia IP puede tener su propia búsqueda refrescada.
 
 Se compra en **Game accounts**, en **Additional IPs**. Si el panel dice "The IP address limit has been reached", están todas vendidas y ahora no se puede comprar ninguna. Nadie puede decir cuándo volverá a haber una libre: mira más tarde.
 
@@ -1303,6 +1360,8 @@ Envía: qué juego, el nombre de la cuenta en el panel, el texto del mensaje o d
 *¿Puedo jugar mientras comercia?* No con la misma cuenta del juego. Pulsa antes **Stop & release**, o juega con otra cuenta.
 
 *¿Compra objetos que ya están publicados?* No. Una búsqueda compra solo lo que se publica después de iniciarla.
+
+*¿Search refresh compra más rápido?* No. Repite una búsqueda en cada IP para captar publicaciones que la búsqueda en vivo no vio: mira [Search refresh](#tradenode-search-refresh).
 
 *¿Pueden comerciar dos cuentas a la vez?* Una de cada juego, con una suscripción para cada juego. Dos cuentas del mismo juego se turnan, también con dos suscripciones: mira [Horario](#tradenode-schedule).
 
