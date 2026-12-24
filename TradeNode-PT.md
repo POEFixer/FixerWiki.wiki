@@ -407,8 +407,8 @@ Por isso, menos pesquisas, e mais específicas, deixam a conta livre para os ite
 - 20 pesquisas rodam ao mesmo tempo em cada endereço IP, e 20 com cada POESESSID. A sua assinatura traz um endereço IP.
 - Para rodar mais, um grupo precisa de um [IP adicional](#tradenode-ips) e também do próprio POESESSID. Um sem o outro não ajuda.
 - Uma conta guarda até 100 grupos. Até 10 deles podem ter o próprio POESESSID.
-- O painel mostra quantas pesquisas a conta pode guardar, como "… of … searches", abaixo da lista. Pesquisas paradas também contam. É o número que você pode guardar, não o número que roda ao mesmo tempo. Você não precisa preenchê-lo: algumas boas pesquisas bastam. Uma conta pode guardar até 220 pesquisas. Se já tiver mais, todas ficam, mas você só pode adicionar uma nova quando restarem menos de 220.
-- Um cliente pode ter até 10 IPs adicionais. Mais não ajudariam uma conta: só 10 grupos podem ter o próprio POESESSID.
+- O painel mostra quantas pesquisas a conta pode guardar, como "… of … searches", abaixo da lista. Pesquisas paradas também contam. É o número que você pode guardar, não o número que roda ao mesmo tempo. Você não precisa preenchê-lo: algumas boas pesquisas bastam. Uma conta pode guardar até 180 pesquisas. Se já tiver mais, todas ficam, mas você só pode adicionar uma nova quando restarem menos de 180.
+- Um cliente pode ter até 8 IPs adicionais.
 
 O próprio site de comércio permite cerca de 20 pesquisas ao vivo para cada POESESSID. Uma pesquisa ao vivo aberta no seu navegador com o mesmo POESESSID ocupa um desses lugares: feche-a.
 
@@ -844,7 +844,7 @@ Um IP adicional permite que mais 20 pesquisas de um grupo rodem ao mesmo tempo. 
 
 Uma pesquisa de POE2 em cada IP também pode usar o [Search refresh](#tradenode-search-refresh), então um grupo com IP próprio pode ter a sua própria pesquisa atualizada.
 
-Você o compra em **Game accounts**, em **Additional IPs**. Se o painel disser "The IP address limit has been reached", todos foram vendidos e nenhum pode ser comprado agora. Ninguém sabe dizer quando um vai ficar livre de novo: olhe mais tarde. Um cliente pode ter no máximo 10 IPs adicionais; o IP que vem com a assinatura não conta.
+Você o compra em **Game accounts**, em **Additional IPs**. Se o painel disser "The IP address limit has been reached", todos foram vendidos e nenhum pode ser comprado agora. Ninguém sabe dizer quando um vai ficar livre de novo: olhe mais tarde. Um cliente pode ter no máximo 8 IPs adicionais; o IP que vem com a assinatura não conta.
 
 1. Em **Game accounts**, em **Additional IPs**, clique em **Buy an IP**. Ele é pago com o seu [saldo](#tradenode-balance). **Billing** → **Optional services** → **Main Node** vende o mesmo.
 2. Espere até ficar pronto, em geral alguns minutos. O tempo pago começa então. Se não puder ser instalado, o preço volta para o seu saldo.

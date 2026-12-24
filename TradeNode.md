@@ -425,13 +425,13 @@ So fewer, narrower searches leave the account free for the items you want most.
 <a name="tradenode-limits"></a>
 
 ### How many searches
-<!-- kb: Limits: 20 running searches per IP and per POESESSID, 220 saved per account, 10 additional IPs, 10 groups with an own POESESSID, 100 groups. -->
+<!-- kb: Limits: 20 running searches per IP and per POESESSID, 180 saved per account, 8 additional IPs, 10 groups with an own POESESSID, 100 groups. -->
 
 - 20 searches run at once on each IP address, and 20 with each POESESSID. Your subscription brings one IP address.
 - To run more, a group needs both an [additional IP](#tradenode-ips) and its own POESESSID. One without the other does not help.
 - An account keeps up to 100 groups. Up to 10 of them can have their own POESESSID.
-- The panel shows how many searches the account can keep, as "… of … searches", under the list. Stopped searches count too. It is the number you can keep, not the number that runs at once. You do not have to fill it: a few good searches are enough. An account can keep up to 220 searches. An account that has more keeps them all, but you can add a new one only when fewer than 220 are left.
-- One customer can have up to 10 additional IPs. More would not help one account: only 10 groups can have their own POESESSID.
+- The panel shows how many searches the account can keep, as "… of … searches", under the list. Stopped searches count too. It is the number you can keep, not the number that runs at once. You do not have to fill it: a few good searches are enough. An account can keep up to 180 searches. An account that has more keeps them all, but you can add a new one only when fewer than 180 are left.
+- One customer can have up to 8 additional IPs.
 
 The trade site itself allows about 20 live searches for each POESESSID. A live search open in your browser with the same POESESSID takes one of these places: close it.
 
@@ -892,7 +892,7 @@ An additional IP lets 20 more searches of one group run at once. The group also 
 
 One POE2 search on each IP can also use [search refresh](#tradenode-search-refresh), so a group with its own IP can have a refreshed search of its own.
 
-You buy it in **Game accounts**, under **Additional IPs**. If the panel says "The IP address limit has been reached", all are sold and none can be bought now. Nobody can say when one is free again: look later. One customer can have at most 10 additional IPs; the IP that comes with the subscription does not count.
+You buy it in **Game accounts**, under **Additional IPs**. If the panel says "The IP address limit has been reached", all are sold and none can be bought now. Nobody can say when one is free again: look later. One customer can have at most 8 additional IPs; the IP that comes with the subscription does not count.
 
 1. In **Game accounts**, under **Additional IPs**, press **Buy an IP**. It is paid from your [balance](#tradenode-balance). **Billing** → **Optional services** → **Main Node** sells the same.
 2. Wait until it is ready, usually a few minutes. Its paid time starts then. If it cannot be set up, the price returns to your balance.

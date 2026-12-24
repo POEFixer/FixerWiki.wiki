@@ -407,8 +407,8 @@ Weniger und enger gefasste Suchen lassen das Konto also für die Gegenstände fr
 - 20 Suchen laufen gleichzeitig auf jeder IP-Adresse und 20 mit jeder POESESSID. Dein Abonnement bringt eine IP-Adresse mit.
 - Um mehr laufen zu lassen, braucht eine Gruppe sowohl eine [zusätzliche IP](#tradenode-ips) als auch eine eigene POESESSID. Eines ohne das andere hilft nicht.
 - Ein Konto behält bis zu 100 Gruppen. Bis zu 10 davon können eine eigene POESESSID haben.
-- Das Panel zeigt unter der Liste als "… of … searches", wie viele Suchen das Konto behalten kann. Gestoppte Suchen zählen mit. Es ist die Zahl, die du behalten kannst, nicht die Zahl, die gleichzeitig läuft. Du musst sie nicht ausschöpfen: Ein paar gute Suchen reichen. Ein Konto kann bis zu 220 Suchen behalten. Hat es schon mehr, bleiben alle erhalten, aber eine neue kannst du erst hinzufügen, wenn weniger als 220 übrig sind.
-- Ein Kunde kann bis zu 10 zusätzliche IPs haben. Mehr würden einem Konto nicht helfen: Nur 10 Gruppen können eine eigene POESESSID haben.
+- Das Panel zeigt unter der Liste als "… of … searches", wie viele Suchen das Konto behalten kann. Gestoppte Suchen zählen mit. Es ist die Zahl, die du behalten kannst, nicht die Zahl, die gleichzeitig läuft. Du musst sie nicht ausschöpfen: Ein paar gute Suchen reichen. Ein Konto kann bis zu 180 Suchen behalten. Hat es schon mehr, bleiben alle erhalten, aber eine neue kannst du erst hinzufügen, wenn weniger als 180 übrig sind.
+- Ein Kunde kann bis zu 8 zusätzliche IPs haben.
 
 Die Handelsseite selbst erlaubt etwa 20 Live-Suchen pro POESESSID. Eine in deinem Browser mit derselben POESESSID geöffnete Live-Suche belegt einen dieser Plätze: Schließe sie.
 
@@ -844,7 +844,7 @@ Mit einer zusätzlichen IP laufen 20 weitere Suchen einer Gruppe gleichzeitig. D
 
 Eine POE2-Suche je IP kann außerdem [Search refresh](#tradenode-search-refresh) nutzen, eine Gruppe mit eigener IP kann also eine eigene aufgefrischte Suche haben.
 
-Du kaufst sie unter **Game accounts** bei **Additional IPs**. Sagt das Panel "The IP address limit has been reached", sind alle verkauft, und jetzt kann keine gekauft werden. Niemand kann sagen, wann wieder eine frei wird: Sieh später nach. Ein Kunde kann höchstens 10 zusätzliche IPs haben; die IP, die zum Abonnement gehört, zählt nicht mit.
+Du kaufst sie unter **Game accounts** bei **Additional IPs**. Sagt das Panel "The IP address limit has been reached", sind alle verkauft, und jetzt kann keine gekauft werden. Niemand kann sagen, wann wieder eine frei wird: Sieh später nach. Ein Kunde kann höchstens 8 zusätzliche IPs haben; die IP, die zum Abonnement gehört, zählt nicht mit.
 
 1. Klicke unter **Game accounts** bei **Additional IPs** auf **Buy an IP**. Sie wird von deinem [Guthaben](#tradenode-balance) bezahlt. **Billing** → **Optional services** → **Main Node** verkauft dasselbe.
 2. Warte, bis sie bereit ist, meist ein paar Minuten. Dann beginnt ihre bezahlte Zeit. Lässt sie sich nicht einrichten, geht der Preis auf dein Guthaben zurück.
