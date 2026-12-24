@@ -1537,6 +1537,18 @@ Farm Counter는 지도와 세션의 전리품, 예상 가치, 처치 수, 골드
 
 Hiveblood와 Atziri 비컨 카운터도 오버레이 설정에 있습니다.
 
+<a name="farm-counter-beacon-sound"></a>
+
+### Farm Counter: Vaal Beacon 완료 후 나는 소리 끄기
+
+지도에서 Vaal Beacon(바알 등대)을 완료한 뒤에 나는 짧은 삑 소리는 게임이 아니라 Farm Counter 플러그인이 내는 소리입니다. 앗지리 등대 카운터가 올라갈 때마다 나며, 플러그인을 설치하면 처음부터 켜져 있습니다.
+
+1. **플러그인**을 열고 Farm Counter 탭을 여세요.
+2. 그 탭에서 **Atziri**(앗지리)를 여세요.
+3. **Sound on beacon gain**(등대 획득 시 소리)의 체크를 해제하세요.
+
+소리는 두고 작게만 하려면 체크를 그대로 두고 그 아래의 **Volume**(볼륨)을 낮추세요. **Test**(테스트)를 누르면 소리를 들어 볼 수 있습니다. 소리를 꺼도 등대 카운터는 그대로 작동합니다.
+
 <a name="ninja-pricer"></a>
 
 ### Ninja Pricer: 예상 가격 보기

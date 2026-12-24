@@ -1537,6 +1537,18 @@ Itens que você move entre a mochila e um baú, o seu ou o da guilda, não conta
 
 Contadores de Hiveblood e de sinalizadores de Atziri também estão disponíveis nas configurações da sobreposição.
 
+<a name="farm-counter-beacon-sound"></a>
+
+### Farm Counter: desligar o som depois de um Vaal Beacon
+
+O bipe curto que toca em um mapa depois que você conclui um Vaal Beacon (sinalizador Vaal) vem do plugin Farm Counter, não do jogo. Ele toca toda vez que o seu contador de sinalizadores de Atziri sobe, e já vem ligado quando você instala o plugin.
+
+1. Abra **Plugins** e a aba Farm Counter.
+2. Nessa aba, abra **Atziri**.
+3. Desmarque **Sound on beacon gain** (Som ao ganhar sinalizador).
+
+Para manter o som, só que mais baixo, deixe a caixa marcada e diminua o **Volume** logo abaixo; **Test** (Testar) toca o som. O contador de sinalizadores funciona do mesmo jeito sem o som.
+
 <a name="ninja-pricer"></a>
 
 ### Ninja Pricer: veja preços estimados

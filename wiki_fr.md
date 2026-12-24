@@ -1537,6 +1537,18 @@ Les objets que vous déplacez entre le sac et un coffre, le vôtre ou celui de l
 
 Les compteurs de Hiveblood et de balises d'Atziri sont aussi disponibles dans les réglages de l'overlay.
 
+<a name="farm-counter-beacon-sound"></a>
+
+### Farm Counter : couper le son après une Vaal Beacon
+
+Le petit bip que vous entendez sur une carte après avoir terminé une Vaal Beacon (balise vaal) vient du plugin Farm Counter, pas du jeu. Il retentit chaque fois que votre compteur de balises d'Atziri augmente, et il est activé dès l'installation du plugin.
+
+1. Ouvrez **Plugins**, puis l'onglet Farm Counter.
+2. Dans cet onglet, ouvrez **Atziri**.
+3. Décochez **Sound on beacon gain** (Son lors d'un gain de balise).
+
+Pour garder le son mais le rendre moins fort, laissez la case cochée et baissez **Volume** juste en dessous ; **Test** (Tester) joue le son. Le compteur de balises fonctionne de la même façon sans le son.
+
 <a name="ninja-pricer"></a>
 
 ### Ninja Pricer : voir les prix estimés

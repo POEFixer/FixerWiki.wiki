@@ -1537,6 +1537,18 @@ Farm Counter 顯示地圖和場次的戰利品、估計價值、擊殺、金幣�
 
 覆蓋層設定中也有 Hiveblood 和 Atziri 信標計數器。
 
+<a name="farm-counter-beacon-sound"></a>
+
+### Farm Counter：關閉完成 Vaal Beacon 後的聲音
+
+在地圖中完成 Vaal Beacon（瓦爾烽塔）後響起的短促嗶聲，來自 Farm Counter 外掛，不是遊戲本身。每當你的阿茲里烽塔計數增加時就會響一次，安裝外掛後預設為開啟。
+
+1. 開啟**外掛**，再開啟 Farm Counter 分頁。
+2. 在該分頁開啟 **Atziri**（阿茲里）。
+3. 取消勾選 **Sound on beacon gain**（烽塔增加時播放聲音）。
+
+想保留聲音但小聲一點，請保持勾選，並調低下方的 **Volume**（音量）；**Test**（測試）會播放這個聲音。關閉聲音後，烽塔計數照常運作。
+
 <a name="ninja-pricer"></a>
 
 ### Ninja Pricer：查看估計價格

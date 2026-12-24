@@ -1537,6 +1537,18 @@ Gegenstände, die du zwischen Rucksack und Truhe verschiebst, der eigenen oder d
 
 Zähler für Hiveblood und Atziri-Leuchtfeuer gibt es auch in den Overlay-Einstellungen.
 
+<a name="farm-counter-beacon-sound"></a>
+
+### Farm Counter: den Ton nach einem Vaal Beacon abschalten
+
+Der kurze Piepton auf einer Karte, nachdem du ein Vaal Beacon (Vaal-Leuchtfeuer) abgeschlossen hast, kommt vom Plugin Farm Counter, nicht vom Spiel. Er ertönt jedes Mal, wenn dein Zähler der Atziri-Leuchtfeuer steigt, und ist nach der Installation des Plugins eingeschaltet.
+
+1. Öffne **Plugins** und den Tab Farm Counter.
+2. Öffne auf diesem Tab **Atziri**.
+3. Entferne den Haken bei **Sound on beacon gain** (Ton bei neuem Leuchtfeuer).
+
+Um den Ton zu behalten, aber leiser zu stellen, lass den Haken gesetzt und verringere **Volume** (Lautstärke) darunter; **Test** spielt den Ton ab. Der Leuchtfeuer-Zähler arbeitet ohne Ton genauso weiter.
+
 <a name="ninja-pricer"></a>
 
 ### Ninja Pricer: geschätzte Preise sehen

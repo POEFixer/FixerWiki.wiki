@@ -1616,6 +1616,19 @@ Items you move between the backpack and a stash, your own or the guild's, do not
 
 Hiveblood and Atziri beacon counters are also available in the overlay settings.
 
+<a name="farm-counter-beacon-sound"></a>
+
+### Farm Counter: turn off the sound after a Vaal Beacon
+<!-- kb: Beep or sound on a map after you complete a Vaal Beacon (Vaal circle): it is Farm Counter; turn it off or lower it on the plugin's Atziri tab -->
+
+The short beep on a map after you complete a Vaal Beacon comes from the Farm Counter plugin, not from the game. It plays each time your count of Atziri beacons goes up, and it is on when you install the plugin.
+
+1. Open **Plugins** and the Farm Counter tab.
+2. In that tab, open **Atziri**.
+3. Untick **Sound on beacon gain**.
+
+To keep the sound but make it quieter, leave it ticked and lower **Volume** below it; **Test** plays the sound. The beacon counter works the same without the sound.
+
 <a name="ninja-pricer"></a>
 
 ### Ninja Pricer: see estimated prices

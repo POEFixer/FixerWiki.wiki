@@ -1537,6 +1537,18 @@ Los objetos que mueves entre la mochila y un alijo, el tuyo o el del gremio, no 
 
 Los contadores de Hiveblood y de balizas de Atziri también están disponibles en los ajustes del overlay.
 
+<a name="farm-counter-beacon-sound"></a>
+
+### Farm Counter: quitar el sonido tras un Vaal Beacon
+
+El pitido corto que suena en un mapa después de completar un Vaal Beacon (foco vaal) viene del plugin Farm Counter, no del juego. Suena cada vez que sube tu contador de focos de Atziri, y está activado desde que instalas el plugin.
+
+1. Abre **Plugins** y la pestaña Farm Counter.
+2. En esa pestaña, abre **Atziri**.
+3. Desmarca **Sound on beacon gain** (Sonido al ganar un foco).
+
+Para conservar el sonido pero oírlo más bajo, deja la casilla marcada y baja **Volume** (Volumen), que está debajo; **Test** (Probar) reproduce el sonido. El contador de focos funciona igual sin el sonido.
+
 <a name="ninja-pricer"></a>
 
 ### Ninja Pricer: ver precios estimados
