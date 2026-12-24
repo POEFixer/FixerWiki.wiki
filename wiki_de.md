@@ -18,6 +18,7 @@ Such dir aus, was du tun willst. Du musst nicht die ganze Anleitung lesen.
 | In PoE 2 oder PoE 1 bei ausgeschaltetem Computer handeln | [TradeNode](#tradenode) |
 | Automatisch mit Währung handeln | [Währungsmarkt](#currency-exchange) |
 | Karte, Routen und Belohnungen sehen | [Radar](#radar), [Kampagnenführer](#campaign-guide), [Expedition](#expedition), [Runeshapes](#runeshapes), [Atlas](#atlas) |
+| Den Vaal-Tempel planen | [Tempel](#temple) <!-- since 425 --> |
 | Lebensbalken und Buffs sehen | [Lebensbalken](#health-bars), [Buff-Symbole](#buff-icons) |
 | Fläschchen, Hotkeys und Crafting benutzen | [AutoPot](#auto-pot), [Schnelltasten](#hotkeys), [AutoCraft](#auto-craft) |
 | Das Aussehen des Spiels ändern | [Smoother](#smoother), [Effekte ausblenden](#effect-removal), [Spielgrafik](#game-graphics), [Weitere Darstellung im Spiel](#game-others) |
@@ -120,6 +121,7 @@ Um nur einen Teil zurückzusetzen, tu dasselbe mit einem Ordner innerhalb von `C
 |---|---|
 | `radar` | Radar, Liga-Mechaniken, Expeditionsplaner, Buff-Symbole |
 | `atlas` | Atlas mit seinen Suchen und Kartengruppen |
+| `temple` | Tempel: deine Pläne, deine von Hand eingetragenen Tempel und die gezählten Schließungen <!-- since 425 --> |
 | `health_bar` | Lebensbalken |
 | `auto_pot` | AutoPot |
 | `auto_craft` | AutoCraft mit seinen Vorlagen und dem Verlauf |
@@ -161,6 +163,7 @@ Erscheint statt des Menüs eine Meldung, siehe [Probleme bei der Anmeldung](#sig
 - Darstellung: MTX-Vorschau, Effekte ausblenden, Grafik, Text und automatisches Aufheben
 - Plugins: Alle Plugins des Katalogs lassen sich kostenlos installieren
 - Eingeschränkter Benutzer, Preise, Einstellungen und Pop-up-Benachrichtigungen am PC
+- Tempel: der Planer für den Vaal-Tempel und seine nächsten Züge <!-- since 425 -->
 
 Ein bezahlter Schlüssel ist nötig für:
 
@@ -249,6 +252,7 @@ Halte die Maus über die Symbole der oberen Leiste, um die Namen zu sehen. Die L
 | **AutoCraft** | [Crafting](#auto-craft) |
 | **Lebensbalken** | [Lebensbalken](#health-bars) |
 | **Atlas** | [Atlas-Overlay](#atlas) |
+| **Tempel** | [Planer für den Vaal-Tempel](#temple) <!-- since 425 --> |
 | **Schnelltasten** | [System- und eigene Hotkeys](#hotkeys) |
 | **Eingeschränkter Benutzer** | [Das Spiel als anderer Windows-Benutzer starten](#launcher) |
 | **Plugins** | [Plugins](#plugins) |
@@ -1081,6 +1085,33 @@ Zeigt das Overlay in deinem Atlas nichts, prüfe zuerst:
 
 Zeigt es immer noch nichts, klicke oben im Tab auf **Atlas-Bericht** und öffne den Atlas am Kartengerät; klicke auf **Der Atlas ist jetzt offen**, wenn der Bericht nicht von selbst startet. Eine Textdatei wird im Ordner `Logs\Atlas` gespeichert, und **Ordner öffnen** zeigt sie. Schicke diese Datei an den Support. Sie beschreibt das Programm, das Spiel und deine Atlas-Einstellungen und enthält keinen Lizenzschlüssel und keine Konto- oder Charakterdaten.
 
+<a name="temple"></a>
+
+### Tempel: den Vaal-Tempel planen und den nächsten Zug sehen
+<!-- since 425 -->
+
+Der Tab **Tempel** hilft dir, den Vaal-Tempel von Atziri (Fate of the Vaal) zu bauen. Er liest deinen Tempel, die angebotenen Karten und deine Medaillons aus dem Spiel, vergleicht sie mit einem Plan und sagt dir, welche Karte wohin gehört und warum. Er liest und zeigt nur an: Die Karten setzt du selbst.
+
+1. Öffne **Tempel** und dort die Seite **Pläne**. Wähle einen Plan und klicke auf **Diesem Plan folgen**. Für den ersten Tempel nimm *Boss-Rush* (am einfachsten) oder *Schmiedering*.
+2. Geh im Spiel zu den Vaal-Ruinen und klicke einmal auf die Tempelkonsole. Erst dann lädt das Spiel den Tempel. Davor bittet dich der Tab, sie zu öffnen, oder er zeigt den zuletzt gelesenen Tempel. Nach einem neuen Gebiet machst du das noch einmal.
+3. Öffne die Seite **Assistent**. Die Nummern im Raster und unter **Nächste Züge** geben an, in welcher Reihenfolge du die Karten setzt; die Zeilen unter jedem Zug sagen, warum. Eine Karte, die unter **Besser nicht setzen** steht, bringt gerade nichts.
+
+Ein Feld heißt nach einem Buchstaben und einer Zahl: E9 ist der Eingang, E1 das Feld vor Atziri. Im Raster heißt Blau: noch zu bauen. Rot heißt: Ein Raum von dir ist dem Plan im Weg. Ein weißer Pfeil heißt: Der Raum braucht ein höheres Level. Eine Karte **Weg** wird mit ihren offenen Seiten gezeichnet, weil nur die richtige Form passt.
+
+**Du hast schon einen Tempel?** Du musst nichts abreißen. Auf der Seite **Pläne** sagt die grüne Zeile jedes Plans, wie viele deiner Räume er nutzen kann. Sind Räume oder der Architekt im Weg, bietet der **Assistent** **Plan an meinen Tempel anpassen** an: Er speichert eine Kopie des Plans, die deine Räume behält und die Route um sie herumführt, und sagt, was das kostet. Würde ein Plan andersherum deutlich mehr von deinen Räumen nutzen, bietet er **Plan spiegeln** an. Pläne mit einer Baureihenfolge gehen von selbst zur nächsten Etappe weiter.
+
+**Du willst nur die kürzeste Route?** Klicke auf der Seite **Pläne** unter **Aus deinem Tempel** auf **Route zu Atziri** oder **Route zum Architekten**: Das Programm macht einen Plan mit möglichst wenigen neuen Wegen durch deinen Tempel.
+
+**Wenn der Tempel schließt**, fallen einige Räume und Wege weg. Wie viele, verrät das Spiel nicht, deshalb sind die Zahlen Schätzungen; nach drei eigenen Schließungen rechnet das Programm mit dem, was es in deinem Tempel gezählt hat. Räume am Ende einer Kette trifft es zuerst. **Gefährdetes markieren** zeigt im Raster, was wegfallen kann. Häng billige Pufferräume als Sackgassen an: Sie können statt der Räume wegfallen, die du willst. Willst du einen Boss töten, wähle dort **Nach einem Boss**, dann rechnen die Züge mit dem größeren Verlust. Nach einer Schließung nennt der Tab die Felder, die du verloren hast. Fällt ein Raum oder Weg weg, an dem andere hängen, bleibt an seiner Stelle ein **vorläufiger Weg** mit gestricheltem Rahmen. Ein Raum kann daneben stehen, aber keine Wegkarte lässt sich anschließen.
+
+**Medaillons.** Die Liste sagt bei jedem Medaillon, das du hast, ob du es einsetzen sollst, und bei welchem Raum, oder ob du es aufheben sollst. Bietet die Konsole des Architekten Eingeschränkte Räume an, stehen die drei besten mit ihren Feldern in der Liste. Welche Schatzkammern du bevorzugst, wählst du auf der Seite **Räume**; diese Wahl zählt auch mit Plan.
+
+**Ein Layout aus einem Video oder Guide.** Kopiere den Link, öffne **Pläne** und klicke auf **Einfügen**. Es funktionieren die Links von sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com und ex3ma1.github.io, und auch eine Nachricht, die so einen Link enthält. **Link kopieren** macht aus deinem eigenen Plan so einen Link. Auf der Seite **Editor** kannst du einen Plan zeichnen oder die Kopie eines Plans ändern.
+
+**Kein Plan oder nicht im Spiel?** Ohne Plan richten sich die Züge nach den Räumen, die du auf der Seite **Räume** mit „Daumen hoch“ markierst. Kann das Programm den Tempel nicht lesen, klicke auf **Von Hand eintragen** und zeichne ihn im **Editor**; wähle danach auf der Seite **Assistent** die Karten, die dir angeboten werden.
+
+**Über dem Spiel:** Hake auf der Seite **Assistent** die Option **Nächste Züge über dem Spiel anzeigen** an. Dann zeigt ein kleines Fenster das Raster und die nummerierten Züge, solange du Karten zu setzen hast. Hast du Atlas-Passiven des Tempels genommen, hake sie unter **Tempel → Einstellungen** an.
+
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
 
@@ -1205,6 +1236,8 @@ Ein eigener Hotkey drückt für dich eine Taste deines Spiels, zum Beispiel für
 
 **Müssen alle Bedingungen zutreffen?** Mit **Wiederholen**: ja, alle (UND). Ohne **Wiederholen**: nein, jede Bedingung drückt die Taste für sich, eine genügt also. Löst dein Hotkey aus, obwohl eine Bedingung nicht erfüllt ist, fehlt **Wiederholen**. Innerhalb einer Bedingung **Buff/Debuff** mit mehreren Zeilen entscheidet **Übereinstimmung**: **ALL** oder **ANY**.
 
+**Ein Fläschchen benutzen, wenn es voll ist.** Setze die Taste, die dieses Fläschchen im Spiel hat, füge **Wiederholen** und die Bedingung **Fläschchenfüllungen** hinzu und wähle **Lebensfläschchen** oder **Manafläschchen** und **Voll**. Das passt zu einem Fläschchen, das jedes Mal getrunken werden soll, wenn es sein Maximum erreicht, zum Beispiel Wiege des Blutes. **Füllungen** und **Prozent** vergleichen stattdessen mit einer Anzahl von Füllungen oder mit einem Anteil am Maximum. Die Zeile unter der Bedingung zeigt, wie viele Füllungen das Fläschchen gerade hat. <!-- since 425 -->
+
 Beispiel: Drücke Q, wenn der Energieschild unter 70 % liegt und ein Buff fehlt. Taste Q, **Wiederholen**, **Energieschild** unter 70 und **Buff/Debuff** mit dem Namen des Buffs und einem Haken bei **NOT**.
 
 **Der Name eines Buffs:** Es ist der interne Name des Spiels, nicht der, den du im Spiel siehst. Um ihn zu finden, installiere das kostenlose Plugin Buff Overlay, klicke unter **What to watch** (Was beobachtet werden soll) auf **Pick** (Auswählen), während der Buff auf dir ist, und kopiere den Namen. Namen mit der alten Endung `_79` funktionieren noch.
@@ -1314,7 +1347,7 @@ Probiere neue Bedingungen zuerst an einem billigen Gegenstand aus.
 Kunden suchen oft nach diesen Dingen. Es gibt sie nicht, weder in der kostenlosen noch in der bezahlten Version und auch nicht als Plugin im Plugin-Manager:
 
 - einen Bot, der von selbst Karten räumt, die Kampagne spielt oder Bosse bekämpft. [Follow Bot](#follow-bot) folgt nur einem anderen Spieler;
-- Hilfe beim Bau des Tempels oder für den Armee-Bildschirm;
+- Hilfe für den Armee-Bildschirm;
 - eine Warnung, wenn ein Gruppenmitglied zu weit weg ist;
 - einen Tastendruck im perfekten Moment einer Fertigkeit wie Snipe;
 - einen Controller für zwei Charaktere;

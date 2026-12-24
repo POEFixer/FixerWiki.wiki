@@ -18,6 +18,7 @@ Choisissez ce que vous voulez faire. Vous n'avez pas besoin de lire tout le guid
 | Faire du trade dans PoE 2 ou PoE 1 avec mon ordinateur éteint | [TradeNode](#tradenode) |
 | Échanger de la monnaie automatiquement | [Marché d'échange](#currency-exchange) |
 | Voir la carte, les itinéraires et les récompenses | [Radar](#radar), [Guide de campagne](#campaign-guide), [Expedition](#expedition), [Runeshapes](#runeshapes), [Atlas](#atlas) |
+| Planifier le Temple vaal | [Temple](#temple) <!-- since 425 --> |
 | Voir les barres de vie et les buffs | [Barres de vie](#health-bars), [Icônes de buff](#buff-icons) |
 | Utiliser les flacons, les raccourcis et le craft | [AutoPot](#auto-pot), [Raccourcis](#hotkeys), [AutoCraft](#auto-craft) |
 | Changer l'apparence du jeu | [Smoother](#smoother), [Masquer les effets](#effect-removal), [Graphismes du jeu](#game-graphics), [Autres effets visuels](#game-others) |
@@ -120,6 +121,7 @@ Pour ne réinitialiser qu'une partie, faites la même chose avec un seul dossier
 |---|---|
 | `radar` | Radar, mécaniques de ligue, planificateur d'expédition, icônes de buff |
 | `atlas` | Atlas avec ses recherches et ses groupes de cartes |
+| `temple` | Temple : vos plans, vos temples notés à la main et les fermetures comptées <!-- since 425 --> |
 | `health_bar` | Barres de vie |
 | `auto_pot` | AutoPot |
 | `auto_craft` | AutoCraft avec ses modèles et son historique |
@@ -161,6 +163,7 @@ Si un message apparaît à la place du menu, voir [Problèmes de connexion](#sig
 - Affichage : aperçu MTX, masquage des effets, graphismes, texte et ramassage automatique
 - Plugins : tous les plugins du catalogue s'installent gratuitement
 - Utilisateur limité, prix, réglages et notifications contextuelles sur le PC
+- Temple : le planificateur du Temple vaal et ses prochains coups <!-- since 425 -->
 
 Une clé payante est nécessaire pour :
 
@@ -249,6 +252,7 @@ Survolez les icônes de la rangée du haut pour voir leurs noms. La rangée mont
 | **AutoCraft** | [Craft](#auto-craft) |
 | **Barres de vie** | [Barres de vie](#health-bars) |
 | **Atlas** | [Superposition de l'Atlas](#atlas) |
+| **Temple** | [Planificateur du Temple vaal](#temple) <!-- since 425 --> |
 | **Raccourcis** | [Raccourcis système et personnalisés](#hotkeys) |
 | **Utilisateur limité** | [Lancer le jeu sous un autre utilisateur Windows](#launcher) |
 | **Plugins** | [Plugins](#plugins) |
@@ -1081,6 +1085,33 @@ Si la superposition n'affiche rien sur votre atlas, vérifiez d'abord :
 
 Si elle n'affiche toujours rien, appuyez sur **Rapport de l'Atlas** en haut de l'onglet et ouvrez l'Atlas au dispositif cartographique ; appuyez sur **L'Atlas est ouvert** si le rapport ne démarre pas tout seul. Un fichier texte est enregistré dans le dossier `Logs\Atlas`, et **Ouvrir le dossier** le montre. Envoyez ce fichier au support. Il décrit le programme, le jeu et vos réglages d'Atlas et ne contient ni clé de licence, ni données de compte ou de personnage.
 
+<a name="temple"></a>
+
+### Temple : planifier le Temple vaal et voir le prochain coup
+<!-- since 425 -->
+
+L'onglet **Temple** vous aide à construire le Temple vaal d'Atziri (Fate of the Vaal). Il lit dans le jeu votre temple, les cartes proposées et vos médaillons, les compare à un plan et vous dit quelle carte va où, et pourquoi. Il ne fait que lire et afficher : c'est vous qui placez les cartes.
+
+1. Ouvrez **Temple**, puis sa page **Plans**. Choisissez un plan et appuyez sur **Suivre ce plan**. Pour un premier temple, prenez *Rush boss* (le plus facile) ou *Anneau de forges*.
+2. Dans le jeu, allez aux Ruines vaal et cliquez une fois sur la Console du Temple. Le jeu ne charge le temple qu'à ce moment-là : avant cela, l'onglet vous demande de l'ouvrir, ou montre le dernier temple lu. Recommencez après un changement de zone.
+3. Ouvrez la page **Assistant**. Les numéros sur la grille et dans **Prochains coups** donnent l'ordre dans lequel placer les cartes ; les lignes sous chaque coup disent pourquoi. Une carte citée sous **Mieux vaut ne pas placer** n'apporte rien pour l'instant.
+
+Une case est désignée par une lettre et un chiffre : E9 est l'entrée, E1 la case devant Atziri. Sur la grille, le bleu veut dire « à construire », le rouge qu'une de vos salles gêne le plan, et une flèche blanche qu'une salle a besoin d'un palier plus élevé. Une carte **Chemin** est dessinée avec ses côtés ouverts, car seule la bonne forme convient.
+
+**Vous avez déjà un temple ?** Inutile de démolir quoi que ce soit. Sur la page **Plans**, la ligne verte de chaque plan dit combien de vos salles il peut reprendre. Quand des salles ou l'Architecte gênent, l'**Assistant** propose **Adapter le plan à mon temple** : il enregistre une copie du plan qui garde vos salles et fait passer la route autour d'elles, et il dit ce que cela coûte. Quand un plan reprendrait nettement plus de vos salles dans l'autre sens, il propose **Mettre en miroir**. Les plans qui ont un ordre de construction passent tout seuls à l'étape suivante.
+
+**Vous voulez seulement la route la plus courte ?** Sur la page **Plans**, sous **À partir de votre temple**, appuyez sur **Route vers Atziri** ou **Route vers l'Architecte** : le programme crée un plan avec le moins possible de nouveaux chemins à travers votre temple.
+
+**Quand le temple ferme**, des salles et des chemins disparaissent. Le jeu ne dit pas combien, les chiffres sont donc des estimations ; après trois de vos propres fermetures, le programme utilise ce qu'il a compté dans votre temple. Les salles en bout de chaîne partent en premier. **Marquer les risques** les montre sur la grille. Accrochez des salles tampons bon marché en cul-de-sac : elles peuvent disparaître à la place des salles que vous voulez. Si vous comptez tuer un boss, choisissez-y **Après un boss** : les coups tiennent alors compte de la perte plus grande. Après une fermeture, l'onglet indique les cases que vous avez perdues. Quand disparaît une salle ou un chemin auquel d'autres sont accrochés, un **chemin provisoire** reste à sa place, au cadre en pointillés. Une salle peut se poser à côté, mais aucune carte de chemin ne s'y raccorde.
+
+**Médaillons.** Pour chaque médaillon que vous avez, la liste dit s'il faut l'utiliser, et sur quelle salle, ou le garder. Quand la console de l'Architecte propose des Salles restreintes, les trois meilleures sont listées avec leurs cases. Vous choisissez les chambres fortes que vous préférez sur la page **Salles** ; ce choix compte aussi avec un plan.
+
+**Un agencement tiré d'une vidéo ou d'un guide.** Copiez son lien, ouvrez **Plans** et appuyez sur **Coller**. Les liens de sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com et ex3ma1.github.io fonctionnent, tout comme un message qui en contient un. **Copier le lien** crée un lien de ce genre à partir de votre propre plan. Sur la page **Éditeur**, vous pouvez dessiner un plan ou modifier la copie d'un plan.
+
+**Pas de plan, ou pas en jeu ?** Sans plan, les coups suivent les salles que vous marquez d'un pouce levé sur la page **Salles**. Quand le programme ne peut pas lire le temple, appuyez sur **Noter à la main** et dessinez-le dans l'**Éditeur** ; choisissez ensuite sur la page **Assistant** les cartes qu'on vous propose.
+
+**Par-dessus le jeu :** sur la page **Assistant**, cochez **Afficher les prochains coups par-dessus le jeu**. Une petite fenêtre montre alors la grille et les coups numérotés tant que vous avez des cartes à placer. Si vous avez pris des passifs d'Atlas du temple, cochez-les sous **Temple → Paramètres**.
+
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
 
@@ -1205,6 +1236,8 @@ Un raccourci personnalisé appuie pour vous sur une touche de votre jeu, par exe
 
 **Toutes les conditions doivent-elles être remplies ?** Avec **Répéter** : oui, toutes (ET). Sans **Répéter** : non, chaque condition appuie sur la touche de son côté, une seule suffit donc. Si votre raccourci se déclenche alors qu'une condition n'est pas remplie, il manque **Répéter**. Dans une condition **Buff/Debuff** à plusieurs lignes, **Correspondance** décide : **ALL** (toutes) ou **ANY** (au moins une).
 
+**Boire un flacon quand il est plein.** Réglez la touche que ce flacon a dans le jeu, ajoutez **Répéter** et la condition **Charges de flacon**, puis choisissez **Flacon de vie** ou **Flacon de mana**, et **Plein**. Servez-vous-en pour un flacon à boire chaque fois qu'il atteint son maximum, par exemple Berceau de Sang. **Charges** et **Pourcentage** comparent plutôt avec un nombre de charges ou une part du maximum. La ligne sous la condition indique combien de charges le flacon contient en ce moment. <!-- since 425 -->
+
 Exemple : appuyer sur Q quand le bouclier d'énergie est sous 70 % et qu'un buff manque. Touche Q, **Répéter**, **Bouclier d'énergie** sous 70, et **Buff/Debuff** avec le nom du buff et une coche à **NOT** (non).
 
 **Le nom d'un buff :** c'est le nom interne du jeu, pas celui que vous voyez dans le jeu. Pour le trouver, installez le plugin gratuit Buff Overlay, appuyez sur **Pick** (Choisir) sous **What to watch** (Quoi surveiller) pendant que le buff est sur vous, et copiez le nom. Les noms avec l'ancienne terminaison `_79` fonctionnent toujours.
@@ -1314,7 +1347,7 @@ Essayez d'abord de nouvelles conditions sur un objet bon marché.
 Les clients cherchent souvent ces fonctions. Elles n'existent pas, ni dans la version gratuite ni dans la version payante, ni comme plugin du Gestionnaire de plugins :
 
 - un bot qui nettoie les cartes, joue la campagne ou combat les boss tout seul. [Follow Bot](#follow-bot) ne fait que suivre un autre joueur ;
-- une aide à la construction du Temple, ou pour l'écran de l'armée ;
+- une aide pour l'écran de l'armée ;
 - un avertissement quand un membre du groupe est trop loin ;
 - un appui sur une touche au moment parfait d'une compétence comme Snipe ;
 - une seule manette pour deux personnages ;

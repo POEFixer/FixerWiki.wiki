@@ -18,6 +18,7 @@ Choose what you want to do. You do not need to read the whole guide.
 | Trade in PoE 2 or PoE 1 with my computer off | [TradeNode](#tradenode) |
 | Trade currency automatically | [Currency Exchange](#currency-exchange) |
 | See the map, routes and rewards | [Radar](#radar), [Campaign guide](#campaign-guide), [Expedition](#expedition), [Runeshapes](#runeshapes), [Atlas](#atlas) |
+| Plan the Vaal Temple | [Temple](#temple) <!-- since 425 --> |
 | See health bars and buffs | [Health bars](#health-bars), [Buff icons](#buff-icons) |
 | Use flasks, hotkeys and crafting | [AutoPot](#auto-pot), [Hotkeys](#hotkeys), [AutoCraft](#auto-craft) |
 | Change how the game looks | [Smoother](#smoother), [Effect Removal](#effect-removal), [Game graphics](#game-graphics), [Other game visuals](#game-others) |
@@ -126,6 +127,7 @@ To reset only one part, do the same with one folder inside `Configs`:
 |---|---|
 | `radar` | Radar, league mechanics, expedition planner, buff icons |
 | `atlas` | Atlas with its searches and map groups |
+| `temple` | Temple: your plans, your marked temples and the counted closes <!-- since 425 --> |
 | `health_bar` | Health bars |
 | `auto_pot` | AutoPot |
 | `auto_craft` | AutoCraft with its templates and history |
@@ -169,6 +171,7 @@ If a message appears instead of the menu, see [Sign-in problems](#sign-in-proble
 - Visuals: MTX preview, effect removal, graphics, text and auto loot
 - Plugins: all plugins of the catalog are free to install
 - Limited User, prices, settings and pop-up notifications on the PC
+- Temple: the planner of the Vaal Temple and its next moves <!-- since 425 -->
 
 A paid key is needed for:
 
@@ -260,6 +263,7 @@ Hover the icons of the top row to see the names. The row shows pictures without 
 | **AutoCraft** | [Crafting](#auto-craft) |
 | **Health Bars** | [Health bars](#health-bars) |
 | **Atlas** | [Atlas overlay](#atlas) |
+| **Temple** | [Planner of the Vaal Temple](#temple) <!-- since 425 --> |
 | **Hotkeys** | [System and custom hotkeys](#hotkeys) |
 | **Limited User** | [Start the game as another Windows user](#launcher) |
 | **Plugins** | [Plugins](#plugins) |
@@ -1136,6 +1140,34 @@ If the overlay shows nothing on your atlas, check first:
 
 If it still shows nothing, press **Atlas report** at the top of the tab and open the Atlas at the map device; press **The Atlas is open now** if the report does not start by itself. A text file is saved in the `Logs\Atlas` folder, and **Open folder** shows it. Send that file to support. It describes the program, the game and your Atlas settings and holds no license key, account or character data.
 
+<a name="temple"></a>
+
+### Temple: plan the Vaal Temple and see the next move
+<!-- kb: Temple tab (free): layouts of the Vaal Temple, where to place each card, what falls when it closes, medallions, import of planner links -->
+<!-- since 425 -->
+
+The **Temple** tab helps you build the Vaal Temple of Atziri (Fate of the Vaal). It reads your temple, the cards on offer and your medallions from the game, compares them with a plan and tells you which card goes where, and why. It only reads and shows: you place the cards yourself.
+
+1. Open **Temple** and its page **Plans**. Choose a plan and press **Follow this plan**. For a first temple take *Boss rush* (the easiest) or *Smithy ring*.
+2. In the game go to the Vaal Ruins and click the Temple Console once. The game loads the temple only then, so before that the tab asks you to open it, or shows the temple it read last. Do the same after a new area.
+3. Open the page **Assistant**. The numbers on the board and in **Next moves** are the order in which to place the cards; the lines under each move say why. A card named under **Better left out** gains nothing now.
+
+A cell is named by a letter and a digit: E9 is the entrance, E1 the cell before Atziri. On the board blue means still to be built, red means that a room of yours stands in the way of the plan, and a white arrow that a room needs a higher tier. A **Path** card is drawn with its open sides, because only the right shape fits.
+
+**You already have a temple?** Nothing has to be torn down. On **Plans** the green line of each plan says how many of your rooms it can use. When rooms or the Architect are in the way, the **Assistant** offers **Change the plan to fit my temple**: it saves a copy of the plan that keeps your rooms and leads the road around them, and says what that costs. When a plan would use clearly more of your rooms the other way round, it offers **Mirror the plan**. Plans with an order of building go on to the next stage by themselves.
+
+**Only want the shortest road?** On **Plans**, under **From your temple**, press **Road to Atziri** or **Road to the Architect**: the program makes a plan with the fewest new paths through the temple you have.
+
+**When the temple closes** some rooms and paths fall. The game does not publish how many, so the numbers are estimates; after three of your own closes the program uses what it counted in your temple. Rooms at the end of a chain go first. **Mark what can fall** shows them on the board. Attach cheap spare rooms as dead ends: they can fall instead of the rooms you want. If you are going to kill a boss, choose **After a boss** there, and the moves count on the greater loss. After a close the tab names the cells you lost. When a room or path falls that others hang on, a **temporary path** is left in its place, drawn with a broken frame. A room can stand beside it, but no path card can be joined to it.
+
+**Medallions.** The list says for each medallion you hold whether to use it, and on which room, or to keep it. When the Architect's console offers Restricted Rooms, the three best are listed with their cells. Which vaults you prefer you choose on **Rooms**; that choice counts with a plan too.
+
+**A layout from a video or a guide.** Copy its link, open **Plans** and press **Paste**. The links of sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com and ex3ma1.github.io work, and so does a message that contains one. **Copy link** makes such a link from your own plan. On **Editor** you can draw a plan or change a copy of one.
+
+**No plan, or not at the game?** Without a plan the moves follow the rooms you mark with a thumb up on **Rooms**. When the program cannot read the temple, press **Mark by hand** and draw it on **Editor**; then choose the cards you are offered on **Assistant**.
+
+**Over the game:** tick **Show the next moves over the game** on **Assistant**. A small window then shows the board and the numbered moves while you have cards to place. If you took Atlas passives of the temple, tick them under **Temple → Settings**.
+
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
 
@@ -1267,6 +1299,8 @@ A custom hotkey presses a key of your game for you, for example a skill or a fla
 
 **Do all conditions have to match?** With **Repeat**: yes, all of them (AND). Without **Repeat**: no, each condition presses the key on its own, so one is enough. If your hotkey fires although one condition is not met, **Repeat** is missing. Inside one **Buff/Debuff** condition with several rows, **Match** decides: **ALL** or **ANY**.
 
+**Press a flask when it is full.** Set the key this flask has in the game, add **Repeat** and the condition **Flask Charges**, and choose **Life flask** or **Mana flask** and **Full**. Use it for a flask that should be drunk every time it reaches its maximum, for example Cradle of Blood. **Charges** and **Percent** compare with a number of charges or a share of the maximum instead. The line under the condition shows how many charges the flask holds now. <!-- since 425 -->
+
 Example: press Q when the energy shield is below 70 % and a buff is missing. Key Q, **Repeat**, **Energy Shield** below 70, and **Buff/Debuff** with the name of the buff and a tick at **NOT**.
 
 **The name of a buff:** it is the game's internal name, not the one you see in the game. To find it, install the free plugin Buff Overlay, press **Pick** under **What to watch** while the buff is on you, and copy the name. Names with the old ending `_79` still work.
@@ -1376,12 +1410,12 @@ Try new conditions on a cheap item first.
 <a name="not-available"></a>
 
 ### What POE2Fixer cannot do
-<!-- kb: There is no map bot, campaign bot, boss bot, Temple helper, coop for one controller, party distance warning, snipe timing, renaming of maps -->
+<!-- kb: There is no map bot, campaign bot, boss bot, army screen helper, coop for one controller, party distance warning, snipe timing, renaming of maps -->
 
 Customers often look for these. They do not exist, neither in the free nor in the paid version, and not as a plugin in the Plugin Manager:
 
 - a bot that clears maps, plays the campaign or fights bosses by itself. [Follow Bot](#follow-bot) only follows another player;
-- help with building the Temple, or for the army screen;
+- help for the army screen;
 - a warning when a party member is too far away;
 - a key press at the perfect moment of a skill such as Snipe;
 - one controller for two characters;

@@ -18,6 +18,7 @@ Escolha o que você quer fazer. Não é preciso ler o guia inteiro.
 | Negociar no PoE 2 ou no PoE 1 com o computador desligado | [TradeNode](#tradenode) |
 | Negociar moeda automaticamente | [Casa de Câmbio](#currency-exchange) |
 | Ver o mapa, as rotas e as recompensas | [Radar](#radar), [Guia da campanha](#campaign-guide), [Expedição](#expedition), [Runeshapes](#runeshapes), [Atlas](#atlas) |
+| Planejar o Templo Vaal | [Templo](#temple) <!-- since 425 --> |
 | Ver barras de vida e buffs | [Barras de vida](#health-bars), [Ícones de buff](#buff-icons) |
 | Usar frascos, atalhos e criação de itens | [AutoPot](#auto-pot), [Atalhos](#hotkeys), [AutoCraft](#auto-craft) |
 | Mudar a aparência do jogo | [Smoother](#smoother), [Ocultar efeitos](#effect-removal), [Gráficos do jogo](#game-graphics), [Outros ajustes visuais do jogo](#game-others) |
@@ -120,6 +121,7 @@ Para redefinir só uma parte, faça o mesmo com uma pasta dentro de `Configs`:
 |---|---|
 | `radar` | Radar, mecânicas de liga, planejador de expedição, ícones de buff |
 | `atlas` | Atlas, com as buscas e os grupos de mapas |
+| `temple` | Templo: seus planos, os templos que você marcou e os fechamentos contados <!-- since 425 --> |
 | `health_bar` | Barras de vida |
 | `auto_pot` | AutoPot |
 | `auto_craft` | AutoCraft, com os modelos e o histórico |
@@ -161,6 +163,7 @@ Se aparecer uma mensagem em vez do menu, veja [Problemas de login](#sign-in-prob
 - Visual: prévia de MTX, ocultação de efeitos, gráficos, texto e coleta automática
 - Plugins: todos os plugins do catálogo podem ser instalados de graça
 - Usuário limitado, preços, configurações e notificações pop-up no PC
+- Templo: o planejador do Templo Vaal e as próximas jogadas <!-- since 425 -->
 
 Uma chave paga é necessária para:
 
@@ -249,6 +252,7 @@ Passe o mouse sobre os ícones da fileira de cima para ver os nomes. A fileira m
 | **AutoCraft** | [Criação de itens](#auto-craft) |
 | **Barras de vida** | [Barras de vida](#health-bars) |
 | **Atlas** | [Sobreposição do Atlas](#atlas) |
+| **Templo** | [Planejador do Templo Vaal](#temple) <!-- since 425 --> |
 | **Atalhos** | [Atalhos do sistema e personalizados](#hotkeys) |
 | **Usuário limitado** | [Iniciar o jogo como outro usuário do Windows](#launcher) |
 | **Plugins** | [Plugins](#plugins) |
@@ -1081,6 +1085,33 @@ Se a sobreposição não mostrar nada no seu atlas, verifique primeiro:
 
 Se ainda não mostrar nada, clique em **Relatório do Atlas** no topo da aba e abra o Atlas no dispositivo de mapas; clique em **O Atlas está aberto** se o relatório não começar sozinho. Um arquivo de texto é salvo na pasta `Logs\Atlas`, e **Abrir pasta** o mostra. Envie esse arquivo ao suporte. Ele descreve o programa, o jogo e as suas configurações do Atlas e não contém chave de licença, dados de conta nem de personagem.
 
+<a name="temple"></a>
+
+### Templo: planeje o Templo Vaal e veja a próxima jogada
+<!-- since 425 -->
+
+A aba **Templo** ajuda você a construir o Templo Vaal de Atziri (Fate of the Vaal). Ela lê do jogo seu templo, as cartas oferecidas e seus medalhões, compara tudo com um plano e diz onde vai cada carta, e por quê. Ela só lê e mostra: quem coloca as cartas é você.
+
+1. Abra **Templo** e a página **Planos**. Escolha um plano e clique em **Seguir este plano**. Para o primeiro templo, escolha *Direto ao chefe* (o mais fácil) ou *Anel de ferrarias*.
+2. No jogo, vá até as Ruínas Vaal e clique uma vez no Terminal do Templo. O jogo só carrega o templo nesse momento, então antes disso a aba pede que você o abra ou mostra o último templo que leu. Faça o mesmo depois de mudar de área.
+3. Abra a página **Assistente**. Os números no tabuleiro e em **Próximas jogadas** são a ordem em que colocar as cartas; as linhas abaixo de cada jogada dizem por quê. Uma carta citada em **Melhor deixar de fora** não traz nada agora.
+
+Cada casa é indicada por uma letra e um número: E9 é a entrada, E1 é a casa antes de Atziri. No tabuleiro, azul é o que ainda falta construir, vermelho quer dizer que uma sala sua atrapalha o plano, e uma seta branca, que uma sala precisa de um nível mais alto. Uma carta de **Caminho** é desenhada com os lados abertos, porque só o formato certo serve.
+
+**Já tem um templo?** Nada precisa ser derrubado. Em **Planos**, a linha verde de cada plano diz quantas das suas salas ele aproveita. Quando salas ou o Arquiteto atrapalham, o **Assistente** oferece **Adaptar o plano ao meu templo**: ele salva uma cópia do plano que mantém suas salas e faz a rota contorná-las, e diz quanto isso custa. Quando um plano aproveitaria claramente mais salas suas se fosse invertido, ele oferece **Espelhar o plano**. Planos com ordem de construção passam sozinhos para a próxima etapa.
+
+**Quer só a rota mais curta?** Em **Planos**, em **A partir do seu templo**, clique em **Rota até Atziri** ou **Rota até o Arquiteto**: o programa faz um plano com o mínimo de caminhos novos pelo templo que você tem.
+
+**Quando o templo fecha**, algumas salas e caminhos caem. O jogo não informa quantos, então os números são estimativas; depois de três fechamentos seus, o programa usa o que contou no seu templo. As salas no fim de uma corrente caem primeiro. **Marcar o que pode cair** destaca essas salas no tabuleiro. Ligue salas de sobra baratas como becos sem saída: elas podem cair no lugar das salas que você quer. Se você vai matar um chefe, escolha ali **Depois de um chefe**, e as jogadas passam a contar com uma perda maior. Depois de um fechamento, a aba diz quais casas você perdeu. Quando cai uma sala ou um caminho do qual outras dependem, fica no lugar um **caminho temporário**, com a borda tracejada. Uma sala pode ficar ao lado, mas nenhuma carta de caminho se liga a ele.
+
+**Medalhões.** A lista diz, para cada medalhão que você tem, se é para usar, e em qual sala, ou para guardar. Quando o terminal do Arquiteto oferece salas proibidas, as três melhores aparecem com suas casas. Os cofres que você prefere são escolhidos em **Salas**; essa escolha vale também com um plano.
+
+**Um layout de um vídeo ou de um guia.** Copie o link dele, abra **Planos** e clique em **Colar**. Funcionam os links de sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com e ex3ma1.github.io, e também uma mensagem que contenha um deles. **Copiar link** cria um link assim a partir do seu próprio plano. Em **Editor** você pode desenhar um plano ou mudar uma cópia de um.
+
+**Sem plano, ou fora do jogo?** Sem um plano, as jogadas seguem as salas que você marca com o polegar para cima em **Salas**. Quando o programa não consegue ler o templo, clique em **Marcar à mão** e desenhe-o em **Editor**; depois escolha em **Assistente** as cartas que o jogo oferece.
+
+**Por cima do jogo:** marque **Mostrar as próximas jogadas sobre o jogo** em **Assistente**. Uma janela pequena mostra então o tabuleiro e as jogadas numeradas enquanto você tem cartas para colocar. Se você pegou passivas do Atlas do templo, marque-as em **Templo → Configurações**.
+
 <a name="health-bars"></a>
 <a name="10-healthbars"></a>
 
@@ -1205,6 +1236,8 @@ Um atalho personalizado pressiona uma tecla do seu jogo por você, por exemplo u
 
 **Todas as condições precisam ser atendidas?** Com **Repetir**: sim, todas (AND). Sem **Repetir**: não, cada condição pressiona a tecla por conta própria, então uma basta. Se o seu atalho dispara embora uma condição não seja atendida, falta o **Repetir**. Dentro de uma condição **Buff/Debuff** com várias linhas, **Correspondência** decide: **ALL** ou **ANY**.
 
+**Pressionar um frasco quando ele está cheio.** Defina a tecla que esse frasco tem no jogo, adicione **Repetir** e a condição **Cargas do Frasco**, e escolha **Frasco de vida** ou **Frasco de mana** e **Cheio**. Use isso para um frasco que deve ser bebido toda vez que chega ao máximo, por exemplo Berço de Sangue. Já **Cargas** e **Porcentagem** comparam com um número de cargas ou com uma parte do máximo. A linha abaixo da condição mostra quantas cargas o frasco tem agora. <!-- since 425 -->
+
 Exemplo: pressionar Q quando o escudo de energia está abaixo de 70 % e um buff está faltando. Tecla Q, **Repetir**, **Escudo de energia** abaixo de 70 e **Buff/Debuff** com o nome do buff e uma marcação em **NOT**.
 
 **O nome de um buff:** é o nome interno do jogo, não o que você vê no jogo. Para encontrá-lo, instale o plugin gratuito Buff Overlay, clique em **Pick** (Escolher) em **What to watch** (O que observar) enquanto o buff está em você e copie o nome. Nomes com o final antigo `_79` ainda funcionam.
@@ -1314,7 +1347,7 @@ Teste condições novas primeiro em um item barato.
 Os clientes procuram estas coisas com frequência. Elas não existem, nem na versão gratuita nem na paga, e não como um plugin no Gerenciador de plugins:
 
 - um bot que limpe mapas, jogue a campanha ou lute contra chefes sozinho. O [Follow Bot](#follow-bot) apenas segue outro jogador;
-- ajuda para construir o Templo, ou para a tela do exército;
+- ajuda para a tela do exército;
 - um aviso quando um membro do grupo está longe demais;
 - um aperto de tecla no momento perfeito de uma habilidade como Snipe;
 - um único controle para dois personagens;
