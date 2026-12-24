@@ -560,14 +560,14 @@ for (const auto& s : skills) {
 
 Id รันไทม์ที่มีประโยชน์:
 
-| StatId (PoE2 1.0) | Stat (Stats.dat row + 1) | Scaling |
+| StatId (PoE2 1.0.1) | Stat (Stats.dat row + 1) | Scaling |
 |---|---|---|
 | 690 | `hundred_times_attacks_per_second` | ×100 |
 | 691 | `hundred_times_damage_per_second` | ×100 |
 | 694 | `hundred_times_casts_per_second` | ×100 |
-| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 1965 / 1966 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
 | 693 | `base_spell_cast_time_ms` | ms |
-| 2062 | `skill_show_average_damage_instead_of_dps` | flag |
+| 2063 | `skill_show_average_damage_instead_of_dps` | flag |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
@@ -987,9 +987,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// สถิติรวมที่ใช้ stat id เป็น key — เช่น Item Rarity ของ waystone (8102),
-// Pack Size (8103), Monster Rarity (8104), Monster Effectiveness (8105),
-// Waystone Drop Chance (8106)
+// สถิติรวมที่ใช้ stat id เป็น key — เช่น Item Rarity ของ waystone (8103),
+// Pack Size (8104), Monster Rarity (8105), Monster Effectiveness (8106),
+// Waystone Drop Chance (8107)
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // map statId -> label ด้วยตัวเอง; ค่าเป็น signed percentage
 }
@@ -1906,7 +1906,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | ข้อความแบบในเกมสำหรับ stat key + ค่า ผ่าน formatter `.csd` ของโฮสต์; คืนค่าว่างจนกว่าคำอธิบายจะโหลด |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | ข้อความเดียวกันในภาษาของเกม (`"Korean"`, `"ru"`, ...) เป็น UTF-8; อาร์กิวเมนต์ตัวที่ 5 ที่ไม่บังคับ `bool* pending` จะถูกตั้งค่าระหว่างที่ภาษานั้นกำลังโหลด (ให้เรียกใหม่ภายหลัง); คืนค่าว่างเมื่อไม่รู้จักภาษา หรือบนโฮสต์ก่อน 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | ค่าป้องกันพื้นฐาน (Energy Shield ที่คำนวณแล้ว; Ward/Armour/Evasion พื้นฐาน); `Valid` เป็น false เมื่อไม่มี Armour component; resolve WorldItem container อัตโนมัติ |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` รวม (waystone Item Rarity 8102 / Pack Size 8103 / Monster Rarity 8104 / Monster Effectiveness 8105 / Waystone Drop Chance 8106); resolve WorldItem container อัตโนมัติ |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | `{statId, value}` รวม (waystone Item Rarity 8103 / Pack Size 8104 / Monster Rarity 8105 / Monster Effectiveness 8106 / Waystone Drop Chance 8107); resolve WorldItem container อัตโนมัติ |
 | `ScanMerchantTabs()` | — | ทำให้แท็บร้านค้าที่โหลดแล้วทุกแท็บ (`10100+`) ยังคงถูกเผยแพร่: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` แล้วตามด้วย `Scan(-1)`; ทุก 250–1000 ms ขณะที่แสดงแท็บ (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | รายการขายของไอเทม: โน้ต ราคาในโน้ต (ชนิด, จำนวน, รหัสสกุลเงิน) และสถานะการล็อก; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | สกิลที่ไอเทมมอบให้: path, ชื่อในภาษาของเกม และเลเวลของเจมแต่ละตัว; `Status` = จำนวนสกิล, -1 หรือ -2 (desktop 395+, §8) |

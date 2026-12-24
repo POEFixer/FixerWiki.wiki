@@ -560,14 +560,14 @@ for (const auto& s : skills) {
 
 常用的執行階段 id：
 
-| StatId (PoE2 1.0) | 屬性（Stats.dat 行 + 1） | 縮放 |
+| StatId (PoE2 1.0.1) | 屬性（Stats.dat 行 + 1） | 縮放 |
 |---|---|---|
 | 690 | `hundred_times_attacks_per_second` | ×100 |
 | 691 | `hundred_times_damage_per_second` | ×100 |
 | 694 | `hundred_times_casts_per_second` | ×100 |
-| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 1965 / 1966 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
 | 693 | `base_spell_cast_time_ms` | ms |
-| 2062 | `skill_show_average_damage_instead_of_dps` | 旗標 |
+| 2063 | `skill_show_average_damage_instead_of_dps` | 旗標 |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
@@ -987,9 +987,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// 以屬性 id 為鍵的聚合屬性 —— 例如路徑石的物品稀有度（8102）、
-// 怪物群大小（8103）、怪物稀有度（8104）、怪物效力（8105）、
-// 路徑石掉落機率（8106）。
+// 以屬性 id 為鍵的聚合屬性 —— 例如路徑石的物品稀有度（8103）、
+// 怪物群大小（8104）、怪物稀有度（8105）、怪物效力（8106）、
+// 路徑石掉落機率（8107）。
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // 自行將 statId 對映到標籤；數值為帶符號的百分比
 }
@@ -1905,7 +1905,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | 透過宿主 `.csd` 格式化器將屬性鍵 + 數值格式化為遊戲內風格文字；描述資料載入完成前回傳空字串 |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 以指定遊戲語言回傳的同樣文字（`"Korean"`、`"ru"`、...），UTF-8；可選的第 5 個引數 `bool* pending` 在該語言載入期間被設定（稍後再請求）；語言未知或宿主早於 347 時為空 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 基礎防禦數值（計算後的能量護盾；基礎護靈/護甲/閃避）；無 Armour 元件時 `Valid` 為 false；自動解析 WorldItem 容器 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路徑石物品稀有度 8102 / 怪物包大小 8103 / 怪物稀有度 8104 / 怪物效力 8105 / 路徑石掉落機率 8106）；自動解析 WorldItem 容器 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 聚合的 `{statId, value}`（路徑石物品稀有度 8103 / 怪物包大小 8104 / 怪物稀有度 8105 / 怪物效力 8106 / 路徑石掉落機率 8107）；自動解析 WorldItem 容器 |
 | `ScanMerchantTabs()` | — | 讓每個已載入的商人標籤頁（`10100+`）保持發布：先 `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` 再 `Scan(-1)`；顯示期間每 250–1000 ms 一次（desktop 395+，§8） |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | 物品的上架資訊：備註、其中的價格（種類、數量、通貨代碼）及鎖定狀態；`Status` 1 / -1 / -2（desktop 395+，§8） |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | 物品賦予的技能：每個寶石的路徑、遊戲語言中的名稱與等級；`Status` = 技能數量、-1 或 -2（desktop 395+，§8） |

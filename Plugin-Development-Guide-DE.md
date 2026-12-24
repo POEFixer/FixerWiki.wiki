@@ -560,14 +560,14 @@ Jeder zurückgegebene `SkillStatEntry` ist `{SetIndex, StatId, Value}`:
 
 Nützliche Laufzeit-IDs:
 
-| StatId (PoE2 1.0) | Stat (Stats.dat-Zeile + 1) | Skalierung |
+| StatId (PoE2 1.0.1) | Stat (Stats.dat-Zeile + 1) | Skalierung |
 |---|---|---|
 | 690 | `hundred_times_attacks_per_second` | ×100 |
 | 691 | `hundred_times_damage_per_second` | ×100 |
 | 694 | `hundred_times_casts_per_second` | ×100 |
-| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 1965 / 1966 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
 | 693 | `base_spell_cast_time_ms` | ms |
-| 2062 | `skill_show_average_damage_instead_of_dps` | Flag |
+| 2063 | `skill_show_average_damage_instead_of_dps` | Flag |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
@@ -987,9 +987,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Aggregierte Stats nach Stat-ID — z. B. Item-Seltenheit eines Wegsteins (8102),
-// Packungsgröße (8103), Monster-Seltenheit (8104), Monster-Effektivität (8105),
-// Wegstein-Dropp-Chance (8106).
+// Aggregierte Stats nach Stat-ID — z. B. Item-Seltenheit eines Wegsteins (8103),
+// Packungsgröße (8104), Monster-Seltenheit (8105), Monster-Effektivität (8106),
+// Wegstein-Dropp-Chance (8107).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // statId selbst einer Beschriftung zuordnen; Werte sind vorzeichenbehaftete Prozentwerte
 }
@@ -1906,7 +1906,7 @@ Einzeilige Zusammenfassung jeder öffentlichen Methode jedes Services. Verwenden
 | `FormatStat(statKey, v0, v1)` | `std::string` | Mod-Text im Spielstil für einen Stat-Schlüssel + Wert(e) via den Host-`.csd`-Formatierer; leer, bis die Beschreibungen geladen sind |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Derselbe Text in einer Spielsprache (`"Korean"`, `"ru"`, ...), UTF-8; das optionale 5. Argument `bool* pending` wird gesetzt, solange diese Sprache lädt (später erneut anfragen); leer bei unbekannter Sprache oder auf einem Host vor 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Defensive Basiswerte (berechnetes Energy Shield; Basis-Ward/Armour/Evasion); `Valid` false ohne Armour-Komponente; löst WorldItem-Container automatisch auf |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregierte `{statId, value}`-Paare (Wegstein-Item-Seltenheit 8102 / Packungsgröße 8103 / Monster-Seltenheit 8104 / Monster-Effektivität 8105 / Wegstein-Dropp-Chance 8106); löst WorldItem-Container automatisch auf |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Aggregierte `{statId, value}`-Paare (Wegstein-Item-Seltenheit 8103 / Packungsgröße 8104 / Monster-Seltenheit 8105 / Monster-Effektivität 8106 / Wegstein-Dropp-Chance 8107); löst WorldItem-Container automatisch auf |
 | `ScanMerchantTabs()` | — | Jeden geladenen Händler-Tab (`10100+`) veröffentlicht halten: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`, dann `Scan(-1)`; alle 250–1000 ms, solange Sie sie anzeigen (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | Das Angebot eines Items: seine Notiz, der Preis darin (Art, Betrag, Währungscode) und sein Sperrzustand; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | Die Skills, die ein Item gewährt: Pfad, Name in der Sprache des Spiels und Stufe jedes Gems; `Status` = ihre Zahl, -1 oder -2 (desktop 395+, §8) |

@@ -560,14 +560,14 @@ for (const auto& s : skills) {
 
 유용한 런타임 id:
 
-| StatId (PoE2 1.0) | 스탯 (Stats.dat 행 + 1) | 스케일링 |
+| StatId (PoE2 1.0.1) | 스탯 (Stats.dat 행 + 1) | 스케일링 |
 |---|---|---|
 | 690 | `hundred_times_attacks_per_second` | ×100 |
 | 691 | `hundred_times_damage_per_second` | ×100 |
 | 694 | `hundred_times_casts_per_second` | ×100 |
-| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 1965 / 1966 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
 | 693 | `base_spell_cast_time_ms` | ms |
-| 2062 | `skill_show_average_damage_instead_of_dps` | flag |
+| 2063 | `skill_show_average_damage_instead_of_dps` | flag |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
@@ -987,9 +987,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// 스탯 id로 키가 지정된 집계 스탯 — 예: 결계석의 아이템 희귀도 (8102),
-// 무리 크기 (8103), 몬스터 희귀도 (8104), 몬스터 효과도 (8105),
-// 결계석 드롭 확률 (8106).
+// 스탯 id로 키가 지정된 집계 스탯 — 예: 결계석의 아이템 희귀도 (8103),
+// 무리 크기 (8104), 몬스터 희귀도 (8105), 몬스터 효과도 (8106),
+// 결계석 드롭 확률 (8107).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // statId를 라벨로 직접 매핑하세요; 값은 부호 있는 백분율입니다
 }
@@ -1906,7 +1906,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | 호스트 `.csd` 포매터를 통해 스탯 키 + 값(들)의 게임 내 스타일 텍스트로 변환; 설명이 로드되기 전까지는 빈 문자열 반환 |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | 같은 텍스트를 게임 언어로 반환 (`"Korean"`, `"ru"`, ...), UTF-8; 선택적인 다섯 번째 인수 `bool* pending`은 해당 언어 로드 중에 설정됨 (나중에 다시 요청); 알 수 없는 언어 또는 347 이전 호스트에서는 빈 문자열 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | 기본 방어 수치 (계산된 에너지 실드; 기본 Ward/Armour/Evasion); Armour 컴포넌트 없이는 `Valid` false; WorldItem 컨테이너 자동 해결 |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8102 / 무리 크기 8103 / 몬스터 희귀도 8104 / 몬스터 효과도 8105 / 결계석 드롭 확률 8106); WorldItem 컨테이너 자동 해결 |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | 집계된 `{statId, value}` (결계석 아이템 희귀도 8103 / 무리 크기 8104 / 몬스터 희귀도 8105 / 몬스터 효과도 8106 / 결계석 드롭 확률 8107); WorldItem 컨테이너 자동 해결 |
 | `ScanMerchantTabs()` | — | 불러온 각 상인 탭(`10100+`)을 게시된 상태로 유지: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)` 다음 `Scan(-1)`; 보여 주는 동안 250–1000 ms마다(desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | 아이템의 판매 등록: 노트, 그 안의 가격(종류, 금액, 통화 코드), 잠금 상태; `Status` 1 / -1 / -2(desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | 아이템이 부여하는 스킬: 각 젬의 경로, 게임 언어로 된 이름, 레벨; `Status` = 그 수, -1 또는 -2(desktop 395+, §8) |

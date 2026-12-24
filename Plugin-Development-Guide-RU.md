@@ -560,14 +560,14 @@ for (const auto& s : skills) {
 
 Полезные рантайм-id:
 
-| StatId (PoE2 1.0) | Стат (строка Stats.dat + 1) | Масштаб |
+| StatId (PoE2 1.0.1) | Стат (строка Stats.dat + 1) | Масштаб |
 |---|---|---|
 | 690 | `hundred_times_attacks_per_second` | ×100 |
 | 691 | `hundred_times_damage_per_second` | ×100 |
 | 694 | `hundred_times_casts_per_second` | ×100 |
-| 1964 / 1965 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
+| 1965 / 1966 | `hundred_times_average_damage_per_hit` / `..._per_skill_use` | ×100 |
 | 693 | `base_spell_cast_time_ms` | мс |
-| 2062 | `skill_show_average_damage_instead_of_dps` | флаг |
+| 2063 | `skill_show_average_damage_instead_of_dps` | флаг |
 
 ```cpp
 auto skills = ctx()->Components.EnumerateActiveSkills(snap.Player.Components.Actor);
@@ -987,9 +987,9 @@ for (const auto& m : im.ExplicitMods) {
 PluginSDK::ItemBaseStats bs = ctx()->Inventory.ReadItemBaseStats(item.Address);
 if (bs.Valid) { /* bs.EnergyShield, bs.Ward, bs.Armour, bs.Evasion */ }
 
-// Агрегированные статы с ключом по id стата — например, Item Rarity (8102) вейстоуна,
-// Pack Size (8103), Monster Rarity (8104), Monster Effectiveness (8105),
-// Waystone Drop Chance (8106).
+// Агрегированные статы с ключом по id стата — например, Item Rarity (8103) вейстоуна,
+// Pack Size (8104), Monster Rarity (8105), Monster Effectiveness (8106),
+// Waystone Drop Chance (8107).
 for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item.Address)) {
     // сопоставьте statId → метку самостоятельно; значения — знаковые проценты
 }
@@ -1907,7 +1907,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `FormatStat(statKey, v0, v1)` | `std::string` | Текст стата в стиле игры для ключа + значения(й) через форматтер `.csd` хоста; пустой до загрузки описаний |
 | `FormatStatLocalized(statKey, v0, v1, language)` | `std::string` | Тот же текст на языке игры (`"Korean"`, `"ru"`, ...), UTF-8; необязательный 5-й аргумент `bool* pending` выставляется, пока этот язык загружается (запросите позже); пустой для неизвестного языка или на хосте до 347 |
 | `ReadItemBaseStats(addr)` | `ItemBaseStats` | Базовые защитные значения (вычисленный Energy Shield; базовые Ward/Armour/Evasion); `Valid` false без компонента Armour; авторазрешение контейнеров WorldItem |
-| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агрегированные `{statId, value}` (Item Rarity вейстоуна 8102 / Pack Size 8103 / Monster Rarity 8104 / Monster Effectiveness 8105 / Waystone Drop Chance 8106); авторазрешение контейнеров WorldItem |
+| `ReadItemAggregatedStats(addr)` | `std::vector<std::pair<int,int>>` | Агрегированные `{statId, value}` (Item Rarity вейстоуна 8103 / Pack Size 8104 / Monster Rarity 8105 / Monster Effectiveness 8106 / Waystone Drop Chance 8107); авторазрешение контейнеров WorldItem |
 | `ScanMerchantTabs()` | — | Держать каждую загруженную вкладку торговца (`10100+`) опубликованной: `Scan(PSDK_INVENTORY_ID_MERCHANT_TAB_FIRST)`, затем `Scan(-1)`; каждые 250–1000 мс, пока вы их показываете (desktop 395+, §8) |
 | `HasItemListing()` / `ReadItemListing(addr)` | `bool` / `ItemListing` | Лот предмета: его заметка, цена в ней (вид, сумма, код валюты) и состояние блокировки; `Status` 1 / -1 / -2 (desktop 395+, §8) |
 | `HasGrantedSkills()` / `ReadItemGrantedSkills(addr)` | `bool` / `GrantedSkillList` | Навыки, которые даёт предмет: путь, имя на языке игры и уровень каждого камня; `Status` = их число, -1 или -2 (desktop 395+, §8) |
