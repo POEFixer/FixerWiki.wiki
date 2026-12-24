@@ -1274,6 +1274,20 @@ Deux autres actions : **Maintenir** garde la touche enfoncée pendant un temps r
 
 **Focalisation** limite un raccourci aux moments où la fenêtre du jeu est au premier plan, **En jeu** au jeu actif, et **Zone sûre** le désactive dans les villes et les repaires. Les trois sont activés au départ : testez donc sur une carte. Il peut y avoir 30 raccourcis avec jusqu'à 10 actions chacun. La case d'un groupe active ou désactive tout le groupe. Les raccourcis personnalisés ne font rien pendant que le menu est ouvert.
 
+<a name="hotkey-skill-ready"></a>
+
+### Appuyer sur une compétence dès qu'elle est prête
+
+Il n'y a pas de condition « la compétence est prête » : un raccourci ne voit ni le temps de recharge d'une compétence ni sa Gloire (Glory). Vous n'avez pas non plus besoin d'un minuteur. Le jeu n'utilise pas une compétence qui n'est pas prête ; laissez donc le raccourci appuyer souvent, et la compétence part au premier appui dès qu'elle est prête :
+
+1. Définissez la touche de la compétence dans le jeu et ajoutez **Répéter** avec environ 500 ms.
+2. Ajoutez **Buff/Debuff** si la compétence vous donne un buff : tapez son nom, cochez **NOT** et décochez **Nombre**. La touche n'est alors pas pressée tant que le buff est sur vous.
+3. Ajoutez **Nombre de monstres**, choisissez `>` et 0, pour que rien ne soit pressé sans monstres près de vous.
+
+Avec **Répéter**, toutes les conditions doivent être remplies. Si les appuis gênent, augmentez le temps de **Répéter**.
+
+Exemple, Cri ancestral (Ancestral Cry) : il dépense de la Gloire, que vous gagnez en embrasant des ennemis, donc un minuteur ne lui convient pas. Le nom de son buff est `ancestral_cry`.
+
 <a name="auto-craft"></a>
 <a name="9-autocraft"></a>
 

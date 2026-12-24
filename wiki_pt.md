@@ -1274,6 +1274,20 @@ Mais duas ações: **Manter** mantém a tecla pressionada por um tempo definido,
 
 **Foco** limita um atalho a quando a janela do jogo está na frente, **Em jogo** ao jogo em andamento, e **Zona Segura** o desliga em cidades e esconderijos. As três vêm ligadas no início, então teste em um mapa. Pode haver 30 atalhos com até 10 ações cada. A caixa de um grupo liga ou desliga o grupo inteiro. Atalhos personalizados não fazem nada enquanto o menu está aberto.
 
+<a name="hotkey-skill-ready"></a>
+
+### Pressionar uma habilidade assim que ela estiver pronta
+
+Não existe a condição "a habilidade está pronta": um atalho não vê o tempo de recarga de uma habilidade nem a Glória (Glory) dela. Você também não precisa de um temporizador. O jogo não usa uma habilidade que não está pronta, então deixe o atalho pressionar com frequência, e a habilidade sai no primeiro toque assim que estiver pronta:
+
+1. Defina a tecla que a habilidade tem no jogo e adicione **Repetir** com cerca de 500 ms.
+2. Adicione **Buff/Debuff** se a habilidade dá um buff a você: digite o nome dele, marque **NOT** e desmarque **Quantidade**. Assim a tecla não é pressionada enquanto o buff está em você.
+3. Adicione **Contagem de Monstros**, escolha `>` e 0, para que nada seja pressionado sem monstros por perto.
+
+Com **Repetir**, todas as condições precisam ser atendidas. Se os toques atrapalharem, aumente o tempo de **Repetir**.
+
+Exemplo, Clamor Ancestral (Ancestral Cry): ele gasta Glória, que você ganha ao incendiar inimigos, por isso um temporizador não serve. O nome do buff dele é `ancestral_cry`.
+
 <a name="auto-craft"></a>
 <a name="9-autocraft"></a>
 

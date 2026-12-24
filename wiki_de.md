@@ -1274,6 +1274,20 @@ Zwei weitere Aktionen: **Halten** hält die Taste für eine eingestellte Zeit ge
 
 **Fokus** beschränkt einen Hotkey darauf, dass das Spielfenster im Vordergrund ist, **Im Spiel** auf aktives Spielen, und **Sichere Zone** schaltet ihn in Städten und Verstecken ab. Alle drei sind anfangs an, teste also auf einer Karte. Es kann 30 Hotkeys mit je bis zu 10 Aktionen geben. Das Kästchen einer Gruppe schaltet die ganze Gruppe ein oder aus. Eigene Hotkeys tun nichts, solange das Menü offen ist.
 
+<a name="hotkey-skill-ready"></a>
+
+### Einen Skill drücken, sobald er bereit ist
+
+Eine Bedingung „der Skill ist bereit“ gibt es nicht: Ein Hotkey sieht weder die Abklingzeit eines Skills noch seinen Ruhm (Glory). Du brauchst dafür auch keinen Timer. Das Spiel setzt einen Skill nicht ein, der nicht bereit ist. Lass den Hotkey also oft drücken, dann kommt der Skill mit dem ersten Druck, sobald er bereit ist:
+
+1. Setze die Taste, die der Skill im Spiel hat, und füge **Wiederholen** mit etwa 500 ms hinzu.
+2. Füge **Buff/Debuff** hinzu, wenn der Skill dir einen Buff gibt: Tippe seinen Namen, setze den Haken bei **NOT** und entferne ihn bei **Anzahl**. Dann wird die Taste nicht gedrückt, solange der Buff auf dir liegt.
+3. Füge **Monsteranzahl** hinzu und wähle `>` und 0, damit ohne Monster in der Nähe nichts gedrückt wird.
+
+Mit **Wiederholen** müssen alle Bedingungen zutreffen. Stören die Tastendrücke, erhöhe die Zeit von **Wiederholen**.
+
+Beispiel Schrei der Ahnen (Ancestral Cry): Er verbraucht Ruhm, den du durch Entzünden von Gegnern bekommst, deshalb passt kein Timer. Der Name seines Buffs ist `ancestral_cry`.
+
 <a name="auto-craft"></a>
 <a name="9-autocraft"></a>
 

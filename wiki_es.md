@@ -1274,6 +1274,20 @@ Dos acciones más: **Mantener** deja la tecla pulsada durante un tiempo fijado, 
 
 **Foco** limita un atajo a cuando la ventana del juego está delante, **En juego** a la partida activa, y **Zona Segura** lo desactiva en ciudades y escondites. Las tres están activadas al principio, así que haz las pruebas en un mapa. Puede haber 30 atajos con hasta 10 acciones cada uno. La casilla de un grupo activa o desactiva el grupo entero. Los atajos personalizados no hacen nada mientras el menú está abierto.
 
+<a name="hotkey-skill-ready"></a>
+
+### Pulsar una habilidad en cuanto esté lista
+
+No hay una condición «la habilidad está lista»: un atajo no ve ni el tiempo de reutilización de una habilidad ni su Gloria (Glory). Tampoco necesitas un temporizador. El juego no usa una habilidad que no está lista, así que deja que el atajo pulse a menudo y la habilidad saldrá con la primera pulsación en cuanto esté lista:
+
+1. Pon la tecla que la habilidad tiene en el juego y añade **Repetir** con unos 500 ms.
+2. Añade **Buff/Debuff** si la habilidad te da un buff: escribe su nombre, marca **NOT** y desmarca **Cantidad**. Así la tecla no se pulsa mientras tienes el buff.
+3. Añade **Conteo de Monstruos**, elige `>` y 0, para que no se pulse nada sin monstruos cerca.
+
+Con **Repetir** deben cumplirse todas las condiciones. Si las pulsaciones molestan, aumenta el tiempo de **Repetir**.
+
+Ejemplo, Grito ancestral (Ancestral Cry): gasta Gloria, que ganas al incendiar enemigos, así que un temporizador no le sirve. El nombre de su buff es `ancestral_cry`.
+
 <a name="auto-craft"></a>
 <a name="9-autocraft"></a>
 

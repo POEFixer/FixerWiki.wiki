@@ -1338,6 +1338,21 @@ Two more actions: **Hold** keeps the key down for a set time, over and over; on 
 
 **Focus** limits a hotkey to when the game window is in front, **InGame** to active play, and **Safe Zone** switches it off in towns and hideouts. All three are on at first, so test on a map. There can be 30 hotkeys with up to 10 actions each. The box of a group turns the whole group on or off. Custom hotkeys do nothing while the menu is open.
 
+<a name="hotkey-skill-ready"></a>
+
+### Press a skill as soon as it is ready
+<!-- kb: Use a skill when it is ready, off cooldown or has enough Glory (warcry, Ancestral Cry): no such condition, how to do it with Repeat -->
+
+There is no condition "the skill is ready": a hotkey does not see the cooldown of a skill or its Glory. You do not need a timer for it either. The game does not use a skill that is not ready, so let the hotkey press often, and the skill comes with the first press after it is ready:
+
+1. Set the key the skill has in the game and add **Repeat** with about 500 ms.
+2. Add **Buff/Debuff** when the skill gives you a buff: type its name, tick **NOT** and untick **Count**. Then the key is not pressed while the buff is on you.
+3. Add **Monster Count**, choose `>` and 0, so that nothing is pressed without monsters near you.
+
+With **Repeat** all conditions have to match. If the presses get in the way, raise the time of **Repeat**.
+
+Example Ancestral Cry: it spends Glory, which you gain by igniting enemies, so a timer does not fit it. The name of its buff is `ancestral_cry`.
+
 <a name="auto-craft"></a>
 <a name="9-autocraft"></a>
 
