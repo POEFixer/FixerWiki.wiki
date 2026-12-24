@@ -844,7 +844,7 @@ Ange 必須在你的藏身處。
 
 每個 IP 上還可以有一個 POE2 搜尋使用 [Search refresh](#tradenode-search-refresh)，所以有自己 IP 的群組可以有自己的一個重新整理的搜尋。
 
-在 **Game accounts** 的 **Additional IPs** 下購買。如果面板顯示「The IP address limit has been reached」，代表全部賣完，目前無法購買。沒有人能說什麼時候會再有：請晚點再看。
+在 **Game accounts** 的 **Additional IPs** 下購買。如果面板顯示「The IP address limit has been reached」，代表全部賣完，目前無法購買。沒有人能說什麼時候會再有：請晚點再看。每位客戶最多可以有 10 個額外 IP；訂閱附帶的 IP 不計算在內。
 
 1. 在 **Game accounts** 的 **Additional IPs** 下按 **Buy an IP**。從你的[餘額](#tradenode-balance)扣款。**Billing** → **Optional services** → **Main Node** 賣的是同一樣東西。
 2. 等它就緒，通常幾分鐘。付費時間從那時開始。如果無法架設成功，款項會退回你的餘額。

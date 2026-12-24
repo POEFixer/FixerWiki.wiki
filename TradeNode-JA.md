@@ -844,7 +844,7 @@ Personal helper を入れ替えるには、**Billing** → **Optional services**
 
 各 IP で POE2 の検索 1 つが [Search refresh](#tradenode-search-refresh) も使えます。そのため、専用の IP を持つグループは、更新する検索を独自に 1 つ持てます。
 
-**Game accounts** の **Additional IPs** で購入します。パネルに "The IP address limit has been reached" と表示される場合は、すべて売れていて、今は買えません。いつ空くかは誰にも分かりません。後で確認してください。
+**Game accounts** の **Additional IPs** で購入します。パネルに "The IP address limit has been reached" と表示される場合は、すべて売れていて、今は買えません。いつ空くかは誰にも分かりません。後で確認してください。1 人のお客様が持てる追加 IP は最大 10 個です。サブスクリプションに含まれる IP は数に入りません。
 
 1. **Game accounts** の **Additional IPs** で **Buy an IP** を押します。[残高](#tradenode-balance)から支払います。**Billing** → **Optional services** → **Main Node** でも同じものを販売しています。
 2. 準備ができるまで待ちます（通常数分）。支払った期間はそこから始まります。準備できない場合は、代金が残高に戻ります。

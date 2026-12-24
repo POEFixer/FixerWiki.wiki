@@ -845,7 +845,7 @@ Una IP adicional permite que funcionen a la vez 20 búsquedas más de un grupo. 
 
 Una búsqueda de POE2 en cada IP también puede usar [Search refresh](#tradenode-search-refresh), así que un grupo con su propia IP puede tener su propia búsqueda refrescada.
 
-Se compra en **Game accounts**, en **Additional IPs**. Si el panel dice "The IP address limit has been reached", están todas vendidas y ahora no se puede comprar ninguna. Nadie puede decir cuándo volverá a haber una libre: mira más tarde.
+Se compra en **Game accounts**, en **Additional IPs**. Si el panel dice "The IP address limit has been reached", están todas vendidas y ahora no se puede comprar ninguna. Nadie puede decir cuándo volverá a haber una libre: mira más tarde. Un cliente puede tener como máximo 10 IP adicionales; la IP incluida en la suscripción no cuenta.
 
 1. En **Game accounts**, en **Additional IPs**, pulsa **Buy an IP**. Se paga con tu [saldo](#tradenode-balance). **Billing** → **Optional services** → **Main Node** vende lo mismo.
 2. Espera a que esté lista, normalmente unos minutos. Su tiempo pagado empieza entonces. Si no se puede preparar, el precio vuelve a tu saldo.
