@@ -157,7 +157,7 @@ La page **Overview** du panneau montre la même liste de vérification pour POE2
 
 1. Ouvrez **Billing**. Sous **Subscription**, appuyez sur **Buy 30 days for POE2** ou **Buy 30 days for POE1**, ou [utilisez un bon](#tradenode-vouchers).
 2. Sur **Overview**, choisissez le jeu sous **TradeNode game**.
-3. Ouvrez **Game accounts**. Sous **Add a game account**, remplissez **Name** (pour vous seulement), **Game account email** et **Game account password**.
+3. Ouvrez **Game accounts**. Sous **Add a game account**, remplissez **Name** (pour vous seulement), **Game account email** et **Game account password**. La connexion par Steam n'est pas possible : le compte de jeu doit avoir son propre e-mail et son propre mot de passe.
 4. Choisissez le **Game realm**. Pour POE2, gardez **Texas (US)**, marqué **Best**. Un royaume hors des États-Unis rend les achats beaucoup plus lents, et le panneau vous demande de le confirmer.
 5. Laissez coché **Save this password so the account can sign itself back in**. Sans cela, vous tapez le mot de passe à chaque démarrage et après chaque session perdue.
 6. Appuyez sur **Add account**, puis **Start**.
@@ -252,11 +252,12 @@ Deux comptes d'un même jeu ne tournent jamais ensemble, même avec deux abonnem
 
 - En ajouter un autre : remplissez à nouveau **Add a game account**.
 - En faire tourner un autre : appuyez sur **Stop & release** sur celui qui tourne, attendez **Stopped**, appuyez sur **Start** sur l'autre. Ou utilisez le [Planning](#tradenode-schedule).
+- L'autre est refusé parce qu'un compte "is finishing its last work" (termine son dernier travail) : appuyez à nouveau sur **Start** après 10 secondes. Le message peut nommer l'autre jeu alors qu'il parle du compte qui tournait avant. Toujours refusé après deux minutes : appuyez sur **Start** sur le compte qui a tourné en dernier, attendez **Online**, laissez ses recherches désactivées, appuyez sur **Stop & release** et attendez **Stopped**. Appuyez ensuite sur **Start** sur celui que vous voulez.
 - En remplacer un : appuyez sur **Stop & release**, puis **Delete**. Ses données de connexion enregistrées sont supprimées avec lui. Le compte suivant que vous ajoutez pour ce jeu démarre avec une copie de ses réglages, groupes et recherches, désactivés. Le POESESSID n'est pas copié : collez celui du nouveau compte. Vérifiez la ligue des recherches avant de les démarrer.
 - Garder les deux comptes et emporter les recherches : [exportez-les et importez-les](#tradenode-import) dans l'autre compte.
 - Jouer un autre personnage : appuyez sur **Choose a different character next time** sur le compte en cours, puis **Stop & release** et **Start**. Le panneau demande quel personnage utiliser. Sur un compte arrêté, videz à la place le champ **Character** dans **Account & session**.
-- Changer le nom, le royaume, l'e-mail ou le mot de passe : arrêtez le compte et ouvrez **Account & session**. Les changements s'enregistrent tout seuls.
-- Supprimer le mot de passe enregistré : arrêtez le compte et appuyez sur **Forget the saved password**.
+- Changer le nom, le royaume, l'e-mail ou le mot de passe : arrêtez le compte et ouvrez **Account & session**. Les changements s'enregistrent tout seuls. Pour un compte enregistré, vous n'avez rien à y remplir : **New game account email** et **New password** sont toujours affichés vides, et un champ vide garde la valeur enregistrée. Seul **Name** ne doit pas être vide. Si le panneau dit "Enter a name of 1–64 characters" (saisissez un nom de 1 à 64 caractères), rechargez la page et le nom enregistré revient ; d'ici là, **Start** est refusé.
+- Supprimer le mot de passe enregistré : arrêtez le compte et appuyez sur **Forget the saved password**. Après cela, le compte ne peut plus se reconnecter tout seul.
 
 Si **Stop & release** ne fait rien, ou que le bouton revient, rechargez la page et appuyez à nouveau.
 
@@ -597,7 +598,7 @@ Pour le désactiver, décochez la première case. Les objets achetés restent al
 
 Deux autres réglages :
 
-- **Wait between items** : de 30 à 1000 ms entre deux déplacements vers le coffre, 100 au départ.
+- **Wait between items** : de 30 à 1000 ms entre deux déplacements vers le coffre, 100 au départ. Laissez 100. Ce réglage ne ralentit pas l'achat lui-même, mais rien n'est acheté pendant que le compte range des objets : une valeur plus élevée coûte donc du temps. Une valeur plus basse n'en fait gagner que très peu.
 - **Give a purchase this long to confirm** : de 1 à 60 secondes, 10 au départ. Il limite aussi l'attente de l'ouverture de la boutique du vendeur, qui n'est jamais inférieure à 3 secondes. Il s'applique aussi avec le rangement automatique désactivé. Si des achats finissent en `purchase_timeout` et que la ligne ouverte affiche **Buy attempts** 1 ou plus, augmentez-le. Quand aucune boutique n'est apparue, un délai plus long n'aide pas.
 
 <a name="tradenode-protected-cells"></a>
@@ -1128,7 +1129,7 @@ Un objet de quête dans le sac peut arrêter le dépôt encore et encore. Sortez
 | Le site de trade dit que le compte n'est pas connecté au jeu | Attendez que le compte soit **Online**. Puis copiez le POESESSID de ce même compte de jeu et collez-le à nouveau, même si c'est la même valeur. |
 | Le site de trade a rejeté une recherche | La ligue est peut-être terminée. Corrigez ou supprimez la recherche, puis appuyez sur **Stop & release** et **Start**. |
 | Les réglages ne sont pas valides | Ouvrez les recherches, vérifiez-les et enregistrez à nouveau. |
-| Le service a perdu le suivi d'un achat | Il suspend le trade pour que rien ne soit payé deux fois. Cela se règle en général en quelques minutes. Tant que la carte du compte dit qu'un achat est encore en cours de vérification, attendez. Sinon, appuyez sur **Stop & release**, puis sur **Start**. |
+| Le service a perdu le suivi d'un achat | Il suspend le trade pour que rien ne soit payé deux fois. Cela se règle en général en quelques minutes. Tant que la carte du compte dit qu'un achat est encore en cours de vérification, attendez. Sinon, appuyez sur **Stop & release**, puis sur **Start**. Sur un compte arrêté, la marque `engine_control_lost` peut rester sur la carte : elle ne bloque rien et disparaît quand les recherches du compte tournent à nouveau. |
 | Le bandeau demande la mise à jour d'un serveur ou d'un nœud | Ce n'est pas à vous de le corriger. Écrivez au support. |
 
 <a name="tradenode-account-stopped"></a>
@@ -1174,7 +1175,7 @@ Quand **Start** est grisé ou refusé, la carte dit pourquoi.
 | Votre adresse e-mail n'est pas confirmée | Ouvrez le lien dans l'e-mail, ou appuyez sur **Send the link again**. |
 | Un autre compte de ce jeu tourne | Appuyez sur **Stop & release** sur lui et attendez **Stopped**. |
 | Le compte de l'autre jeu utilise l'abonnement | Arrêtez ce compte, ou achetez aussi un abonnement pour ce jeu. |
-| Votre autre compte termine son dernier travail | Appuyez à nouveau sur **Start** dans quelques secondes. |
+| Votre autre compte termine son dernier travail | Appuyez à nouveau sur **Start** dans quelques secondes. Toujours refusé après deux minutes : voir [Comptes de jeu](#tradenode-accounts). |
 | Le planning donne ce créneau à un autre compte | Démarrez-le dans sa propre plage ou pendant un temps libre, ou mettez le planning sur **Off**. |
 | Un mot de passe est nécessaire | Saisissez-le, et enregistrez-le. |
 | Une adresse est en cours de préparation pour le compte | Attendez environ une minute, appuyez à nouveau sur **Start**. |

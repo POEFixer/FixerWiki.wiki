@@ -157,7 +157,7 @@ El **Overview** del panel muestra la misma lista de comprobación para POE2.
 
 1. Abre **Billing**. En **Subscription**, pulsa **Buy 30 days for POE2** o **Buy 30 days for POE1**, o [canjea un vale](#tradenode-vouchers).
 2. En el **Overview**, elige el juego en **TradeNode game**.
-3. Abre **Game accounts**. En **Add a game account**, rellena **Name** (solo para ti), **Game account email** y **Game account password**.
+3. Abre **Game accounts**. En **Add a game account**, rellena **Name** (solo para ti), **Game account email** y **Game account password**. No se puede iniciar sesión a través de Steam: la cuenta del juego necesita su propio correo y su propia contraseña.
 4. Elige el **Game realm**. En POE2, deja **Texas (US)**, marcado como **Best**. Un reino fuera de Estados Unidos hace las compras mucho más lentas, y el panel te pide que lo confirmes.
 5. Deja marcado **Save this password so the account can sign itself back in**. Sin eso tienes que escribir la contraseña en cada inicio y después de cada sesión perdida.
 6. Pulsa **Add account** y después **Start**.
@@ -252,11 +252,12 @@ Dos cuentas del mismo juego nunca funcionan juntas, tampoco con dos suscripcione
 
 - Añadir otra: rellena otra vez **Add a game account**.
 - Ejecutar otra: pulsa **Stop & release** en la que está en marcha, espera a **Stopped** y pulsa **Start** en la otra. O usa el [Horario](#tradenode-schedule).
+- La otra se rechaza porque una cuenta "is finishing its last work": pulsa **Start** otra vez después de 10 segundos. El mensaje puede nombrar el otro juego aunque se refiera a la cuenta que funcionaba antes. Si sigue rechazada después de dos minutos: pulsa **Start** en la cuenta que funcionó la última, espera a **Online**, deja sus búsquedas desactivadas, pulsa **Stop & release** y espera a **Stopped**. Después pulsa **Start** en la que quieres.
 - Sustituir una: pulsa **Stop & release** y después **Delete**. Con ella se borran sus datos de inicio de sesión guardados. La siguiente cuenta que añadas para este juego empieza con una copia de sus ajustes, grupos y búsquedas, desactivados. El POESESSID no se copia: pega el de la cuenta nueva. Comprueba la liga de las búsquedas antes de iniciarlas.
 - Conservar las dos cuentas y llevarte las búsquedas: [expórtalas e impórtalas](#tradenode-import) en la otra cuenta.
 - Jugar con otro personaje: pulsa **Choose a different character next time** en la cuenta que está en marcha, después **Stop & release** y **Start**. El panel pregunta qué personaje usar. En una cuenta detenida, en su lugar vacía el campo **Character** en **Account & session**.
-- Cambiar el nombre, el reino, el correo o la contraseña: detén la cuenta y abre **Account & session**. Los cambios se guardan solos.
-- Quitar la contraseña guardada: detén la cuenta y pulsa **Forget the saved password**.
+- Cambiar el nombre, el reino, el correo o la contraseña: detén la cuenta y abre **Account & session**. Los cambios se guardan solos. En una cuenta guardada no hace falta rellenar nada ahí: **New game account email** y **New password** se muestran siempre vacíos, y si los dejas vacíos se conservan los datos guardados. Solo **Name** no puede estar vacío. Si el panel dice "Enter a name of 1–64 characters", recarga la página y el nombre guardado vuelve a aparecer; hasta entonces **Start** se rechaza.
+- Quitar la contraseña guardada: detén la cuenta y pulsa **Forget the saved password**. Después, la cuenta ya no puede volver a iniciar sesión sola.
 
 Si **Stop & release** no hace nada, o el botón vuelve atrás, recarga la página y púlsalo otra vez.
 
@@ -598,7 +599,7 @@ Para desactivarlo, desmarca la primera casilla. Los objetos comprados se quedan 
 
 Dos ajustes más:
 
-- **Wait between items**: de 30 a 1000 ms entre dos movimientos del alijo, 100 al principio.
+- **Wait between items**: de 30 a 1000 ms entre dos movimientos del alijo, 100 al principio. Déjalo en 100. No ralentiza la compra en sí, pero mientras la cuenta guarda objetos no se compra nada, así que un valor más alto cuesta tiempo. Uno más bajo ahorra muy poco.
 - **Give a purchase this long to confirm**: de 1 a 60 segundos, 10 al principio. También limita la espera hasta que se abre la tienda del vendedor, que nunca es menor de 3 segundos. Se aplica también con Auto-stash desactivado. Si las compras terminan como `purchase_timeout` y la fila abierta muestra **Buy attempts** 1 o más, súbelo. Si no apareció ninguna tienda, un tiempo más largo no ayuda.
 
 <a name="tradenode-protected-cells"></a>
@@ -1129,7 +1130,7 @@ Un objeto de misión en la mochila puede detener el depósito una y otra vez. S�
 | La web de comercio dice que la cuenta no ha iniciado sesión en el juego | Espera a que la cuenta esté **Online**. Después copia el POESESSID de esta misma cuenta del juego y pégalo otra vez, aunque sea el mismo valor. |
 | La web de comercio rechazó una búsqueda | Puede que la liga haya terminado. Arregla o quita la búsqueda y después pulsa **Stop & release** y **Start**. |
 | Los ajustes no son válidos | Abre las búsquedas, revísalas y guárdalas otra vez. |
-| El servicio perdió el rastro de una compra | Retiene el comercio para que nada se pague dos veces. Normalmente se resuelve en unos minutos. Mientras la tarjeta de la cuenta diga que una compra se está resolviendo, espera. Si no, pulsa **Stop & release** y después **Start**. |
+| El servicio perdió el rastro de una compra | Retiene el comercio para que nada se pague dos veces. Normalmente se resuelve en unos minutos. Mientras la tarjeta de la cuenta diga que una compra se está resolviendo, espera. Si no, pulsa **Stop & release** y después **Start**. En una cuenta detenida, la marca `engine_control_lost` puede quedarse en la tarjeta: no bloquea nada y desaparece cuando sus búsquedas vuelven a funcionar. |
 | El aviso pide actualizar un servidor o un nodo | No te toca a ti arreglarlo. Escribe al soporte. |
 
 <a name="tradenode-account-stopped"></a>
@@ -1175,7 +1176,7 @@ Cuando **Start** está en gris o se rechaza, la tarjeta dice por qué.
 | Tu dirección de correo no está confirmada | Abre el enlace del correo, o pulsa **Send the link again**. |
 | Otra cuenta de este juego está en marcha | Pulsa **Stop & release** en ella y espera a **Stopped**. |
 | La cuenta del otro juego está usando la suscripción | Detén esa cuenta, o compra una suscripción también para este juego. |
-| Tu otra cuenta está terminando su último trabajo | Pulsa **Start** otra vez en unos segundos. |
+| Tu otra cuenta está terminando su último trabajo | Pulsa **Start** otra vez en unos segundos. Si sigue rechazada después de dos minutos: mira [Cuentas del juego](#tradenode-accounts). |
 | El horario da esta hora a otra cuenta | Iníciala en su propia franja o en tiempo libre, o pon el horario en **Off**. |
 | Se necesita una contraseña | Escríbela y guárdala. |
 | Se está preparando una dirección para la cuenta | Espera cerca de un minuto y pulsa **Start** otra vez. |

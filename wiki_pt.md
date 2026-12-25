@@ -1269,6 +1269,7 @@ A segunda tecla é apenas tocada, não segurada. Ela deixa de funcionar sozinha,
 
 - Buffs e debuffs de monstros. **Buff/Debuff** olha apenas o seu próprio personagem; **Contagem de Monstros** só conta os monstros perto de você por raridade.
 - Janelas do jogo como a tela do Templo ou a do exército: um atalho continua funcionando ali. Desmarque a caixa do grupo dele enquanto você as usa.
+- A quantidade de Rage. Rage não é um buff, por isso **Buff/Debuff** não tem um nome para ela e o Buff Overlay não a lista. Para Blood Rage, use **Repetir** e **Contagem de Monstros**, como na [próxima seção](#hotkey-skill-ready). A tecla então é pressionada assim que o jogo permite a habilidade, mesmo com muito pouca Rage.
 
 Mais duas ações: **Manter** mantém a tecla pressionada por um tempo definido, repetidas vezes; sozinha, ela não espera condições. **Mover mouse** move o cursor até um monstro, um baú, um santuário ou outro alvo.
 

@@ -1269,6 +1269,7 @@ La seconde touche est seulement tapée, pas maintenue. Ce raccourci ne fonctionn
 
 - Les buffs et débuffs des monstres. **Buff/Debuff** ne regarde que votre propre personnage ; **Nombre de monstres** ne fait que compter les monstres près de vous par rareté.
 - Les fenêtres du jeu comme l'écran du Temple ou de l'armée : un raccourci continue d'y agir. Décochez la case de son groupe pendant que vous les utilisez.
+- La quantité de Rage. La Rage n'est pas un buff : **Buff/Debuff** n'a donc pas de nom pour elle, et Buff Overlay ne la montre pas dans sa liste. Pour Blood Rage, utilisez **Répéter** et **Nombre de monstres**, comme dans [la section suivante](#hotkey-skill-ready). La touche est alors pressée dès que le jeu permet la compétence, même avec très peu de Rage.
 
 Deux autres actions : **Maintenir** garde la touche enfoncée pendant un temps réglé, encore et encore ; seule, elle n'attend pas de conditions. **Déplacement souris** déplace le curseur vers un monstre, un coffre, un autel ou une autre cible.
 

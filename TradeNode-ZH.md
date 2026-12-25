@@ -157,7 +157,7 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 
 1. 開啟 **Billing**。在 **Subscription** 下按 **Buy 30 days for POE2** 或 **Buy 30 days for POE1**，或[使用兌換券](#tradenode-vouchers)。
 2. 在 **Overview** 上，於 **TradeNode game** 下選擇遊戲。
-3. 開啟 **Game accounts**。在 **Add a game account** 下，填寫 **Name**（只給你自己看）、**Game account email** 和 **Game account password**。
+3. 開啟 **Game accounts**。在 **Add a game account** 下，填寫 **Name**（只給你自己看）、**Game account email** 和 **Game account password**。無法透過 Steam 登入：遊戲帳號必須有自己的電子郵件和密碼。
 4. 選擇 **Game realm**。POE2 請保持 **Texas (US)**（標示為 **Best**）。美國以外的伺服器區域會讓購買慢得多，面板會要求你確認。
 5. 讓 **Save this password so the account can sign itself back in** 保持勾選。否則每次啟動、每次工作階段中斷後，你都得輸入密碼。
 6. 按 **Add account**，然後按 **Start**。
@@ -252,11 +252,12 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 
 - 再新增一個：再填一次 **Add a game account**。
 - 執行另一個：在執行中的帳號上按 **Stop & release**，等出現 **Stopped**，在另一個上按 **Start**。或使用[排程](#tradenode-schedule)。
+- 另一個帳號啟動時被拒絕，因為有帳號「is finishing its last work」（正在收尾）：10 秒後再按一次 **Start**。訊息中寫的可能是另一款遊戲，但指的其實是先前執行的那個帳號。兩分鐘後仍被拒絕：在最後執行的那個帳號上按 **Start**，等出現 **Online**，讓它的搜尋保持關閉，按 **Stop & release**，等出現 **Stopped**。然後在你要用的帳號上按 **Start**。
 - 更換帳號：按 **Stop & release**，然後按 **Delete**。它儲存的登入資料會一併移除。你為這款遊戲新增的下一個帳號，一開始會有它的設定、群組和搜尋的副本，且都是關閉狀態。POESESSID 不會複製：請貼上新帳號的。啟動之前請檢查搜尋的聯盟。
 - 兩個帳號都保留並把搜尋帶過去：[匯出再匯入](#tradenode-import)到另一個帳號。
 - 換一個角色玩：在執行中的帳號上按 **Choose a different character next time**，然後按 **Stop & release** 再按 **Start**。面板會詢問要使用哪個角色。已停止的帳號，改為在 **Account & session** 中清空 **Character** 欄位。
-- 變更名稱、伺服器區域、電子郵件或密碼：停止帳號，開啟 **Account & session**。變更會自動儲存。
-- 移除已儲存的密碼：停止帳號，按 **Forget the saved password**。
+- 變更名稱、伺服器區域、電子郵件或密碼：停止帳號，開啟 **Account & session**。變更會自動儲存。已儲存的帳號不需要在那裡填寫任何東西：**New game account email** 和 **New password** 永遠顯示為空白，留空就會保留已儲存的內容。只有 **Name** 不能是空的。如果面板顯示「Enter a name of 1–64 characters」，請重新整理頁面，已儲存的名稱就會回來；在那之前 **Start** 會被拒絕。
+- 移除已儲存的密碼：停止帳號，按 **Forget the saved password**。之後帳號就無法自行重新登入。
 
 如果 **Stop & release** 沒有反應，或按鈕又跳回原樣，請重新整理頁面再按一次。
 
@@ -597,7 +598,7 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 
 另外兩個設定：
 
-- **Wait between items**：兩次倉庫移動之間 30 到 1000 毫秒，預設 100。
+- **Wait between items**：兩次倉庫移動之間 30 到 1000 毫秒，預設 100。請保持 100。它不會拖慢購買本身，但帳號把物品存進倉庫時不會購買任何東西，所以調高會多花時間。調低也省不了多少。
 - **Give a purchase this long to confirm**：1 到 60 秒，預設 10。它也限制等待賣家商店開啟的時間，這段時間不會短於 3 秒。Auto-stash 關閉時它同樣適用。如果購買以 `purchase_timeout` 結束，而且展開的列顯示 **Buy attempts** 1 次以上，請調高它。如果商店根本沒有出現，延長時間沒有用。
 
 <a name="tradenode-protected-cells"></a>
@@ -1128,7 +1129,7 @@ IP 屬於你的網站帳號，而不是某一個遊戲帳號。如果你改用�
 | 交易網站表示帳號沒有登入遊戲 | 等到帳號顯示 **Online**。然後複製這同一個遊戲帳號的 POESESSID 再貼一次，即使值相同也一樣。 |
 | 交易網站拒絕了某個搜尋 | 聯盟可能已結束。修正或移除該搜尋，然後按 **Stop & release** 和 **Start**。 |
 | 設定無效 | 開啟各搜尋，檢查後重新儲存。 |
-| 服務失去了某筆購買的追蹤 | 它會暫停，以免重複付款。通常幾分鐘內就會解除。當帳號卡片表示正在結清某筆購買時，請等待。否則按 **Stop & release**，然後按 **Start**。 |
+| 服務失去了某筆購買的追蹤 | 它會暫停，以免重複付款。通常幾分鐘內就會解除。當帳號卡片表示正在結清某筆購買時，請等待。否則按 **Stop & release**，然後按 **Start**。帳號停止後，標記 `engine_control_lost` 可能還留在卡片上：它不會阻擋任何事，等帳號的搜尋再次執行時就會消失。 |
 | 橫幅要求更新某台伺服器或節點 | 這不是你能修的。寫信給客服。 |
 
 <a name="tradenode-account-stopped"></a>
@@ -1174,7 +1175,7 @@ IP 屬於你的網站帳號，而不是某一個遊戲帳號。如果你改用�
 | 你的電子郵件地址尚未確認 | 開啟郵件中的連結，或按 **Send the link again**。 |
 | 這款遊戲的另一個帳號正在執行 | 在它上面按 **Stop & release**，等出現 **Stopped**。 |
 | 另一款遊戲的帳號正在使用訂閱 | 停止那個帳號，或也為這款遊戲購買訂閱。 |
-| 你的另一個帳號正在收尾 | 幾秒後再按 **Start**。 |
+| 你的另一個帳號正在收尾 | 幾秒後再按 **Start**。兩分鐘後仍被拒絕：參閱[遊戲帳號](#tradenode-accounts)。 |
 | 排程把這段時間分給了另一個帳號 | 在它自己的時段或空檔啟動，或把排程設為 **Off**。 |
 | 需要密碼 | 輸入並儲存。 |
 | 正在為帳號準備位址 | 等約一分鐘，再按 **Start**。 |

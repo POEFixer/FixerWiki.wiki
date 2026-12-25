@@ -1269,6 +1269,7 @@ Die zweite Taste wird nur angetippt, nicht gehalten. Sie arbeitet nicht mehr von
 
 - Buffs und Debuffs von Monstern. **Buff/Debuff** sieht nur auf deinen eigenen Charakter; **Monsteranzahl** zählt nur Monster in deiner Nähe nach Seltenheit.
 - Fenster des Spiels wie den Tempel oder den Armee-Bildschirm: Ein Hotkey läuft dort weiter. Leere das Kästchen seiner Gruppe, solange du sie benutzt.
+- Die Menge an Rage. Rage ist kein Buff, deshalb hat **Buff/Debuff** keinen Namen dafür, und Buff Overlay listet es nicht auf. Nutze für Blood Rage **Wiederholen** und **Monsteranzahl**, wie im [nächsten Abschnitt](#hotkey-skill-ready). Die Taste wird dann gedrückt, sobald das Spiel den Skill zulässt, auch mit sehr wenig Rage.
 
 Zwei weitere Aktionen: **Halten** hält die Taste für eine eingestellte Zeit gedrückt, immer wieder; allein wartet es nicht auf Bedingungen. **Mausbewegung** bewegt den Mauszeiger zu einem Monster, einer Truhe, einem Schrein oder einem anderen Ziel.
 

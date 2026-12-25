@@ -1333,6 +1333,7 @@ The second key is only tapped, not held. It no longer works by itself, only thro
 
 - Buffs and debuffs of monsters. **Buff/Debuff** looks only at your own character; **Monster Count** only counts monsters near you by rarity.
 - Windows of the game such as the Temple or the army screen: a hotkey goes on there. Clear the box of its group while you use them.
+- The amount of Rage. Rage is not a buff, so **Buff/Debuff** has no name for it and Buff Overlay does not list it. For Blood Rage use **Repeat** and **Monster Count**, as in [the next section](#hotkey-skill-ready). The key is then pressed as soon as the game allows the skill, also with very little Rage.
 
 Two more actions: **Hold** keeps the key down for a set time, over and over; on its own it does not wait for conditions. **Mouse move** moves the cursor to a monster, a chest, a shrine or another target.
 

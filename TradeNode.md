@@ -167,7 +167,7 @@ The panel's **Overview** shows the same checklist for POE2.
 
 1. Open **Billing**. Under **Subscription**, press **Buy 30 days for POE2** or **Buy 30 days for POE1**, or [redeem a voucher](#tradenode-vouchers).
 2. On the **Overview**, choose the game under **TradeNode game**.
-3. Open **Game accounts**. Under **Add a game account**, fill in **Name** (only for you), **Game account email** and **Game account password**.
+3. Open **Game accounts**. Under **Add a game account**, fill in **Name** (only for you), **Game account email** and **Game account password**. Signing in through Steam is not possible: the game account needs its own email and password.
 4. Choose the **Game realm**. For POE2, keep **Texas (US)**, marked **Best**. A realm outside the USA makes purchases much slower, and the panel asks you to confirm it.
 5. Leave **Save this password so the account can sign itself back in** ticked. Without it you type the password at every start and after every lost session.
 6. Press **Add account**, then **Start**.
@@ -266,11 +266,12 @@ Two accounts of the same game never run together, also not with two subscription
 
 - Add another: fill in **Add a game account** again.
 - Run another: press **Stop & release** on the running one, wait for **Stopped**, press **Start** on the other. Or use the [Schedule](#tradenode-schedule).
+- The other one is refused because an account "is finishing its last work": press **Start** again after 10 seconds. The message can name the other game although it means the account that ran before. Still refused after two minutes: press **Start** on the account that ran last, wait for **Online**, leave its searches off, press **Stop & release** and wait for **Stopped**. Then press **Start** on the one you want.
 - Replace one: press **Stop & release**, then **Delete**. Its saved sign-in data is removed with it. The next account you add for this game starts with a copy of its settings, groups and searches, switched off. The POESESSID is not copied: paste the one of the new account. Check the league of the searches before you start them.
 - Keep both accounts and take the searches along: [export them and import them](#tradenode-import) into the other account.
 - Play another character: press **Choose a different character next time** on the running account, then **Stop & release** and **Start**. The panel asks which character to use. On a stopped account, empty the **Character** field in **Account & session** instead.
-- Change the name, realm, email or password: stop the account and open **Account & session**. Changes save by themselves.
-- Remove the saved password: stop the account and press **Forget the saved password**.
+- Change the name, realm, email or password: stop the account and open **Account & session**. Changes save by themselves. A saved account needs nothing filled in there: **New game account email** and **New password** are always shown empty, and empty keeps the saved ones. Only **Name** may not be empty. If the panel says "Enter a name of 1–64 characters", reload the page and the saved name is back; until then **Start** is refused.
+- Remove the saved password: stop the account and press **Forget the saved password**. After that the account cannot sign itself back in.
 
 If **Stop & release** does nothing, or the button jumps back, reload the page and press it again.
 
@@ -616,7 +617,7 @@ A new account starts with Auto-stash on: it deposits when the backpack is over 1
 <a name="tradenode-stash-setup"></a>
 
 ### Turn Auto-stash on
-<!-- kb: Steps to set up the deposit: the tick, the backpack percent, the target tabs, what to do when tabs are full. -->
+<!-- kb: Set up the deposit: the tick, backpack percent, target tabs, full tabs; best value for Wait between items; Give a purchase this long to confirm. -->
 
 1. Tick **Deposit the backpack into the stash after buying**.
 2. Set **Deposit when the backpack is over**, from 10 to 80 %.
@@ -630,7 +631,7 @@ To turn it off, untick the first box. Bought items then stay in the backpack, an
 
 Two more settings:
 
-- **Wait between items**: 30 to 1000 ms between two stash moves, 100 at first.
+- **Wait between items**: 30 to 1000 ms between two stash moves, 100 at first. Leave it at 100. It does not slow the purchase itself, but nothing is bought while the account puts items away, so a higher value costs time. A lower one saves very little.
 - **Give a purchase this long to confirm**: 1 to 60 seconds, 10 at first. It also limits the wait for the seller's shop to open, which is never shorter than 3 seconds. It applies with Auto-stash off too. If purchases end as `purchase_timeout` and the opened row shows **Buy attempts** 1 or more, raise it. When no shop appeared, a longer time does not help.
 
 <a name="tradenode-protected-cells"></a>
@@ -1189,7 +1190,7 @@ A quest item in the backpack can stop the deposit again and again. Take it out i
 | The trade site says the account is not signed in to the game | Wait until the account is **Online**. Then copy the POESESSID of this same game account and paste it again, even if it is the same value. |
 | The trade site rejected a search | The league may have ended. Fix or remove the search, then press **Stop & release** and **Start**. |
 | The settings are not valid | Open the searches, check them and save again. |
-| The service lost track of a purchase | It holds so that nothing is paid twice. It usually clears within minutes. While the account's card says a purchase is being settled, wait. Otherwise press **Stop & release**, then **Start**. |
+| The service lost track of a purchase | It holds so that nothing is paid twice. It usually clears within minutes. While the account's card says a purchase is being settled, wait. Otherwise press **Stop & release**, then **Start**. On a stopped account the mark `engine_control_lost` can stay on the card: it blocks nothing and goes when its searches run again. |
 | The banner asks for an update of a server or a node | Not yours to fix. Write to support. |
 
 <a name="tradenode-account-stopped"></a>
@@ -1238,7 +1239,7 @@ When **Start** is grey or refused, the card says why.
 | Your email address is not confirmed | Open the link in the e-mail, or press **Send the link again**. |
 | Another account of this game is running | Press **Stop & release** on it and wait for **Stopped**. |
 | The other game's account uses the subscription | Stop that account, or buy a subscription for this game too. |
-| Your other account is finishing its last work | Press **Start** again in a few seconds. |
+| Your other account is finishing its last work | Press **Start** again in a few seconds. Still refused after two minutes: see [Game accounts](#tradenode-accounts). |
 | The schedule gives this time to another account | Start it in its own window or in free time, or turn the schedule **Off**. |
 | A password is required | Enter it, and save it. |
 | An address is being prepared for the account | Wait about a minute, press **Start** again. |

@@ -157,7 +157,7 @@ Dieselbe Checkliste zeigt für POE2 auch die **Overview** des Panels.
 
 1. Öffne **Billing**. Klicke unter **Subscription** auf **Buy 30 days for POE2** oder **Buy 30 days for POE1**, oder [löse einen Voucher ein](#tradenode-vouchers).
 2. Wähle auf der **Overview** unter **TradeNode game** das Spiel.
-3. Öffne **Game accounts**. Fülle unter **Add a game account** die Felder **Name** (nur für dich), **Game account email** und **Game account password** aus.
+3. Öffne **Game accounts**. Fülle unter **Add a game account** die Felder **Name** (nur für dich), **Game account email** und **Game account password** aus. Eine Anmeldung über Steam ist nicht möglich: Das Spielkonto braucht eine eigene E-Mail-Adresse und ein eigenes Passwort.
 4. Wähle den **Game realm**. Behalte für POE2 **Texas (US)**, mit **Best** markiert. Ein Realm außerhalb der USA macht Käufe viel langsamer, und das Panel bittet dich, das zu bestätigen.
 5. Lass **Save this password so the account can sign itself back in** angehakt. Ohne das musst du das Passwort bei jedem Start und nach jeder verlorenen Sitzung eintippen.
 6. Klicke auf **Add account**, dann auf **Start**.
@@ -252,11 +252,12 @@ Zwei Konten desselben Spiels laufen nie zusammen, auch nicht mit zwei Abonnement
 
 - Ein weiteres hinzufügen: Fülle **Add a game account** noch einmal aus.
 - Ein anderes laufen lassen: Klicke beim laufenden auf **Stop & release**, warte auf **Stopped**, klicke beim anderen auf **Start**. Oder nutze den [Zeitplan](#tradenode-schedule).
+- Das andere wird abgelehnt, weil ein Konto noch seine letzte Arbeit beendet ("is finishing its last work"): Klicke nach 10 Sekunden noch einmal auf **Start**. Die Meldung kann das andere Spiel nennen, obwohl sie das Konto meint, das vorher lief. Wird es nach zwei Minuten immer noch abgelehnt: Klicke bei dem Konto, das zuletzt lief, auf **Start**, warte auf **Online**, lass seine Suchen aus, klicke auf **Stop & release** und warte auf **Stopped**. Klicke dann bei dem Konto, das du willst, auf **Start**.
 - Eines ersetzen: Klicke auf **Stop & release**, dann auf **Delete**. Seine gespeicherten Anmeldedaten werden mit ihm entfernt. Das nächste Konto, das du für dieses Spiel hinzufügst, beginnt mit einer Kopie seiner Einstellungen, Gruppen und Suchen, ausgeschaltet. Die POESESSID wird nicht kopiert: Füge die des neuen Kontos ein. Prüfe die Liga der Suchen, bevor du sie startest.
 - Beide Konten behalten und die Suchen mitnehmen: [Exportiere und importiere sie](#tradenode-import) in das andere Konto.
 - Einen anderen Charakter spielen: Klicke beim laufenden Konto auf **Choose a different character next time**, dann auf **Stop & release** und **Start**. Das Panel fragt, welchen Charakter es nehmen soll. Bei einem gestoppten Konto leere stattdessen das Feld **Character** unter **Account & session**.
-- Name, Realm, E-Mail oder Passwort ändern: Stoppe das Konto und öffne **Account & session**. Änderungen speichern sich von selbst.
-- Das gespeicherte Passwort entfernen: Stoppe das Konto und klicke auf **Forget the saved password**.
+- Name, Realm, E-Mail oder Passwort ändern: Stoppe das Konto und öffne **Account & session**. Änderungen speichern sich von selbst. Bei einem gespeicherten Konto musst du dort nichts ausfüllen: **New game account email** und **New password** werden immer leer angezeigt. Bleiben sie leer, gelten die gespeicherten Daten weiter. Nur **Name** darf nicht leer sein. Meldet das Panel "Enter a name of 1–64 characters", lade die Seite neu, dann ist der gespeicherte Name wieder da; bis dahin wird **Start** abgelehnt.
+- Das gespeicherte Passwort entfernen: Stoppe das Konto und klicke auf **Forget the saved password**. Danach kann sich das Konto nicht mehr von selbst wieder anmelden.
 
 Tut **Stop & release** nichts oder springt der Knopf zurück, lade die Seite neu und klicke noch einmal.
 
@@ -597,7 +598,7 @@ Zum Ausschalten nimm den Haken beim ersten Kästchen weg. Gekaufte Gegenstände 
 
 Zwei weitere Einstellungen:
 
-- **Wait between items**: 30 bis 1000 ms zwischen zwei Bewegungen in der Truhe, anfangs 100.
+- **Wait between items**: 30 bis 1000 ms zwischen zwei Bewegungen in der Truhe, anfangs 100. Lass es bei 100. Den Kauf selbst verlangsamt es nicht, aber solange das Konto Gegenstände einlagert, wird nichts gekauft. Ein höherer Wert kostet also Zeit. Ein niedrigerer spart sehr wenig.
 - **Give a purchase this long to confirm**: 1 bis 60 Sekunden, anfangs 10. Er begrenzt auch die Wartezeit darauf, dass sich der Laden des Verkäufers öffnet, die nie kürzer als 3 Sekunden ist. Er gilt auch bei ausgeschaltetem Auto-stash. Enden Käufe als `purchase_timeout` und zeigt die geöffnete Zeile **Buy attempts** 1 oder mehr, erhöhe ihn. Erschien kein Laden, hilft eine längere Zeit nicht.
 
 <a name="tradenode-protected-cells"></a>
@@ -1128,7 +1129,7 @@ Ein Questgegenstand im Rucksack kann das Einlagern immer wieder stoppen. Nimm ih
 | Die Handelsseite sagt, das Konto sei nicht im Spiel angemeldet | Warte, bis das Konto **Online** ist. Kopiere dann die POESESSID desselben Spielkontos und füge sie neu ein, auch wenn es derselbe Wert ist. |
 | Die Handelsseite hat eine Suche abgelehnt | Vielleicht ist die Liga beendet. Korrigiere oder entferne die Suche, dann klicke auf **Stop & release** und **Start**. |
 | Die Einstellungen sind ungültig | Öffne die Suchen, prüfe sie und speichere erneut. |
-| Der Dienst hat den Überblick über einen Kauf verloren | Er hält an, damit nichts zweimal bezahlt wird. Meist klärt es sich innerhalb von Minuten. Solange die Karte des Kontos sagt, dass ein Kauf noch geklärt wird, warte. Sonst klicke auf **Stop & release**, dann auf **Start**. |
+| Der Dienst hat den Überblick über einen Kauf verloren | Er hält an, damit nichts zweimal bezahlt wird. Meist klärt es sich innerhalb von Minuten. Solange die Karte des Kontos sagt, dass ein Kauf noch geklärt wird, warte. Sonst klicke auf **Stop & release**, dann auf **Start**. Bei einem gestoppten Konto kann die Markierung `engine_control_lost` auf der Karte stehen bleiben: Sie blockiert nichts und verschwindet, wenn seine Suchen wieder laufen. |
 | Das Banner verlangt ein Update eines Servers oder einer Node | Das kannst du nicht beheben. Schreibe dem Support. |
 
 <a name="tradenode-account-stopped"></a>
@@ -1174,7 +1175,7 @@ Ist **Start** grau oder wird es abgelehnt, sagt die Karte, warum.
 | Deine E-Mail-Adresse ist nicht bestätigt | Öffne den Link in der E-Mail oder klicke auf **Send the link again**. |
 | Ein anderes Konto dieses Spiels läuft | Klicke dort auf **Stop & release** und warte auf **Stopped**. |
 | Das Konto des anderen Spiels nutzt das Abonnement | Stoppe jenes Konto oder kaufe auch für dieses Spiel ein Abonnement. |
-| Dein anderes Konto beendet noch seine letzte Arbeit | Klicke in ein paar Sekunden noch einmal auf **Start**. |
+| Dein anderes Konto beendet noch seine letzte Arbeit | Klicke in ein paar Sekunden noch einmal auf **Start**. Wird es nach zwei Minuten immer noch abgelehnt, siehe [Spielkonten](#tradenode-accounts). |
 | Der Zeitplan gibt diese Zeit einem anderen Konto | Starte es in seinem eigenen Zeitfenster oder in freier Zeit, oder stelle den Zeitplan auf **Off**. |
 | Ein Passwort ist erforderlich | Gib es ein und speichere es. |
 | Für das Konto wird eine Adresse vorbereitet | Warte etwa eine Minute, klicke noch einmal auf **Start**. |

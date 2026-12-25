@@ -1269,6 +1269,7 @@ La segunda tecla solo se toca, no se mantiene. Ya no funciona por sí sola, solo
 
 - Los buffs y debuffs de los monstruos. **Buff/Debuff** solo mira tu propio personaje; **Conteo de Monstruos** solo cuenta los monstruos cercanos a ti por rareza.
 - Las ventanas del juego, como la del Templo o la del ejército: un atajo sigue funcionando allí. Desmarca la casilla de su grupo mientras las usas.
+- La cantidad de Rage. Rage no es un buff, así que **Buff/Debuff** no tiene ningún nombre para Rage y Buff Overlay no lo muestra en su lista. Para Blood Rage usa **Repetir** y **Conteo de Monstruos**, como en [la sección siguiente](#hotkey-skill-ready). La tecla se pulsa entonces en cuanto el juego permite la habilidad, también con muy poco Rage.
 
 Dos acciones más: **Mantener** deja la tecla pulsada durante un tiempo fijado, una y otra vez; por sí sola no espera a las condiciones. **Mover ratón** mueve el cursor hasta un monstruo, un cofre, un santuario u otro objetivo.
 
