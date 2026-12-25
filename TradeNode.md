@@ -160,7 +160,7 @@ Do this once in the normal game client, then leave the game.
 5. Leave the character in its own hideout.
 6. Leave the game. Only one session can use the account at a time.
 
-The panel's **Overview** shows the same checklist for POE2.
+The panel's **Overview** shows the same checklist for POE2. For fast purchases, also follow [these settings](#tradenode-fast-setup).
 
 <a name="tradenode-add-account"></a>
 
@@ -829,8 +829,23 @@ What you can do for speed:
 
 - Keep the **Game realm** at **Texas (US)**.
 - Keep searches narrow, so the account is not busy with items you do not need.
-- Set up [protected cells with currency](#tradenode-protected-cells), so purchases do not wait for currency.
+- Follow the [checklist for the fastest purchases](#tradenode-fast-setup), first of all protected cells with currency and no guild.
 - Look at **Trade Logs**: open a row to see the time of every stage.
+
+<a name="tradenode-fast-setup"></a>
+
+### Settings for the fastest purchases
+<!-- kb: How to buy faster, slow purchases, most important first: protected cells with currency, no guild, few stash tabs, NPCs, friends, no equipment, low level. -->
+
+Every purchase is a trip to the seller and back home. The less the game has to load on the way, the faster the purchase. These settings are required for fast purchases, the most important first. Points 1 and 2 matter most.
+
+1. **Protected inventory slots** with currency. Protect cells and pin the currency your searches pay with: [how to do it](#tradenode-protected-cells). The currency is then already in the backpack when an item appears. As the amount, enter about half a stack: with a full stack the account goes back to the stash tab after every purchase.
+2. No guild. The character must not be in a guild, otherwise the game loads the guild's stash on every trip. Deposit into and refill from your own stash.
+3. As few stash tabs as possible. One Quad tab for the items and one Currency tab for the currency are enough.
+4. As few NPCs in the hideout as possible. Keep the stash. Keep Ange only for [shop listing](#tradenode-shop-listing) and the NPC with the Currency Exchange only for [the exchange](#tradenode-exchange).
+5. An empty friends list, or as few friends as possible.
+6. No equipment on the character. Do not leave it in the backpack either: purchases need the room.
+7. A low-level character. The lower the level, the better. Best is a separate character made only for TradeNode.
 
 <a name="tradenode-helpers"></a>
 

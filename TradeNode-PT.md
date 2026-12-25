@@ -151,7 +151,7 @@ Faça isto uma vez no cliente normal do jogo e depois saia do jogo.
 5. Deixe o personagem no próprio esconderijo.
 6. Saia do jogo. Só uma sessão pode usar a conta por vez.
 
-A **Overview** do painel mostra a mesma lista de verificação para POE2.
+A **Overview** do painel mostra a mesma lista de verificação para POE2. Para compras rápidas, siga também [estas configurações](#tradenode-fast-setup).
 
 <a name="tradenode-add-account"></a>
 
@@ -784,8 +784,22 @@ O que você pode fazer pela velocidade:
 
 - Mantenha o **Game realm** em **Texas (US)**.
 - Mantenha as pesquisas específicas, para a conta não ficar ocupada com itens de que você não precisa.
-- Configure [células protegidas com moeda](#tradenode-protected-cells), para as compras não ficarem esperando moeda.
+- Siga a [lista de configurações para as compras mais rápidas](#tradenode-fast-setup), antes de tudo células protegidas com moeda e nenhuma guilda.
 - Olhe os **Trade Logs**: abra uma linha para ver o tempo de cada etapa.
+
+<a name="tradenode-fast-setup"></a>
+
+### Configurações para as compras mais rápidas
+
+Cada compra é uma viagem até o vendedor e de volta para casa. Quanto menos o jogo precisar carregar no caminho, mais rápida é a compra. Estas configurações são obrigatórias para compras rápidas, da mais importante para a menos importante. Os pontos 1 e 2 são os que mais contam.
+
+1. **Protected inventory slots** com moeda. Proteja células e fixe nelas a moeda com que suas pesquisas pagam: [como fazer](#tradenode-protected-cells). Assim a moeda já está na mochila quando um item aparece. Como quantidade, coloque cerca de meia pilha: com uma pilha cheia, a conta volta à aba do baú depois de cada compra.
+2. Sem guilda. O personagem não pode estar em uma guilda; se estiver, o jogo carrega o baú da guilda a cada viagem. Guarde no seu próprio baú e reponha a partir dele.
+3. O mínimo possível de abas do baú. Bastam uma aba Quad para os itens e uma aba de moeda.
+4. O mínimo possível de NPCs no esconderijo. O baú precisa ficar. Mantenha a Ange só para [anunciar na loja](#tradenode-shop-listing) e o NPC da Casa de Câmbio só para [o câmbio](#tradenode-exchange).
+5. Uma lista de amigos vazia, ou com o mínimo possível de amigos.
+6. Nenhum equipamento no personagem. Também não o deixe na mochila: as compras precisam do espaço.
+7. Um personagem de nível baixo. Quanto menor o nível, melhor. O ideal é um personagem separado, criado só para o TradeNode.
 
 <a name="tradenode-helpers"></a>
 

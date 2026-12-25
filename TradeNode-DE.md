@@ -151,7 +151,7 @@ Erledige das einmal im normalen Spielclient und verlasse dann das Spiel.
 5. Lass den Charakter in seinem eigenen Versteck.
 6. Verlasse das Spiel. Das Konto kann immer nur eine Sitzung nutzen.
 
-Dieselbe Checkliste zeigt für POE2 auch die **Overview** des Panels.
+Dieselbe Checkliste zeigt für POE2 auch die **Overview** des Panels. Für schnelle Käufe befolge auch [diese Einstellungen](#tradenode-fast-setup).
 
 <a name="tradenode-add-account"></a>
 
@@ -784,8 +784,22 @@ Was du für die Geschwindigkeit tun kannst:
 
 - Lass den **Game realm** auf **Texas (US)**.
 - Halte die Suchen eng, damit das Konto nicht mit Gegenständen beschäftigt ist, die du nicht brauchst.
-- Richte [geschützte Felder mit Währung](#tradenode-protected-cells) ein, damit Käufe nicht auf Währung warten.
+- Befolge die [Checkliste für die schnellsten Käufe](#tradenode-fast-setup), vor allem geschützte Felder mit Währung und keine Gilde.
 - Sieh in die **Trade Logs**: Öffne eine Zeile, um die Zeit jedes Schritts zu sehen.
+
+<a name="tradenode-fast-setup"></a>
+
+### Einstellungen für die schnellsten Käufe
+
+Jeder Kauf ist eine Reise zum Verkäufer und zurück nach Hause. Je weniger das Spiel unterwegs laden muss, desto schneller ist der Kauf. Diese Einstellungen sind für schnelle Käufe Pflicht, die wichtigsten zuerst. Punkt 1 und 2 zählen am meisten.
+
+1. **Protected inventory slots** mit Währung. Schütze Felder und lege die Währung fest, mit der deine Suchen bezahlen: [so geht es](#tradenode-protected-cells). Dann liegt die Währung schon im Rucksack, wenn ein Gegenstand erscheint. Gib als Menge etwa einen halben Stapel an: Mit einem vollen Stapel geht das Konto nach jedem Kauf wieder an das Truhenfach.
+2. Keine Gilde. Der Charakter darf in keiner Gilde sein, sonst lädt das Spiel bei jeder Reise die Gildentruhe. Lagere in deiner eigenen Truhe ein und fülle von dort nach.
+3. So wenige Truhenfächer wie möglich. Ein Quad-Fach für die Gegenstände und ein Währungsfach reichen.
+4. So wenige NPCs im Versteck wie möglich. Die Truhe muss bleiben. Behalte Ange nur für das [Anbieten im Laden](#tradenode-shop-listing) und den NPC mit der Currency Exchange nur für [die Börse](#tradenode-exchange).
+5. Eine leere Freundesliste oder so wenige Freunde wie möglich.
+6. Keine Ausrüstung am Charakter. Lass sie auch nicht im Rucksack: Die Käufe brauchen den Platz.
+7. Ein Charakter mit niedriger Stufe. Je niedriger, desto besser. Am besten ist ein eigener Charakter nur für TradeNode.
 
 <a name="tradenode-helpers"></a>
 

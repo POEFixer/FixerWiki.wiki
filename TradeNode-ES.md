@@ -151,7 +151,7 @@ Haz esto una vez en el cliente normal del juego y después sal del juego.
 5. Deja al personaje en su propio escondite.
 6. Sal del juego. Solo una sesión puede usar la cuenta a la vez.
 
-El **Overview** del panel muestra la misma lista de comprobación para POE2.
+El **Overview** del panel muestra la misma lista de comprobación para POE2. Para comprar rápido, sigue también [estos ajustes](#tradenode-fast-setup).
 
 <a name="tradenode-add-account"></a>
 
@@ -785,8 +785,22 @@ Qué puedes hacer para ganar velocidad:
 
 - Deja el **Game realm** en **Texas (US)**.
 - Haz búsquedas concretas, para que la cuenta no esté ocupada con objetos que no necesitas.
-- Configura [casillas protegidas con moneda](#tradenode-protected-cells), para que las compras no esperen a la moneda.
+- Sigue la [lista de ajustes para las compras más rápidas](#tradenode-fast-setup), sobre todo casillas protegidas con moneda y sin gremio.
 - Mira los **Trade Logs**: abre una fila para ver el tiempo de cada etapa.
+
+<a name="tradenode-fast-setup"></a>
+
+### Ajustes para las compras más rápidas
+
+Cada compra es un viaje hasta el vendedor y de vuelta a casa. Cuanto menos tenga que cargar el juego por el camino, más rápida es la compra. Estos ajustes son obligatorios para comprar rápido, del más importante al menos importante. Los puntos 1 y 2 son los que más cuentan.
+
+1. **Protected inventory slots** con moneda. Protege casillas y asígnales la moneda con la que pagan tus búsquedas: [cómo se hace](#tradenode-protected-cells). Así la moneda ya está en la mochila cuando aparece un objeto. Como cantidad, pon más o menos medio montón: con un montón completo, la cuenta vuelve a la pestaña del alijo después de cada compra.
+2. Sin gremio. El personaje no debe estar en un gremio; si lo está, el juego carga el alijo del gremio en cada viaje. Guarda en tu propio alijo y repón desde él.
+3. Las menos pestañas de alijo posibles. Bastan una pestaña Quad para los objetos y una pestaña de moneda.
+4. Los menos PNJ posibles en el escondite. El alijo tiene que quedarse. Deja a Ange solo para [poner en venta en la tienda](#tradenode-shop-listing), y al PNJ del Currency Exchange solo para [el intercambio](#tradenode-exchange).
+5. Una lista de amigos vacía, o con los menos amigos posibles.
+6. Ningún equipo puesto en el personaje. Tampoco lo dejes en la mochila: las compras necesitan el espacio.
+7. Un personaje de nivel bajo. Cuanto más bajo sea el nivel, mejor. Lo ideal es un personaje aparte, creado solo para TradeNode.
 
 <a name="tradenode-helpers"></a>
 
