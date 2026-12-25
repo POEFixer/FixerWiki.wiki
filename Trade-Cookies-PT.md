@@ -29,7 +29,7 @@ Os grupos de pesquisas também podem ter um POESESSID próprio nas opções **In
 2. Para a fonte de dados integrada, selecione **Google Chrome** ou **Firefox** em **Navegador**. Copie os cookies desse mesmo navegador neste PC.
 3. Abra o [site de comércio oficial do PoE 2](https://pathofexile2.com/trade) no navegador, entre na sua conta e conclua qualquer verificação do navegador.
 4. Pressione F12. No Chrome, abra Application → Cookies. No Firefox, abra Storage → Cookies. Selecione `pathofexile2.com`, não outro site de Path of Exile.
-5. Encontre **POESESSID**, selecione o seu **Value** e copie. Cole o valor no campo **POESESSID** do POEFixer. Copie apenas o valor, sem o nome do cookie.
+5. Encontre **POESESSID**, selecione o seu **Value** e copie. Cole o valor no campo **POESESSID** do POEFixer. Copie apenas o valor, sem o nome do cookie. Você também pode colar uma linha Cookie inteira: o programa tira o POESESSID dela. Um texto sem um POESESSID completo é recusado, e o que está salvo continua.
 6. Se você precisar de outros cookies, marque **Cookies adicionais** e digite-os no campo que aparece, por exemplo `name=value; name2=value2`. Você pode incluir o `cf_clearance` aqui se for necessário.
 7. Clique fora do campo. As alterações são salvas automaticamente. Use o botão de olho para conferir o que você digitou.
 

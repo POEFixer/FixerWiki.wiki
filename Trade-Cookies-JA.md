@@ -29,7 +29,7 @@ Cookie を使うと、POEFixer があなたの取引サイトへのログイン�
 2. 内蔵データソースの場合は、**ブラウザ** で **Google Chrome** または **Firefox** を選びます。このパソコンの、その同じブラウザーから Cookie をコピーしてください。
 3. ブラウザーで公式の [PoE 2 取引サイト](https://pathofexile2.com/trade)を開いてログインし、ブラウザーの確認が表示されたら完了します。
 4. F12 を押します。Chrome は Application → Cookies、Firefox は Storage → Cookies を開きます。`pathofexile2.com` を選んでください。別の Path of Exile のサイトではありません。
-5. **POESESSID** を探して **Value** を選び、コピーします。その値を POEFixer の **POESESSID** 欄に貼り付けます。Cookie の名前は含めず、値だけをコピーしてください。
+5. **POESESSID** を探して **Value** を選び、コピーします。その値を POEFixer の **POESESSID** 欄に貼り付けます。Cookie の名前は含めず、値だけをコピーしてください。Cookie の行をそのまま貼り付けてもかまいません。プログラムが POESESSID を取り出します。完全な POESESSID を含まないテキストは拒否され、保存済みのものが残ります。
 6. ほかの Cookie が必要な場合は、**追加 Cookie** にチェックを入れ、表示される欄に `name=value; name2=value2` のように入力します。必要であれば、ここに `cf_clearance` も含められます。
 7. 欄の外をクリックします。変更は自動的に保存されます。目のボタンで、入力した内容を確認できます。
 

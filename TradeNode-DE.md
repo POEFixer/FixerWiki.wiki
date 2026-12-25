@@ -704,10 +704,10 @@ Der Charakter muss in einem Versteck stehen, das einen NPC mit der Currency Exch
 1. Öffne das Konto in **Currency Exchange** und klicke auf **Add rule**.
 2. Wähle die Art: **Sell**, **Buy** oder **Flip** (kaufen, dann das Angekommene zu einem höheren Preis verkaufen).
 3. Wähle den Gegenstand und womit er bezahlt wird (**Paid in**).
-4. Setze **Amount per order** und, wenn du willst, **Limit per day**. 0 ist keine Grenze.
+4. Setze **Amount per order** und, wenn du willst, **Limit per day**. 0 ist keine Grenze. Das Limit zählt, was gehandelt wurde, und der letzte Auftrag des Tages ist nur so groß wie der Rest.
 5. Setze den Preis: **Market percent** oder **Exact price**. Bei einem Prozentwert kannst du auch **Lowest price** und **Highest price** setzen.
-6. Bei einem Flip setze **Spread, %**. Er muss über 0 liegen.
-7. Freiwillig: **Add a time window**, um die Regel nur zu bestimmten Stunden laufen zu lassen, bis zu 4 Zeitfenster.
+6. Bei einem Flip setze **Spread, %**. Er muss über 0 liegen. Das ist das Mindeste, was der Verkauf aufschlägt: Ist der Markt gestiegen, verlangt er mehr.
+7. Freiwillig: **Add a time window**, um die Regel nur zu bestimmten Stunden laufen zu lassen, bis zu 4 Zeitfenster. Eine Regel, die ihren Auftrag am Ende eines Fensters schließt, platziert in dessen letzten 15 Minuten (bei Fenstern unter einer Stunde weniger) nichts mehr.
 8. Lies den Satz unter dem Formular: Er sagt, was aufgegeben wird. Klicke auf **Done**.
 9. Prüfe in **Options**, ob **The rules run on this account** angehakt ist. Anfangs ist es das.
 
@@ -730,12 +730,12 @@ Um die Exchange laufen zu lassen, ohne Gegenstände zu kaufen, klicke auf **Star
 | **Price guard, %** | Ein Auftrag, der um so viel schlechter als der Markt ist, wird nicht erteilt. Anfangs 10. |
 | **Relist an order when the market moves** | Anfangs aus. Schließt und erteilt einen Auftrag neu. Beim Schließen eines Auftrags geht seine Goldgebühr verloren. |
 | **Also sell currency kept in protected cells** | Erlaubt, die Währung zu verkaufen, die du für Käufe aufbewahrst. |
-| **Collect filled orders by itself** | Anfangs an. Aus: Klicke selbst auf **Collect**. |
+| **Collect filled orders by itself** | Anfangs an. Aus: Klicke selbst auf **Collect**. Ein Flip verkauft nur, was abgeholt wurde. |
 | **Also collect orders placed by hand** | Anfangs an. Schließt die Aufträge ein, die du im Spiel erteilt hast. |
 | **Deposit right after collecting** | Anfangs aus: Die Gegenstände warten auf den nächsten Besuch der Truhe. |
 | **Stash tabs, one per line, in order** | Wohin die Ergebnisse gehen. Danach die Tabs von Auto-stash, dann irgendein Tab. |
 
-Unter **Orders** holt **Collect** ab, was ausgeführt ist, und **Close** beendet einen Auftrag. Die Goldgebühr eines geschlossenen Auftrags wird nicht zurückerstattet.
+Unter **Orders** holt **Collect** ab, was ausgeführt ist, und **Close** beendet einen Auftrag. Die Goldgebühr eines geschlossenen Auftrags wird nicht zurückerstattet. Schließt du einen Auftrag hier oder im Spiel, wartet seine Regel, bis du sie bearbeitest oder aus- und wieder einschaltest, damit die Goldgebühr nicht zweimal anfällt.
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -750,7 +750,7 @@ Die Zeile auf der Karte und das Wort an jeder Regel sagen, warum.
 | Run together with trade is off | Hake **Run together with trade** an oder klicke auf **Start exchange only**. |
 | Waiting for the session | Starte das Konto und warte auf **Online**. |
 | Waiting: not in a hideout | Der Charakter muss in einem Versteck sein. Starte ihn von dort. |
-| No exchange NPC in the hideout | Stelle den NPC im Spiel in deinem Versteck auf und starte das Konto dann neu. |
+| No exchange NPC in the hideout | Stelle den NPC im Spiel in deinem Versteck auf. Der Währungsmarkt läuft weiter, sobald dort einer steht. |
 | No free order slot | Hole einen Auftrag ab oder schließe ihn, oder senke **Slots to keep free**. |
 | Gold at the reserve | Besorge mehr Gold oder senke **Gold reserve** oder **Minimum gold**. |
 | Daily gold limit reached, Daily limit reached | Warte auf den nächsten Tag oder erhöhe die Grenze. |
@@ -760,6 +760,12 @@ Die Zeile auf der Karte und das Wort an jeder Regel sagen, warum.
 | Kept for purchases | Die Währung liegt in geschützten Feldern. Erlaube es mit **Also sell currency kept in protected cells**. |
 | No room in the backpack, No stash tab has room | Schaffe Platz im Rucksack oder in den Truhen-Tabs. |
 | Paused for a while | Warte, es geht von selbst weiter. |
+| You closed its order | Bearbeite die Regel oder schalte sie aus und wieder ein, damit sie wieder platziert. |
+| Its order ended outside the exchange | Verkaufe selbst, was er gekauft hat, und schalte die Regel dann aus und wieder ein: Sie beginnt neu mit einem Kauf. |
+| Waits for your open order on this pair | Schließe diesen Auftrag oder hole ihn ab, dann geht die Regel weiter. |
+| At this amount the sale would ask far more than the spread | Kaufe mehr pro Auftrag. |
+| Waiting for its items to be collected | Klicke unter **Orders** auf **Collect** oder hake **Collect filled orders by itself** an. |
+| Its time window is about to end | Nichts: Die Regel macht in ihrem nächsten Fenster weiter. |
 | Paused by the service | Die Exchange ist im Moment für alle aus. Warte: Deine Regeln bleiben erhalten. |
 
 Hast du die Regeln in zwei Browserfenstern geändert, fragt das Panel, welche es behalten soll: **Keep mine** oder **Use the saved rules**.

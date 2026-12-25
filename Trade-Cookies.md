@@ -31,7 +31,7 @@ Search groups can also have their own POESESSID in the **Built-in (tls-client)**
 2. For the built-in data source, select **Google Chrome** or **Firefox** in **Browser**. Copy cookies from that same browser on this PC.
 3. Open the official [PoE 2 trade site](https://pathofexile2.com/trade) in the browser, sign in, and complete any browser check.
 4. Press F12. In Chrome, open Application → Cookies. In Firefox, open Storage → Cookies. Select `pathofexile2.com`, not another Path of Exile site.
-5. Find **POESESSID**, select its **Value**, and copy it. Paste the value into POEFixer's **POESESSID** field. Copy only the value, without the cookie name.
+5. Find **POESESSID**, select its **Value**, and copy it. Paste the value into POEFixer's **POESESSID** field. Copy only the value, without the cookie name. You can also paste a whole Cookie line: the program takes the POESESSID out of it. A text without a complete POESESSID is refused, and the stored one stays.
 6. If you need other cookies, check **Additional cookies** and enter them in the field that appears, for example `name=value; name2=value2`. You can include `cf_clearance` here if needed.
 7. Click outside the field. Changes save automatically. Use the eye button to check what you entered.
 

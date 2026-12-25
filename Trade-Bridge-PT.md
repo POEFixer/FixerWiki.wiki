@@ -20,7 +20,7 @@ Escolha as instruções do seu navegador. A extensão vem junto com o POEFixer. 
 <a id="install-by-hand"></a>
 ### O botão não faz nada: instale à mão
 
-**Instalação assistida…** fica em **Comércio → Configurações**, ao lado de **Fonte de dados do trade**, e só aparece enquanto **Extensão do navegador** estiver escolhida ali. Ele não instala nada sozinho: prepara as pastas e abre este guia. Os últimos passos você faz no navegador.
+**Instalação assistida…** fica em **Comércio → Configurações**, ao lado de **Fonte de dados do trade**, e só aparece enquanto **Extensão do navegador** estiver escolhida ali. Ele não instala nada sozinho: prepara as pastas e abre este guia. Os últimos passos você faz no navegador. Leva um momento. Se falhar, a extensão que você já tem fica como estava.
 
 Se nada acontecer ou aparecer um erro, você não precisa do botão:
 
@@ -44,7 +44,7 @@ Se os arquivos ZIP não estiverem lá, descompacte novamente o download completo
 
 Para instalar manualmente, descompacte `Resources\extension\poefixer-extension-chrome.zip` da sua pasta do POEFixer. No passo 6, selecione a pasta extraída que contém o `manifest.json`.
 
-Depois de uma atualização do POEFixer, clique em **Instalação assistida…** novamente para preparar pastas novas, depois abra a página de extensões do navegador e clique em **Reload** na Trade Bridge. Se você instalou a partir de um ZIP, extraia primeiro a cópia nova.
+Depois de uma atualização do POEFixer que traz uma extensão nova, instale-a de novo: clique em **Instalação assistida…** para preparar pastas novas, depois abra a página de extensões do navegador e clique em **Reload** na Trade Bridge. O POEFixer recusa uma extensão mais antiga e avisa. Se você instalou a partir de um ZIP, extraia primeiro a cópia nova.
 
 <a id="firefox"></a>
 ### Firefox
@@ -67,7 +67,7 @@ Depois de uma atualização do POEFixer, clique em **Instalação assistida…**
 ## Conecte ao POEFixer
 
 1. Deixe **Comércio → Configurações → Fonte de dados do trade** em **Extensão do navegador**.
-2. Anote a **Porta**. O padrão é **47362**. Se a ponte estiver parada, clique em **Iniciar ponte**.
+2. Anote a **Porta**. O padrão é **47362**. Se a ponte estiver parada, clique em **Iniciar ponte**. Para mudar a porta, pare a ponte primeiro. O número precisa estar entre 1024 e 65535.
 3. Abra o pop-up da extensão no seu navegador. Digite a mesma **Port** e clique em **Save**.
 4. Confira se o pop-up mostra **Host: connected**. Se não mostrar, a ponte está parada ou as portas são diferentes.
 5. Entre no site de comércio oficial nesse navegador com a conta com a qual você vai negociar.
@@ -83,11 +83,11 @@ Para **Memória (Modo Usuário)**, mantenha o jogo aberto e fique no seu esconde
 3. Confira os filtros de moeda do link e os seus [limites de gastos](wiki_pt#spend-limit).
 4. Clique no botão de play do link para começar a comprar os anúncios novos que corresponderem. Clique de novo para parar essa pesquisa.
 
-A extensão abre uma aba fixada em segundo plano para cada pesquisa ativa. Mantenha essas abas abertas e continue conectado à sua conta. Você não precisa iniciar o Live Search manualmente no navegador. Confira o status da pesquisa no POEFixer para ver quando ela está pronta.
+A extensão abre uma aba fixada em segundo plano para cada pesquisa ativa. Mantenha essas abas abertas e continue conectado à sua conta. Você não precisa iniciar o Live Search manualmente no navegador. Confira o status da pesquisa no POEFixer para ver quando ela está pronta. Você também pode entrar no site em uma aba dessas: a extensão não interrompe você.
 
 Se o site de comércio mostrar uma verificação do navegador em uma dessas abas fixadas, o POEFixer muda o status da pesquisa para **Cloudflare**, mostra uma notificação e o ícone da extensão mostra **!**. Clique em **Mostrar aba** no aviso, ou no pop-up da extensão, para abrir essa aba. Conclua a verificação ali; a pesquisa então se conecta sozinha.
 
-Para comprar anúncios que já existem, pare as pesquisas ao vivo e clique no carrinho de compras do link. Digite a quantidade de itens e clique em **Comprar Quantidade Específica**, ou clique em **Comprar TODOS Listados**. A Compra manual e as pesquisas ao vivo não podem rodar juntas. Confira os resultados em **Registros de comércio**.
+Para comprar anúncios que já existem, pare as pesquisas ao vivo e clique no carrinho de compras do link. Digite a quantidade de itens e clique em **Comprar Quantidade Específica**, ou clique em **Comprar TODOS Listados**. A Compra manual e as pesquisas ao vivo não podem rodar juntas. Confira os resultados em **Registros de comércio**. Uma compra manual termina quando o POEFixer fecha ou perde a conexão com o navegador: inicie-a de novo. Se ela não comprou nada, o log da pesquisa diz o motivo.
 
 <a id="packages-multi-item-seller-batches"></a>
 
@@ -99,10 +99,10 @@ Mantenha as opções de compra em **Comércio → Configurações**. Valem as me
 Esta é uma fonte de dados separada para quem tem o próprio servidor (host) Linux. O agente apenas conversa com o site de comércio por você. Ele não é o programa e não compra: o POEFixer precisa continuar rodando no seu PC. Para negociar com o PC desligado, veja [TradeNode](TradeNode-PT). Você não precisa de um agente para negociar.
 
 1. Escolha **Agente TLS remoto** em **Comércio → Configurações**. Siga no seu host Linux as instruções do instalador mostradas ali.
-2. Em **Agentes TLS remotos**, digite o host em **Endereço do agente**. Use `host` ou `host:port`; a porta padrão é **47362**. Essa porta precisa estar acessível através dos firewalls do host e do provedor de hospedagem.
+2. Em **Agentes TLS remotos**, digite o host em **Endereço do agente**. Use `host` ou `host:port`; a porta padrão é **47362**. Essa porta precisa estar acessível através dos firewalls do host e do provedor de hospedagem. Escreva um endereço IPv6 com porta como `[address]:port`.
 3. Clique em **Gerar**, copie o **Código de pareamento** e cole o código completo no pedido de pareamento do instalador.
 4. Digite o seu **POESESSID** em **Cookies de Trade** na mesma página. Veja [Cookies de comércio](Trade-Cookies-PT).
-5. Clique em **Iniciar ponte** e espere aparecer **Agente conectado**.
+5. Clique em **Iniciar ponte** e espere até o agente mostrar **Conectado** na lista.
 
 <a id="several-agents"></a>
 ### Vários agentes
@@ -126,11 +126,12 @@ Um endereço ou uma chave de pareamento alterados são aplicados sozinhos: só a
 | A extensão está conectada, mas não dá para comprar | Confira o estado da sua conta e do jogo e a mensagem no POEFixer. Para Pacotes, conclua o login e a escolha do personagem. |
 | Uma pesquisa não fica pronta ou continua em **Vinculando...** | Abra a aba fixada dela e confira se o site de comércio está com a conta conectada. Conclua qualquer verificação do navegador. Se você acabou de atualizar o POEFixer, atualize a extensão também. Se uma pesquisa ao vivo também não funcionar no navegador, o problema é do site de comércio: tente mais tarde. |
 | Status **Cloudflare** | Clique em **Mostrar aba** no aviso ou no pop-up da extensão, ou abra você mesmo a aba fixada dessa pesquisa, e conclua a verificação. A pesquisa então se conecta sozinha. |
-| **Extensão Trade Bridge desatualizada** | As compras ficam desligadas até você atualizar a extensão. Clique em **Instalação assistida…** em **Comércio → Configurações**, depois abra a página de extensões do navegador e clique em **Reload** na Trade Bridge ([Chrome ou Edge](#chrome-edge), [Firefox](#firefox)). |
+| **Extensão Trade Bridge desatualizada** | As compras ficam desligadas até você atualizar a extensão. Clique em **Instalação assistida…** em **Comércio → Configurações**, depois abra a página de extensões do navegador e clique em **Reload** na Trade Bridge ([Chrome ou Edge](#chrome-edge), [Firefox](#firefox)). A versão atual da extensão é a 1.5.3; o navegador mostra a versão na página de extensões. |
 | **Extensão mais nova que o cliente — atualize o POEFixer** | [Atualize o POEFixer](wiki_pt#updates). |
 | **A extensão do navegador não está conectada** | Abra o navegador e confira se a extensão está ligada nele. Se ela nunca foi instalada, clique em **Instalação assistida…**. |
-| A porta já está em uso | Escolha outra porta no POEFixer e no pop-up e reinicie a ponte. |
+| A porta já está em uso | Pare a ponte, escolha outra porta no POEFixer e na janela da extensão e inicie a ponte de novo. |
 | O agente não consegue conectar | Confira o endereço, o serviço e os dois firewalls. Se o pareamento for recusado, insira um código de pareamento novo no host. |
+| **Agente remoto não está pronto**: todos os agentes remotos estão desligados | Marque **Habilitado** em um deles em **Comércio → Configurações**. |
 | O agente mostra **Assumido** | Outra cópia do POEFixer está usando esse agente agora. Clique em **Reconectar** para retomá-lo. O POEFixer não faz isso sozinho. |
 | O agente mostra **Recusado** | O agente no host é do tipo ou da versão errada. Instale-o ou atualize-o lá e depois clique em **Reconectar**. |
 

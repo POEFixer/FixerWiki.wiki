@@ -29,7 +29,7 @@
 2. 내장 데이터 소스라면 **브라우저**에서 **Google Chrome** 또는 **Firefox**를 고르세요. 이 PC의 같은 브라우저에서 쿠키를 복사하세요.
 3. 브라우저에서 공식 [PoE 2 거래 사이트](https://pathofexile2.com/trade)를 열고, 로그인하고, 브라우저 확인이 있으면 완료하세요.
 4. F12를 누르세요. Chrome에서는 Application → Cookies, Firefox에서는 Storage → Cookies를 여세요. 다른 Path of Exile 사이트가 아니라 `pathofexile2.com`을 고르세요.
-5. **POESESSID**를 찾아 **Value**를 선택하고 복사하세요. 그 값을 POEFixer의 **POESESSID** 입력란에 붙여 넣으세요. 쿠키 이름은 빼고 값만 복사하세요.
+5. **POESESSID**를 찾아 **Value**를 선택하고 복사하세요. 그 값을 POEFixer의 **POESESSID** 입력란에 붙여 넣으세요. 쿠키 이름은 빼고 값만 복사하세요. Cookie 줄 전체를 붙여 넣어도 됩니다. 프로그램이 거기서 POESESSID를 꺼냅니다. 온전한 POESESSID가 없는 텍스트는 거부되고 저장된 값이 그대로 남습니다.
 6. 다른 쿠키가 필요하면 **추가 쿠키**에 체크하고, 나타나는 입력란에 예를 들어 `name=value; name2=value2` 형식으로 입력하세요. 필요하면 여기에 `cf_clearance`를 포함할 수 있습니다.
 7. 입력란 바깥을 클릭하세요. 변경 사항은 자동으로 저장됩니다. 눈 모양 버튼으로 입력한 것을 확인하세요.
 

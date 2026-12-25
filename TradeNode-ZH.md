@@ -704,10 +704,10 @@ Ange 必須在你的藏身處。
 1. 在 **Currency Exchange** 中開啟帳號，按 **Add rule**。
 2. 選擇類型：**Sell**、**Buy** 或 **Flip**（先買，再用更高的價格賣掉買到的東西）。
 3. 選擇物品，以及 **Paid in**（用什麼付款）。
-4. 設定 **Amount per order**，需要的話設定 **Limit per day**。0 表示不限制。
+4. 設定 **Amount per order**，需要的話設定 **Limit per day**。0 表示不限制。限額計算的是實際成交的量，當天最後一筆訂單只會用掉剩下的額度。
 5. 設定價格：**Market percent** 或 **Exact price**。用百分比時還可以設定 **Lowest price** 和 **Highest price**。
-6. Flip 要設定 **Spread, %**。它必須大於 0。
-7. 選填：**Add a time window** 讓規則只在特定時段執行，最多 4 個時段。
+6. Flip 要設定 **Spread, %**。它必須大於 0。這是賣出時最低的加價：市場上漲時會賣得更高。
+7. 選填：**Add a time window** 讓規則只在特定時段執行，最多 4 個時段。在時段結束時關閉訂單的規則，在時段最後 15 分鐘（短於一小時的時段則更短）不會下單。
 8. 閱讀表單下方的句子：它說明將會下什麼單。按 **Done**。
 9. 在 **Options** 中確認 **The rules run on this account** 已勾選。一開始就是勾選的。
 
@@ -730,12 +730,12 @@ Ange 必須在你的藏身處。
 | **Price guard, %** | 比市場差這麼多的訂單不會下。預設 10。 |
 | **Relist an order when the market moves** | 預設關閉。關閉訂單後重新下單。關閉訂單會損失它的金幣手續費。 |
 | **Also sell currency kept in protected cells** | 允許賣掉你為購買保留的通貨。 |
-| **Collect filled orders by itself** | 預設開啟。關閉時：請自己按 **Collect**。 |
+| **Collect filled orders by itself** | 預設開啟。關閉時：請自己按 **Collect**。Flip 只會賣出已領取的物品。 |
 | **Also collect orders placed by hand** | 預設開啟。包含你在遊戲中下的訂單。 |
 | **Deposit right after collecting** | 預設關閉：物品等下一次去倉庫時再存。 |
 | **Stash tabs, one per line, in order** | 成果放到哪裡。接著是 Auto-stash 的倉庫頁，再來是任何倉庫頁。 |
 
-在 **Orders** 下，**Collect** 領取已成交的部分，**Close** 結束訂單。已關閉訂單的金幣手續費不會退還。
+在 **Orders** 下，**Collect** 領取已成交的部分，**Close** 結束訂單。已關閉訂單的金幣手續費不會退還。你在這裡或遊戲中關閉訂單後，它的規則會等到你編輯它，或把它關閉再開啟，這樣就不會付兩次金幣手續費。
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -750,7 +750,7 @@ Ange 必須在你的藏身處。
 | Run together with trade is off | 勾選 **Run together with trade**，或按 **Start exchange only**。 |
 | Waiting for the session | 啟動帳號，等出現 **Online**。 |
 | Waiting: not in a hideout | 角色必須在藏身處中。從那裡啟動。 |
-| No exchange NPC in the hideout | 在遊戲中把 NPC 放到你的藏身處，然後重新啟動帳號。 |
+| No exchange NPC in the hideout | 在遊戲中把 NPC 放到你的藏身處。那裡一有 NPC，交換所就會繼續。 |
 | No free order slot | 領取或關閉一筆訂單，或調低 **Slots to keep free**。 |
 | Gold at the reserve | 取得更多金幣，或調低 **Gold reserve** 或 **Minimum gold**。 |
 | Daily gold limit reached, Daily limit reached | 等到隔天，或調高上限。 |
@@ -760,6 +760,12 @@ Ange 必須在你的藏身處。
 | Kept for purchases | 通貨在受保護的格子裡。用 **Also sell currency kept in protected cells** 允許。 |
 | No room in the backpack, No stash tab has room | 清出背包或倉庫頁的空間。 |
 | Paused for a while | 等待，它會自行繼續。 |
+| You closed its order | 編輯規則，或把它關閉再開啟，讓它重新下單。 |
+| Its order ended outside the exchange | 自己賣掉它買到的物品，再把規則關閉後開啟：它會從購買重新開始。 |
+| Waits for your open order on this pair | 關閉或領取那筆訂單，規則就會繼續。 |
+| At this amount the sale would ask far more than the spread | 提高每筆訂單的數量。 |
+| Waiting for its items to be collected | 在 **Orders** 下按 **Collect**，或勾選 **Collect filled orders by itself**。 |
+| Its time window is about to end | 不用做什麼：規則會在下一個時段繼續。 |
 | Paused by the service | 通貨交換目前對所有人關閉。等待：你的規則會保留。 |
 
 如果你在兩個瀏覽器視窗中改了規則，面板會詢問要保留哪一個：**Keep mine** 或 **Use the saved rules**。

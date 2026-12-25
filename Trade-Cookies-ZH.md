@@ -29,7 +29,7 @@ Cookie 讓 POEFixer 使用你的交易網站登入狀態。請從你要用來交
 2. 使用內建資料來源時，在**瀏覽器**中選擇 **Google Chrome** 或 **Firefox**。請從本機上這同一個瀏覽器複製 Cookie。
 3. 在瀏覽器中開啟官方的 [PoE 2 交易網站](https://pathofexile2.com/trade)，登入，並完成任何瀏覽器檢查。
 4. 按 F12。Chrome 中開啟 Application → Cookies。Firefox 中開啟 Storage → Cookies。選擇 `pathofexile2.com`，不要選其他 Path of Exile 網站。
-5. 找到 **POESESSID**，選取它的 **Value** 並複製。把值貼到 POEFixer 的 **POESESSID** 欄位。只複製值，不要包含 Cookie 名稱。
+5. 找到 **POESESSID**，選取它的 **Value** 並複製。把值貼到 POEFixer 的 **POESESSID** 欄位。只複製值，不要包含 Cookie 名稱。你也可以貼上整行 Cookie：程式會從中取出 POESESSID。沒有完整 POESESSID 的文字會被拒絕，並保留已儲存的值。
 6. 如果還需要其他 Cookie，請勾選**附加 Cookie**，在出現的欄位中輸入，例如 `name=value; name2=value2`。需要時也可以把 `cf_clearance` 放在這裡。
 7. 點擊欄位以外的地方。變更會自動儲存。用眼睛按鈕檢查你輸入的內容。
 

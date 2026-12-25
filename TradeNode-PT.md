@@ -704,10 +704,10 @@ O personagem precisa estar em um esconderijo que tenha um NPC com a Casa de Câm
 1. Abra a conta em **Currency Exchange** e clique em **Add rule**.
 2. Escolha o tipo: **Sell**, **Buy** ou **Flip** (comprar e depois vender o que chegou a um preço maior).
 3. Escolha o item e em que moeda ele é pago (**Paid in**).
-4. Defina **Amount per order** e, se quiser, **Limit per day**. 0 é sem limite.
+4. Defina **Amount per order** e, se quiser, **Limit per day**. 0 é sem limite. O limite conta o que foi negociado, e a última ordem do dia só pega o que resta.
 5. Defina o preço: **Market percent** ou **Exact price**. Com uma porcentagem, você também pode definir **Lowest price** e **Highest price**.
-6. Para um Flip, defina **Spread, %**. Precisa ser maior que 0.
-7. Opcional: **Add a time window** para rodar a regra só em certas horas, até 4 janelas.
+6. Para um Flip, defina **Spread, %**. Precisa ser maior que 0. É o mínimo que a venda pede: se o mercado subiu, ela pede mais.
+7. Opcional: **Add a time window** para rodar a regra só em certas horas, até 4 janelas. Uma regra que fecha a ordem no fim de uma janela não coloca nada nos últimos 15 minutos dela (menos em uma janela com menos de uma hora).
 8. Leia a frase abaixo do formulário: ela diz o que vai ser colocado. Clique em **Done**.
 9. Confira em **Options** que **The rules run on this account** está marcado. Ele vem assim.
 
@@ -730,12 +730,12 @@ Para rodar a casa de câmbio sem comprar itens, clique em **Start exchange only*
 | **Price guard, %** | Uma ordem pior que o mercado nessa medida não é colocada. 10 no início. |
 | **Relist an order when the market moves** | Desligada no início. Fecha uma ordem e a coloca de novo. Fechar uma ordem perde a taxa em ouro dela. |
 | **Also sell currency kept in protected cells** | Permite vender a moeda que você guarda para as compras. |
-| **Collect filled orders by itself** | Ligada no início. Desligada: clique você mesmo em **Collect**. |
+| **Collect filled orders by itself** | Ligada no início. Desligada: clique você mesmo em **Collect**. Um Flip só vende o que foi coletado. |
 | **Also collect orders placed by hand** | Ligada no início. Inclui as ordens que você colocou no jogo. |
 | **Deposit right after collecting** | Desligada no início: os itens esperam a próxima ida ao baú. |
 | **Stash tabs, one per line, in order** | Para onde vão os resultados. Depois as abas do Auto-stash, depois qualquer aba. |
 
-Em **Orders**, **Collect** pega o que foi preenchido e **Close** encerra uma ordem. A taxa em ouro de uma ordem fechada não é devolvida.
+Em **Orders**, **Collect** pega o que foi preenchido e **Close** encerra uma ordem. A taxa em ouro de uma ordem fechada não é devolvida. A regra de uma ordem que você fecha, aqui ou no jogo, espera até você editá-la ou desligá-la e ligá-la de novo, para não pagar a taxa em ouro duas vezes.
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -750,7 +750,7 @@ A linha no cartão e a palavra em cada regra dizem o motivo.
 | Run together with trade is off | Marque **Run together with trade**, ou clique em **Start exchange only**. |
 | Waiting for the session | Inicie a conta e espere **Online**. |
 | Waiting: not in a hideout | O personagem precisa estar em um esconderijo. Inicie a conta a partir de um. |
-| No exchange NPC in the hideout | Coloque o NPC no seu esconderijo no jogo e inicie a conta novamente. |
+| No exchange NPC in the hideout | Coloque o NPC no seu esconderijo no jogo. A casa de câmbio continua assim que houver um ali. |
 | No free order slot | Colete ou feche uma ordem, ou diminua **Slots to keep free**. |
 | Gold at the reserve | Consiga mais ouro, ou diminua **Gold reserve** ou **Minimum gold**. |
 | Daily gold limit reached, Daily limit reached | Espere o dia seguinte ou aumente o limite. |
@@ -760,6 +760,12 @@ A linha no cartão e a palavra em cada regra dizem o motivo.
 | Kept for purchases | A moeda está em células protegidas. Libere com **Also sell currency kept in protected cells**. |
 | No room in the backpack, No stash tab has room | Libere espaço na mochila ou nas abas do baú. |
 | Paused for a while | Espere, continua sozinho. |
+| You closed its order | Edite a regra, ou desligue e ligue a regra, para que ela volte a colocar ordens. |
+| Its order ended outside the exchange | Venda você mesmo o que ela comprou e depois desligue e ligue a regra: ela recomeça com uma compra. |
+| Waits for your open order on this pair | Feche ou colete essa ordem, e a regra continua. |
+| At this amount the sale would ask far more than the spread | Compre mais por ordem. |
+| Waiting for its items to be collected | Clique em **Collect** em **Orders**, ou marque **Collect filled orders by itself**. |
+| Its time window is about to end | Nada: a regra continua na próxima janela. |
 | Paused by the service | A casa de câmbio está desligada para todos por enquanto. Espere: as suas regras são mantidas. |
 
 Se você mudou as regras em duas janelas do navegador, o painel pergunta qual manter: **Keep mine** ou **Use the saved rules**.

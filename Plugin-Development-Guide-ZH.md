@@ -162,7 +162,7 @@ struct Context {
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
-    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    PricesService     Prices;       // item prices from the host (one database, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
@@ -189,7 +189,7 @@ struct Context {
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput`——對地圖拾取器友善 |
 | `FlasksService`     | 生命/魔力藥劑 + 護符——充能數、`Usable`、`Active`、每次使用量、詞綴數量 |
-| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus`——宿主載入的 poe2scout 價格，所有外掛共享 |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus`——宿主載入的物品價格，所有外掛共享 |
 | `RuneshapeService`  | `Runeshapes` / `Rewards`——已解析的 Expedition2Encounter 裝置及每裝置獎勵 |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights`——終局輿圖面板的即時資料 |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 房間旗標讀取——絲克瑪試煉樓層地圖資料 |
@@ -708,7 +708,6 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 
 - **一個 id 涵蓋整個公會倉庫。** 遊戲只會實體化*被選中*的公會倉庫頁，因此切換標籤頁時，id `10002` 會以新標籤頁的網格和物品重新發布；關閉面板則會把它從 `GetAll()`/`Get()` 中完全移除。
 - 網格幾何、每個物品的螢幕矩形（包括公會特殊倉庫頁，如通貨 / 路徑石）以及所有按物品的輔助函式，與個人倉庫頁的行為完全一致。
-- 公會通貨被刻意**排除**在快照的通貨總計之外——它不屬於玩家。
 - 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）：在早於公會發布機制的宿主上，該 id 就是永遠不會出現。請優先使用 `PluginSDK::IsGuildStashInventoryId(id)` / `"GuildStash"` 名稱前綴，而不要寫死該數字。
 
 ### NPC 商店——保留 id `10003`（desktop 392+）
@@ -718,8 +717,8 @@ NPC 商店（遊戲的 **"Buy or Sell"** 視窗：城鎮商人、賭博商人、
 ```cpp
 constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
-// 需要商店期間請每隔幾百 ms 重新請求一次，不要每幀請求：一次請求
-// 會取代另一個外掛尚在等待中的單一背包掃描。
+// 需要商店期間請每隔幾百 ms 重新請求一次，不要每幀請求：每次掃描
+// 都會走訪遊戲的 UI，而在 desktop 426 之前的宿主上，一次請求會取代另一個外掛等待中的請求。
 if (now - lastShopScan >= std::chrono::milliseconds(250)) {
     ctx()->Inventory.Scan(kNpcShopInventoryId);   // 非同步：讀取結果會在一到兩幀之後到達
     lastShopScan = now;
@@ -742,7 +741,6 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **關閉視窗。** 只有掃描會改變讀取結果。視窗關閉之後，`Scan(10003)` 或完整的 `Scan(-1)` 會移除 `10003`；對其他背包的掃描則會為 `Get` / `GetItems` 保留最後一次讀取的結果，其 `Grid.Valid == false`、每個 `ScreenValid == false`，且背包本身的 `Address` 為 0，此時 `ReadSnapshot(10003)` 不是 `Ready`。在任何掃描執行之前，最後一次讀取的結果會原封不動地保留，仍為 `Grid.Valid`：這就是你在繪製期間要持續掃描的原因。當視窗開啟但沒有顯示標籤頁網格時（畫面上正顯示一筆交易、讀取時正好切換標籤頁到一半），最後一次讀取的結果也會以同樣的方式保留，處於螢幕之外的狀態。
 - **每個物品都有自己的矩形。** 商店網格是均勻的，網格計算由宿主替你完成：在 `Grid.Valid` 為 `true` 的讀取結果中，每個物品的 `ScreenValid` 都為 `true`（對其他均勻網格它保持 `false`，你要使用上文的 `Grid`）。
 - **詞綴。** `item.Address` 適用於所有 `ReadItem*` 呼叫以及 `ReadItemMods`。商人的一般商品帶有詞綴；賭博商人的商品則沒有（遊戲在購買之前並不知道它們），因此在那裡 `ReadItemMods` 會傳回空清單。物品的詞綴請只讀取一次，而不要每幀讀取，並以 `item.Address` 連同 `item.Path`、`SlotX` 和 `SlotY` 為鍵保存；當 `10003` 消失或區域變更時請將它們丟棄，因為商店補貨之後遊戲會重複使用物品位址。
-- 商店的通貨不計入快照的通貨總計：它不屬於玩家。
 - 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布該 id，其 `GetName(10003)` 會傳回 `"Inventory_10003"`，外掛可據此判斷自己執行在哪個宿主上。
 
 ### 物品容器——保留 id `10004`（desktop 415+）
@@ -772,7 +770,6 @@ if (chest.Ready && chest.Value.Grid.Valid) {
 - **關閉視窗。** 只有掃描會改變讀取結果。視窗關閉之後，`Scan(10004)` 或完整的 `Scan(-1)` 會移除 `10004`；對其他背包的掃描則會為 `Get` / `GetItems` 保留最後一次讀取的結果，其 `Grid.Valid == false`、每個 `ScreenValid == false`，且背包本身的 `Address` 為 0，此時 `ReadSnapshot(10004)` 不是 `Ready`。在任何掃描執行之前，最後一次讀取的結果會原封不動地保留，仍為 `Grid.Valid`。
 - **每個物品都有自己的矩形。** 寶箱的網格是均勻的（War Spoils 為 12x12），因此在 `Grid.Valid` 為 `true` 的讀取結果中，每個物品的 `ScreenValid` 都為 `true`。
 - **詞綴。** `item.Address` 適用於所有 `ReadItem*` 呼叫以及 `ReadItemMods`。當 `10004` 消失或區域變更時，請丟棄你以 `item.Address` 為鍵保存的內容：遊戲會重複使用物品位址。
-- 寶箱的通貨不計入快照的通貨總計：它不屬於玩家。
 - 這是資料層面的約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布該 id，其 `GetName(10004)` 會傳回 `"Inventory_10004"`，外掛可據此判斷自己執行在哪個宿主上。
 
 ### 商人標籤頁——保留 id `10100+`（desktop 395+）
@@ -807,10 +804,9 @@ for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
 - **只在你自己的藏身處，只有玩家顯示過的標籤頁。** 玩家進入藏身處後，第一次在 Manage Shop 視窗中顯示某個標籤頁時，遊戲才會載入該標籤頁的物品；在那之前該標籤頁是不存在，而不是空的。請讓玩家打開 Manage Shop 並把每個標籤頁各點擊一次。離開藏身處會讓所有標籤頁消失，回來之後每一頁都需要重新顯示。已載入的標籤頁在視窗關閉時仍然可以讀取。
 - **數字 k 不是標籤頁在螢幕上的編號**，這些 id 也不代表標籤頁在螢幕上的順序。請像上面那樣探查整個範圍。
 - **持續請求。** 只有在最近 5 秒內有外掛請求過商人標籤頁時，標籤頁才會被發布，而且每次發布都會重新讀取該標籤頁：即使視窗關閉，遊戲也可能替換上架物品的實體。超過 5 秒的讀取結果對 `Get`、`GetItems` 和 `ReadSnapshot` 而言等同於不存在，即使已經沒有任何掃描在執行。因此在顯示期間請每 250–1000 ms 持續請求。
-- **多個標籤頁：`ScanMerchantTabs()`。** `ScanMerchantTabs()` 是讓多個標籤頁保持發布的唯一方式：它會先請求第一個 id，藉此告訴宿主有外掛需要商人標籤頁，再請求一次完整掃描，由完整掃描讀取每個已載入的標籤頁。對單一商人 id 呼叫 `Scan(id)` 只會讀取該標籤頁，其他標籤頁會在 5 秒內消失；它只適合只顯示單一標籤頁、且已讀到該標籤頁為 `Ready` 的外掛。同一幀內的兩個 `Scan(id)` 請求會互相取代（宿主只保留一個等待中的請求），因此 `Scan(10100); Scan(10101);` 只會讀取 `10101`。不要為了找出已載入的標籤頁，用 `Scan(id)` 每幀一個地逐一探測這 64 個 id：這些請求會在宿主處理之前互相取代，而且每次掃描都會走訪遊戲的整個 UI 樹。
+- **多個標籤頁：`ScanMerchantTabs()`。** `ScanMerchantTabs()` 是讓多個標籤頁保持發布的唯一方式：它會先請求第一個 id，藉此告訴宿主有外掛需要商人標籤頁，再請求一次完整掃描，由完整掃描讀取每個已載入的標籤頁。對單一商人 id 呼叫 `Scan(id)` 只會讀取該標籤頁，其他標籤頁會在 5 秒內消失；它只適合只顯示單一標籤頁、且已讀到該標籤頁為 `Ready` 的外掛。同一幀內的兩個 `Scan(id)` 請求會互相取代（desktop 426 之前的宿主只保留一個等待中的請求），因此 `Scan(10100); Scan(10101);` 只會讀取 `10101`。不要為了找出已載入的標籤頁，用 `Scan(id)` 每幀一個地逐一探測這 64 個 id：每次掃描都會走訪遊戲的整個 UI 樹。
 - **物品位址會改變。** 每當遊戲更新上架資訊時（物品上架、短暫的編輯寬限期結束、鎖定結束），都會替換上架物品的實體。請以標籤頁 id + `SlotX` / `SlotY` + `Path` 為鍵保存資料，永遠不要以 `Address` 為鍵，並且只把最近一秒內掃描所得的 `Address` 傳給 `ReadItemListing`、`ReadItemGrantedSkills` 及其他 `ReadItem*` 呼叫。
 - **只有在螢幕上才有矩形。** `Grid.Valid`，以及每個物品的 `ScreenValid` 和 `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH`，只有在該標籤頁的網格顯示在螢幕上時才會設定。這個網格的格子不一定是正方形：請使用物品自己的矩形，而不是 `Grid.CellSize`。
-- 在商店中上架的通貨不計入快照的通貨總計。
 - 這是針對這些 id 的資料層面約定（沒有 ABI 變更，SDK 仍為 v6）。較舊的宿主永遠不會發布它們，其 `GetName(10100)` 會傳回 `"Inventory_10100"`。在這些 id 出現之前的宿主會以負數 id 在 `GetAll()` 中列出已載入的標籤頁：請不要依賴它們。
 
 ### 讀取上架資訊（`ReadItemListing`）（desktop 395+）
@@ -995,7 +991,7 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 }
 ```
 
-`FormatStat` 使用宿主的 `.csd` 屬性描述集（首次使用時下載），因此在該資料準備好之前會傳回空字串——此時可改用原始 `Mod` 欄位。`ReadItemBaseStats` / `ReadItemAggregatedStats` 均接受背包物品或 WorldItem 容器位址。
+`FormatStat` 使用宿主的 `.csd` 屬性描述集（首次使用時下載），因此在該資料準備好之前會傳回空字串——此時可改用原始 `Mod` 欄位。`ReadItemBaseStats` / `ReadItemAggregatedStats` 均接受背包物品或 WorldItem 容器位址。 請直接傳入 `Mod` 中的數值：文字會以遊戲顯示的單位呈現每個數字（`base_life_regeneration_rate_per_minute` 的 1746 會顯示為 `29.1 Life Regeneration per second`）。
 
 **在地化的物品文字（宿主 347+）。** 物品和詞綴名稱以遊戲用戶端的語言傳回，編碼為 UTF-8：`InventoryItem.BaseTypeName` / `UniqueName`、`ReadItemBaseTypeName` / `ReadItemUniqueName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.Name` / `Flask.BaseType`、`Charm.Name` / `Charm.BaseType`、`Player.Name` 和 `MonsterMod.Name`。在韓語用戶端上，Seal Relic 顯示為 `인장 유물`，而不是 `Seal Relic`。347 之前的宿主會把每個非 ASCII 字元都變成 `?`（`?? ??`）。`Path`、`Mod.Name`、`Mod.StatKey` 和 `Mod.Id` 仍是 ASCII 識別字。未鑑定的傳奇物品按其美術圖命名，使用英文。請逐位元組比較這些字串，或只對 ASCII 字母做不區分大小寫的比較：對普通 `char` 呼叫 `std::tolower` 無法處理 UTF-8。`Ui.FindPanelByStringId` 同樣比較 UTF-8 形式的 id，與 `Ui.GetText` / `Ui.GetStringId` 傳回的形式相同。
 
@@ -1156,11 +1152,12 @@ if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
 if (!snap.LargeMap.IsVisible) return;
 for (const auto& e : snap.Entities) {
     float sx, sy;
-    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY,
+                                    e.TerrainHeight - snap.Player.TerrainHeight, sx, sy)) {
         ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
     }
 }
-// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, z - snap.Player.TerrainHeight, sx, sy)
 ```
 
 對於批次計算（避免按實體呼叫函式），一次性取得變換矩陣後內嵌投影：
@@ -1170,7 +1167,7 @@ PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
 if (t.IsVisible) {
     // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
     // sx = t.CenterX + (dx - dy) * t.ScaleX;
-    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+    // sy = t.CenterY + ((z - snap.Player.TerrainHeight) * worldToGrid - (dx + dy)) * t.ScaleY;
 }
 // And ctx()->Render.GetMiniMapTransform() for the minimap.
 ```
@@ -1541,7 +1538,7 @@ void OnDisable() override {
 - **宿主自動化期間不可用。** 宿主的自動化驅動遊戲輸入期間（`ctx()->Game.IsHostAutomationActive()`），`Pulse` 回傳 `HostAutomation`，並且在它開始時你的外掛仍按住的按鍵會被鬆開。
 - **執行緒。** 所有呼叫都是執行緒安全的。請從你自己的工作執行緒呼叫 `Pulse` 和 `Cancel`，切勿從 `DrawUI` 呼叫。
 - **遊戲的輸入模式。** 遊戲顯示手把介面時 `GetState().ControllerUi` 為 `1`，顯示滑鼠和鍵盤介面時為 `0`，不在遊戲中時為 `-1`。在滑鼠和鍵盤模式下，狀態為 `KeyboardMode`，按鍵會被拒絕：這時請傳送你自己的按鍵和點選。
-- **狀態值**：`Idle`（沒有任何一方請求輸出）、`WaitingForGame`、`NoController`（遊戲沒有選擇手把）、`KeyboardMode`、`Ready`（按鍵現在可以到達遊戲）、`NotInFront`（焦點在另一個視窗上，包括 POEFixer 自己的選單視窗：按鍵會被拒絕）、`UnsupportedBuild`、`Busy`（另一個 POEFixer 佔用了遊戲的手把輸出）、`Error`（會自行恢復）、`UnsupportedController`（不支援所選手把）、`ForeignHook`（另一個工具在修改手把輸入）、`IncompatibleBridge`（請重新啟動遊戲）、`Unsupported`（早於 366 的宿主）。`Ready` 或 `NotInFront` 時 `GetState().Port` 是遊戲讀取的 XInput 使用者索引，否則為 `-1`。`ctx()->Game.IsForeground()` 也會把 POEFixer 自己的視窗算作遊戲；對於手把按鍵，請以 `GetState().Ready()` 為準。
+- **狀態值**：`Idle`（沒有任何一方請求輸出）、`WaitingForGame`、`NoController`（遊戲沒有選擇手把）、`KeyboardMode`、`Ready`（按鍵現在可以到達遊戲）、`NotInFront`（焦點在另一個視窗上，包括 POEFixer 自己的選單視窗：按鍵會被拒絕）、`UnsupportedBuild`、`Busy`（另一個 POEFixer 佔用了遊戲的手把輸出）、`Error`（會自行恢復）、`UnsupportedController`（僅早於 374 的宿主：所選手把不是 XInput）、`ForeignHook`（另一個工具在修改手把輸入）、`IncompatibleBridge`（請重新啟動遊戲）、`Unsupported`（早於 366 的宿主）。`Ready` 或 `NotInFront` 時 `GetState().Port` 是遊戲讀取的 XInput 使用者索引，否則為 `-1`。`ctx()->Game.IsForeground()` 也會把 POEFixer 自己的視窗算作遊戲；對於手把按鍵，請以 `GetState().Ready()` 為準。
 
 原生手把沒有 XInput 索引，因此即使輸出已就緒，`GetState().Port` 仍為 `-1`。請透過 `GetState().Ready()` 或 `Status` 判斷就緒狀態，不要依賴 `Port`。原生手把支援取決於宿主和遊戲版本。
 - **按鈕**：`A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS`（搖桿按下）、`LT`、`RT`（扳機，完全按下）。Guide 按鈕無法傳送，搖桿也永遠不會被移動。
@@ -1551,10 +1548,10 @@ void OnDisable() override {
 
 ## 14. Prices — 宿主載入的物品價格
 
-宿主在每次工作階段中**從 [poe2scout](https://poe2scout.com) 背景執行緒載入一次**市場價格，並透過 `ctx()->Prices` 向所有外掛公開。外掛**不需要**自行取得價格——內建雷達、宿主疊加層和所有外掛共享同一個價格資料庫，因此該 API 只被呼叫一次，而非每個消費者各呼叫一次。
+宿主在背景執行緒載入市場價格，並透過 `ctx()->Prices` 向所有外掛公開。外掛**不需要**自行取得價格——內建雷達、宿主疊加層和所有外掛共享同一個價格資料庫。
 
-- 價格**聯盟**由使用者在**組態 → 設定**中選擇（預設為 *Runes of Aldur*），並持久化在宿主端。外掛始終讀取使用者選擇的聯盟，不能自行指定。
-- 載入是**觸發一次，按類別回退**的（失敗後依次在 1 → 5 → 10 → 20 → 30 → 60 分鐘後重試，然後放棄，直到應用程式重新啟動）。**沒有定期重新整理**——價格在整個工作階段期間保持穩定。
+- **價格來源**（預設為 poe.ninja，也可選 poe2scout）和**聯盟**由使用者在**組態 → 設定 → 價格**中選擇。外掛始終讀取該選擇，不能自行指定。
+- 價格會**在程式執行期間更新**：大約每小時一次、載入失敗之後，以及使用者選擇其他來源或聯盟時立即更新。當 `ctx()->Prices.GetRevision()` 改變時，請捨棄所有保留的價格；切勿在整個工作階段保留價格。
 - 所有價格均以**混沌石計價**。如果需要以其他單位顯示，可透過 `GetRates()` 取得神聖石/崇高石的換算率。
 
 ### 查詢價格
@@ -1563,7 +1560,7 @@ void OnDisable() override {
 PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
 if (p.found) {
     ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
-    // p.category — 比對到的 poe2scout 分類（currency、fragments、runes……
+    // p.category — 比對到的分類（currency、fragments、runes……
     // 或某個傳奇物品分類）。適合用於區分通貨與傳奇物品的邏輯分支。
 }
 ```
@@ -1576,7 +1573,7 @@ if (p.found) {
 | `chaos`    | `float`       | 以混沌石計的價格（規範單位） |
 | `divine`   | `float`       | 以神聖石計的同等價格 |
 | `exalt`    | `float`       | 以崇高石計的同等價格 |
-| `category` | `std::string` | 比對到的 poe2scout 分類（currency / fragments / runes / … / 某個傳奇分類） |
+| `category` | `std::string` | 比對到的分類（currency / fragments / runes / … / 某個傳奇分類） |
 
 ### 查詢物品（`LookupPriceByItem`）
 
@@ -1657,7 +1654,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `propagatingCount`   | `int`         | 此獎勵的傳遞符文數量 |
 | `propagatingHasRare` | `bool`        | 任一傳遞符文為稀有（"紫色"/高價值） |
 
-獎勵價格來自同一個 `ctx()->Prices` 資料庫，因此未定價的獎勵（`priced == false`）通常只是意味著價格尚未載入，或該物品未在 poe2scout 上架。
+獎勵價格來自同一個 `ctx()->Prices` 資料庫，因此未定價的獎勵（`priced == false`）通常只是意味著價格尚未載入，或價格來源未收錄該物品。
 
 **符文傳遞（0.5.4）。** 每個遺蹟隨機選擇一個符文*槽*，使該槽中的符文**延續**到下一個遺蹟（遊戲內：Runeshape Combinations 列表中醒目顯示的金冠標記）。`Runeshape::propagatingSlots` 是原始槽位列表；由於它是槽*位置*，傳遞的符文因配方而異，因此 `RuneshapeReward::propagatingRunes` 會為每個獎勵單獨解析。這正是 NinjaPricer 黃色槽位點和每獎勵標記的資料來源。
 
@@ -1724,37 +1721,42 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 對於簡單的設定，手寫一個 JSON 序列化器即可，能保持 DLL 自包含。參閱 `Plugins/Radar/src/RadarSettings.h` 取得可執行範例。骨架程式碼：
 
 ```cpp
+#include "SettingsFile.h"   // copy it from Plugins/Radar/src; it needs POEFixer/core/FileIO.h,
+                            // which the published plugin repositories carry
+
 struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::filesystem::path& dir) const {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        std::error_code ec;
-        std::filesystem::create_directories(p.parent_path(), ec);
-        std::ofstream out(p);
-        if (!out.is_open()) return;
-        out << "{\n";
-        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
-        out << "  \"Opacity\":"     << Opacity << "\n";
-        out << "}\n";
-    }
-
-    void Load(const std::filesystem::path& dir) {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        if (!std::filesystem::exists(p)) return;
-        // ... parse ...
-    }
+    std::string ToText() const;               // the JSON text
+    bool FromText(const std::string& text);   // an absent or malformed key keeps its default;
+                                              // false: the text is damaged
 };
 
+// SettingsFile writes only a text that changed, atomically, and never replaces a file it could
+// not read (damaged, or held by another program) with the defaults.
+MySettings   m_settings;
+SettingsFile m_file;
+
 // 在你的外掛中 —— 傳入 DirectoryPath()（UTF-8 安全的 fs::path），而不是 Directory()：
-void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
-void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
+void LoadSettings() {
+    m_file.Load(DirectoryPath() / "config" / "settings.json",
+                [this](const std::string& text) { return m_settings.FromText(text); },
+                [this] { return m_settings.ToText(); });
+    if (const std::string problem = m_file.TakeProblem(); !problem.empty())
+        ctx()->Log.Warn(("[MyPlugin] " + problem).c_str());
+}
+void OnEnable(bool) override { LoadSettings(); }
+void SaveSettings() override {
+    const std::string text = m_settings.ToText();
+    if (m_file.ShouldReadAgain(text)) LoadSettings();   // another program held the file before
+    else m_file.Save(text);
+}
 ```
 
 對於結構化資料（巢狀物件、陣列），可在外掛資料夾中內嵌一個真正的 JSON 程式庫。宿主不強制選擇哪一個。
 
-`SaveSettings` 會被定期呼叫（約每 5 秒），以及在停用時呼叫；你不需要自己呼叫它。
+`SaveSettings` 會被定期呼叫（約每 60 秒），以及在停用時呼叫；你不需要自己呼叫它。
 
 ---
 
@@ -2097,7 +2099,7 @@ void OnEnable(bool) override {
 
 - **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** —— 刷圖紀錄器。記錄地圖輪次，透過 `ctx()->Prices` 計算戰利品價值，透過 `ctx()->Game.GetAreaMods` 讀取區域詞綴，使用背包快照、內建的 SQLite 歷史和覆蓋層。展示如何在一個 DLL 中同時提供持久化和覆蓋層。
 
-- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** —— poe.ninja 價格疊加層。HTTP 擷取（Exchange API）+ 背包掃描 + 逐物品定價。展示真實工作流程中的網路程式碼、第三方資料接入和背包走訪。
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** —— 物品價格疊加層。透過宿主的共享價格服務（`ctx()->Prices`，§14）為背包和地面物品定價，本身沒有網路程式碼，另有每個 Runeshape 的獎勵視窗（`ctx()->Runeshape`，§15）。展示以宿主資料服務為基礎的實際背包走訪與定價。
 
 每個官方外掛都是 [github.com/POEFixer](https://github.com/POEFixer) 上的公開儲存庫；最新清單見外掛目錄（[`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)）。
 
@@ -2174,7 +2176,7 @@ POEFIXER_PLUGIN_INFO(
 | `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | 按鍵綁定按鈕：點擊後按下一個鍵或滑鼠按鈕（右鍵、中鍵、4、5）；Esc 取消，**Clear** 解除綁定。儲存 Windows 虛擬鍵碼 |
 | `Disclosure(label, id, open)` | 留在卡片內的低調可展開列（無需 `TreePop`） |
 | `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | 外掛的診斷區：一張獨立的卡片，只有一列（蟲子圖示、**Diagnostics**），點擊即可展開。繪製內容，並且只在回傳 `true` 時呼叫 `EndDiagnostics()`；回傳 `false` 時卡片已經關閉 |
-| `IsCapturingHotkey()` | 正在綁定按鍵時為 true：此期間請暫停外掛自己的熱鍵 |
+| `IsCapturingHotkey()`、`IsWaitingForKey()` | `IsCapturingHotkey()` 在綁定按鍵期間以及剛綁定的按鍵放開之前為 true：此期間請暫停外掛自己的熱鍵。`IsWaitingForKey()` 只在按鈕等待按鍵時為 true |
 | `WideEnoughForTwoColumns()` | 是否還放得下兩欄 |
 | `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | 遊戲內覆蓋層繪製：對齊像素、帶深色描邊的文字，以及標準的半透明面板 |
 

@@ -704,10 +704,10 @@ POE2 では、**Use any tab with room** で、1 種類専用のタブにアイ�
 1. **Currency Exchange** でアカウントを開き、**Add rule** を押します。
 2. 種類を選びます：**Sell**、**Buy**、**Flip**（購入して、届いたものを高い価格で売る）。
 3. アイテムと、何で支払うか（**Paid in**）を選びます。
-4. **Amount per order** と、必要なら **Limit per day** を設定します。0 は制限なしです。
+4. **Amount per order** と、必要なら **Limit per day** を設定します。0 は制限なしです。制限は実際に取引された量を数えます。その日の最後の注文は、残りの分だけになります。
 5. 価格を設定します：**Market percent** か **Exact price**。パーセントの場合は **Lowest price** と **Highest price** も設定できます。
-6. Flip では **Spread, %** を設定します。0 より大きい必要があります。
-7. 任意：**Add a time window** で、特定の時間にだけルールを動かします（最大 4 つ）。
+6. Flip では **Spread, %** を設定します。0 より大きい必要があります。これは売るときの最低限の上乗せです。相場が上がっていれば、より高く売りに出します。
+7. 任意：**Add a time window** で、特定の時間にだけルールを動かします（最大 4 つ）。時間帯の終わりに注文を閉じるルールは、最後の 15 分間（1 時間より短い時間帯ではより短い間）は何も出しません。
 8. フォームの下の文を読みます。出される注文が書かれています。**Done** を押します。
 9. **Options** で **The rules run on this account** にチェックが入っていることを確認します。最初は入っています。
 
@@ -730,12 +730,12 @@ POE2 では、**Use any tab with room** で、1 種類専用のタブにアイ�
 | **Price guard, %** | 市場よりこれだけ不利な注文は出しません。初期値 10。 |
 | **Relist an order when the market moves** | 初期状態はオフ。注文を閉じて出し直します。閉じるとゴールド手数料は失われます。 |
 | **Also sell currency kept in protected cells** | 購入用に保っている通貨の売却を許可します。 |
-| **Collect filled orders by itself** | 初期状態はオン。オフ：自分で **Collect** を押します。 |
+| **Collect filled orders by itself** | 初期状態はオン。オフ：自分で **Collect** を押します。Flip は、回収したものだけを売ります。 |
 | **Also collect orders placed by hand** | 初期状態はオン。ゲーム内で出した注文も含みます。 |
 | **Deposit right after collecting** | 初期状態はオフ。アイテムは次のスタッシュ訪問を待ちます。 |
 | **Stash tabs, one per line, in order** | 結果の入る場所。次に Auto-stash のタブ、次にどのタブでも。 |
 
-**Orders** では、**Collect** が約定分を回収し、**Close** が注文を終了します。閉じた注文のゴールド手数料は戻りません。
+**Orders** では、**Collect** が約定分を回収し、**Close** が注文を終了します。閉じた注文のゴールド手数料は戻りません。ここかゲームで注文を閉じると、ゴールド手数料を二重に払わないように、そのルールは編集するか、オフにしてからオンにするまで待ちます。
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -750,7 +750,7 @@ POE2 では、**Use any tab with room** で、1 種類専用のタブにアイ�
 | Run together with trade is off | **Run together with trade** にチェックするか、**Start exchange only** を押します。 |
 | Waiting for the session | アカウントを開始して **Online** を待ちます。 |
 | Waiting: not in a hideout | キャラクターは隠れ家にいる必要があります。そこから開始してください。 |
-| No exchange NPC in the hideout | ゲームで隠れ家に NPC を置いてから、アカウントを開始し直します。 |
+| No exchange NPC in the hideout | ゲームで隠れ家に NPC を置きます。置かれると、すぐに取引所が続きます。 |
 | No free order slot | 注文を回収するか閉じる、または **Slots to keep free** を下げます。 |
 | Gold at the reserve | ゴールドを増やすか、**Gold reserve** か **Minimum gold** を下げます。 |
 | Daily gold limit reached, Daily limit reached | 翌日を待つか、上限を上げます。 |
@@ -760,6 +760,12 @@ POE2 では、**Use any tab with room** で、1 種類専用のタブにアイ�
 | Kept for purchases | 通貨が保護マスにあります。**Also sell currency kept in protected cells** で許可します。 |
 | No room in the backpack, No stash tab has room | バックパックかスタッシュタブの空きを作ります。 |
 | Paused for a while | 待てば自動で再開します。 |
+| You closed its order | ルールを編集するか、オフにしてからオンにすると、また注文を出します。 |
+| Its order ended outside the exchange | 買ったものを自分で売り、ルールをオフにしてからオンにします。購入からやり直します。 |
+| Waits for your open order on this pair | その注文を閉じるか回収すると、ルールが続きます。 |
+| At this amount the sale would ask far more than the spread | 1 回の注文の数量を増やします。 |
+| Waiting for its items to be collected | **Orders** で **Collect** を押すか、**Collect filled orders by itself** にチェックを入れます。 |
+| Its time window is about to end | 何もしなくてかまいません。ルールは次の時間帯に続きます。 |
 | Paused by the service | 交換は今、全員でオフです。待ってください。ルールは保存されています。 |
 
 2 つのブラウザーウィンドウでルールを変更した場合、パネルはどちらを残すか聞きます：**Keep mine** か **Use the saved rules**。

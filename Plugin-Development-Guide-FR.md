@@ -162,7 +162,7 @@ struct Context {
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
-    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    PricesService     Prices;       // item prices from the host (one database, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
@@ -189,7 +189,7 @@ En un coup d'œil — à quoi sert chaque service :
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — compatible avec les plugins carte |
 | `FlasksService`     | Fioles de vie/mana + charmes — charges, `Usable`, `Active`, par utilisation, nombre de mods |
-| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — prix poe2scout chargés par l'hôte, partagés par tous les plugins |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — prix des objets chargés par l'hôte, partagés par tous les plugins |
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — dispositifs Expedition2Encounter résolus + récompenses par dispositif |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — données live du panneau d'atlas endgame |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / lectures de flags de salle — données de carte d'étage du Trial of the Sekhemas |
@@ -708,7 +708,6 @@ Détails du contrat :
 
 - **Un seul identifiant couvre toute la réserve de guilde.** Le jeu ne matérialise que l'onglet de guilde *sélectionné* : changer d'onglet republie donc l'identifiant `10002` avec la grille et les items du nouvel onglet, et fermer le panneau le retire entièrement de `GetAll()`/`Get()`.
 - La géométrie de la grille, les rectangles d'écran par item (y compris pour les onglets spéciaux de guilde comme Currency/Waystone) et tous les helpers par item fonctionnent exactement comme pour les onglets personnels.
-- La monnaie de guilde est volontairement **exclue** des totaux de monnaie de l'instantané : ce n'est pas celle du joueur.
 - Il s'agit d'un contrat au niveau des données (aucun changement d'ABI, le SDK reste en v6) : sur les hôtes antérieurs à la publication de la réserve de guilde, l'identifiant n'apparaît tout simplement jamais. Préférez `PluginSDK::IsGuildStashInventoryId(id)` ou le préfixe de nom `"GuildStash"` à un numéro codé en dur.
 
 ### Boutique de PNJ — l'identifiant réservé `10003` (desktop 392+)
@@ -719,7 +718,7 @@ L'onglet ouvert d'une boutique de PNJ, la fenêtre **« Buy or Sell »** du jeu 
 constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
 // Redemandez toutes les quelques centaines de ms tant que vous avez besoin de la boutique, pas à chaque frame :
-// une requête remplace le scan en attente d'un seul inventaire demandé par un autre plugin.
+// chaque scan parcourt l'interface du jeu, et sur les hôtes antérieurs à desktop 426 une requête remplace celle en attente d'un autre plugin.
 if (now - lastShopScan >= std::chrono::milliseconds(250)) {
     ctx()->Inventory.Scan(kNpcShopInventoryId);   // asynchrone : la lecture arrive une ou deux frames plus tard
     lastShopScan = now;
@@ -742,7 +741,6 @@ Détails du contrat :
 - **Fermeture de la fenêtre.** Seul un scan change la lecture. Après la fermeture de la fenêtre, `Scan(10003)` ou un `Scan(-1)` complet retire `10003` ; un scan d'un autre inventaire conserve la dernière lecture pour `Get` / `GetItems` avec `Grid.Valid == false`, chaque `ScreenValid == false` et le propre `Address` de l'inventaire à 0, et `ReadSnapshot(10003)` n'est alors pas `Ready`. Tant qu'aucun scan ne s'exécute, la dernière lecture reste exactement telle qu'elle était, toujours `Grid.Valid` : c'est pourquoi vous continuez à scanner tant que vous dessinez. Tant que la fenêtre est ouverte mais n'affiche aucune grille d'onglet (une transaction à l'écran, un changement d'onglet saisi à mi-chemin), la dernière lecture est conservée de la même façon, hors écran.
 - **Chaque item a son rectangle.** La grille de la boutique est uniforme, et l'hôte fait le calcul de grille pour vous : `ScreenValid` vaut `true` sur chaque item d'une lecture dont le `Grid.Valid` vaut `true` (pour les autres grilles uniformes, il reste à `false` et vous utilisez `Grid`, ci-dessus).
 - **Mods.** `item.Address` fonctionne avec chaque appel `ReadItem*` et avec `ReadItemMods`. La marchandise ordinaire d'un marchand porte ses mods ; celle d'un marchand de jeux de hasard n'en porte aucun (le jeu ne les connaît pas avant l'achat), donc `ReadItemMods` y renvoie des listes vides. Lisez les mods d'un item une seule fois plutôt qu'à chaque frame, et conservez-les par `item.Address` avec `item.Path`, `SlotX` et `SlotY` ; oubliez-les quand `10003` disparaît ou que la zone change, car le jeu réutilise les adresses d'items après un réassort.
-- La monnaie de la boutique n'est pas comptée dans les totaux de monnaie de l'instantané : ce n'est pas celle du joueur.
 - Il s'agit d'un contrat au niveau des données (aucun changement d'ABI, le SDK reste en v6). Un hôte plus ancien ne publie jamais l'identifiant, et son `GetName(10003)` renvoie `"Inventory_10003"`, ce qui indique à un plugin sur quel hôte il s'exécute.
 
 ### Conteneur d'items — l'identifiant réservé `10004` (desktop 415+)
@@ -772,7 +770,6 @@ Détails du contrat :
 - **Fermeture de la fenêtre.** Seul un scan change la lecture. Après la fermeture de la fenêtre, `Scan(10004)` ou un `Scan(-1)` complet retire `10004` ; un scan d'un autre inventaire conserve la dernière lecture pour `Get` / `GetItems` avec `Grid.Valid == false`, chaque `ScreenValid == false` et le propre `Address` de l'inventaire à 0, et `ReadSnapshot(10004)` n'est alors pas `Ready`. Tant qu'aucun scan ne s'exécute, la dernière lecture reste exactement telle qu'elle était, toujours `Grid.Valid`.
 - **Chaque item a son rectangle.** La grille du coffre est uniforme (12x12 pour War Spoils), donc `ScreenValid` vaut `true` sur chaque item d'une lecture dont le `Grid.Valid` vaut `true`.
 - **Mods.** `item.Address` fonctionne avec chaque appel `ReadItem*` et avec `ReadItemMods`. Oubliez ce que vous conservez par `item.Address` quand `10004` disparaît ou que la zone change : le jeu réutilise les adresses d'items.
-- La monnaie du coffre n'est pas comptée dans les totaux de monnaie de l'instantané : ce n'est pas celle du joueur.
 - Il s'agit d'un contrat au niveau des données (aucun changement d'ABI, le SDK reste en v6). Un hôte plus ancien ne publie jamais l'identifiant, et son `GetName(10004)` renvoie `"Inventory_10004"`, ce qui indique à un plugin sur quel hôte il s'exécute.
 
 ### Onglets de marchand — les identifiants réservés `10100+` (desktop 395+)
@@ -807,10 +804,9 @@ Détails du contrat :
 - **Uniquement dans votre propre repaire, uniquement les onglets que le joueur a affichés.** Le jeu charge les items d'un onglet quand le joueur affiche cet onglet pour la première fois dans la fenêtre Manage Shop après être entré dans le repaire ; jusque-là, l'onglet est absent, pas vide. Demandez au joueur d'ouvrir Manage Shop et de cliquer une fois sur chaque onglet. Quitter le repaire fait disparaître tous les onglets, et au retour chacun doit être affiché de nouveau. Un onglet chargé reste lisible fenêtre fermée.
 - **Le nombre k n'est pas le numéro de l'onglet à l'écran**, et les identifiants ne disent rien de l'ordre des onglets à l'écran. Parcourez toute la plage, comme ci-dessus.
 - **Continuez à demander.** Un onglet n'est publié que tant qu'un plugin a demandé les onglets de marchand dans les 5 dernières secondes, et chaque publication relit l'onglet : le jeu peut remplacer l'entité d'un item en vente même fenêtre fermée. Une lecture de plus de 5 secondes est absente pour `Get`, `GetItems` et `ReadSnapshot`, même quand plus aucun scan ne s'exécute. Continuez donc à demander toutes les 250–1000 ms tant que vous les affichez.
-- **Plusieurs onglets : `ScanMerchantTabs()`.** `ScanMerchantTabs()` est le seul moyen de garder plusieurs onglets publiés : il demande le premier identifiant, ce qui indique à l'hôte qu'un plugin veut les onglets de marchand, puis un scan complet, qui lit chaque onglet chargé. Un `Scan(id)` d'un seul identifiant de marchand ne lit que cet onglet, et les autres onglets disparaissent dans les 5 secondes ; ne l'utilisez que dans un plugin qui affiche un seul onglet qu'il a déjà vu `Ready`. Deux requêtes `Scan(id)` dans la même frame se remplacent l'une l'autre (l'hôte garde une seule requête en attente), donc `Scan(10100); Scan(10101);` ne lit que `10101`. Ne sondez pas les 64 identifiants avec `Scan(id)`, un par frame, pour trouver les onglets chargés : les requêtes se remplacent avant que l'hôte ne les serve, et chaque scan parcourt tout l'arbre d'interface du jeu.
+- **Plusieurs onglets : `ScanMerchantTabs()`.** `ScanMerchantTabs()` est le seul moyen de garder plusieurs onglets publiés : il demande le premier identifiant, ce qui indique à l'hôte qu'un plugin veut les onglets de marchand, puis un scan complet, qui lit chaque onglet chargé. Un `Scan(id)` d'un seul identifiant de marchand ne lit que cet onglet, et les autres onglets disparaissent dans les 5 secondes ; ne l'utilisez que dans un plugin qui affiche un seul onglet qu'il a déjà vu `Ready`. Deux requêtes `Scan(id)` dans la même frame se remplacent l'une l'autre (les hôtes antérieurs à desktop 426 gardent une seule requête en attente), donc `Scan(10100); Scan(10101);` ne lit que `10101`. Ne sondez pas les 64 identifiants avec `Scan(id)`, un par frame, pour trouver les onglets chargés : chaque scan parcourt tout l'arbre d'interface du jeu.
 - **Les adresses des items changent.** Le jeu remplace l'entité d'un item en vente chaque fois qu'il met l'annonce à jour (l'item mis en vente, son court délai de modification écoulé, son verrou levé). Rangez ce que vous gardez par identifiant d'onglet + `SlotX` / `SlotY` + `Path`, jamais par `Address`, et ne passez à `ReadItemListing`, `ReadItemGrantedSkills` et aux autres appels `ReadItem*` qu'une `Address` issue d'un scan de la dernière seconde.
 - **Rectangles uniquement à l'écran.** `Grid.Valid` et, sur chaque item, `ScreenValid` avec `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH` ne sont renseignés que tant que la grille de cet onglet est à l'écran. Les cases de cette grille ne sont pas forcément carrées : utilisez le rectangle propre de l'item, pas `Grid.CellSize`.
-- La monnaie mise en vente dans la boutique n'est pas comptée dans les totaux de monnaie de l'instantané.
 - Il s'agit d'un contrat au niveau des données pour les identifiants (aucun changement d'ABI, le SDK reste en v6). Un hôte plus ancien ne les publie jamais, et son `GetName(10100)` renvoie `"Inventory_10100"`. Les hôtes antérieurs à ces identifiants listaient les onglets chargés dans `GetAll()` sous des identifiants négatifs : ne vous y fiez pas.
 
 ### Lire une annonce (`ReadItemListing`) (desktop 395+)
@@ -995,7 +991,7 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 }
 ```
 
-`FormatStat` utilise l'ensemble de descriptions de stats `.csd` de l'hôte (téléchargé à la première utilisation), et renvoie donc une chaîne vide tant que ces données ne sont pas prêtes — retombez sur les champs bruts de `Mod`. `ReadItemBaseStats` / `ReadItemAggregatedStats` acceptent tous les deux des adresses d'items d'inventaire OU des adresses de conteneurs WorldItem.
+`FormatStat` utilise l'ensemble de descriptions de stats `.csd` de l'hôte (téléchargé à la première utilisation), et renvoie donc une chaîne vide tant que ces données ne sont pas prêtes — retombez sur les champs bruts de `Mod`. `ReadItemBaseStats` / `ReadItemAggregatedStats` acceptent tous les deux des adresses d'items d'inventaire OU des adresses de conteneurs WorldItem. Passez les valeurs telles que `Mod` les donne : le texte affiche chaque nombre dans l'unité affichée par le jeu (1746 de `base_life_regeneration_rate_per_minute` donne `29.1 Life Regeneration per second`).
 
 **Texte d'item localisé (hôte 347+).** Les noms d'items et de mods arrivent dans la langue du client du jeu, en UTF-8 : `InventoryItem.BaseTypeName` / `UniqueName`, `ReadItemBaseTypeName` / `ReadItemUniqueName`, `Mod.AffixName`, `Base.BaseTypeName`, `Flask.Name` / `Flask.BaseType`, `Charm.Name` / `Charm.BaseType`, `Player.Name` et `MonsterMod.Name`. Sur un client coréen, une Seal Relic s'affiche `인장 유물`, et non `Seal Relic`. Les hôtes antérieurs à 347 transformaient chaque caractère non ASCII en `?` (`?? ??`). `Path`, `Mod.Name`, `Mod.StatKey` et `Mod.Id` restent des identifiants ASCII. Un unique non identifié est nommé d'après son illustration, en anglais. Comparez ces chaînes octet par octet ou sans tenir compte de la casse pour l'ASCII seulement : `std::tolower` sur un `char` simple ne gère pas l'UTF-8. `Ui.FindPanelByStringId` compare lui aussi un id UTF-8, sous la même forme que celle que renvoient `Ui.GetText` / `Ui.GetStringId`.
 
@@ -1156,11 +1152,12 @@ if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
 if (!snap.LargeMap.IsVisible) return;
 for (const auto& e : snap.Entities) {
     float sx, sy;
-    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY,
+                                    e.TerrainHeight - snap.Player.TerrainHeight, sx, sy)) {
         ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
     }
 }
-// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, z - snap.Player.TerrainHeight, sx, sy)
 ```
 
 Pour les calculs par lots (sauter les appels de fonction par entité), récupérez la transformation une fois et effectuez la projection en ligne :
@@ -1170,7 +1167,7 @@ PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
 if (t.IsVisible) {
     // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
     // sx = t.CenterX + (dx - dy) * t.ScaleX;
-    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+    // sy = t.CenterY + ((z - snap.Player.TerrainHeight) * worldToGrid - (dx + dy)) * t.ScaleY;
 }
 // And ctx()->Render.GetMiniMapTransform() for the minimap.
 ```
@@ -1542,7 +1539,7 @@ Règles :
 - **Pas pendant l'automatisation de l'hôte.** Tant que l'automatisation de l'hôte pilote les entrées du jeu (`ctx()->Game.IsHostAutomationActive()`), `Pulse` répond `HostAutomation`, et une pression que votre plugin maintient encore lorsqu'elle commence est relâchée.
 - **Threads.** Chaque appel peut être fait depuis n'importe quel thread. Appelez `Pulse` et `Cancel` depuis votre propre thread de travail, jamais depuis `DrawUI`.
 - **Le mode d'entrée du jeu.** `GetState().ControllerUi` vaut `1` tant que le jeu affiche son interface manette, `0` pour son interface souris et clavier, et `-1` hors du jeu. En mode souris et clavier, le statut est `KeyboardMode` et les pressions sont refusées : envoyez alors vos propres touches et clics.
-- **Valeurs de statut** : `Idle` (rien ne demande de sortie), `WaitingForGame`, `NoController` (le jeu n'a sélectionné aucune manette), `KeyboardMode`, `Ready` (une pression peut atteindre le jeu maintenant), `NotInFront` (une autre fenêtre a le focus, y compris la propre fenêtre de menu de POEFixer : les pressions sont refusées), `UnsupportedBuild`, `Busy` (une autre instance de POEFixer détient la sortie manette du jeu), `Error` (se rétablit d'elle-même), `UnsupportedController` (la manette sélectionnée n’est pas prise en charge), `ForeignHook` (un autre outil modifie les entrées de la manette), `IncompatibleBridge` (redémarrez le jeu), `Unsupported` (un hôte antérieur à 366). `GetState().Port` est l'index d'utilisateur XInput que lit le jeu tant que le statut vaut `Ready` ou `NotInFront`, sinon `-1`. `ctx()->Game.IsForeground()` compte aussi les propres fenêtres de POEFixer comme le jeu ; pour les pressions manette, fiez-vous à `GetState().Ready()`.
+- **Valeurs de statut** : `Idle` (rien ne demande de sortie), `WaitingForGame`, `NoController` (le jeu n'a sélectionné aucune manette), `KeyboardMode`, `Ready` (une pression peut atteindre le jeu maintenant), `NotInFront` (une autre fenêtre a le focus, y compris la propre fenêtre de menu de POEFixer : les pressions sont refusées), `UnsupportedBuild`, `Busy` (une autre instance de POEFixer détient la sortie manette du jeu), `Error` (se rétablit d'elle-même), `UnsupportedController` (uniquement un hôte antérieur à 374 : la manette sélectionnée n’était pas XInput), `ForeignHook` (un autre outil modifie les entrées de la manette), `IncompatibleBridge` (redémarrez le jeu), `Unsupported` (un hôte antérieur à 366). `GetState().Port` est l'index d'utilisateur XInput que lit le jeu tant que le statut vaut `Ready` ou `NotInFront`, sinon `-1`. `ctx()->Game.IsForeground()` compte aussi les propres fenêtres de POEFixer comme le jeu ; pour les pressions manette, fiez-vous à `GetState().Ready()`.
 
 Une manette native n’a pas d’index XInput : `GetState().Port` reste à `-1` même lorsque la sortie est prête. Vérifiez `GetState().Ready()` ou `Status`, et non `Port`, pour savoir si la sortie est prête. La prise en charge native dépend des versions de l’hôte et du jeu.
 - **Boutons** : `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (clics des sticks), `LT`, `RT` (gâchettes, enfoncées à fond). Le bouton Guide ne peut pas être envoyé et les sticks ne sont jamais déplacés.
@@ -1552,10 +1549,10 @@ Une manette native n’a pas d’index XInput : `GetState().Port` reste à `-1` 
 
 ## 14. Prices — tarification d'items chargée par l'hôte
 
-L'hôte charge les prix du marché **une seule fois par session** depuis [poe2scout](https://poe2scout.com) sur un thread d'arrière-plan et les expose à chaque plugin via `ctx()->Prices`. Les plugins ne récupèrent **pas** les prix eux-mêmes — il existe une base de prix partagée unique derrière le radar intégré, les superpositions de l'hôte et tous les plugins, de sorte que l'API est appelée une seule fois plutôt qu'une fois par consommateur.
+L'hôte charge les prix du marché sur un thread d'arrière-plan et les expose à chaque plugin via `ctx()->Prices`. Les plugins ne récupèrent **pas** les prix eux-mêmes — il existe une base de prix partagée unique derrière le radar intégré, les superpositions de l'hôte et tous les plugins.
 
-- La **ligue** des prix est choisie par l'utilisateur dans **Configuration → Paramètres** (défaut *Runes d'Aldur*) et persistée côté hôte. Les plugins lisent toujours la ligue sélectionnée par l'utilisateur ; ils ne la choisissent pas.
-- Le chargement est **unique avec recul par catégorie** (nouvelle tentative après 1 → 5 → 10 → 20 → 30 → 60 min en cas d'échec, puis abandon jusqu'au redémarrage de l'application). Il n'y a **pas de rafraîchissement périodique** — les prix sont stables pour toute la session.
+- La **source des prix** (poe.ninja par défaut, ou poe2scout) et la **ligue** sont choisies par l'utilisateur dans **Configuration → Paramètres → Prix**. Les plugins lisent toujours ce choix ; ils n'en font pas.
+- Les prix sont **actualisés pendant que le programme tourne** : environ une fois par heure, après un chargement échoué, et immédiatement lorsque l'utilisateur choisit une autre source ou une autre ligue. Abandonnez tous les prix conservés dès que `ctx()->Prices.GetRevision()` change ; ne gardez jamais des prix pour toute la session.
 - Chaque prix est **exprimé en Chaos**. `GetRates()` fournit la conversion Divine / Exalted si vous souhaitez afficher dans ces unités.
 
 ### Consulter un prix
@@ -1564,7 +1561,7 @@ L'hôte charge les prix du marché **une seule fois par session** depuis [poe2sc
 PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
 if (p.found) {
     ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
-    // p.category — quel groupe poe2scout a correspondu (currency, fragments, runes,
+    // p.category — quelle catégorie a correspondu (currency, fragments, runes,
     // …, ou une catégorie d'item unique). Pratique pour distinguer monnaie vs. unique.
 }
 ```
@@ -1577,7 +1574,7 @@ if (p.found) {
 | `chaos`    | `float`       | Prix en Chaos Orbs (l'unité canonique) |
 | `divine`   | `float`       | Même prix exprimé en Divine Orbs |
 | `exalt`    | `float`       | Même prix exprimé en Exalted Orbs |
-| `category` | `std::string` | Catégorie poe2scout correspondante (currency / fragments / runes / … / une catégorie d'item unique) |
+| `category` | `std::string` | Catégorie correspondante (currency / fragments / runes / … / une catégorie d'item unique) |
 
 ### Consulter un item (`LookupPriceByItem`)
 
@@ -1658,7 +1655,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `propagatingCount`   | `int`         | Nombre de runes propagantes pour cette récompense |
 | `propagatingHasRare` | `bool`        | Au moins une rune propagante est rare (« violette » / précieuse) |
 
-Les prix des récompenses proviennent de la même base de données `ctx()->Prices`, donc une récompense non valorisée (`priced == false`) signifie généralement que les prix ne sont pas encore chargés, ou que l'objet n'est pas référencé sur poe2scout.
+Les prix des récompenses proviennent de la même base de données `ctx()->Prices`, donc une récompense non valorisée (`priced == false`) signifie généralement que les prix ne sont pas encore chargés, ou que la source des prix ne référence pas l'objet.
 
 **Propagation des runes (0.5.4).** Chaque remnant choisit aléatoirement un *logement* de rune dont la rune **est reportée** au remnant suivant (en jeu : le surlignage à couronne dorée dans la liste Runeshape Recipes). `Runeshape::propagatingSlots` contient la liste brute des logements ; comme il s'agit d'une *position* de logement, la rune qui se propage diffère par recette, donc `RuneshapeReward::propagatingRunes` la résout par récompense. C'est ce qui alimente le point jaune de logement et le marqueur par récompense de NinjaPricer.
 
@@ -1725,37 +1722,42 @@ Convention : `<plugin directory>/config/settings.json`. `Directory()` renvoie le
 Pour les paramètres triviaux, un writer JSON fait main fonctionne bien et garde la DLL auto-contenue. Voir `Plugins/Radar/src/RadarSettings.h` pour un exemple fonctionnel. Le squelette :
 
 ```cpp
+#include "SettingsFile.h"   // copy it from Plugins/Radar/src; it needs POEFixer/core/FileIO.h,
+                            // which the published plugin repositories carry
+
 struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::filesystem::path& dir) const {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        std::error_code ec;
-        std::filesystem::create_directories(p.parent_path(), ec);
-        std::ofstream out(p);
-        if (!out.is_open()) return;
-        out << "{\n";
-        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
-        out << "  \"Opacity\":"     << Opacity << "\n";
-        out << "}\n";
-    }
-
-    void Load(const std::filesystem::path& dir) {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        if (!std::filesystem::exists(p)) return;
-        // ... parse ...
-    }
+    std::string ToText() const;               // the JSON text
+    bool FromText(const std::string& text);   // an absent or malformed key keeps its default;
+                                              // false: the text is damaged
 };
 
+// SettingsFile writes only a text that changed, atomically, and never replaces a file it could
+// not read (damaged, or held by another program) with the defaults.
+MySettings   m_settings;
+SettingsFile m_file;
+
 // Dans votre plugin — passez DirectoryPath() (fs::path sûr en UTF-8), PAS Directory() :
-void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
-void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
+void LoadSettings() {
+    m_file.Load(DirectoryPath() / "config" / "settings.json",
+                [this](const std::string& text) { return m_settings.FromText(text); },
+                [this] { return m_settings.ToText(); });
+    if (const std::string problem = m_file.TakeProblem(); !problem.empty())
+        ctx()->Log.Warn(("[MyPlugin] " + problem).c_str());
+}
+void OnEnable(bool) override { LoadSettings(); }
+void SaveSettings() override {
+    const std::string text = m_settings.ToText();
+    if (m_file.ShouldReadAgain(text)) LoadSettings();   // another program held the file before
+    else m_file.Save(text);
+}
 ```
 
 Pour les données structurées (objets imbriqués, tableaux), embarquez une vraie bibliothèque JSON dans votre dossier de plugin. L'hôte n'impose pas de choix.
 
-`SaveSettings` est appelé périodiquement (~5s) et à la désactivation ; vous n'avez pas besoin de l'appeler vous-même.
+`SaveSettings` est appelé périodiquement (~60s) et à la désactivation ; vous n'avez pas besoin de l'appeler vous-même.
 
 ---
 
@@ -2098,7 +2100,7 @@ Quatre plugins sont conçus pour être lus comme de la documentation :
 
 - **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — suivi des sessions de farm. Cartes jouées, valeur du butin via `ctx()->Prices`, modificateurs de zone via `ctx()->Game.GetAreaMods`, instantanés d'inventaire, un historique SQLite embarqué et un overlay. Montre comment livrer de la persistance et un overlay dans une seule DLL.
 
-- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — superposition de prix poe.ninja. Récupération HTTP (API Exchange) + scan d'inventaire + tarification par item. Montre du code réseau, l'ingestion de données tierces et l'itération d'inventaire dans un workflow réel.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — superposition de prix des objets. Évalue les objets de l'inventaire et au sol via le service de prix partagé de l'hôte (`ctx()->Prices`, §14), sans code réseau propre, avec en plus une fenêtre de récompenses par Runeshape (`ctx()->Runeshape`, §15). Montre l'itération d'inventaire et la tarification bâties sur les services de données de l'hôte dans un cas réel.
 
 Chaque plugin officiel est un dépôt public sur [github.com/POEFixer](https://github.com/POEFixer) ; la liste à jour se trouve dans le catalogue de plugins ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)).
 
@@ -2175,7 +2177,7 @@ Un plugin refusé reste dans la liste avec la raison, et son onglet comme le Ges
 | `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | Bouton d'affectation de touche : cliquez-le, puis appuyez sur une touche ou un bouton de souris (droit, milieu, 4, 5) ; Échap annule, **Clear** retire l'affectation. Stocke un code de touche virtuelle Windows |
 | `Disclosure(label, id, open)` | Ligne dépliable discrète qui reste dans une carte (sans `TreePop`) |
 | `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | La section Diagnostics du plugin : une carte à part dont l'unique ligne (icône d'insecte, **Diagnostics**) l'ouvre. Dessinez le contenu et n'appelez `EndDiagnostics()` que si la fonction a renvoyé `true` ; sur `false`, la carte est déjà fermée |
-| `IsCapturingHotkey()` | Vrai pendant l'attribution d'une touche : suspendez vos propres raccourcis pendant ce temps |
+| `IsCapturingHotkey()`, `IsWaitingForKey()` | `IsCapturingHotkey()` est vrai pendant l'attribution d'une touche et jusqu'au relâchement de la touche attribuée : suspendez vos propres raccourcis pendant ce temps. `IsWaitingForKey()` n'est vrai que tant que le bouton attend une touche |
 | `WideEnoughForTwoColumns()` | Indique si deux colonnes tiennent encore |
 | `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | Dessin d'overlay en jeu : texte aligné sur les pixels avec un contour sombre, le panneau translucide standard |
 

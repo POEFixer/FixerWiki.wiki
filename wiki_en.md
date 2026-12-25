@@ -68,15 +68,18 @@ POE2Fixer is a program for Windows. There is no version for Linux, macOS or phon
 <a name="does-not-start"></a>
 
 ### The program does not start, closes at once or is deleted
-<!-- kb: Program won't open, crashes after Free or Paid, Windows Defender deletes it as a virus, menus show names like atlas_search_group -->
+<!-- kb: Program won't open, crashes after Free or Paid, Windows Defender deletes it as a virus; messages about en.json, a folder, a code, Direct3D 11 -->
 
 Go through these steps in order. After each one try to start the program again.
 
-1. Unpack the whole archive into a normal folder and start the program there. If the menus show names such as `atlas_search_group` instead of words, the program was started from inside the archive or its folder `Resources` is missing.
+1. Unpack the whole archive into a normal folder and start the program there. A message that `Resources\language\en.json` is missing or damaged has the same cause: the program was started from inside the archive, or files of its folder `Resources` are missing.
 2. Windows Defender or another antivirus deleted the file or stops it: add the program's folder to the exceptions, then download the program again from [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)). Defender can turn itself on again after a restart or a Windows update.
 3. Install the Microsoft Visual C++ Redistributable (x64) from microsoft.com and restart the computer.
 4. Put a fresh download into a new, empty folder and start it there, without your old settings.
 5. A message says that another copy is running: see [below](#second-copy).
+6. A message says that the program cannot create a folder: move the whole program folder to a normal place, for example `C:\POEFixer`, or allow the program in Windows Security under "Controlled folder access".
+7. A message says that Windows refused a step and shows a code: restart the PC, add the program's folder to the exceptions of your antivirus, then download the program again into a new folder. If it stays, send the code to support.
+8. A message speaks of Direct3D 11: update the graphics driver and restart the PC. If only the graphics card fails, the program starts all the same and the processor draws the overlay. If that happens at every start, set **Draw the overlay with** to **Processor** in **Configuration → Settings**.
 
 If it still closes, write to support: your Windows version, the program version, whether an antivirus is on, and the exact error text. If the folder `CrashReports` beside the program holds a new file, say so.
 
@@ -90,7 +93,7 @@ POE2Fixer finds only Path of Exile 2. Steam, Epic and the standalone client all 
 1. Start Path of Exile 2. If Path of Exile 1 is running, close it: this program cannot use it, and there is no switch for it. [POE1Fixer](POE1Fixer) is a separate download.
 2. Set the game to "Windowed Fullscreen" in its own graphics options. In exclusive fullscreen nothing can be drawn over the game, and it looks as if the program were not connected.
 3. In **Configuration → Settings**, clear **Don't search for the game**.
-4. Two or more game windows are open: turn on **Manual process selection** and choose the right one under **Process:**. The program works with one game window at a time.
+4. Two or more game windows are open: the program works with the one that is on top when it connects, and keeps to it until that game closes. To choose yourself, turn on **Manual process selection** and pick the game under **Process:**.
 5. Restart POEFixer while the game is running.
 
 <a name="second-copy"></a>
@@ -98,7 +101,7 @@ POE2Fixer finds only Path of Exile 2. Steam, Epic and the standalone client all 
 ### Two copies, or "already running"
 <!-- kb: Another copy is already running from this folder: end the old one in Task Manager; one folder and one paid key run one copy -->
 
-One folder runs one copy of the program. When you start it again, a message says that another copy is already running from this folder.
+One folder runs one copy of the program. When you start it again, a message says that another copy is already running from this folder. If you have only just closed the program, a new start waits up to 15 seconds for the old copy to finish.
 
 - You do not see the first copy: look for its icon beside the Windows clock and click it.
 - The first copy hangs or did not close: end POEFixer in the Windows Task Manager, or restart Windows. Then start it again.
@@ -136,6 +139,8 @@ To reset only one part, do the same with one folder inside `Configs`:
 | `general` | Language, looks, hotkeys, all of **Trade → Settings**, spend limits, cookies, the sign-in of Packages, Visuals |
 
 Export your searches first if you reset `trade` ([how](#trade-groups)).
+
+If a settings file is damaged or holds a wrong value, only the part that cannot be read goes back to its default. The program keeps the file as it was beside it, with the ending `.rejected`.
 
 For a completely fresh start, download the program again into a new, empty folder.
 
@@ -226,7 +231,7 @@ The window names the problem and lists what to try. At its bottom it shows an er
 | Message | What to do |
 |---|---|
 | **System clock is out of sync** | Press **Open Time Settings** and choose Sync now. Turn on setting the time and the time zone automatically. If it comes back, check that the Windows service W32Time runs. |
-| **Invalid license key** | Check the key for typing mistakes and extra spaces. Without a key, press **Free**. |
+| **Invalid license key** | Check the key for typing mistakes. Without a key, press **Free**. |
 | **Subscription expired** | Press **Renew**, or sign in with **Free**. |
 | **License key frozen** | The key is paused. Press **Contact support**. |
 | **Key disabled by administrator** | Press **Contact support** and ask why. |
@@ -234,8 +239,10 @@ The window names the problem and lists what to try. At its bottom it shows an er
 | **Cannot reach server** | Check the internet connection. Turn off the VPN or proxy. Add POEFixer to the exceptions of your antivirus and firewall. A company network can block the connection. Wait a few minutes and press **Retry now**. If it fails only on your internet connection, your provider may block it: see below the table. |
 | **Suspicious server response** | Turn off the VPN or proxy, and the option of your antivirus that checks encrypted (HTTPS) traffic. If it stays, install POEFixer again from the official site. |
 | **Protocol mismatch** | Update POEFixer. If you have the newest version, the server may be under maintenance: try later. |
-| **Hardware ID lookup failed** | Start POEFixer as administrator. Check that the Windows service WMI runs. |
+| **Hardware ID lookup failed** | Start POEFixer as administrator. Restart the PC and start it again. If it comes back, start the Windows service "Windows Management Instrumentation". |
 | **Internal cryptographic error** | Restart Windows. Check that the Windows service CNG Key Isolation runs. If it stays, install POEFixer again. |
+| **The service is paused right now** | Wait a while, then try again. Our Discord server says when it is back. |
+| **The free version is switched off right now** | Sign in with a key, or try again later. |
 | **Authentication error** | Check the internet connection and try again in a few minutes. If it stays, send the log to support. |
 
 **Cannot reach server** although the internet works: some internet providers block the connection. Then try it the other way round:
@@ -243,7 +250,7 @@ The window names the problem and lists what to try. At its bottom it shows an er
 - Turn a VPN on, or use another connection, for example the one of your phone.
 - If you use a program against such blocking, turn it off, start POEFixer and sign in, then turn it on again.
 
-**POEFixer closed itself last time** at the start means that the program lost its connection and could not restore it, or that the server refused to restore it, for example because the key had ended. If you are signed in now, it has passed. If it happens often, check the internet connection.
+**POEFixer closed itself last time** at the start means that the program lost its connection and could not restore it, or that the server refused to restore it, for example because the key had ended. If you are signed in now, it has passed. If it happens often, check the internet connection. **The server closed POEFixer last time** names the reason, for example that your key was started in another copy, and what to do.
 
 <a name="menu"></a>
 
@@ -305,7 +312,7 @@ All three do the same job: they watch your searches and ask for the trip to the 
 | **Built-in (tls-client)** | POEFixer talks to the trade site itself. No browser is needed | Copy your [POESESSID](Trade-Cookies). Copy a new one when the trade site ends the session. |
 | **Remote TLS agent** | The same from a Linux server of your own | A server, [the agent](Trade-Bridge#remote-agent) on it and your POESESSID. POEFixer stays open on your PC. |
 
-If one of them does not connect, try another one: stop the searches, change **Trade data source** and start them again. None of them protects an account from a ban.
+If one of them does not connect, choose another one under **Trade data source** and start the searches again. If searches still run or wait to reconnect, the program asks first: **Disconnect All & Apply** stops them and changes the setting. It asks the same when you change **Scan Method** or the browser. None of the three protects an account from a ban.
 
 The **Remote TLS agent** is not the hosted [TradeNode](TradeNode) service.
 
@@ -326,7 +333,7 @@ Nothing is bought until you press the play button of a search. Saving the settin
 7. With **Memory (User-Mode)**, stand in your hideout or in a town. Searches are paused while you are in a map.
 8. Start that search with its play button. Check its status and **Trade Logs**.
 
-Your character must be at least level 25: the trade site refuses lower ones, and POEFixer then shows **Level Restriction**.
+Your character must be at least level 25: the trade site refuses lower ones.
 
 Start with one narrow search. Add more after you have checked the first one. The trade site allows about 20 live searches at a time for one account; a search above that number does not connect. Searches open in your browser count too. No key raises this limit.
 
@@ -340,11 +347,13 @@ The highest price you want to pay belongs into the search on the trade site, int
 <!-- kb: Live Search buys new listings, Manual Buy buys listed ones; start, stop, Buy ALL Listed, Resume after a safety stop -->
 
 - Live Search watches for newly listed items that match your search.
-- **Manual Buy** buys from the results already available. Use the shopping cart beside a search, then enter an item count and press **Buy Specific Amount**, or press **Buy ALL Listed**.
+- **Manual Buy** buys from the results already available. Use the shopping cart beside a search, then enter an item count and press **Buy Specific Amount**, or press **Buy ALL Listed**. The count is how many listings it tries at most; a listing that is already gone counts too.
 
 Both options can make purchases automatically once started. **Buy ALL Listed** can buy many items, so check the search and available currency first.
 
 Stop a search with its stop button. Each group has its own start and stop buttons; see [Groups, order, export and import](#trade-groups). Stop live searches before using Manual Buy; let Manual Buy finish before starting live searches again.
+
+If you start a second **Manual Buy** while one runs, it waits and starts by itself after the first. If you cancel a Manual Buy while the character is at the seller, it goes home when **Auto-Hideout (/hideout)** is on. The key for **Stop Trade Operations** stops everything at once, also a purchase under way and the trip home.
 
 When something serious goes wrong, POEFixer stops all buying and shows **Trade stopped**: see [the reasons](#trade-stopped).
 
@@ -360,10 +369,10 @@ Open a search's settings to adjust its [currency filters](#currency-filters) and
 | Status | Meaning |
 |---|---|
 | **Monitoring** | The search is connected and waits for new listings. |
-| **Linking...** | It is connecting. If it stays like this, see [below](#search-does-not-connect). |
+| **Linking...** | It is connecting, or it waits before the next try after a drop. If it stays like this, see [below](#search-does-not-connect). |
 | Waiting, with a number of minutes | With **Browser extension**: the connections of this hour are used up, the trade site asked your account to pause, or the last connections failed. The search connects by itself. Hover the status to see which of these it is and what to do. Do not stop and start searches meanwhile: that uses up more connections. See [below](#search-does-not-connect). <!-- since 423 --> |
 | **Paused** | It is connected but does not buy now: for example you are in a map (with **Memory (User-Mode)**), the account is not signed in (with Packages), you pressed the pause key, or a spend limit is reached. |
-| **Stopped** | It is off. Press its play button to start it. |
+| **Stopped** | It is off. Press its play button to start it. If it cannot start, a window says why and what to do. |
 | **Manual Buy** | It is buying from the listings that are already there. |
 | Wait: with a number of seconds | The trade site asked to wait. It goes on by itself. |
 | **Cloudflare** | The trade site wants a browser check. Open the site or the search's pinned tab and complete it. |
@@ -388,7 +397,7 @@ If POEFixer says **The extension is active in two browsers. Turn it off in one o
 3. With **Browser extension**: update the extension after every update of POEFixer ([how](Trade-Bridge#install)), and keep its pinned tabs open.
 4. Stop some searches if about 20 of them run, also those open in your browser.
 5. A search of a league that has ended does not work. Make it again for the league you play.
-6. Do not press stop and start again and again. The program connects by itself; after failures it tries again at intervals of up to 5 minutes. While the trade site makes you wait, no search connects. The wait can take minutes, sometimes up to an hour. Starting again does not shorten it.
+6. Do not press stop and start again and again. The program connects by itself; after failures it tries again at intervals of up to 5 minutes. While the trade site makes you wait, no search connects. The wait can take minutes, sometimes up to an hour. Starting again does not shorten it. When the trade site restarts, often once a day around 03:00 UTC, **Built-in (tls-client)** waits about 20 minutes and then connects by itself.
 7. If it still does not connect, [send the log to support](#logs).
 
 The browser tab that the extension opened says `Failed to load search state. The search is no longer valid.`: the site could not open the search for your account. A new link seldom helps. Most often this browser is not signed in to pathofexile2.com any more, although searching there still works: a search needs no login, but opening a saved search and live search do. A login on the old site pathofexile.com does not count.
@@ -438,8 +447,8 @@ Most failed purchases are normal: another buyer was faster. **Trade Logs** names
 |---|---|
 | **Success** | The item was bought. |
 | **Buy Failed** | The character arrived, but the item was not bought. Usually it was already gone. |
-| **Failed teleport** | The character did not get to the seller. Most often the item was already sold. Open the entry: it shows the answer. It is common with wanted items and with items far below their usual price. No setting changes that. |
-| **In Demand** | Another buyer is already buying this item. With **Memory (User-Mode)**, **Item is in demand, teleport anyway!** asks once more ([Teleport settings](#trade-teleport)). |
+| **Failed teleport** | The character did not get to the seller. Most often the item was already sold. Open the entry: it shows the answer. It is common with wanted items and with items far below their usual price. No setting changes that. With Packages it can also mean that the game session was lost while the program waited for the seller: the entry says so, and the program signs in again by itself. |
+| **In Demand** | Another buyer is already buying this item, or the seller did not invite you. With **Memory (User-Mode)**, **Item is in demand, teleport anyway!** asks once more ([Teleport settings](#trade-teleport)). |
 | **Lost to Another Buyer** | You travelled, but the item was sold before your purchase. |
 | **Item Gone** | The listing was sold or removed before you could travel. |
 | **Not In Game** | The trade site says that your account is not in the game. Sign in to the trade site with the account your character is on. Buying stops until you press **Resume**. |
@@ -451,7 +460,7 @@ Most failed purchases are normal: another buyer was faster. **Trade Logs** names
 | **Maintenance**, **Site Busy** | The trade site is down or overloaded. Try again later. |
 | **Hideout Not Learned** | Packages only: this kind of hideout is not supported yet, so the item was skipped. |
 | **Skipped: Spend Limit** | Your [spend limit](#spend-limit) would have been exceeded. |
-| **Unknown** | The result is not certain. Look into your inventory before you buy the same item again. |
+| **Unknown** | The purchase was sent, but its result is not certain. Look into your inventory before you buy the same item again. |
 
 <a name="travels-but-does-not-buy"></a>
 
@@ -462,7 +471,7 @@ Most failed purchases are normal: another buyer was faster. **Trade Logs** names
 2. Check the gold and the free room in the inventory. Trading costs gold too.
 3. If this character has never bought from Ange, buy one item from her by hand once.
 4. With **Memory (User-Mode)**, look at **Trade → Settings**: **Enable Auto-Click** and **Hold CTRL on Click** must be on. Set the game to windowed fullscreen and do not touch the mouse while it buys.
-5. Two game windows are open: POEFixer may work with the other one. Close it, or choose the right one with **Manual process selection** in **Configuration → Settings**.
+5. Two game windows are open: POEFixer works with the one that was on top when it connected. Close the other one, or choose the right one with **Manual process selection** in **Configuration → Settings**.
 6. Test with a cheap, common item that nobody hurries for. If it is bought, everything works and you only lose to faster buyers.
 
 If the cheap item is not bought either, [send the log](#logs) of that purchase to support.
@@ -486,7 +495,7 @@ Many buyers and bots want the same cheap item in the same second. Nobody can pro
 <a name="trade-stopped"></a>
 
 ### Trade stopped: the reasons
-<!-- kb: Red line Trade stopped in Trade → Links, Resume: Invalid query 400, stash full, currency ran out, wrong account, level 25, gold, auto-stash settings -->
+<!-- kb: Red line Trade stopped in Trade → Links, Resume: Invalid query 400, stash full, currency ran out, wrong account, gold, auto-stash settings -->
 
 POEFixer stopped all buying for safety. The line in **Trade → Links** names the reason. Fix it, then press **Resume**. If the same reason comes back, it is not fixed yet.
 
@@ -494,12 +503,11 @@ POEFixer stopped all buying for safety. The line in **Trade → Links** names th
 |---|---|
 | The stash is full, or no stash tab would take the items | Make room, or add another tab under Target Stash Tabs. Check the names of the tabs. |
 | The refill currency ran out | Put that currency into the source tab. |
-| Auto-stash settings cannot be applied | Name at least one tab under Target Stash Tabs, exactly as it is written in the game. |
+| Auto-stash settings cannot be applied | Name at least one tab under Target Stash Tabs, exactly as it is written in the game. With **Memory (User-Mode)** the tabs must also stand in the visible part of the tab list: move them further up in the stash. |
 | The backpack has no room and Auto-Stash is off | Free up the inventory, or turn on **Auto-Stash Inventory**. |
 | The trade site session is on a different account, or the game is not running | Sign in to the trade site with the account that plays, and enter the game. |
 | The trade site refused the trip to the seller | With **Memory (User-Mode)**, clear the POESESSID of the search's group if it is of [another account](Trade-Cookies#group-poesessid). Check that your character is in the league of the search. If the search stays **Paused** after **Resume**, stop it and start it again. <!-- since 422 --> |
 | The trade site rejected the search query (version 421 and older) | This is about the trip to the seller. If the search is connected and finds items, its link and league are usually fine. With **Memory (User-Mode)**, clear the POESESSID of the search's group if it is of [another account](Trade-Cookies#group-poesessid). If the search stays **Paused** after **Resume**, stop it and start it again. |
-| Account restriction (character level below 25) | Play the character to level 25. |
 | Gold below minimum | Get gold, then sign in to Packages again. |
 | An item was left held on the cursor, or a conflicting item is stuck in the currency slot | Put the item away in the game. |
 | Automatic re-login kept failing | Start the game and enter your character. |
@@ -532,11 +540,11 @@ The filter does not slow the trip to the seller: the price comes with the offer,
 
 The gear button of a search opens **Search Configuration**. Besides the currency filters it has:
 
-- **Auto-Reconnect**: the search connects again by itself when its connection to the trade site drops.
+- **Auto-Reconnect**: the search connects again by itself when its connection to the trade site drops, however long the outage lasts. With **Built-in (tls-client)** and this off, the search ends when its connection drops.
 - **Enable Notification**: a pop-up for this search. With **Memory (User-Mode)** it comes when the search finds an item to travel to; with **Packages (Packet Snipe)** only after a purchase is confirmed. The pop-ups also need **Enable Desktop Notifications** in [Notifications](#notifications).
 - **Enable Whisper Delay** and **Delay (ms):** (1-10000, off by default): how long to wait after the items of one seller before the next ones are handled.
 
-Press **Save & Close**. A gear next to **Group settings** is something else: it belongs to the [group](#trade-groups).
+Press **Save & Close**. A gear next to **Group settings** is something else: it belongs to the [group](#trade-groups). Another link for a search that runs takes effect at once: the search reconnects on it.
 
 <a name="trade-groups"></a>
 
@@ -574,8 +582,8 @@ Deposit and refill can use different stashes, and each stash has its own tab lis
 It works in both scan methods. What must be true for trading through the game window:
 
 - The stash stands in your hideout and can be reached. For the guild stash, place it there too.
-- The stash's tab list is visible, and your target tabs are not inside folders.
-- **Move Key:** (T by default) is the key you use in the game for moving, and the game's control type is Click to Move. In the game, set "Input Method" to "Click to Move": [how](#click-to-move).
+- The stash's tab list is visible, and your target tabs are not inside folders. They have to stand in its visible part. If none of the tabs you named is found there, nothing is moved and trading stops with a notice, unless **Use any free 12x12/24x24 tab** is chosen.
+- **Move Key:** (T by default) is the key you use in the game for moving, and the game's control type is Click to Move. In the game, set "Input Method" to "Click to Move": [how](#click-to-move). It must be a keyboard key: if the game moves on a mouse button, bind a second key to Move in the game.
 
 A tab counts as full at **Stash Full Threshold** (90 % by default). With Packages it stands on the same page. With **Memory (User-Mode)** it is behind **Advanced Settings...**, together with timing for slow connections, for example **Stash Open Delay (ms)**. Leave these as they are unless deposits fail.
 
@@ -618,7 +626,7 @@ If it does not refill, check:
 - The name of the tab is written exactly as in the game, and it stands in the list of the right stash. Your own stash and the guild stash have separate lists.
 - The source tab really holds this currency. If not, you get **Currency not found in stash**, or trading stops because the currency ran out.
 - With **Memory (User-Mode)**, the list of all tabs is open at the side of the stash and the source tab is not inside a folder.
-- Prices have loaded: with **Memory (User-Mode)** the refill needs them ([Prices](#prices)).
+- With the guild stash as the source, your guild rank allows taking items from that tab. With Packages, a tab that gives nothing is left out for some visits: fix the rank or name another tab.
 
 <a name="spend-limit"></a>
 <a name="4-spend-limit"></a>
@@ -627,11 +635,11 @@ If it does not refill, check:
 <!-- kb: Trade → Spend Limit: stop a search after it has spent a set amount of one currency, reset the counter -->
 
 1. Open **Trade → Spend Limit** and press **Add Limit**.
-2. Choose the **Currency** and the **Limit Amount**.
+2. Choose the **Currency** and the **Limit Amount**. The amount must be above 0.
 3. Under **Apply to Links**, tick the searches. With none ticked, the limit applies to all of them.
 4. Press **Save**.
 
-**Progress** shows how much has been spent. When a purchase would go over the limit, the search is paused, and a full counter shows **REACHED**. To go on, reset or raise the limit, then stop the search and start it again. The buttons in a row edit, reset or delete that limit; **Reset All** sets every counter to zero. The counters also start at zero after a restart of POEFixer.
+**Progress** shows how much has been spent. When a purchase would go over the limit, the search is paused, and a full counter shows **REACHED**. To go on, reset or raise the limit, then stop the search and start it again. The buttons in a row edit, reset or delete that limit; **Reset All** sets every counter to zero. The counters also start at zero after a restart of POEFixer. If you change the currency of a limit, its counter starts at zero again. **Limits per Link** shows for each search the limit that stops it first, and the others in brackets.
 
 Good to know:
 
@@ -648,11 +656,11 @@ Good to know:
 
 Open **Trade → Currency Exchange**. POEFixer places buy and sell orders on the in-game Currency Exchange by itself, between purchases or on its own, collects what finished and puts it in the stash.
 
-Currency Exchange works in Memory and in Packages. In Memory it clicks the real exchange window, so it waits until the character stands in a hideout, the game is the active window and you have not touched the mouse or keyboard for 10 seconds, and it steps aside for any purchase; the page says what it is waiting for. With a key without packet trade the page is locked while Packages is selected. The character must be in a hideout with a Currency Exchange NPC. In the game, set "Input Method" to "Click to Move": [how](#click-to-move).
+Currency Exchange works in Memory and in Packages. In Memory it clicks the real exchange window, so it waits until the character stands in a hideout, the game is the active window and you have not touched the mouse or keyboard for 10 seconds, and it steps aside for any purchase; the page says what it is waiting for. With a key without packet trade the page is locked while Packages is selected. The character must be in a hideout with a Currency Exchange NPC. In the game, set "Input Method" to "Click to Move": [how](#click-to-move). In Memory the game must also use mouse and keyboard, not the controller interface.
 
 1. Open **Rules** and press **Add rule**. Choose **Sell**, **Buy** or **Flip**, the item, what you trade it for and the amount.
-2. Set the price: an **Exact price**, or a **Percent of market**. A Flip buys first and then sells what it received, with the spread you set.
-3. Optional: limit the amount per day, and under **When** add time windows with their days and hours. A window can have its own price.
+2. Set the price: an **Exact price**, or a **Percent of market**. A Flip buys first and then sells what it received, with the spread you set. The spread is the least it asks: when the market has risen, it asks more.
+3. Optional: **Per day** limits how much the rule trades in a day; the last order of the day is only as large as what is left. Under **When** add time windows with their days and hours. A window can have its own price, and with a price from the market also its own lowest and highest price. A rule that closes its order at the end of a window places nothing in the last 15 minutes of it (less in a window shorter than an hour).
 4. The line under the editor shows the order the rule will place, or what is wrong with it. Press **Save**.
 5. With **Start together with trade** on, the exchange runs whenever trade runs, as long as a rule is on. Press **Start without trade** to run it alone.
 
@@ -664,12 +672,26 @@ The page **Options**:
 - **Gold reserve** (100,000 by default) and **Daily gold limit** hold back gold. **Slots kept free** leaves order slots for you.
 - **Spend currency from protected cells**: off, a rule whose currency lies in a protected cell waits while trade runs.
 - **Relist when the market moves** closes an order and places it again at the new price; every close loses the order's gold fee. **Market move, %** and **Relists per day** limit it.
-- **Collect finished orders automatically** brings finished orders into the inventory. **Include orders placed by hand** collects your own orders too.
+- **Collect finished orders automatically** brings finished orders into the inventory. **Include orders placed by hand** collects your own orders too. A Flip needs automatic collecting: it sells only what was collected.
 - **Deposit right after collecting** ends each collection with a stash visit; purchases wait meanwhile. Below it is the list of stash tabs.
 
 Orders never take gold below your reserve or the trade minimum plus 50,000. A full stash tab gives a notification and the next tab takes over. With little free room the exchange collects in several trips and leaves protected cells alone.
 
 **Orders** shows every order with its fill and a Close or Collect button; **Collect all** collects every finished one. Closing an order forfeits its gold fee. **Schedule** shows the week at a glance, and **History** shows what happened with today's and the week's totals. To choose which exchange events notify you, open **Configuration → Notifications**.
+
+While the exchange waits, the page names the cause and often the time of the next try. A short loss of the connection, a slow market or a missed click needs nothing from you: it goes on by itself. In these cases you can do something:
+
+| The page or the rule says | What to do |
+|---|---|
+| **You closed its order** | You closed the order here or in the game. It is not placed again, because that costs the gold fee a second time. Edit the rule, or switch it off and on, and it goes on. |
+| **Its order ended unseen** | The order was closed or collected outside the exchange. Sell what it bought yourself, then switch the rule off and on: it starts again with a buy. |
+| **Buy more per order** | The amount is so small that the sale could only ask far more than your spread. Raise the amount. |
+| **Its items wait to be collected** | Collect them on **Orders**, or turn on **Collect finished orders automatically**. |
+| **Waits for your open order on this pair** | Close or collect that order. |
+| **Its time window is about to end** | Nothing: the rule goes on in its next window. |
+| **No exchange NPC in the hideout** | Place the NPC in your hideout. The exchange then goes on by itself. |
+| The state file could not be saved | Free some disk space, check that the program's folder is not read-only and that your antivirus does not block POEFixer. It goes on by itself. |
+| The exchange stopped because of an error in the program | Press **Start** again. If it stops again, [send the log](#logs). |
 
 <a name="trade-settings"></a>
 
@@ -689,14 +711,14 @@ Orders never take gold below your reserve or the trade minimum plus 50,000. A fu
 
 **Automation Controls** with **Memory (User-Mode)**:
 
-- **Enable Auto-Click** (on by default): POEFixer clicks the item for you. Off, it only alerts you and never moves the mouse; you travel and click yourself.
-- **Click Count** (1-10, default 5): the most clicks for one purchase. It stops as soon as the item is in your inventory.
+- **Enable Auto-Click** (on by default): POEFixer clicks the item for you. Off, it only alerts you and never moves the mouse; you travel and click yourself. An item then counts as bought only if you Ctrl+click it in the game.
+- **Click Count** (1-10, default 5): the most clicks for one purchase. It stops as soon as the item is in your inventory. With several items from one seller, each counts as bought only when it has arrived in your backpack.
 - **Search Timeout (sec)** (1-60, default 11): how long to look for the item in the seller's hideout. The loading screen does not count.
 - **Hold CTRL on Click** (on by default): leave it on. Without it nothing is bought.
 
 In both scan methods:
 
-- **Enable Rate Limiting** (on by default): POEFixer pauses before the trade site's request limit is reached. Off, the site may block your address for a while.
+- **Enable Rate Limiting** (on by default): POEFixer pauses before the trade site's request limit is reached. Off, the site may block your address for a while. With **Browser extension**, a waiting time that the trade site names stops all searches and Manual Buy until it is over, whatever you set here.
 - **Auto-Hideout (/hideout)** (on by default): the character returns to your hideout after the purchases. Off, it still goes home when [Auto-Stash](#auto-stash) has to make room.
 
 **Packet Purchase** with **Packages (Packet Snipe)**:
@@ -732,7 +754,7 @@ To turn it off, clear the box. That works at once. The choice is kept after a re
 
 **AFK Recovery** is shown with **Memory (User-Mode)**. It works while trading runs.
 
-- **Auto Log In** (on by default): after a kick to the lobby or a loading screen that hangs, POEFixer presses Log In and Play in the game and goes on trading. Off, trading pauses until you have logged in yourself.
+- **Auto Log In** (on by default): after a kick to the lobby or a loading screen that hangs, POEFixer presses Log In and Play in the game and goes on trading. Off, trading pauses until you have logged in yourself. A minimised game is brought back to the front for it.
 - **Hung-load disconnect timeout** (10-300 seconds, default 120): how long a loading screen may stay before POEFixer disconnects the game and logs in again. A value that is too low breaks slow but healthy loads.
 
 If the game closes, trading pauses, and a queued Manual Buy is cancelled. If AutoPot's **Auto-disconnect** put you in the lobby, POEFixer does not log in again: trading stops until you press **Resume**.
@@ -778,7 +800,7 @@ It needs a key with packet trade. Without one, the sign-in is replaced by a lock
 2. Select **Packages (Packet Snipe)** as the scan method.
 3. Enter **Account email** and **Password**. Use the game account that matches your trade-site sign-in. Leave **Character** empty to choose from a list later.
 4. Tick **Remember on this machine** if POEFixer should keep the details. They are stored encrypted on this PC; without the tick nothing is stored.
-5. Press **Sign in**. If asked, enter the emailed code under **Code** and press **Submit**.
+5. Press **Sign in**. If asked, enter the emailed code under **Code** and press **Submit**. The code has 10 characters, 0-9 and a-f. If one is refused, a new one is emailed: enter the newest.
 6. Choose your character with **Enter** if the character list appears.
 7. Wait for **character online - ready to trade**, then start one search in **Trade → Links**.
 
@@ -786,7 +808,9 @@ Your trade website connection is still needed. Signing in to Packages does not r
 
 Only one game session can use the account at a time. Before playing that account in the normal game client, stop trading and press **Disconnect**.
 
-The button **Settings** beside **Disconnect** opens the list of gateways, the game servers the sign-in can use. The closer the gateway is to you, the better. **Learn from client log** adds the gateways your game has used; the game path must be set in **Limited User** first. If the account is signed in when you choose another gateway, POEFixer asks first, then disconnects and signs in again through the new one.
+If the sign-in is refused, the line says "sign-in refused" with a number and the reason. The email or the password was not accepted: enter both again. The game was updated: your account is fine, update POEFixer or try again later.
+
+The button **Settings** beside **Disconnect** opens the list of gateways, the game servers the sign-in can use. The closer the gateway is to you, the better. **Learn from client log** adds the gateways your game has used; the game path must be set in **Limited User** first. If the account is signed in when you choose another gateway, POEFixer asks first, then disconnects and signs in again through the new one. Your choice is kept after a restart.
 
 <a name="packages-keep-running"></a>
 
@@ -899,8 +923,8 @@ To add a target:
 
 1. Enter the area. For an object or a point of interest, open the game map too.
 2. Press **Add POI from Map**, **Add Entity from Map** or **Add Room from Map** and choose the target on the map. A room target leads to a room instead of a single object.
-3. In the window, set the name, the colour, **Draw Path** and **Show as Icon**. **Always show path** keeps the route after you have reached the target. **Count:** is how many you expect; 0 shows all.
-4. Press **Save**.
+3. In the window, set the name, the colour, **Draw Path** and **Show as Icon**. **Always show path** keeps the route after you have reached the target. **Count:** is how many you expect; 0 shows all. Without it the route ends there, also when you come back to the same map.
+4. Press **Save**. A target needs a path and an area id, or `*` for every area; the window says in red what is missing.
 
 **Too many paths, or only some of them wanted, for example only bosses and expeditions:**
 
@@ -911,7 +935,7 @@ To add a target:
 
 Your targets are listed under **Endgame**, **Acts (Level < 65)** and **Room Targets Endgame** or **Room Targets (Level < 65)**. Each row has a box to turn it off, a button to edit it and one to remove it. Targets under **Ignore** are never drawn.
 
-You can put the three Add buttons on keys in **Hotkeys → System Hotkeys**.
+You can put the three Add buttons on keys in **Hotkeys → System Hotkeys**. These keys work while the game or POEFixer is in front and you are not typing into a field.
 
 ![Radar → Objects with path, point-of-interest and object filter settings](https://i.imgur.com/StyMbBp.png)
 
@@ -998,7 +1022,7 @@ The radar shows Runeshapes with their runes, the best reward and its price. Open
 
 All four start off or at "always". Set the weight of each rune in the list on the same page.
 
-For the look of the map tag, press the gear of Runeshape in **Radar → Icon Management**. There you choose what the tag shows (**Runes (sockets)**, **Reward**, **Color**, **Price**), the **Price currency** and the key for **Show/Hide Runeshape**. On **Custom Prices** you can give a price to a reward that has none; a price found automatically always comes first.
+For the look of the map tag, press the gear of Runeshape in **Radar → Icon Management**. There you choose what the tag shows (**Runes (sockets)**, **Reward**, **Color**, **Price**), the **Price currency** and the key for **Show/Hide Runeshape**. On **Custom Prices** you can give a price to a reward that has none; a price found automatically always comes first. A reward never takes the price of another tier or of an item with a similar name.
 
 <a name="expedition"></a>
 
@@ -1007,7 +1031,7 @@ For the look of the map tag, press the gear of Runeshape in **Radar → Icon Man
 
 The Expedition helper is not a plugin. It is in the program: **Radar → Grand Expedition**, and it needs a paid key like the rest of the radar. The default settings work; change the weights later if your build suffers from a certain rune.
 
-Open **Radar → Grand Expedition**. **Enable Expedition planner** turns the planner on or off (on by default). **Show rune overlay** is a window with the runes the monsters will get on the planned route.
+Open **Radar → Grand Expedition**. **Enable Expedition planner** turns the planner on or off (on by default). **Show rune overlay** is a window with the runes the monsters will get on the planned route. It also lists the Remnants that an oil or barrel explosion takes.
 
 - **Planner settings** lets you choose priorities and things to avoid. Read the suggested route before placing explosives. **Auto (from game)** reads the blast radius and distance from the map; leave it on.
 - **Rewards** lists discovered rewards and their estimated value. Choose the current encounter or all discovered rewards.
@@ -1019,11 +1043,11 @@ The reward total uses one chosen or best available reward per monolith, not ever
 
 On normal maps, **Target radius on normal maps** controls how far the planner looks for targets. Increase it if your own targets are missing; reduce it if the route includes a nearby expedition. It does not change Grand Expeditions.
 
-**Prioritize expensive rewards** makes a Remnant whose reward is worth at least **Expensive from** a fixed stop of the route. **Biggest pack last** moves the largest group of monsters to the end of the route. Under **Chests/Strongboxes/Other weights** and **Relic weights**, 0 ignores a target and 100 always goes for it; a relic with a bad modifier can be set below 0 to avoid it.
+**Prioritize expensive rewards** makes a Remnant whose reward is worth at least **Expensive from** a fixed stop of the route. **Biggest pack last** moves the largest group of monsters to the end of the route. Under **Chests/Strongboxes/Other weights** and **Relic weights**, 0 ignores a target and 100 always goes for it; a relic with a bad modifier can be set below 0 to avoid it. The modifiers of the relics are named in the language of the game.
 
 **Rune weights** set what each rune is worth on the Remnant that adds it. **Transfer weights** set what a glowing rune is worth on every later Remnant the chain carries it to. Give a rune a high transfer weight and the planner puts its Remnant early in the chain, so the rune strengthens every Remnant after it. A rune without a transfer weight of its own follows its rune weight, and its slider is dimmed; right-click a slider to make it follow again.
 
-A gold frame in the game's Runeshape Combinations list marks the combination the planned route counts on for this Remnant: one row, and only when the Remnant is on the route. It is chosen by **Rune weights** and **Transfer weights**. With **Prioritize expensive rewards** (on from the start) a combination whose reward is worth at least **Expensive from** goes first; below that the frame does not follow the price. You can pick another row, and the planner then plans with it. Turning off **Enable Expedition planner** removes the frame together with the route. Green and red numbers beside the rows are something else: the [Ninja Pricer](#ninja-pricer) plugin writes the total rune weight there, from the separate weights in **Radar → RuneShape**.
+A gold frame in the game's Runeshape Combinations list marks the combination the planned route counts on for this Remnant: one row, while the Remnant is on the route or inside the circle of a placed explosive. It is chosen by **Rune weights** and **Transfer weights**. With **Prioritize expensive rewards** (on from the start) a combination whose reward is worth at least **Expensive from** goes first; below that the frame does not follow the price. You can pick another row, and the planner then plans with it. Turning off **Enable Expedition planner** removes the frame together with the route. Green and red numbers beside the rows are something else: the [Ninja Pricer](#ninja-pricer) plugin writes the total rune weight there, from the separate weights in **Radar → RuneShape**.
 
 ![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
@@ -1047,7 +1071,7 @@ Open **Atlas** and turn on **Atlas overlay**, then open the World atlas at the m
 
 On **Search**, type a map name, a content such as Breach, or a modifier; separate several with commas. Every match gets a line from the screen centre, and matches off the screen are pinned to its edge.
 
-- Choose **Route through maps** to see the path through the revealed atlas. The number beside the target shows how many maps you must complete before it becomes available.
+- Choose **Route through maps** to see the path through the revealed atlas. The number beside the target shows how many maps you must complete before it becomes available. While a route is not known yet, or a map cannot be reached, the match has its card but no line. A far match is pinned to the edge only while a part of its route is on the screen.
 - **Distance limit** ignores matches in far regions.
 - Put a term in quotes to find only that exact name, letter case included: `"Headhunter"` finds the Player Hideout reward Headhunter but not the modifier Headhunters. Without quotes, any part of a name matches in any letter case.
 - **Also search map properties** finds content and modifiers, for example the English query `All Verisium Remnants` or `Area contains +3 Verisium Remnants`. It also finds a Player Hideout by its reward, for example `Divine Orb`, in the game's language or in English; the reward is shown as a label above that hideout's card, and its tooltip names the English reward when the game writes it in another language. It also finds a Recruitment Outpost by the troops it offers, for example `Spined Necromancer`, in the game's language or in English. The troops are shown as a label above the outpost's card; while they are ready to recruit, the label starts with their number, for example `27x Subdued Behemoth`, and Veteran or Elite troops show their rank after the name. Until an outpost can be entered, the game does not say how many troops it has, and the label shows no number. An outpost where the game shows 0 troops is not found by them, and its label starts with `0x`: its troops were all recruited, or a tower with a unique tablet opened the maps around it.
@@ -1163,7 +1187,7 @@ If it still shows nothing, press **Atlas report** at the top of the tab and open
 The **Temple** tab helps you build the Vaal Temple of Atziri (Fate of the Vaal). It reads your temple, the cards on offer and your medallions from the game, compares them with a plan and tells you which card goes where, and why. It only reads and shows: you place the cards yourself.
 
 1. Open **Temple** and its page **Plans**. Choose a plan and press **Follow this plan**. For a first temple take *Boss rush* (the easiest) or *Smithy ring*.
-2. In the game go to the Vaal Ruins and click the Temple Console once. The game loads the temple only then, so before that the tab asks you to open it, or shows the temple it read last. Do the same after a new area.
+2. In the game go to the Vaal Ruins and click the Temple Console once. The game loads the temple only then, so before that the tab asks you to open it, or shows the last temple of the character you play. Do the same after a new area.
 3. Open the page **Assistant**. The numbers on the board and in **Next moves** are the order in which to place the cards; the lines under each move say why. A card named under **Better left out** gains nothing now.
 
 A cell is named by a letter and a digit: E9 is the entrance, E1 the cell before Atziri. On the board blue means still to be built, red means that a room of yours stands in the way of the plan, and a white arrow that a room needs a higher tier. A **Path** card is drawn with its open sides, because only the right shape fits.
@@ -1176,9 +1200,9 @@ A cell is named by a letter and a digit: E9 is the entrance, E1 the cell before 
 
 **Medallions.** The list says for each medallion you hold whether to use it, and on which room, or to keep it. When the Architect's console offers Restricted Rooms, the three best are listed with their cells. Which vaults you prefer you choose on **Rooms**; that choice counts with a plan too.
 
-**A layout from a video or a guide.** Copy its link, open **Plans** and press **Paste**. The links of sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com and ex3ma1.github.io work, and so does a message that contains one. **Copy link** makes such a link from your own plan. On **Editor** you can draw a plan or change a copy of one.
+**A layout from a video or a guide.** Copy its link, open **Plans** and press **Paste**. The links of sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com and ex3ma1.github.io work, and so does a message that contains one. **Copy link** makes such a link from your own plan. On **Editor** you can draw a plan or change a copy of one. After a click on another plan, **Imported layout** shows the pasted one again.
 
-**No plan, or not at the game?** Without a plan the moves follow the rooms you mark with a thumb up on **Rooms**. When the program cannot read the temple, press **Mark by hand** and draw it on **Editor**; then choose the cards you are offered on **Assistant**.
+**No plan, or not at the game?** Without a plan the moves follow the rooms you mark with a thumb up on **Rooms**. When the program cannot read the temple, press **Mark by hand** and draw it on **Editor**; then choose the cards you are offered on **Assistant**. The next time you open the Temple Console, the temple from the game takes the place of the marked one.
 
 **Over the game:** tick **Show the next moves over the game** on **Assistant**. A small window then shows the board and the numbered moves while you have cards to place. If you took Atlas passives of the temple, tick them under **Temple → Settings**.
 
@@ -1231,11 +1255,12 @@ Each vital has its own settings. At first, Life presses key 1 and Mana presses k
 
 **Auto-disconnect** is a separate optional action with its own level. Under **Action** choose what it does:
 
-- **Disconnect** closes the game's connection at once and you land in the lobby. It also works with the game window in the background and while the game menu is open (in a party the game runs on behind the menu).
+- **Disconnect** closes the game's connection at once and you land in the lobby. It also works with the game window in the background and while the game menu is open (in a party the game runs on behind the menu). If Windows does not let the connection be closed, the potions go on and the disconnect is tried again.
 - **Pause (Esc)** presses Esc to open the game menu, in keyboard and controller mode alike. It presses once per dip; if a panel or the chat was open, it presses again, at most three times (when a rule's key is a controller button, a repeat may press Start). While you hold Ctrl, Alt or the Windows key it waits, because Esc with them goes to Windows. Once you close the menu yourself, it does not press again until the vital is a few points above its level or you change area. The game truly pauses only when you play alone; in a party the menu opens but the game runs on. Keep the game window in front.
 
 **AutoPot does not press:**
 
+- Read the status on the page: it names what AutoPot waits for, for example the game or the data of your character. **Current Vitals** shows your real life and mana, also before AutoPot is turned on.
 - It waits in towns and hideouts, and while the game menu is open. Test it on a map.
 - The game window must be in front.
 - It knows only how much life, mana, shield or ward is left, in percent. If your build needs another rule, for example a buff or a number of monsters, make a [custom hotkey](#hotkey-conditions).
@@ -1266,14 +1291,14 @@ To move it, open the menu and drag it in the game. To hide it, clear **Show in g
 ### Hotkeys: put actions on a key
 <!-- kb: Keys of the program itself (menu, stop trade, pause, auto loot, radar targets) and their defaults; what has no hotkey -->
 
-**System Hotkeys** are the keys of the program itself. Click one and press the new key; the button beside it clears it.
+**System Hotkeys** are the keys of the program itself. Click one and press the new key; the button beside it clears it. It can be a controller button too; a PlayStation controller works here only when Windows sees it as an Xbox one, for example through Steam Input. A click elsewhere ends the choice and keeps the old key.
 
 ![Hotkeys tab with a hotkey group and System Hotkeys](https://i.imgur.com/xfeQR7o.png)
 
 | Hotkey | What it does | Default |
 |---|---|---|
 | **Show/Hide Menu** | Shows or hides the menu. The left mouse button cannot be used for it | Insert |
-| **Stop Trade Operations** | Stops every search and Manual Buy | none |
+| **Stop Trade Operations** | Stops every search and Manual Buy, also a purchase under way and the trip home | none |
 | **Pause Live Search** | Pauses the running searches; press again to go on | none |
 | **Show/Hide Runeshape** | Runeshapes on the radar | none |
 | **Toggle auto loot** | [Auto loot](#auto-loot), only while you play with the menu closed | none |
@@ -1319,7 +1344,7 @@ Example: press Q when the energy shield is below 70 % and a buff is missing. Key
 
 **The name of a buff:** it is the game's internal name, not the one you see in the game. To find it, install the free plugin Buff Overlay, press **Pick** under **What to watch** while the buff is on you, and copy the name. Names with the old ending `_79` still work.
 
-**Combos.** **Chain** presses the key of a second hotkey after the first one, with a delay that you set. Add **Chain** to the first hotkey and choose the second one in the list. **Trigger Mode** says what starts it:
+**Combos.** **Chain** presses the key of a second hotkey after the first one, with a delay that you set. Add **Chain** to the first hotkey and choose the second one in the list. **Trigger Mode** says what starts it: The list stands at **Then press:**. Several chains on one hotkey all run.
 
 | Trigger Mode | The second key is pressed after |
 |---|---|
@@ -1335,9 +1360,9 @@ The second key is only tapped, not held. It no longer works by itself, only thro
 - Windows of the game such as the Temple or the army screen: a hotkey goes on there. Clear the box of its group while you use them.
 - The amount of Rage. Rage is not a buff, so **Buff/Debuff** has no name for it and Buff Overlay does not list it. For Blood Rage use **Repeat** and **Monster Count**, as in [the next section](#hotkey-skill-ready). The key is then pressed as soon as the game allows the skill, also with very little Rage.
 
-Two more actions: **Hold** keeps the key down for a set time, over and over; on its own it does not wait for conditions. **Mouse move** moves the cursor to a monster, a chest, a shrine or another target.
+Two more actions: **Hold** keeps the key down for a set time, over and over; on its own it does not wait for conditions. **Mouse move** moves the cursor to a monster, a chest, a shrine or another target. With it, all conditions beside it must match, and it takes only targets on the screen. For chests, **Any** takes every chest and **Strongbox** every kind of strongbox.
 
-**Focus** limits a hotkey to when the game window is in front, **InGame** to active play, and **Safe Zone** switches it off in towns and hideouts. All three are on at first, so test on a map. There can be 30 hotkeys with up to 10 actions each. The box of a group turns the whole group on or off. Custom hotkeys do nothing while the menu is open.
+**Focus** limits a hotkey to when the game window is in front, **InGame** to active play, and **Safe Zone** switches it off in towns and hideouts. All three are on at first, so test on a map. There can be 30 hotkeys with up to 10 actions each. The box of a group turns the whole group on or off. Custom hotkeys do nothing while the menu is open. **InGame** also holds a hotkey back while the game's own menu is open.
 
 <a name="hotkey-skill-ready"></a>
 
@@ -1367,9 +1392,9 @@ AutoCraft uses one kind of currency, for example the Chaos Orb, on an item again
 - The mouse does not move? That is normal when the item and the currency are both in your inventory. Look at the item: its modifiers change. The mouse moves only for a craft in the stash.
 
 1. Open **AutoCraft**, turn on **Enable AutoCraft** and open your inventory or stash in the game.
-2. Hover the item and press Ctrl+Alt. To craft several items in one run, press Ctrl+Alt over each of them; over a picked item it takes that item out again.
-3. Choose the crafting currency and set a **Limit** on its use. A new template stops after 10; raise the number for a longer craft. With several items, the limit is for each item. A template with no currency yet, such as a new one, takes the Chaos Orb when there is one where the craft takes its currency from (**Take from**, your inventory by default).
-4. Under **Modifiers you want**, type part of a modifier's text and add the modifiers you need. Each one asks for a tier ("T1+" means this tier or a better one for this type of item) or for values you enter.
+2. Hover the item and press Ctrl+Alt. To craft several items in one run, press Ctrl+Alt over each of them; over a picked item it takes that item out again. Left Ctrl with the right Alt key (AltGr) does not count.
+3. Choose the crafting currency and set a **Limit** on its use. A new template stops after 10; raise the number for a longer craft. With several items, the limit is for each item. A template with no currency yet, such as a new one, takes the Chaos Orb when there is one where the craft takes its currency from (**Take from**, your inventory by default). Every craft starts with the full limit, and never more than the limit is used.
+4. Under **Modifiers you want**, type part of a modifier's text and add the modifiers you need. Each one asks for a tier ("T1+" means this tier or a better one for this type of item) or for values you enter. Type values as the game shows them, for example 30 for 30 Life Regeneration per second.
 5. Arrange the conditions, read **The craft ends when the item has**, then press **Start Crafting**. Press Esc or Ctrl+Alt to stop.
 
 A tier that cannot roll on the item's base is grey in the list: a Waystone (Tier 15), for example, only gets T2. A modifier this base never gets at all, such as evasion on a body armour with armour only, is at the end of the list with a mark.
@@ -1379,6 +1404,8 @@ With several items, each picked item has a coloured frame in the game: blue is w
 Items can lie in your inventory and in different stash tabs. **Take from** sets where the currency comes from: your inventory (the default) or a stash tab. Open the stash once so that its tabs appear in the list. The craft opens the tabs itself, but not the pages inside a tab, such as those of a map tab: open the page with the items before you start. When an item lies in another tab than the currency, stacks of the currency are first moved into your inventory: keep a cell free there. What is left stays in your inventory.
 
 A craft that works in the stash uses your mouse. Keep the stash open and the game window in front, and leave the mouse alone until the craft ends; a small strip at the top of the screen shows the progress. Esc or Ctrl+Alt stops it.
+
+A craft stops by itself when POEFixer needs the game for a purchase, a trip to the stash or the login. Start it again afterwards.
 
 The modifier search also accepts modifier text and affix names in your game's language; the list then shows the modifiers in that language, with the English text in the tooltip. Hybrid modifiers, which give several stats at once, are in the same list.
 
@@ -1434,6 +1461,8 @@ Templates made in earlier versions are converted. One that cannot be converted e
 | **Start Crafting** cannot be pressed | Read **The craft ends when the item has**: it says why the modifiers cannot come together on this item. |
 | It stops on a modifier you did not want | Entries that stand apart are alternatives: any one of them ends the craft. Bind the modifiers with [AND](#auto-craft-conditions). |
 | The stash is closed | Open the stash in the game and start again. |
+| The craft stopped because the program needed the game for a purchase or another automatic action | Start it again when that is over. |
+| **Start Crafting** stays off: the program is buying or moving items in the game | Wait until that is over. |
 
 Try new conditions on a cheap item first.
 
@@ -1490,7 +1519,7 @@ Both change how the game looks, and both work in the free version.
 <a name="8-smoother"></a>
 
 ### Smoother: patch the game files
-<!-- kb: Smoother patches game files: choose the file, Load Data, Apply Selected Patches, Revert Changes, what Clear Backup deletes, risks -->
+<!-- kb: Smoother patches game files: choose the file, Apply Selected Patches, Revert Changes and why it refuses, after a game update, what Clear Backup deletes -->
 
 Smoother changes files of the installed game, for example to remove effects for more FPS. It works in the free version. The pages of **Visuals** leave the files alone ([the difference](#smoother-or-visuals)). The program shows no warning about your account here. That is not a promise that changed files are safe: use the patches at your own risk.
 
@@ -1498,9 +1527,9 @@ To apply patches:
 
 1. Close the game.
 2. Open **Smoother**. Under **GGPK / Game File Path:**, press **Select File...** and choose the game file. For Steam it is `Bundles2\_.index.bin` in the game's folder; for the standalone client it is `Content.ggpk`.
-3. Press **Load Data** when asked. The skill and black-screen lists need it.
+3. When asked, you can press **Load Data**: it loads the skill list for **Filter Spells**. The other patches work without it.
 4. Tick the patches. Hover one to read what it does. Start with a few.
-5. Press **Apply Selected Patches** and wait for **Patching Successful**. Then start the game.
+5. Press **Apply Selected Patches** and wait for **Patching Successful**. Then start the game. If a ticked patch has nothing chosen for it, the result says that it was left out.
 
 ![Smoother tab with the list of patches](https://i.imgur.com/SOmlD4a.png)
 
@@ -1515,17 +1544,19 @@ To apply patches:
 | **3D World Disable (Black Screen)** | Shows only the interface; the options are under **Black Screen** |
 | **Show HP Bar** | Monster health bars are always visible |
 
-**Remove one skill effect, for example a twister:** press **Filter Spells**, search the skill by its name in the language of your game and tick it. Close that window with the X, tick the patch **Filter Skill Effects** and press **Apply Selected Patches**. Burning ground and other effects that belong to no skill are not in this list: use [Effect Removal](#burning-ground).
+**Remove one skill effect, for example a twister:** press **Filter Spells**, search the skill by its name in the language of your game and tick it. Close that window with the X, tick the patch **Filter Skill Effects** and press **Apply Selected Patches**. Burning ground and other effects that belong to no skill are not in this list: use [Effect Removal](#burning-ground). **Show MTX** in the list also shows the shop variants of the skills.
 
 **Black screen, but the interface is gone too?** Press **Black Screen** and untick `.dds`: these are the pictures of the interface. Untick `.wav` and `.ogg` to keep the sound. Then press **Revert Changes** and apply again.
 
 To undo everything, close the game and press **Revert Changes**. It puts back the backup that was made before the first patch. It also removes the modifier texts you edited under **Customize Colors**.
 
+**Revert Changes** refuses a backup that is damaged, that itself holds patches or that is of another game version. The window says which it is, and the game files stay as they are. Repair the game in Steam or its launcher, then press **Clear Backup**.
+
 To take away a single patch, clearing its box is not enough: it stays in the game files. Press **Revert Changes**, tick only the patches you want and press **Apply Selected Patches** again.
 
-Take care with **Clear Backup**: it deletes that backup, and **Revert Changes** has nothing to restore afterwards. The next patch run then makes a new backup of the files as they are at that moment, patched or not.
+Take care with **Clear Backup**: it deletes that backup, and **Revert Changes** has nothing to restore afterwards. A new backup is made only from game files without patches. If yours are patched, let Steam or the launcher repair the game first.
 
-After a game update the old backup no longer fits the game. Let the launcher or Steam finish the update, press **Clear Backup**, then apply your patches again. If the game does not start after patching, press **Revert Changes**, or let the launcher or Steam repair the game files.
+After a game update, let the launcher or Steam finish it, then apply your patches again. The program makes a new backup by itself, so you do not need **Clear Backup** for that. If the game does not start after patching, press **Revert Changes**, or let the launcher or Steam repair the game files.
 
 <a name="smoother-problems"></a>
 
@@ -1538,6 +1569,7 @@ Close the game completely first, then start the patching again. This is the usua
 - `Cannot find bundle`: the game is still open. Close it and apply again.
 - `Read range out of bounds`: the game files are damaged or do not fit together. Let Steam or the launcher repair the game, press **Clear Backup**, then **Load Data** and apply again.
 - Windows does not let POEFixer write to the game's folder: the antivirus may protect that folder. Allow POEFixer there.
+- The drive is almost full: leave about 200 MB free on the drive of the game. A patching that fails or is interrupted leaves the game as it was.
 - The message `Invalid GGPK file: first record is not GGPKRecord` means that the chosen file is not the game's `Content.ggpk`, or that the file is damaged. Choose the right file. If it is the right one, let the launcher repair the game.
 - Patching was successful but the game looks the same: check under **GGPK / Game File Path:** that it is the file of the game you start. PCs with Steam and the standalone game, or with both Path of Exile games, have several.
 
@@ -1555,6 +1587,8 @@ We recommend it if you use POEFixer without trading, for example for the radar, 
 4. Press **Launch Game**.
 
 While Windows creates or deletes a user, reads the list or starts the game, the page shows one line about it and its buttons wait; the rest of POEFixer keeps working. The first start of a new user can take a minute or more while Windows prepares its profile.
+
+If creating a user or starting the game fails, the window says why and what to do. Often it is one of these: the game lies in a personal folder such as Desktop or Documents, which the new user cannot open; the password does not meet the rules of Windows; or POEFixer is on a disk that is not NTFS.
 
 **Delete** removes the selected user. **Manage All** lists the Windows users of this PC, and **Delete** there removes the Windows account for good, with all its files. Do not delete a user you do not know.
 
@@ -1585,7 +1619,7 @@ Plugins show their text in the program language you choose in **Configuration �
 
 When updates exist, **Updates** at the top of the Plugin Manager shows how many. Press **Update all** to install every update, or **Update** next to one plugin in **Installed**. In a plugin's own tab, its version is shown on the right of **Enabled**; when a newer version exists, the **Update to v…** button appears there.
 
-An update reloads the plugin in place. Its settings and on/off state are kept. **Remove** turns a plugin off and deletes its folder, including its settings.
+An update reloads the plugin in place. Its settings and on/off state are kept. **Remove** turns a plugin off and deletes its folder, including its settings. If an update fails, the version you have goes on working. **Remove** also works for a plugin that did not load.
 
 **Check now** looks for updates at once. Under **Settings** in the Plugin Manager, choose whether POEFixer checks on startup, how often it checks while it runs, and whether updates are installed automatically.
 
@@ -1637,6 +1671,7 @@ Farm Counter shows map and session loot, estimated value, kills, gold and XP.
 - Add a custom price for an item that has no useful estimate.
 - Enable the compact XP display to see level, XP per hour and XP from the current map.
 - **Reset XP measurement** restarts the XP-per-hour measurement. It keeps current-map XP, loot and farming history.
+- `--` instead of an amount means that there is no price data yet.
 
 ![Farm Counter settings tab](https://i.imgur.com/s2aMu84.png)
 
@@ -1693,7 +1728,7 @@ Prices are estimates. Check the item and current trade listings before making an
 ### Foretold Rewards: plan the Rite of the Nameless
 <!-- kb: Foretold Rewards plugin (free): Head of the King, best Ritual route on the Atlas, Find best path, no routes found, hide cheap routes -->
 
-1. Install the plugin and turn on **Show window** in its tab.
+1. Install the plugin. **Show window** in its tab is on at first. If you closed the window, tick it again: the plugin remembers it.
 2. In the game, open the Atlas and apply the Head of the King, so that the purple line of the Rite is shown. The window appears only then.
 3. Press **Find best path** to see the 100 most valuable routes, best first. Or hover a map and press Ctrl+Alt to make it the start of the route; Esc releases it.
 4. To look for one reward, type its name in the search field and press **Search**.
@@ -1703,7 +1738,7 @@ Prices are estimates. Check the item and current trade listings before making an
 
 **Hide cheap routes:** there is no setting for a minimum value. The routes stand from best to worst, so the cheap ones are at the end.
 
-A route holds only maps the game lets you choose. If the plugin says that branches stop at the edge of the loaded atlas, zoom out and plan again. The values are estimates; a very rare unique has a placeholder value. The plugin does not plan the first Rite of a character.
+A route holds only maps the game lets you choose. If the plugin says that branches stop at the edge of the loaded atlas, zoom out and plan again. The values are estimates; a very rare unique has a placeholder value. The plugin does not plan the first Rite of a character. If branches still stop at the edge with the Atlas zoomed out fully, they lead to maps beyond the explored part, which cannot be on a route.
 
 <a name="ritual-helper"></a>
 
@@ -1720,6 +1755,8 @@ A route holds only maps the game lets you choose. If the plugin says that branch
 
 **The hourglass was not found:** update the plugin first. If the message stays, switch the defer mode on in the game by hand, then press DEFER or your hotkey.
 
+**It says that nothing or only a part was deferred:** the game refused the other rewards. You do not have enough Tribute, you have reached the limit of deferred items, or an item is too cheap to defer again. With too little Tribute the most valuable rewards are deferred first.
+
 It stops when you right-click, press Esc, move the mouse, open the POEFixer menu or when the game loses focus.
 
 <a name="plugin-list"></a>
@@ -1732,10 +1769,10 @@ All of them are free.
 | Plugin | What it helps with |
 |---|---|
 | Amanamu Void Alert | Marks Amanamu (Lightless Well) abyss monsters with a ring, a label and an edge arrow; the colour shows whether the monster is still in its void cloud |
-| Auto My Aim | Moves the cursor onto the best monster near you while you hold a key or after a toggle, so skills cast at it; uses line of sight, rarity and life priority. It only aims: you still press your skills |
+| Auto My Aim | Moves the cursor onto the best monster near you while you hold a key or after a toggle, so skills cast at it; uses line of sight, rarity and life priority. It only aims: you still press your skills. It pauses while the Escape menu or the passive tree is open |
 | Belt Toggle On Buff | Takes your belt off and puts it back on by itself (for example a Headhunter, to get rid of a stolen flicker or walker buff) when a Walker monster dies near you or a new stolen-modifier buff appears |
 | Buff Overlay | Shows chosen buffs and skill states as icons, charges, time left or your own text anywhere on screen, with a live preview and drag-to-place |
-| Build Planner | Shows a Path of Building build in the game: the next points on the passive tree, the build's item when you hover an equipment slot, and the build's skills with their support gems; paste a build link (pobb.in, poe.ninja, Maxroll or Mobalytics) or a Path of Building code and the hints appear at once. It does not load build files of the game's own Build Planner |
+| Build Planner | Shows a Path of Building build in the game: the next points on the passive tree, the build's item when you hover an equipment slot, and the build's skills with their support gems; paste a build link (pobb.in, poe.ninja, Maxroll or Mobalytics) or a Path of Building code and the hints appear at once. It does not load build files of the game's own Build Planner. The hints on the equipment need mouse and keyboard, not a controller |
 | Example Plugin | A reference for plugin developers; not needed for normal play |
 | Farm Counter | Records map runs: loot value, map time, kills, gold and XP per hour, with history ([details](#farm-counter)) |
 | Follow Bot | Lets your second character follow a leader you name, around walls and through transitions and portals; can also use skills, pick up loot and use the stash ([details](#follow-bot)) |
@@ -1780,7 +1817,7 @@ Follow Bot moves your second character with real keyboard and mouse input. It ac
 2. Install and turn on Follow Bot, then open its tab. On **General**, enter the leader's character name and set the key of that slot as the Move key.
 3. Stand near the leader and press F8 to start or stop. The Pause key stops every action at once.
 
-Your own mouse or keyboard input in the game pauses it for a moment. When it stands still, its status window says why. Waypoint and checkpoint travel of the leader cannot be followed. Loot, skills, the stash and respawning have their own pages in the tab.
+Your own mouse or keyboard input in the game pauses it for a moment. When it stands still, its status window says why. Waypoint and checkpoint travel of the leader cannot be followed. Loot, skills, the stash and respawning have their own pages in the tab. A button or key you hold counts for as long as you hold it.
 
 <a name="tablet-reforge"></a>
 
@@ -1790,7 +1827,7 @@ Your own mouse or keyboard input in the game pauses it for a moment. When it sta
 1. Stand in your hideout with the stash and the Forgemaster's Bench in view. Close the inventory and all other game panels.
 2. Empty your bag of everything you want to keep on you: when the cycle returns the results, it puts every item of your bag into the stash.
 3. In the plugin's tab, choose the tablet categories and the modifiers to keep.
-4. Press **Start automatic cycle**. Leave the mouse alone until it ends.
+4. Press **Start automatic cycle**. Leave the mouse alone until it ends. If the POEFixer menu is inside the game overlay, close it before you start; a separate menu window is minimized by itself.
 
 Esc stops it at any time. Sanctified tablets are never taken. If it stops by itself, the status line names the reason; take any tablets left in the bench before you start again.
 
@@ -1817,7 +1854,7 @@ All of these are in **Configuration → Settings**.
 | Setting | What it does | Default |
 |---|---|---|
 | **Don't search for the game** | POEFixer never looks for the game. For PCs that only trade with [Packages](#packages) | off |
-| **Manual process selection** | You choose the game in the list yourself, when several are open | off |
+| **Manual process selection** | You choose the game in the list yourself. Off, POEFixer takes the game window that is on top when it connects | off |
 | **GUI FPS** | How often the menu and the overlay are drawn, 30-240 | 60 |
 | **Game data poll Hz** | How often the game is read. Higher reacts faster, lower uses less processor time | 60 |
 | **Draw the overlay with** | **Automatic**, **Graphics card** or **Processor** ([freezes in fights](#help)). Works after a restart | **Automatic** |
@@ -1825,7 +1862,7 @@ All of these are in **Configuration → Settings**.
 | **Show FPS overlay** | A small window with the FPS and the poll rate | off |
 | **Always on top** | Keeps the overlay visible when another window is in front of the game | off |
 | **Separate menu window** | The menu is a window of its own ([more](#separate-menu-window)) | on |
-| **Streamer Mode** | Hides POEFixer's windows from recording and sharing programs such as OBS or Discord. You still see them | off |
+| **Streamer Mode** | Hides POEFixer's windows and notifications from recording and sharing programs such as OBS or Discord. You still see them | off |
 | **Theme** | Eight colour themes | **Midnight** |
 | **Font Scale** | Size of all text in the menu | 1.0 |
 
@@ -1834,10 +1871,10 @@ All of these are in **Configuration → Settings**.
 ### Updates of the program
 <!-- kb: How to install a program update, optional and required updates, what to do when the download fails -->
 
-When an update is available, POEFixer opens a window with the changes. This window is in English in every language.
+When an update is available, POEFixer opens a window with the changes. **Later** puts off an update that is not required.
 
 1. Press **Update** and wait for the download.
-2. Press **Launch New Version**.
+2. Press **Launch New Version**. POEFixer saves your settings, closes and opens again in the new version.
 
 The old program file is kept beside the new one with the ending .bak. If you closed the window, click the yellow version at the right end of the top row to open it again.
 
@@ -1846,11 +1883,11 @@ With **Update Required** there is no way to skip: that version can no longer be 
 <a name="languages"></a>
 
 ### Program and game language
-<!-- kb: Change the language; names like atlas_search_group or question marks instead of text; game language; add a translation of your own -->
+<!-- kb: Change the language; en.json missing or damaged, question marks instead of text; game language; add a translation of your own -->
 
 POEFixer offers the ten languages of Path of Exile 2: English, Brazilian Portuguese, Russian, Thai, German, French, Spanish, Japanese, Korean and Traditional Chinese. Choose the program language under **Configuration → Settings → Language & Appearance**. If you used Ukrainian or Simplified Chinese before, POEFixer switched to Russian or Traditional Chinese and told you once.
 
-**The menu shows names such as `atlas_search_group` instead of normal text:** the program does not find its text files. It was started from inside the archive, or only the .exe was copied. Close it, unpack the whole archive into a normal folder and start POEFixer there. If you have unpacked it, download it again: files are missing.
+**A message says that `Resources\language\en.json` is missing or damaged:** the program does not find its text files. It was started from inside the archive, or only the .exe was copied. Unpack the whole archive into a normal folder and start POEFixer there. If the file disappears again, add that folder to the exceptions of your antivirus.
 
 **Question marks instead of letters:** choose English under **Language**, and set **Game language** to the language your game really runs in. Then restart POEFixer.
 
@@ -1871,7 +1908,7 @@ Until its data arrives, a feature shows **Waiting for game data**. If the downlo
 
 - no connection to the server: check your internet connection, firewall or VPN, then press **Retry**.
 - the downloaded data failed verification: nothing was installed; press **Retry**.
-- the files could not be written: check the free disk space and that POEFixer's folder can be written to.
+- the files could not be written: check the free disk space, that POEFixer's folder can be written to and that your antivirus does not block POEFixer.
 - the server answered with an error: POEFixer tries again by itself.
 
 <a name="mtx-changer"></a>
@@ -1881,12 +1918,14 @@ Until its data arrives, a feature shows **Waiting for game data**. If the downlo
 
 Open **Visuals → MTX Changer** and turn on **Enable**; hover the **?** next to it for a short explanation. Open an MTX in the game's shop and press EQUIP to apply its local preview. The line under the switch shows the state, for example **Ready — use EQUIP in the game**, **Waiting for game data** until its [game data](#game-data) arrives, or **Unavailable for this game version** when the game version is not supported. The Cursor Pack has no EQUIP button: choose its cursors in the **Cursor** list instead. This choice is temporary, and **Game cursor** returns to the cursor selected in the game. Turn the option off to restore the previous appearance. This does not purchase cosmetics or add them to your account.
 
+If a preview does not work, the line under the switch says what helps: for example restart the game, open the MTX in the shop again and press EQUIP, or close another copy of POE2Fixer that already previews MTX in this game.
+
 <a name="effect-removal"></a>
 
 ### Remove visual effects
 <!-- kb: Visuals → Effect Removal (free): hide the skill effects you choose in the running game, on your screen only, without changing game files -->
 
-Open **Visuals → Effect Removal**. Under **Effects to hide**, tick the effects you do not want to see, then turn on **Enable**. **Current Skills** lists the skills of your character and its currently loaded creatures; **All Effects** lists every effect by category, with **Search** and sorting by the column headers. Both lists share one selection. **Select all** and **Deselect all** apply to the results shown with the current search and filters; **Clear selections** unticks everything. Effects are hidden on your screen only and game files are not changed; an effect that several skills share is hidden for every character. Your selection is kept while the option is off. The line under the switch shows the state, such as **Ready**, **Effect removal active**, **Waiting for game data** or **Unavailable for this game version**.
+Open **Visuals → Effect Removal**. Under **Effects to hide**, tick the effects you do not want to see, then turn on **Enable**. **Current Skills** lists the skills of your character and its currently loaded creatures; **All Effects** lists every effect by category, with **Search** and sorting by the column headers. Both lists share one selection. **Select all** and **Deselect all** apply to the results shown with the current search and filters; **Clear selections** unticks everything. Effects are hidden on your screen only and game files are not changed; an effect that several skills share is hidden for every character. Your selection is kept while the option is off. The line under the switch shows the state, such as **Ready**, **Effect removal active**, **Waiting for game data** or **Unavailable for this game version**. Chosen effects that this version of the game does not have stay saved and are counted in a note; the others stay hidden.
 
 ![Visuals → Effect Removal with the list of effects](https://i.imgur.com/iMyacOf.png)
 
@@ -1927,7 +1966,7 @@ Open **Visuals → Game**. Under **Quality preset**, the slider offers six modes
 ### Edit game text
 <!-- kb: Visuals → Text Editor: change colour, size, font or wording of game text on your screen -->
 
-Open **Visuals → Text Editor**, between **Game** and **Others**, and turn on **Enable text edits**. Choose a category such as **All Text**, **Modifiers**, **Items**, **Skills**, **Interface**, **Quests & Dialogue** or **World**, then find a text with **Search game text**, or use **Add exact text** to enter it exactly as the game shows it. Select it and set **Text color**, **Bold**, **Italic**, **Underline**, **Size adjustment**, **Font** or **Outline color**, or type new wording in **Replace text**; keep number placeholders such as `{0}` where the original has them. **Preview** shows the content and color; the game's font, size and layout may differ. Press **Apply** to use your changes; **Revert draft** drops changes you have not applied yet.
+Open **Visuals → Text Editor**, between **Game** and **Others**, and turn on **Enable text edits**. Choose a category such as **All Text**, **Modifiers**, **Items**, **Skills**, **Interface**, **Quests & Dialogue** or **World**, then find a text with **Search game text**, or use **Add exact text** to enter it exactly as the game shows it. Select it and set **Text color**, **Bold**, **Italic**, **Underline**, **Size adjustment**, **Font** or **Outline color**, or type new wording in **Replace text**; keep number placeholders such as `{0}` where the original has them. **Preview** shows the content and color; the game's font, size and layout may differ. Press **Apply** to use your changes; **Revert draft** drops changes you have not applied yet. The search ignores capital letters. The texts are loaded when you open the page, which takes a moment.
 
 An edit applies everywhere the same text appears. **Your edits** lists what you changed: **Reset this text** removes one edit and **Reset all** removes them all. The text list follows the game language, and an edit you made in one game language also applies to the same text in another; an edit with no counterpart there is paused. Changes affect only what you see; game files are not changed.
 
@@ -1947,7 +1986,7 @@ Open **Visuals → Others**, immediately after **Text Editor**. The options are 
 - **Reveal area map** shows the whole map of the area. Unexplored areas appear dimmer. The blue boundary still shows where you have explored.
 - **Remove weather effects** hides rain, snow and atmospheric weather effects. Delirium fog has its own option.
 
-These options are independent of **Effect Removal** selections and the **Game** graphics preset. Turn individual options off to stop applying them from this tab, or use **Restore defaults** to restore this tab's defaults. Your settings in the other tabs are preserved.
+These options are independent of **Effect Removal** selections and the **Game** graphics preset. Turn individual options off to stop applying them from this tab, or use **Restore defaults** to restore this tab's defaults. Your settings in the other tabs are preserved. If the saved settings of this page cannot be read, every option is off until you press **Restore defaults**.
 
 <a name="auto-loot"></a>
 
@@ -1991,7 +2030,7 @@ POEFixer makes no promise about what this does for a game account. Use it at you
 
 **Configuration → Settings → Separate menu window** is on by default: the menu is a normal window outside the game, for example on a second monitor. The radar, health bars, plugin overlays and the other in-game overlays keep drawing over the game on their own.
 
-- Move and resize the menu window like any other window. POEFixer remembers where you put it.
+- Move and resize the menu window like any other window. POEFixer remembers where you put it. It always opens on a connected monitor.
 - The menu hotkey and the tray icon show and hide the menu window. Minimizing it hides it to the tray. Closing it ends POEFixer.
 - To move an overlay window, such as the Wildwood light display or the vitals bars, click into the menu window first and then drag the overlay window. Clicking the game ends this. To place it outside the game, use its gear button ([Arrange information windows](#info-windows)).
 - With **Always on top**, the menu window stays above other windows. While POEFixer itself clicks in the game (trading, automatic login), a menu window lying over the game is hidden and comes back afterwards.
@@ -2044,8 +2083,9 @@ Desktop alerts are pop-ups on this PC, also over the game:
 
 - **Enable Desktop Notifications** (on by default) turns them on or off.
 - **Position** and **Display Time (sec)** (3-30, default 10) set where and how long they show; **Enable Sound** adds a sound.
-- **Show Item Icon**, **Show Price**, **Show Seller Name** and **Show Item Mods** choose what a purchase alert contains.
+- **Show Item Icon**, **Show Price**, **Show Seller Name** and **Show Item Mods** choose what a purchase alert contains. With **Browser extension** there is no item picture.
 - **Test Notification** shows one now.
+- A click on a notification opens POEFixer. While the program itself clicks in the game, notifications let clicks through.
 
 Each search has its own **Enable Notification** box in its [settings](#search-settings).
 
@@ -2054,6 +2094,8 @@ Telegram and Discord alerts need a paid licence:
 1. Press **Link Discord** or **Link Telegram** and follow the steps.
 2. Tick the events you want: **Game problems during trade**, **Inventory full**, **Stash tab full**, **Update available**, **Spend limit reached**, **Currency not found in stash**, **Trading stopped**, and those of the [Currency Exchange](#currency-exchange).
 3. Press **Test**.
+
+Messages raised while the connection to our server is down arrive afterwards. If Windows cannot open your browser for the link, the program copies the link: paste it into a browser yourself.
 
 If the browser says "This Link Was Already Used or Has Expired", the last page was loaded a second time, or more than ten minutes passed before you confirmed. If the program shows your Discord account, everything is done. Otherwise press **Link Discord** again. If it says "Too Many Attempts", wait 15 minutes first.
 
@@ -2092,14 +2134,15 @@ You get private messages in Discord that you do not want, for example at every n
 | Trade Bridge is disconnected or not ready | Keep the browser and POEFixer open, sign in to the trade site, and check the [Bridge guide](Trade-Bridge#help). |
 | Trade says the session is invalid or access is denied | Sign in to the trade site again. If using cookies, [copy fresh values](Trade-Cookies). |
 | A search stays at **Linking...** | See [A search stays at Linking](#search-does-not-connect). |
-| **Connection Issue (code 1006)** | The trade site refused the connection. Check that you are signed in to the trade site, or copy fresh cookies. With **Auto-Reconnect** on, the search tries again by itself. |
+| **Connection Failure** when a search starts | The window names the cause and what to do. Most often the trade site did not accept your session: sign in on the site and copy a [fresh POESESSID](Trade-Cookies#copy). It can also be a search or league that is gone, a site that is down, or a network that blocks it. |
 | **Cookies required** | Enter **POESESSID** in **Trade → Settings** ([how](Trade-Cookies)). |
-| A search shows a rate-limit countdown, or **Rate Limit Exceeded** | Wait for it to finish. Repeatedly reconnecting will not remove the limit. Keep **Enable Rate Limiting** on in **Trade → Settings**. |
+| A search shows a rate-limit countdown, or **Rate Limit Exceeded** | Wait for it to finish. Repeatedly reconnecting will not remove the limit. Keep **Enable Rate Limiting** on in **Trade → Settings**. A limit pauses only the searches it applies to; with **Browser extension** it pauses all of them. |
 | The character travels but nothing is bought | Put the currency into your inventory, not into the stash. Then go through [It travels every time but never buys](#travels-but-does-not-buy). Often another buyer was faster: see [Why an item was not bought](#trade-results). |
 | No items are being bought | With **Memory (User-Mode)**, stand in your hideout or a town: searches pause in maps. Check the search's league, price and currency filters, character readiness, currency, gold, inventory space and Trade Logs. |
 | Packages asks for a code or character | Complete the prompt in **Trade → Settings**. |
 | Packages stops for low gold | Refill the character's gold, then sign in again. |
 | No room for the item: trading stopped | Free up inventory space in game (or turn on **Auto-Stash Inventory**), then press **Resume** in **Trade → Links**. |
+| A message says that the purchase history is damaged or could not be opened | Trading goes on. A damaged file is kept as `trade_logs.db.corrupt` in `Configs\trade`, and a new history starts. If the file could not be opened: close programs that use it, check the free disk space and your antivirus, then start POEFixer again. |
 | Auto-Stash stops | Check destination tab names, free space, protected cells and access to the chosen stash. |
 | Prices look wrong | Check the league and loaded source under [Prices](#prices), and whether the value is per item or for the whole stack. |
 
@@ -2110,7 +2153,7 @@ You get private messages in Discord that you do not want, for example at every n
 ### Logs and asking for help
 <!-- kb: Trade Logs and System Logs: search, filter, copy or save the log, and what to send to support -->
 
-For a purchase problem, open **Trade → Links**, then the logs of the search, and find the item. An entry shows what happened and how long each step took.
+For a purchase problem, open **Trade → Links**, then the logs of the search, and find the item. An entry shows what happened and how long each step took. The search field finds items by name, base type or seller. **Clear** on the statistics pages deletes the trade logs themselves, because the statistics are counted from them.
 
 ![Trade Logs entry opened to show the purchase cycle stages and item modifiers](https://i.imgur.com/7BAxg09.png)
 
@@ -2120,6 +2163,7 @@ For a problem of the program, open **System Logs**, the last icon of the top row
 - **Info**, **Warn**, **Err** and **Dbg** show or hide messages by importance. The button **Category filters** chooses the part of the program.
 - Right-click the list and choose **Copy all** to copy the whole log, or **Copy this line** for one message.
 - **Save logs to file** writes the messages now shown to a file in the `Logs` folder and opens that folder.
+- **Clear Filtered** deletes only the messages now shown, **Clear All** deletes all.
 - **Detach to separate window** keeps the log in view while you use other tabs.
 
 The list starts empty at each start of the program, so save it before you close POEFixer.

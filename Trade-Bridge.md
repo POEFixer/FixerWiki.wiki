@@ -22,7 +22,7 @@ Choose the instructions for your browser. The extension is included with POEFixe
 ### The button does nothing: install it by hand
 <!-- kb: Cannot install the browser extension, Assisted install does nothing or fails: unzip it from Resources\extension and load it yourself -->
 
-**Assisted install…** stands in **Trade → Settings** beside **Trade data source**, and only while **Browser extension** is chosen there. It does not install anything by itself: it prepares the folders and opens this guide. The last steps you do in the browser.
+**Assisted install…** stands in **Trade → Settings** beside **Trade data source**, and only while **Browser extension** is chosen there. It does not install anything by itself: it prepares the folders and opens this guide. The last steps you do in the browser. It takes a moment. If it fails, the extension you already have stays as it was.
 
 If nothing happens or it reports an error, you do not need the button:
 
@@ -47,7 +47,7 @@ If the ZIP files are missing, unpack the whole POEFixer download again into a no
 
 For manual installation, unzip `Resources\extension\poefixer-extension-chrome.zip` from your POEFixer folder. At step 6, select the extracted folder containing `manifest.json`.
 
-After a POEFixer update, click **Assisted install…** again to stage fresh folders, then open the browser's extension page and click **Reload** on Trade Bridge. If you installed from a ZIP, extract the new copy first.
+After a POEFixer update that brings a new extension, install it again: click **Assisted install…** to stage fresh folders, then open the browser's extension page and click **Reload** on Trade Bridge. POEFixer refuses an older extension and says so. If you installed from a ZIP, extract the new copy first.
 
 <a id="firefox"></a>
 ### Firefox
@@ -72,7 +72,7 @@ After a POEFixer update, click **Assisted install…** again, copy the new **Fir
 <!-- kb: Connect the extension: Start bridge, the same Port 47362 in both, Host: connected, sign in to the trade site -->
 
 1. Keep **Trade → Settings → Trade data source** set to **Browser extension**.
-2. Note the **Port**. The default is **47362**. If the bridge is stopped, click **Start bridge**.
+2. Note the **Port**. The default is **47362**. If the bridge is stopped, click **Start bridge**. To change the port, stop the bridge first. The number must be from 1024 to 65535.
 3. Open the extension popup in your browser. Enter the same **Port** and click **Save**.
 4. Check that the popup says **Host: connected**. If it does not, the bridge is stopped or the ports differ.
 5. Sign in to the official trade site in that browser with the account you will trade on.
@@ -89,11 +89,11 @@ For **Memory (User-Mode)**, keep the game running and stand in your hideout or a
 3. Check the link's currency filters and your [spend limits](wiki_en#spend-limit).
 4. Press the link's play button to start buying matching new listings. Press it again to stop that search.
 
-The extension opens a pinned background tab for each active search. Keep those tabs open and stay signed in. You do not need to start Live Search manually in the browser. Check the search's status in POEFixer to see when it is ready.
+The extension opens a pinned background tab for each active search. Keep those tabs open and stay signed in. You do not need to start Live Search manually in the browser. Check the search's status in POEFixer to see when it is ready. You can sign in on such a tab: the extension does not interrupt you.
 
 If the trade site shows a browser check in one of those pinned tabs, POEFixer sets that search's status to **Cloudflare**, shows a notification, and the extension icon shows **!**. Press **Show tab** in the notice, or in the extension popup, to open that tab. Complete the check there; the search then connects by itself.
 
-To buy existing listings, stop live searches and click the link's shopping cart. Enter an item count and press **Buy Specific Amount**, or press **Buy ALL Listed**. Manual Buy and live searches cannot run together. Review the results in **Trade Logs**.
+To buy existing listings, stop live searches and click the link's shopping cart. Enter an item count and press **Buy Specific Amount**, or press **Buy ALL Listed**. Manual Buy and live searches cannot run together. Review the results in **Trade Logs**. A Manual Buy ends when POEFixer closes or loses the connection to the browser: start it again. If it bought nothing, the log of the search says why.
 
 <a id="packages-multi-item-seller-batches"></a>
 
@@ -101,15 +101,15 @@ Keep buying options in **Trade → Settings**. The same [Auto-Stash](wiki_en#aut
 
 <a id="remote-agent"></a>
 ## Optional: Remote TLS agent
-<!-- kb: Remote TLS agent on your own Linux host: Agent address, Pairing code, POESESSID, Agent connected -->
+<!-- kb: Remote TLS agent on your own Linux host: Agent address, IPv6, Pairing code, POESESSID, Connected -->
 
 This is a separate data source for users with their own Linux host. The agent only talks to the trade site for you. It is not the program and does not buy: POEFixer must remain running on your PC. For trading while your PC is off, see [TradeNode](TradeNode). You do not need an agent to trade.
 
 1. Choose **Remote TLS agent** in **Trade → Settings**. Follow the installer instructions displayed there on your Linux host.
-2. Under **Remote TLS agents**, enter the host in **Agent address**. Use `host` or `host:port`; the default port is **47362**. That port must be reachable through the host and hosting provider's firewalls.
+2. Under **Remote TLS agents**, enter the host in **Agent address**. Use `host` or `host:port`; the default port is **47362**. That port must be reachable through the host and hosting provider's firewalls. Write an IPv6 address with a port as `[address]:port`.
 3. Press **Generate**, copy the **Pairing code**, and paste that complete code into the installer's pairing prompt.
 4. Enter your **POESESSID** under **Trade Cookies** on the same page. See [Trade Cookies](Trade-Cookies).
-5. Click **Start bridge** and wait for **Agent connected**.
+5. Click **Start bridge** and wait until the agent in the list shows **Connected**.
 
 <a id="several-agents"></a>
 ### Several agents
@@ -135,11 +135,12 @@ A changed address or pairing key applies by itself: only that agent reconnects. 
 | Extension connected, but buying is unavailable | Check your account/game state and the message in POEFixer. For Packages, finish sign-in and character selection. |
 | A search does not become ready, or stays at **Linking...** | Open its pinned tab and check that the trade site is signed in. Complete any browser check. If you have just updated POEFixer, update the extension too. If a live search does not work in the browser either, the trade site has a problem: try again later. |
 | Status **Cloudflare** | Press **Show tab** in the notice or in the extension popup, or open that search's pinned tab yourself, and complete the check. The search then connects by itself. |
-| **Trade Bridge extension outdated** | Buying is off until you update the extension. Press **Assisted install…** in **Trade → Settings**, then open the browser's extension page and click **Reload** on Trade Bridge ([Chrome or Edge](#chrome-edge), [Firefox](#firefox)). |
+| **Trade Bridge extension outdated** | Buying is off until you update the extension. Press **Assisted install…** in **Trade → Settings**, then open the browser's extension page and click **Reload** on Trade Bridge ([Chrome or Edge](#chrome-edge), [Firefox](#firefox)). The present version of the extension is 1.5.3; the browser shows the version on its extensions page. |
 | **Extension newer than client — update POEFixer** | [Update POEFixer](wiki_en#updates). |
 | **Browser extension is not connected** | Start the browser and check that the extension is switched on there. If it was never installed, press **Assisted install…**. |
-| Port is already in use | Choose another Port in POEFixer and the popup, then restart the bridge. |
+| Port is already in use | Stop the bridge, choose another Port in POEFixer and the popup, then start the bridge again. |
 | Agent cannot connect | Check its address, service, and both firewalls. If pairing is refused, enter a fresh pairing code on the host. |
+| **Remote agent not ready**: every remote agent is switched off | Tick **Enabled** for one of them in **Trade → Settings**. |
 | The agent shows **Taken over** | Another copy of POEFixer uses this agent now. Press **Reconnect** to take it back. POEFixer does not do it by itself. |
 | The agent shows **Refused** | The agent on the host is of the wrong kind or version. Install or update it there, then press **Reconnect**. |
 

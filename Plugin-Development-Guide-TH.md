@@ -162,7 +162,7 @@ struct Context {
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
-    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    PricesService     Prices;       // item prices from the host (one database, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
@@ -189,7 +189,7 @@ struct Context {
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — เป็นมิตรกับ map-picker |
 | `FlasksService`     | ขวด life/mana + charm — charges, `Usable`, `Active`, การใช้ต่อครั้ง, จำนวน mod |
-| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ราคา poe2scout ที่โหลดโดยโฮสต์ แชร์กับทุกปลั๊กอิน |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ราคาไอเทมที่โหลดโดยโฮสต์ แชร์กับทุกปลั๊กอิน |
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — อุปกรณ์ Expedition2Encounter ที่แก้ไขแล้ว + รางวัลต่ออุปกรณ์ |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — ข้อมูลสดของพาเนล endgame atlas |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / การอ่าน flag ของห้อง — ข้อมูลแผนที่ชั้นของ Trial of the Sekhemas |
@@ -708,7 +708,6 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 
 - **id เดียวครอบคลุม guild stash ทั้งหมด** เกมสร้างเฉพาะแท็บ guild ที่ *ถูกเลือกอยู่* เท่านั้น ดังนั้นการสลับแท็บจะเผยแพร่ id `10002` ใหม่พร้อมกริดและไอเทมของแท็บใหม่ และการปิดแผงจะลบมันออกจาก `GetAll()`/`Get()` ทั้งหมด
 - รูปทรงของกริด สี่เหลี่ยมบนหน้าจอต่อไอเทม (รวมถึงแท็บพิเศษของ guild เช่น Currency/Waystone) และ helper ต่อไอเทมทั้งหมดทำงานเหมือนกับแท็บส่วนตัวทุกประการ
-- สกุลเงินของ guild ถูก **ยกเว้น** ออกจากยอดรวมสกุลเงินของ snapshot โดยเจตนา — เพราะไม่ใช่ของผู้เล่น
 - นี่เป็น contract ระดับข้อมูล (ไม่มีการเปลี่ยน ABI, SDK ยังคงเป็น v6): บนโฮสต์ที่เก่ากว่าตัวเผยแพร่ guild stash จะไม่มี id นี้ปรากฏเลย ควรใช้ `PluginSDK::IsGuildStashInventoryId(id)` / คำนำหน้าชื่อ `"GuildStash"` แทนการฮาร์ดโค้ดตัวเลข
 
 ### ร้านค้า NPC — id สงวน `10003` (desktop 392+)
@@ -718,8 +717,8 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 ```cpp
 constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
-// ขอใหม่ทุก ๆ ไม่กี่ร้อย ms ขณะที่ยังต้องการร้านค้า ไม่ใช่ทุกเฟรม: คำขอหนึ่งครั้ง
-// จะแทนที่การสแกน inventory เดี่ยวที่ค้างอยู่ซึ่งปลั๊กอินอื่นร้องขอไว้
+// ขอใหม่ทุก ๆ ไม่กี่ร้อย ms ขณะที่ยังต้องการร้านค้า ไม่ใช่ทุกเฟรม: การสแกนแต่ละครั้ง
+// จะไล่ดู UI ของเกม และบนโฮสต์ก่อน desktop 426 คำขอหนึ่งครั้งจะแทนที่คำขอที่ค้างอยู่ของปลั๊กอินอื่น
 if (now - lastShopScan >= std::chrono::milliseconds(250)) {
     ctx()->Inventory.Scan(kNpcShopInventoryId);   // แบบ asynchronous: ผลการอ่านจะมาถึงหลังจากนั้นหนึ่งหรือสองเฟรม
     lastShopScan = now;
@@ -742,7 +741,6 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **การปิดหน้าต่าง** มีเพียงการสแกนเท่านั้นที่เปลี่ยนผลการอ่าน หลังจากหน้าต่างปิด `Scan(10003)` หรือ `Scan(-1)` แบบเต็มจะลบ `10003` ออก ส่วนการสแกน inventory อื่นจะเก็บผลการอ่านล่าสุดไว้ให้ `Get` / `GetItems` โดยมี `Grid.Valid == false`, `ScreenValid == false` ทุกชิ้น และ `Address` ของ inventory เองเป็น 0 และเมื่อนั้น `ReadSnapshot(10003)` จะไม่ `Ready` จนกว่าจะมีการสแกนใดเกิดขึ้น ผลการอ่านล่าสุดจะคงอยู่เหมือนเดิมทุกประการ และยังคงเป็น `Grid.Valid`: นี่คือเหตุผลที่คุณต้องสแกนต่อไปขณะที่วาด ขณะที่หน้าต่างเปิดอยู่แต่ไม่แสดงกริดของแท็บ (มีการซื้อขายแสดงอยู่บนหน้าจอ หรือจับได้ระหว่างที่กำลังสลับแท็บ) ผลการอ่านล่าสุดจะถูกเก็บไว้ในแบบเดียวกัน คืออยู่นอกหน้าจอ
 - **ไอเทมทุกชิ้นมีสี่เหลี่ยมของมัน** กริดของร้านค้ามีช่องสม่ำเสมอ และโฮสต์คำนวณตามกริดให้คุณ: `ScreenValid` เป็น `true` บนไอเทมทุกชิ้นของผลการอ่านที่ `Grid.Valid` เป็น `true` (สำหรับกริดสม่ำเสมออื่น ๆ มันจะยังเป็น `false` และคุณใช้ `Grid` ตามด้านบน)
 - **Mod** `item.Address` ใช้ได้กับการเรียก `ReadItem*` ทุกตัวและกับ `ReadItemMods` สินค้าปกติของพ่อค้ามี mod ของมันมาด้วย ส่วนสินค้าของ gambler ไม่มีเลย (เกมไม่รู้ mod เหล่านั้นก่อนการซื้อ) ดังนั้น `ReadItemMods` จะคืนรายการว่างในกรณีนั้น ให้อ่าน mod ของไอเทมครั้งเดียวแทนการอ่านทุกเฟรม และเก็บไว้ตาม `item.Address` ร่วมกับ `item.Path`, `SlotX` และ `SlotY` แล้วทิ้งมันเมื่อ `10003` หายไปหรือพื้นที่เปลี่ยน เพราะเกมนำ address ของไอเทมกลับมาใช้ใหม่หลังจากร้านเติมสินค้า
-- สกุลเงินของร้านค้าไม่ถูกนับรวมในยอดรวมสกุลเงินของ snapshot: เพราะไม่ใช่ของผู้เล่น
 - นี่เป็น contract ระดับข้อมูล (ไม่มีการเปลี่ยน ABI, SDK ยังคงเป็น v6) โฮสต์ที่เก่ากว่าจะไม่เผยแพร่ id นี้เลย และ `GetName(10003)` ของมันจะคืน `"Inventory_10003"` ซึ่งบอกปลั๊กอินว่ามันกำลังทำงานบนโฮสต์ตัวไหน
 
 ### Item container — id สงวน `10004` (desktop 415+)
@@ -772,7 +770,6 @@ if (chest.Ready && chest.Value.Grid.Valid) {
 - **การปิดหน้าต่าง** มีเพียงการสแกนเท่านั้นที่เปลี่ยนผลการอ่าน หลังจากหน้าต่างปิด `Scan(10004)` หรือ `Scan(-1)` แบบเต็มจะลบ `10004` ออก ส่วนการสแกน inventory อื่นจะเก็บผลการอ่านล่าสุดไว้ให้ `Get` / `GetItems` โดยมี `Grid.Valid == false`, `ScreenValid == false` ทุกชิ้น และ `Address` ของ inventory เองเป็น 0 และเมื่อนั้น `ReadSnapshot(10004)` จะไม่ `Ready` จนกว่าจะมีการสแกนใดเกิดขึ้น ผลการอ่านล่าสุดจะคงอยู่เหมือนเดิมทุกประการ และยังคงเป็น `Grid.Valid`
 - **ไอเทมทุกชิ้นมีสี่เหลี่ยมของมัน** กริดของหีบมีช่องสม่ำเสมอ (12x12 สำหรับ War Spoils) ดังนั้น `ScreenValid` เป็น `true` บนไอเทมทุกชิ้นของผลการอ่านที่ `Grid.Valid` เป็น `true`
 - **Mod** `item.Address` ใช้ได้กับการเรียก `ReadItem*` ทุกตัวและกับ `ReadItemMods` ให้ทิ้งสิ่งที่คุณเก็บไว้ตาม `item.Address` เมื่อ `10004` หายไปหรือพื้นที่เปลี่ยน เพราะเกมนำ address ของไอเทมกลับมาใช้ใหม่
-- สกุลเงินในหีบไม่ถูกนับรวมในยอดรวมสกุลเงินของ snapshot: เพราะไม่ใช่ของผู้เล่น
 - นี่เป็น contract ระดับข้อมูล (ไม่มีการเปลี่ยน ABI, SDK ยังคงเป็น v6) โฮสต์ที่เก่ากว่าจะไม่เผยแพร่ id นี้เลย และ `GetName(10004)` ของมันจะคืน `"Inventory_10004"` ซึ่งบอกปลั๊กอินว่ามันกำลังทำงานบนโฮสต์ตัวไหน
 
 ### แท็บร้านค้าของผู้เล่น — id สงวน `10100+` (desktop 395+)
@@ -807,10 +804,9 @@ for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
 - **เฉพาะในที่ซ่อนของคุณเอง และเฉพาะแท็บที่ผู้เล่นเปิดดูแล้ว** เกมจะโหลดไอเทมของแท็บเมื่อผู้เล่นเปิดแท็บนั้นในหน้าต่าง Manage Shop เป็นครั้งแรกหลังจากเข้าที่ซ่อน ก่อนหน้านั้นแท็บจะไม่มีอยู่ ไม่ใช่ว่างเปล่า ให้ขอผู้เล่นเปิด Manage Shop แล้วคลิกแต่ละแท็บหนึ่งครั้ง การออกจากที่ซ่อนจะทำให้ทุกแท็บหายไป และเมื่อกลับมาต้องเปิดดูแต่ละแท็บอีกครั้ง แท็บที่โหลดแล้วยังอ่านได้แม้หน้าต่างปิดอยู่
 - **ตัวเลข k ไม่ใช่หมายเลขของแท็บบนหน้าจอ** และ id ไม่ได้บอกอะไรเกี่ยวกับลำดับของแท็บบนหน้าจอ ให้ไล่ตรวจทั้งช่วงตามตัวอย่างด้านบน
 - **ขอต่อไปเรื่อย ๆ** แท็บจะถูกเผยแพร่เฉพาะขณะที่มีปลั๊กอินขอแท็บร้านค้าภายใน 5 วินาทีล่าสุด และการเผยแพร่แต่ละครั้งจะอ่านแท็บใหม่: เกมอาจแทนที่ entity ของไอเทมที่วางขายได้แม้ในขณะที่หน้าต่างปิดอยู่ ผลการอ่านที่เก่ากว่า 5 วินาทีจะถือว่าไม่มีอยู่สำหรับ `Get`, `GetItems` และ `ReadSnapshot` แม้ว่าจะไม่มีการสแกนใดทำงานอีกแล้วก็ตาม ดังนั้นให้ขอต่อไปทุก 250–1000 ms ขณะที่แสดงแท็บ
-- **หลายแท็บ: `ScanMerchantTabs()`** `ScanMerchantTabs()` เป็นวิธีเดียวที่จะทำให้หลายแท็บยังคงถูกเผยแพร่: มันจะขอ id แรก ซึ่งบอกโฮสต์ว่ามีปลั๊กอินต้องการแท็บร้านค้า แล้วจึงขอการสแกนแบบเต็ม ซึ่งจะอ่านทุกแท็บที่โหลดแล้ว `Scan(id)` ของ id ร้านค้าเพียงตัวเดียวจะอ่านแค่แท็บนั้น และแท็บอื่นจะหายไปภายใน 5 วินาที ใช้มันเฉพาะในปลั๊กอินที่แสดงแท็บเดียวซึ่งเคยเห็นเป็น `Ready` แล้วเท่านั้น คำขอ `Scan(id)` สองครั้งในเฟรมเดียวกันจะแทนที่กันเอง (โฮสต์เก็บคำขอที่ค้างอยู่ไว้เพียงหนึ่งรายการ) ดังนั้น `Scan(10100); Scan(10101);` จะอ่านแค่ `10101` อย่าไล่ตรวจ id ทั้ง 64 ตัวด้วย `Scan(id)` ทีละตัวต่อเฟรมเพื่อหาแท็บที่โหลดแล้ว: คำขอจะแทนที่กันเองก่อนที่โฮสต์จะได้ทำตาม และการสแกนแต่ละครั้งจะไล่ดูทั้งต้นไม้ UI ของเกม
+- **หลายแท็บ: `ScanMerchantTabs()`** `ScanMerchantTabs()` เป็นวิธีเดียวที่จะทำให้หลายแท็บยังคงถูกเผยแพร่: มันจะขอ id แรก ซึ่งบอกโฮสต์ว่ามีปลั๊กอินต้องการแท็บร้านค้า แล้วจึงขอการสแกนแบบเต็ม ซึ่งจะอ่านทุกแท็บที่โหลดแล้ว `Scan(id)` ของ id ร้านค้าเพียงตัวเดียวจะอ่านแค่แท็บนั้น และแท็บอื่นจะหายไปภายใน 5 วินาที ใช้มันเฉพาะในปลั๊กอินที่แสดงแท็บเดียวซึ่งเคยเห็นเป็น `Ready` แล้วเท่านั้น คำขอ `Scan(id)` สองครั้งในเฟรมเดียวกันจะแทนที่กันเอง (โฮสต์ก่อน desktop 426 เก็บคำขอที่ค้างอยู่ไว้เพียงหนึ่งรายการ) ดังนั้น `Scan(10100); Scan(10101);` จะอ่านแค่ `10101` อย่าไล่ตรวจ id ทั้ง 64 ตัวด้วย `Scan(id)` ทีละตัวต่อเฟรมเพื่อหาแท็บที่โหลดแล้ว: การสแกนแต่ละครั้งจะไล่ดูทั้งต้นไม้ UI ของเกม
 - **address ของไอเทมเปลี่ยนได้** เกมจะแทนที่ entity ของไอเทมที่วางขายทุกครั้งที่อัปเดตรายการขาย (ไอเทมถูกวางขาย, ช่วงผ่อนผันสั้น ๆ สำหรับแก้ไขสิ้นสุด, การล็อกสิ้นสุด) ให้เก็บข้อมูลตาม id ของแท็บ + `SlotX` / `SlotY` + `Path` ห้ามเก็บตาม `Address` และส่งให้ `ReadItemListing`, `ReadItemGrantedSkills` และการเรียก `ReadItem*` อื่น ๆ เฉพาะ `Address` จากการสแกนภายในหนึ่งวินาทีล่าสุดเท่านั้น
 - **สี่เหลี่ยมมีเฉพาะเมื่ออยู่บนหน้าจอ** `Grid.Valid` และ `ScreenValid` ของไอเทมแต่ละชิ้นพร้อม `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH` จะถูกตั้งค่าเฉพาะขณะที่กริดของแท็บนั้นอยู่บนหน้าจอ ช่องของกริดนี้ไม่จำเป็นต้องเป็นสี่เหลี่ยมจัตุรัส: ให้ใช้สี่เหลี่ยมของไอเทมเอง ไม่ใช่ `Grid.CellSize`
-- สกุลเงินที่วางขายในร้านไม่ถูกนับรวมในยอดรวมสกุลเงินของ snapshot
 - นี่เป็น contract ระดับข้อมูลสำหรับ id เหล่านี้ (ไม่มีการเปลี่ยน ABI, SDK ยังคงเป็น v6) โฮสต์ที่เก่ากว่าจะไม่เผยแพร่ id เหล่านี้เลย และ `GetName(10100)` ของมันจะคืน `"Inventory_10100"` โฮสต์ก่อนที่จะมี id เหล่านี้เคยแสดงแท็บที่โหลดแล้วใน `GetAll()` ภายใต้ id ติดลบ: อย่าพึ่งพาสิ่งนั้น
 
 ### การอ่านรายการขาย (`ReadItemListing`) (desktop 395+)
@@ -995,7 +991,7 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 }
 ```
 
-`FormatStat` ใช้ชุดคำอธิบาย stat `.csd` ของโฮสต์ (ดาวน์โหลดในการใช้งานครั้งแรก) ดังนั้นจะคืนค่าสตริงว่างจนกว่าข้อมูลนั้นจะพร้อม — ให้ใช้ field `Mod` แบบ raw เป็น fallback แทน `ReadItemBaseStats` / `ReadItemAggregatedStats` รับทั้ง address ของไอเทมในอินเวนทอรี่ และ address ของ WorldItem container
+`FormatStat` ใช้ชุดคำอธิบาย stat `.csd` ของโฮสต์ (ดาวน์โหลดในการใช้งานครั้งแรก) ดังนั้นจะคืนค่าสตริงว่างจนกว่าข้อมูลนั้นจะพร้อม — ให้ใช้ field `Mod` แบบ raw เป็น fallback แทน `ReadItemBaseStats` / `ReadItemAggregatedStats` รับทั้ง address ของไอเทมในอินเวนทอรี่ และ address ของ WorldItem container ส่งค่าตามที่อยู่ใน `Mod` ได้เลย: ข้อความจะแสดงตัวเลขในหน่วยเดียวกับที่เกมแสดง (1746 ของ `base_life_regeneration_rate_per_minute` จะเป็น `29.1 Life Regeneration per second`)
 
 **ข้อความไอเทมแบบแปลภาษา (โฮสต์ 347+).** ชื่อไอเทมและ mod มาเป็น UTF-8 ในภาษาของไคลเอนต์เกม: `InventoryItem.BaseTypeName` / `UniqueName`, `ReadItemBaseTypeName` / `ReadItemUniqueName`, `Mod.AffixName`, `Base.BaseTypeName`, `Flask.Name` / `Flask.BaseType`, `Charm.Name` / `Charm.BaseType`, `Player.Name` และ `MonsterMod.Name` บนไคลเอนต์ภาษาเกาหลี Seal Relic จะแสดงเป็น `인장 유물` ไม่ใช่ `Seal Relic` โฮสต์ก่อน 347 แปลงอักขระที่ไม่ใช่ ASCII ทุกตัวเป็น `?` (`?? ??`) ส่วน `Path`, `Mod.Name`, `Mod.StatKey` และ `Mod.Id` ยังคงเป็น identifier แบบ ASCII ไอเทม unique ที่ยังไม่ได้ identify จะได้ชื่อจากภาพ (art) ของมันเป็นภาษาอังกฤษ ให้เปรียบเทียบสตริงเหล่านี้ทีละ byte หรือแบบไม่สนตัวพิมพ์เล็ก/ใหญ่เฉพาะ ASCII: `std::tolower` บน `char` ธรรมดาไม่รองรับ UTF-8 `Ui.FindPanelByStringId` ก็เปรียบเทียบ id แบบ UTF-8 เช่นกัน ในรูปแบบเดียวกับที่ `Ui.GetText` / `Ui.GetStringId` คืนค่ามา
 
@@ -1156,11 +1152,12 @@ if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
 if (!snap.LargeMap.IsVisible) return;
 for (const auto& e : snap.Entities) {
     float sx, sy;
-    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY,
+                                    e.TerrainHeight - snap.Player.TerrainHeight, sx, sy)) {
         ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
     }
 }
-// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, z - snap.Player.TerrainHeight, sx, sy)
 ```
 
 สำหรับการคำนวณแบบ batched (ข้ามการเรียกฟังก์ชันต่อเอนทิตี) ให้คว้า transform ครั้งเดียวและทำ projection แบบ inline:
@@ -1170,7 +1167,7 @@ PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
 if (t.IsVisible) {
     // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
     // sx = t.CenterX + (dx - dy) * t.ScaleX;
-    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+    // sy = t.CenterY + ((z - snap.Player.TerrainHeight) * worldToGrid - (dx + dy)) * t.ScaleY;
 }
 // And ctx()->Render.GetMiniMapTransform() for the minimap.
 ```
@@ -1542,7 +1539,7 @@ void OnDisable() override {
 - **ไม่ทำงานระหว่างระบบอัตโนมัติของโฮสต์** ขณะที่ระบบอัตโนมัติของโฮสต์ควบคุม input ของเกม (`ctx()->Game.IsHostAutomationActive()`) `Pulse` จะตอบ `HostAutomation` และการกดที่ปลั๊กอินของคุณยังค้างอยู่ตอนที่ระบบอัตโนมัติเริ่มทำงานจะถูกปล่อย
 - **Thread** ทุกการเรียกปลอดภัยต่อ thread เรียก `Pulse` และ `Cancel` จาก worker thread ของคุณเอง ห้ามเรียกจาก `DrawUI`
 - **โหมด input ของเกม** `GetState().ControllerUi` เป็น `1` ขณะที่เกมแสดง UI แบบคอนโทรลเลอร์ เป็น `0` สำหรับ UI แบบเมาส์และคีย์บอร์ด และเป็น `-1` เมื่ออยู่นอกเกม ในโหมดเมาส์และคีย์บอร์ด สถานะจะเป็น `KeyboardMode` และการกดจะถูกปฏิเสธ: ในตอนนั้นให้ส่งคีย์และคลิกของคุณเองแทน
-- **ค่าสถานะ**: `Idle` (ไม่มีผู้ใดขอเอาต์พุต), `WaitingForGame`, `NoController` (เกมไม่ได้เลือกคอนโทรลเลอร์ไว้), `KeyboardMode`, `Ready` (การกดไปถึงเกมได้ในตอนนี้), `NotInFront` (หน้าต่างอื่นได้รับโฟกัสอยู่ รวมถึงหน้าต่างเมนูของ POEFixer เอง: การกดจะถูกปฏิเสธ), `UnsupportedBuild`, `Busy` (POEFixer อีกตัวครอบครองเอาต์พุตคอนโทรลเลอร์ของเกมอยู่), `Error` (กู้คืนได้เอง), `UnsupportedController` (ไม่รองรับจอยที่เลือก), `ForeignHook` (มีเครื่องมืออื่นแก้ไข input ของคอนโทรลเลอร์), `IncompatibleBridge` (ให้รีสตาร์ทเกม), `Unsupported` (โฮสต์ที่เก่ากว่า 366) `GetState().Port` คือ XInput user index ที่เกมอ่านขณะที่เป็น `Ready` หรือ `NotInFront` มิฉะนั้นเป็น `-1` `ctx()->Game.IsForeground()` นับหน้าต่างของ POEFixer เองว่าเป็นเกมด้วย สำหรับการกดคอนโทรลเลอร์ให้ยึดตาม `GetState().Ready()`
+- **ค่าสถานะ**: `Idle` (ไม่มีผู้ใดขอเอาต์พุต), `WaitingForGame`, `NoController` (เกมไม่ได้เลือกคอนโทรลเลอร์ไว้), `KeyboardMode`, `Ready` (การกดไปถึงเกมได้ในตอนนี้), `NotInFront` (หน้าต่างอื่นได้รับโฟกัสอยู่ รวมถึงหน้าต่างเมนูของ POEFixer เอง: การกดจะถูกปฏิเสธ), `UnsupportedBuild`, `Busy` (POEFixer อีกตัวครอบครองเอาต์พุตคอนโทรลเลอร์ของเกมอยู่), `Error` (กู้คืนได้เอง), `UnsupportedController` (เฉพาะโฮสต์ที่เก่ากว่า 374: คอนโทรลเลอร์ที่เลือกไม่ใช่ XInput), `ForeignHook` (มีเครื่องมืออื่นแก้ไข input ของคอนโทรลเลอร์), `IncompatibleBridge` (ให้รีสตาร์ทเกม), `Unsupported` (โฮสต์ที่เก่ากว่า 366) `GetState().Port` คือ XInput user index ที่เกมอ่านขณะที่เป็น `Ready` หรือ `NotInFront` มิฉะนั้นเป็น `-1` `ctx()->Game.IsForeground()` นับหน้าต่างของ POEFixer เองว่าเป็นเกมด้วย สำหรับการกดคอนโทรลเลอร์ให้ยึดตาม `GetState().Ready()`
 
 จอยแบบเนทีฟไม่มีดัชนี XInput ดังนั้น `GetState().Port` จะยังเป็น `-1` แม้เอาต์พุตพร้อมใช้งาน ให้ตรวจสอบความพร้อมด้วย `GetState().Ready()` หรือ `Status` แทน `Port` การรองรับแบบเนทีฟขึ้นอยู่กับเวอร์ชันโฮสต์และเกม
 - **ปุ่ม**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (การกดสติ๊ก), `LT`, `RT` (ทริกเกอร์ กดจนสุด) ส่งปุ่ม Guide ไม่ได้ และสติ๊กจะไม่ถูกขยับเลย
@@ -1552,10 +1549,10 @@ void OnDisable() override {
 
 ## 14. Prices — การกำหนดราคาไอเทมที่โฮสต์โหลด
 
-โฮสต์โหลดราคาตลาด **ครั้งเดียวต่อเซสชัน** จาก [poe2scout](https://poe2scout.com) บน background thread และเปิดเผยผ่าน `ctx()->Prices` ให้ทุกปลั๊กอิน ปลั๊กอิน **ไม่** ดึงราคาเอง — มีฐานข้อมูลราคาที่แชร์กันเพียงชุดเดียวที่อยู่เบื้องหลัง radar บิลต์อิน, overlay ของโฮสต์, และปลั๊กอินทั้งหมด ดังนั้น API จึงถูกเรียกครั้งเดียวแทนที่จะเป็นครั้งเดียวต่อผู้บริโภค
+โฮสต์โหลดราคาตลาดบน background thread และเปิดเผยผ่าน `ctx()->Prices` ให้ทุกปลั๊กอิน ปลั๊กอิน **ไม่** ดึงราคาเอง — มีฐานข้อมูลราคาที่แชร์กันเพียงชุดเดียวที่อยู่เบื้องหลัง radar บิลต์อิน, overlay ของโฮสต์ และปลั๊กอินทั้งหมด
 
-- **ลีก** ราคาถูกเลือกโดยผู้ใช้ใน **Configuration → Settings** (ค่าเริ่มต้น *Runes of Aldur*) และถูกคงไว้ฝั่งโฮสต์ ปลั๊กอินจะอ่านลีกที่ผู้ใช้เลือกเสมอ ไม่ได้เลือกเอง
-- การโหลดเป็น **ยิงครั้งเดียวพร้อม backoff ต่อหมวดหมู่** (ลองซ้ำหลังจาก 1 → 5 → 10 → 20 → 30 → 60 นาทีเมื่อล้มเหลว จากนั้นยอมแพ้จนกว่าแอปจะรีสตาร์ท) **ไม่มีการรีเฟรชเป็นระยะ** — ราคาจะเสถียรตลอดทั้งเซสชัน
+- **แหล่งราคา** (ค่าเริ่มต้น poe.ninja หรือ poe2scout) และ **ลีก** ถูกเลือกโดยผู้ใช้ใน **Configuration → Settings → ราคา** ปลั๊กอินจะอ่านตัวเลือกนั้นเสมอ ไม่ได้เลือกเอง
+- ราคาจะ **รีเฟรชขณะที่โปรแกรมทำงาน**: ประมาณชั่วโมงละครั้ง หลังจากโหลดล้มเหลว และทันทีเมื่อผู้ใช้เลือกแหล่งราคาหรือลีกอื่น ทิ้งราคาที่เก็บไว้ทั้งหมดเมื่อ `ctx()->Prices.GetRevision()` เปลี่ยน อย่าเก็บราคาไว้ตลอดทั้งเซสชัน
 - ราคาทุกอย่างถูก **ระบุเป็น Chaos** `GetRates()` ให้การแปลง Divine / Exalted หากคุณต้องการแสดงในหน่วยเหล่านั้น
 
 ### การค้นหาราคา
@@ -1564,7 +1561,7 @@ void OnDisable() override {
 PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
 if (p.found) {
     ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
-    // p.category — บัคเก็ต poe2scout ที่ตรงกัน (currency, fragments, runes,
+    // p.category — หมวดหมู่ที่ตรงกัน (currency, fragments, runes,
     // …, หรือหมวดหมู่ unique-item) มีประโยชน์สำหรับแยกแยะ currency กับ unique
 }
 ```
@@ -1577,7 +1574,7 @@ if (p.found) {
 | `chaos`    | `float`       | ราคาใน Chaos Orbs (หน่วยมาตรฐาน) |
 | `divine`   | `float`       | ราคาเดียวกันในหน่วย Divine Orbs |
 | `exalt`    | `float`       | ราคาเดียวกันในหน่วย Exalted Orbs |
-| `category` | `std::string` | หมวดหมู่ poe2scout ที่ตรงกัน (currency / fragments / runes / … / หมวดหมู่ unique) |
+| `category` | `std::string` | หมวดหมู่ที่ตรงกัน (currency / fragments / runes / … / หมวดหมู่ unique) |
 
 ### การค้นหาราคาตามไอเทม (`LookupPriceByItem`)
 
@@ -1658,7 +1655,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `propagatingCount`   | `int`         | จำนวนหินรูนที่ส่งต่อสำหรับรางวัลนี้ |
 | `propagatingHasRare` | `bool`        | มีหินรูนส่งต่อที่เป็น rare ("สีม่วง"/มีค่า) |
 
-ราคารางวัลมาจากฐานข้อมูล `ctx()->Prices` เดียวกัน ดังนั้นรางวัลที่ไม่มีราคา (`priced == false`) ส่วนใหญ่หมายความว่าราคายังโหลดไม่เสร็จ หรือไอเทมไม่ได้แสดงอยู่ใน poe2scout
+ราคารางวัลมาจากฐานข้อมูล `ctx()->Prices` เดียวกัน ดังนั้นรางวัลที่ไม่มีราคา (`priced == false`) ส่วนใหญ่หมายความว่าราคายังโหลดไม่เสร็จ หรือแหล่งราคาไม่มีไอเทมนั้น
 
 **Rune propagation (0.5.4).** แต่ละ remnant จะสุ่มเลือกหนึ่ง *ช่องสล็อต* ที่หินรูนจะ **ส่งต่อ** ไปยัง remnant ถัดไป (ในเกม: ไฮไลต์มงกุฎสีทองในรายการ Runeshape Combinations) `Runeshape::propagatingSlots` คือรายการช่องสล็อต raw; เนื่องจากเป็น *ตำแหน่ง* ของช่องสล็อต หินรูนที่ส่งต่อจึงแตกต่างกันในแต่ละสูตร ดังนั้น `RuneshapeReward::propagatingRunes` จึงแก้ไขให้ต่อรางวัล นี่คือสิ่งที่ขับเคลื่อนจุดสล็อตสีเหลืองและเครื่องหมายต่อรางวัลของ NinjaPricer
 
@@ -1725,37 +1722,42 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 สำหรับการตั้งค่าง่าย ๆ JSON writer ที่เขียนเองทำงานได้ดีและช่วยให้ DLL พึ่งพาตัวเองได้ ดู `Plugins/Radar/src/RadarSettings.h` เป็นตัวอย่างที่ใช้งานได้ โครงสร้าง:
 
 ```cpp
+#include "SettingsFile.h"   // copy it from Plugins/Radar/src; it needs POEFixer/core/FileIO.h,
+                            // which the published plugin repositories carry
+
 struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::filesystem::path& dir) const {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        std::error_code ec;
-        std::filesystem::create_directories(p.parent_path(), ec);
-        std::ofstream out(p);
-        if (!out.is_open()) return;
-        out << "{\n";
-        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
-        out << "  \"Opacity\":"     << Opacity << "\n";
-        out << "}\n";
-    }
-
-    void Load(const std::filesystem::path& dir) {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        if (!std::filesystem::exists(p)) return;
-        // ... parse ...
-    }
+    std::string ToText() const;               // the JSON text
+    bool FromText(const std::string& text);   // an absent or malformed key keeps its default;
+                                              // false: the text is damaged
 };
 
+// SettingsFile writes only a text that changed, atomically, and never replaces a file it could
+// not read (damaged, or held by another program) with the defaults.
+MySettings   m_settings;
+SettingsFile m_file;
+
 // ในปลั๊กอินของคุณ — ส่ง DirectoryPath() (fs::path ที่ปลอดภัยกับ UTF-8) ไม่ใช่ Directory():
-void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
-void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
+void LoadSettings() {
+    m_file.Load(DirectoryPath() / "config" / "settings.json",
+                [this](const std::string& text) { return m_settings.FromText(text); },
+                [this] { return m_settings.ToText(); });
+    if (const std::string problem = m_file.TakeProblem(); !problem.empty())
+        ctx()->Log.Warn(("[MyPlugin] " + problem).c_str());
+}
+void OnEnable(bool) override { LoadSettings(); }
+void SaveSettings() override {
+    const std::string text = m_settings.ToText();
+    if (m_file.ShouldReadAgain(text)) LoadSettings();   // another program held the file before
+    else m_file.Save(text);
+}
 ```
 
 สำหรับข้อมูลที่มีโครงสร้าง (object ที่ซ้อนกัน, array) ให้นำ JSON library จริงมาใส่ในโฟลเดอร์ปลั๊กอินของคุณ โฮสต์ไม่ได้บังคับให้เลือก
 
-`SaveSettings` ถูกเรียกเป็นระยะ (~5 วินาที) และตอนปิดใช้งาน คุณไม่จำเป็นต้องเรียกเอง
+`SaveSettings` ถูกเรียกเป็นระยะ (~60 วินาที) และตอนปิดใช้งาน คุณไม่จำเป็นต้องเรียกเอง
 
 ---
 
@@ -2098,7 +2100,7 @@ void OnEnable(bool) override {
 
 - **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — ตัวติดตามการฟาร์ม บันทึกการลงแผนที่ มูลค่าของที่ได้ผ่าน `ctx()->Prices` ม็อดของพื้นที่ผ่าน `ctx()->Game.GetAreaMods` สแนปช็อตช่องเก็บของ ประวัติ SQLite ที่รวมมาในตัว และโอเวอร์เลย์ แสดงวิธีรวมการเก็บข้อมูลถาวรและโอเวอร์เลย์ไว้ใน DLL เดียว
 
-- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — overlay ราคาของ poe.ninja HTTP fetch (Exchange API) + inventory scan + การตั้งราคาต่อไอเทม แสดงโค้ดเครือข่าย การรับข้อมูลจากบุคคลที่สาม และการ iterate inventory ใน workflow จริง
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — overlay ราคาไอเทม ตั้งราคาไอเทมใน inventory และบนพื้นผ่านบริการราคาที่แชร์กันของโฮสต์ (`ctx()->Prices`, §14) โดยไม่มีโค้ดเครือข่ายของตัวเอง พร้อมหน้าต่างรางวัลต่อ Runeshape (`ctx()->Runeshape`, §15) แสดงการ iterate inventory และการตั้งราคาจริงที่สร้างบนบริการข้อมูลของโฮสต์
 
 ปลั๊กอินทางการทุกตัวเป็นรีโพซิทอรีสาธารณะที่ [github.com/POEFixer](https://github.com/POEFixer) รายการล่าสุดอยู่ในแคตตาล็อกปลั๊กอิน ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog))
 
@@ -2175,7 +2177,7 @@ POEFIXER_PLUGIN_INFO(
 | `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | ปุ่มกำหนดคีย์: คลิกปุ่มแล้วกดคีย์หรือปุ่มเมาส์ (ขวา กลาง 4 5) Esc ยกเลิก **Clear** ล้างการกำหนด เก็บเป็นรหัส virtual-key ของ Windows |
 | `Disclosure(label, id, open)` | แถวพับ/ขยายแบบเรียบที่อยู่ภายในการ์ด (ไม่ต้องเรียก `TreePop`) |
 | `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | ส่วนวินิจฉัยของปลั๊กอิน: การ์ดของตัวเองที่มีแถวเดียว (ไอคอนแมลง, **Diagnostics**) สำหรับเปิดส่วนนี้ ให้วาดเนื้อหา และเรียก `EndDiagnostics()` เฉพาะเมื่อได้ค่า `true` เท่านั้น ถ้าเป็น `false` การ์ดถูกปิดอยู่แล้ว |
-| `IsCapturingHotkey()` | เป็นจริงขณะกำลังกำหนดปุ่ม: ให้หยุดปุ่มลัดของปลั๊กอินเองระหว่างนั้น |
+| `IsCapturingHotkey()`, `IsWaitingForKey()` | `IsCapturingHotkey()` เป็นจริงขณะกำลังกำหนดปุ่มและจนกว่าจะปล่อยปุ่มที่เพิ่งกำหนด: ให้หยุดปุ่มลัดของปลั๊กอินเองระหว่างนั้น ส่วน `IsWaitingForKey()` เป็นจริงเฉพาะขณะที่ปุ่มกำลังรอการกดคีย์ |
 | `WideEnoughForTwoColumns()` | ยังพอสำหรับสองคอลัมน์หรือไม่ |
 | `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | การวาดโอเวอร์เลย์ในเกม: ข้อความตรงพิกเซลที่มีขอบเข้ม และแผงโปร่งแสงมาตรฐาน |
 

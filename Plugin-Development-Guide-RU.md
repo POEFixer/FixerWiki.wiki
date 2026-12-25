@@ -162,7 +162,7 @@ struct Context {
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // фляги жизни/маны + талисманы: заряды, usable, active
-    PricesService     Prices;       // цены предметов с poe2scout (грузятся хостом один раз, общие)
+    PricesService     Prices;       // цены предметов от хоста (одна общая база)
     RuneshapeService  Runeshape;    // устройства Expedition2Encounter + награды по каждому
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
@@ -189,7 +189,7 @@ struct Context {
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — для map-picker UI |
 | `FlasksService`     | Фляги жизни/маны + талисманы — заряды, `Usable`, `Active`, расход за использование, число модов |
-| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — цены с poe2scout, загружаемые хостом и общие для всех плагинов |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — цены предметов, загружаемые хостом и общие для всех плагинов |
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — найденные устройства Expedition2Encounter + награды по каждому |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — живые данные панели атласа эндгейма |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / чтение флагов комнат — данные карты этажа Trial of the Sekhemas |
@@ -708,7 +708,6 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 
 - **Один id покрывает весь тайник гильдии.** Игра материализует только *выбранную* вкладку гильдии, поэтому при переключении вкладок id `10002` публикуется заново с сеткой и предметами новой вкладки, а при закрытии панели он полностью исчезает из `GetAll()`/`Get()`.
 - Геометрия сетки, экранные прямоугольники предметов (включая особые вкладки гильдии вроде Currency/Waystone) и все хелперы для отдельных предметов работают точно так же, как для личных вкладок.
-- Валюта гильдии намеренно **исключена** из итогов по валюте в снимке — она не принадлежит игроку.
 - Это контракт на уровне данных (ABI не меняется, SDK остаётся v6): на хостах, которые старше публикатора гильдии, этого id просто никогда не будет. Используйте `PluginSDK::IsGuildStashInventoryId(id)` / префикс имени `"GuildStash"` вместо жёстко прописанного числа.
 
 ### Магазин NPC — зарезервированный id `10003` (desktop 392+)
@@ -718,8 +717,8 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 ```cpp
 constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
-// Запрашивайте снова раз в несколько сотен мс, пока магазин вам нужен, а не каждый кадр: запрос
-// заменяет ожидающее сканирование одного инвентаря, запрошенное другим плагином.
+// Запрашивайте снова раз в несколько сотен мс, пока магазин вам нужен, а не каждый кадр: каждое сканирование
+// обходит интерфейс игры, а на хостах до desktop 426 запрос заменяет ожидающий запрос другого плагина.
 if (now - lastShopScan >= std::chrono::milliseconds(250)) {
     ctx()->Inventory.Scan(kNpcShopInventoryId);   // асинхронно: результат чтения приходит через кадр-другой
     lastShopScan = now;
@@ -742,7 +741,6 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **Закрытие окна.** Чтение меняется только при сканировании. После закрытия окна `Scan(10003)` или полный `Scan(-1)` удаляет `10003`; сканирование другого инвентаря оставляет последнее чтение для `Get` / `GetItems` с `Grid.Valid == false`, `ScreenValid == false` у каждого предмета и собственным `Address` инвентаря, равным 0, а `ReadSnapshot(10003)` тогда не `Ready`. Пока не пройдёт какое-нибудь сканирование, последнее чтение остаётся ровно таким, каким было, по-прежнему с `Grid.Valid`: вот почему вы продолжаете сканировать, пока рисуете. Пока окно открыто, но не показывает сетку вкладки (на экране сделка, переключение вкладок застигнуто на полпути), последнее чтение сохраняется так же — вне экрана.
 - **У каждого предмета есть свой прямоугольник.** Сетка магазина однородна, и хост сам выполняет расчёт по сетке: `ScreenValid` равен `true` у каждого предмета чтения, в котором `Grid.Valid` равен `true` (для других однородных сеток он остаётся `false`, и вы пользуетесь `Grid`, см. выше).
 - **Модификаторы.** `item.Address` работает с каждым вызовом `ReadItem*` и с `ReadItemMods`. Обычный товар торговца несёт свои модификаторы; товар торговца азартными покупками не несёт ни одного (игра не знает их до покупки), поэтому `ReadItemMods` возвращает там пустые списки. Читайте модификаторы предмета один раз, а не каждый кадр, и храните их по `item.Address` вместе с `item.Path`, `SlotX` и `SlotY`; забывайте их, когда `10003` исчезает или меняется область, потому что после обновления ассортимента игра повторно использует адреса предметов.
-- Валюта магазина не учитывается в итогах по валюте в снимке: она не принадлежит игроку.
 - Это контракт на уровне данных (ABI не меняется, SDK остаётся v6). Старый хост никогда не публикует этот id, и его `GetName(10003)` возвращает `"Inventory_10003"` — так плагин узнаёт, на каком хосте он работает.
 
 ### Контейнер предметов — зарезервированный id `10004` (desktop 415+)
@@ -772,7 +770,6 @@ if (chest.Ready && chest.Value.Grid.Valid) {
 - **Закрытие окна.** Чтение меняется только при сканировании. После закрытия окна `Scan(10004)` или полный `Scan(-1)` удаляет `10004`; сканирование другого инвентаря оставляет последнее чтение для `Get` / `GetItems` с `Grid.Valid == false`, `ScreenValid == false` у каждого предмета и собственным `Address` инвентаря, равным 0, а `ReadSnapshot(10004)` тогда не `Ready`. Пока не пройдёт какое-нибудь сканирование, последнее чтение остаётся ровно таким, каким было, по-прежнему с `Grid.Valid`.
 - **У каждого предмета есть свой прямоугольник.** Сетка сундука однородна (12x12 у War Spoils), поэтому `ScreenValid` равен `true` у каждого предмета чтения, в котором `Grid.Valid` равен `true`.
 - **Модификаторы.** `item.Address` работает с каждым вызовом `ReadItem*` и с `ReadItemMods`. Забывайте то, что храните по `item.Address`, когда `10004` исчезает или меняется область: игра повторно использует адреса предметов.
-- Валюта сундука не учитывается в итогах по валюте в снимке: она не принадлежит игроку.
 - Это контракт на уровне данных (ABI не меняется, SDK остаётся v6). Старый хост никогда не публикует этот id, и его `GetName(10004)` возвращает `"Inventory_10004"` — так плагин узнаёт, на каком хосте он работает.
 
 ### Вкладки торговца — зарезервированные id `10100+` (desktop 395+)
@@ -807,10 +804,9 @@ for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
 - **Только в собственном убежище и только показанные вкладки.** Игра загружает предметы вкладки, когда игрок после входа в убежище впервые показывает эту вкладку в окне Manage Shop; до тех пор вкладка отсутствует, а не пуста. Попросите игрока открыть Manage Shop и один раз щёлкнуть по каждой вкладке. При выходе из убежища пропадают все вкладки, а после возвращения каждую нужно показать снова. Загруженная вкладка читается и при закрытом окне.
 - **Число k — не номер вкладки на экране**, и id ничего не говорят о порядке вкладок там. Перебирайте весь диапазон, как в примере выше.
 - **Продолжайте запрашивать.** Вкладка публикуется, только пока какой-нибудь плагин запрашивал вкладки торговца в последние 5 секунд, и каждая публикация читает вкладку заново: игра может заменить сущность выставленного предмета, даже когда окно закрыто. Чтение старше 5 секунд для `Get`, `GetItems` и `ReadSnapshot` отсутствует, даже если сканирования больше не идут. Поэтому продолжайте запрашивать каждые 250–1000 мс, пока показываете вкладки.
-- **Несколько вкладок: `ScanMerchantTabs()`.** Держать опубликованными несколько вкладок можно только через `ScanMerchantTabs()`: он запрашивает первый id, сообщая хосту, что плагину нужны вкладки торговца, а затем полное сканирование, которое читает каждую загруженную вкладку. `Scan(id)` с одним id торговца читает только эту вкладку, а остальные пропадают в течение 5 секунд; он подходит только плагину, который показывает одну вкладку и уже получал её снимок с `Ready`. Два запроса `Scan(id)` в одном кадре заменяют друг друга (хост держит один ожидающий запрос), поэтому `Scan(10100); Scan(10101);` читает только `10101`. Не перебирайте 64 id через `Scan(id)` по одному за кадр, чтобы найти загруженные вкладки: запросы заменяют друг друга раньше, чем хост успевает их выполнить, а каждое сканирование обходит всё дерево интерфейса игры.
+- **Несколько вкладок: `ScanMerchantTabs()`.** Держать опубликованными несколько вкладок можно только через `ScanMerchantTabs()`: он запрашивает первый id, сообщая хосту, что плагину нужны вкладки торговца, а затем полное сканирование, которое читает каждую загруженную вкладку. `Scan(id)` с одним id торговца читает только эту вкладку, а остальные пропадают в течение 5 секунд; он подходит только плагину, который показывает одну вкладку и уже получал её снимок с `Ready`. Два запроса `Scan(id)` в одном кадре заменяют друг друга (хосты до desktop 426 держат один ожидающий запрос), поэтому `Scan(10100); Scan(10101);` читает только `10101`. Не перебирайте 64 id через `Scan(id)` по одному за кадр, чтобы найти загруженные вкладки: каждое сканирование обходит всё дерево интерфейса игры.
 - **Адреса предметов меняются.** Игра заменяет сущность выставленного предмета всякий раз, когда обновляет его лот (предмет выставлен, его короткий период правки закончился, его блокировка снята). Храните данные по id вкладки + `SlotX` / `SlotY` + `Path`, никогда по `Address`, и передавайте в `ReadItemListing`, `ReadItemGrantedSkills` и другие вызовы `ReadItem*` только `Address` из сканирования не старше секунды.
 - **Прямоугольники только на экране.** `Grid.Valid`, а у каждого предмета `ScreenValid` вместе с `ScreenX` / `ScreenY` / `ScreenW` / `ScreenH` выставляются, только пока сетка этой вкладки на экране. Ячейки этой сетки не обязательно квадратные: берите собственный прямоугольник предмета, а не `Grid.CellSize`.
-- Валюта, выставленная в магазине, не учитывается в итогах по валюте в снимке.
 - Это контракт на уровне данных для этих id (ABI не меняется, SDK остаётся v6). Старый хост никогда их не публикует, и его `GetName(10100)` возвращает `"Inventory_10100"`. Хосты, появившиеся до этих id, перечисляли загруженные вкладки в `GetAll()` под отрицательными id: не полагайтесь на них.
 
 ### Чтение выставленного лота (`ReadItemListing`) (desktop 395+)
@@ -995,7 +991,7 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 }
 ```
 
-`FormatStat` использует набор описаний статов `.csd` хоста (загружается при первом обращении), поэтому возвращает пустую строку, пока эти данные не готовы — в таком случае используйте сырые поля `Mod` как запасной вариант. `ReadItemBaseStats` / `ReadItemAggregatedStats` принимают как адреса предметов из инвентаря, так и адреса контейнеров WorldItem.
+`FormatStat` использует набор описаний статов `.csd` хоста (загружается при первом обращении), поэтому возвращает пустую строку, пока эти данные не готовы — в таком случае используйте сырые поля `Mod` как запасной вариант. `ReadItemBaseStats` / `ReadItemAggregatedStats` принимают как адреса предметов из инвентаря, так и адреса контейнеров WorldItem. Передавайте значения так, как они лежат в `Mod`: текст показывает каждое число в той единице, в которой его показывает игра (1746 у `base_life_regeneration_rate_per_minute` — это `29.1 Life Regeneration per second`).
 
 **Локализованный текст предметов (хост 347+).** Названия предметов и модов приходят на языке игрового клиента в UTF-8: `InventoryItem.BaseTypeName` / `UniqueName`, `ReadItemBaseTypeName` / `ReadItemUniqueName`, `Mod.AffixName`, `Base.BaseTypeName`, `Flask.Name` / `Flask.BaseType`, `Charm.Name` / `Charm.BaseType`, `Player.Name` и `MonsterMod.Name`. В корейском клиенте Seal Relic называется `인장 유물`, а не `Seal Relic`. Хосты до 347 превращали каждый не-ASCII символ в `?` (`?? ??`). `Path`, `Mod.Name`, `Mod.StatKey` и `Mod.Id` остаются ASCII-идентификаторами. Неопознанный уникальный предмет получает имя по своему арту, на английском. Сравнивайте эти строки побайтово или без учёта регистра только для ASCII: `std::tolower` на обычном `char` не работает с UTF-8. `Ui.FindPanelByStringId` тоже сравнивает id в UTF-8, в том же виде, в каком его возвращают `Ui.GetText` / `Ui.GetStringId`.
 
@@ -1156,11 +1152,12 @@ if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
 if (!snap.LargeMap.IsVisible) return;
 for (const auto& e : snap.Entities) {
     float sx, sy;
-    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY,
+                                    e.TerrainHeight - snap.Player.TerrainHeight, sx, sy)) {
         ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
     }
 }
-// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, z - snap.Player.TerrainHeight, sx, sy)
 ```
 
 Для пакетной математики (без вызова функции на каждую сущность) возьмите трансформацию один раз и выполняйте проекцию инлайном:
@@ -1170,7 +1167,7 @@ PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
 if (t.IsVisible) {
     // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
     // sx = t.CenterX + (dx - dy) * t.ScaleX;
-    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+    // sy = t.CenterY + ((z - snap.Player.TerrainHeight) * worldToGrid - (dx + dy)) * t.ScaleY;
 }
 // And ctx()->Render.GetMiniMapTransform() for the minimap.
 ```
@@ -1543,7 +1540,7 @@ void OnDisable() override {
 - **Не во время автоматизации хоста.** Пока автоматизация хоста управляет вводом в игре (`ctx()->Game.IsHostAutomationActive()`), `Pulse` отвечает `HostAutomation`, а нажатие, которое ваш плагин ещё удерживает в момент её начала, отпускается.
 - **Потоки.** Любой вызов потокобезопасен. Вызывайте `Pulse` и `Cancel` из собственного рабочего потока, никогда из `DrawUI`.
 - **Режим ввода игры.** `GetState().ControllerUi` равно `1`, пока игра показывает интерфейс для контроллера, `0` — для интерфейса мыши и клавиатуры и `-1` вне игры. В режиме мыши и клавиатуры статус равен `KeyboardMode`, и нажатия отклоняются: тогда отправляйте собственные клавиши и клики.
-- **Значения статуса**: `Idle` (никто не запрашивает вывод), `WaitingForGame`, `NoController` (в игре не выбран контроллер), `KeyboardMode`, `Ready` (нажатие может дойти до игры сейчас), `NotInFront` (фокус у другого окна, в том числе у собственного окна меню POEFixer: нажатия отклоняются), `UnsupportedBuild`, `Busy` (вывод на контроллер игры занят другим POEFixer), `Error` (восстанавливается сам), `UnsupportedController` (выбранный контроллер не поддерживается), `ForeignHook` (ввод контроллера изменяет другая программа), `IncompatibleBridge` (перезапустите игру), `Unsupported` (хост до 366). `GetState().Port` — индекс пользователя XInput, который читает игра, пока статус `Ready` или `NotInFront`, иначе `-1`. `ctx()->Game.IsForeground()` также считает игрой собственные окна POEFixer; для нажатий на контроллере ориентируйтесь на `GetState().Ready()`.
+- **Значения статуса**: `Idle` (никто не запрашивает вывод), `WaitingForGame`, `NoController` (в игре не выбран контроллер), `KeyboardMode`, `Ready` (нажатие может дойти до игры сейчас), `NotInFront` (фокус у другого окна, в том числе у собственного окна меню POEFixer: нажатия отклоняются), `UnsupportedBuild`, `Busy` (вывод на контроллер игры занят другим POEFixer), `Error` (восстанавливается сам), `UnsupportedController` (только хост до 374: выбранный контроллер был не XInput), `ForeignHook` (ввод контроллера изменяет другая программа), `IncompatibleBridge` (перезапустите игру), `Unsupported` (хост до 366). `GetState().Port` — индекс пользователя XInput, который читает игра, пока статус `Ready` или `NotInFront`, иначе `-1`. `ctx()->Game.IsForeground()` также считает игрой собственные окна POEFixer; для нажатий на контроллере ориентируйтесь на `GetState().Ready()`.
 
 У нативного контроллера нет индекса XInput: `GetState().Port` остаётся `-1`, даже когда вывод готов. Проверяйте готовность по `GetState().Ready()` или `Status`, а не по `Port`. Поддержка нативных контроллеров зависит от версии хоста и игры.
 - **Кнопки**: `A`, `B`, `X`, `Y`, `Start`, `Back`, `DPadUp`, `DPadDown`, `DPadLeft`, `DPadRight`, `LB`, `RB`, `LS`, `RS` (нажатия стиков), `LT`, `RT` (триггеры, нажатые до конца). Кнопку Guide отправить нельзя, а стики никогда не двигаются.
@@ -1553,10 +1550,10 @@ void OnDisable() override {
 
 ## 14. Цены — загрузка цен предметов хостом
 
-Хост загружает рыночные цены **один раз за сессию** с [poe2scout](https://poe2scout.com) в фоновом потоке и предоставляет их каждому плагину через `ctx()->Prices`. Плагины **не** запрашивают цены сами — за встроенным радаром, оверлеями хоста и всеми плагинами стоит единая общая база цен, поэтому API дёргается один раз, а не по разу на каждого потребителя.
+Хост загружает рыночные цены в фоновом потоке и предоставляет их каждому плагину через `ctx()->Prices`. Плагины **не** запрашивают цены сами — за встроенным радаром, оверлеями хоста и всеми плагинами стоит единая общая база цен.
 
-- **Лига** цен выбирается пользователем в **Конфигурация → Настройки** (по умолчанию *Runes of Aldur*) и сохраняется на стороне хоста. Плагины всегда читают выбранную пользователем лигу; сами они её не выбирают.
-- Загрузка — **однократная с backoff по категориям** (повтор через 1 → 5 → 10 → 20 → 30 → 60 мин при ошибке, затем отказ до перезапуска приложения). **Периодического обновления нет** — цены стабильны в течение всей сессии.
+- **Источник цен** (по умолчанию poe.ninja, либо poe2scout) и **лигу** выбирает пользователь в **Конфигурация → Настройки → Цены**. Плагины всегда читают этот выбор; сами они ничего не выбирают.
+- Цены **обновляются во время работы программы**: примерно раз в час, после неудачной загрузки и сразу, когда пользователь выбирает другой источник или лигу. Сбрасывайте все сохранённые цены при изменении `ctx()->Prices.GetRevision()`; никогда не храните цены всю сессию.
 - Все цены **выражены в Chaos**. `GetRates()` даёт курс Divine / Exalted, если хотите показывать в этих единицах.
 
 ### Поиск цены
@@ -1565,7 +1562,7 @@ void OnDisable() override {
 PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
 if (p.found) {
     ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
-    // p.category — какая категория poe2scout совпала (currency, fragments, runes,
+    // p.category — какая категория совпала (currency, fragments, runes,
     // …, либо категория уникального предмета). Удобно ветвить currency vs. unique.
 }
 ```
@@ -1578,7 +1575,7 @@ if (p.found) {
 | `chaos`    | `float`       | Цена в Chaos Orb (каноническая единица) |
 | `divine`   | `float`       | Та же цена в Divine Orb |
 | `exalt`    | `float`       | Та же цена в Exalted Orb |
-| `category` | `std::string` | Совпавшая категория poe2scout (currency / fragments / runes / … / категория уника) |
+| `category` | `std::string` | Совпавшая категория (currency / fragments / runes / … / категория уника) |
 
 ### Цена предмета (`LookupPriceByItem`)
 
@@ -1659,7 +1656,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `propagatingCount`   | `int`         | Число пропагируемых рун для этой награды |
 | `propagatingHasRare` | `bool`        | Хотя бы одна пропагируемая руна — rare («фиолетовая»/ценная) |
 
-Цены наград берутся из той же базы `ctx()->Prices`, поэтому награда без цены (`priced == false`) обычно означает, что цены ещё не загрузились или предмета нет на poe2scout.
+Цены наград берутся из той же базы `ctx()->Prices`, поэтому награда без цены (`priced == false`) обычно означает, что цены ещё не загрузились или предмета нет в источнике цен.
 
 **Пропагация рун (0.5.4).** Каждый remnant случайно выбирает один *слот* руны, чья руна **переносится** на следующий remnant (в игре — золотая подсветка с короной в списке Runeshape Combinations). `Runeshape::propagatingSlots` — это сырой список слотов; поскольку это *позиция* слота, переносимая руна различается по рецептам, поэтому `RuneshapeReward::propagatingRunes` вычисляет её на каждую награду. На этом построены жёлтая точка слота и метка на награду в NinjaPricer.
 
@@ -1726,37 +1723,42 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 Для тривиальных настроек подойдёт самописный JSON-писатель — это сохраняет DLL самодостаточным. Рабочий пример смотрите в `Plugins/Radar/src/RadarSettings.h`. Скелет:
 
 ```cpp
+#include "SettingsFile.h"   // copy it from Plugins/Radar/src; it needs POEFixer/core/FileIO.h,
+                            // which the published plugin repositories carry
+
 struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::filesystem::path& dir) const {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        std::error_code ec;
-        std::filesystem::create_directories(p.parent_path(), ec);
-        std::ofstream out(p);
-        if (!out.is_open()) return;
-        out << "{\n";
-        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
-        out << "  \"Opacity\":"     << Opacity << "\n";
-        out << "}\n";
-    }
-
-    void Load(const std::filesystem::path& dir) {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        if (!std::filesystem::exists(p)) return;
-        // ... parse ...
-    }
+    std::string ToText() const;               // the JSON text
+    bool FromText(const std::string& text);   // an absent or malformed key keeps its default;
+                                              // false: the text is damaged
 };
 
+// SettingsFile writes only a text that changed, atomically, and never replaces a file it could
+// not read (damaged, or held by another program) with the defaults.
+MySettings   m_settings;
+SettingsFile m_file;
+
 // В вашем плагине — передавайте DirectoryPath() (UTF-8-safe fs::path), НЕ Directory():
-void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
-void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
+void LoadSettings() {
+    m_file.Load(DirectoryPath() / "config" / "settings.json",
+                [this](const std::string& text) { return m_settings.FromText(text); },
+                [this] { return m_settings.ToText(); });
+    if (const std::string problem = m_file.TakeProblem(); !problem.empty())
+        ctx()->Log.Warn(("[MyPlugin] " + problem).c_str());
+}
+void OnEnable(bool) override { LoadSettings(); }
+void SaveSettings() override {
+    const std::string text = m_settings.ToText();
+    if (m_file.ShouldReadAgain(text)) LoadSettings();   // another program held the file before
+    else m_file.Save(text);
+}
 ```
 
 Для структурированных данных (вложенные объекты, массивы) подключите к папке плагина настоящую JSON-библиотеку. Хост не навязывает выбор.
 
-`SaveSettings` вызывается периодически (~5 с) и при выключении; вызывать его самостоятельно не нужно.
+`SaveSettings` вызывается периодически (~60 с) и при выключении; вызывать его самостоятельно не нужно.
 
 ---
 
@@ -2100,7 +2102,7 @@ void OnEnable(bool) override {
 
 - **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — трекер фарма. Забеги по картам, стоимость добычи через `ctx()->Prices`, модификаторы зоны через `ctx()->Game.GetAreaMods`, снимки инвентаря, встроенная история на SQLite и оверлей. Показывает, как уместить персистентность и оверлей в одном DLL.
 
-- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — оверлей цен poe2scout. Расценивает предметы в инвентаре и на земле через общий сервис цен хоста (`ctx()->Prices`, §14) — без собственного сетевого кода — плюс окно наград по каждому Runeshape (`ctx()->Runeshape`, §15). Показывает итерацию по инвентарю и расценку в реальном процессе на основе сервисов данных хоста.
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — оверлей цен предметов. Расценивает предметы в инвентаре и на земле через общий сервис цен хоста (`ctx()->Prices`, §14) — без собственного сетевого кода — плюс окно наград по каждому Runeshape (`ctx()->Runeshape`, §15). Показывает итерацию по инвентарю и расценку в реальном процессе на основе сервисов данных хоста.
 
 Каждый официальный плагин — публичный репозиторий на [github.com/POEFixer](https://github.com/POEFixer); актуальный список — в каталоге плагинов ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)).
 
@@ -2177,7 +2179,7 @@ POEFIXER_PLUGIN_INFO(
 | `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | Кнопка назначения клавиши: нажмите её, затем клавишу или кнопку мыши (правую, среднюю, 4, 5); Esc отменяет, **Clear** снимает назначение. Хранит виртуальный код клавиши Windows |
 | `Disclosure(label, id, open)` | Неброская раскрывающаяся строка внутри карточки (без `TreePop`) |
 | `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | Раздел диагностики плагина: отдельная карточка, единственная строка которой (значок жука, **Diagnostics**) раскрывает его. Рисуйте содержимое и вызывайте `EndDiagnostics()` только если функция вернула `true`; при `false` карточка уже закрыта |
-| `IsCapturingHotkey()` | Истина, пока назначается клавиша: на это время приостановите свои горячие клавиши |
+| `IsCapturingHotkey()`, `IsWaitingForKey()` | `IsCapturingHotkey()` — истина, пока назначается клавиша и пока назначенная клавиша не отпущена: на это время приостановите свои горячие клавиши. `IsWaitingForKey()` — истина, только пока кнопка ждёт нажатия |
 | `WideEnoughForTwoColumns()` | Помещаются ли ещё две колонки |
 | `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | Рисование оверлея в игре: текст с тёмной обводкой, выровненный по пикселям, и стандартная полупрозрачная панель |
 

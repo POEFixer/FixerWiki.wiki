@@ -162,7 +162,7 @@ struct Context {
     EventsService     Events;      // Subscribe / Unsubscribe / On<X>
     OverlayService    Overlay;     // SetIncludeSleepingEntities / SetWantsOverlayInput / info windows
     FlasksService     Flasks;       // life/mana flasks + charms: charges, usable, active
-    PricesService     Prices;       // poe2scout item prices (host-loaded once, shared)
+    PricesService     Prices;       // item prices from the host (one database, shared)
     RuneshapeService  Runeshape;    // Expedition2Encounter devices + per-device rewards
     AtlasService      Atlas;        // endgame-atlas nodes / adjacency / Rite selection / weights
     SekhemaService    Sekhema;      // Trial-of-the-Sekhemas floor graph / choices / content FKs
@@ -189,7 +189,7 @@ struct Context {
 | `EventsService`     | `Subscribe` / `Unsubscribe` / `On{Area,Frame,Attach,Detach}` |
 | `OverlayService`    | `SetIncludeSleepingEntities` / `SetWantsOverlayInput` — マップピッカー対応 |
 | `FlasksService`     | ライフ/マナフラスコ + チャーム — チャージ数、`Usable`、`Active`、使用あたり、Mod数 |
-| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ホストが読み込むpoe2scoutの価格、全プラグイン共有 |
+| `PricesService`     | `LookupPrice` / `GetRates` / `GetStatus` — ホストが読み込むアイテム価格、全プラグイン共有 |
 | `RuneshapeService`  | `Runeshapes` / `Rewards` — 解決済みのExpedition2Encounterデバイス + デバイスごとの報酬 |
 | `AtlasService`      | `GetPanel` / `Nodes` / `Connections` / `Selection` / `GetLineSeed` / `Weights` — エンドゲームアトラスパネルのライブデータ |
 | `SekhemaService`    | `GetPanel` / `GetFloor` / `Rooms` / `Content` / 部屋フラグの読み取り — Trial of the Sekhemasのフロアマップデータ |
@@ -708,7 +708,6 @@ for (const auto& inv : ctx()->Inventory.GetAll()) {
 
 - **1つのIDでギルドスタッシュ全体をカバーします。** ゲームが実体化するのは*選択中の*ギルドタブだけなので、タブを切り替えるとID `10002`が新しいタブのグリッドとアイテムで再公開され、パネルを閉じると`GetAll()` / `Get()`から完全に削除されます。
 - グリッドの形状、アイテムごとの画面上の矩形 (Currency / Waystoneなどのギルド特殊タブを含む)、およびアイテムごとのすべてのヘルパーは、個人のタブとまったく同じように動作します。
-- ギルドの通貨は、プレイヤーのものではないため、スナップショットの通貨合計から意図的に**除外**されます。
 - これはデータレベルの契約です (ABIの変更なし、SDKはv6のまま): ギルドのパブリッシャーを持たない旧ホストでは、このIDは単に現れません。数値をハードコードするのではなく、`PluginSDK::IsGuildStashInventoryId(id)` / `"GuildStash"`という名前のプレフィックスを使ってください。
 
 ### NPCショップ — 予約ID `10003` (desktop 392+)
@@ -718,8 +717,8 @@ NPCショップ、つまりゲームの **"Buy or Sell"** ウィンドウ (町�
 ```cpp
 constexpr int kNpcShopInventoryId = PSDK_INVENTORY_ID_NPC_SHOP;   // 10003
 
-// ショップが必要な間は、毎フレームではなく数百msごとにリクエストし直す: 1回のリクエストが
-// 他のプラグインの保留中の単一インベントリのスキャンを置き換える。
+// ショップが必要な間は、毎フレームではなく数百msごとにリクエストし直す: スキャンのたびに
+// ゲームのUIをたどり、desktop 426より前のホストではリクエストが他のプラグインの保留中のリクエストを置き換える。
 if (now - lastShopScan >= std::chrono::milliseconds(250)) {
     ctx()->Inventory.Scan(kNpcShopInventoryId);   // 非同期: 読み取り結果は1〜2フレーム後に届く
     lastShopScan = now;
@@ -742,7 +741,6 @@ if (shop.Ready && shop.Value.Grid.Valid) {
 - **ウィンドウを閉じたとき。** 読み取り結果を変えるのはスキャンだけです。ウィンドウを閉じた後は、`Scan(10003)`または全体の`Scan(-1)`が`10003`を削除します。他のインベントリのスキャンでは、最後の読み取り結果が`Get` / `GetItems`向けに`Grid.Valid == false`、すべての`ScreenValid == false`、インベントリ自体の`Address`が0の状態で残り、このとき`ReadSnapshot(10003)`は`Ready`になりません。何らかのスキャンが実行されるまでは、最後の読み取り結果はまったくそのまま、`Grid.Valid`のまま残ります: 描画している間スキャンを続けるのはそのためです。ウィンドウが開いていてもタブのグリッドが表示されていない間 (取引が画面に表示されている、タブ切り替えの途中を捉えた) も、最後の読み取り結果は同じように画面外の状態で保持されます。
 - **すべてのアイテムが矩形を持ちます。** ショップのグリッドは均一で、グリッドの計算はホストが代わりに行います: `Grid.Valid`が`true`である読み取り結果では、すべてのアイテムで`ScreenValid`が`true`になります (他の均一なグリッドでは`false`のままなので、上記の`Grid`を使います)。
 - **Mod。** `item.Address`は、すべての`ReadItem*`呼び出しと`ReadItemMods`で使えます。商人の通常の商品はModを持っていますが、ギャンブラーの商品は持っていません (ゲームは購入前にそれを知りません)。そのため、そこでは`ReadItemMods`は空のリストを返します。アイテムのModは毎フレーム読むのではなく一度だけ読み、`item.Address`に`item.Path`、`SlotX`、`SlotY`を合わせたものをキーに保持してください。`10003`が消えたとき、またはエリアが変わったときは破棄してください。ゲームは商品の入れ替え後にアイテムのアドレスを再利用するためです。
-- ショップの通貨は、プレイヤーのものではないため、スナップショットの通貨合計には含まれません。
 - これはデータレベルの契約です (ABIの変更なし、SDKはv6のまま)。旧ホストはこのIDを公開せず、その`GetName(10003)`は`"Inventory_10003"`を返すため、プラグインは自分がどのホストで動作しているかを判別できます。
 
 ### アイテムコンテナ — 予約ID `10004` (desktop 415+)
@@ -772,7 +770,6 @@ if (chest.Ready && chest.Value.Grid.Valid) {
 - **ウィンドウを閉じたとき。** 読み取り結果を変えるのはスキャンだけです。ウィンドウを閉じた後は、`Scan(10004)`または全体の`Scan(-1)`が`10004`を削除します。他のインベントリのスキャンでは、最後の読み取り結果が`Get` / `GetItems`向けに`Grid.Valid == false`、すべての`ScreenValid == false`、インベントリ自体の`Address`が0の状態で残り、このとき`ReadSnapshot(10004)`は`Ready`になりません。何らかのスキャンが実行されるまでは、最後の読み取り結果はまったくそのまま、`Grid.Valid`のまま残ります。
 - **すべてのアイテムが矩形を持ちます。** 宝箱のグリッドは均一 (War Spoilsでは12x12) なので、`Grid.Valid`が`true`である読み取り結果では、すべてのアイテムで`ScreenValid`が`true`になります。
 - **Mod。** `item.Address`は、すべての`ReadItem*`呼び出しと`ReadItemMods`で使えます。`10004`が消えたとき、またはエリアが変わったときは、`item.Address`をキーに保持しているものを破棄してください。ゲームはアイテムのアドレスを再利用するためです。
-- 宝箱の通貨は、プレイヤーのものではないため、スナップショットの通貨合計には含まれません。
 - これはデータレベルの契約です (ABIの変更なし、SDKはv6のまま)。旧ホストはこのIDを公開せず、その`GetName(10004)`は`"Inventory_10004"`を返すため、プラグインは自分がどのホストで動作しているかを判別できます。
 
 ### マーチャントタブ — 予約ID `10100+` (desktop 395+)
@@ -807,10 +804,9 @@ for (int k = 0; k < PSDK_INVENTORY_ID_MERCHANT_TAB_COUNT; ++k) {
 - **自分の隠れ家でのみ、プレイヤーが表示したタブのみ。** ゲームは、隠れ家に入った後にプレイヤーがManage Shopウィンドウでそのタブを初めて表示したときに、タブのアイテムを読み込みます。それまでタブは存在せず、空なのではありません。プレイヤーにManage Shopを開いて各タブを一度ずつクリックしてもらってください。隠れ家を出るとすべてのタブが消え、戻った後は各タブを再び表示する必要があります。読み込まれたタブは、ウィンドウを閉じた状態でも読み取れます。
 - **数値kは画面上のタブ番号ではなく**、IDは画面上のタブの順序について何も示しません。上の例のように範囲全体を調べてください。
 - **リクエストを続けてください。** タブが公開されるのは、直近5秒以内にいずれかのプラグインがマーチャントタブをリクエストしている間だけで、公開のたびにタブは読み直されます: ゲームはウィンドウが閉じている間も出品中のアイテムのエンティティを置き換えることがあるためです。5秒より古い読み取り結果は、スキャンがもう実行されていなくても、`Get`、`GetItems`、`ReadSnapshot`からは存在しないものとして扱われます。そのため、表示している間は250〜1000 msごとにリクエストを続けてください。
-- **複数のタブ: `ScanMerchantTabs()`。** 複数のタブを公開された状態に保つ方法は`ScanMerchantTabs()`だけです: これは最初のIDをリクエストして、プラグインがマーチャントタブを必要としていることをホストに伝え、続いて全体スキャンをリクエストし、それが読み込まれた各タブを読み取ります。1つのマーチャントIDに対する`Scan(id)`はそのタブだけを読み取り、ほかのタブは5秒以内に消えます。これは、すでに`Ready`になったことを確認した1つのタブだけを表示するプラグインでのみ使ってください。同じフレーム内の2つの`Scan(id)`リクエストは互いを置き換えます (ホストは保留中のリクエストを1つしか保持しません)。そのため`Scan(10100); Scan(10101);`は`10101`だけを読み取ります。読み込まれたタブを探すために、64個のIDを`Scan(id)`で1フレームに1つずつ調べないでください: リクエストはホストが処理する前に互いを置き換え、しかもスキャンのたびにゲームのUIツリー全体をたどります。
+- **複数のタブ: `ScanMerchantTabs()`。** 複数のタブを公開された状態に保つ方法は`ScanMerchantTabs()`だけです: これは最初のIDをリクエストして、プラグインがマーチャントタブを必要としていることをホストに伝え、続いて全体スキャンをリクエストし、それが読み込まれた各タブを読み取ります。1つのマーチャントIDに対する`Scan(id)`はそのタブだけを読み取り、ほかのタブは5秒以内に消えます。これは、すでに`Ready`になったことを確認した1つのタブだけを表示するプラグインでのみ使ってください。同じフレーム内の2つの`Scan(id)`リクエストは互いを置き換えます (desktop 426より前のホストは保留中のリクエストを1つしか保持しません)。そのため`Scan(10100); Scan(10101);`は`10101`だけを読み取ります。読み込まれたタブを探すために、64個のIDを`Scan(id)`で1フレームに1つずつ調べないでください: スキャンのたびにゲームのUIツリー全体をたどります。
 - **アイテムのアドレスは変わります。** ゲームは出品を更新するたびに (アイテムが出品されたとき、短い編集猶予が終わったとき、ロックが終わったとき) 出品中のアイテムのエンティティを置き換えます。保持するものはタブID + `SlotX` / `SlotY` + `Path`をキーにし、決して`Address`をキーにしないでください。また、`ReadItemListing`、`ReadItemGrantedSkills`、その他の`ReadItem*`呼び出しには、直近1秒以内のスキャンで得た`Address`だけを渡してください。
 - **矩形は画面上にあるときだけ。** `Grid.Valid`、そして各アイテムの`ScreenValid`と`ScreenX` / `ScreenY` / `ScreenW` / `ScreenH`は、そのタブのグリッドが画面に表示されている間だけ設定されます。このグリッドのセルは正方形とは限りません: `Grid.CellSize`ではなく、アイテム自身の矩形を使ってください。
-- ショップに出品された通貨は、スナップショットの通貨合計には含まれません。
 - これはIDについてのデータレベルの契約です (ABIの変更なし、SDKはv6のまま)。旧ホストはこれらのIDを公開せず、その`GetName(10100)`は`"Inventory_10100"`を返します。これらのIDより前のホストは、読み込まれたタブを負のIDで`GetAll()`に列挙していました: それには頼らないでください。
 
 ### 出品の読み取り (`ReadItemListing`) (desktop 395+)
@@ -995,7 +991,7 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 }
 ```
 
-`FormatStat`はホストの`.csd` stat-descriptionセット (初回使用時にダウンロード) を使うため、そのデータが準備できるまでは空文字列を返します — 生の`Mod`フィールドにフォールバックしてください。`ReadItemBaseStats` / `ReadItemAggregatedStats`はどちらもインベントリアイテムのアドレスとWorldItemコンテナのアドレスの両方を受け付けます。
+`FormatStat`はホストの`.csd` stat-descriptionセット (初回使用時にダウンロード) を使うため、そのデータが準備できるまでは空文字列を返します — 生の`Mod`フィールドにフォールバックしてください。`ReadItemBaseStats` / `ReadItemAggregatedStats`はどちらもインベントリアイテムのアドレスとWorldItemコンテナのアドレスの両方を受け付けます。 値は `Mod` にあるまま渡してください。テキストの数値はゲームが表示する単位になります（`base_life_regeneration_rate_per_minute` の 1746 は `29.1 Life Regeneration per second`）。
 
 **ローカライズされたアイテムテキスト (ホスト 347+)。** アイテム名とMod名は、ゲームクライアントの言語のUTF-8で返されます: `InventoryItem.BaseTypeName` / `UniqueName`、`ReadItemBaseTypeName` / `ReadItemUniqueName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.Name` / `Flask.BaseType`、`Charm.Name` / `Charm.BaseType`、`Player.Name`、`MonsterMod.Name`。韓国語クライアントでは、Seal Relicは`Seal Relic`ではなく`인장 유물`になります。347より前のホストは、非ASCII文字をすべて`?`に変換していました (`?? ??`)。`Path`、`Mod.Name`、`Mod.StatKey`、`Mod.Id`はASCII識別子のままです。未鑑定のユニークは、アートから英語で名前が付けられます。これらの文字列はバイト単位で比較するか、ASCII文字だけ大文字小文字を無視して比較してください: 素の`char`に対する`std::tolower`はUTF-8を扱えません。`Ui.FindPanelByStringId`もUTF-8のIDで比較します。これは`Ui.GetText` / `Ui.GetStringId`が返すのと同じ形式です。
 
@@ -1156,11 +1152,12 @@ if (ctx()->Render.WorldToScreen(e.WorldX, e.WorldY, e.WorldZ, sx, sy)) {
 if (!snap.LargeMap.IsVisible) return;
 for (const auto& e : snap.Entities) {
     float sx, sy;
-    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY, e.TerrainHeight, sx, sy)) {
+    if (ctx()->Render.GridToLargeMap(e.GridPositionX, e.GridPositionY,
+                                    e.TerrainHeight - snap.Player.TerrainHeight, sx, sy)) {
         ImGui::GetBackgroundDrawList()->AddCircleFilled({sx, sy}, 4.f, color);
     }
 }
-// Mirror: ctx()->Render.GridToMiniMap(gx, gy, worldZ, sx, sy)
+// Mirror: ctx()->Render.GridToMiniMap(gx, gy, z - snap.Player.TerrainHeight, sx, sy)
 ```
 
 バッチ処理 (エンティティごとの関数呼び出しをスキップ) には、変換を一度取得してインライン投影します。
@@ -1170,7 +1167,7 @@ PluginSDK::MapTransform t = ctx()->Render.GetLargeMapTransform();
 if (t.IsVisible) {
     // dx = gx - t.PlayerGridX; dy = gy - t.PlayerGridY;
     // sx = t.CenterX + (dx - dy) * t.ScaleX;
-    // sy = t.CenterY + (worldZ * worldToGrid - (dx + dy)) * t.ScaleY;
+    // sy = t.CenterY + ((z - snap.Player.TerrainHeight) * worldToGrid - (dx + dy)) * t.ScaleY;
 }
 // And ctx()->Render.GetMiniMapTransform() for the minimap.
 ```
@@ -1542,7 +1539,7 @@ void OnDisable() override {
 - **ホストの自動化中は押せません。** ホストの自動化がゲームの入力を操作している間 (`ctx()->Game.IsHostAutomationActive()`)、`Pulse` は `HostAutomation` を返し、自動化が始まった時点でこのプラグインがまだ押している押下は離されます。
 - **スレッド。** すべての呼び出しはスレッドセーフです。`Pulse` と `Cancel` は自分のワーカースレッドから呼び、`DrawUI` からは決して呼ばないでください。
 - **ゲームの入力モード。** `GetState().ControllerUi` は、ゲームがコントローラーUIを表示している間は `1`、マウスとキーボードのUIでは `0`、ゲーム外では `-1` です。マウスとキーボードのモードではステータスが `KeyboardMode` になり、押下は拒否されます: その場合は独自のキーとクリックを送ってください。
-- **ステータス値**: `Idle` (出力を要求しているものがない)、`WaitingForGame`、`NoController` (ゲームがコントローラーを選択していない)、`KeyboardMode`、`Ready` (今、押下がゲームに届く)、`NotInFront` (別のウィンドウにフォーカスがある。POEFixer自身のメニューウィンドウも含む: 押下は拒否されます)、`UnsupportedBuild`、`Busy` (別のPOEFixerがゲームのコントローラー出力を所有している)、`Error` (自動的に回復します)、`UnsupportedController` (選択されたコントローラーには対応していない)、`ForeignHook` (別のツールがコントローラー入力を変更している)、`IncompatibleBridge` (ゲームを再起動してください)、`Unsupported` (366より古いホスト)。`GetState().Port` は、`Ready` または `NotInFront` の間はゲームが読み取るXInputのユーザーインデックスで、それ以外は `-1` です。`ctx()->Game.IsForeground()` はPOEFixer自身のウィンドウもゲームとして数えます。コントローラーの押下については `GetState().Ready()` に従ってください。
+- **ステータス値**: `Idle` (出力を要求しているものがない)、`WaitingForGame`、`NoController` (ゲームがコントローラーを選択していない)、`KeyboardMode`、`Ready` (今、押下がゲームに届く)、`NotInFront` (別のウィンドウにフォーカスがある。POEFixer自身のメニューウィンドウも含む: 押下は拒否されます)、`UnsupportedBuild`、`Busy` (別のPOEFixerがゲームのコントローラー出力を所有している)、`Error` (自動的に回復します)、`UnsupportedController` (374より古いホストのみ: 選択されたコントローラーがXInputではなかった)、`ForeignHook` (別のツールがコントローラー入力を変更している)、`IncompatibleBridge` (ゲームを再起動してください)、`Unsupported` (366より古いホスト)。`GetState().Port` は、`Ready` または `NotInFront` の間はゲームが読み取るXInputのユーザーインデックスで、それ以外は `-1` です。`ctx()->Game.IsForeground()` はPOEFixer自身のウィンドウもゲームとして数えます。コントローラーの押下については `GetState().Ready()` に従ってください。
 
 ネイティブコントローラーにはXInputインデックスがないため、出力が利用可能でも `GetState().Port` は `-1` のままです。利用可能かどうかは `Port` ではなく `GetState().Ready()` または `Status` で確認してください。ネイティブ対応はホストとゲームのバージョンによって異なります。
 - **ボタン**: `A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS` (スティックの押し込み)、`LT`、`RT` (トリガー、完全に押し込み)。Guideボタンは送信できず、スティックが動かされることはありません。
@@ -1552,10 +1549,10 @@ void OnDisable() override {
 
 ## 14. Prices — ホストがロードするアイテム価格
 
-ホストはバックグラウンドスレッドで [poe2scout](https://poe2scout.com) から**セッションごとに一度**マーケット価格をロードし、`ctx()->Prices` 経由ですべてのプラグインに公開します。プラグイン自身は価格を取得**しません** — ビルトインレーダー、ホストオーバーレイ、すべてのプラグインの背後には単一の共有価格データベースがあるため、APIはコンシューマーごとではなく一度だけ叩かれます。
+ホストはバックグラウンドスレッドでマーケット価格をロードし、`ctx()->Prices` 経由ですべてのプラグインに公開します。プラグイン自身は価格を取得**しません** — ビルトインレーダー、ホストオーバーレイ、すべてのプラグインの背後には単一の共有価格データベースがあります。
 
-- 価格の**リーグ**はユーザーが **Configuration → Settings** で選択し (デフォルト *Runes of Aldur*)、ホスト側で永続化されます。プラグインは常にユーザーが選択したリーグを読み取り、自分では選択しません。
-- ロードは**カテゴリーごとのバックオフ付きの一度きり**です (失敗後は1 → 5 → 10 → 20 → 30 → 60分後にリトライし、その後はアプリが再起動するまで諦めます)。**定期リフレッシュはありません** — 価格はセッション全体を通じて安定しています。
+- **価格ソース** (デフォルトは poe.ninja、または poe2scout) と**リーグ**は、ユーザーが **Configuration → Settings → 価格** で選択します。プラグインは常にその選択を読み取り、自分では選択しません。
+- 価格は**プログラムの実行中に更新されます**: 約1時間ごと、ロードに失敗した後、そしてユーザーが別のソースやリーグを選択した直後です。`ctx()->Prices.GetRevision()` が変わったら、保持している価格をすべて破棄してください。セッション全体を通じて価格を保持してはいけません。
 - すべての価格は**Chaos建て**です。それらの単位で表示したい場合は `GetRates()` でDivine/Exaltedの換算レートを取得できます。
 
 ### 価格の検索
@@ -1564,7 +1561,7 @@ void OnDisable() override {
 PluginSDK::PriceResult p = ctx()->Prices.LookupPrice("Divine Orb");
 if (p.found) {
     ctx()->Log.Info(("Divine Orb = " + std::to_string(p.chaos) + "c").c_str());
-    // p.category — どの poe2scout バケットがマッチしたか (currency, fragments, runes,
+    // p.category — どのカテゴリーがマッチしたか (currency, fragments, runes,
     // …, またはユニークアイテムカテゴリー)。通貨かユニークかで分岐するのに便利。
 }
 ```
@@ -1577,7 +1574,7 @@ if (p.found) {
 | `chaos`    | `float`       | Chaos Orb建ての価格 (基本単位) |
 | `divine`   | `float`       | Divine Orb建ての同価格 |
 | `exalt`    | `float`       | Exalted Orb建ての同価格 |
-| `category` | `std::string` | マッチした poe2scout カテゴリー (currency / fragments / runes / … / ユニークカテゴリー) |
+| `category` | `std::string` | マッチしたカテゴリー (currency / fragments / runes / … / ユニークカテゴリー) |
 
 ### アイテムの検索 (`LookupPriceByItem`)
 
@@ -1658,7 +1655,7 @@ for (const PluginSDK::Runeshape& rs : ctx()->Runeshape.Runeshapes()) {
 | `propagatingCount`   | `int`         | このリワードの伝播ルーン数 |
 | `propagatingHasRare` | `bool`        | 伝播ルーンのいずれかがレア ("紫"/高価値) |
 
-リワード価格は同じ `ctx()->Prices` データベースから取得されるため、未定価のリワード (`priced == false`) は通常、価格がまだロードされていないか、アイテムが poe2scout に掲載されていないことを意味します。
+リワード価格は同じ `ctx()->Prices` データベースから取得されるため、未定価のリワード (`priced == false`) は通常、価格がまだロードされていないか、価格ソースにそのアイテムが掲載されていないことを意味します。
 
 **ルーン伝播 (0.5.4)。** 各残骸は、ルーンが次の残骸に**引き継がれる**ルーン*スロット*をランダムに選択します (ゲーム内: Runeshape Recipesリストの金色の王冠ハイライト)。`Runeshape::propagatingSlots` は生のスロットリストです。スロットの*位置*であるため、伝播するルーンはレシピごとに異なり、`RuneshapeReward::propagatingRunes` がリワードごとに解決します。これは NinjaPricer の黄色スロットドットとリワードごとのマーカーを動かしているものです。
 
@@ -1725,37 +1722,42 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 簡単な設定なら手書きのJSONライターで十分で、DLLを自己完結に保てます。動く例は`Plugins/Radar/src/RadarSettings.h`を参照してください。スケルトン:
 
 ```cpp
+#include "SettingsFile.h"   // copy it from Plugins/Radar/src; it needs POEFixer/core/FileIO.h,
+                            // which the published plugin repositories carry
+
 struct MySettings {
     bool  DrawEnabled = true;
     float Opacity     = 0.9f;
 
-    void Save(const std::filesystem::path& dir) const {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        std::error_code ec;
-        std::filesystem::create_directories(p.parent_path(), ec);
-        std::ofstream out(p);
-        if (!out.is_open()) return;
-        out << "{\n";
-        out << "  \"DrawEnabled\":" << (DrawEnabled ? "true" : "false") << ",\n";
-        out << "  \"Opacity\":"     << Opacity << "\n";
-        out << "}\n";
-    }
-
-    void Load(const std::filesystem::path& dir) {
-        std::filesystem::path p = dir / "config" / "settings.json";
-        if (!std::filesystem::exists(p)) return;
-        // ... parse ...
-    }
+    std::string ToText() const;               // the JSON text
+    bool FromText(const std::string& text);   // an absent or malformed key keeps its default;
+                                              // false: the text is damaged
 };
 
+// SettingsFile writes only a text that changed, atomically, and never replaces a file it could
+// not read (damaged, or held by another program) with the defaults.
+MySettings   m_settings;
+SettingsFile m_file;
+
 // プラグイン側 — Directory() ではなく DirectoryPath() (UTF-8安全なfs::path) を渡す:
-void OnEnable(bool) override   { m_settings.Load(DirectoryPath()); }
-void SaveSettings() override   { m_settings.Save(DirectoryPath()); }
+void LoadSettings() {
+    m_file.Load(DirectoryPath() / "config" / "settings.json",
+                [this](const std::string& text) { return m_settings.FromText(text); },
+                [this] { return m_settings.ToText(); });
+    if (const std::string problem = m_file.TakeProblem(); !problem.empty())
+        ctx()->Log.Warn(("[MyPlugin] " + problem).c_str());
+}
+void OnEnable(bool) override { LoadSettings(); }
+void SaveSettings() override {
+    const std::string text = m_settings.ToText();
+    if (m_file.ShouldReadAgain(text)) LoadSettings();   // another program held the file before
+    else m_file.Save(text);
+}
 ```
 
 構造化データ (ネストされたオブジェクト、配列) には、プラグインフォルダ内に実際のJSONライブラリをベンダー化してください。ホストは選択を強制しません。
 
-`SaveSettings`は定期的 (~5秒) および無効化時に呼び出されるので、自分で呼ぶ必要はありません。
+`SaveSettings`は定期的 (~60秒) および無効化時に呼び出されるので、自分で呼ぶ必要はありません。
 
 ---
 
@@ -2098,7 +2100,7 @@ void OnEnable(bool) override {
 
 - **[`Plugins/FarmCounter/`](https://github.com/POEFixer/FarmCounter)** — 周回トラッカー。マップ周回、`ctx()->Prices`による戦利品の価値、`ctx()->Game.GetAreaMods`によるエリアモディファイア、インベントリのスナップショット、同梱のSQLite履歴、オーバーレイ。永続化とオーバーレイを1つのDLLで提供する方法を示します。
 
-- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — poe.ninja価格オーバーレイ。HTTP fetch (Exchange API) + インベントリスキャン + アイテムごとの価格設定。実際のワークフローでのネットワークコード、サードパーティのデータ取り込み、インベントリ反復を示します。
+- **[`Plugins/NinjaPricer/`](https://github.com/POEFixer/NinjaPricer)** — アイテム価格オーバーレイ。ホストの共有価格サービス (`ctx()->Prices`、§14) を使ってインベントリと地面のアイテムに価格を付けます。独自のネットワークコードはありません。さらに Runeshape ごとのリワードウィンドウ (`ctx()->Runeshape`、§15) があります。ホストのデータサービス上に構築した、実際のインベントリ反復と価格設定を示します。
 
 公式プラグインはすべて [github.com/POEFixer](https://github.com/POEFixer) の公開リポジトリです。最新の一覧はプラグインカタログ ([`POEFixer/PluginCatalog`](https://github.com/POEFixer/PluginCatalog)) にあります。
 
@@ -2175,7 +2177,7 @@ POEFIXER_PLUGIN_INFO(
 | `HotkeyCapture(id, &vk, tip)`, `KeyName(vk)` | キー割り当てボタン: クリックしてからキーかマウスボタン (右、中、4、5) を押します。Escで取り消し、**Clear**で割り当て解除。Windowsの仮想キーコードを保存します |
 | `Disclosure(label, id, open)` | カード内に収まる控えめな折りたたみ行（`TreePop` 不要） |
 | `BeginDiagnostics(tip, id)` / `EndDiagnostics()` | プラグインの診断セクション: 専用のカードで、唯一の行 (虫のアイコンと**Diagnostics**) を押すと開きます。中身を描画し、`EndDiagnostics()`は`true`が返ったときだけ呼びます。`false`の場合、カードはすでに閉じています |
-| `IsCapturingHotkey()` | キー割り当て中は true：その間は自前のホットキーを止めてください |
+| `IsCapturingHotkey()`、`IsWaitingForKey()` | `IsCapturingHotkey()` はキー割り当て中、および割り当てたキーが離されるまで true：その間は自前のホットキーを止めてください。`IsWaitingForKey()` はボタンがキー入力を待っている間だけ true |
 | `WideEnoughForTwoColumns()` | 2列がまだ収まるかどうか |
 | `TextOutlined`, `Panel`, `PanelPadding`, `SnapPx` | ゲーム内オーバーレイの描画: 暗い縁取り付きでピクセルに揃えたテキスト、標準の半透明パネル |
 

@@ -704,10 +704,10 @@ Le personnage doit se trouver dans un repaire qui a un PNJ avec le marché d'éc
 1. Ouvrez le compte dans **Currency Exchange** et appuyez sur **Add rule**.
 2. Choisissez le genre : **Sell** (vendre), **Buy** (acheter) ou **Flip** (acheter, puis revendre plus cher ce qui est arrivé).
 3. Choisissez l'objet et ce avec quoi il est payé (**Paid in**).
-4. Réglez **Amount per order** et, si vous voulez, **Limit per day**. 0 signifie aucune limite.
+4. Réglez **Amount per order** et, si vous voulez, **Limit per day**. 0 signifie aucune limite. La limite compte ce qui a été échangé, et le dernier ordre du jour ne prend que ce qui reste.
 5. Fixez le prix : **Market percent** ou **Exact price**. Avec un pourcentage, vous pouvez aussi définir **Lowest price** et **Highest price**.
-6. Pour un Flip, réglez **Spread, %**. Il doit être supérieur à 0.
-7. Facultatif : **Add a time window** pour ne faire tourner la règle qu'à certaines heures, jusqu'à 4 plages.
+6. Pour un Flip, réglez **Spread, %**. Il doit être supérieur à 0. C'est le minimum que la vente demande : si le marché a monté, elle demande plus.
+7. Facultatif : **Add a time window** pour ne faire tourner la règle qu'à certaines heures, jusqu'à 4 plages. Une règle qui ferme son ordre à la fin d'une plage ne place plus rien pendant ses 15 dernières minutes (moins si la plage dure moins d'une heure).
 8. Lisez la phrase sous le formulaire : elle dit ce qui sera placé. Appuyez sur **Done**.
 9. Vérifiez dans **Options** que **The rules run on this account** est coché. Il l'est au départ.
 
@@ -730,12 +730,12 @@ Pour faire tourner le marché sans acheter d'objets, appuyez sur **Start exchang
 | **Price guard, %** | Un ordre à ce point moins bon que le marché n'est pas placé. 10 au départ. |
 | **Relist an order when the market moves** | Désactivé au départ. Ferme un ordre et le replace. Fermer un ordre fait perdre ses frais en or. |
 | **Also sell currency kept in protected cells** | Permet de vendre la monnaie que vous gardez pour les achats. |
-| **Collect filled orders by itself** | Activé au départ. Désactivé : appuyez vous-même sur **Collect**. |
+| **Collect filled orders by itself** | Activé au départ. Désactivé : appuyez vous-même sur **Collect**. Un Flip ne vend que ce qui a été récupéré. |
 | **Also collect orders placed by hand** | Activé au départ. Inclut les ordres que vous avez placés dans le jeu. |
 | **Deposit right after collecting** | Désactivé au départ : les objets attendent le prochain passage au coffre. |
 | **Stash tabs, one per line, in order** | Où vont les résultats. Ensuite les onglets du rangement automatique, puis n'importe quel onglet. |
 
-Sous **Orders**, **Collect** prend ce qui est rempli et **Close** met fin à un ordre. Les frais en or d'un ordre fermé ne sont pas rendus.
+Sous **Orders**, **Collect** prend ce qui est rempli et **Close** met fin à un ordre. Les frais en or d'un ordre fermé ne sont pas rendus. La règle d'un ordre que vous fermez, ici ou dans le jeu, attend que vous la modifiiez ou que vous la désactiviez puis réactiviez, pour ne pas payer les frais en or deux fois.
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -750,7 +750,7 @@ La ligne sur la carte et le mot sur chaque règle disent pourquoi.
 | Run together with trade is off | Cochez **Run together with trade**, ou appuyez sur **Start exchange only**. |
 | Waiting for the session | Démarrez le compte et attendez **Online**. |
 | Waiting: not in a hideout | Le personnage doit être dans un repaire. Démarrez-le depuis là. |
-| No exchange NPC in the hideout | Placez le PNJ dans votre repaire dans le jeu, puis redémarrez le compte. |
+| No exchange NPC in the hideout | Placez le PNJ dans votre repaire dans le jeu. Le marché reprend dès qu'il y en a un. |
 | No free order slot | Récupérez ou fermez un ordre, ou baissez **Slots to keep free**. |
 | Gold at the reserve | Procurez-vous plus d'or, ou baissez **Gold reserve** ou **Minimum gold**. |
 | Daily gold limit reached, Daily limit reached | Attendez le jour suivant ou relevez la limite. |
@@ -760,6 +760,12 @@ La ligne sur la carte et le mot sur chaque règle disent pourquoi.
 | Kept for purchases | La monnaie est dans des cases protégées. Autorisez-la avec **Also sell currency kept in protected cells**. |
 | No room in the backpack, No stash tab has room | Libérez de la place dans le sac ou les onglets du coffre. |
 | Paused for a while | Attendez, cela reprend tout seul. |
+| You closed its order | Modifiez la règle, ou désactivez-la puis réactivez-la, pour qu'elle place à nouveau. |
+| Its order ended outside the exchange | Vendez vous-même ce qu'il a acheté, puis désactivez et réactivez la règle : elle recommence par un achat. |
+| Waits for your open order on this pair | Fermez ou récupérez cet ordre, et la règle reprend. |
+| At this amount the sale would ask far more than the spread | Achetez plus par ordre. |
+| Waiting for its items to be collected | Appuyez sur **Collect** sous **Orders**, ou cochez **Collect filled orders by itself**. |
+| Its time window is about to end | Rien : la règle reprend à sa prochaine plage. |
 | Paused by the service | Le marché est désactivé pour tout le monde pour le moment. Attendez : vos règles sont conservées. |
 
 Si vous avez modifié les règles dans deux fenêtres de navigateur, le panneau demande laquelle garder : **Keep mine** ou **Use the saved rules**.

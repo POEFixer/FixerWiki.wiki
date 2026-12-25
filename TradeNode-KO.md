@@ -704,10 +704,10 @@ Ange가 은신처에 있어야 합니다.
 1. **Currency Exchange**에서 계정을 열고 **Add rule**을 누르세요.
 2. 종류를 고르세요. **Sell**, **Buy**, **Flip**(사고, 들어온 것을 더 높은 가격에 판매).
 3. 아이템과 **Paid in**(지불에 쓰는 것)을 고르세요.
-4. **Amount per order**를 정하고, 원하면 **Limit per day**도 정하세요. 0은 제한 없음입니다.
+4. **Amount per order**를 정하고, 원하면 **Limit per day**도 정하세요. 0은 제한 없음입니다. 한도는 실제로 거래된 양을 세며, 그날의 마지막 주문은 남은 만큼만 냅니다.
 5. 가격을 정하세요. **Market percent** 또는 **Exact price**. 퍼센트에서는 **Lowest price**와 **Highest price**도 정할 수 있습니다.
-6. Flip은 **Spread, %**를 정하세요. 0보다 커야 합니다.
-7. 선택 사항: **Add a time window**로 특정 시간에만 규칙을 실행합니다. 4개까지 가능합니다.
+6. Flip은 **Spread, %**를 정하세요. 0보다 커야 합니다. 판매할 때 붙는 최소한의 차익입니다. 시세가 올랐으면 더 비싸게 내놓습니다.
+7. 선택 사항: **Add a time window**로 특정 시간에만 규칙을 실행합니다. 4개까지 가능합니다. 시간 창이 끝날 때 주문을 닫는 규칙은 마지막 15분(한 시간보다 짧은 시간 창에서는 더 짧게) 동안 아무것도 내지 않습니다.
 8. 양식 아래의 문장을 읽으세요. 무엇이 주문될지 알려 줍니다. **Done**을 누르세요.
 9. **Options**에서 **The rules run on this account**가 체크되어 있는지 확인하세요. 처음에는 체크되어 있습니다.
 
@@ -730,12 +730,12 @@ Ange가 은신처에 있어야 합니다.
 | **Price guard, %** | 시장보다 이만큼 나쁜 주문은 내지 않음. 처음에는 10. |
 | **Relist an order when the market moves** | 처음에는 꺼짐. 주문을 닫고 다시 냄. 주문을 닫으면 골드 수수료를 잃음. |
 | **Also sell currency kept in protected cells** | 구매용으로 보관하는 화폐의 판매를 허용. |
-| **Collect filled orders by itself** | 처음에는 켜짐. 꺼짐: 직접 **Collect**를 누름. |
+| **Collect filled orders by itself** | 처음에는 켜짐. 꺼짐: 직접 **Collect**를 누름. Flip은 회수한 것만 팝니다. |
 | **Also collect orders placed by hand** | 처음에는 켜짐. 게임에서 직접 낸 주문도 포함. |
 | **Deposit right after collecting** | 처음에는 꺼짐: 아이템은 다음 보관함 방문을 기다림. |
 | **Stash tabs, one per line, in order** | 결과가 가는 곳. 그다음 자동 보관 탭, 그다음 아무 탭. |
 
-**Orders**에서 **Collect**는 체결된 것을 가져오고 **Close**는 주문을 끝냅니다. 닫은 주문의 골드 수수료는 돌려받지 못합니다.
+**Orders**에서 **Collect**는 체결된 것을 가져오고 **Close**는 주문을 끝냅니다. 닫은 주문의 골드 수수료는 돌려받지 못합니다. 여기나 게임에서 주문을 닫으면, 골드 수수료를 두 번 내지 않도록 그 규칙은 편집하거나 껐다가 켤 때까지 기다립니다.
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -750,7 +750,7 @@ Ange가 은신처에 있어야 합니다.
 | Run together with trade is off | **Run together with trade**에 체크하거나 **Start exchange only**를 누르세요. |
 | Waiting for the session | 계정을 시작하고 **Online**을 기다리세요. |
 | Waiting: not in a hideout | 캐릭터가 은신처에 있어야 합니다. 거기에서 시작하세요. |
-| No exchange NPC in the hideout | 게임에서 은신처에 NPC를 배치한 뒤 계정을 다시 시작하세요. |
+| No exchange NPC in the hideout | 게임에서 은신처에 NPC를 배치하세요. NPC가 서 있으면 거래소가 바로 계속됩니다. |
 | No free order slot | 주문을 회수하거나 닫거나, **Slots to keep free**를 낮추세요. |
 | Gold at the reserve | 골드를 더 모으거나 **Gold reserve** 또는 **Minimum gold**를 낮추세요. |
 | Daily gold limit reached, Daily limit reached | 다음 날을 기다리거나 한도를 올리세요. |
@@ -760,6 +760,12 @@ Ange가 은신처에 있어야 합니다.
 | Kept for purchases | 화폐가 보호 칸에 있습니다. **Also sell currency kept in protected cells**로 허용하세요. |
 | No room in the backpack, No stash tab has room | 가방이나 보관함 탭의 공간을 비우세요. |
 | Paused for a while | 기다리면 스스로 계속합니다. |
+| You closed its order | 규칙을 편집하거나 껐다가 켜면 다시 주문을 냅니다. |
+| Its order ended outside the exchange | 산 것을 직접 판 다음 규칙을 껐다가 켜세요. 구매부터 다시 시작합니다. |
+| Waits for your open order on this pair | 그 주문을 닫거나 회수하면 규칙이 계속됩니다. |
+| At this amount the sale would ask far more than the spread | 주문당 수량을 늘리세요. |
+| Waiting for its items to be collected | **Orders**에서 **Collect**를 누르거나 **Collect filled orders by itself**에 체크하세요. |
+| Its time window is about to end | 할 일이 없습니다. 규칙은 다음 시간 창에서 계속됩니다. |
 | Paused by the service | 지금은 모두에게 교환이 꺼져 있습니다. 기다리세요. 규칙은 유지됩니다. |
 
 브라우저 창 두 개에서 규칙을 바꾸면 패널이 어느 것을 유지할지 묻습니다. **Keep mine** 또는 **Use the saved rules**입니다.

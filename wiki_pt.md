@@ -69,11 +69,14 @@ O POE2Fixer é um programa para Windows. Não há versão para Linux, macOS ou c
 
 Siga estes passos em ordem. Depois de cada um, tente iniciar o programa de novo.
 
-1. Descompacte o arquivo inteiro em uma pasta comum e inicie o programa ali. Se os menus mostrarem nomes como `atlas_search_group` em vez de palavras, o programa foi iniciado de dentro do arquivo compactado ou a pasta `Resources` dele está faltando.
+1. Extraia o arquivo inteiro para uma pasta normal e inicie o programa a partir dela. Uma mensagem dizendo que `Resources\language\en.json` está ausente ou danificado tem a mesma causa: o programa foi iniciado de dentro do arquivo compactado, ou faltam arquivos na pasta `Resources` dele.
 2. O Windows Defender ou outro antivírus apagou o arquivo ou o bloqueia: adicione a pasta do programa às exceções e depois baixe o programa novamente em [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)). O Defender pode voltar a se ligar sozinho depois de reiniciar ou de uma atualização do Windows.
 3. Instale o Microsoft Visual C++ Redistributable (x64), de microsoft.com, e reinicie o computador.
 4. Coloque um download novo em uma pasta nova e vazia e inicie-o ali, sem as suas configurações antigas.
 5. Uma mensagem diz que outra cópia está rodando: veja [abaixo](#second-copy).
+6. Uma mensagem diz que o programa não consegue criar uma pasta: mova a pasta inteira do programa para um lugar normal, por exemplo `C:\POEFixer`, ou permita o programa na Segurança do Windows, em "Acesso a pastas controladas".
+7. Uma mensagem diz que o Windows recusou uma etapa necessária e mostra um código: reinicie o PC, adicione a pasta do programa às exceções do antivírus e baixe o programa de novo em uma pasta nova. Se continuar, envie o código ao suporte.
+8. Uma mensagem fala de Direct3D 11: atualize o driver de vídeo e reinicie o PC. Se só a placa de vídeo falhar, o programa inicia mesmo assim e o processador desenha o overlay. Se isso acontecer a cada início, defina **Desenhar o overlay com** como **Processador** em **Configuração → Configurações**.
 
 Se ele ainda fechar, escreva ao suporte: a sua versão do Windows, a versão do programa, se há um antivírus ligado e o texto exato do erro. Se a pasta `CrashReports`, ao lado do programa, tiver um arquivo novo, avise.
 
@@ -86,14 +89,14 @@ O POE2Fixer encontra apenas o Path of Exile 2. Steam, Epic e o cliente standalon
 1. Inicie o Path of Exile 2. Se o Path of Exile 1 estiver rodando, feche-o: este programa não consegue usá-lo, e não há uma opção de troca para ele. O [POE1Fixer](POE1Fixer-PT) é um download separado.
 2. Coloque o jogo em "Windowed Fullscreen" (tela cheia em janela) nas opções gráficas dele. Em tela cheia exclusiva nada pode ser desenhado sobre o jogo, e parece que o programa não está conectado.
 3. Em **Configuração → Configurações**, desmarque **Não procurar o jogo**.
-4. Duas ou mais janelas do jogo estão abertas: ligue **Seleção manual de processo** e escolha a certa em **Processo:**. O programa trabalha com uma janela do jogo por vez.
+4. Há duas ou mais janelas do jogo abertas: o programa trabalha com a que está na frente quando se conecta, e fica com ela até esse jogo fechar. Para escolher você mesmo, ligue **Seleção manual de processo** e escolha o jogo em **Processo:**.
 5. Reinicie o POEFixer com o jogo rodando.
 
 <a name="second-copy"></a>
 
 ### Duas cópias, ou "already running"
 
-Uma pasta roda uma cópia do programa. Quando você o inicia de novo, uma mensagem diz que outra cópia já está rodando a partir desta pasta.
+Uma pasta roda uma cópia do programa. Quando você o inicia de novo, uma mensagem diz que outra cópia já está rodando a partir desta pasta. Se você acabou de fechar o programa, um novo início espera até 15 segundos para a cópia antiga terminar.
 
 - Você não vê a primeira cópia: procure o ícone dela ao lado do relógio do Windows e clique nele.
 - A primeira cópia travou ou não fechou: encerre o POEFixer no Gerenciador de Tarefas do Windows, ou reinicie o Windows. Depois inicie-o de novo.
@@ -130,6 +133,8 @@ Para redefinir só uma parte, faça o mesmo com uma pasta dentro de `Configs`:
 | `general` | Idioma, aparência, atalhos, tudo de **Comércio → Configurações**, limites de gastos, cookies, o login dos Pacotes, Visual |
 
 Exporte antes as suas pesquisas se for redefinir `trade` ([como](#trade-groups)).
+
+Se um arquivo de configuração estiver danificado ou tiver um valor errado, só volta ao padrão o que não pode ser lido. O programa guarda o arquivo como estava ao lado, com o final `.rejected`.
 
 Para um começo completamente limpo, baixe o programa novamente em uma pasta nova e vazia.
 
@@ -216,7 +221,7 @@ A janela nomeia o problema e lista o que tentar. Embaixo, ela mostra um código 
 | Mensagem | O que fazer |
 |---|---|
 | **O relógio do sistema está fora de sincronia** | Clique em **Abrir Configurações de Hora** e escolha Sincronizar agora. Ligue o ajuste automático da hora e do fuso horário. Se voltar, confira se o serviço W32Time do Windows está em execução. |
-| **Chave de licença inválida** | Verifique se há erros de digitação e espaços a mais na chave. Sem chave, clique em **Grátis**. |
+| **Chave de licença inválida** | Verifique se a chave não tem erros de digitação. Sem chave, clique em **Grátis**. |
 | **Assinatura expirada** | Clique em **Renovar**, ou entre com **Grátis**. |
 | **Chave de licença congelada** | A chave está pausada. Clique em **Contatar suporte**. |
 | **Chave desativada pelo administrador** | Clique em **Contatar suporte** e pergunte o motivo. |
@@ -224,8 +229,10 @@ A janela nomeia o problema e lista o que tentar. Embaixo, ela mostra um código 
 | **Não foi possível conectar ao servidor** | Verifique a conexão com a internet. Desligue a VPN ou o proxy. Adicione o POEFixer às exceções do antivírus e do firewall. Uma rede de empresa pode bloquear a conexão. Espere alguns minutos e clique em **Tentar agora**. Se falha só na sua conexão de internet, o seu provedor pode estar bloqueando: veja abaixo da tabela. |
 | **Resposta suspeita do servidor** | Desligue a VPN ou o proxy, e a opção do antivírus que verifica o tráfego criptografado (HTTPS). Se continuar, instale o POEFixer novamente a partir do site oficial. |
 | **Incompatibilidade de protocolo** | Atualize o POEFixer. Se você tem a versão mais nova, o servidor pode estar em manutenção: tente mais tarde. |
-| **Falha ao obter o ID de hardware** | Inicie o POEFixer como administrador. Confira se o serviço WMI do Windows está em execução. |
+| **Falha ao obter o ID de hardware** | Inicie o POEFixer como administrador. Reinicie o PC e inicie o programa de novo. Se o erro voltar, inicie o serviço do Windows "Instrumentação de Gerenciamento do Windows" (Windows Management Instrumentation). |
 | **Erro criptográfico interno** | Reinicie o Windows. Confira se o serviço CNG Key Isolation do Windows está em execução. Se continuar, instale o POEFixer novamente. |
+| **O serviço está pausado no momento** | Espere um pouco e tente de novo. O nosso servidor do Discord avisa quando ele voltar. |
+| **A versão gratuita está desativada no momento** | Entre com uma chave ou tente de novo mais tarde. |
 | **Erro de autenticação** | Verifique a conexão com a internet e tente de novo em alguns minutos. Se continuar, envie o log ao suporte. |
 
 **Não foi possível conectar ao servidor** embora a internet funcione: alguns provedores de internet bloqueiam a conexão. Então tente o contrário:
@@ -233,7 +240,7 @@ A janela nomeia o problema e lista o que tentar. Embaixo, ela mostra um código 
 - Ligue uma VPN, ou use outra conexão, por exemplo a do seu celular.
 - Se você usa um programa contra esse tipo de bloqueio, desligue-o, inicie o POEFixer, entre e depois ligue-o de novo.
 
-**O POEFixer se fechou sozinho da última vez**, ao iniciar, significa que o programa perdeu a conexão e não conseguiu restabelecê-la, ou que o servidor se recusou a restabelecê-la, por exemplo porque a chave tinha acabado. Se você está conectado agora, já passou. Se acontece com frequência, verifique a conexão com a internet.
+**O POEFixer se fechou sozinho da última vez**, ao iniciar, significa que o programa perdeu a conexão e não conseguiu restabelecê-la, ou que o servidor se recusou a restabelecê-la, por exemplo porque a chave tinha acabado. Se você está conectado agora, já passou. Se acontece com frequência, verifique a conexão com a internet. **O servidor fechou o POEFixer da última vez** diz o motivo, por exemplo que a sua chave foi iniciada em outra cópia, e o que fazer.
 
 <a name="menu"></a>
 
@@ -292,7 +299,7 @@ As três fazem o mesmo trabalho: acompanham as suas pesquisas e pedem a viagem a
 | **Integrado (tls-client)** | O próprio POEFixer conversa com o site de comércio. Não precisa de navegador | Copiar o seu [POESESSID](Trade-Cookies-PT). Copiar um novo quando o site de comércio encerrar a sessão. |
 | **Agente TLS remoto** | O mesmo, a partir de um servidor Linux seu | Um servidor, [o agente](Trade-Bridge-PT#remote-agent) nele e o seu POESESSID. O POEFixer fica aberto no seu PC. |
 
-Se uma delas não conectar, tente outra: pare as pesquisas, mude a **Fonte de dados do trade** e inicie-as de novo. Nenhuma delas protege uma conta contra banimento.
+Se uma delas não conectar, escolha outra em **Fonte de dados do trade** e inicie as pesquisas de novo. Se ainda houver pesquisas rodando ou esperando para reconectar, o programa pergunta primeiro: **Desconectar tudo e aplicar** para todas e muda a configuração. Ele pergunta o mesmo quando você muda o **Método de Escaneamento** ou o navegador. Nenhuma das três protege uma conta de um banimento.
 
 O **Agente TLS remoto** não é o serviço hospedado [TradeNode](TradeNode-PT).
 
@@ -312,7 +319,7 @@ Nada é comprado até você clicar no botão de play de uma pesquisa. Salvar as 
 7. Com **Memória (Modo Usuário)**, fique no seu esconderijo ou em uma cidade. As pesquisas ficam pausadas enquanto você está em um mapa.
 8. Inicie essa pesquisa com o botão de play dela. Confira o status e os **Registros de comércio**.
 
-O seu personagem precisa ter pelo menos nível 25: o site de comércio recusa os de nível menor, e o POEFixer então mostra **Restrição de Nível**.
+O seu personagem precisa ter pelo menos o nível 25: o site de trade recusa níveis menores.
 
 Comece com uma pesquisa bem específica. Adicione outras depois de conferir a primeira. O site de comércio permite cerca de 20 pesquisas ao vivo ao mesmo tempo por conta; uma pesquisa acima desse número não conecta. Pesquisas abertas no seu navegador também contam. Nenhuma chave aumenta esse limite.
 
@@ -325,11 +332,13 @@ O preço máximo que você quer pagar deve ir na pesquisa do site de comércio, 
 ### Live Search ou Compra manual
 
 - A Live Search fica esperando itens recém-anunciados que correspondam à sua pesquisa.
-- A **Compra manual** compra dos resultados que já estão disponíveis. Use o carrinho de compras ao lado de uma pesquisa, digite a quantidade de itens e clique em **Comprar Quantidade Específica**, ou clique em **Comprar TODOS Listados**.
+- A **Compra manual** compra dos resultados que já estão disponíveis. Use o carrinho de compras ao lado de uma pesquisa, digite a quantidade de itens e clique em **Comprar Quantidade Específica**, ou clique em **Comprar TODOS Listados**. A quantidade diz quantos anúncios a compra tenta no máximo; um anúncio que já sumiu também conta.
 
 As duas opções podem fazer compras automaticamente depois de iniciadas. **Comprar TODOS Listados** pode comprar muitos itens, então confira antes a pesquisa e a moeda disponível.
 
 Pare uma pesquisa com o botão de parar dela. Cada grupo tem os próprios botões de iniciar e parar; veja [Grupos, ordem, exportação e importação](#trade-groups). Pare as pesquisas ao vivo antes de usar a Compra manual; deixe a Compra manual terminar antes de iniciar as pesquisas ao vivo de novo.
+
+Se você iniciar uma segunda compra manual enquanto outra roda, ela espera e começa sozinha depois da primeira. Se você cancelar uma compra manual com o personagem no vendedor, ele volta para casa quando **Auto-Esconderijo (/hideout)** está ligado. A tecla de **Parar Operações de Comércio** para tudo de uma vez, também uma compra em andamento e a volta para casa.
 
 Quando algo sério dá errado, o POEFixer para todas as compras e mostra **Trade interrompido**: veja [os motivos](#trade-stopped).
 
@@ -344,10 +353,10 @@ Abra as configurações de uma pesquisa para ajustar os [filtros de moeda](#curr
 | Status | Significado |
 |---|---|
 | **Monitorando** | A pesquisa está conectada e espera anúncios novos. |
-| **Vinculando...** | Está conectando. Se continuar assim, veja [abaixo](#search-does-not-connect). |
+| **Vinculando...** | Ela está se conectando, ou espera a próxima tentativa depois de uma queda. Se continuar assim, veja [abaixo](#search-does-not-connect). |
 | Espera, com um número de minutos | Com **Extensão do navegador**: as conexões desta hora acabaram, o site de comércio pediu uma pausa à sua conta ou as últimas conexões falharam. A pesquisa se conecta sozinha. Passe o mouse sobre o status para ver qual desses é o caso e o que fazer. Enquanto isso, não pare nem inicie as pesquisas: isso gasta mais conexões. Veja [abaixo](#search-does-not-connect). <!-- since 423 --> |
 | **Pausada** | Está conectada, mas não compra agora: por exemplo, você está em um mapa (com **Memória (Modo Usuário)**), a conta não está conectada (com os Pacotes), você pressionou a tecla de pausa ou um limite de gastos foi atingido. |
-| **Parado** | Está desligada. Clique no botão de play dela para iniciá-la. |
+| **Parado** | Ela está desligada. Clique no botão de iniciar dela. Se ela não puder iniciar, uma janela diz o motivo e o que fazer. |
 | **Compra manual** | Está comprando dos anúncios que já existem. |
 | Espera: com um número de segundos | O site de comércio pediu para esperar. Ela continua sozinha. |
 | **Cloudflare** | O site de comércio quer uma verificação do navegador. Abra o site ou a aba fixada da pesquisa e conclua a verificação. |
@@ -371,7 +380,7 @@ Se o POEFixer mostrar **A extensão está ativa em dois navegadores. Desative-a 
 3. Com a **Extensão do navegador**: atualize a extensão depois de cada atualização do POEFixer ([como](Trade-Bridge-PT#install)) e deixe as abas fixadas dela abertas.
 4. Pare algumas pesquisas se cerca de 20 estiverem rodando, contando também as abertas no seu navegador.
 5. Uma pesquisa de uma liga que já acabou não funciona. Faça-a de novo para a liga que você joga.
-6. Não fique parando e iniciando a pesquisa toda hora. O programa conecta sozinho; depois de uma falha ele tenta de novo em intervalos de até 5 minutos. Enquanto o site de comércio faz você esperar, nenhuma pesquisa conecta. A espera pode levar minutos, às vezes até uma hora. Iniciar de novo não a encurta.
+6. Não fique parando e iniciando a pesquisa toda hora. O programa conecta sozinho; depois de uma falha ele tenta de novo em intervalos de até 5 minutos. Enquanto o site de comércio faz você esperar, nenhuma pesquisa conecta. A espera pode levar minutos, às vezes até uma hora. Iniciar de novo não a encurta. Quando o site de trade reinicia, muitas vezes uma vez por dia por volta das 03:00 UTC, **Integrado (tls-client)** espera cerca de 20 minutos e depois se conecta sozinho.
 7. Se ainda assim não conectar, [envie o log ao suporte](#logs).
 
 A aba que a extensão abriu diz `Failed to load search state. The search is no longer valid.` O site não conseguiu abrir a busca para a sua conta. Um link novo raramente ajuda. Quase sempre este navegador não está mais com login em pathofexile2.com, mesmo que buscar lá ainda funcione: uma busca não precisa de login, mas abrir uma busca salva e a busca ao vivo precisam. Um login no site antigo pathofexile.com não conta.
@@ -417,8 +426,8 @@ A maioria das compras que falham é normal: outro comprador foi mais rápido. Os
 |---|---|
 | **Sucesso** | O item foi comprado. |
 | **Compra falhou** | O personagem chegou, mas o item não foi comprado. Geralmente ele já não estava lá. |
-| **Falha no teleporte** | O personagem não chegou até o vendedor. Na maioria das vezes, o item já tinha sido vendido. Abra o registro: ele mostra a resposta. É comum com itens disputados e com itens muito abaixo do preço normal. Nenhuma configuração muda isso. |
-| **Em demanda** | Outro comprador já está comprando este item. Com **Memória (Modo Usuário)**, **O item está em demanda, teleportar mesmo assim!** pede mais uma vez ([Configurações de teleporte](#trade-teleport)). |
+| **Falha no teleporte** | O personagem não chegou até o vendedor. Na maioria das vezes, o item já tinha sido vendido. Abra o registro: ele mostra a resposta. É comum com itens disputados e com itens muito abaixo do preço normal. Nenhuma configuração muda isso. Com Packages, também pode significar que a sessão do jogo caiu enquanto o programa esperava o vendedor: o registro diz isso, e o programa entra de novo sozinho. |
+| **Em demanda** | Outro comprador já está comprando este item, ou o vendedor não convidou você. Com **Memória (Modo Usuário)**, **O item está em demanda, teleportar mesmo assim!** pede mais uma vez ([Configurações de teleporte](#trade-teleport)). |
 | **Outro comprador foi mais rápido** | Você viajou, mas o item foi vendido antes da sua compra. |
 | **Item vendido** | O anúncio foi vendido ou removido antes de você poder viajar. |
 | **Fora do jogo** | O site de comércio diz que a sua conta não está no jogo. Entre no site de comércio com a conta em que o seu personagem está. As compras param até você clicar em **Retomar**. |
@@ -430,7 +439,7 @@ A maioria das compras que falham é normal: outro comprador foi mais rápido. Os
 | **Manutenção**, **Site ocupado** | O site de comércio está fora do ar ou sobrecarregado. Tente mais tarde. |
 | **Esconderijo não aprendido** | Só nos Pacotes: este tipo de esconderijo ainda não é compatível, então o item foi ignorado. |
 | **Skipped: Spend Limit** | O seu [limite de gastos](#spend-limit) seria ultrapassado. |
-| **Unknown** (Desconhecido) | O resultado não é certo. Olhe o seu inventário antes de comprar o mesmo item de novo. |
+| **Desconhecido** | A compra foi enviada, mas o resultado não é certo. Olhe no inventário antes de comprar o mesmo item de novo. |
 
 <a name="travels-but-does-not-buy"></a>
 
@@ -440,7 +449,7 @@ A maioria das compras que falham é normal: outro comprador foi mais rápido. Os
 2. Confira o ouro e o espaço livre no inventário. Negociar também custa ouro.
 3. Se este personagem nunca comprou de Ange, compre uma vez um item dela à mão.
 4. Com **Memória (Modo Usuário)**, olhe em **Comércio → Configurações**: **Ativar Auto-Clique** e **Segurar CTRL ao Clicar** precisam estar ligados. Coloque o jogo em tela cheia em janela e não toque no mouse enquanto ele compra.
-5. Duas janelas do jogo estão abertas: o POEFixer pode estar trabalhando com a outra. Feche-a, ou escolha a certa com **Seleção manual de processo** em **Configuração → Configurações**.
+5. Há duas janelas do jogo abertas: o POEFixer trabalha com a que estava na frente quando se conectou. Feche a outra ou escolha a certa com **Seleção manual de processo** em **Configuração → Configurações**.
 6. Teste com um item barato e comum, que ninguém tenha pressa de comprar. Se ele for comprado, tudo funciona e você só está perdendo para compradores mais rápidos.
 
 Se o item barato também não for comprado, [envie o log](#logs) daquela compra ao suporte.
@@ -470,12 +479,11 @@ O POEFixer parou todas as compras por segurança. A linha em **Comércio → Lin
 |---|---|
 | O baú está cheio, ou nenhuma aba aceitou os itens | Abra espaço, ou adicione outra aba em Abas de baú alvo. Confira os nomes das abas. |
 | A moeda de reposição acabou | Coloque essa moeda na aba-fonte. |
-| As configurações do Auto-Armazenar não podem ser aplicadas | Informe pelo menos uma aba em Abas de baú alvo, escrita exatamente como está no jogo. |
+| As configurações do Auto-Armazenar não podem ser aplicadas | Informe pelo menos uma aba em Abas de baú alvo, escrita exatamente como está no jogo. Com **Memória (Modo Usuário)**, as abas também precisam estar na parte visível da lista: mova-as mais para cima no baú. |
 | A mochila não tem espaço e o Auto-Armazenar está desligado | Libere o inventário, ou ligue o **Auto-Armazenar**. |
 | A sessão do site de comércio está em outra conta, ou o jogo não está rodando | Entre no site de comércio com a conta que está jogando e entre no jogo. |
 | O site de comércio recusou a viagem até o vendedor | Com **Memória (Modo Usuário)**, limpe o POESESSID do grupo da pesquisa se ele for de [outra conta](Trade-Cookies-PT#group-poesessid). Confira se o seu personagem está na liga da pesquisa. Se a pesquisa continuar em **Pausado** depois de **Retomar**, pare-a e inicie-a de novo. <!-- since 422 --> |
 | O site de comércio rejeitou a consulta da pesquisa (versão 421 e anteriores) | Trata-se da viagem até o vendedor. Se a pesquisa está conectada e encontra itens, o link e a liga dela costumam estar certos. Com **Memória (Modo Usuário)**, limpe o POESESSID do grupo da pesquisa se ele for de [outra conta](Trade-Cookies-PT#group-poesessid). Se a pesquisa continuar em **Pausado** depois de **Retomar**, pare-a e inicie-a de novo. |
-| Restrição da conta (nível de personagem abaixo de 25) | Jogue com o personagem até o nível 25. |
 | Ouro abaixo do mínimo | Consiga ouro e depois entre nos Pacotes novamente. |
 | Um item ficou preso no cursor, ou um item em conflito está preso no slot de moeda | Guarde o item no jogo. |
 | O relogin automático falhou repetidamente | Inicie o jogo e entre com o seu personagem. |
@@ -506,11 +514,11 @@ O filtro não atrasa a viagem até o vendedor: o preço vem junto com a oferta, 
 
 O botão de engrenagem de uma pesquisa abre a **Configuração da Busca**. Além dos filtros de moeda, ela tem:
 
-- **Auto-Reconectar**: a pesquisa se reconecta sozinha quando a conexão dela com o site de comércio cai.
+- **Auto-Reconectar**: a pesquisa se conecta de novo sozinha quando a conexão dela com o site de trade cai, não importa quanto tempo dure a falha. Com **Integrado (tls-client)** e isto desligado, a pesquisa termina quando a conexão cai.
 - **Ativar notificações**: um pop-up para esta pesquisa. Com **Memória (Modo Usuário)**, ele aparece quando a pesquisa encontra um item até o qual viajar; com **Pacotes (Snipe por pacotes)**, só depois que uma compra é confirmada. Os pop-ups também precisam de **Habilitar Notificações de Área de Trabalho** em [Notificações](#notifications).
 - **Ativar atraso de sussurro** e **Atraso (ms):** (de 1 a 10000, desligado por padrão): quanto esperar depois dos itens de um vendedor antes de tratar os próximos.
 
-Clique em **Salvar e Fechar**. A engrenagem ao lado de **Configurações do grupo** é outra coisa: ela pertence ao [grupo](#trade-groups).
+Clique em **Salvar e Fechar**. A engrenagem ao lado de **Configurações do grupo** é outra coisa: ela pertence ao [grupo](#trade-groups). Outro link para uma pesquisa em andamento vale na hora: a pesquisa se reconecta com ele.
 
 <a name="trade-groups"></a>
 
@@ -546,8 +554,8 @@ O armazenamento e a reposição podem usar baús diferentes, e cada baú tem a p
 Funciona nos dois métodos de escaneamento. O que precisa ser verdade para o comércio pela janela do jogo:
 
 - O baú está no seu esconderijo e pode ser alcançado. Para o baú da guilda, coloque-o ali também.
-- A lista de abas do baú está visível, e as suas abas alvo não estão dentro de pastas.
-- **Tecla de Movimento:** (T por padrão) é a tecla que você usa no jogo para se mover, e o tipo de controle do jogo é Click to Move. No jogo, coloque "Método de Entrada" em "Clique para se mover" (Click to Move): [como fazer](#click-to-move).
+- A lista de abas do baú está visível, e as suas abas alvo não estão dentro de pastas. Elas precisam estar na parte visível da lista. Se nenhuma das abas informadas for encontrada ali, nada é movido e o comércio para com um aviso, a não ser que **Usar qualquer aba 12x12/24x24 livre** esteja escolhido.
+- **Tecla de Movimento:** (T por padrão) é a tecla que você usa no jogo para se mover, e o tipo de controle do jogo é Click to Move. No jogo, coloque "Método de Entrada" em "Clique para se mover" (Click to Move): [como fazer](#click-to-move). Precisa ser uma tecla do teclado: se no jogo você se move com um botão do mouse, defina no jogo uma segunda tecla para mover.
 
 Uma aba conta como cheia a partir do **Limite de baú cheio** (90 % por padrão). Com os Pacotes, ele fica na mesma página. Com **Memória (Modo Usuário)**, fica atrás de **Configurações avançadas...**, junto com os tempos para conexões lentas, por exemplo **Atraso ao abrir baú (ms)**. Deixe como estão, a menos que o armazenamento falhe.
 
@@ -588,7 +596,7 @@ Se ele não repuser, confira:
 - O nome da aba está escrito exatamente como no jogo, e ela está na lista do baú certo. O seu baú e o baú da guilda têm listas separadas.
 - A aba-fonte realmente tem essa moeda. Se não tiver, aparece **Moeda não encontrada no baú**, ou o comércio para porque a moeda acabou.
 - Com **Memória (Modo Usuário)**, a lista de todas as abas está aberta ao lado do baú e a aba-fonte não está dentro de uma pasta.
-- Os preços foram carregados: com **Memória (Modo Usuário)**, a reposição precisa deles ([Preços](#prices)).
+- Se a fonte for o baú da guilda, o seu cargo na guilda permite tirar itens dessa aba. Com Packages, uma aba que não entrega nada fica de fora por algumas visitas: corrija o cargo ou informe outra aba.
 
 <a name="spend-limit"></a>
 <a name="4-spend-limit"></a>
@@ -596,11 +604,11 @@ Se ele não repuser, confira:
 ### Limite os gastos
 
 1. Abra **Comércio → Limite de gastos** e clique em **Adicionar limite**.
-2. Escolha a **Moeda** e o **Valor do limite**.
+2. Escolha a **Moeda** e o **Valor do limite**. O valor precisa ser maior que 0.
 3. Em **Aplicar a links**, marque as pesquisas. Sem nenhuma marcada, o limite vale para todas.
 4. Clique em **Salvar**.
 
-**Progresso** mostra quanto já foi gasto. Quando uma compra passaria do limite, a pesquisa é pausada, e um contador cheio mostra **ATINGIDO**. Para continuar, zere ou aumente o limite e depois pare a pesquisa e inicie-a novamente. Os botões em uma linha editam, zeram ou apagam aquele limite; **Redefinir tudo** coloca todos os contadores em zero. Os contadores também começam em zero depois de reiniciar o POEFixer.
+**Progresso** mostra quanto já foi gasto. Quando uma compra passaria do limite, a pesquisa é pausada, e um contador cheio mostra **ATINGIDO**. Para continuar, zere ou aumente o limite e depois pare a pesquisa e inicie-a novamente. Os botões em uma linha editam, zeram ou apagam aquele limite; **Redefinir tudo** coloca todos os contadores em zero. Os contadores também começam em zero depois de reiniciar o POEFixer. Se você mudar a moeda de um limite, o contador dele volta a zero. **Limites por link** mostra para cada pesquisa o limite que a para primeiro, e os outros entre parênteses.
 
 Bom saber:
 
@@ -616,11 +624,11 @@ Bom saber:
 
 Abra **Comércio → Casa de Câmbio**. O POEFixer coloca ordens de compra e venda na Casa de Câmbio do jogo sozinho, entre as compras ou por conta própria, coleta o que terminou e guarda no baú.
 
-A Casa de Câmbio funciona em Memória e em Pacotes. Em Memória, ele clica na janela real da casa de câmbio, então espera até o personagem estar em um esconderijo, o jogo ser a janela ativa e você não ter tocado no mouse nem no teclado por 10 segundos, e dá lugar a qualquer compra; a página diz o que ele está esperando. Com uma chave sem comércio por pacotes, a página fica bloqueada enquanto Pacotes estiver selecionado. O personagem precisa estar em um esconderijo com um NPC da Casa de Câmbio. No jogo, coloque "Método de Entrada" em "Clique para se mover" (Click to Move): [como fazer](#click-to-move).
+A Casa de Câmbio funciona em Memória e em Pacotes. Em Memória, ele clica na janela real da casa de câmbio, então espera até o personagem estar em um esconderijo, o jogo ser a janela ativa e você não ter tocado no mouse nem no teclado por 10 segundos, e dá lugar a qualquer compra; a página diz o que ele está esperando. Com uma chave sem comércio por pacotes, a página fica bloqueada enquanto Pacotes estiver selecionado. O personagem precisa estar em um esconderijo com um NPC da Casa de Câmbio. No jogo, coloque "Método de Entrada" em "Clique para se mover" (Click to Move): [como fazer](#click-to-move). Na Memória, o jogo também precisa usar mouse e teclado, não a interface de controle.
 
 1. Abra **Regras** e clique em **Adicionar regra**. Escolha **Venda**, **Compra** ou **Revenda**, o item, pelo que você o troca e a quantidade.
-2. Defina o preço: um **Preço exato**, ou uma **Porcentagem do mercado**. Uma Revenda primeiro compra e depois vende o que recebeu, com a margem que você definir.
-3. Opcional: limite a quantidade por dia e, em **Quando**, adicione janelas de horário com os seus dias e horas. Uma janela pode ter o próprio preço.
+2. Defina o preço: um **Preço exato**, ou uma **Porcentagem do mercado**. Uma Revenda primeiro compra e depois vende o que recebeu, com a margem que você definir. O spread é o mínimo que ele pede: se o mercado subiu, ele pede mais.
+3. Opcional: **Por dia** limita quanto a regra negocia em um dia; a última ordem do dia só pega o que resta. Em **Quando**, adicione janelas de horário com os seus dias e horas. Uma janela pode ter o próprio preço e, com um preço pelo mercado, também os próprios preços mínimo e máximo. Uma regra que fecha a ordem no fim de uma janela não coloca nada nos últimos 15 minutos dela (menos em uma janela com menos de uma hora).
 4. A linha abaixo do editor mostra a ordem que a regra vai colocar, ou o que está errado nela. Clique em **Salvar**.
 5. Com **Iniciar junto com o comércio** ligado, a casa de câmbio roda sempre que o comércio roda, desde que haja uma regra ligada. Clique em **Iniciar sem comércio** para rodá-la sozinha.
 
@@ -632,12 +640,26 @@ A página **Opções**:
 - **Reserva de ouro** (100.000 por padrão) e **Limite diário de ouro** seguram ouro. **Espaços mantidos livres** deixa espaços de ordem para você.
 - **Gastar moeda de células protegidas**: desligado, uma regra cuja moeda está em uma célula protegida espera enquanto o comércio roda.
 - **Relistar quando o mercado mudar** fecha uma ordem e a coloca de novo com o preço novo; cada fechamento perde a taxa em ouro da ordem. **Movimento do mercado, %** e **Relistagens por dia** limitam isso.
-- **Coletar ordens concluídas automaticamente** traz as ordens concluídas para o inventário. **Incluir ordens colocadas à mão** coleta também as suas próprias ordens.
+- **Coletar ordens concluídas automaticamente** traz as ordens concluídas para o inventário. **Incluir ordens colocadas à mão** coleta também as suas próprias ordens. Um Flip precisa da coleta automática: ele só vende o que foi coletado.
 - **Guardar logo após coletar** termina cada coleta com uma ida ao baú; as compras esperam enquanto isso. Abaixo fica a lista de abas do baú.
 
 As ordens nunca levam o ouro abaixo da sua reserva ou do mínimo do comércio mais 50.000. Uma aba do baú cheia gera uma notificação e a aba seguinte assume. Com pouco espaço livre, a casa de câmbio coleta em várias idas e não mexe nas células protegidas.
 
 **Ordens** mostra cada ordem com o quanto foi preenchido e um botão Close ou Collect; **Coletar tudo** coleta todas as concluídas. Fechar uma ordem faz perder a taxa em ouro dela. **Agenda** mostra a semana em um relance, e **Histórico** mostra o que aconteceu, com os totais de hoje e da semana. Para escolher quais eventos da casa de câmbio avisam você, abra **Configuração → Notificações**.
+
+Enquanto a casa de câmbio espera, a página diz o motivo e, muitas vezes, a hora da próxima tentativa. Uma queda curta da conexão, um mercado lento ou um clique perdido não pedem nada de você: ela continua sozinha. Nestes casos você pode fazer algo:
+
+| A página ou a regra diz | O que fazer |
+|---|---|
+| **Você fechou a ordem dela** | Você fechou a ordem aqui ou no jogo. Ela não é colocada de novo, porque isso custaria a taxa em ouro uma segunda vez. Edite a regra, ou desligue e ligue a regra, e ela continua. |
+| **A ordem dela terminou sem ser vista** | A ordem foi fechada ou coletada fora do programa. Venda você mesmo o que ela comprou e depois desligue e ligue a regra: ela recomeça com uma compra. |
+| **Compre mais por ordem** | A quantidade é tão pequena que a venda teria de pedir muito mais que o seu spread. Aumente a quantidade. |
+| **Os itens dela aguardam coleta** | Colete-os em **Ordens**, ou ligue **Coletar ordens concluídas automaticamente**. |
+| **Aguarda sua ordem aberta neste par** | Feche ou colete essa ordem. |
+| **O horário dela está acabando** | Nada: a regra continua na próxima janela. |
+| **Sem NPC de câmbio no esconderijo** | Coloque esse NPC no seu esconderijo. Depois ela continua sozinha. |
+| Não foi possível salvar o arquivo de estado | Libere espaço em disco, confira se a pasta do programa não é somente leitura e se o antivírus não bloqueia o POEFixer. Ela continua sozinha. |
+| A casa de câmbio parou por causa de um erro no programa | Clique em **Iniciar** de novo. Se parar outra vez, [envie o log](#logs). |
 
 <a name="trade-settings"></a>
 
@@ -656,14 +678,14 @@ As ordens nunca levam o ouro abaixo da sua reserva ou do mínimo do comércio ma
 
 **Controles de Automação** com **Memória (Modo Usuário)**:
 
-- **Ativar Auto-Clique** (ligado por padrão): o POEFixer clica no item por você. Desligado, ele apenas avisa e nunca move o mouse; você viaja e clica você mesmo.
-- **Qtd. de Cliques** (1-10, padrão 5): o máximo de cliques para uma compra. Ele para assim que o item está no seu inventário.
+- **Ativar Auto-Clique** (ligado por padrão): o POEFixer clica no item por você. Desligado, ele apenas avisa e nunca move o mouse; você viaja e clica você mesmo. Nesse caso, um item só conta como comprado se você der Ctrl+clique nele no jogo.
+- **Qtd. de Cliques** (1-10, padrão 5): o máximo de cliques para uma compra. Ele para assim que o item está no seu inventário. Com vários itens de um vendedor, cada um só conta como comprado quando chegou à sua mochila.
 - **Tempo Limite de Busca (seg)** (1-60, padrão 11): por quanto tempo procurar o item no esconderijo do vendedor. A tela de carregamento não conta.
 - **Segurar CTRL ao Clicar** (ligado por padrão): deixe ligado. Sem isso, nada é comprado.
 
 Nos dois métodos de escaneamento:
 
-- **Ativar Limite de Taxa** (ligado por padrão): o POEFixer faz uma pausa antes de o limite de requisições do site de comércio ser atingido. Desligado, o site pode bloquear o seu endereço por um tempo.
+- **Ativar Limite de Taxa** (ligado por padrão): o POEFixer faz uma pausa antes de o limite de requisições do site de comércio ser atingido. Desligado, o site pode bloquear o seu endereço por um tempo. Com **Extensão do navegador**, um tempo de espera informado pelo site de trade para todas as pesquisas e a compra manual até acabar, seja qual for a sua escolha aqui.
 - **Auto-Esconderijo (/hideout)** (ligado por padrão): o personagem volta para o seu esconderijo depois das compras. Desligado, ele ainda volta para casa quando o [Auto-Armazenar](#auto-stash) precisa abrir espaço.
 
 **Compra por pacotes** com **Pacotes (Snipe por pacotes)**:
@@ -697,7 +719,7 @@ Para desligar, desmarque a caixa. Isso vale na hora. A escolha é mantida depois
 
 A **Recuperação AFK** é mostrada com **Memória (Modo Usuário)**. Ela funciona enquanto o comércio está rodando.
 
-- **Login automático** (ligado por padrão): depois de uma expulsão para o lobby ou de uma tela de carregamento travada, o POEFixer clica em Log In e em Play no jogo e continua negociando. Desligado, o comércio fica pausado até você entrar você mesmo.
+- **Login automático** (ligado por padrão): depois de uma expulsão para o lobby ou de uma tela de carregamento travada, o POEFixer clica em Log In e em Play no jogo e continua negociando. Desligado, o comércio fica pausado até você entrar você mesmo. Para isso, um jogo minimizado volta para a frente.
 - **Tempo limite de desconexão por carregamento travado** (10-300 segundos, padrão 120): quanto uma tela de carregamento pode ficar antes de o POEFixer desconectar o jogo e entrar de novo. Um valor baixo demais interrompe carregamentos lentos, mas saudáveis.
 
 Se o jogo fechar, o comércio pausa, e uma Compra manual na fila é cancelada. Se a **Desconexão automática** do AutoPot colocou você no lobby, o POEFixer não entra de novo: o comércio para até você clicar em **Retomar**.
@@ -740,7 +762,7 @@ Isso precisa de uma chave com comércio por pacotes. Sem ela, o login é substit
 2. Selecione **Pacotes (Snipe por pacotes)** como método de escaneamento.
 3. Digite o **E-mail da conta** e a **Senha**. Use a conta do jogo que corresponde ao seu login no site de comércio. Deixe **Personagem** vazio para escolher em uma lista depois.
 4. Marque **Lembrar neste computador** se o POEFixer deve guardar os dados. Eles são armazenados criptografados neste PC; sem a marcação, nada é armazenado.
-5. Clique em **Entrar**. Se for pedido, digite em **Código** o código enviado por e-mail e clique em **Enviar**.
+5. Clique em **Entrar**. Se for pedido, digite em **Código** o código enviado por e-mail e clique em **Enviar**. O código tem 10 caracteres, 0-9 e a-f. Se um for recusado, chega outro por e-mail: digite o mais novo.
 6. Escolha o seu personagem com **Jogar**, se a lista de personagens aparecer.
 7. Espere aparecer **personagem online - pronto para negociar** e então inicie uma pesquisa em **Comércio → Links**.
 
@@ -748,7 +770,9 @@ A sua conexão com o site de comércio continua sendo necessária. Entrar nos Pa
 
 Só uma sessão de jogo pode usar a conta por vez. Antes de jogar com essa conta no cliente normal do jogo, pare o comércio e clique em **Desconectar**.
 
-O botão **Configurações** ao lado de **Desconectar** abre a lista de gateways, os servidores do jogo que o login pode usar. Quanto mais perto de você o gateway, melhor. **Aprender do log do cliente** adiciona os gateways que o seu jogo já usou; o caminho do jogo precisa estar definido antes em **Usuário limitado**. Se a conta estiver conectada quando você escolher outro gateway, o POEFixer pergunta antes e depois desconecta e entra de novo pelo novo.
+Se o login for recusado, a linha mostra "sign-in refused" com um número e o motivo. O e-mail ou a senha não foi aceito: digite os dois de novo. O jogo foi atualizado: a sua conta está bem, atualize o POEFixer ou tente mais tarde.
+
+O botão **Configurações** ao lado de **Desconectar** abre a lista de gateways, os servidores do jogo que o login pode usar. Quanto mais perto de você o gateway, melhor. **Aprender do log do cliente** adiciona os gateways que o seu jogo já usou; o caminho do jogo precisa estar definido antes em **Usuário limitado**. Se a conta estiver conectada quando você escolher outro gateway, o POEFixer pergunta antes e depois desconecta e entra de novo pelo novo. A sua escolha é mantida depois de um reinício.
 
 <a name="packages-keep-running"></a>
 
@@ -854,8 +878,8 @@ Para adicionar um alvo:
 
 1. Entre na área. Para um objeto ou um ponto de interesse, abra também o mapa do jogo.
 2. Clique em **Adic. POI do Mapa**, **Adic. Entidade do Mapa** ou **Adicionar Sala do Mapa** e escolha o alvo no mapa. Um alvo de sala leva a uma sala em vez de um único objeto.
-3. Na janela, defina o nome, a cor, **Desenhar Caminho** e **Mostrar como ícone**. **Sempre mostrar caminho** mantém a rota depois que você chegou ao alvo. **Quantidade:** é quantos você espera; 0 mostra todos.
-4. Clique em **Salvar**.
+3. Na janela, defina o nome, a cor, **Desenhar Caminho** e **Mostrar como ícone**. **Sempre mostrar caminho** mantém a rota depois que você chegou ao alvo. **Quantidade:** é quantos você espera; 0 mostra todos. Sem isso, a rota termina ali, também quando você volta ao mesmo mapa.
+4. Clique em **Salvar**. Um alvo precisa de um caminho e de um id de área, ou de `*` para todas as áreas; a janela diz em vermelho o que falta.
 
 **Caminhos demais, ou você quer só alguns, por exemplo apenas chefes e expedições:**
 
@@ -866,7 +890,7 @@ Para adicionar um alvo:
 
 Os seus alvos são listados em **Endgame**, **Atos (Nível < 65)** e **Alvos de Sala (Endgame)** ou **Alvos de Sala (Nível < 65)**. Cada linha tem uma caixa para desligá-lo, um botão para editá-lo e um para removê-lo. Alvos em **Ignorar** nunca são desenhados.
 
-Você pode colocar os três botões de adicionar em teclas em **Atalhos → Atalhos do Sistema**.
+Você pode colocar os três botões de adicionar em teclas em **Atalhos → Atalhos do Sistema**. Essas teclas funcionam enquanto o jogo ou o POEFixer está na frente e você não está digitando em um campo.
 
 ![Radar → Objetos com configurações de caminho, pontos de interesse e filtro de objetos](https://i.imgur.com/StyMbBp.png)
 
@@ -949,7 +973,7 @@ O radar mostra os Runeshapes com as runas, a melhor recompensa e o preço dela. 
 
 As quatro opções começam desligadas ou em "sempre". Defina o peso de cada runa na lista da mesma página.
 
-Para a aparência da etiqueta no mapa, clique na engrenagem de Runeshape em **Radar → Gerenciamento de Ícones**. Ali você escolhe o que a etiqueta mostra (**Runas (soquetes)**, **Recompensa**, **Cor**, **Preço**), a **Moeda do preço** e a tecla de **Mostrar/Ocultar Runeshape**. Em **Preços Personalizados**, você pode dar um preço a uma recompensa que não tem; um preço encontrado automaticamente sempre vem primeiro.
+Para a aparência da etiqueta no mapa, clique na engrenagem de Runeshape em **Radar → Gerenciamento de Ícones**. Ali você escolhe o que a etiqueta mostra (**Runas (soquetes)**, **Recompensa**, **Cor**, **Preço**), a **Moeda do preço** e a tecla de **Mostrar/Ocultar Runeshape**. Em **Preços Personalizados**, você pode dar um preço a uma recompensa que não tem; um preço encontrado automaticamente sempre vem primeiro. Uma recompensa nunca pega o preço de outro nível nem de um item com nome parecido.
 
 <a name="expedition"></a>
 
@@ -957,7 +981,7 @@ Para a aparência da etiqueta no mapa, clique na engrenagem de Runeshape em **Ra
 
 O ajudante de Expedição não é um plugin. Ele está no programa: **Radar → Grand Expedition**, e precisa de uma chave paga como o resto do radar. As configurações padrão funcionam; mude os pesos depois se a sua build sofrer com uma certa runa.
 
-Abra **Radar → Grand Expedition**. **Ativar planejador de Expedição** liga ou desliga o planejador (ligado por padrão). **Mostrar sobreposição de runas** é uma janela com as runas que os monstros vão receber na rota planejada.
+Abra **Radar → Grand Expedition**. **Ativar planejador de Expedição** liga ou desliga o planejador (ligado por padrão). **Mostrar sobreposição de runas** é uma janela com as runas que os monstros vão receber na rota planejada. Ela também mostra os Remnants que uma explosão de óleo ou de barril pega.
 
 - **Configurações do planejador** permite escolher prioridades e coisas a evitar. Leia a rota sugerida antes de colocar os explosivos. **Auto (do jogo)** lê do mapa o raio e a distância da explosão; deixe ligado.
 - **Recompensas** lista as recompensas descobertas e o valor estimado delas. Escolha o encontro atual ou todas as recompensas descobertas.
@@ -969,11 +993,11 @@ O total de recompensas usa uma recompensa escolhida ou a melhor disponível por 
 
 Em mapas normais, **Raio dos alvos em mapas normais** controla até que distância o planejador procura alvos. Aumente se os seus próprios alvos estiverem faltando; diminua se a rota incluir uma expedição vizinha. Isso não muda as Grand Expeditions.
 
-**Priorizar recompensas caras** faz de um Remnant cuja recompensa vale pelo menos **Cara a partir de** uma parada fixa da rota. **Maior grupo por último** move o maior grupo de monstros para o fim da rota. Em **Pesos: baús/caixas-fortes/outros** e **Pesos de relíquias**, 0 ignora um alvo e 100 sempre vai até ele; uma relíquia com um modificador ruim pode ser colocada abaixo de 0 para ser evitada.
+**Priorizar recompensas caras** faz de um Remnant cuja recompensa vale pelo menos **Cara a partir de** uma parada fixa da rota. **Maior grupo por último** move o maior grupo de monstros para o fim da rota. Em **Pesos: baús/caixas-fortes/outros** e **Pesos de relíquias**, 0 ignora um alvo e 100 sempre vai até ele; uma relíquia com um modificador ruim pode ser colocada abaixo de 0 para ser evitada. As propriedades das relíquias aparecem no idioma do jogo.
 
 **Pesos das runas** definem quanto cada runa vale no Remnant que a adiciona. **Pesos de transferência** definem quanto uma runa brilhante vale em cada Remnant posterior ao qual a corrente a leva. Dê a uma runa um peso de transferência alto e o planejador coloca o Remnant dela cedo na corrente, para que a runa fortaleça todos os Remnants depois dele. Uma runa sem peso de transferência próprio segue o peso dela, e o controle deslizante fica esmaecido; clique com o botão direito em um controle para fazê-lo seguir de novo.
 
-Uma moldura dourada na lista de combinações de runas do jogo marca a combinação com que a rota planejada conta para esse Remnant: uma única linha, e só se o Remnant estiver na rota. Ela é escolhida por **Pesos das runas** e **Pesos de transferência**. Com **Priorizar recompensas caras** (ligado desde o início), uma combinação cuja recompensa vale pelo menos **Cara a partir de** vem primeiro; abaixo disso a moldura não segue o preço. Você pode escolher outra linha, e o planejador calcula então com ela. Desligar **Ativar planejador de Expedição** remove a moldura junto com a rota. Os números verdes e vermelhos ao lado das linhas são outra coisa: o plugin [Ninja Pricer](#ninja-pricer) escreve ali o peso total das runas, com os pesos separados de **Radar → RuneShape**.
+Uma moldura dourada na lista de combinações de runas do jogo marca a combinação com que a rota planejada conta para esse Remnant: uma única linha, enquanto o Remnant estiver na rota ou dentro do círculo de um explosivo já colocado. Ela é escolhida por **Pesos das runas** e **Pesos de transferência**. Com **Priorizar recompensas caras** (ligado desde o início), uma combinação cuja recompensa vale pelo menos **Cara a partir de** vem primeiro; abaixo disso a moldura não segue o preço. Você pode escolher outra linha, e o planejador calcula então com ela. Desligar **Ativar planejador de Expedição** remove a moldura junto com a rota. Os números verdes e vermelhos ao lado das linhas são outra coisa: o plugin [Ninja Pricer](#ninja-pricer) escreve ali o peso total das runas, com os pesos separados de **Radar → RuneShape**.
 
 ![Radar → Grand Expedition → Planner settings](https://i.imgur.com/QV1C1lX.png)
 
@@ -996,7 +1020,7 @@ Abra **Atlas** e ligue **Overlay do Atlas**, depois abra o Atlas do mundo no dis
 
 Em **Busca**, digite o nome de um mapa, um conteúdo como Breach ou um modificador; separe vários com vírgulas. Cada resultado ganha uma linha a partir do centro da tela, e os resultados fora da tela são presos à borda dela.
 
-- Escolha **Rota pelos mapas** para ver o caminho pelo atlas revelado. O número ao lado do alvo mostra quantos mapas você precisa concluir antes que ele fique disponível.
+- Escolha **Rota pelos mapas** para ver o caminho pelo atlas revelado. O número ao lado do alvo mostra quantos mapas você precisa concluir antes que ele fique disponível. Enquanto uma rota ainda não é conhecida, ou se não dá para chegar a um mapa, o resultado tem o seu cartão, mas não uma linha. Um resultado distante só fica preso à borda enquanto uma parte da rota dele está na tela.
 - **Limite de distância** ignora resultados em regiões distantes.
 - Coloque um termo entre aspas para encontrar apenas aquele nome exato, incluindo maiúsculas e minúsculas: `"Headhunter"` encontra a recompensa Headhunter do Refúgio do Jogador, mas não o modificador Headhunters. Sem aspas, qualquer parte de um nome corresponde, com maiúsculas ou minúsculas.
 - **Buscar também nas propriedades do mapa** encontra conteúdo e modificadores, por exemplo a consulta em inglês `All Verisium Remnants` ou `Area contains +3 Verisium Remnants`. Também encontra um Refúgio do Jogador pela recompensa, por exemplo `Divine Orb`, no idioma do jogo ou em inglês; a recompensa aparece como um rótulo acima do cartão daquele esconderijo, e a dica dele informa a recompensa em inglês quando o jogo a escreve em outro idioma. Também encontra um Entreposto de Recrutamento pelas tropas que ele oferece, por exemplo `Spined Necromancer`, no idioma do jogo ou em inglês. As tropas aparecem como um rótulo acima do cartão do entreposto; enquanto estão prontas para recrutar, o rótulo começa com o número delas, por exemplo `27x Subdued Behemoth`, e tropas Veteran ou Elite mostram a patente depois do nome. Até que se possa entrar em um entreposto, o jogo não diz quantas tropas ele tem, e o rótulo não mostra número. Um entreposto em que o jogo mostra 0 tropas não é encontrado por elas, e o rótulo dele começa com `0x`: as tropas foram todas recrutadas, ou uma torre com uma tablet única abriu os mapas ao redor.
@@ -1106,7 +1130,7 @@ Se ainda não mostrar nada, clique em **Relatório do Atlas** no topo da aba e a
 A aba **Templo** ajuda você a construir o Templo Vaal de Atziri (Fate of the Vaal). Ela lê do jogo seu templo, as cartas oferecidas e seus medalhões, compara tudo com um plano e diz onde vai cada carta, e por quê. Ela só lê e mostra: quem coloca as cartas é você.
 
 1. Abra **Templo** e a página **Planos**. Escolha um plano e clique em **Seguir este plano**. Para o primeiro templo, escolha *Direto ao chefe* (o mais fácil) ou *Anel de ferrarias*.
-2. No jogo, vá até as Ruínas Vaal e clique uma vez no Terminal do Templo. O jogo só carrega o templo nesse momento, então antes disso a aba pede que você o abra ou mostra o último templo que leu. Faça o mesmo depois de mudar de área.
+2. No jogo, vá até as Ruínas Vaal e clique uma vez no Terminal do Templo. O jogo só carrega o templo nesse momento, então antes disso a aba pede que você o abra ou mostra o último templo do personagem com que você joga. Faça o mesmo depois de mudar de área.
 3. Abra a página **Assistente**. Os números no tabuleiro e em **Próximas jogadas** são a ordem em que colocar as cartas; as linhas abaixo de cada jogada dizem por quê. Uma carta citada em **Melhor deixar de fora** não traz nada agora.
 
 Cada casa é indicada por uma letra e um número: E9 é a entrada, E1 é a casa antes de Atziri. No tabuleiro, azul é o que ainda falta construir, vermelho quer dizer que uma sala sua atrapalha o plano, e uma seta branca, que uma sala precisa de um nível mais alto. Uma carta de **Caminho** é desenhada com os lados abertos, porque só o formato certo serve.
@@ -1119,9 +1143,9 @@ Cada casa é indicada por uma letra e um número: E9 é a entrada, E1 é a casa 
 
 **Medalhões.** A lista diz, para cada medalhão que você tem, se é para usar, e em qual sala, ou para guardar. Quando o terminal do Arquiteto oferece salas proibidas, as três melhores aparecem com suas casas. Os cofres que você prefere são escolhidos em **Salas**; essa escolha vale também com um plano.
 
-**Um layout de um vídeo ou de um guia.** Copie o link dele, abra **Planos** e clique em **Colar**. Funcionam os links de sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com e ex3ma1.github.io, e também uma mensagem que contenha um deles. **Copiar link** cria um link assim a partir do seu próprio plano. Em **Editor** você pode desenhar um plano ou mudar uma cópia de um.
+**Um layout de um vídeo ou de um guia.** Copie o link dele, abra **Planos** e clique em **Colar**. Funcionam os links de sulozor.github.io, poe2way.com, exiledb.com, ninthskygames.com e ex3ma1.github.io, e também uma mensagem que contenha um deles. **Copiar link** cria um link assim a partir do seu próprio plano. Em **Editor** você pode desenhar um plano ou mudar uma cópia de um. Depois de um clique em outro plano, **Layout importado** mostra de novo o que você colou.
 
-**Sem plano, ou fora do jogo?** Sem um plano, as jogadas seguem as salas que você marca com o polegar para cima em **Salas**. Quando o programa não consegue ler o templo, clique em **Marcar à mão** e desenhe-o em **Editor**; depois escolha em **Assistente** as cartas que o jogo oferece.
+**Sem plano, ou fora do jogo?** Sem um plano, as jogadas seguem as salas que você marca com o polegar para cima em **Salas**. Quando o programa não consegue ler o templo, clique em **Marcar à mão** e desenhe-o em **Editor**; depois escolha em **Assistente** as cartas que o jogo oferece. Na próxima vez que você abrir o Terminal do Templo, o templo do jogo toma o lugar do que você marcou.
 
 **Por cima do jogo:** marque **Mostrar as próximas jogadas sobre o jogo** em **Assistente**. Uma janela pequena mostra então o tabuleiro e as jogadas numeradas enquanto você tem cartas para colocar. Se você pegou passivas do Atlas do templo, marque-as em **Templo → Configurações**.
 
@@ -1171,11 +1195,12 @@ Cada vital tem as próprias configurações. No início, Vida pressiona a tecla 
 
 A **Desconexão automática** é uma ação opcional separada, com nível próprio. Em **Ação**, escolha o que ela faz:
 
-- **Desconectar** fecha a conexão do jogo na hora e você vai parar no lobby. Também funciona com a janela do jogo em segundo plano e com o menu do jogo aberto (em grupo, o jogo continua rodando atrás do menu).
+- **Desconectar** fecha a conexão do jogo na hora e você vai parar no lobby. Também funciona com a janela do jogo em segundo plano e com o menu do jogo aberto (em grupo, o jogo continua rodando atrás do menu). Se o Windows não deixar fechar a conexão, as poções continuam e a desconexão é tentada de novo.
 - **Pausar (Esc)** pressiona Esc para abrir o menu do jogo, tanto no modo teclado quanto no modo controle. Ela pressiona uma vez a cada queda; se um painel ou o chat estava aberto, pressiona de novo, no máximo três vezes (quando a tecla de uma regra é um botão do controle, uma repetição pode pressionar Start). Enquanto você segura Ctrl, Alt ou a tecla Windows, ela espera, porque Esc com elas vai para o Windows. Depois que você mesmo fecha o menu, ela não pressiona de novo até o vital ficar alguns pontos acima do nível ou você mudar de área. O jogo só pausa de verdade quando você joga sozinho; em grupo, o menu abre, mas o jogo continua. Mantenha a janela do jogo na frente.
 
 **O AutoPot não pressiona:**
 
+- Leia o estado na página: ele diz o que o AutoPot espera, por exemplo o jogo ou os dados do seu personagem. **Vitais Atuais** mostra a sua vida e mana reais, mesmo antes de ligar o AutoPot.
 - Ele espera em cidades e esconderijos, e enquanto o menu do jogo está aberto. Teste em um mapa.
 - A janela do jogo precisa estar na frente.
 - Ele só sabe quanto de vida, mana, escudo ou ward resta, em porcentagem. Se a sua build precisa de outra regra, por exemplo um buff ou um número de monstros, faça um [atalho personalizado](#hotkey-conditions).
@@ -1204,14 +1229,14 @@ Para movê-lo, abra o menu e arraste-o no jogo. Para ocultá-lo, desmarque **Mos
 
 ### Atalhos: coloque ações em uma tecla
 
-Os **Atalhos do Sistema** são as teclas do próprio programa. Clique em um e pressione a nova tecla; o botão ao lado o apaga.
+Os **Atalhos do Sistema** são as teclas do próprio programa. Clique em um e pressione a nova tecla; o botão ao lado o apaga. Também pode ser um botão de controle; um controle de PlayStation só funciona aqui se o Windows o vir como um de Xbox, por exemplo pelo Steam Input. Um clique em outro lugar encerra a escolha e mantém a tecla antiga.
 
 ![Aba Atalhos com um grupo de atalhos e os Atalhos do Sistema](https://i.imgur.com/xfeQR7o.png)
 
 | Atalho | O que faz | Padrão |
 |---|---|---|
 | **Mostrar/Ocultar Menu** | Mostra ou oculta o menu. O botão esquerdo do mouse não pode ser usado para isso | Insert |
-| **Parar Operações de Comércio** | Para todas as pesquisas e a Compra manual | nenhum |
+| **Parar Operações de Comércio** | Para todas as pesquisas e a compra manual, também uma compra em andamento e a volta para casa | nenhuma |
 | **Pausar Live Search** | Pausa as pesquisas em execução; pressione de novo para continuar | nenhum |
 | **Mostrar/Ocultar Runeshape** | Runeshapes no radar | nenhum |
 | **Alternar coleta automática** | [Coleta automática](#auto-loot), só enquanto você joga com o menu fechado | nenhum |
@@ -1255,7 +1280,7 @@ Exemplo: pressionar Q quando o escudo de energia está abaixo de 70 % e um buff 
 
 **O nome de um buff:** é o nome interno do jogo, não o que você vê no jogo. Para encontrá-lo, instale o plugin gratuito Buff Overlay, clique em **Pick** (Escolher) em **What to watch** (O que observar) enquanto o buff está em você e copie o nome. Nomes com o final antigo `_79` ainda funcionam.
 
-**Combos.** **Cadeia (Chain)** pressiona a tecla de um segundo atalho depois do primeiro, com um atraso que você define. Adicione **Cadeia (Chain)** ao primeiro atalho e escolha o segundo na lista. **Modo de Disparo** diz o que a inicia:
+**Combos.** **Cadeia (Chain)** pressiona a tecla de um segundo atalho depois do primeiro, com um atraso que você define. Adicione **Cadeia (Chain)** ao primeiro atalho e escolha o segundo na lista. **Modo de Disparo** diz o que a inicia: A lista fica ao lado de **Depois pressionar:**. Se uma tecla de atalho tem várias correntes, todas são executadas.
 
 | Modo de Disparo | A segunda tecla é pressionada depois que |
 |---|---|
@@ -1271,9 +1296,9 @@ A segunda tecla é apenas tocada, não segurada. Ela deixa de funcionar sozinha,
 - Janelas do jogo como a tela do Templo ou a do exército: um atalho continua funcionando ali. Desmarque a caixa do grupo dele enquanto você as usa.
 - A quantidade de Rage. Rage não é um buff, por isso **Buff/Debuff** não tem um nome para ela e o Buff Overlay não a lista. Para Blood Rage, use **Repetir** e **Contagem de Monstros**, como na [próxima seção](#hotkey-skill-ready). A tecla então é pressionada assim que o jogo permite a habilidade, mesmo com muito pouca Rage.
 
-Mais duas ações: **Manter** mantém a tecla pressionada por um tempo definido, repetidas vezes; sozinha, ela não espera condições. **Mover mouse** move o cursor até um monstro, um baú, um santuário ou outro alvo.
+Mais duas ações: **Manter** mantém a tecla pressionada por um tempo definido, repetidas vezes; sozinha, ela não espera condições. **Mover mouse** move o cursor até um monstro, um baú, um santuário ou outro alvo. Com ele, todas as condições ao lado precisam ser atendidas, e só são escolhidos alvos que estão na tela. Para baús, **Qualquer** pega todos os baús e **Caixa-forte** todos os tipos de caixa-forte.
 
-**Foco** limita um atalho a quando a janela do jogo está na frente, **Em jogo** ao jogo em andamento, e **Zona Segura** o desliga em cidades e esconderijos. As três vêm ligadas no início, então teste em um mapa. Pode haver 30 atalhos com até 10 ações cada. A caixa de um grupo liga ou desliga o grupo inteiro. Atalhos personalizados não fazem nada enquanto o menu está aberto.
+**Foco** limita um atalho a quando a janela do jogo está na frente, **Em jogo** ao jogo em andamento, e **Zona Segura** o desliga em cidades e esconderijos. As três vêm ligadas no início, então teste em um mapa. Pode haver 30 atalhos com até 10 ações cada. A caixa de um grupo liga ou desliga o grupo inteiro. Atalhos personalizados não fazem nada enquanto o menu está aberto. **Em jogo** também segura uma tecla de atalho enquanto o menu do próprio jogo está aberto.
 
 <a name="hotkey-skill-ready"></a>
 
@@ -1301,9 +1326,9 @@ O AutoCraft usa um tipo de moeda, por exemplo o Chaos Orb, em um item repetidas 
 - O mouse não se move? Isso é normal quando o item e a moeda estão os dois no seu inventário. Olhe o item: os modificadores dele mudam. O mouse só se move em um craft no baú.
 
 1. Abra o **AutoCraft**, ligue **Ativar AutoCraft** e abra o seu inventário ou baú no jogo.
-2. Passe o mouse sobre o item e pressione Ctrl+Alt. Para trabalhar em vários itens em uma só rodada, pressione Ctrl+Alt sobre cada um deles; sobre um item já escolhido, isso o retira de novo.
-3. Escolha a moeda de craft e defina um **Limite** de uso. Um modelo novo para depois de 10; aumente o número para um craft mais longo. Com vários itens, o limite é para cada item. Um modelo ainda sem moeda, como um novo, usa o Chaos Orb quando há um no lugar de onde o craft tira a moeda (**Pegar de**, o seu inventário por padrão).
-4. Em **Modificadores desejados**, digite parte do texto de um modificador e adicione os modificadores de que você precisa. Cada um pede um tier ("T1+" significa este tier ou um melhor para este tipo de item) ou valores que você digita.
+2. Passe o mouse sobre o item e pressione Ctrl+Alt. Para trabalhar em vários itens em uma só rodada, pressione Ctrl+Alt sobre cada um deles; sobre um item já escolhido, isso o retira de novo. Ctrl esquerdo com a tecla Alt direita (AltGr) não conta.
+3. Escolha a moeda de craft e defina um **Limite** de uso. Um modelo novo para depois de 10; aumente o número para um craft mais longo. Com vários itens, o limite é para cada item. Um modelo ainda sem moeda, como um novo, usa o Chaos Orb quando há um no lugar de onde o craft tira a moeda (**Pegar de**, o seu inventário por padrão). Cada craft começa com o limite inteiro, e nunca se usa mais que o limite.
+4. Em **Modificadores desejados**, digite parte do texto de um modificador e adicione os modificadores de que você precisa. Cada um pede um tier ("T1+" significa este tier ou um melhor para este tipo de item) ou valores que você digita. Digite os valores como o jogo os mostra, por exemplo 30 para 30 de regeneração de vida por segundo.
 5. Arrume as condições, leia **O craft termina quando o item tem** e depois clique em **Iniciar Craft**. Pressione Esc ou Ctrl+Alt para parar.
 
 Um tier que não pode aparecer na base do item fica cinza na lista: uma Waystone (Tier 15), por exemplo, só recebe T2. Um modificador que essa base nunca recebe, como evasão em uma armadura de corpo só com armadura, fica no final da lista com uma marca.
@@ -1313,6 +1338,8 @@ Com vários itens, cada item escolhido tem uma moldura colorida no jogo: azul es
 Os itens podem estar no seu inventário e em abas diferentes do baú. **Pegar de** define de onde vem a moeda: o seu inventário (o padrão) ou uma aba do baú. Abra o baú uma vez para que as abas apareçam na lista. O craft abre as abas sozinho, mas não as páginas dentro de uma aba, como as de uma aba de mapas: abra a página com os itens antes de começar. Quando um item está em uma aba diferente da moeda, primeiro são movidas pilhas da moeda para o seu inventário: deixe uma célula livre ali. O que sobrar fica no seu inventário.
 
 Um craft que trabalha no baú usa o seu mouse. Deixe o baú aberto e a janela do jogo na frente, e não toque no mouse até o craft terminar; uma pequena faixa no topo da tela mostra o progresso. Esc ou Ctrl+Alt o para.
+
+Um craft para sozinho quando o POEFixer precisa do jogo para uma compra, uma ida ao baú ou o login. Inicie-o de novo depois.
 
 A busca de modificadores também aceita o texto do modificador e os nomes de afixos no idioma do seu jogo; a lista então mostra os modificadores nesse idioma, com o texto em inglês na dica. Modificadores híbridos, que dão vários atributos de uma vez, estão na mesma lista.
 
@@ -1365,6 +1392,8 @@ O **Histórico** mostra os seus últimos 1000 crafts concluídos, a moeda que us
 | **Iniciar Craft** não pode ser clicado | Leia **O craft termina quando o item tem**: ali está o motivo pelo qual os modificadores não podem vir juntos nesse item. |
 | Ele para em um modificador que você não queria | Entradas separadas são alternativas: qualquer uma delas termina o craft. Una os modificadores com [E](#auto-craft-conditions). |
 | O baú está fechado | Abra o baú no jogo e comece de novo. |
+| O craft parou porque o programa precisou do jogo para uma compra ou outra ação automática | Inicie de novo quando ela terminar. |
+| **Iniciar Craft** continua desativado: o programa está comprando ou movendo itens no jogo | Espere terminar. |
 
 Teste condições novas primeiro em um item barato.
 
@@ -1425,9 +1454,9 @@ Para aplicar patches:
 
 1. Feche o jogo.
 2. Abra o **Smoother**. Em **Caminho do Arquivo GGPK / Jogo:**, clique em **Selecionar Arquivo...** e escolha o arquivo do jogo. Para a Steam é `Bundles2\_.index.bin` na pasta do jogo; para o cliente standalone é `Content.ggpk`.
-3. Clique em **Carregar Dados** quando for pedido. As listas de habilidades e de tela preta precisam disso.
+3. Quando o programa perguntar, você pode clicar em **Carregar Dados**: isso carrega a lista de habilidades para **Filtrar Feitiços**. Os outros patches funcionam sem ela.
 4. Marque os patches. Passe o mouse sobre um para ler o que ele faz. Comece com poucos.
-5. Clique em **Aplicar Patches Selecionados** e espere **Aplicação de Patch Bem-sucedida**. Depois inicie o jogo.
+5. Clique em **Aplicar Patches Selecionados** e espere **Aplicação de Patch Bem-sucedida**. Depois inicie o jogo. Se nada foi escolhido para um patch marcado, o resultado diz que ele ficou de fora.
 
 ![Aba Smoother com a lista de patches](https://i.imgur.com/SOmlD4a.png)
 
@@ -1442,17 +1471,19 @@ Para aplicar patches:
 | **Desativar Mundo 3D (Tela Preta)** | Mostra apenas a interface; as opções ficam em **Tela Preta** |
 | **Mostrar barra de HP** | As barras de vida dos monstros ficam sempre visíveis |
 
-**Remova o efeito de uma habilidade, por exemplo um twister:** clique em **Filtrar Feitiços**, procure a habilidade pelo nome no idioma do seu jogo e marque-a. Feche essa janela no X, marque o patch **Filtrar Efeitos de Habilidade** e clique em **Aplicar Patches Selecionados**. Chão em chamas e outros efeitos que não pertencem a nenhuma habilidade não estão nesta lista: use a [Ocultação de efeitos](#burning-ground).
+**Remova o efeito de uma habilidade, por exemplo um twister:** clique em **Filtrar Feitiços**, procure a habilidade pelo nome no idioma do seu jogo e marque-a. Feche essa janela no X, marque o patch **Filtrar Efeitos de Habilidade** e clique em **Aplicar Patches Selecionados**. Chão em chamas e outros efeitos que não pertencem a nenhuma habilidade não estão nesta lista: use a [Ocultação de efeitos](#burning-ground). **Mostrar MTX** na lista mostra também as variantes da loja.
 
 **Tela preta, mas a interface também sumiu?** Clique em **Tela Preta** e desmarque `.dds`: essas são as imagens da interface. Desmarque `.wav` e `.ogg` para manter o som. Depois clique em **Reverter Alterações** e aplique de novo.
 
 Para desfazer tudo, feche o jogo e clique em **Reverter Alterações**. Isso devolve o backup feito antes do primeiro patch. Também remove os textos de modificadores que você editou em **Personalizar Cores**.
 
+**Reverter Alterações** recusa um backup danificado, que já contém patches ou que é de outra versão do jogo. A janela diz qual é o caso, e os arquivos do jogo ficam como estão. Repare o jogo no Steam ou no launcher dele e depois clique em **Limpar backup**.
+
 Para tirar um único patch, desmarcar a caixa não basta: ele continua nos arquivos do jogo. Clique em **Reverter Alterações**, marque só os patches que você quer e clique em **Aplicar Patches Selecionados** de novo.
 
-Cuidado com **Limpar backup**: isso apaga o backup, e depois **Reverter Alterações** não tem nada para restaurar. A próxima aplicação de patches então faz um novo backup dos arquivos como estiverem naquele momento, com ou sem patches.
+Cuidado com **Limpar backup**: isso apaga o backup, e depois **Reverter Alterações** não tem nada para restaurar. Um backup novo só é feito a partir de arquivos do jogo sem patches. Se os seus têm patches, deixe primeiro o Steam ou o launcher reparar o jogo.
 
-Depois de uma atualização do jogo, o backup antigo não serve mais. Deixe o launcher ou a Steam terminar a atualização, clique em **Limpar backup** e aplique os seus patches de novo. Se o jogo não iniciar depois de aplicar patches, clique em **Reverter Alterações**, ou deixe o launcher ou a Steam reparar os arquivos do jogo.
+Depois de uma atualização do jogo, deixe o launcher ou o Steam terminá-la e aplique os seus patches de novo. O programa faz um backup novo sozinho, então você não precisa de **Limpar backup** para isso. Se o jogo não iniciar depois dos patches, clique em **Reverter Alterações**, ou deixe o launcher ou o Steam reparar os arquivos do jogo.
 
 <a name="smoother-problems"></a>
 
@@ -1464,6 +1495,7 @@ Primeiro feche o jogo por completo e depois inicie a aplicação de novo. Essa �
 - `Cannot find bundle`: o jogo ainda está aberto. Feche-o e aplique de novo.
 - `Read range out of bounds`: os arquivos do jogo estão danificados ou não combinam entre si. Deixe a Steam ou o launcher reparar o jogo, clique em **Limpar backup**, depois **Carregar Dados** e aplique de novo.
 - O Windows não deixa o POEFixer gravar na pasta do jogo: o antivírus pode estar protegendo essa pasta. Libere o POEFixer ali.
+- O disco está quase cheio: deixe cerca de 200 MB livres no disco do jogo. Se a aplicação dos patches falhar ou for interrompida, o jogo fica como estava.
 - A mensagem `Invalid GGPK file: first record is not GGPKRecord` significa que o arquivo escolhido não é o `Content.ggpk` do jogo, ou que o arquivo está danificado. Escolha o arquivo certo. Se for o certo, deixe o launcher reparar o jogo.
 - A aplicação deu certo, mas o jogo continua igual: confira em **Caminho do Arquivo GGPK / Jogo:** se é o arquivo do jogo que você inicia. PCs com a Steam e o jogo standalone, ou com os dois jogos Path of Exile, têm vários.
 
@@ -1480,6 +1512,8 @@ Recomendamos se você usa o POEFixer sem trocas, por exemplo pelo radar, pelo At
 4. Clique em **Iniciar Jogo**.
 
 Enquanto o Windows cria ou exclui um usuário, lê a lista ou inicia o jogo, a página mostra uma linha sobre isso e os botões dela esperam; o resto do POEFixer continua funcionando. A primeira inicialização de um usuário novo pode levar um minuto ou mais, enquanto o Windows prepara o perfil dele.
+
+Se não der para criar um usuário ou iniciar o jogo, a janela diz o motivo e o que fazer. Muitas vezes é uma destas causas: o jogo está em uma pasta pessoal, como Área de Trabalho ou Documentos, que o novo usuário não pode abrir; a senha não atende às regras do Windows; ou o POEFixer está em um disco que não é NTFS.
 
 **Excluir** remove o usuário selecionado. **Gerenciar Todos** lista os usuários do Windows deste PC, e **Excluir** ali remove a conta do Windows de forma definitiva, com todos os arquivos dela. Não exclua um usuário que você não conhece.
 
@@ -1508,7 +1542,7 @@ Os plugins mostram o texto no idioma do programa que você escolher em **Configu
 
 Quando há atualizações, **Atualizações**, no topo do Gerenciador de plugins, mostra quantas. Clique em **Atualizar todos** para instalar todas as atualizações, ou em **Atualizar** ao lado de um plugin em **Instalados**. Na aba do próprio plugin, a versão é mostrada à direita de **Ativado**; quando há uma versão mais nova, o botão **Atualizar para v…** aparece ali.
 
-Uma atualização recarrega o plugin no lugar. As configurações e o estado ligado/desligado são mantidos. **Remover** desliga um plugin e apaga a pasta dele, incluindo as configurações.
+Uma atualização recarrega o plugin no lugar. As configurações e o estado ligado/desligado são mantidos. **Remover** desliga um plugin e apaga a pasta dele, incluindo as configurações. Se uma atualização falhar, a versão que você tem continua funcionando. **Remover** também funciona para um plugin que não carregou.
 
 **Verificar agora** procura atualizações na hora. Em **Configurações**, no Gerenciador de plugins, escolha se o POEFixer verifica ao iniciar, com que frequência verifica enquanto roda e se as atualizações são instaladas automaticamente.
 
@@ -1556,6 +1590,7 @@ O Farm Counter mostra o loot do mapa e da sessão, o valor estimado, abates, our
 - Adicione um preço personalizado para um item sem estimativa útil.
 - Ligue o mostrador compacto de XP para ver o nível, XP por hora e XP do mapa atual.
 - **Reset XP measurement** (Redefinir medição de XP) reinicia a medição de XP por hora. Mantém a XP do mapa atual, o loot e o histórico de farm.
+- `--` no lugar de um valor significa que ainda não há dados de preços.
 
 ![Aba de configurações do Farm Counter](https://i.imgur.com/s2aMu84.png)
 
@@ -1609,7 +1644,7 @@ Os preços são estimativas. Confira o item e os anúncios atuais do comércio a
 
 ### Foretold Rewards: planeje o Rite of the Nameless
 
-1. Instale o plugin e ligue **Show window** (Mostrar janela) na aba dele.
+1. Instale o plugin. **Show window** (Mostrar janela) na aba dele vem ligado. Se você fechou a janela, marque de novo: o plugin se lembra disso.
 2. No jogo, abra o Atlas e aplique o Head of the King, para que a linha roxa do Rite seja mostrada. A janela só aparece então.
 3. Clique em **Find best path** (Encontrar melhor rota) para ver as 100 rotas mais valiosas, a melhor primeiro. Ou passe o mouse sobre um mapa e pressione Ctrl+Alt para torná-lo o início da rota; Esc o libera.
 4. Para procurar uma recompensa, digite o nome dela no campo de busca e clique em **Search** (Buscar).
@@ -1619,7 +1654,7 @@ Os preços são estimativas. Confira o item e os anúncios atuais do comércio a
 
 **Ocultar rotas baratas:** não há configuração de valor mínimo. As rotas ficam da melhor para a pior, então as baratas estão no fim.
 
-Uma rota só contém mapas que o jogo deixa você escolher. Se o plugin disser que os ramos param na borda do atlas carregado, afaste o zoom e planeje de novo. Os valores são estimativas; um único muito raro tem um valor provisório. O plugin não planeja o primeiro Rite de um personagem.
+Uma rota só contém mapas que o jogo deixa você escolher. Se o plugin disser que os ramos param na borda do atlas carregado, afaste o zoom e planeje de novo. Os valores são estimativas; um único muito raro tem um valor provisório. O plugin não planeja o primeiro Rite de um personagem. Se os ramos ainda param na borda com o atlas totalmente afastado, eles levam a mapas além da parte explorada, que não podem estar em uma rota.
 
 <a name="ritual-helper"></a>
 
@@ -1635,6 +1670,8 @@ Uma rota só contém mapas que o jogo deixa você escolher. Se o plugin disser q
 
 **A ampulheta não foi encontrada:** atualize o plugin primeiro. Se a mensagem continuar, ligue o modo de adiamento no jogo à mão e depois clique em DEFER ou use a sua tecla.
 
+**O plugin diz que nada ou só uma parte foi adiada:** o jogo recusou as outras recompensas. Você não tem Tributo suficiente, chegou ao limite de itens adiados, ou um item é barato demais para ser adiado de novo. Quando falta Tributo, as recompensas mais valiosas são adiadas primeiro.
+
 Ele para quando você clica com o botão direito, pressiona Esc, move o mouse, abre o menu do POEFixer ou quando o jogo perde o foco.
 
 <a name="plugin-list"></a>
@@ -1646,10 +1683,10 @@ Todos são gratuitos.
 | Plugin | Em que ajuda |
 |---|---|
 | Amanamu Void Alert | Marca os monstros de abismo de Amanamu (Lightless Well) com um anel, um rótulo e uma seta na borda; a cor mostra se o monstro ainda está na nuvem do vazio |
-| Auto My Aim | Move o cursor para o melhor monstro perto de você enquanto você segura uma tecla ou depois de uma alternância, para que as habilidades sejam lançadas nele; usa linha de visão, raridade e prioridade de vida. Ele só mira: você ainda pressiona as suas habilidades |
+| Auto My Aim | Move o cursor para o melhor monstro perto de você enquanto você segura uma tecla ou depois de uma alternância, para que as habilidades sejam lançadas nele; usa linha de visão, raridade e prioridade de vida. Ele só mira: você ainda pressiona as suas habilidades. Ele pausa com o menu Esc ou a árvore passiva aberta |
 | Belt Toggle On Buff | Tira o seu cinto e o coloca de volta sozinho (por exemplo um Headhunter, para se livrar de um buff roubado de flicker ou walker) quando um monstro Walker morre perto de você ou um novo buff de modificador roubado aparece |
 | Buff Overlay | Mostra buffs escolhidos e estados de habilidades como ícones, cargas, tempo restante ou o seu próprio texto em qualquer lugar da tela, com prévia ao vivo e posicionamento ao arrastar |
-| Build Planner | Mostra uma build do Path of Building no jogo: os próximos pontos da árvore passiva, o item da build quando você passa o mouse sobre um espaço de equipamento e as habilidades da build com as gemas de suporte; cole um link de build (pobb.in, poe.ninja, Maxroll ou Mobalytics) ou um código do Path of Building e as dicas aparecem na hora. Ele não carrega arquivos de build do Build Planner do próprio jogo |
+| Build Planner | Mostra uma build do Path of Building no jogo: os próximos pontos da árvore passiva, o item da build quando você passa o mouse sobre um espaço de equipamento e as habilidades da build com as gemas de suporte; cole um link de build (pobb.in, poe.ninja, Maxroll ou Mobalytics) ou um código do Path of Building e as dicas aparecem na hora. Ele não carrega arquivos de build do Build Planner do próprio jogo. As dicas no equipamento precisam de mouse e teclado, não de um controle |
 | Example Plugin | Uma referência para desenvolvedores de plugins; não é necessário para o jogo normal |
 | Farm Counter | Registra as corridas de mapa: valor do loot, tempo no mapa, abates, ouro e XP por hora, com histórico ([detalhes](#farm-counter)) |
 | Follow Bot | Faz o seu segundo personagem seguir um líder que você informa, contornando paredes e passando por transições e portais; também pode usar habilidades, pegar loot e usar o baú ([detalhes](#follow-bot)) |
@@ -1693,7 +1730,7 @@ O Follow Bot move o seu segundo personagem com entrada real de teclado e mouse. 
 2. Instale e ligue o Follow Bot e depois abra a aba dele. Em **General** (Geral), digite o nome do personagem líder e defina a tecla desse espaço como a tecla Move.
 3. Fique perto do líder e pressione F8 para iniciar ou parar. A tecla Pause para todas as ações na hora.
 
-A sua própria entrada de mouse ou teclado no jogo o pausa por um momento. Quando ele fica parado, a janela de status dele diz o motivo. Viagens do líder por waypoint e checkpoint não podem ser seguidas. Loot, habilidades, o baú e o renascimento têm páginas próprias na aba.
+A sua própria entrada de mouse ou teclado no jogo o pausa por um momento. Quando ele fica parado, a janela de status dele diz o motivo. Viagens do líder por waypoint e checkpoint não podem ser seguidas. Loot, habilidades, o baú e o renascimento têm páginas próprias na aba. Um botão ou uma tecla que você segura conta enquanto você segura.
 
 <a name="tablet-reforge"></a>
 
@@ -1702,7 +1739,7 @@ A sua própria entrada de mouse ou teclado no jogo o pausa por um momento. Quand
 1. Fique no seu esconderijo com o baú e a bancada do Forgemaster à vista. Feche o inventário e todos os outros painéis do jogo.
 2. Esvazie a sua mochila de tudo o que você quer manter com você: quando o ciclo devolve os resultados, ele coloca todos os itens da mochila no baú.
 3. Na aba do plugin, escolha as categorias de tablets e os modificadores a manter.
-4. Clique em **Start automatic cycle** (Iniciar ciclo automático). Não toque no mouse até terminar.
+4. Clique em **Start automatic cycle** (Iniciar ciclo automático). Não toque no mouse até terminar. Se o menu do POEFixer estiver dentro do overlay do jogo, feche-o antes de começar; uma janela de menu separada é minimizada sozinha.
 
 Esc o para a qualquer momento. Tablets santificadas nunca são pegas. Se ele parar sozinho, a linha de status informa o motivo; retire as tablets que ficaram na bancada antes de começar de novo.
 
@@ -1727,7 +1764,7 @@ Todas estas estão em **Configuração → Configurações**.
 | Configuração | O que faz | Padrão |
 |---|---|---|
 | **Não procurar o jogo** | O POEFixer nunca procura o jogo. Para PCs que só negociam com os [Pacotes](#packages) | desligado |
-| **Seleção manual de processo** | Você mesmo escolhe o jogo na lista, quando há vários abertos | desligado |
+| **Seleção manual de processo** | Você mesmo escolhe o jogo na lista. Desligado, o POEFixer usa a janela do jogo que está na frente quando se conecta | desligado |
 | **FPS da interface** | Com que frequência o menu e a sobreposição são desenhados, 30-240 | 60 |
 | **Hz de consulta do jogo** | Com que frequência o jogo é lido. Mais alto reage mais rápido, mais baixo usa menos processador | 60 |
 | **Desenhar o overlay com** | **Automática**, **Placa de vídeo** ou **Processador** ([travamentos em lutas](#help)). Funciona depois de reiniciar | **Automática** |
@@ -1735,7 +1772,7 @@ Todas estas estão em **Configuração → Configurações**.
 | **Mostrar overlay de FPS** | Uma janelinha com o FPS e a taxa de consulta | desligado |
 | **Sempre no topo** | Mantém a sobreposição visível quando outra janela está na frente do jogo | desligado |
 | **Menu em janela separada** | O menu é uma janela própria ([mais](#separate-menu-window)) | ligado |
-| **Modo Streamer** | Esconde as janelas do POEFixer de programas de gravação e compartilhamento, como OBS ou Discord. Você continua vendo-as | desligado |
+| **Modo Streamer** | Esconde as janelas e as notificações do POEFixer de programas de gravação e compartilhamento como OBS ou Discord. Você continua vendo | desligado |
 | **Tema** | Oito temas de cores | **Meia-noite** |
 | **Escala da fonte** | Tamanho de todo o texto no menu | 1.0 |
 
@@ -1743,14 +1780,14 @@ Todas estas estão em **Configuração → Configurações**.
 
 ### Atualizações do programa
 
-Quando há uma atualização, o POEFixer abre uma janela com as mudanças. Essa janela é em inglês em qualquer idioma.
+Quando há uma atualização disponível, o POEFixer abre uma janela com as mudanças. **Mais tarde** adia uma atualização que não é obrigatória.
 
-1. Clique em **Update** e espere o download.
-2. Clique em **Launch New Version**.
+1. Clique em **Atualizar** e espere o download.
+2. Clique em **Iniciar a nova versão**. O POEFixer salva as suas configurações, fecha e abre de novo na nova versão.
 
 O arquivo antigo do programa é mantido ao lado do novo com o final .bak. Se você fechou a janela, clique na versão amarela na ponta direita da fileira de cima para abri-la de novo.
 
-Com **Update Required** não há como pular: aquela versão não pode mais ser usada. Se o download falhar, a janela diz o motivo; clique em **Retry**. Se falhar de novo, verifique a conexão com a internet, o espaço livre em disco e o antivírus, ou baixe o programa em [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)).
+Com **Atualização obrigatória** não há como pular: aquela versão não pode mais ser usada. Se o download falhar, a janela diz o motivo; clique em **Tentar de novo**. Se falhar de novo, verifique a conexão com a internet, o espaço livre em disco e o antivírus, ou baixe o programa em [poefixer.trade](https://poefixer.trade/download/latest?product=poe2) ([GitHub](https://github.com/POEFixer/PoeFixer/releases/latest/download/PoeFixer.zip)).
 
 <a name="languages"></a>
 
@@ -1758,7 +1795,7 @@ Com **Update Required** não há como pular: aquela versão não pode mais ser u
 
 O POEFixer oferece os dez idiomas do Path of Exile 2: inglês, português do Brasil, russo, tailandês, alemão, francês, espanhol, japonês, coreano e chinês tradicional. Escolha o idioma do programa em **Configuração → Configurações → Idioma e aparência**. Se você usava ucraniano ou chinês simplificado antes, o POEFixer mudou para russo ou chinês tradicional e avisou uma vez.
 
-**O menu mostra nomes como `atlas_search_group` em vez de texto normal:** o programa não encontra os arquivos de texto. Ele foi iniciado de dentro do arquivo compactado, ou só o .exe foi copiado. Feche-o, descompacte o arquivo inteiro em uma pasta comum e inicie o POEFixer ali. Se você já tinha descompactado, baixe de novo: há arquivos faltando.
+**Uma mensagem diz que `Resources\language\en.json` está ausente ou danificado:** o programa não encontra os arquivos de texto dele. Ele foi iniciado de dentro do arquivo compactado, ou só o .exe foi copiado. Extraia o arquivo inteiro para uma pasta normal e inicie o POEFixer a partir dela. Se o arquivo sumir de novo, adicione essa pasta às exceções do antivírus.
 
 **Pontos de interrogação em vez de letras:** escolha inglês em **Idioma** e coloque **Idioma do jogo** no idioma em que o seu jogo realmente roda. Depois reinicie o POEFixer.
 
@@ -1778,7 +1815,7 @@ Até os dados chegarem, um recurso mostra **Aguardando os dados do jogo**. Se o 
 
 - sem conexão com o servidor: verifique a sua conexão com a internet, o firewall ou a VPN e depois clique em **Tentar de novo**.
 - os dados baixados falharam na verificação: nada foi instalado; clique em **Tentar de novo**.
-- os arquivos não puderam ser gravados: verifique o espaço livre em disco e se é possível gravar na pasta do POEFixer.
+- não foi possível gravar os arquivos: verifique o espaço livre em disco, se a pasta do POEFixer permite gravação e se o antivírus não bloqueia o POEFixer.
 - o servidor respondeu com um erro: o POEFixer tenta de novo sozinho.
 
 <a name="mtx-changer"></a>
@@ -1787,11 +1824,13 @@ Até os dados chegarem, um recurso mostra **Aguardando os dados do jogo**. Se o 
 
 Abra **Visual → MTX Changer** e ligue **Ativar**; passe o mouse sobre o **?** ao lado para uma explicação curta. Abra um MTX na loja do jogo e clique em EQUIP para aplicar a prévia local dele. A linha abaixo da chave mostra o estado, por exemplo **Pronto — use EQUIP no jogo**, **Aguardando os dados do jogo** até os [dados do jogo](#game-data) dele chegarem, ou **Indisponível nesta versão do jogo** quando a versão do jogo não é compatível. O Cursor Pack não tem botão EQUIP: escolha os cursores dele na lista **Cursor**. Essa escolha é temporária, e **Cursor do jogo** volta ao cursor selecionado no jogo. Desligue a opção para restaurar a aparência anterior. Isso não compra cosméticos nem os adiciona à sua conta.
 
+Se uma prévia não funcionar, a linha abaixo da chave diz o que ajuda: por exemplo reiniciar o jogo, abrir o MTX na loja de novo e clicar em EQUIP, ou fechar outra cópia do POE2Fixer que já mostra MTX neste jogo.
+
 <a name="effect-removal"></a>
 
 ### Remova efeitos visuais
 
-Abra **Visual → Ocultar efeitos**. Em **Efeitos a ocultar**, marque os efeitos que você não quer ver e depois ligue **Ativar**. **Habilidades atuais** lista as habilidades do seu personagem e das criaturas dele carregadas no momento; **Todos os efeitos** lista todos os efeitos por categoria, com **Busca** e ordenação pelos cabeçalhos das colunas. As duas listas compartilham uma seleção. **Selecionar tudo** e **Desmarcar tudo** valem para os resultados mostrados com a busca e os filtros atuais; **Limpar seleção** desmarca tudo. Os efeitos são ocultados apenas na sua tela e os arquivos do jogo não são alterados; um efeito que várias habilidades compartilham é ocultado para todos os personagens. A sua seleção é mantida enquanto a opção está desligada. A linha abaixo da chave mostra o estado, como **Pronto**, **Ocultação de efeitos ativa**, **Aguardando os dados do jogo** ou **Indisponível nesta versão do jogo**.
+Abra **Visual → Ocultar efeitos**. Em **Efeitos a ocultar**, marque os efeitos que você não quer ver e depois ligue **Ativar**. **Habilidades atuais** lista as habilidades do seu personagem e das criaturas dele carregadas no momento; **Todos os efeitos** lista todos os efeitos por categoria, com **Busca** e ordenação pelos cabeçalhos das colunas. As duas listas compartilham uma seleção. **Selecionar tudo** e **Desmarcar tudo** valem para os resultados mostrados com a busca e os filtros atuais; **Limpar seleção** desmarca tudo. Os efeitos são ocultados apenas na sua tela e os arquivos do jogo não são alterados; um efeito que várias habilidades compartilham é ocultado para todos os personagens. A sua seleção é mantida enquanto a opção está desligada. A linha abaixo da chave mostra o estado, como **Pronto**, **Ocultação de efeitos ativa**, **Aguardando os dados do jogo** ou **Indisponível nesta versão do jogo**. Efeitos escolhidos que não existem nesta versão do jogo continuam salvos e são contados em uma nota; os outros continuam ocultos.
 
 ![Visual → Ocultar efeitos com a lista de efeitos](https://i.imgur.com/iMyacOf.png)
 
@@ -1829,7 +1868,7 @@ Abra **Visual → Jogo**. Em **Predefinição de qualidade**, o controle desliza
 
 ### Edite textos do jogo
 
-Abra **Visual → Editor de texto**, entre **Jogo** e **Outros**, e ligue **Ativar alterações de texto**. Escolha uma categoria como **Todo o texto**, **Modificadores**, **Itens**, **Habilidades**, **Interface**, **Missões e diálogos** ou **Mundo** e depois encontre um texto com **Buscar texto do jogo**, ou use **Adicionar texto exato** para digitá-lo exatamente como o jogo o mostra. Selecione-o e defina **Cor do texto**, **Negrito**, **Itálico**, **Sublinhado**, **Ajuste de tamanho**, **Fonte** ou **Cor do contorno**, ou digite um texto novo em **Substituir texto**; mantenha os marcadores de número, como `{0}`, onde o original os tem. A **Prévia** mostra o conteúdo e a cor; a fonte, o tamanho e o layout do jogo podem ser diferentes. Clique em **Aplicar** para usar as suas alterações; **Descartar rascunho** descarta as alterações que você ainda não aplicou.
+Abra **Visual → Editor de texto**, entre **Jogo** e **Outros**, e ligue **Ativar alterações de texto**. Escolha uma categoria como **Todo o texto**, **Modificadores**, **Itens**, **Habilidades**, **Interface**, **Missões e diálogos** ou **Mundo** e depois encontre um texto com **Buscar texto do jogo**, ou use **Adicionar texto exato** para digitá-lo exatamente como o jogo o mostra. Selecione-o e defina **Cor do texto**, **Negrito**, **Itálico**, **Sublinhado**, **Ajuste de tamanho**, **Fonte** ou **Cor do contorno**, ou digite um texto novo em **Substituir texto**; mantenha os marcadores de número, como `{0}`, onde o original os tem. A **Prévia** mostra o conteúdo e a cor; a fonte, o tamanho e o layout do jogo podem ser diferentes. Clique em **Aplicar** para usar as suas alterações; **Descartar rascunho** descarta as alterações que você ainda não aplicou. A busca não diferencia maiúsculas de minúsculas. Os textos são carregados quando você abre a página, o que leva um momento.
 
 Uma edição vale em todos os lugares onde o mesmo texto aparece. **Suas alterações** lista o que você mudou: **Restaurar este texto** remove uma edição e **Redefinir tudo** remove todas. A lista de textos segue o idioma do jogo, e uma edição feita em um idioma do jogo também vale para o mesmo texto em outro; uma edição sem correspondente ali fica pausada. As alterações afetam apenas o que você vê; os arquivos do jogo não são alterados.
 
@@ -1848,7 +1887,7 @@ Abra **Visual → Outros**, logo depois de **Editor de texto**. As opções est�
 - **Revelar o mapa da área** mostra o mapa inteiro da área. As áreas não exploradas aparecem mais escuras. O contorno azul ainda mostra onde você explorou.
 - **Remover efeitos climáticos** oculta chuva, neve e efeitos climáticos de atmosfera. A névoa do Delirium tem a própria opção.
 
-Essas opções são independentes das seleções de **Ocultar efeitos** e da predefinição de gráficos de **Jogo**. Desligue opções individuais para parar de aplicá-las a partir desta aba, ou use **Restaurar padrões** para restaurar os padrões desta aba. As suas configurações nas outras abas são preservadas.
+Essas opções são independentes das seleções de **Ocultar efeitos** e da predefinição de gráficos de **Jogo**. Desligue opções individuais para parar de aplicá-las a partir desta aba, ou use **Restaurar padrões** para restaurar os padrões desta aba. As suas configurações nas outras abas são preservadas. Se as configurações salvas desta página não puderem ser lidas, todas as opções ficam desligadas até você clicar em **Restaurar padrões**.
 
 <a name="auto-loot"></a>
 
@@ -1889,7 +1928,7 @@ O POEFixer não faz nenhuma promessa sobre o efeito disso em uma conta do jogo. 
 
 **Configuração → Configurações → Menu em janela separada** vem ligado por padrão: o menu é uma janela normal fora do jogo, por exemplo em um segundo monitor. O radar, as barras de vida, as sobreposições de plugins e as outras sobreposições no jogo continuam sendo desenhados sobre o jogo por conta própria.
 
-- Mova e redimensione a janela do menu como qualquer outra janela. O POEFixer lembra onde você a colocou.
+- Mova e redimensione a janela do menu como qualquer outra janela. O POEFixer lembra onde você a colocou. Ela sempre abre em um monitor conectado.
 - A tecla do menu e o ícone da bandeja mostram e ocultam a janela do menu. Minimizá-la a esconde na bandeja. Fechá-la encerra o POEFixer.
 - Para mover uma janela de sobreposição, como o mostrador de luz do Wildwood ou as barras de vitais, clique primeiro na janela do menu e depois arraste a janela de sobreposição. Clicar no jogo encerra isso. Para colocá-la fora do jogo, use o botão de engrenagem dela ([Organize as janelas de informação](#info-windows)).
 - Com **Sempre no topo**, a janela do menu fica acima das outras janelas. Enquanto o próprio POEFixer clica no jogo (comércio, login automático), uma janela de menu que esteja sobre o jogo é ocultada e volta depois.
@@ -1939,8 +1978,9 @@ Os avisos de área de trabalho são pop-ups neste PC, também sobre o jogo:
 
 - **Habilitar Notificações de Área de Trabalho** (ligado por padrão) os liga ou desliga.
 - **Posição** e **Tempo de Exibição (seg)** (3-30, padrão 10) definem onde e por quanto tempo aparecem; **Habilitar Som** adiciona um som.
-- **Mostrar Ícone do Item**, **Mostrar Preço**, **Mostrar Vendedor** e **Mostrar Mods do Item** escolhem o que um aviso de compra contém.
+- **Mostrar Ícone do Item**, **Mostrar Preço**, **Mostrar Vendedor** e **Mostrar Mods do Item** escolhem o que um aviso de compra contém. Com **Extensão do navegador** não há imagem do item.
 - **Notificação de Teste** mostra um agora.
+- Um clique em uma notificação abre o POEFixer. Enquanto o próprio programa clica no jogo, as notificações deixam os cliques passar.
 
 Cada pesquisa tem a própria caixa **Ativar notificações** nas [configurações](#search-settings) dela.
 
@@ -1949,6 +1989,8 @@ Os avisos do Telegram e do Discord precisam de uma licença paga:
 1. Clique em **Vincular Discord** ou **Vincular Telegram** e siga os passos.
 2. Marque os eventos que você quer: **Problemas no jogo durante o comércio**, **Inventário cheio**, **Aba do baú cheia**, **Atualização disponível**, **Limite de gastos atingido**, **Moeda não encontrada no baú**, **Comércio interrompido** e os da [Casa de Câmbio](#currency-exchange).
 3. Clique em **Testar**.
+
+Mensagens que surgem enquanto a conexão com o nosso servidor está fora chegam depois. Se o Windows não conseguir abrir o seu navegador para a vinculação, o programa copia o link: cole-o você mesmo em um navegador.
 
 Se o navegador disser "This Link Was Already Used or Has Expired", a última página foi carregada uma segunda vez ou passaram mais de dez minutos até você confirmar. Se o programa mostrar a sua conta do Discord, está tudo pronto. Senão, clique em **Vincular Discord** de novo. Se disser "Too Many Attempts", espere antes 15 minutos.
 
@@ -1986,14 +2028,15 @@ Você recebe no Discord mensagens privadas que não quer, por exemplo a cada ver
 | A Trade Bridge está desconectada ou não está pronta | Deixe o navegador e o POEFixer abertos, entre no site de comércio e veja o [guia da Bridge](Trade-Bridge-PT#help). |
 | O comércio diz que a sessão é inválida ou que o acesso foi negado | Entre no site de comércio novamente. Se usa cookies, [copie valores novos](Trade-Cookies-PT). |
 | Uma pesquisa fica em **Vinculando...** | Veja [Uma pesquisa fica em Vinculando](#search-does-not-connect). |
-| **Problema de conexão (código 1006)** | O site de comércio recusou a conexão. Confira se você está conectado no site de comércio, ou copie cookies novos. Com **Auto-Reconectar** ligado, a pesquisa tenta de novo sozinha. |
+| **Falha de Conexão** ao iniciar uma pesquisa | A janela diz a causa e o que fazer. Na maioria das vezes o site de trade não aceitou a sua sessão: entre no site e copie um [POESESSID novo](Trade-Cookies-PT#copy). Também pode ser que a pesquisa ou a liga não exista mais, que o site esteja fora do ar ou que uma rede o bloqueie. |
 | **Cookies necessárias** | Insira o **POESESSID** em **Comércio → Configurações** ([como](Trade-Cookies-PT)). |
-| Uma pesquisa mostra uma contagem de limite de requisições, ou **Limite de taxa excedido** | Espere terminar. Reconectar repetidamente não remove o limite. Deixe **Ativar Limite de Taxa** ligado em **Comércio → Configurações**. |
+| Uma pesquisa mostra uma contagem de limite de requisições, ou **Limite de taxa excedido** | Espere terminar. Reconectar repetidamente não remove o limite. Deixe **Ativar Limite de Taxa** ligado em **Comércio → Configurações**. Um limite só pausa as pesquisas a que se aplica; com **Extensão do navegador**, pausa todas. |
 | O personagem viaja, mas nada é comprado | Coloque a moeda no seu inventário, não no baú. Depois siga [Ele viaja toda vez, mas nunca compra](#travels-but-does-not-buy). Muitas vezes outro comprador foi mais rápido: veja [Por que um item não foi comprado](#trade-results). |
 | Nenhum item está sendo comprado | Com **Memória (Modo Usuário)**, fique no seu esconderijo ou em uma cidade: as pesquisas pausam nos mapas. Confira a liga, os filtros de preço e de moeda da pesquisa, se o personagem está pronto, a moeda, o ouro, o espaço no inventário e os Registros de comércio. |
 | Os Pacotes pedem um código ou um personagem | Responda ao pedido em **Comércio → Configurações**. |
 | Os Pacotes param por falta de ouro | Reponha o ouro do personagem e entre de novo. |
 | Sem espaço para o item: trade interrompido | Libere espaço no inventário do jogo (ou ligue o **Auto-Armazenar**) e depois clique em **Retomar** em **Comércio → Links**. |
+| Uma mensagem diz que o histórico de compras está danificado ou não pôde ser aberto | O comércio continua. Um arquivo danificado é guardado como `trade_logs.db.corrupt` em `Configs\trade`, e um histórico novo começa. Se não pôde ser aberto: feche os programas que o usam, verifique o espaço livre em disco e o antivírus, e inicie o POEFixer de novo. |
 | O Auto-Armazenar para | Confira os nomes das abas de destino, o espaço livre, as células protegidas e o acesso ao baú escolhido. |
 | Os preços parecem errados | Confira a liga e a fonte carregada em [Preços](#prices) e se o valor é por item ou pela pilha inteira. |
 
@@ -2003,7 +2046,7 @@ Você recebe no Discord mensagens privadas que não quer, por exemplo a cada ver
 
 ### Logs e como pedir ajuda
 
-Para um problema de compra, abra **Comércio → Links**, depois os registros da pesquisa, e encontre o item. Um registro mostra o que aconteceu e quanto demorou cada etapa.
+Para um problema de compra, abra **Comércio → Links**, depois os registros da pesquisa, e encontre o item. Um registro mostra o que aconteceu e quanto demorou cada etapa. O campo de busca encontra itens por nome, tipo base ou vendedor. **Limpar** nas páginas de estatísticas apaga os próprios registros de comércio, porque as estatísticas são calculadas a partir deles.
 
 ![Registro de comércio aberto mostrando as etapas do ciclo de compra e os modificadores do item](https://i.imgur.com/7BAxg09.png)
 
@@ -2013,6 +2056,7 @@ Para um problema do programa, abra **Logs do Sistema**, o último ícone da file
 - **Info**, **Avi**, **Err** e **Dbg** mostram ou ocultam mensagens por importância. O botão **Filtros de categoria** escolhe a parte do programa.
 - Clique com o botão direito na lista e escolha **Copiar Tudo** para copiar o log inteiro, ou **Copiar Linha** para uma mensagem.
 - **Salvar em arquivo** grava as mensagens mostradas no momento em um arquivo na pasta `Logs` e abre essa pasta.
+- **Limpar Filtrados** apaga só as mensagens mostradas agora, **Limpar Tudo** apaga todas.
 - **Separar janela** mantém o log à vista enquanto você usa outras abas.
 
 A lista começa vazia a cada inicialização do programa, então salve-a antes de fechar o POEFixer.

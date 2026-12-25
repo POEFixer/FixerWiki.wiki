@@ -746,10 +746,10 @@ The character must stand in a hideout that has an NPC with the Currency Exchange
 1. Open the account in **Currency Exchange** and press **Add rule**.
 2. Choose the kind: **Sell**, **Buy**, or **Flip** (buy, then sell what arrived at a higher price).
 3. Choose the item and what it is **Paid in**.
-4. Set **Amount per order** and, if you want, **Limit per day**. 0 is no limit.
+4. Set **Amount per order** and, if you want, **Limit per day**. 0 is no limit. The limit counts what was traded, and the last order of the day is only as large as what is left.
 5. Set the price: **Market percent** or **Exact price**. With a percent you can also set **Lowest price** and **Highest price**.
-6. For a Flip set **Spread, %**. It must be above 0.
-7. Optional: **Add a time window** to run the rule only at certain hours, up to 4 windows.
+6. For a Flip set **Spread, %**. It must be above 0. It is the least the sale asks: when the market has risen, it asks more.
+7. Optional: **Add a time window** to run the rule only at certain hours, up to 4 windows. A rule that closes its order at the end of a window places nothing in the last 15 minutes of it (less in a window shorter than an hour).
 8. Read the sentence under the form: it says what will be placed. Press **Done**.
 9. Check in **Options** that **The rules run on this account** is ticked. It is at first.
 
@@ -773,12 +773,12 @@ To run the exchange without buying items, press **Start exchange only**. It turn
 | **Price guard, %** | An order this much worse than the market is not placed. 10 at first. |
 | **Relist an order when the market moves** | Off at first. Closes and places an order again. Closing an order loses its gold fee. |
 | **Also sell currency kept in protected cells** | Allows selling the currency you keep for purchases. |
-| **Collect filled orders by itself** | On at first. Off: press **Collect** yourself. |
+| **Collect filled orders by itself** | On at first. Off: press **Collect** yourself. A Flip sells only what was collected. |
 | **Also collect orders placed by hand** | On at first. Includes the orders you placed in the game. |
 | **Deposit right after collecting** | Off at first: items wait for the next stash visit. |
 | **Stash tabs, one per line, in order** | Where the results go. Then the Auto-stash tabs, then any tab. |
 
-Under **Orders**, **Collect** takes what is filled and **Close** ends an order. The gold fee of a closed order is not returned.
+Under **Orders**, **Collect** takes what is filled and **Close** ends an order. The gold fee of a closed order is not returned. The rule of an order you close, here or in the game, waits until you edit the rule or switch it off and on, so that no second gold fee is paid.
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -794,7 +794,7 @@ The line on the card and the word on each rule say why.
 | Run together with trade is off | Tick **Run together with trade**, or press **Start exchange only**. |
 | Waiting for the session | Start the account and wait for **Online**. |
 | Waiting: not in a hideout | The character must be in a hideout. Start it from there. |
-| No exchange NPC in the hideout | Place the NPC in your hideout in the game, then start the account again. |
+| No exchange NPC in the hideout | Place the NPC in your hideout in the game. The exchange goes on as soon as one stands there. |
 | No free order slot | Collect or close an order, or lower **Slots to keep free**. |
 | Gold at the reserve | Get more gold, or lower **Gold reserve** or **Minimum gold**. |
 | Daily gold limit reached, Daily limit reached | Wait for the next day or raise the limit. |
@@ -804,6 +804,12 @@ The line on the card and the word on each rule say why.
 | Kept for purchases | The currency is in protected cells. Allow it with **Also sell currency kept in protected cells**. |
 | No room in the backpack, No stash tab has room | Free space in the backpack or the stash tabs. |
 | Paused for a while | Wait, it goes on by itself. |
+| You closed its order | Edit the rule, or switch it off and on, to let it place again. |
+| Its order ended outside the exchange | Sell what it bought yourself, then switch the rule off and on: it starts again with a buy. |
+| Waits for your open order on this pair | Close or collect that order, and the rule goes on. |
+| At this amount the sale would ask far more than the spread | Buy more per order. |
+| Waiting for its items to be collected | Press **Collect** under **Orders**, or tick **Collect filled orders by itself**. |
+| Its time window is about to end | Nothing: the rule goes on in its next window. |
 | Paused by the service | The exchange is off for everybody for now. Wait: your rules are kept. |
 
 If you changed the rules in two browser windows, the panel asks which to keep: **Keep mine** or **Use the saved rules**.

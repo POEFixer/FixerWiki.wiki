@@ -705,10 +705,10 @@ El personaje debe estar en un escondite que tenga un PNJ con el Currency Exchang
 1. Abre la cuenta en **Currency Exchange** y pulsa **Add rule**.
 2. Elige el tipo: **Sell**, **Buy** o **Flip** (comprar y después vender lo que llegó a un precio más alto).
 3. Elige el objeto y en qué se paga (**Paid in**).
-4. Define **Amount per order** y, si quieres, **Limit per day**. 0 es sin límite.
+4. Define **Amount per order** y, si quieres, **Limit per day**. 0 es sin límite. El límite cuenta lo que se ha comerciado, y la última orden del día solo toma lo que queda.
 5. Define el precio: **Market percent** o **Exact price**. Con un porcentaje también puedes definir **Lowest price** y **Highest price**.
-6. Para un Flip, define **Spread, %**. Debe ser mayor que 0.
-7. Opcional: **Add a time window** para que la regla funcione solo a ciertas horas, hasta 4 franjas.
+6. Para un Flip, define **Spread, %**. Debe ser mayor que 0. Es lo mínimo que pide la venta: si el mercado ha subido, pide más.
+7. Opcional: **Add a time window** para que la regla funcione solo a ciertas horas, hasta 4 franjas. Una regla que cierra su orden al final de una franja no coloca nada en sus últimos 15 minutos (menos si la franja dura menos de una hora).
 8. Lee la frase de debajo del formulario: dice qué se va a colocar. Pulsa **Done**.
 9. Comprueba en **Options** que **The rules run on this account** está marcado. Lo está al principio.
 
@@ -731,12 +731,12 @@ Para ejecutar el exchange sin comprar objetos, pulsa **Start exchange only**. Ac
 | **Price guard, %** | No se coloca una orden que sea este tanto peor que el mercado. 10 al principio. |
 | **Relist an order when the market moves** | Desactivado al principio. Cierra una orden y la vuelve a colocar. Al cerrar una orden se pierde su comisión en oro. |
 | **Also sell currency kept in protected cells** | Permite vender la moneda que guardas para las compras. |
-| **Collect filled orders by itself** | Activado al principio. Desactivado: pulsa **Collect** tú. |
+| **Collect filled orders by itself** | Activado al principio. Desactivado: pulsa **Collect** tú. Un Flip solo vende lo que se ha recogido. |
 | **Also collect orders placed by hand** | Activado al principio. Incluye las órdenes que colocaste en el juego. |
 | **Deposit right after collecting** | Desactivado al principio: los objetos esperan a la siguiente visita al alijo. |
 | **Stash tabs, one per line, in order** | Adónde van los resultados. Después las pestañas de Auto-stash y después cualquier pestaña. |
 
-En **Orders**, **Collect** coge lo que se ha completado y **Close** termina una orden. La comisión en oro de una orden cerrada no se devuelve.
+En **Orders**, **Collect** coge lo que se ha completado y **Close** termina una orden. La comisión en oro de una orden cerrada no se devuelve. La regla de una orden que cierras, aquí o en el juego, espera hasta que la edites o la desactives y actives otra vez, para no pagar la comisión en oro dos veces.
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -751,7 +751,7 @@ La línea de la tarjeta y la palabra de cada regla dicen por qué.
 | Run together with trade is off | Marca **Run together with trade**, o pulsa **Start exchange only**. |
 | Waiting for the session | Inicia la cuenta y espera a **Online**. |
 | Waiting: not in a hideout | El personaje debe estar en un escondite. Inicia la cuenta desde allí. |
-| No exchange NPC in the hideout | Coloca el PNJ en tu escondite en el juego y vuelve a iniciar la cuenta. |
+| No exchange NPC in the hideout | Coloca el PNJ en tu escondite en el juego. El intercambio sigue en cuanto haya uno ahí. |
 | No free order slot | Recoge o cierra una orden, o baja **Slots to keep free**. |
 | Gold at the reserve | Consigue más oro, o baja **Gold reserve** o **Minimum gold**. |
 | Daily gold limit reached, Daily limit reached | Espera al día siguiente o sube el límite. |
@@ -761,6 +761,12 @@ La línea de la tarjeta y la palabra de cada regla dicen por qué.
 | Kept for purchases | La moneda está en casillas protegidas. Permítelo con **Also sell currency kept in protected cells**. |
 | No room in the backpack, No stash tab has room | Libera espacio en la mochila o en las pestañas del alijo. |
 | Paused for a while | Espera, sigue solo. |
+| You closed its order | Edita la regla, o desactívala y actívala otra vez, para que vuelva a colocar órdenes. |
+| Its order ended outside the exchange | Vende tú lo que compró y luego desactiva y activa la regla: empieza otra vez con una compra. |
+| Waits for your open order on this pair | Cierra o recoge esa orden, y la regla sigue. |
+| At this amount the sale would ask far more than the spread | Compra más por orden. |
+| Waiting for its items to be collected | Pulsa **Collect** en **Orders**, o marca **Collect filled orders by itself**. |
+| Its time window is about to end | Nada: la regla sigue en su próxima franja. |
 | Paused by the service | El exchange está desactivado para todos por ahora. Espera: tus reglas se conservan. |
 
 Si cambiaste las reglas en dos ventanas del navegador, el panel pregunta cuáles conservar: **Keep mine** o **Use the saved rules**.

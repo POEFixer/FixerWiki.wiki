@@ -704,10 +704,10 @@ Ange ต้องอยู่ในซ่องสุมของคุณ
 1. เปิดบัญชีใน **Currency Exchange** แล้วกด **Add rule**
 2. เลือกชนิด: **Sell**, **Buy** หรือ **Flip** (ซื้อ แล้วขายสิ่งที่ได้มาในราคาที่สูงกว่า)
 3. เลือกไอเทมและสิ่งที่ใช้จ่าย (**Paid in**)
-4. ตั้ง **Amount per order** และถ้าต้องการ **Limit per day** 0 คือไม่จำกัด
+4. ตั้ง **Amount per order** และถ้าต้องการ **Limit per day** 0 คือไม่จำกัด ขีดจำกัดนับจากสิ่งที่ซื้อขายจริง และคำสั่งสุดท้ายของวันจะใช้แค่ส่วนที่เหลือ
 5. ตั้งราคา: **Market percent** หรือ **Exact price** เมื่อใช้เปอร์เซ็นต์ ยังตั้ง **Lowest price** และ **Highest price** ได้
-6. สำหรับ Flip ตั้ง **Spread, %** ต้องมากกว่า 0
-7. ไม่บังคับ: **Add a time window** เพื่อให้กฎทำงานเฉพาะบางชั่วโมง สูงสุด 4 ช่วง
+6. สำหรับ Flip ตั้ง **Spread, %** ต้องมากกว่า 0 เป็นค่าต่ำสุดที่บวกเพิ่มตอนขาย: ถ้าตลาดขึ้น ก็จะตั้งราคาสูงกว่านั้น
+7. ไม่บังคับ: **Add a time window** เพื่อให้กฎทำงานเฉพาะบางชั่วโมง สูงสุด 4 ช่วง กฎที่ปิดคำสั่งเมื่อจบช่วงเวลาจะไม่วางคำสั่งใน 15 นาทีสุดท้ายของช่วง (น้อยกว่านั้นถ้าช่วงสั้นกว่าหนึ่งชั่วโมง)
 8. อ่านประโยคใต้ฟอร์ม: บอกว่าจะวางอะไร กด **Done**
 9. ตรวจใน **Options** ว่า **The rules run on this account** ถูกติ๊ก ติ๊กไว้ตั้งแต่แรก
 
@@ -730,12 +730,12 @@ Ange ต้องอยู่ในซ่องสุมของคุณ
 | **Price guard, %** | คำสั่งที่แย่กว่าตลาดเกินเท่านี้จะไม่ถูกวาง ค่าเริ่มต้น 10 |
 | **Relist an order when the market moves** | ค่าเริ่มต้นปิด ปิดคำสั่งแล้ววางใหม่ การปิดคำสั่งเสียค่าธรรมเนียมทอง |
 | **Also sell currency kept in protected cells** | อนุญาตให้ขายเงินตราที่คุณเก็บไว้สำหรับซื้อ |
-| **Collect filled orders by itself** | ค่าเริ่มต้นเปิด ปิด: กด **Collect** เอง |
+| **Collect filled orders by itself** | ค่าเริ่มต้นเปิด ปิด: กด **Collect** เอง Flip ขายเฉพาะสิ่งที่เก็บมาแล้ว |
 | **Also collect orders placed by hand** | ค่าเริ่มต้นเปิด รวมคำสั่งที่คุณวางในเกม |
 | **Deposit right after collecting** | ค่าเริ่มต้นปิด: ของรอจนการไปคลังครั้งถัดไป |
 | **Stash tabs, one per line, in order** | ที่ที่ผลลัพธ์ไป จากนั้นแท็บ Auto-stash แล้วแท็บใดก็ได้ |
 
-ใต้ **Orders** **Collect** หยิบสิ่งที่จับคู่แล้ว และ **Close** จบคำสั่ง ค่าธรรมเนียมทองของคำสั่งที่ปิดจะไม่ได้คืน
+ใต้ **Orders** **Collect** หยิบสิ่งที่จับคู่แล้ว และ **Close** จบคำสั่ง ค่าธรรมเนียมทองของคำสั่งที่ปิดจะไม่ได้คืน กฎของคำสั่งที่คุณปิด ไม่ว่าที่นี่หรือในเกม จะรอจนกว่าคุณจะแก้ไขกฎหรือปิดแล้วเปิดใหม่ เพื่อไม่ให้เสียค่าธรรมเนียมทองสองครั้ง
 
 <a name="tradenode-exchange-waiting"></a>
 
@@ -750,7 +750,7 @@ Ange ต้องอยู่ในซ่องสุมของคุณ
 | Run together with trade is off (Run together with trade ปิดอยู่) | ติ๊ก **Run together with trade** หรือกด **Start exchange only** |
 | Waiting for the session (กำลังรอเซสชัน) | เริ่มบัญชีและรอ **Online** |
 | Waiting: not in a hideout (กำลังรอ: ไม่ได้อยู่ในซ่องสุม) | ตัวละครต้องอยู่ในซ่องสุม เริ่มจากที่นั่น |
-| No exchange NPC in the hideout (ไม่มี NPC ของ exchange ในซ่องสุม) | วาง NPC ในซ่องสุมของคุณในเกม แล้วเริ่มบัญชีใหม่ |
+| No exchange NPC in the hideout (ไม่มี NPC ของ exchange ในซ่องสุม) | วาง NPC ในซ่องสุมของคุณในเกม การแลกเปลี่ยนจะทำต่อทันทีที่มี NPC อยู่ที่นั่น |
 | No free order slot (ไม่มีช่องคำสั่งว่าง) | เก็บหรือปิดคำสั่ง หรือลด **Slots to keep free** |
 | Gold at the reserve (ทองถึงเงินสำรอง) | หาทองเพิ่ม หรือลด **Gold reserve** หรือ **Minimum gold** |
 | Daily gold limit reached, Daily limit reached (ถึงขีดจำกัดทองรายวัน, ถึงขีดจำกัดรายวัน) | รอวันถัดไปหรือเพิ่มขีดจำกัด |
@@ -760,6 +760,12 @@ Ange ต้องอยู่ในซ่องสุมของคุณ
 | Kept for purchases (เก็บไว้สำหรับการซื้อ) | เงินตราอยู่ในช่องที่กันไว้ อนุญาตด้วย **Also sell currency kept in protected cells** |
 | No room in the backpack, No stash tab has room (กระเป๋าไม่มีที่ว่าง, ไม่มีแท็บคลังที่มีที่ว่าง) | ทำที่ว่างในกระเป๋าหรือแท็บคลัง |
 | Paused for a while (พักไว้ชั่วครู่) | รอ จะทำต่อเอง |
+| You closed its order (คุณปิดคำสั่งของกฎนี้) | แก้ไขกฎ หรือปิดแล้วเปิดใหม่ เพื่อให้กฎวางคำสั่งได้อีก |
+| Its order ended outside the exchange (คำสั่งจบนอกการแลกเปลี่ยน) | ขายสิ่งที่ซื้อมาเอง แล้วปิดและเปิดกฎใหม่: กฎจะเริ่มใหม่ด้วยการซื้อ |
+| Waits for your open order on this pair (รอคำสั่งที่เปิดอยู่ของคุณในคู่นี้) | ปิดหรือเก็บคำสั่งนั้น แล้วกฎจะทำต่อ |
+| At this amount the sale would ask far more than the spread (จำนวนนี้ทำให้ราคาขายสูงกว่าส่วนต่างมาก) | ซื้อต่อคำสั่งให้มากขึ้น |
+| Waiting for its items to be collected (รอเก็บไอเทม) | กด **Collect** ใต้ **Orders** หรือติ๊ก **Collect filled orders by itself** |
+| Its time window is about to end (ช่วงเวลาใกล้จบแล้ว) | ไม่ต้องทำอะไร: กฎจะทำต่อในช่วงเวลาถัดไป |
 | Paused by the service (พักโดยบริการ) | exchange ถูกปิดสำหรับทุกคนในตอนนี้ รอ: กฎของคุณถูกเก็บไว้ |
 
 ถ้าคุณเปลี่ยนกฎในสองหน้าต่างเบราว์เซอร์ แผงจะถามว่าจะเก็บอันไหน: **Keep mine** หรือ **Use the saved rules**
