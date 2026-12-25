@@ -839,10 +839,10 @@ What you can do for speed:
 
 Every purchase is a trip to the seller and back home. The less the game has to load on the way, the faster the purchase. These settings are required for fast purchases, the most important first. Points 1 and 2 matter most.
 
-1. **Protected inventory slots** with currency. Protect cells and pin the currency your searches pay with: [how to do it](#tradenode-protected-cells). The currency is then already in the backpack when an item appears. As the amount, enter about half a stack: with a full stack the account goes back to the stash tab after every purchase.
+1. **Protected inventory slots** with currency. Protect cells and pin the currency your searches pay with: [how to do it](#tradenode-protected-cells). The currency is then already in the backpack when an item appears. As the amount, enter a full stack, not a part of one.
 2. No guild. The character must not be in a guild, otherwise the game loads the guild's stash on every trip. Deposit into and refill from your own stash.
 3. As few stash tabs as possible. One Quad tab for the items and one Currency tab for the currency are enough.
-4. As few NPCs in the hideout as possible. Keep the stash. Keep Ange only for [shop listing](#tradenode-shop-listing) and the NPC with the Currency Exchange only for [the exchange](#tradenode-exchange).
+4. As few NPCs in the hideout as possible. Ange does not have to be there either: a hideout without her is good too. She is also the NPC with the Currency Exchange, so you need her only for [shop listing](#tradenode-shop-listing) or [the exchange](#tradenode-exchange). The stash has to stay.
 5. An empty friends list, or as few friends as possible.
 6. No equipment on the character. Do not leave it in the backpack either: purchases need the room.
 7. A low-level character. The lower the level, the better. Best is a separate character made only for TradeNode.

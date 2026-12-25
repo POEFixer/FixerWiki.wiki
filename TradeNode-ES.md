@@ -794,10 +794,10 @@ Qué puedes hacer para ganar velocidad:
 
 Cada compra es un viaje hasta el vendedor y de vuelta a casa. Cuanto menos tenga que cargar el juego por el camino, más rápida es la compra. Estos ajustes son obligatorios para comprar rápido, del más importante al menos importante. Los puntos 1 y 2 son los que más cuentan.
 
-1. **Protected inventory slots** con moneda. Protege casillas y asígnales la moneda con la que pagan tus búsquedas: [cómo se hace](#tradenode-protected-cells). Así la moneda ya está en la mochila cuando aparece un objeto. Como cantidad, pon más o menos medio montón: con un montón completo, la cuenta vuelve a la pestaña del alijo después de cada compra.
+1. **Protected inventory slots** con moneda. Protege casillas y asígnales la moneda con la que pagan tus búsquedas: [cómo se hace](#tradenode-protected-cells). Así la moneda ya está en la mochila cuando aparece un objeto. Como cantidad, pon un montón completo, no una parte.
 2. Sin gremio. El personaje no debe estar en un gremio; si lo está, el juego carga el alijo del gremio en cada viaje. Guarda en tu propio alijo y repón desde él.
 3. Las menos pestañas de alijo posibles. Bastan una pestaña Quad para los objetos y una pestaña de moneda.
-4. Los menos PNJ posibles en el escondite. El alijo tiene que quedarse. Deja a Ange solo para [poner en venta en la tienda](#tradenode-shop-listing), y al PNJ del Currency Exchange solo para [el intercambio](#tradenode-exchange).
+4. Los menos PNJ posibles en el escondite. Ange tampoco tiene que estar: un escondite sin ella también está bien. Ella es además el PNJ del Currency Exchange, así que solo la necesitas para [poner en venta en la tienda](#tradenode-shop-listing) o para [el intercambio](#tradenode-exchange). El alijo tiene que quedarse.
 5. Una lista de amigos vacía, o con los menos amigos posibles.
 6. Ningún equipo puesto en el personaje. Tampoco lo dejes en la mochila: las compras necesitan el espacio.
 7. Un personaje de nivel bajo. Cuanto más bajo sea el nivel, mejor. Lo ideal es un personaje aparte, creado solo para TradeNode.

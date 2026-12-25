@@ -793,10 +793,10 @@ O que você pode fazer pela velocidade:
 
 Cada compra é uma viagem até o vendedor e de volta para casa. Quanto menos o jogo precisar carregar no caminho, mais rápida é a compra. Estas configurações são obrigatórias para compras rápidas, da mais importante para a menos importante. Os pontos 1 e 2 são os que mais contam.
 
-1. **Protected inventory slots** com moeda. Proteja células e fixe nelas a moeda com que suas pesquisas pagam: [como fazer](#tradenode-protected-cells). Assim a moeda já está na mochila quando um item aparece. Como quantidade, coloque cerca de meia pilha: com uma pilha cheia, a conta volta à aba do baú depois de cada compra.
+1. **Protected inventory slots** com moeda. Proteja células e fixe nelas a moeda com que suas pesquisas pagam: [como fazer](#tradenode-protected-cells). Assim a moeda já está na mochila quando um item aparece. Como quantidade, coloque uma pilha cheia, não uma parte dela.
 2. Sem guilda. O personagem não pode estar em uma guilda; se estiver, o jogo carrega o baú da guilda a cada viagem. Guarde no seu próprio baú e reponha a partir dele.
 3. O mínimo possível de abas do baú. Bastam uma aba Quad para os itens e uma aba de moeda.
-4. O mínimo possível de NPCs no esconderijo. O baú precisa ficar. Mantenha a Ange só para [anunciar na loja](#tradenode-shop-listing) e o NPC da Casa de Câmbio só para [o câmbio](#tradenode-exchange).
+4. O mínimo possível de NPCs no esconderijo. A Ange também não precisa estar lá: um esconderijo sem ela também é bom. Ela é também o NPC da Casa de Câmbio, então você só precisa dela para [anunciar na loja](#tradenode-shop-listing) ou para [o câmbio](#tradenode-exchange). O baú precisa ficar.
 5. Uma lista de amigos vazia, ou com o mínimo possível de amigos.
 6. Nenhum equipamento no personagem. Também não o deixe na mochila: as compras precisam do espaço.
 7. Um personagem de nível baixo. Quanto menor o nível, melhor. O ideal é um personagem separado, criado só para o TradeNode.

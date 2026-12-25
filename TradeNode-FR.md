@@ -793,10 +793,10 @@ Ce que vous pouvez faire pour la vitesse :
 
 Chaque achat est un trajet chez le vendeur, puis un retour à la maison. Moins le jeu a de choses à charger en route, plus l'achat est rapide. Ces réglages sont obligatoires pour des achats rapides, du plus important au moins important. Les points 1 et 2 comptent le plus.
 
-1. **Protected inventory slots** avec de la monnaie. Protégez des cases et attribuez-leur la monnaie avec laquelle vos recherches paient : [comment faire](#tradenode-protected-cells). La monnaie est alors déjà dans le sac quand un objet apparaît. Comme quantité, indiquez environ une demi-pile : avec une pile entière, le compte retourne à l'onglet du coffre après chaque achat.
+1. **Protected inventory slots** avec de la monnaie. Protégez des cases et attribuez-leur la monnaie avec laquelle vos recherches paient : [comment faire](#tradenode-protected-cells). La monnaie est alors déjà dans le sac quand un objet apparaît. Comme quantité, indiquez une pile entière, pas une partie.
 2. Pas de guilde. Le personnage ne doit pas être dans une guilde, sinon le jeu charge le coffre de guilde à chaque trajet. Déposez dans votre propre coffre et réapprovisionnez depuis celui-ci.
 3. Le moins d'onglets de coffre possible. Un onglet Quad pour les objets et un onglet de monnaie suffisent.
-4. Le moins de PNJ possible dans le repaire. Gardez le coffre. Gardez Ange seulement pour la [mise en vente dans la boutique](#tradenode-shop-listing), et le PNJ du marché d'échange de monnaies seulement pour [l'échange](#tradenode-exchange).
+4. Le moins de PNJ possible dans le repaire. Ange n'a pas besoin d'y être non plus : un repaire sans elle convient aussi très bien. C'est aussi elle, le PNJ du marché d'échange de monnaies ; vous n'avez donc besoin d'elle que pour la [mise en vente dans la boutique](#tradenode-shop-listing) ou [l'échange](#tradenode-exchange). Le coffre doit rester.
 5. Une liste d'amis vide, ou le moins d'amis possible.
 6. Aucun équipement sur le personnage. Ne le laissez pas non plus dans le sac : les achats ont besoin de la place.
 7. Un personnage de bas niveau. Plus le niveau est bas, mieux c'est. L'idéal est un personnage à part, créé seulement pour TradeNode.

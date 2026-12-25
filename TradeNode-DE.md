@@ -793,10 +793,10 @@ Was du für die Geschwindigkeit tun kannst:
 
 Jeder Kauf ist eine Reise zum Verkäufer und zurück nach Hause. Je weniger das Spiel unterwegs laden muss, desto schneller ist der Kauf. Diese Einstellungen sind für schnelle Käufe Pflicht, die wichtigsten zuerst. Punkt 1 und 2 zählen am meisten.
 
-1. **Protected inventory slots** mit Währung. Schütze Felder und lege die Währung fest, mit der deine Suchen bezahlen: [so geht es](#tradenode-protected-cells). Dann liegt die Währung schon im Rucksack, wenn ein Gegenstand erscheint. Gib als Menge etwa einen halben Stapel an: Mit einem vollen Stapel geht das Konto nach jedem Kauf wieder an das Truhenfach.
+1. **Protected inventory slots** mit Währung. Schütze Felder und lege die Währung fest, mit der deine Suchen bezahlen: [so geht es](#tradenode-protected-cells). Dann liegt die Währung schon im Rucksack, wenn ein Gegenstand erscheint. Gib als Menge einen vollen Stapel an, nicht nur einen Teil.
 2. Keine Gilde. Der Charakter darf in keiner Gilde sein, sonst lädt das Spiel bei jeder Reise die Gildentruhe. Lagere in deiner eigenen Truhe ein und fülle von dort nach.
 3. So wenige Truhenfächer wie möglich. Ein Quad-Fach für die Gegenstände und ein Währungsfach reichen.
-4. So wenige NPCs im Versteck wie möglich. Die Truhe muss bleiben. Behalte Ange nur für das [Anbieten im Laden](#tradenode-shop-listing) und den NPC mit der Currency Exchange nur für [die Börse](#tradenode-exchange).
+4. So wenige NPCs im Versteck wie möglich. Auch Ange muss nicht dort sein: Ein Versteck ohne sie ist ebenso gut. Sie ist auch der NPC mit der Currency Exchange, du brauchst sie also nur für das [Anbieten im Laden](#tradenode-shop-listing) oder [die Börse](#tradenode-exchange). Die Truhe muss bleiben.
 5. Eine leere Freundesliste oder so wenige Freunde wie möglich.
 6. Keine Ausrüstung am Charakter. Lass sie auch nicht im Rucksack: Die Käufe brauchen den Platz.
 7. Ein Charakter mit niedriger Stufe. Je niedriger, desto besser. Am besten ist ein eigener Charakter nur für TradeNode.
