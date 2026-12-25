@@ -136,6 +136,8 @@ Tant que l'adresse n'est pas confirmée, vous ne pouvez ni acheter, ni ajouter u
 
 Impossible de vous connecter : appuyez sur **Forgot your password?** sur la page de connexion. Si l'authentification à deux facteurs est activée, il vous faut aussi le code de votre application d'authentification ou un code de secours.
 
+L'e-mail contient un lien valable une heure. Choisir un nouveau mot de passe avec ce lien confirme aussi votre adresse e-mail, si elle ne l'était pas encore. L'ancien e-mail de confirmation ne sert alors plus : son lien affiche « This link is no longer valid », et vous pouvez l'ignorer.
+
 <a name="tradenode-prepare"></a>
 
 ### Préparer le compte de jeu
@@ -867,8 +869,10 @@ Une IP d'un bloc fonctionne exactement comme une IP seule. Seul le paiement diff
 
 - **Game** : **POE2**, **POE1** ou **Split**. Avec **Split**, saisissez combien des 20 recherches chaque jeu reçoit et appuyez sur **Save**. Le panneau dit quelles recherches le changement arrête.
 - Avec un seul abonnement, l'IP sert le jeu pour lequel votre abonnement est utilisé.
-- **Auto-renew** paie avec le solde 24 heures avant la fin. **Renew** paie une période de plus maintenant. Elle est ajoutée au temps restant.
-- Après la fin, l'IP fonctionne encore un peu : la carte indique jusqu'à quand. Si vous renouvelez pendant ce temps, la nouvelle période compte à partir de l'ancienne fin. Après, le groupe revient à l'IP commune, et les recherches qui n'y tiennent pas sont arrêtées.
+- **Auto-renew** paie avec le solde 24 heures avant la fin. C'est essayé une seule fois par période : si le solde est trop bas, l'IP n'est pas renouvelée et vous êtes prévenu. Rechargez le solde et appuyez vous-même sur **Renew**. L'interrupteur reste activé pour la période suivante.
+- **Renew** paie une période de plus maintenant. Elle est ajoutée au temps restant.
+- Après la fin, l'IP fonctionne encore un peu : la carte et le message sur la fin de la période indiquent jusqu'à quand. Si vous renouvelez pendant ce temps, la nouvelle période compte à partir de l'ancienne fin. Après, le groupe revient à l'IP commune, et les recherches qui n'y tiennent pas sont arrêtées.
+- Vous recevez un message quelques jours avant la fin si **Auto-renew** est désactivé (« Additional IP expires soon »), quand un renouvellement automatique a échoué et quand la période est terminée. Il arrive par e-mail, et aussi sur Discord, Telegram et dans les pop-ups du panneau si **Billing and service problems** y est coché dans les [notifications](#tradenode-notification-events).
 - **Cancel** la supprime tout de suite. Rien n'est remboursé.
 
 Si les recherches d'un groupe se sont arrêtées avec la raison que son IP est retournée au compte : renouvelez ou achetez une IP, choisissez-la dans **Group IP**, et démarrez le groupe.
@@ -1143,7 +1147,7 @@ Un objet de quête dans le sac peut arrêter le dépôt encore et encore. Sortez
 | La connexion s'est terminée par une erreur | Lisez-la sur la carte. Voir [Le compte ne démarre pas](#tradenode-not-starting). |
 | Il n'est pas arrivé en ligne à temps | Appuyez sur **Start** et répondez rapidement à la demande de code ou de personnage. |
 | L'abonnement a pris fin | Renouvelez-le dans **Billing**, appuyez sur **Start**. |
-| Arrêté par le support | Écrivez au support. |
+| Arrêté par le support : **Recent activity** → **Session** affiche « Stopped by support. » | Écrivez au support. |
 | Le serveur est passé hors ligne | Attendez. Il revient tout seul. |
 | Il demande le mot de passe après une mise à jour du serveur | Saisissez-le et appuyez sur **Sign in**. Enregistrez le mot de passe pour éviter cela. |
 
@@ -1230,6 +1234,7 @@ Tant que votre abonnement est actif, lier Discord ici vous donne aussi tout seul
 Au départ, ceux-ci sont désactivés : **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** et **Exchange order filled**. Cochez-les si vous voulez un message pour chacun.
 
 - **Purchase summary** arrive toutes les 1, 3, 5, 9, 12 ou 24 heures, au choix, et seulement quand quelque chose a été essayé.
+- **Billing and service problems** vous dit aussi qu'une IP supplémentaire se termine bientôt, que son renouvellement automatique a échoué ou que sa période est terminée.
 - **Message contents** définit quelles lignes contient un message d'achat et leur ordre. **Preview** le montre.
 - Pour rendre une recherche muette, ouvrez **Edit this search** et décochez la case de notification à cet endroit.
 
@@ -1270,15 +1275,15 @@ Dans le panneau, vous payez en cryptomonnaie. Il n'accepte ni carte bancaire ni 
 |---|---|
 | **Awaiting payment** | Payez-la. **Pay** ou **Resume payment** rouvre la facture. Pour les assistants, **Cancel invoice** l'annule. |
 | **Paid** | C'est fait. |
-| **Under review** | Le paiement doit être vérifié à la main, par exemple parce que le montant diffère. Écrivez au support si cela dure. |
-| **Expired** | Le temps est écoulé. Ne la payez pas : faites une nouvelle commande. |
+| **Under review** | Le paiement doit être vérifié à la main, par exemple parce que le montant diffère. Écrivez au support si cela dure, et avant de renvoyer quoi que ce soit. En USDT, la commande se termine aussi toute seule si le montant exact affiché arrive avant la fin de son délai. |
+| **Expired** | Le temps est écoulé. Ne la payez pas : faites une nouvelle commande. Si vous avez déjà envoyé l'argent, il n'est pas perdu : écrivez au support avec le numéro de commande, il peut le créditer à cette commande. |
 | **Canceled** | Elle a été annulée. |
 
-**Par carte bancaire :** achetez une clé TradeNode sur l'une des places de marché Digiseller, Plati ou FunPay, puis [utilisez-la comme bon](#tradenode-vouchers) dans **Billing**.
+**Par carte bancaire :** achetez une clé TradeNode sur l'une des places de marché Digiseller, Plati ou FunPay, puis [utilisez-la comme bon](#tradenode-vouchers) dans **Billing**. Si la page qui s'ouvre après un achat sur Digiseller dit que Digiseller ne répond pas, rien n'est perdu : rouvrez le même lien dans quelques minutes.
 
 **Essai et remboursements :** TradeNode n'a pas de période d'essai, et les paiements ne sont pas remboursés. Si vous n'êtes pas sûr, lisez d'abord [ce que fait TradeNode](#tradenode) et posez vos questions sur notre serveur Discord avant de payer.
 
-Un paiement en crypto a besoin d'un peu de temps pour être confirmé par le réseau. Si vous avez payé et que la commande ne change pas, écrivez au support avec le numéro de commande.
+Un paiement en crypto a besoin d'un peu de temps pour être confirmé par le réseau. Un paiement envoyé dans les dernières minutes du délai compte aussi : la commande passe toute seule à **Paid** dès que le paiement est trouvé, même si elle affiche **Expired** d'ici là. Si vous avez payé et que la commande ne change pas, écrivez au support avec le numéro de commande.
 
 <a name="tradenode-balance"></a>
 
@@ -1295,6 +1300,8 @@ Une clé de bon donne 30 jours de TradeNode pour le jeu que vous choisissez.
 Pour l'utiliser : collez la clé dans **Voucher key**, appuyez sur **Redeem voucher**, puis appuyez sur le bouton du jeu.
 
 Pour en acheter : sous **Buy voucher keys**, choisissez combien, de 1 à 20 en une commande. Après le paiement, appuyez sur **Reveal voucher keys** dans **Orders**. Elles sont montrées une seule fois et aussi envoyées par e-mail. Gardez-les.
+
+Le bouton reste sept jours ou jusqu'à ce que vous appuyiez dessus, sur la page de la commande et dans **Orders**, même si l'e-mail n'a pas pu être remis. Si vous n'avez pas ouvert les clés et que l'e-mail n'est pas arrivé, par exemple parce que l'adresse était fausse, écrivez au support avec le numéro de commande : il peut les envoyer à la bonne adresse.
 
 - Une clé refusée n'est pas consommée. Le message dit pourquoi : par exemple, il peut ne pas y avoir de place pour un nouvel abonnement en ce moment. Essayez plus tard ou demandez au support. Une clé achetée au prix plus élevé, quand toutes les places étaient prises, n'a pas besoin d'une place libre, seulement d'une adresse IP libre. S'il n'y en a pas, le panneau donne la même réponse : « All places on the server are taken right now ». N'achetez alors pas d'autre clé, écrivez au support.
 - **Pending subscription credits** (crédits d'abonnement en attente) : appuyez sur **Apply (+30 days)** et choisissez le jeu.
@@ -1339,7 +1346,7 @@ Pour faire supprimer votre compte web et ses données, écrivez au support.
 
 **Changelog** dans le menu du panneau liste ce qui a changé. La même chose est publiée sur notre serveur Discord.
 
-Pendant une mise à jour du serveur, le panneau affiche un bandeau. Le trade se met en pause et reprend tout seul. Un compte sans mot de passe enregistré peut le demander ensuite.
+Pendant une mise à jour du serveur, le panneau affiche un bandeau. Le trade se met en pause. Après la mise à jour, chaque compte qui tournait redémarre et reprend le trade tout seul. Un compte que vous avez arrêté vous-même pendant la mise à jour reste arrêté. Un compte sans mot de passe enregistré peut le demander ensuite.
 
 Si un bouton ne fait rien, ou que le panneau dit que la page n'est plus à jour, rechargez la page et appuyez à nouveau.
 

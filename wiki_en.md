@@ -2055,6 +2055,8 @@ Telegram and Discord alerts need a paid licence:
 2. Tick the events you want: **Game problems during trade**, **Inventory full**, **Stash tab full**, **Update available**, **Spend limit reached**, **Currency not found in stash**, **Trading stopped**, and those of the [Currency Exchange](#currency-exchange).
 3. Press **Test**.
 
+If the browser says "This Link Was Already Used or Has Expired", the last page was loaded a second time, or more than ten minutes passed before you confirmed. If the program shows your Discord account, everything is done. Otherwise press **Link Discord** again. If it says "Too Many Attempts", wait 15 minutes first.
+
 You get private messages in Discord that you do not want, for example at every new version? Untick that event here, **Update available** for new versions; it is saved at once and counts for Discord and Telegram. Do not press **Unlink Discord** for it: the Legend role and its name colour come from the linked Discord and the paid key, not from the messages. The program still shows its own update window. The boxes and the Telegram link belong to the key. With a new key, link the same Discord to it: the boxes come along from your former key, and Telegram too when you use the new key on the same PC. On another PC, or on one where a key with a different Discord was used too, link Telegram again.
 
 ![Configuration → Notifications with desktop alerts, Discord, Telegram and events](https://i.imgur.com/H4RFiGK.png)

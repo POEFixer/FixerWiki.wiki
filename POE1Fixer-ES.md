@@ -423,6 +423,8 @@ Para vincular Discord:
 
 Esto te da además el rol Legend en nuestro servidor de Discord. Con la versión gratuita, **Unirse a Discord** solo abre la invitación.
 
+Si el navegador dice "This Link Was Already Used or Has Expired", la última página se cargó por segunda vez o pasaron más de diez minutos hasta que confirmaste. Si el programa muestra tu cuenta de Discord, todo está hecho. Si no, pulsa **Unirse a Discord** otra vez. Si dice "Too Many Attempts", espera antes 15 minutos.
+
 Para vincular Telegram:
 
 1. Pulsa **Vincular** junto a **Telegram** en el mismo sitio.

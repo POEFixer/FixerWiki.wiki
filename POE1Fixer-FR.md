@@ -423,6 +423,8 @@ Pour lier Discord :
 
 Cela vous donne aussi le rôle Legend sur notre serveur Discord. Avec la version gratuite, **Rejoindre Discord** n'ouvre que l'invitation.
 
+Si le navigateur affiche « This Link Was Already Used or Has Expired », la dernière page a été chargée une deuxième fois, ou plus de dix minutes se sont écoulées avant votre confirmation. Si le programme affiche votre compte Discord, tout est fait. Sinon, appuyez à nouveau sur **Rejoindre Discord**. S'il affiche « Too Many Attempts », attendez d'abord 15 minutes.
+
 Pour lier Telegram :
 
 1. Appuyez sur **Lier** à côté de **Telegram** au même endroit.

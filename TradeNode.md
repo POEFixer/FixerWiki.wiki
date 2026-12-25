@@ -144,6 +144,8 @@ Until the address is confirmed you cannot buy, add a game account or start one. 
 
 Cannot sign in: press **Forgot your password?** on the sign-in page. If two-factor authentication is on, you also need the code from your authenticator app or a recovery code.
 
+The e-mail brings a link that works for one hour. Choosing a new password through it also confirms your email address, if it was not confirmed yet. You then no longer need the older confirmation e-mail: its link says "This link is no longer valid", and you can ignore that.
+
 <a name="tradenode-prepare"></a>
 
 ### Prepare the game account
@@ -913,12 +915,14 @@ An IP of a block works exactly like a single one. Only the payment differs. Seve
 <a name="tradenode-ip-manage"></a>
 
 ### Game, renewal and cancelling
-<!-- kb: Choose the game of an IP, Split it, Auto-renew, Renew, Cancel, what happens when it ends. -->
+<!-- kb: Choose the game of an IP, Split it, Auto-renew and a low balance, Renew, Cancel, expiry messages, what happens when it ends. -->
 
 - **Game**: **POE2**, **POE1** or **Split**. With **Split**, enter how many of the 20 searches each game gets and press **Save**. The panel says which searches the change stops.
 - With one subscription, the IP serves the game your subscription is used for.
-- **Auto-renew** pays from the balance 24 hours before the end. **Renew** pays one more term now. It is added to the time that is left.
-- After the end the IP works a little longer: the card shows until when. If you renew in that time, the new term counts from the old end. After it the group goes back to the common IP, and searches that do not fit there are stopped.
+- **Auto-renew** pays from the balance 24 hours before the end. It is tried once for each term: if the balance is too low, the IP is not renewed and you are told. Top up and press **Renew** yourself. The switch stays on for the next term.
+- **Renew** pays one more term now. It is added to the time that is left.
+- After the end the IP works a little longer: the card and the message about the end of the term show until when. If you renew in that time, the new term counts from the old end. After it the group goes back to the common IP, and searches that do not fit there are stopped.
+- You get a message a few days before the end if **Auto-renew** is off ("Additional IP expires soon"), when an automatic renewal failed, and when the term has ended. It comes by e-mail, and also to Discord, Telegram and the panel pop-ups if **Billing and service problems** is ticked for them in [Notifications](#tradenode-notification-events).
 - **Cancel** removes it at once. Nothing is refunded.
 
 If a group's searches stopped with the reason that its IP went back to the account: renew or buy an IP, choose it in **Group IP**, and start the group.
@@ -1205,7 +1209,7 @@ A quest item in the backpack can stop the deposit again and again. Take it out i
 | The sign-in ended with an error | Read it on the card. See [The account does not start](#tradenode-not-starting). |
 | It did not come online in time | Press **Start** and answer the code or character prompt soon. |
 | The subscription ended | Renew it in **Billing**, press **Start**. |
-| Stopped by support | Write to support. |
+| Stopped by support: **Recent activity** → **Session** says "Stopped by support." | Write to support. |
 | The server went offline | Wait. It comes back by itself. |
 | It asks for the password after a server update | Enter it and press **Sign in**. Save the password to avoid this. |
 
@@ -1297,6 +1301,7 @@ While your subscription is active, linking Discord here also gives you the Trade
 At first these are off: **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** and **Exchange order filled**. Tick them if you want a message for each.
 
 - **Purchase summary** comes every 1, 3, 5, 9, 12 or 24 hours, as you choose, and only when something was attempted.
+- **Billing and service problems** also tells you that an additional IP expires soon, that its automatic renewal failed, or that its term has ended.
 - **Message contents** sets which lines a purchase message has and their order. **Preview** shows it.
 - To mute one search, open **Edit this search** and untick the notification box there.
 
@@ -1332,7 +1337,7 @@ At times there is no free place for a new subscription, or the first 30 days cos
 <a name="tradenode-pay"></a>
 
 ### Pay an order
-<!-- kb: Pay with crypto or by bank card, no trial, no refund, order statuses, resume or cancel an invoice, payment not counted. -->
+<!-- kb: Pay with crypto or by bank card, no trial, no refund, order statuses, resume or cancel an invoice, paid but not counted or expired. -->
 
 In the panel you pay with cryptocurrency. It takes no bank cards and no PayPal. Choose the coin in **Pay with**: it lists the coins you can use now. Send exactly the amount shown, in the same network, before the invoice ends.
 
@@ -1340,15 +1345,15 @@ In the panel you pay with cryptocurrency. It takes no bank cards and no PayPal. 
 |---|---|
 | **Awaiting payment** | Pay it. **Pay** or **Resume payment** opens the invoice again. For helpers, **Cancel invoice** cancels it. |
 | **Paid** | Done. |
-| **Under review** | The payment has to be checked by hand, for example because the amount differs. Write to support if it lasts. |
-| **Expired** | The time ran out. Do not pay it: make a new order. |
+| **Under review** | The payment has to be checked by hand, for example because the amount differs. Write to support if it lasts, and before you send anything again. With USDT the order also completes by itself if exactly the amount shown arrives before its time ends. |
+| **Expired** | The time ran out. Do not pay it: make a new order. If you already sent the money, it is not lost: write to support with the order number, support can credit it to this order. |
 | **Canceled** | It was cancelled. |
 
-**With a bank card:** buy a TradeNode key on one of the marketplaces Digiseller, Plati or FunPay, then [redeem it as a voucher](#tradenode-vouchers) in **Billing**.
+**With a bank card:** buy a TradeNode key on one of the marketplaces Digiseller, Plati or FunPay, then [redeem it as a voucher](#tradenode-vouchers) in **Billing**. If the page that opens after a purchase on Digiseller says that Digiseller is not responding, nothing is lost: open the same link again in a few minutes.
 
 **Trial and refunds:** TradeNode has no trial period, and payments are not refunded. If you are not sure, read [what TradeNode does](#tradenode) first and ask in our Discord server before you pay.
 
-A crypto payment needs some time to be confirmed by the network. If you paid and the order does not change, write to support with the order number.
+A crypto payment needs some time to be confirmed by the network. A payment sent in the last minutes of the order's time counts too: the order changes to **Paid** by itself once the payment is found, even if it reads **Expired** until then. If you paid and the order does not change, write to support with the order number.
 
 <a name="tradenode-balance"></a>
 
@@ -1360,13 +1365,15 @@ Top up under **Balance**. The panel shows the smallest and largest amount. The b
 <a name="tradenode-vouchers"></a>
 
 ### Vouchers
-<!-- kb: Buy voucher keys, redeem a voucher for POE2 or POE1, pending credits, voucher refused: all places taken, also with a key bought at the higher price. -->
+<!-- kb: Buy and reveal voucher keys, the e-mail with keys did not come, redeem for POE2 or POE1, pending credits, refused: all places taken, higher price. -->
 
 A voucher key gives 30 days of TradeNode for the game you choose.
 
 To redeem: paste the key into **Voucher key**, press **Redeem voucher**, then press the button of the game.
 
 To buy: under **Buy voucher keys** choose how many, 1 to 20 in one order. After payment press **Reveal voucher keys** in **Orders**. They are shown once and also sent by e-mail. Keep them.
+
+The button stays for seven days or until you press it, on the order page and in **Orders**, also when the e-mail could not be delivered. If you have not opened the keys and the e-mail did not come, for example because the address was wrong, write to support with the order number: support can send them to the right address.
 
 - A refused key is not used up. The message says why: for example, there may be no place for a new subscription now. Try later or ask support. A key bought at the higher price, while all places were taken, needs no free place, only a free IP address. If none is free, the panel gives the same answer, "All places on the server are taken right now". Do not buy another key then, write to support.
 - **Pending subscription credits**: press **Apply (+30 days)** and choose the game.
@@ -1414,7 +1421,7 @@ To have your web account and its data deleted, write to support.
 
 **Changelog** in the panel menu lists what changed. The same is posted on our Discord server.
 
-During a server update the panel shows a banner. Trading pauses and continues by itself. An account without a saved password may ask for it afterwards.
+During a server update the panel shows a banner. Trading pauses. After the update every account that was running starts again and goes on trading by itself. An account you stopped yourself during the update stays stopped. An account without a saved password may ask for it afterwards.
 
 If a button does nothing, or the panel says that the page is out of date, reload the page and press it again.
 

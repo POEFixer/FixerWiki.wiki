@@ -449,6 +449,8 @@ To link Discord:
 
 This also gives you the Legend role on our Discord server. With the free version **Join Discord** only opens the invitation.
 
+If the browser says "This Link Was Already Used or Has Expired", the last page was loaded a second time, or more than ten minutes passed before you confirmed. If the program shows your Discord account, everything is done. Otherwise press **Join Discord** again. If it says "Too Many Attempts", wait 15 minutes first.
+
 To link Telegram:
 
 1. Press **Link** beside **Telegram** in the same place.

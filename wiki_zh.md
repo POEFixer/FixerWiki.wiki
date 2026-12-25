@@ -1950,6 +1950,8 @@ Telegram 和 Discord 提醒需要付費授權：
 2. 勾選你要的事件：**交易過程中遊戲出現問題**、**背包已滿**、**倉庫頁已滿**、**有可用更新**、**已達到消費限額**、**倉庫中未找到通貨**、**交易已停止**，以及[通貨交換](#currency-exchange)的事件。
 3. 按**測試**。
 
+如果瀏覽器顯示「This Link Was Already Used or Has Expired」，表示最後一頁被重新載入，或確認前已超過十分鐘。如果程式顯示你的 Discord 帳號，就已經完成。否則請再按一次**連結 Discord**。如果顯示「Too Many Attempts」，請先等待 15 分鐘。
+
 你在 Discord 收到不想要的私人訊息，例如每次有新版本時？在這裡取消勾選該事件，新版本是**有可用更新**；會立即儲存，Discord 和 Telegram 都適用。不要為此按**取消連結 Discord**：Legend 身分組和名稱顏色來自已連結的 Discord 和付費金鑰，與訊息無關。程式仍會顯示自己的更新視窗。這些勾選和 Telegram 連結屬於金鑰。換用新金鑰時，請將同一個 Discord 連結到新金鑰：這些勾選會從你之前的金鑰帶過來；在同一台電腦上使用新金鑰時，Telegram 連結也會一起帶過來。換了電腦，或這台電腦也用過連結其他 Discord 的金鑰時，請重新連結 Telegram。
 
 ![組態 → 通知：桌面提醒、Discord、Telegram 和事件](https://i.imgur.com/H4RFiGK.png)

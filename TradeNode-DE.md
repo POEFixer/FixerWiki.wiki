@@ -136,6 +136,8 @@ Solange die Adresse nicht bestätigt ist, kannst du nicht kaufen, kein Spielkont
 
 Anmeldung klappt nicht: Klicke auf der Anmeldeseite auf **Forgot your password?**. Ist die Zwei-Faktor-Authentifizierung an, brauchst du auch den Code aus deiner Authenticator-App oder einen Wiederherstellungscode.
 
+Die E-Mail bringt einen Link, der eine Stunde gilt. Wählst du darüber ein neues Passwort, ist damit auch deine E-Mail-Adresse bestätigt, falls sie es noch nicht war. Die ältere Bestätigungs-E-Mail brauchst du dann nicht mehr: Ihr Link meldet "This link is no longer valid", und das kannst du ignorieren.
+
 <a name="tradenode-prepare"></a>
 
 ### Das Spielkonto vorbereiten
@@ -867,8 +869,10 @@ Eine IP aus einem Block funktioniert genau wie eine einzelne. Nur die Zahlung is
 
 - **Game**: **POE2**, **POE1** oder **Split**. Gib bei **Split** ein, wie viele der 20 Suchen jedes Spiel bekommt, und klicke auf **Save**. Das Panel sagt, welche Suchen die Änderung stoppt.
 - Mit einem Abonnement dient die IP dem Spiel, für das dein Abonnement benutzt wird.
-- **Auto-renew** bezahlt 24 Stunden vor Ablauf aus dem Guthaben. **Renew** bezahlt jetzt eine weitere Laufzeit. Sie kommt zur Restzeit hinzu.
-- Nach dem Ende arbeitet die IP noch ein wenig weiter: Die Karte zeigt, bis wann. Verlängerst du in dieser Zeit, zählt die neue Laufzeit ab dem alten Ende. Danach geht die Gruppe zur gemeinsamen IP zurück, und Suchen, die dort nicht hineinpassen, werden gestoppt.
+- **Auto-renew** bezahlt 24 Stunden vor Ablauf aus dem Guthaben. Es wird pro Laufzeit einmal versucht: Reicht das Guthaben nicht, wird die IP nicht verlängert, und du bekommst eine Nachricht. Lade das Guthaben auf und klicke selbst auf **Renew**. Der Schalter bleibt für die nächste Laufzeit an.
+- **Renew** bezahlt jetzt eine weitere Laufzeit. Sie kommt zur Restzeit hinzu.
+- Nach dem Ende arbeitet die IP noch ein wenig weiter: Die Karte und die Nachricht über das Ende der Laufzeit zeigen, bis wann. Verlängerst du in dieser Zeit, zählt die neue Laufzeit ab dem alten Ende. Danach geht die Gruppe zur gemeinsamen IP zurück, und Suchen, die dort nicht hineinpassen, werden gestoppt.
+- Du bekommst eine Nachricht einige Tage vor dem Ende, wenn **Auto-renew** aus ist ("Additional IP expires soon"), wenn eine automatische Verlängerung nicht geklappt hat und wenn die Laufzeit zu Ende ist. Sie kommt per E-Mail und auch zu Discord, Telegram und in die Pop-ups des Panels, wenn **Billing and service problems** dort unter [Benachrichtigungen](#tradenode-notification-events) angehakt ist.
 - **Cancel** entfernt sie sofort. Nichts wird erstattet.
 
 Sind die Suchen einer Gruppe mit dem Grund gestoppt, dass ihre IP an das Konto zurückging: Verlängere oder kaufe eine IP, wähle sie bei **Group IP** und starte die Gruppe.
@@ -1143,7 +1147,7 @@ Ein Questgegenstand im Rucksack kann das Einlagern immer wieder stoppen. Nimm ih
 | Die Anmeldung endete mit einem Fehler | Lies ihn auf der Karte. Siehe [Das Konto startet nicht](#tradenode-not-starting). |
 | Es kam nicht rechtzeitig online | Klicke auf **Start** und beantworte die Code- oder Charakterabfrage bald. |
 | Das Abonnement ist abgelaufen | Verlängere es in **Billing**, klicke auf **Start**. |
-| Vom Support gestoppt | Schreibe dem Support. |
+| Vom Support gestoppt: **Recent activity** → **Session** meldet "Stopped by support." | Schreibe dem Support. |
 | Der Server ging offline | Warte. Er kommt von selbst zurück. |
 | Nach einem Server-Update wird das Passwort verlangt | Gib es ein und klicke auf **Sign in**. Speichere das Passwort, um das zu vermeiden. |
 
@@ -1230,6 +1234,7 @@ Solange dein Abonnement aktiv ist, bekommst du durch das Verknüpfen von Discord
 Anfangs sind diese aus: **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** und **Exchange order filled**. Hake sie an, wenn du für jedes eine Meldung willst.
 
 - **Purchase summary** kommt alle 1, 3, 5, 9, 12 oder 24 Stunden, nach deiner Wahl, und nur, wenn etwas versucht wurde.
+- **Billing and service problems** meldet auch, dass eine zusätzliche IP bald abläuft, dass ihre automatische Verlängerung nicht geklappt hat oder dass ihre Laufzeit zu Ende ist.
 - **Message contents** legt fest, welche Zeilen eine Kaufmeldung hat und in welcher Reihenfolge. **Preview** zeigt sie.
 - Um eine Suche stumm zu schalten, öffne **Edit this search** und nimm dort den Haken beim Benachrichtigungs-Kästchen weg.
 
@@ -1270,15 +1275,15 @@ Im Panel bezahlst du mit Kryptowährung. Es nimmt keine Bankkarten und kein PayP
 |---|---|
 | **Awaiting payment** | Bezahle sie. **Pay** oder **Resume payment** öffnet die Rechnung erneut. Bei Helfern storniert **Cancel invoice** sie. |
 | **Paid** | Erledigt. |
-| **Under review** | Die Zahlung muss von Hand geprüft werden, zum Beispiel weil der Betrag abweicht. Dauert es an, schreibe dem Support. |
-| **Expired** | Die Zeit ist abgelaufen. Bezahle sie nicht: Erstelle eine neue Bestellung. |
+| **Under review** | Die Zahlung muss von Hand geprüft werden, zum Beispiel weil der Betrag abweicht. Schreibe dem Support, wenn es andauert und bevor du noch einmal etwas sendest. Bei USDT schließt sich die Bestellung auch von selbst ab, wenn vor Ablauf ihrer Zeit genau der angezeigte Betrag eintrifft. |
+| **Expired** | Die Zeit ist abgelaufen. Bezahle sie nicht: Erstelle eine neue Bestellung. Hast du das Geld schon gesendet, ist es nicht verloren: Schreibe dem Support mit der Bestellnummer, er kann es dieser Bestellung gutschreiben. |
 | **Canceled** | Sie wurde storniert. |
 
-**Mit Bankkarte:** Kaufe einen TradeNode-Schlüssel auf einem der Marktplätze Digiseller, Plati oder FunPay und [löse ihn dann als Voucher ein](#tradenode-vouchers), unter **Billing**.
+**Mit Bankkarte:** Kaufe einen TradeNode-Schlüssel auf einem der Marktplätze Digiseller, Plati oder FunPay und [löse ihn dann als Voucher ein](#tradenode-vouchers), unter **Billing**. Sagt die Seite, die sich nach einem Kauf auf Digiseller öffnet, dass Digiseller nicht antwortet, ist nichts verloren: Öffne denselben Link in ein paar Minuten noch einmal.
 
 **Testzeitraum und Rückerstattung:** TradeNode hat keinen Testzeitraum, und Zahlungen werden nicht erstattet. Bist du nicht sicher, lies zuerst, [was TradeNode tut](#tradenode), und frage auf unserem Discord-Server, bevor du bezahlst.
 
-Eine Krypto-Zahlung braucht einige Zeit, bis das Netzwerk sie bestätigt. Hast du bezahlt und die Bestellung ändert sich nicht, schreibe dem Support mit der Bestellnummer.
+Eine Krypto-Zahlung braucht einige Zeit, bis das Netzwerk sie bestätigt. Auch eine Zahlung in den letzten Minuten der Zeit zählt: Die Bestellung wechselt von selbst auf **Paid**, sobald die Zahlung gefunden ist, auch wenn bis dahin **Expired** dasteht. Hast du bezahlt und die Bestellung ändert sich nicht, schreibe dem Support mit der Bestellnummer.
 
 <a name="tradenode-balance"></a>
 
@@ -1295,6 +1300,8 @@ Ein Voucher-Schlüssel gibt 30 Tage TradeNode für das Spiel, das du wählst.
 Zum Einlösen: Füge den Schlüssel in **Voucher key** ein, klicke auf **Redeem voucher** und dann auf den Knopf des Spiels.
 
 Zum Kaufen: Wähle unter **Buy voucher keys**, wie viele, 1 bis 20 in einer Bestellung. Klicke nach der Zahlung in **Orders** auf **Reveal voucher keys**. Sie werden einmal angezeigt und auch per E-Mail geschickt. Bewahre sie auf.
+
+Der Knopf bleibt sieben Tage oder bis du ihn drückst, auf der Bestellseite und in **Orders**, auch wenn die E-Mail nicht zugestellt werden konnte. Hast du die Schlüssel nicht geöffnet und kam die E-Mail nicht an, zum Beispiel weil die Adresse falsch war, schreibe dem Support mit der Bestellnummer: Er kann sie an die richtige Adresse schicken.
 
 - Ein abgelehnter Schlüssel ist nicht verbraucht. Die Meldung sagt, warum: Zum Beispiel kann gerade kein Platz für ein neues Abonnement frei sein. Versuche es später oder frage den Support. Ein Schlüssel, der zum höheren Preis gekauft wurde, als alle Plätze belegt waren, braucht keinen freien Platz, nur eine freie IP-Adresse. Ist keine frei, gibt das Panel dieselbe Antwort: "All places on the server are taken right now". Kaufe dann keinen weiteren Schlüssel, sondern schreibe dem Support.
 - **Pending subscription credits**: Klicke auf **Apply (+30 days)** und wähle das Spiel.
@@ -1339,7 +1346,7 @@ Um dein Web-Konto und seine Daten löschen zu lassen, schreibe dem Support.
 
 **Changelog** im Menü des Panels listet auf, was sich geändert hat. Dasselbe wird auf unserem Discord-Server veröffentlicht.
 
-Während eines Server-Updates zeigt das Panel ein Banner. Der Handel pausiert und läuft von selbst weiter. Ein Konto ohne gespeichertes Passwort fragt danach vielleicht nach dem Passwort.
+Während eines Server-Updates zeigt das Panel ein Banner. Der Handel pausiert. Nach dem Update startet jedes Konto, das lief, von selbst wieder und handelt weiter. Ein Konto, das du während des Updates selbst gestoppt hast, bleibt gestoppt. Ein Konto ohne gespeichertes Passwort fragt danach vielleicht nach dem Passwort.
 
 Tut ein Knopf nichts oder sagt das Panel, die Seite sei veraltet, lade die Seite neu und klicke noch einmal.
 

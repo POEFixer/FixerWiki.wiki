@@ -423,6 +423,8 @@ Discord を連携するには：
 
 これで、私たちの Discord サーバーで Legend ロールも付与されます。無料版の **Discordに参加** は、招待を開くだけです。
 
+ブラウザーに "This Link Was Already Used or Has Expired" と表示されるのは、最後のページをもう一度読み込んだか、承認までに 10 分以上かかった場合です。プログラムに Discord アカウントが表示されていれば完了しています。表示されていなければ、**Discordに参加** をもう一度押してください。"Too Many Attempts" と表示された場合は、先に 15 分待ってください。
+
 Telegram を連携するには：
 
 1. 同じ場所の **Telegram** の横の **リンク** を押します。

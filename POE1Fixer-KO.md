@@ -423,6 +423,8 @@ Discord 연결:
 
 이렇게 하면 우리 Discord 서버의 Legend 역할도 받습니다. 무료 버전에서 **Discord 참여**는 초대만 엽니다.
 
+브라우저에 "This Link Was Already Used or Has Expired"라고 나오면 마지막 페이지를 다시 불러왔거나 확인하기까지 10분이 넘게 걸린 것입니다. 프로그램에 Discord 계정이 표시되면 모두 끝난 것입니다. 그렇지 않으면 **Discord 참여** 버튼을 다시 누르세요. "Too Many Attempts"라고 나오면 먼저 15분을 기다리세요.
+
 Telegram 연결:
 
 1. 같은 곳에서 **Telegram** 옆의 **연결**을 누르세요.

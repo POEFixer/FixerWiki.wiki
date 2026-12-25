@@ -1950,6 +1950,8 @@ Los avisos por Telegram y Discord necesitan una licencia de pago:
 2. Marca los eventos que quieras: **Problemas del juego durante el comercio**, **Inventario lleno**, **Pestaña del alijo llena**, **Actualización disponible**, **Límite de gasto alcanzado**, **Moneda no encontrada en el alijo**, **Comercio detenido** y los del [Intercambio de objetos](#currency-exchange).
 3. Pulsa **Probar**.
 
+Si el navegador dice "This Link Was Already Used or Has Expired", la última página se cargó por segunda vez o pasaron más de diez minutos hasta que confirmaste. Si el programa muestra tu cuenta de Discord, todo está hecho. Si no, pulsa **Vincular Discord** otra vez. Si dice "Too Many Attempts", espera antes 15 minutos.
+
 ¿Recibes en Discord mensajes privados que no quieres, por ejemplo con cada versión nueva? Desmarca aquí ese evento, **Actualización disponible** para las versiones nuevas; se guarda al momento y vale para Discord y Telegram. No pulses **Desvincular Discord** para eso: el rol Legend y el color del nombre vienen del Discord vinculado y de la clave de pago, no de los mensajes. El programa sigue mostrando su propia ventana de actualización. Las casillas y el Telegram vinculado pertenecen a la clave. Con una clave nueva, vincula el mismo Discord a ella: las casillas pasan desde tu clave anterior, y Telegram también si usas la clave nueva en el mismo PC. En otro PC, o en uno donde también se usó una clave con otro Discord, vincula Telegram de nuevo.
 
 ![Configuración → Notificaciones con avisos de escritorio, Discord, Telegram y eventos](https://i.imgur.com/H4RFiGK.png)

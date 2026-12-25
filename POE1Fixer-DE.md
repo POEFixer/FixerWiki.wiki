@@ -423,6 +423,8 @@ Um Discord zu verknüpfen:
 
 Damit bekommst du auch die Rolle Legend auf unserem Discord-Server. Bei der kostenlosen Version öffnet **Discord beitreten** nur die Einladung.
 
+Sagt der Browser "This Link Was Already Used or Has Expired", wurde die letzte Seite ein zweites Mal geladen, oder bis zur Bestätigung sind mehr als zehn Minuten vergangen. Zeigt das Programm dein Discord-Konto, ist alles erledigt. Sonst klicke noch einmal auf **Discord beitreten**. Steht dort "Too Many Attempts", warte vorher 15 Minuten.
+
 Um Telegram zu verknüpfen:
 
 1. Klicke an derselben Stelle neben **Telegram** auf **Verknüpfen**.

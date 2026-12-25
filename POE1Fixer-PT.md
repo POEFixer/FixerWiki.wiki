@@ -423,6 +423,8 @@ Para vincular o Discord:
 
 Isso também dá a você o cargo Legend no nosso servidor do Discord. Na versão gratuita, **Entrar no Discord** apenas abre o convite.
 
+Se o navegador disser "This Link Was Already Used or Has Expired", a última página foi carregada uma segunda vez ou passaram mais de dez minutos até você confirmar. Se o programa mostrar a sua conta do Discord, está tudo pronto. Senão, clique em **Entrar no Discord** de novo. Se disser "Too Many Attempts", espere antes 15 minutos.
+
 Para vincular o Telegram:
 
 1. Clique em **Vincular** ao lado de **Telegram** no mesmo lugar.
