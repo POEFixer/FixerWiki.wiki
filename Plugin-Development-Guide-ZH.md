@@ -597,22 +597,24 @@ for (const auto& s : skills) {
 | Classification | `EntityType`、`EntitySubtype`、`EntityState`、`Rarity`、`Reaction`、`Zone`（`NearbyZone`：InnerCircle≈60 / OuterCircle≈120 / Far）|
 | Position | `GridPositionX`、`GridPositionY`、`TerrainHeight`、`WorldX/Y/Z`、`ModelBoundsZ` |
 | Quick vitals | `CurrentHP`、`MaxHP`、`CurrentES`、`MaxES`（當你只需要總量時，可避免一次 `ReadLife`）|
-| Strings | `Path`（`std::wstring`，`Metadata/...`）、`PlayerName`（`std::wstring`）、`TgtPath`（`std::string`，資源路徑）|
+| Strings | `Path`（`std::wstring`，`Metadata/...`）、`PlayerName`（`std::wstring`）、`TgtPath`（`std::string`，保留，始終為空）|
 | State | `IsSleeping`、`IsChestOpened` |
 | Components | `Components`（`ComponentAddresses` 子結構）|
 
 ### 關注特定實體
 
-如果你需要跨幀追蹤某一個實體（例如玩家正在開啟的箱子），並且不想每幀掃描完整的實體清單，可以註冊一個關注：
+如果你需要跨幀追蹤某一個實體（例如玩家正在開啟的箱子），又不想每幀掃描完整的實體清單，請依 id 查詢：`GetWatchedComponents(id)` 對宿主目前清單中的任何實體都會回答，無論是否已關注；實體不在清單中時傳回 `std::nullopt`。實體離開清單後，沒有任何機制能讓它保持可讀，因此請每幀重新查詢，絕不要保留位址。`Watch(id)` 不會固定任何東西：它只標記這個 id，之後 `IsWatched(id)` 會告訴你宿主是否見過該實體處於活動狀態（awake）。實體離開後，這個答案仍為 `true`，直到呼叫 `Unwatch(id)` 或遊戲中斷附加為止；這些標記由所有外掛共用。
 
 ```cpp
-ctx()->Entities.Watch(entityId);
-// ...later:
+// On every frame:
 if (auto opt = ctx()->Entities.GetWatchedComponents(entityId)) {
     PluginSDK::ComponentAddresses comps = *opt;
     PluginSDK::Life l = ctx()->Components.ReadLife(comps.Life);
 }
-bool active = ctx()->Entities.IsWatched(entityId);
+
+ctx()->Entities.Watch(entityId);
+// ...later:
+bool seen = ctx()->Entities.IsWatched(entityId);
 ctx()->Entities.Unwatch(entityId);
 ```
 
@@ -957,7 +959,7 @@ std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
 
-**透過背包 API 讀取地面物品。** 以上所有七個 `Inventory.ReadItem*` 讀取（以及 `ReadItemMods`）同時接受背包物品位址和 WorldItem 容器位址。容器位址在讀取前會自動解析為內部物品，因此同一份外掛程式碼路徑既適用於背包中的物品也適用於地面上的物品：
+**透過背包 API 讀取地面物品。** 以上所有五個 `Inventory.ReadItem*` 讀取（以及 `ReadItemMods`）同時接受背包物品位址和 WorldItem 容器位址。容器位址在讀取前會自動解析為內部物品，因此同一份外掛程式碼路徑既適用於背包中的物品也適用於地面上的物品：
 
 ```cpp
 // `addr` may be either an inventory item address or a WorldItem container.
@@ -993,7 +995,7 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 
 `FormatStat` 使用宿主的 `.csd` 屬性描述集（首次使用時下載），因此在該資料準備好之前會傳回空字串——此時可改用原始 `Mod` 欄位。`ReadItemBaseStats` / `ReadItemAggregatedStats` 均接受背包物品或 WorldItem 容器位址。 請直接傳入 `Mod` 中的數值：文字會以遊戲顯示的單位呈現每個數字（`base_life_regeneration_rate_per_minute` 的 1746 會顯示為 `29.1 Life Regeneration per second`）。
 
-**在地化的物品文字（宿主 347+）。** 物品和詞綴名稱以遊戲用戶端的語言傳回，編碼為 UTF-8：`InventoryItem.BaseTypeName` / `UniqueName`、`ReadItemBaseTypeName` / `ReadItemUniqueName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.Name` / `Flask.BaseType`、`Charm.Name` / `Charm.BaseType`、`Player.Name` 和 `MonsterMod.Name`。在韓語用戶端上，Seal Relic 顯示為 `인장 유물`，而不是 `Seal Relic`。347 之前的宿主會把每個非 ASCII 字元都變成 `?`（`?? ??`）。`Path`、`Mod.Name`、`Mod.StatKey` 和 `Mod.Id` 仍是 ASCII 識別字。未鑑定的傳奇物品按其美術圖命名，使用英文。請逐位元組比較這些字串，或只對 ASCII 字母做不區分大小寫的比較：對普通 `char` 呼叫 `std::tolower` 無法處理 UTF-8。`Ui.FindPanelByStringId` 同樣比較 UTF-8 形式的 id，與 `Ui.GetText` / `Ui.GetStringId` 傳回的形式相同。
+**在地化的物品文字（宿主 347+）。** 基底類型和詞綴名稱以遊戲用戶端的語言傳回，編碼為 UTF-8：`InventoryItem.BaseTypeName`、`ReadItemBaseTypeName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.BaseType`、`Charm.BaseType` 和 `MonsterMod.Name`；`Player.Name` 也是 UTF-8。在韓語用戶端上，Seal Relic 顯示為 `인장 유물`，而不是 `Seal Relic`。347 之前的宿主會把每個非 ASCII 字元都變成 `?`（`?? ??`）。`InventoryItem.UniqueName` 和 `ReadItemUniqueName` 在每種遊戲語言下都是英文：傳奇物品自己的名稱（未鑑定的按其美術圖命名），或已鑑定稀有物品的隨機名稱，因此這裡有名稱並不代表物品是傳奇。物品有這種名稱時，`Flask.Name` 和 `Charm.Name` 存放該名稱，否則存放在地化的基底類型。`Path`、`Mod.Name`、`Mod.StatKey` 和 `Mod.Id` 仍是 ASCII 識別字。請逐位元組比較這些字串，或只對 ASCII 字母做不區分大小寫的比較：對普通 `char` 呼叫 `std::tolower` 無法處理 UTF-8。`Ui.FindPanelByStringId` 同樣比較 UTF-8 形式的 id，與 `Ui.GetText` / `Ui.GetStringId` 傳回的形式相同。
 
 `FormatStat` 始終傳回英文。`FormatStatLocalized` 以你選擇的遊戲語言傳回同樣的文字，這樣外掛就能與玩家在遊戲中看到的內容對應：
 
@@ -1064,17 +1066,19 @@ if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
 
 遊戲的 UI 樹以 `uintptr_t` 元素位址的形式暴露。從一個根節點開始，走訪子節點，讀取元素欄位。
 
-透過 `StringId` 查詢已知面板的簡潔方式：
+查詢已知面板的簡潔方式是使用它的控制項名稱（見下文），該名稱在每種用戶端語言中都相同。`FindPanelByStringId` 比對的則是在地化文字，而且只比對父元素的直接子元素：
 
 ```cpp
 uintptr_t gameUiRoot = ctx()->Ui.GetGameUiRoot();
-uintptr_t invPanel   = ctx()->Ui.FindPanelByStringId(gameUiRoot, "Inventory");
-if (invPanel && ctx()->Ui.IsVisible(invPanel)) {
+auto shops = ctx()->Ui.FindElements(gameUiRoot, "NPCBuyWindow", PluginSDK::UiMatchKind::ControlName,
+                                    /*maxDepth*/ 2, /*visibleOnly*/ true, /*maxResults*/ 1);
+uintptr_t shopPanel = shops.empty() ? 0 : shops[0];
+if (shopPanel) {
     // panel is on-screen
 }
 ```
 
-不知道 StringId 時的手動樹走訪：
+不知道名稱時的手動樹走訪：
 
 ```cpp
 uintptr_t root = ctx()->Ui.GetUiRoot();
@@ -1082,8 +1086,8 @@ PluginSDK::UiElement e = ctx()->Ui.Read(root);
 ctx()->Log.Info(("children=" + std::to_string(e.ChildCount)).c_str());
 
 for (uintptr_t child : ctx()->Ui.GetChildren(root)) {
-    std::string sid = ctx()->Ui.GetStringId(child);
-    if (sid == "InventoriesPanel") { /* found it */ }
+    std::string name = ctx()->Ui.GetControlName(child);   // "" when the element has none
+    if (name == "NPCBuyWindow") { /* found it */ }
 }
 
 // Or use a known index path:
@@ -1092,19 +1096,19 @@ uintptr_t logInButton = ctx()->Ui.FollowPath(root, path, 4);
 
 // Compute screen-space rect (post-scale, post-transform):
 float x, y, w, h;
-if (ctx()->Ui.ComputeScreenRect(invPanel, x, y, w, h)) {
+if (ctx()->Ui.ComputeScreenRect(shopPanel, x, y, w, h)) {
     // draw an overlay box at (x,y,w,h)
 }
 
 // Get displayed text:
-std::string label = ctx()->Ui.GetText(child);
+std::string label = ctx()->Ui.GetText(logInButton);
 
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-在 0.5.x 用戶端上，`GetStringId` 和 `GetText` 讀取同一個欄位：元素顯示的文字，以用戶端語言的 UTF-8 表示（英文用戶端上為 `Highlight Items`，韓文用戶端上為 `아이템 강조하기`）。它不是與語言無關的識別符號，因此你用來比對的 id 必須對每種用戶端語言都已知：請改為比對元素的控制項名稱（見下文），或按結構查詢元素。
+`GetStringId` 和 `GetText` 讀取同一個欄位：元素顯示的文字，以用戶端語言的 UTF-8 表示（英文用戶端上為 `Highlight Items`，韓文用戶端上為 `아이템 강조하기`）。它不是與語言無關的識別符號，因此你用來比對的 id 必須對每種用戶端語言都已知：請改為比對元素的控制項名稱（見下文），或按結構查詢元素。
 
-> **0.5.x 說明。** `Ui.GetStringId()` 會隨遊戲更新檔而更新，回傳元素顯示的文字，與 `GetText()` 是同一個字串。（對於試煉 HUD 的欄位葉節點渲染其數值的那個*數字型* StringId——它與 `GetText()` 是不同的欄位——`SekhemaHelper` 透過 `ctx()->Sekhema.GetUiStringId()` 讀取。）
+> `ctx()->Sekhema.GetUiStringId()` 讀取的也是這個欄位，並在 255 位元組處截斷：`SekhemaHelper` 用它讀取試煉 HUD 的數字。在新外掛中請使用 `GetText()`。
 
 ### 控制項名稱與搜尋（`GetControlName`、`FindElements`）
 
@@ -1261,7 +1265,7 @@ if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revis
 
 ## 12. 事件
 
-訂閱宿主發出的事件。每次 `Subscribe` 回傳一個 `Token`，之後可以傳給 `Unsubscribe`。`EventsService` 的解構函式（在外掛停用或解除安裝時觸發）會自動釋放所有未結清的訂閱——因此你嚴格來說**不必**手動取消訂閱，但這樣做更禮貌。
+訂閱宿主發出的事件。每次 `Subscribe` 回傳一個 `Token`，之後可以傳給 `Unsubscribe`。外掛關閉期間，宿主不會呼叫它的任何回呼，但會保留它的訂閱：下一次 `OnEnable` 返回後，這些訂閱的事件會再次到來。因此，請在 `OnDisable` 中取消你在 `OnEnable` 中的訂閱。對於你從不取消訂閱的事件種類（下方的兩個附加事件），當下一次 `OnEnable` 再次訂閱該種類時，宿主會結束先前的訂閱，因此回呼不會重複。解除安裝外掛會結束所有仍未結清的訂閱。
 
 ```cpp
 class MyPlugin : public PluginSDK::Plugin {
@@ -1538,7 +1542,7 @@ void OnDisable() override {
 - **宿主自動化期間不可用。** 宿主的自動化驅動遊戲輸入期間（`ctx()->Game.IsHostAutomationActive()`），`Pulse` 回傳 `HostAutomation`，並且在它開始時你的外掛仍按住的按鍵會被鬆開。
 - **執行緒。** 所有呼叫都是執行緒安全的。請從你自己的工作執行緒呼叫 `Pulse` 和 `Cancel`，切勿從 `DrawUI` 呼叫。
 - **遊戲的輸入模式。** 遊戲顯示手把介面時 `GetState().ControllerUi` 為 `1`，顯示滑鼠和鍵盤介面時為 `0`，不在遊戲中時為 `-1`。在滑鼠和鍵盤模式下，狀態為 `KeyboardMode`，按鍵會被拒絕：這時請傳送你自己的按鍵和點選。
-- **狀態值**：`Idle`（沒有任何一方請求輸出）、`WaitingForGame`、`NoController`（遊戲沒有選擇手把）、`KeyboardMode`、`Ready`（按鍵現在可以到達遊戲）、`NotInFront`（焦點在另一個視窗上，包括 POEFixer 自己的選單視窗：按鍵會被拒絕）、`UnsupportedBuild`、`Busy`（另一個 POEFixer 佔用了遊戲的手把輸出）、`Error`（會自行恢復）、`UnsupportedController`（僅早於 374 的宿主：所選手把不是 XInput）、`ForeignHook`（另一個工具在修改手把輸入）、`IncompatibleBridge`（請重新啟動遊戲）、`Unsupported`（早於 366 的宿主）。`Ready` 或 `NotInFront` 時 `GetState().Port` 是遊戲讀取的 XInput 使用者索引，否則為 `-1`。`ctx()->Game.IsForeground()` 也會把 POEFixer 自己的視窗算作遊戲；對於手把按鍵，請以 `GetState().Ready()` 為準。
+- **狀態值**：`Idle`（沒有任何一方請求輸出）、`WaitingForGame`、`NoController`（遊戲沒有選擇手把）、`KeyboardMode`、`Ready`（按鍵現在可以到達遊戲）、`NotInFront`（焦點在另一個視窗上，包括 POEFixer 自己的選單視窗：按鍵會被拒絕）、`UnsupportedBuild`、`Busy`（暫時忙碌，會自行結束：宿主仍在檢查遊戲或正在完成手把輸出的變更，或者另一個 POEFixer 佔用了遊戲的手把輸出）、`Error`（會自行恢復）、`UnsupportedController`（僅早於 374 的宿主：所選手把不是 XInput）、`ForeignHook`（另一個工具在修改手把輸入）、`IncompatibleBridge`（請重新啟動遊戲）、`Unsupported`（早於 366 的宿主）。`Ready` 或 `NotInFront` 時 `GetState().Port` 是遊戲讀取的 XInput 使用者索引，否則為 `-1`。`ctx()->Game.IsForeground()` 也會把 POEFixer 自己的視窗算作遊戲；對於手把按鍵，請以 `GetState().Ready()` 為準。
 
 原生手把沒有 XInput 索引，因此即使輸出已就緒，`GetState().Port` 仍為 `-1`。請透過 `GetState().Ready()` 或 `Status` 判斷就緒狀態，不要依賴 `Port`。原生手把支援取決於宿主和遊戲版本。
 - **按鈕**：`A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS`（搖桿按下）、`LT`、`RT`（扳機，完全按下）。Guide 按鈕無法傳送，搖桿也永遠不會被移動。
@@ -1577,7 +1581,7 @@ if (p.found) {
 
 ### 查詢物品（`LookupPriceByItem`）
 
-`LookupPrice` 比對的是名稱，因此它的答案取決於你傳入的名稱：英文名稱始終有效，但你從遊戲讀到的名稱是遊戲語言的（§8）。`LookupPriceByItem`（desktop 371+）依物品自身的身分（稀有度、傳奇名稱、基底物品路徑）為其定價，因此在每種遊戲語言下給出相同的價格。未鑑定的傳奇物品依其美術圖定價。
+`LookupPrice` 比對的是名稱，因此它的答案取決於你傳入的名稱：英文名稱始終有效，但你從遊戲讀到的基底類型名稱是遊戲語言的（§8）。`LookupPriceByItem`（desktop 371+）依物品自身的身分（稀有度、傳奇名稱、基底物品路徑）為其定價，因此在每種遊戲語言下給出相同的價格。未鑑定的傳奇物品依其美術圖定價。
 
 ```cpp
 for (const PluginSDK::InventoryItem& item : ctx()->Inventory.GetItems(1)) {   // backpack
@@ -1710,7 +1714,7 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 | `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每個房間的內容 FK 行，解析為 `rowId` / `rowName`（按 `tablePath` 分派） |
 | `GetRoomUsedFlag(sm)` | `int` | StateMachine 已用/已關閉旗標：`1`=已用，`0`=啟用中，`-1`=不可讀 |
 | `GetStateMachineValue(sm, i, out)` | `bool` | 單個 shared-state 值（每條 `define_shared_state` 記錄 8 位元組，按定義順序） |
-| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）——試煉 HUD 葉子節點渲染數值的那個數字欄位（不是 `Ui.GetText`） |
+| `GetUiStringId(uiAddress)` | `std::string` | 元素顯示的文字，與 `Ui.GetText` 是同一欄位，在 255 位元組處截斷；試煉 HUD 的數字就是這種文字 |
 
 ---
 
@@ -1865,10 +1869,10 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetPlayer()` | `Entity` | 本地玩家實體 |
 | `FindById(id)` | `std::optional<Entity>` | 按實體 ID 查詢 |
 | `GetWorldItemInner(addr)` | `std::optional<Entity>` | WorldItem 容器的內部物品實體（地面物品） |
-| `Watch(id)` | — | 關注實體，使其元件保持可讀 |
-| `Unwatch(id)` | — | 釋放關注 |
-| `IsWatched(id)` | `bool` | 關注狀態 |
-| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | 讀取已關注的元件 |
+| `Watch(id)` | — | 為 `IsWatched` 標記實體 id；不固定任何東西（§7） |
+| `Unwatch(id)` | — | 移除標記 |
+| `IsWatched(id)` | `bool` | 宿主見過被標記的實體處於活動狀態；實體離開後仍為 `true` |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | 目前清單中任何實體的元件位址，無論是否已關注；不在清單中時為 `nullopt` |
 
 ### ComponentsService
 | 方法 | 回傳值 | 用途 |
@@ -1897,11 +1901,11 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Get(inventoryId)` | `Inventory` | 單個背包，物品已填充 |
 | `GetItems(inventoryId)` | `std::vector<InventoryItem>` | 僅物品 |
 | `GetAll()` | `std::vector<Inventory>` | 所有已掃描的背包 |
-| `GetName(inventoryId)` | `const char*` | 顯示名稱（`"Backpack"`、`"Stash"`、…） |
+| `GetName(inventoryId)` | `const char*` | 物品欄名稱（`"MainInventory1"`、`"Cursor1"`、…）；沒有自己名稱的 id（例如倉庫分頁）為 `"Inventory_<id>"` |
 | `ReadItemRarity(addr)` | `int` | 按實體的稀有度（自動解析 WorldItem 容器） |
 | `ReadItemStackCount(addr)` | `int` | 按實體的堆疊數（自動解析 WorldItem 容器） |
 | `ReadItemBaseTypeName(addr)` | `std::string` | 基底類型（本地化 UTF-8），自動解析 WorldItem 容器 |
-| `ReadItemUniqueName(addr)` | `std::string` | 唯一名稱（本地化 UTF-8），自動解析 WorldItem 容器 |
+| `ReadItemUniqueName(addr)` | `std::string` | 傳奇名稱，在每種遊戲語言下都是英文（也包括已鑑定稀有物品的隨機名稱），自動解析 WorldItem 容器 |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...` 路徑，自動解析 WorldItem 容器 |
 | `ReadItemMods(addr)` | `ItemMods` | 彙總旗標 + 5 個按類別的詞綴向量，自動解析 WorldItem 容器 |
 | `FormatStat(statKey, v0, v1)` | `std::string` | 透過宿主 `.csd` 格式化器將屬性鍵 + 數值格式化為遊戲內風格文字；描述資料載入完成前回傳空字串 |
@@ -1920,14 +1924,14 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetChildren(addr)` | `std::vector<uintptr_t>` | 子元素位址 |
 | `GetChildAt(addr, index)` | `uintptr_t` | 按索引取單個子節點 |
 | `FollowPath(root, indices, count)` | `uintptr_t` | 沿已知索引路徑遍歷 |
-| `IsVisible(addr)` | `bool` | 元素是否在螢幕上 |
-| `GetStringId(addr)` | `std::string` | 元素顯示的文字，本地化的 UTF-8（在 0.5.x 上與 `GetText` 是同一欄位） |
-| `GetText(addr)` | `std::string` | 渲染的文字 |
+| `IsVisible(addr)` | `bool` | 元素自身的可見旗標，不含其祖先的（§9） |
+| `GetStringId(addr)` | `std::string` | 元素顯示的文字，本地化的 UTF-8（與 `GetText` 是同一欄位） |
+| `GetText(addr)` | `std::string` | 元素顯示的文字，本地化的 UTF-8 |
 | `ComputeScreenRect(addr, x, y, w, h)` | `bool` | 最終螢幕空間矩形 |
 | `GetGameUiRoot()` | `uintptr_t` | 遊戲內 UI 的根節點 |
 | `GetUiRoot()` | `uintptr_t` | 頂層 UI 根節點 |
 | `GetCullValue()` | `int` | 宿主的 UI 剔除閾值 |
-| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 定向後代查詢 |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | `parent` 的第一個顯示文字等於 `stringId` 的直接子元素 |
 | `GetControlName(addr)` / `HasControlNames()` | `std::string` | 與語言無關的控制項名，沒有時為 `""`（desktop 365+）；見§9 |
 | `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | 按控制項名、字首或本地化文字進行有界的廣度優先搜尋；見§9 |
 
@@ -1976,7 +1980,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `Subscribe(kind, cb)` | `Token` | 通用分派 |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 一行式訂閱輔助 |
-| `Unsubscribe(token)` | — | 手動釋放（解構函式也會自動釋放） |
+| `Unsubscribe(token)` | — | 結束一個訂閱；關閉外掛只會使其靜默，解除安裝才會結束它（§12） |
 
 ### OverlayService
 | 方法 | 回傳值 | 用途 |
@@ -2008,6 +2012,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `CanLookupByItem()` | `bool` | 宿主依物品身分定價（desktop 371+） |
 | `GetRates()` | `PriceRates` | 神聖石 / 崇高石 → 混沌石匯率 |
 | `GetStatus()` | `PriceStatus` | `loaded` 門控 + 各分類計數（`catsOk` / `catsPending` / `catsFailed`） |
+| `GetRevision()` | `uint64_t` | 價格快照、選擇與覆寫的修訂號；當非零修訂號變更時，即使換算匯率未變，也要讓價格與已渲染標籤的快取失效。較舊的宿主未提供此選用回呼時傳回 `0`。 |
 
 ### RuneshapeService
 | 方法 | 回傳值 | 用途 |
@@ -2036,7 +2041,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Content(panel)` | `std::vector<SekhemaContentEntry>` | 每個房間的內容 FK 行（`rowId` / `rowName`） |
 | `GetRoomUsedFlag(sm)` | `int` | `1`=已用，`0`=啟用中，`-1`=不可讀 |
 | `GetStateMachineValue(sm, i, out)` | `bool` | 單個 shared-state 值（按定義順序） |
-| `GetUiStringId(uiAddress)` | `std::string` | UI 元素的 `StringId`（UTF-8）（數字 HUD 欄位） |
+| `GetUiStringId(uiAddress)` | `std::string` | 元素顯示的文字，同 `Ui.GetText`，在 255 位元組處截斷 |
 
 ### GamepadService
 | 方法 | 回傳值 | 用途 |

@@ -597,22 +597,24 @@ for (const auto& s : skills) {
 | Classification | `EntityType`, `EntitySubtype`, `EntityState`, `Rarity`, `Reaction`, `Zone` (`NearbyZone`: InnerCircle≈60 / OuterCircle≈120 / Far) |
 | Position | `GridPositionX`, `GridPositionY`, `TerrainHeight`, `WorldX/Y/Z`, `ModelBoundsZ` |
 | Quick vitals | `CurrentHP`, `MaxHP`, `CurrentES`, `MaxES` (合計値だけが必要なら`ReadLife`を回避できます) |
-| Strings | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, asset path) |
+| Strings | `Path` (`std::wstring`, `Metadata/...`), `PlayerName` (`std::wstring`), `TgtPath` (`std::string`, 予約済み、常に空) |
 | State | `IsSleeping`, `IsChestOpened` |
 | Components | `Components` (`ComponentAddresses`サブ構造体) |
 
 ### 特定のエンティティを監視する
 
-複数フレームにわたって1つのエンティティを追跡したい (例: プレイヤーが開けている宝箱) ものの、毎フレーム全エンティティリストをスキャンしたくない場合は、watchを登録します。
+毎フレーム全エンティティリストをスキャンせずに、複数フレームにわたって1つのエンティティを追跡したい場合 (例: プレイヤーが開けている宝箱) は、IDで問い合わせます。`GetWatchedComponents(id)`は、watchの有無にかかわらずホストの現在のリストにあるすべてのエンティティについて答え、リストにない場合は`std::nullopt`を返します。リストから外れたエンティティを読み取り可能に保つ仕組みはないため、毎フレーム問い合わせ直し、アドレスを保持しないでください。`Watch(id)`は何もピン留めしません。IDに印を付けるだけで、その後`IsWatched(id)`が、ホストがそのエンティティをアクティブな状態 (awake) で見たことがあるかを答えます。この答えはエンティティがいなくなった後も、`Unwatch(id)`を呼ぶかゲームがデタッチされるまで`true`のままです。印は全プラグインで共有されます。
 
 ```cpp
-ctx()->Entities.Watch(entityId);
-// ...later:
+// On every frame:
 if (auto opt = ctx()->Entities.GetWatchedComponents(entityId)) {
     PluginSDK::ComponentAddresses comps = *opt;
     PluginSDK::Life l = ctx()->Components.ReadLife(comps.Life);
 }
-bool active = ctx()->Entities.IsWatched(entityId);
+
+ctx()->Entities.Watch(entityId);
+// ...later:
+bool seen = ctx()->Entities.IsWatched(entityId);
 ctx()->Entities.Unwatch(entityId);
 ```
 
@@ -957,7 +959,7 @@ std::string  uniq   = ctx()->Inventory.ReadItemUniqueName(item.Address);
 std::string  path   = ctx()->Inventory.ReadItemPath(item.Address);
 ```
 
-**インベントリAPI経由の地面アイテム。** 上記の7つの`Inventory.ReadItem*`読み取り (および`ReadItemMods`) は、インベントリアイテムのアドレスと、WorldItemコンテナのアドレスの両方を受け付けます。コンテナのアドレスは読み取り前に自動的に内側のアイテムへ解決されるため、同じプラグインコードパスがバッグの中のアイテムにも地面のアイテムにも動作します:
+**インベントリAPI経由の地面アイテム。** 上記の5つの`Inventory.ReadItem*`読み取り (および`ReadItemMods`) は、インベントリアイテムのアドレスと、WorldItemコンテナのアドレスの両方を受け付けます。コンテナのアドレスは読み取り前に自動的に内側のアイテムへ解決されるため、同じプラグインコードパスがバッグの中のアイテムにも地面のアイテムにも動作します:
 
 ```cpp
 // `addr` may be either an inventory item address or a WorldItem container.
@@ -993,7 +995,7 @@ for (const auto& [statId, value] : ctx()->Inventory.ReadItemAggregatedStats(item
 
 `FormatStat`はホストの`.csd` stat-descriptionセット (初回使用時にダウンロード) を使うため、そのデータが準備できるまでは空文字列を返します — 生の`Mod`フィールドにフォールバックしてください。`ReadItemBaseStats` / `ReadItemAggregatedStats`はどちらもインベントリアイテムのアドレスとWorldItemコンテナのアドレスの両方を受け付けます。 値は `Mod` にあるまま渡してください。テキストの数値はゲームが表示する単位になります（`base_life_regeneration_rate_per_minute` の 1746 は `29.1 Life Regeneration per second`）。
 
-**ローカライズされたアイテムテキスト (ホスト 347+)。** アイテム名とMod名は、ゲームクライアントの言語のUTF-8で返されます: `InventoryItem.BaseTypeName` / `UniqueName`、`ReadItemBaseTypeName` / `ReadItemUniqueName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.Name` / `Flask.BaseType`、`Charm.Name` / `Charm.BaseType`、`Player.Name`、`MonsterMod.Name`。韓国語クライアントでは、Seal Relicは`Seal Relic`ではなく`인장 유물`になります。347より前のホストは、非ASCII文字をすべて`?`に変換していました (`?? ??`)。`Path`、`Mod.Name`、`Mod.StatKey`、`Mod.Id`はASCII識別子のままです。未鑑定のユニークは、アートから英語で名前が付けられます。これらの文字列はバイト単位で比較するか、ASCII文字だけ大文字小文字を無視して比較してください: 素の`char`に対する`std::tolower`はUTF-8を扱えません。`Ui.FindPanelByStringId`もUTF-8のIDで比較します。これは`Ui.GetText` / `Ui.GetStringId`が返すのと同じ形式です。
+**ローカライズされたアイテムテキスト (ホスト 347+)。** ベースタイプ名とMod名は、ゲームクライアントの言語のUTF-8で返されます: `InventoryItem.BaseTypeName`、`ReadItemBaseTypeName`、`Mod.AffixName`、`Base.BaseTypeName`、`Flask.BaseType`、`Charm.BaseType`、`MonsterMod.Name`。`Player.Name`もUTF-8です。韓国語クライアントでは、Seal Relicは`Seal Relic`ではなく`인장 유물`になります。347より前のホストは、非ASCII文字をすべて`?`に変換していました (`?? ??`)。`InventoryItem.UniqueName`と`ReadItemUniqueName`は、どのゲーム言語でも英語です: ユニークの固有名 (未鑑定のものはアートから名前が付けられます)、または鑑定済みレアのランダムな名前です。そのため、ここに名前があってもユニークとは限りません。`Flask.Name`と`Charm.Name`は、アイテムにその名前があればそれを、なければローカライズされたベースタイプを保持します。`Path`、`Mod.Name`、`Mod.StatKey`、`Mod.Id`はASCII識別子のままです。これらの文字列はバイト単位で比較するか、ASCII文字だけ大文字小文字を無視して比較してください: 素の`char`に対する`std::tolower`はUTF-8を扱えません。`Ui.FindPanelByStringId`もUTF-8のIDで比較します。これは`Ui.GetText` / `Ui.GetStringId`が返すのと同じ形式です。
 
 `FormatStat`は常に英語を返します。`FormatStatLocalized`は同じテキストを選んだゲーム言語で返すため、プラグインはプレイヤーがゲーム内で見ている表示と照合できます:
 
@@ -1064,17 +1066,19 @@ if (auto f = ctx()->Flasks.GetFlask(0); f && f->Valid) {
 
 ゲームのUIツリーは`uintptr_t`の要素アドレスとして公開されています。ルートから開始し、子をたどり、要素フィールドを読み取ります。
 
-`StringId`で既知のパネルを探すきれいな方法:
+既知のパネルを探すきれいな方法は、どのクライアント言語でも同じコントロール名 (後述) を使うことです。一方、`FindPanelByStringId`はローカライズされたテキストを比較し、対象は親の直接の子だけです:
 
 ```cpp
 uintptr_t gameUiRoot = ctx()->Ui.GetGameUiRoot();
-uintptr_t invPanel   = ctx()->Ui.FindPanelByStringId(gameUiRoot, "Inventory");
-if (invPanel && ctx()->Ui.IsVisible(invPanel)) {
+auto shops = ctx()->Ui.FindElements(gameUiRoot, "NPCBuyWindow", PluginSDK::UiMatchKind::ControlName,
+                                    /*maxDepth*/ 2, /*visibleOnly*/ true, /*maxResults*/ 1);
+uintptr_t shopPanel = shops.empty() ? 0 : shops[0];
+if (shopPanel) {
     // panel is on-screen
 }
 ```
 
-StringIdがわからない場合の手動ツリーウォーク:
+名前がわからない場合の手動ツリーウォーク:
 
 ```cpp
 uintptr_t root = ctx()->Ui.GetUiRoot();
@@ -1082,8 +1086,8 @@ PluginSDK::UiElement e = ctx()->Ui.Read(root);
 ctx()->Log.Info(("children=" + std::to_string(e.ChildCount)).c_str());
 
 for (uintptr_t child : ctx()->Ui.GetChildren(root)) {
-    std::string sid = ctx()->Ui.GetStringId(child);
-    if (sid == "InventoriesPanel") { /* found it */ }
+    std::string name = ctx()->Ui.GetControlName(child);   // "" when the element has none
+    if (name == "NPCBuyWindow") { /* found it */ }
 }
 
 // Or use a known index path:
@@ -1092,19 +1096,19 @@ uintptr_t logInButton = ctx()->Ui.FollowPath(root, path, 4);
 
 // Compute screen-space rect (post-scale, post-transform):
 float x, y, w, h;
-if (ctx()->Ui.ComputeScreenRect(invPanel, x, y, w, h)) {
+if (ctx()->Ui.ComputeScreenRect(shopPanel, x, y, w, h)) {
     // draw an overlay box at (x,y,w,h)
 }
 
 // Get displayed text:
-std::string label = ctx()->Ui.GetText(child);
+std::string label = ctx()->Ui.GetText(logInButton);
 
 int cull = ctx()->Ui.GetCullValue();  // host's UI cull threshold
 ```
 
-0.5.xクライアントでは、`GetStringId`と`GetText`は同じフィールドを読み取ります: 要素の表示テキストで、クライアントの言語のUTF-8です (英語クライアントでは`Highlight Items`、韓国語クライアントでは`아이템 강조하기`)。言語に依存しない識別子ではないため、照合するIDはクライアントのすべての言語について把握しておく必要があります。代わりに要素のコントロール名で照合する (後述) か、構造で要素を見つけてください。
+`GetStringId`と`GetText`は同じフィールドを読み取ります: 要素の表示テキストで、クライアントの言語のUTF-8です (英語クライアントでは`Highlight Items`、韓国語クライアントでは`아이템 강조하기`)。言語に依存しない識別子ではないため、照合するIDはクライアントのすべての言語について把握しておく必要があります。代わりに要素のコントロール名で照合する (後述) か、構造で要素を見つけてください。
 
-> **0.5.xに関する注意。** `Ui.GetStringId()`はゲームのパッチに追従し、要素の表示テキストを返します。これは`GetText()`と同じ文字列です。(トライアルHUDのフィールドリーフが値をレンダリングする*数値の*StringId — `GetText()`とは別のフィールド — については、`SekhemaHelper`は`ctx()->Sekhema.GetUiStringId()`を読み取ります。)
+> `ctx()->Sekhema.GetUiStringId()`も同じフィールドを読み取り、255バイトで切り詰めます。`SekhemaHelper`はこれでトライアルHUDの数値を読み取ります。新しいプラグインでは`GetText()`を使ってください。
 
 ### コントロール名と検索 (`GetControlName`、`FindElements`)
 
@@ -1261,7 +1265,7 @@ if (!m_rooms.Supported || ctx()->Terrain.GetAreaRoomsRevision() != m_rooms.Revis
 
 ## 12. イベント
 
-ホストが発火するイベントを購読します。各`Subscribe`は`Token`を返し、後で`Unsubscribe`に渡せます。`EventsService`のデストラクタ (プラグインが無効化またはアンロードされたときに発火) は残っているものを自動解放するので、厳密には手動で`Unsubscribe`する*必要*はありませんが、礼儀として推奨されます。
+ホストが発火するイベントを購読します。各`Subscribe`は`Token`を返し、後で`Unsubscribe`に渡せます。プラグインが無効の間、ホストはそのコールバックを一切呼び出しませんが、購読は保持します。次の`OnEnable`が戻ると、そのイベントが再び届きます。したがって、`OnEnable`で購読したものは`OnDisable`で`Unsubscribe`してください。一度も購読解除しない種類のイベント (下の2つのアタッチ系イベント) については、次の`OnEnable`が同じ種類を再び購読した時点でホストが以前の購読を終了するため、コールバックが二重になることはありません。プラグインをアンロードすると、残っている購読はすべて終了します。
 
 ```cpp
 class MyPlugin : public PluginSDK::Plugin {
@@ -1539,7 +1543,7 @@ void OnDisable() override {
 - **ホストの自動化中は押せません。** ホストの自動化がゲームの入力を操作している間 (`ctx()->Game.IsHostAutomationActive()`)、`Pulse` は `HostAutomation` を返し、自動化が始まった時点でこのプラグインがまだ押している押下は離されます。
 - **スレッド。** すべての呼び出しはスレッドセーフです。`Pulse` と `Cancel` は自分のワーカースレッドから呼び、`DrawUI` からは決して呼ばないでください。
 - **ゲームの入力モード。** `GetState().ControllerUi` は、ゲームがコントローラーUIを表示している間は `1`、マウスとキーボードのUIでは `0`、ゲーム外では `-1` です。マウスとキーボードのモードではステータスが `KeyboardMode` になり、押下は拒否されます: その場合は独自のキーとクリックを送ってください。
-- **ステータス値**: `Idle` (出力を要求しているものがない)、`WaitingForGame`、`NoController` (ゲームがコントローラーを選択していない)、`KeyboardMode`、`Ready` (今、押下がゲームに届く)、`NotInFront` (別のウィンドウにフォーカスがある。POEFixer自身のメニューウィンドウも含む: 押下は拒否されます)、`UnsupportedBuild`、`Busy` (別のPOEFixerがゲームのコントローラー出力を所有している)、`Error` (自動的に回復します)、`UnsupportedController` (374より古いホストのみ: 選択されたコントローラーがXInputではなかった)、`ForeignHook` (別のツールがコントローラー入力を変更している)、`IncompatibleBridge` (ゲームを再起動してください)、`Unsupported` (366より古いホスト)。`GetState().Port` は、`Ready` または `NotInFront` の間はゲームが読み取るXInputのユーザーインデックスで、それ以外は `-1` です。`ctx()->Game.IsForeground()` はPOEFixer自身のウィンドウもゲームとして数えます。コントローラーの押下については `GetState().Ready()` に従ってください。
+- **ステータス値**: `Idle` (出力を要求しているものがない)、`WaitingForGame`、`NoController` (ゲームがコントローラーを選択していない)、`KeyboardMode`、`Ready` (今、押下がゲームに届く)、`NotInFront` (別のウィンドウにフォーカスがある。POEFixer自身のメニューウィンドウも含む: 押下は拒否されます)、`UnsupportedBuild`、`Busy` (一時的に使用中で、自動的に解消します: ホストがまだゲームを確認しているか、コントローラー出力の変更を完了している途中であるか、別のPOEFixerがゲームのコントローラー出力を所有している)、`Error` (自動的に回復します)、`UnsupportedController` (374より古いホストのみ: 選択されたコントローラーがXInputではなかった)、`ForeignHook` (別のツールがコントローラー入力を変更している)、`IncompatibleBridge` (ゲームを再起動してください)、`Unsupported` (366より古いホスト)。`GetState().Port` は、`Ready` または `NotInFront` の間はゲームが読み取るXInputのユーザーインデックスで、それ以外は `-1` です。`ctx()->Game.IsForeground()` はPOEFixer自身のウィンドウもゲームとして数えます。コントローラーの押下については `GetState().Ready()` に従ってください。
 
 ネイティブコントローラーにはXInputインデックスがないため、出力が利用可能でも `GetState().Port` は `-1` のままです。利用可能かどうかは `Port` ではなく `GetState().Ready()` または `Status` で確認してください。ネイティブ対応はホストとゲームのバージョンによって異なります。
 - **ボタン**: `A`、`B`、`X`、`Y`、`Start`、`Back`、`DPadUp`、`DPadDown`、`DPadLeft`、`DPadRight`、`LB`、`RB`、`LS`、`RS` (スティックの押し込み)、`LT`、`RT` (トリガー、完全に押し込み)。Guideボタンは送信できず、スティックが動かされることはありません。
@@ -1578,7 +1582,7 @@ if (p.found) {
 
 ### アイテムの検索 (`LookupPriceByItem`)
 
-`LookupPrice`は名前をマッチングするため、その答えは渡す名前に左右されます: 英語名は常に動作しますが、ゲームから読み取る名前はゲーム言語で届きます (§8)。`LookupPriceByItem` (desktop 371+) は、アイテムそのものをその識別情報 (レアリティ、ユニーク名、ベースアイテムのパス) で価格付けするため、どのゲーム言語でも同じ価格を返します。未鑑定のユニークは、そのアートから価格付けされます。
+`LookupPrice`は名前をマッチングするため、その答えは渡す名前に左右されます: 英語名は常に動作しますが、ゲームから読み取るベースタイプ名はゲーム言語で届きます (§8)。`LookupPriceByItem` (desktop 371+) は、アイテムそのものをその識別情報 (レアリティ、ユニーク名、ベースアイテムのパス) で価格付けするため、どのゲーム言語でも同じ価格を返します。未鑑定のユニークは、そのアートから価格付けされます。
 
 ```cpp
 for (const PluginSDK::InventoryItem& item : ctx()->Inventory.GetItems(1)) {   // backpack
@@ -1711,7 +1715,7 @@ for (const PluginSDK::SekhemaRoom& r : ctx()->Sekhema.Rooms(panel)) {
 | `Content(panel)` | `std::vector<SekhemaContentEntry>` | 部屋ごとのコンテンツFK行を`rowId` / `rowName`に解決したもの (`tablePath`でディスパッチ) |
 | `GetRoomUsedFlag(sm)` | `int` | StateMachineの使用済み/クローズフラグ: `1`=使用済み, `0`=アクティブ, `-1`=読み取り不能 |
 | `GetStateMachineValue(sm, i, out)` | `bool` | shared-state値を1つ (定義順で`define_shared_state`エントリごとに8バイト) |
-| `GetUiStringId(uiAddress)` | `std::string` | UI要素の`StringId`をUTF-8で — トライアルHUDのリーフが値をレンダリングする数値フィールド (`Ui.GetText`ではない) |
+| `GetUiStringId(uiAddress)` | `std::string` | 要素の表示テキスト。`Ui.GetText`と同じフィールドで、255バイトで切り詰めます。トライアルHUDの数値もこのテキストです |
 
 ---
 
@@ -1866,10 +1870,10 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetPlayer()` | `Entity` | ローカルプレイヤーエンティティ |
 | `FindById(id)` | `std::optional<Entity>` | エンティティIDで検索 |
 | `GetWorldItemInner(addr)` | `std::optional<Entity>` | WorldItemコンテナの内側のアイテムエンティティ (地面アイテム) |
-| `Watch(id)` | — | エンティティをピン留めしてコンポーネントを読み取り可能に保つ |
-| `Unwatch(id)` | — | watchを解除 |
-| `IsWatched(id)` | `bool` | watch状態 |
-| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | ピン留めされたコンポーネントを読み取り |
+| `Watch(id)` | — | `IsWatched`用にエンティティIDに印を付ける。何もピン留めしない (§7) |
+| `Unwatch(id)` | — | 印を外す |
+| `IsWatched(id)` | `bool` | 印を付けたエンティティをホストがアクティブな状態で見たことがある。いなくなった後も`true`のまま |
+| `GetWatchedComponents(id)` | `std::optional<ComponentAddresses>` | 現在のリストにある任意のエンティティのコンポーネントアドレス (watchの有無を問わない)。リストにない場合は`nullopt` |
 
 ### ComponentsService
 | メソッド | 戻り値 | 用途 |
@@ -1898,11 +1902,11 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Get(inventoryId)` | `Inventory` | 1つのインベントリ、アイテム構築済み |
 | `GetItems(inventoryId)` | `std::vector<InventoryItem>` | アイテムのみ |
 | `GetAll()` | `std::vector<Inventory>` | スキャン済み全インベントリ |
-| `GetName(inventoryId)` | `const char*` | 表示名 (`"Backpack"`, `"Stash"`, …) |
+| `GetName(inventoryId)` | `const char*` | インベントリ名 (`"MainInventory1"`, `"Cursor1"`, …)。スタッシュタブのように固有の名前がないIDは`"Inventory_<id>"` |
 | `ReadItemRarity(addr)` | `int` | エンティティごとのレアリティ (WorldItemコンテナを自動解決) |
 | `ReadItemStackCount(addr)` | `int` | エンティティごとのスタック (WorldItemコンテナを自動解決) |
 | `ReadItemBaseTypeName(addr)` | `std::string` | Base type (ローカライズ済みUTF-8)、WorldItemコンテナを自動解決 |
-| `ReadItemUniqueName(addr)` | `std::string` | Unique名 (ローカライズ済みUTF-8)、WorldItemコンテナを自動解決 |
+| `ReadItemUniqueName(addr)` | `std::string` | Unique名。どのゲーム言語でも英語 (鑑定済みレアのランダムな名前も含む)、WorldItemコンテナを自動解決 |
 | `ReadItemPath(addr)` | `std::string` | `Metadata/Items/...`パス、WorldItemコンテナを自動解決 |
 | `ReadItemMods(addr)` | `ItemMods` | 要約フラグ + 種類別modベクタ5つ、WorldItemコンテナを自動解決 |
 | `FormatStat(statKey, v0, v1)` | `std::string` | ホストの`.csd`フォーマッタによるstatキー+値のゲーム内スタイルテキスト; descriptionがロードされるまでは空文字列 |
@@ -1921,14 +1925,14 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `GetChildren(addr)` | `std::vector<uintptr_t>` | 子要素のアドレス |
 | `GetChildAt(addr, index)` | `uintptr_t` | インデックスによる単一の子 |
 | `FollowPath(root, indices, count)` | `uintptr_t` | 既知のインデックスパスをたどる |
-| `IsVisible(addr)` | `bool` | 要素が画面上にある |
-| `GetStringId(addr)` | `std::string` | 要素の表示テキスト、ローカライズされたUTF-8 (0.5.xでは`GetText`と同じフィールド) |
-| `GetText(addr)` | `std::string` | レンダリングされたテキスト |
+| `IsVisible(addr)` | `bool` | 要素自身の表示フラグ。祖先のフラグは見ない (§9) |
+| `GetStringId(addr)` | `std::string` | 要素の表示テキスト、ローカライズされたUTF-8 (`GetText`と同じフィールド) |
+| `GetText(addr)` | `std::string` | 要素の表示テキスト、ローカライズされたUTF-8 |
 | `ComputeScreenRect(addr, x, y, w, h)` | `bool` | 最終的なスクリーン空間rect |
 | `GetGameUiRoot()` | `uintptr_t` | ゲーム内UIのルート |
 | `GetUiRoot()` | `uintptr_t` | トップレベルUIルート |
 | `GetCullValue()` | `int` | ホストのUI cullしきい値 |
-| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 対象指定された子孫検索 |
+| `FindPanelByStringId(parent, stringId)` | `uintptr_t` | 表示テキストが`stringId`と等しい、`parent`の最初の直接の子 |
 | `GetControlName(addr)` / `HasControlNames()` | `std::string` | 言語に依存しないコントロール名、なければ`""` (desktop 365+); §9参照 |
 | `FindElements(root, text, match, maxDepth, visibleOnly, maxResults)` / `HasFindElements()` | `std::vector<uintptr_t>` | コントロール名、プレフィックス、またはローカライズされたテキストによる上限付き幅優先検索; §9参照 |
 
@@ -1977,7 +1981,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 |---|---|---|
 | `Subscribe(kind, cb)` | `Token` | 汎用ディスパッチ |
 | `OnAreaChange / OnFrame / OnGameAttached / OnGameDetached(cb)` | `Token` | 1行で書ける購読ヘルパー |
-| `Unsubscribe(token)` | — | 手動解放 (デストラクタが自動解放) |
+| `Unsubscribe(token)` | — | 購読を1つ終了する。プラグインの無効化は通知を止めるだけで、アンロードすると終了する (§12) |
 
 ### OverlayService
 | メソッド | 戻り値 | 用途 |
@@ -2009,6 +2013,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `CanLookupByItem()` | `bool` | ホストがアイテムを識別情報で価格付けする (desktop 371+) |
 | `GetRates()` | `PriceRates` | Divine / Exalted → Chaos変換レート |
 | `GetStatus()` | `PriceStatus` | `loaded`ゲート + カテゴリごとのカウント (`catsOk` / `catsPending` / `catsFailed`) |
+| `GetRevision()` | `uint64_t` | 価格スナップショット、選択、上書きのリビジョン。ゼロ以外のリビジョンが変わったら、換算レートが同じでも価格と描画済みラベルのキャッシュを破棄してください。古いホストが任意のコールバックを提供しない場合は`0`を返します |
 
 ### RuneshapeService
 | メソッド | 戻り値 | 用途 |
@@ -2037,7 +2042,7 @@ uintptr_t pat  = ctx()->Memory.GetPatternAddress("GameStates");  // resolves a n
 | `Content(panel)` | `std::vector<SekhemaContentEntry>` | 部屋ごとのコンテンツFK行 (`rowId` / `rowName`) |
 | `GetRoomUsedFlag(sm)` | `int` | `1`=使用済み, `0`=アクティブ, `-1`=読み取り不能 |
 | `GetStateMachineValue(sm, i, out)` | `bool` | shared-state値を1つ (定義順) |
-| `GetUiStringId(uiAddress)` | `std::string` | UI要素の`StringId`をUTF-8で (数値のHUDフィールド) |
+| `GetUiStringId(uiAddress)` | `std::string` | 要素の表示テキスト。`Ui.GetText`と同じで、255バイトで切り詰める |
 
 ### GamepadService
 | メソッド | 戻り値 | 用途 |
