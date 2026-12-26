@@ -1035,7 +1035,7 @@ Konnte ein Angebot nicht bezahlt werden, überspringt das Konto bei POE2 fünf M
 **Success** heißt, dass das Spiel den Gegenstand im Rucksack des Charakters bestätigt hat. Danach legt Auto-stash ihn in die Truhe. So findest du ihn:
 
 1. Melde dich im Spiel mit dem Charakter dieses Kontos an und öffne die Truhe.
-2. Gib den Namen des Gegenstands in die Suche der Truhe ein und geh alle Tabs durch. Mit **Use any tab with room** kommt ein Gegenstand, der nicht in deine genannten Tabs passt, in einen anderen. Ein großer Gegenstand, zum Beispiel ein Bogen, braucht einen freien Platz in voller Größe und kann deshalb in einem anderen Tab liegen als deine kleinen.
+2. Gib den Namen des Gegenstands in die Suche der Truhe ein und geh alle Tabs durch. Das Protokoll zeigt den englischen Namen: Läuft dein Spiel in einer anderen Sprache, heißt der Gegenstand dort anders. Suche dann nach einem Wort aus seinen Eigenschaften oder nach dem Bild aus dem Protokoll. Mit **Use any tab with room** kommt ein Gegenstand, der nicht in deine genannten Tabs passt, in einen anderen. Ein großer Gegenstand, zum Beispiel ein Bogen, braucht einen freien Platz in voller Größe und kann deshalb in einem anderen Tab liegen als deine kleinen.
 3. Sieh auch im Rucksack nach, in der Gildentruhe, falls du dort einlagerst, und in den Tabs deines Shops, falls **List the bought item in my shop** an ist.
 
 `4 [9, 8]` in einer Zeile des Protokolls sind der Tab und der Platz in der Truhe des Verkäufers, nicht in deiner.

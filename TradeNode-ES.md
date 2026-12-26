@@ -1036,7 +1036,7 @@ Cuando no se pudo pagar una publicación, en POE2 la cuenta se salta durante 5 m
 **Success** significa que el juego confirmó el objeto en la mochila del personaje. Después, Auto-stash lo guarda en el alijo. Para encontrarlo:
 
 1. Entra en el juego con el personaje de esa cuenta y abre el alijo.
-2. Escribe el nombre del objeto en la búsqueda del alijo y recorre todas las pestañas. Con **Use any tab with room**, un objeto que no cabe en tus pestañas indicadas va a otra. Un objeto grande, por ejemplo un arco, necesita un hueco libre de su tamaño completo, así que puede estar en una pestaña distinta de la de tus objetos pequeños.
+2. Escribe el nombre del objeto en la búsqueda del alijo y recorre todas las pestañas. El registro muestra el nombre en inglés: si tu juego está en otro idioma, allí el objeto se llama de otra forma, así que busca una palabra de sus propiedades o guíate por la imagen del registro. Con **Use any tab with room**, un objeto que no cabe en tus pestañas indicadas va a otra. Un objeto grande, por ejemplo un arco, necesita un hueco libre de su tamaño completo, así que puede estar en una pestaña distinta de la de tus objetos pequeños.
 3. Mira también en la mochila, en el alijo del gremio si guardas allí, y en las pestañas de tu tienda si **List the bought item in my shop** está activado.
 
 `4 [9, 8]` en una fila del registro es la pestaña y el lugar en el alijo del vendedor, no en el tuyo.

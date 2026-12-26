@@ -1035,7 +1035,7 @@ Depois que um anúncio não pôde ser pago, no POE2 a conta pula por 5 minutos o
 **Success** significa que o jogo confirmou o item na mochila do personagem. Depois, o Auto-stash o guarda no baú. Para encontrá-lo:
 
 1. Entre no jogo com o personagem dessa conta e abra o baú.
-2. Digite o nome do item na busca do baú e percorra todas as abas. Com **Use any tab with room**, um item que não cabe nas abas indicadas vai para outra. Um item grande, por exemplo um arco, precisa de um espaço livre do seu tamanho inteiro, então pode estar em uma aba diferente da dos itens pequenos.
+2. Digite o nome do item na busca do baú e percorra todas as abas. O registro mostra o nome em inglês: se o seu jogo estiver em outro idioma, lá o item tem outro nome, então busque uma palavra das propriedades dele ou procure pela imagem do registro. Com **Use any tab with room**, um item que não cabe nas abas indicadas vai para outra. Um item grande, por exemplo um arco, precisa de um espaço livre do seu tamanho inteiro, então pode estar em uma aba diferente da dos itens pequenos.
 3. Olhe também na mochila, no baú da guilda, se você guarda lá, e nas abas da sua loja, se **List the bought item in my shop** estiver ligado.
 
 `4 [9, 8]` em uma linha do registro é a aba e o lugar no baú do vendedor, não no seu.

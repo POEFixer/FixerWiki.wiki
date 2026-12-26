@@ -1091,7 +1091,7 @@ After a listing could not be paid, on POE2 the account skips listings at that pr
 **Success** means that the game confirmed the item in the character's backpack. Auto-stash then puts it into the stash. To find it:
 
 1. Sign in to the game with the character of that account and open the stash.
-2. Type the item's name into the search of the stash and go through all tabs. With **Use any tab with room** an item that does not fit into your named tabs goes into another one. A big item, for example a bow, needs a free place of its full size, so it can lie in another tab than your small items.
+2. Type the item's name into the search of the stash and go through all tabs. The log shows the English name: if your game runs in another language, the item is called differently there, so search for a word of its stats or look for the picture from the log. With **Use any tab with room** an item that does not fit into your named tabs goes into another one. A big item, for example a bow, needs a free place of its full size, so it can lie in another tab than your small items.
 3. Look into the backpack too, into the guild stash if you deposit there, and into your shop tabs if **List the bought item in my shop** is on.
 
 `4 [9, 8]` in a row of the log is the tab and the place in the seller's stash, not in yours.

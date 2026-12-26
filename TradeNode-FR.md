@@ -1035,7 +1035,7 @@ Après qu'une annonce n'a pas pu être payée, sur POE2 le compte ignore pendant
 **Success** signifie que le jeu a confirmé l'objet dans le sac du personnage. Le rangement automatique le met ensuite dans le coffre. Pour le trouver :
 
 1. Connectez-vous au jeu avec le personnage de ce compte et ouvrez le coffre.
-2. Tapez le nom de l'objet dans la recherche du coffre et parcourez tous les onglets. Avec **Use any tab with room**, un objet qui ne tient pas dans vos onglets indiqués va dans un autre. Un grand objet, par exemple un arc, a besoin d'une place libre de toute sa taille : il peut donc se trouver dans un autre onglet que vos petits objets.
+2. Tapez le nom de l'objet dans la recherche du coffre et parcourez tous les onglets. Le journal affiche le nom anglais : si votre jeu est dans une autre langue, l'objet y porte un autre nom. Cherchez alors un mot de ses propriétés, ou repérez l'image du journal. Avec **Use any tab with room**, un objet qui ne tient pas dans vos onglets indiqués va dans un autre. Un grand objet, par exemple un arc, a besoin d'une place libre de toute sa taille : il peut donc se trouver dans un autre onglet que vos petits objets.
 3. Regardez aussi dans le sac, dans le coffre de guilde si vous y déposez vos achats, et dans les onglets de votre boutique si **List the bought item in my shop** est activé.
 
 `4 [9, 8]` dans une ligne du journal est l'onglet et la place dans le coffre du vendeur, pas dans le vôtre.
