@@ -114,7 +114,7 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 2. 在 **TradeNode game** 下選擇另一款遊戲。
 3. 開啟 **Game accounts**，在那款遊戲的某個帳號上按 **Start**。訂閱會自行切換。
 
-如果面板說你另一款遊戲的帳號正在收尾，請過幾秒後再按一次 **Start**。
+如果面板說先前的帳號正在收尾，請過幾秒後再按一次 **Start**。如果訊息一直出現，參閱[帳號正在收尾](#tradenode-last-work)。
 
 [返回目錄](#contents)
 
@@ -254,7 +254,7 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 
 - 再新增一個：再填一次 **Add a game account**。
 - 執行另一個：在執行中的帳號上按 **Stop & release**，等出現 **Stopped**，在另一個上按 **Start**。或使用[排程](#tradenode-schedule)。
-- 另一個帳號啟動時被拒絕，因為有帳號「is finishing its last work」（正在收尾）：10 秒後再按一次 **Start**。訊息中寫的可能是另一款遊戲，但指的其實是先前執行的那個帳號。兩分鐘後仍被拒絕：在最後執行的那個帳號上按 **Start**，等出現 **Online**，讓它的搜尋保持關閉，按 **Stop & release**，等出現 **Stopped**。然後在你要用的帳號上按 **Start**。
+- 另一個帳號啟動時被拒絕，因為先前的帳號「is finishing its last work」（正在收尾）：10 秒後再按一次 **Start**。兩分鐘後仍被拒絕：在搜尋關閉的狀態下，再啟動一次最後執行的那個帳號，等它 **Online** 後停止，然後啟動你要用的帳號。[逐步說明](#tradenode-last-work)。
 - 更換帳號：按 **Stop & release**，然後按 **Delete**。它儲存的登入資料會一併移除。你為這款遊戲新增的下一個帳號，一開始會有它的設定、群組和搜尋的副本，且都是關閉狀態。POESESSID 不會複製：請貼上新帳號的。啟動之前請檢查搜尋的聯盟。
 - 兩個帳號都保留並把搜尋帶過去：[匯出再匯入](#tradenode-import)到另一個帳號。
 - 換一個角色玩：在執行中的帳號上按 **Choose a different character next time**，然後按 **Stop & release** 再按 **Start**。面板會詢問要使用哪個角色。已停止的帳號，改為在 **Account & session** 中清空 **Character** 欄位。
@@ -262,6 +262,23 @@ TradeNode 無法保證一定買得到：別的買家隨時可能搶先。它沒�
 - 移除已儲存的密碼：停止帳號，按 **Forget the saved password**。之後帳號就無法自行重新登入。
 
 如果 **Stop & release** 沒有反應，或按鈕又跳回原樣，請重新整理頁面再按一次。
+
+<a name="tradenode-last-work"></a>
+
+### 帳號正在收尾
+
+一份訂閱同一時間執行一個帳號，所以它會從一個帳號轉到另一個帳號：在你同一款遊戲的帳號之間，以及一份訂閱同時供兩款遊戲使用時，在 POE2 和 POE1 之間。剛按下 **Stop & release** 之後，面板可能會拒絕下一個帳號的 **Start**：「The account that used your subscription before is finishing its last work.」（先前使用你訂閱的帳號正在收尾。）指的是最後執行的那個帳號，不論是哪一款遊戲。
+
+這種情況持續幾秒是正常的：10 秒後再按一次 **Start**。如果你按 **Stop & release** 時正在進行購買，帳號會先完成那次購買，所以會多花一點時間。
+
+兩分鐘後仍被拒絕：
+
+1. 在 **Trade** 中，於最後執行的那個帳號上按 **Stop every search of this account**。否則帳號一 **Online**，它的搜尋就會再次開始購買。停止帳號 10 分鐘後，搜尋會自動關閉，那時請讓它們保持關閉。如果帳號屬於另一款遊戲，請先選擇那款遊戲：**Overview** → **TradeNode game**。
+2. 在 **Game accounts** 中，於該帳號上按 **Start**，等它顯示 **Online**。
+3. 按 **Stop & release**，等它顯示 **Stopped**。
+4. 在你要用的帳號上按 **Start**。如果訊息再出現一次，10 秒後再按一次 **Start**。
+
+如果仍然沒有用，請寫信給客服，並寫明兩個帳號的名稱。
 
 <a name="tradenode-account-states"></a>
 
@@ -1215,7 +1232,8 @@ IP 屬於你的網站帳號，而不是某一個遊戲帳號。如果你改用�
 | 你的電子郵件地址尚未確認 | 開啟郵件中的連結，或按 **Send the link again**。 |
 | 這款遊戲的另一個帳號正在執行 | 在它上面按 **Stop & release**，等出現 **Stopped**。 |
 | 另一款遊戲的帳號正在使用訂閱 | 停止那個帳號，或也為這款遊戲購買訂閱。 |
-| 你的另一個帳號正在收尾 | 幾秒後再按 **Start**。兩分鐘後仍被拒絕：參閱[遊戲帳號](#tradenode-accounts)。 |
+| 你的另一個帳號仍在使用訂閱 | 如果有帳號正在執行，在它上面按 **Stop & release**，等出現 **Stopped**。如果沒有帳號在執行，一分鐘後再按 **Start**。如果訊息一直出現，請照[這些步驟](#tradenode-last-work)做。 |
+| 先前使用你訂閱的帳號正在收尾 | 幾秒後再按 **Start**。兩分鐘後仍被拒絕：參閱[帳號正在收尾](#tradenode-last-work)。 |
 | 排程把這段時間分給了另一個帳號 | 在它自己的時段或空檔啟動，或把排程設為 **Off**。 |
 | 需要密碼 | 輸入並儲存。 |
 | 正在為帳號準備位址 | 等約一分鐘，再按 **Start**。 |

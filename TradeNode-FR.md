@@ -114,7 +114,7 @@ Un abonnement fait tourner un compte à la fois. Pour le passer à l'autre jeu :
 2. Choisissez l'autre jeu sous **TradeNode game**.
 3. Ouvrez **Game accounts** et appuyez sur **Start** sur un compte de ce jeu. L'abonnement bascule tout seul.
 
-Si le panneau dit que votre compte de l'autre jeu termine son dernier travail, appuyez à nouveau sur **Start** quelques secondes plus tard.
+Si le panneau dit que le compte précédent termine son dernier travail, appuyez à nouveau sur **Start** quelques secondes plus tard. Si le message reste, voir [Un compte termine son dernier travail](#tradenode-last-work).
 
 [Retour au sommaire](#contents)
 
@@ -254,7 +254,7 @@ Deux comptes d'un même jeu ne tournent jamais ensemble, même avec deux abonnem
 
 - En ajouter un autre : remplissez à nouveau **Add a game account**.
 - En faire tourner un autre : appuyez sur **Stop & release** sur celui qui tourne, attendez **Stopped**, appuyez sur **Start** sur l'autre. Ou utilisez le [Planning](#tradenode-schedule).
-- L'autre est refusé parce qu'un compte "is finishing its last work" (termine son dernier travail) : appuyez à nouveau sur **Start** après 10 secondes. Le message peut nommer l'autre jeu alors qu'il parle du compte qui tournait avant. Toujours refusé après deux minutes : appuyez sur **Start** sur le compte qui a tourné en dernier, attendez **Online**, laissez ses recherches désactivées, appuyez sur **Stop & release** et attendez **Stopped**. Appuyez ensuite sur **Start** sur celui que vous voulez.
+- L'autre est refusé parce que le compte précédent "is finishing its last work" (termine son dernier travail) : appuyez à nouveau sur **Start** après 10 secondes. Toujours refusé après deux minutes : démarrez encore une fois le compte qui a tourné en dernier, avec ses recherches désactivées, arrêtez-le quand il est **Online**, puis démarrez celui que vous voulez. [Pas à pas](#tradenode-last-work).
 - En remplacer un : appuyez sur **Stop & release**, puis **Delete**. Ses données de connexion enregistrées sont supprimées avec lui. Le compte suivant que vous ajoutez pour ce jeu démarre avec une copie de ses réglages, groupes et recherches, désactivés. Le POESESSID n'est pas copié : collez celui du nouveau compte. Vérifiez la ligue des recherches avant de les démarrer.
 - Garder les deux comptes et emporter les recherches : [exportez-les et importez-les](#tradenode-import) dans l'autre compte.
 - Jouer un autre personnage : appuyez sur **Choose a different character next time** sur le compte en cours, puis **Stop & release** et **Start**. Le panneau demande quel personnage utiliser. Sur un compte arrêté, videz à la place le champ **Character** dans **Account & session**.
@@ -262,6 +262,23 @@ Deux comptes d'un même jeu ne tournent jamais ensemble, même avec deux abonnem
 - Supprimer le mot de passe enregistré : arrêtez le compte et appuyez sur **Forget the saved password**. Après cela, le compte ne peut plus se reconnecter tout seul.
 
 Si **Stop & release** ne fait rien, ou que le bouton revient, rechargez la page et appuyez à nouveau.
+
+<a name="tradenode-last-work"></a>
+
+### Un compte termine son dernier travail
+
+Un abonnement fait tourner un compte à la fois, il passe donc d'un compte à l'autre : entre vos comptes d'un même jeu, et entre POE2 et POE1 quand un seul abonnement sert aux deux. Juste après **Stop & release**, le panneau peut refuser **Start** sur le compte suivant : "The account that used your subscription before is finishing its last work." (Le compte qui utilisait votre abonnement avant termine son dernier travail.) Il s'agit du compte qui a tourné en dernier, quel que soit son jeu.
+
+C'est normal pendant quelques secondes : appuyez à nouveau sur **Start** après 10 secondes. Si un achat était en cours quand vous avez appuyé sur **Stop & release**, le compte le termine d'abord, et cela prend un peu plus de temps.
+
+Toujours refusé après deux minutes :
+
+1. Dans **Trade**, sur le compte qui a tourné en dernier, appuyez sur **Stop every search of this account**. Sinon, ses recherches recommencent à acheter dès qu'il est **Online**. 10 minutes après l'arrêt, elles se désactivent d'elles-mêmes : laissez-les alors désactivées. Si le compte est de l'autre jeu, choisissez d'abord ce jeu : **Overview** → **TradeNode game**.
+2. Dans **Game accounts**, appuyez sur **Start** sur ce compte et attendez qu'il affiche **Online**.
+3. Appuyez sur **Stop & release** et attendez qu'il affiche **Stopped**.
+4. Appuyez sur **Start** sur le compte que vous voulez. Si le message apparaît encore une fois, appuyez à nouveau sur **Start** après 10 secondes.
+
+Si cela n'aide pas, écrivez au support en nommant les deux comptes.
 
 <a name="tradenode-account-states"></a>
 
@@ -1215,7 +1232,8 @@ Quand **Start** est grisé ou refusé, la carte dit pourquoi.
 | Votre adresse e-mail n'est pas confirmée | Ouvrez le lien dans l'e-mail, ou appuyez sur **Send the link again**. |
 | Un autre compte de ce jeu tourne | Appuyez sur **Stop & release** sur lui et attendez **Stopped**. |
 | Le compte de l'autre jeu utilise l'abonnement | Arrêtez ce compte, ou achetez aussi un abonnement pour ce jeu. |
-| Votre autre compte termine son dernier travail | Appuyez à nouveau sur **Start** dans quelques secondes. Toujours refusé après deux minutes : voir [Comptes de jeu](#tradenode-accounts). |
+| Un autre de vos comptes utilise encore votre abonnement | Si l'un d'eux tourne, appuyez sur **Stop & release** sur lui et attendez **Stopped**. Si aucun ne tourne, appuyez à nouveau sur **Start** dans une minute. Si le message reste, suivez [ces étapes](#tradenode-last-work). |
+| Le compte qui utilisait votre abonnement avant termine son dernier travail | Appuyez à nouveau sur **Start** dans quelques secondes. Toujours refusé après deux minutes : voir [Un compte termine son dernier travail](#tradenode-last-work). |
 | Le planning donne ce créneau à un autre compte | Démarrez-le dans sa propre plage ou pendant un temps libre, ou mettez le planning sur **Off**. |
 | Un mot de passe est nécessaire | Saisissez-le, et enregistrez-le. |
 | Une adresse est en cours de préparation pour le compte | Attendez environ une minute, appuyez à nouveau sur **Start**. |

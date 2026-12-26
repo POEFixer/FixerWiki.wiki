@@ -114,7 +114,7 @@ Ein Abonnement führt immer nur ein Konto aus. Um es auf das andere Spiel zu ver
 2. Wähle unter **TradeNode game** das andere Spiel.
 3. Öffne **Game accounts** und klicke bei einem Konto dieses Spiels auf **Start**. Das Abonnement wechselt von selbst.
 
-Meldet das Panel, dass dein Konto des anderen Spiels noch seine letzte Arbeit beendet, klicke ein paar Sekunden später noch einmal auf **Start**.
+Meldet das Panel, dass das Konto davor noch seine letzte Arbeit beendet, klicke ein paar Sekunden später noch einmal auf **Start**. Bleibt die Meldung, siehe [Ein Konto beendet noch seine letzte Arbeit](#tradenode-last-work).
 
 [Zurück zum Inhalt](#contents)
 
@@ -254,7 +254,7 @@ Zwei Konten desselben Spiels laufen nie zusammen, auch nicht mit zwei Abonnement
 
 - Ein weiteres hinzufügen: Fülle **Add a game account** noch einmal aus.
 - Ein anderes laufen lassen: Klicke beim laufenden auf **Stop & release**, warte auf **Stopped**, klicke beim anderen auf **Start**. Oder nutze den [Zeitplan](#tradenode-schedule).
-- Das andere wird abgelehnt, weil ein Konto noch seine letzte Arbeit beendet ("is finishing its last work"): Klicke nach 10 Sekunden noch einmal auf **Start**. Die Meldung kann das andere Spiel nennen, obwohl sie das Konto meint, das vorher lief. Wird es nach zwei Minuten immer noch abgelehnt: Klicke bei dem Konto, das zuletzt lief, auf **Start**, warte auf **Online**, lass seine Suchen aus, klicke auf **Stop & release** und warte auf **Stopped**. Klicke dann bei dem Konto, das du willst, auf **Start**.
+- Das andere wird abgelehnt, weil das Konto davor noch seine letzte Arbeit beendet ("is finishing its last work"): Klicke nach 10 Sekunden noch einmal auf **Start**. Wird es nach zwei Minuten immer noch abgelehnt: Starte das Konto, das zuletzt lief, noch einmal mit ausgeschalteten Suchen, stoppe es, sobald es **Online** ist, und starte dann das gewünschte. [Schritt für Schritt](#tradenode-last-work).
 - Eines ersetzen: Klicke auf **Stop & release**, dann auf **Delete**. Seine gespeicherten Anmeldedaten werden mit ihm entfernt. Das nächste Konto, das du für dieses Spiel hinzufügst, beginnt mit einer Kopie seiner Einstellungen, Gruppen und Suchen, ausgeschaltet. Die POESESSID wird nicht kopiert: Füge die des neuen Kontos ein. Prüfe die Liga der Suchen, bevor du sie startest.
 - Beide Konten behalten und die Suchen mitnehmen: [Exportiere und importiere sie](#tradenode-import) in das andere Konto.
 - Einen anderen Charakter spielen: Klicke beim laufenden Konto auf **Choose a different character next time**, dann auf **Stop & release** und **Start**. Das Panel fragt, welchen Charakter es nehmen soll. Bei einem gestoppten Konto leere stattdessen das Feld **Character** unter **Account & session**.
@@ -262,6 +262,23 @@ Zwei Konten desselben Spiels laufen nie zusammen, auch nicht mit zwei Abonnement
 - Das gespeicherte Passwort entfernen: Stoppe das Konto und klicke auf **Forget the saved password**. Danach kann sich das Konto nicht mehr von selbst wieder anmelden.
 
 Tut **Stop & release** nichts oder springt der Knopf zurück, lade die Seite neu und klicke noch einmal.
+
+<a name="tradenode-last-work"></a>
+
+### Ein Konto beendet noch seine letzte Arbeit
+
+Ein Abonnement führt immer nur ein Konto aus und wandert deshalb von Konto zu Konto: zwischen deinen Konten eines Spiels, und zwischen POE2 und POE1, wenn ein Abonnement für beide Spiele gilt. Direkt nach **Stop & release** kann das Panel **Start** beim nächsten Konto ablehnen: "The account that used your subscription before is finishing its last work." (Das Konto, das dein Abonnement vorher genutzt hat, beendet noch seine letzte Arbeit.) Gemeint ist das Konto, das zuletzt lief, egal für welches Spiel.
+
+Für ein paar Sekunden ist das normal: Klicke nach 10 Sekunden noch einmal auf **Start**. Lief gerade ein Kauf, als du auf **Stop & release** geklickt hast, führt das Konto ihn erst zu Ende, und es dauert etwas länger.
+
+Wird es nach zwei Minuten immer noch abgelehnt:
+
+1. Klicke in **Trade** bei dem Konto, das zuletzt lief, auf **Stop every search of this account**. Sonst kaufen seine Suchen wieder, sobald es **Online** ist. 10 Minuten nach dem Stopp sind sie von selbst aus: Lass sie dann aus. Gehört das Konto zum anderen Spiel, wähle zuerst dieses Spiel: **Overview** → **TradeNode game**.
+2. Klicke in **Game accounts** bei diesem Konto auf **Start** und warte, bis **Online** angezeigt wird.
+3. Klicke auf **Stop & release** und warte, bis **Stopped** angezeigt wird.
+4. Klicke bei dem Konto, das du willst, auf **Start**. Kommt die Meldung noch einmal, klicke nach 10 Sekunden erneut auf **Start**.
+
+Hilft das nicht, schreibe dem Support und nenne beide Konten.
 
 <a name="tradenode-account-states"></a>
 
@@ -1215,7 +1232,8 @@ Ist **Start** grau oder wird es abgelehnt, sagt die Karte, warum.
 | Deine E-Mail-Adresse ist nicht bestätigt | Öffne den Link in der E-Mail oder klicke auf **Send the link again**. |
 | Ein anderes Konto dieses Spiels läuft | Klicke dort auf **Stop & release** und warte auf **Stopped**. |
 | Das Konto des anderen Spiels nutzt das Abonnement | Stoppe jenes Konto oder kaufe auch für dieses Spiel ein Abonnement. |
-| Dein anderes Konto beendet noch seine letzte Arbeit | Klicke in ein paar Sekunden noch einmal auf **Start**. Wird es nach zwei Minuten immer noch abgelehnt, siehe [Spielkonten](#tradenode-accounts). |
+| Ein anderes deiner Konten nutzt dein Abonnement noch | Läuft eines, klicke dort auf **Stop & release** und warte auf **Stopped**. Läuft keines, klicke in einer Minute noch einmal auf **Start**. Bleibt die Meldung, folge [diesen Schritten](#tradenode-last-work). |
+| Das Konto, das dein Abonnement vorher genutzt hat, beendet noch seine letzte Arbeit | Klicke in ein paar Sekunden noch einmal auf **Start**. Wird es nach zwei Minuten immer noch abgelehnt, siehe [Ein Konto beendet noch seine letzte Arbeit](#tradenode-last-work). |
 | Der Zeitplan gibt diese Zeit einem anderen Konto | Starte es in seinem eigenen Zeitfenster oder in freier Zeit, oder stelle den Zeitplan auf **Off**. |
 | Ein Passwort ist erforderlich | Gib es ein und speichere es. |
 | Für das Konto wird eine Adresse vorbereitet | Warte etwa eine Minute, klicke noch einmal auf **Start**. |

@@ -574,7 +574,7 @@ Zum Kaufen brauchst du das nicht. Ist es aus, kauft der Charakter und geht nach 
 
 Zum Ausschalten nimm den Haken bei **Auto-Einlagern** weg.
 
-Einlagern und Nachfüllen können verschiedene Truhen benutzen, und jede Truhe hat ihre eigene Tab-Liste. Die vier rechtesten Spalten des Inventars sind für neue Käufe reserviert, du kannst also bis zu 40 Felder links schützen. Bei vielen geschützten Feldern findet ein großer Gegenstand vielleicht keinen Platz, und POEFixer sagt es.
+Einlagern und Nachfüllen können verschiedene Truhen benutzen, und jede Truhe hat ihre eigene Tab-Liste. Einige Felder rechts im Inventar bleiben immer für neue Käufe frei und lassen sich nicht schützen. Bis Version 427 sind das die vier rechtesten Spalten, du kannst also bis zu 40 Felder schützen. Bei vielen geschützten Feldern findet ein großer Gegenstand vielleicht keinen Platz, und POEFixer sagt es.
 
 ![Handel → Einstellungen mit Auto-Einlagern, geschützten Inventarplätzen und dem Auffüllen von Währung](https://i.imgur.com/GdIktzq.png)
 
@@ -809,7 +809,7 @@ Der Knopf **Einstellungen** neben **Trennen** öffnet die Liste der Gateways, de
 - **Versteck-Instanz erneuern (nach der Anmeldung und stündlich)** (unter **Automatische Neuverbindung**, standardmäßig an): Nach jeder Anmeldung zieht der Charakter einmal in eine neue Instanz seines eigenen Verstecks um, bevor etwas gekauft wird, damit Käufe von einem Spielserver nahe dem Anmelde-Gateway starten. Danach zieht er einmal pro Stunde, während er in seinem eigenen Versteck wartet, wieder in eine neue Kopie des Verstecks, bis die Kopie auf einem anderen Spielserver liegt (höchstens 10 Versuche). Die stündliche Erneuerung wartet auf einen ruhigen Moment und schickt den Charakter nie eigens dafür nach Hause. Die Live-Suchen pausieren, und Käufe warten solange ein paar Sekunden. Ein Charakter, der sich außerhalb seines Verstecks anmeldet, bleibt, wo er ist.
 - **Mindestgold** (standardmäßig 50.000) stoppt und trennt den Paket-Handel, wenn das Gold des Charakters darunter liegt. Das Feld wird unter **Handel → Einstellungen** angezeigt, solange **Auto-Einlagern** an ist. Fülle das Gold des Charakters auf, bevor du dich neu anmeldest.
 - Eine Zeile über das Warten auf den Goldstand heißt, dass POEFixer auf den aktuellen Stand wartet. Lass das abschließen; es heißt nicht, dass das Gold null ist.
-- [Auto-Stash](#auto-stash) und das Nachfüllen von Währung funktionieren ohne Spielfenster. Mit eingeschaltetem **Auto-Versteck (/hideout)** geht der Charakter nach einem Kauf nach Hause, und der Besuch der Truhe folgt; ist es aus, geht er nur nach Hause, wenn das Inventar über seinem Grenzwert liegt.
+- [Auto-Stash](#auto-stash) und das Nachfüllen von Währung funktionieren ohne Spielfenster. Mit eingeschaltetem **Auto-Versteck (/hideout)** geht der Charakter nach einem Kauf nach Hause, und der Besuch der Truhe folgt; ist es aus, geht er nur nach Hause, wenn das Inventar geleert werden muss.
 - Ist **Auto-Einlagern** aus, stoppt der Paket-Handel, wenn das Inventar keinen Platz für den Gegenstand hat, der gekauft wird. Dieser Gegenstand wird nicht gekauft, und es wird keine Währung dafür ausgegeben. POEFixer zeigt die Desktop-Benachrichtigung **Kein Platz für den Gegenstand: Handel gestoppt**; ist das Ereignis **Handel gestoppt** eingeschaltet, informieren dich auch Discord oder Telegram. Schaffe im Spiel Platz im Inventar (oder schalte **Auto-Einlagern** ein) und klicke dann unter **Handel → Links** auf **Fortsetzen**.
 - Wird das Versteck eines Verkäufers noch nicht unterstützt, wird dieser Kauf übersprungen, und das Protokoll sagt **Versteck nicht gelernt**. Andere Angebote sind nicht betroffen.
 
@@ -1323,7 +1323,7 @@ Die zweite Taste wird nur angetippt, nicht gehalten. Sie arbeitet nicht mehr von
 
 - Buffs und Debuffs von Monstern. **Buff/Debuff** sieht nur auf deinen eigenen Charakter; **Monsteranzahl** zählt nur Monster in deiner Nähe nach Seltenheit.
 - Fenster des Spiels wie den Tempel oder den Armee-Bildschirm: Ein Hotkey läuft dort weiter. Leere das Kästchen seiner Gruppe, solange du sie benutzt.
-- Die Menge an Rage. Rage ist kein Buff, deshalb hat **Buff/Debuff** keinen Namen dafür, und Buff Overlay listet es nicht auf. Nutze für Blood Rage **Wiederholen** und **Monsteranzahl**, wie im [nächsten Abschnitt](#hotkey-skill-ready). Die Taste wird dann gedrückt, sobald das Spiel den Skill zulässt, auch mit sehr wenig Rage.
+- Die Menge an Rage. Rage ist kein Buff, deshalb hat **Buff/Debuff** keinen Namen dafür, und Buff Overlay listet es nicht auf. Nutze für Blood Rage **Wiederholen** und **Monsteranzahl**, wie im [nächsten Abschnitt](#hotkey-skill-ready). Die Taste wird dann gedrückt, sobald das Spiel den Skill zulässt, auch mit sehr wenig Rage. <!-- until 428 -->
 
 Zwei weitere Aktionen: **Halten** hält die Taste für eine eingestellte Zeit gedrückt, immer wieder; allein wartet es nicht auf Bedingungen. **Mausbewegung** bewegt den Mauszeiger zu einem Monster, einer Truhe, einem Schrein oder einem anderen Ziel. Dabei müssen alle Bedingungen daneben zutreffen, und es nimmt nur Ziele auf dem Bildschirm. Bei Truhen nimmt **Alle** jede Truhe und **Tresor** jede Art von Tresor.
 
@@ -1652,15 +1652,17 @@ Das Plugin sucht die Zahl auf Karten, nicht in einer Stadt oder im Versteck; dor
 
 <a name="farm-counter-beacon-sound"></a>
 
-### Farm Counter: den Ton nach einem Vaal Beacon abschalten
+### Farm Counter: den Ton nach einem Vaal Beacon ein- oder ausschalten
 
-Der kurze Piepton auf einer Karte, nachdem du ein Vaal Beacon (Vaal-Leuchtfeuer) abgeschlossen hast, kommt vom Plugin Farm Counter, nicht vom Spiel. Er ertönt jedes Mal, wenn dein Zähler der Atziri-Leuchtfeuer steigt, und ist nach der Installation des Plugins eingeschaltet.
+Der kurze Piepton auf einer Karte, nachdem du ein Vaal Beacon (Vaal-Leuchtfeuer) abgeschlossen hast, kommt vom Plugin Farm Counter, nicht vom Spiel. Er ertönt jedes Mal, wenn dein Zähler der Atziri-Leuchtfeuer steigt.
+
+Ab Plugin-Version 1.1.6 ist der Ton nach der Installation des Plugins ausgeschaltet. Das Update ändert deine Einstellung nicht: War der Ton vorher eingeschaltet, bleibt er an, bis du ihn ausschaltest.
 
 1. Öffne **Plugins** und den Tab Farm Counter.
 2. Öffne auf diesem Tab **Atziri**.
-3. Entferne den Haken bei **Sound on beacon gain** (Ton bei neuem Leuchtfeuer).
+3. Entferne den Haken bei **Sound on beacon gain** (Ton bei neuem Leuchtfeuer), um den Ton auszuschalten, oder setze ihn, um den Ton einzuschalten.
 
-Um den Ton zu behalten, aber leiser zu stellen, lass den Haken gesetzt und verringere **Volume** (Lautstärke) darunter; **Test** spielt den Ton ab. Der Leuchtfeuer-Zähler arbeitet ohne Ton genauso weiter.
+Um den Ton zu behalten, aber leiser zu stellen, lass den Haken gesetzt und verringere **Volume** (Lautstärke) darunter; **Test** spielt den Ton ab. Beides erscheint nur, solange der Haken gesetzt ist. Der Leuchtfeuer-Zähler arbeitet ohne Ton genauso weiter.
 
 <a name="ninja-pricer"></a>
 

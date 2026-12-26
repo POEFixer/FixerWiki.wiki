@@ -114,7 +114,7 @@ Uma assinatura roda uma conta por vez. Para movê-la para o outro jogo:
 2. Escolha o outro jogo em **TradeNode game**.
 3. Abra **Game accounts** e clique em **Start** em uma conta desse jogo. A assinatura muda sozinha.
 
-Se o painel disser que a sua conta do outro jogo está terminando o último trabalho, clique em **Start** de novo alguns segundos depois.
+Se o painel disser que a conta anterior está terminando o último trabalho, clique em **Start** de novo alguns segundos depois. Se a mensagem continuar, veja [Uma conta está terminando o último trabalho](#tradenode-last-work).
 
 [Voltar ao índice](#contents)
 
@@ -254,7 +254,7 @@ Duas contas do mesmo jogo nunca rodam juntas, nem com duas assinaturas. Uma segu
 
 - Adicionar outra: preencha **Add a game account** de novo.
 - Rodar outra: clique em **Stop & release** na que está rodando, espere **Stopped** e clique em **Start** na outra. Ou use a [Agenda](#tradenode-schedule).
-- A outra é recusada porque uma conta "is finishing its last work" (está terminando o último trabalho): clique em **Start** de novo depois de 10 segundos. A mensagem pode citar o outro jogo, embora se refira à conta que rodou antes. Se depois de dois minutos ainda for recusada, clique em **Start** na conta que rodou por último, espere **Online**, deixe as pesquisas dela desligadas, clique em **Stop & release** e espere **Stopped**. Depois clique em **Start** na conta que você quer.
+- A outra é recusada porque a conta anterior "is finishing its last work" (está terminando o último trabalho): clique em **Start** de novo depois de 10 segundos. Se depois de dois minutos ainda for recusada: inicie de novo a conta que rodou por último, com as pesquisas dela desligadas, pare-a quando ela estiver **Online** e depois inicie a que você quer. [Passo a passo](#tradenode-last-work).
 - Substituir uma: clique em **Stop & release** e depois em **Delete**. Os dados de login salvos dela são removidos junto. A próxima conta que você adicionar para esse jogo começa com uma cópia das configurações, grupos e pesquisas dela, desligados. O POESESSID não é copiado: cole o da conta nova. Confira a liga das pesquisas antes de iniciá-las.
 - Manter as duas contas e levar as pesquisas: [exporte-as e importe-as](#tradenode-import) na outra conta.
 - Jogar com outro personagem: clique em **Choose a different character next time** na conta em execução e depois em **Stop & release** e **Start**. O painel pergunta qual personagem usar. Em uma conta parada, esvazie o campo **Character** em **Account & session**.
@@ -262,6 +262,23 @@ Duas contas do mesmo jogo nunca rodam juntas, nem com duas assinaturas. Uma segu
 - Remover a senha salva: pare a conta e clique em **Forget the saved password**. Depois disso, a conta não consegue mais voltar a entrar sozinha.
 
 Se **Stop & release** não fizer nada, ou o botão voltar atrás, recarregue a página e clique de novo.
+
+<a name="tradenode-last-work"></a>
+
+### Uma conta está terminando o último trabalho
+
+Uma assinatura roda uma conta por vez, por isso ela passa de uma conta para outra: entre as suas contas de um mesmo jogo, e entre POE2 e POE1 quando uma só assinatura serve aos dois. Logo depois de **Stop & release**, o painel pode recusar **Start** na conta seguinte: "The account that used your subscription before is finishing its last work." (A conta que usava a sua assinatura antes está terminando o último trabalho.) É a conta que rodou por último, seja de que jogo for.
+
+Por alguns segundos isso é normal: clique em **Start** de novo depois de 10 segundos. Se havia uma compra em andamento quando você clicou em **Stop & release**, a conta a termina primeiro, e demora um pouco mais.
+
+Se depois de dois minutos ainda for recusada:
+
+1. Em **Trade**, na conta que rodou por último, clique em **Stop every search of this account**. Caso contrário, as pesquisas dela voltam a comprar assim que ela estiver **Online**. 10 minutos depois de parar a conta, elas se desligam sozinhas: deixe-as então desligadas. Se a conta for do outro jogo, escolha antes esse jogo: **Overview** → **TradeNode game**.
+2. Em **Game accounts**, clique em **Start** nessa conta e espere até ela mostrar **Online**.
+3. Clique em **Stop & release** e espere até ela mostrar **Stopped**.
+4. Clique em **Start** na conta que você quer. Se a mensagem aparecer mais uma vez, clique em **Start** de novo depois de 10 segundos.
+
+Se isso não ajudar, escreva ao suporte e diga o nome das duas contas.
 
 <a name="tradenode-account-states"></a>
 
@@ -1215,7 +1232,8 @@ Quando **Start** está cinza ou é recusado, o cartão diz o motivo.
 | O seu endereço de e-mail não está confirmado | Abra o link do e-mail, ou clique em **Send the link again**. |
 | Outra conta deste jogo está rodando | Clique em **Stop & release** nela e espere **Stopped**. |
 | A conta do outro jogo usa a assinatura | Pare essa conta, ou compre uma assinatura para este jogo também. |
-| A sua outra conta está terminando o último trabalho | Clique em **Start** de novo em alguns segundos. Se depois de dois minutos ainda for recusado, veja [Contas do jogo](#tradenode-accounts). |
+| Outra das suas contas ainda usa a sua assinatura | Se alguma estiver rodando, clique em **Stop & release** nela e espere **Stopped**. Se nenhuma estiver rodando, clique em **Start** de novo em um minuto. Se a mensagem continuar, siga [estes passos](#tradenode-last-work). |
+| A conta que usava a sua assinatura antes está terminando o último trabalho | Clique em **Start** de novo em alguns segundos. Se depois de dois minutos ainda for recusado, veja [Uma conta está terminando o último trabalho](#tradenode-last-work). |
 | A agenda dá este horário a outra conta | Inicie-a na própria janela ou em um horário livre, ou coloque a agenda em **Off**. |
 | É necessária uma senha | Digite-a e salve-a. |
 | Um endereço está sendo preparado para a conta | Espere cerca de um minuto e clique em **Start** de novo. |

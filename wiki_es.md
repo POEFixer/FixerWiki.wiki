@@ -574,7 +574,7 @@ No necesitas esto para comprar. Con la opción desactivada, el personaje compra 
 
 Para desactivarlo, desmarca **Auto-Almacenar**.
 
-Depositar y reponer pueden usar cofres distintos, y cada cofre tiene su propia lista de pestañas. Las cuatro columnas del inventario más a la derecha quedan reservadas para las compras nuevas, así que puedes proteger hasta 40 casillas a la izquierda. Con muchas casillas protegidas puede que un objeto grande no encuentre sitio, y POEFixer lo dice.
+Depositar y reponer pueden usar cofres distintos, y cada cofre tiene su propia lista de pestañas. Algunas casillas a la derecha del inventario quedan siempre libres para las compras nuevas y no se pueden proteger. Hasta la versión 427 son las cuatro columnas más a la derecha, así que puedes proteger hasta 40 casillas. Con muchas casillas protegidas puede que un objeto grande no encuentre sitio, y POEFixer lo dice.
 
 ![Comercio → Configuración con Auto-Almacenar, casillas protegidas del inventario y reposición de moneda](https://i.imgur.com/GdIktzq.png)
 
@@ -809,7 +809,7 @@ El botón **Configuración** que está junto a **Desconectar** abre la lista de 
 - **Renovar la instancia del escondite (tras iniciar sesión y cada hora)** (en **Reconexión automática**, activado de forma predeterminada): después de cada inicio de sesión, el personaje pasa una vez a una instancia nueva de su propio escondite antes de comprar nada, para que las compras salgan de un servidor del juego cercano a la puerta de enlace del inicio de sesión. Después, una vez por hora mientras el personaje espera en su escondite, vuelve a pasar a una copia nueva del escondite, hasta que la copia esté en otro servidor del juego (como mucho 10 intentos). La renovación de cada hora espera a un momento tranquilo y nunca manda al personaje a casa para hacerla. Mientras tanto, las búsquedas en vivo se pausan y las compras esperan unos segundos. Un personaje que inicia sesión fuera de su escondite se queda donde está.
 - **Oro mínimo** (50 000 de forma predeterminada) detiene y desconecta el comercio por paquetes cuando el oro del personaje está por debajo. El campo se muestra en **Comercio → Configuración** mientras **Auto-Almacenar** está activado. Repón el oro del personaje antes de iniciar sesión otra vez.
 - Una línea que habla de esperar el saldo de oro significa que POEFixer está esperando el saldo actual. Déjalo terminar; no significa que el oro sea cero.
-- [Auto-Almacenar](#auto-stash) y la reposición de moneda funcionan sin la ventana del juego. Con **Auto-Escondite (/hideout)** activado, el personaje vuelve a casa después de una compra y luego va al alijo; desactivado, solo vuelve a casa cuando el inventario supera su límite.
+- [Auto-Almacenar](#auto-stash) y la reposición de moneda funcionan sin la ventana del juego. Con **Auto-Escondite (/hideout)** activado, el personaje vuelve a casa después de una compra y luego va al alijo; desactivado, solo vuelve a casa cuando hay que vaciar el inventario.
 - Con **Auto-Almacenar** desactivado, el comercio por paquetes se detiene cuando el inventario no tiene sitio para el objeto que se está comprando. Ese objeto no se compra y no se gasta moneda en él. POEFixer muestra la notificación de escritorio **Sin espacio para el objeto: trade detenido**; si el evento **Comercio detenido** está activado, también te avisan Discord o Telegram. Libera espacio del inventario en el juego (o activa **Auto-Almacenar**) y pulsa **Reanudar** en **Comercio → Enlaces**.
 - Si el escondite de un vendedor todavía no es compatible, esa compra se salta y el registro dice **Escondite no aprendido**. Las demás publicaciones no se ven afectadas.
 
@@ -1323,7 +1323,7 @@ La segunda tecla solo se toca, no se mantiene. Ya no funciona por sí sola, solo
 
 - Los buffs y debuffs de los monstruos. **Buff/Debuff** solo mira tu propio personaje; **Conteo de Monstruos** solo cuenta los monstruos cercanos a ti por rareza.
 - Las ventanas del juego, como la del Templo o la del ejército: un atajo sigue funcionando allí. Desmarca la casilla de su grupo mientras las usas.
-- La cantidad de Rage. Rage no es un buff, así que **Buff/Debuff** no tiene ningún nombre para Rage y Buff Overlay no lo muestra en su lista. Para Blood Rage usa **Repetir** y **Conteo de Monstruos**, como en [la sección siguiente](#hotkey-skill-ready). La tecla se pulsa entonces en cuanto el juego permite la habilidad, también con muy poco Rage.
+- La cantidad de Rage. Rage no es un buff, así que **Buff/Debuff** no tiene ningún nombre para Rage y Buff Overlay no lo muestra en su lista. Para Blood Rage usa **Repetir** y **Conteo de Monstruos**, como en [la sección siguiente](#hotkey-skill-ready). La tecla se pulsa entonces en cuanto el juego permite la habilidad, también con muy poco Rage. <!-- until 428 -->
 
 Dos acciones más: **Mantener** deja la tecla pulsada durante un tiempo fijado, una y otra vez; por sí sola no espera a las condiciones. **Mover ratón** mueve el cursor hasta un monstruo, un cofre, un santuario u otro objetivo. Con ella deben cumplirse todas las condiciones de al lado, y solo toma objetivos que están en la pantalla. En los cofres, **Cualquiera** toma todos los cofres y **Caja fuerte** todos los tipos de caja fuerte.
 
@@ -1652,15 +1652,17 @@ El plugin busca el número en los mapas, no en una ciudad ni en el escondite, as
 
 <a name="farm-counter-beacon-sound"></a>
 
-### Farm Counter: quitar el sonido tras un Vaal Beacon
+### Farm Counter: activar o quitar el sonido tras un Vaal Beacon
 
-El pitido corto que suena en un mapa después de completar un Vaal Beacon (foco vaal) viene del plugin Farm Counter, no del juego. Suena cada vez que sube tu contador de focos de Atziri, y está activado desde que instalas el plugin.
+El pitido corto que suena en un mapa después de completar un Vaal Beacon (foco vaal) viene del plugin Farm Counter, no del juego. Suena cada vez que sube tu contador de focos de Atziri.
+
+A partir de la versión 1.1.6 del plugin, el sonido está desactivado cuando lo instalas. La actualización no cambia tu ajuste: si el sonido ya estaba activado, sigue activado hasta que lo quites.
 
 1. Abre **Plugins** y la pestaña Farm Counter.
 2. En esa pestaña, abre **Atziri**.
-3. Desmarca **Sound on beacon gain** (Sonido al ganar un foco).
+3. Desmarca la casilla **Sound on beacon gain** (Sonido al ganar un foco) para quitar el sonido, o márcala para activarlo.
 
-Para conservar el sonido pero oírlo más bajo, deja la casilla marcada y baja **Volume** (Volumen), que está debajo; **Test** (Probar) reproduce el sonido. El contador de focos funciona igual sin el sonido.
+Para conservar el sonido pero oírlo más bajo, deja la casilla marcada y baja **Volume** (Volumen), que está debajo; **Test** (Probar) reproduce el sonido. Los dos solo aparecen mientras la casilla está marcada. El contador de focos funciona igual sin el sonido.
 
 <a name="ninja-pricer"></a>
 

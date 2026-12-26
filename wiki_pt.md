@@ -574,7 +574,7 @@ Você não precisa disso para comprar. Com ele desligado, o personagem compra e 
 
 Para desligar, desmarque o **Auto-Armazenar**.
 
-O armazenamento e a reposição podem usar baús diferentes, e cada baú tem a própria lista de abas. As quatro colunas mais à direita do inventário são reservadas para compras novas, então você pode proteger até 40 células à esquerda. Com muitas células protegidas, um item grande pode não encontrar espaço, e o POEFixer avisa.
+O armazenamento e a reposição podem usar baús diferentes, e cada baú tem a própria lista de abas. Algumas células à direita do inventário ficam sempre livres para compras novas e não podem ser protegidas. Até a versão 427, são as quatro colunas mais à direita, então você pode proteger até 40 células. Com muitas células protegidas, um item grande pode não encontrar espaço, e o POEFixer avisa.
 
 ![Comércio → Configurações com Auto-Armazenar, células protegidas do inventário e reposição de moeda](https://i.imgur.com/GdIktzq.png)
 
@@ -809,7 +809,7 @@ O botão **Configurações** ao lado de **Desconectar** abre a lista de gateways
 - **Renovar a instância do esconderijo (após o login e a cada hora)** (em **Reconexão automática**, ligado por padrão): depois de cada login, o personagem passa uma vez para uma instância nova do próprio esconderijo antes de qualquer compra, para que as compras partam de um servidor do jogo perto do gateway de login. Depois, uma vez por hora, enquanto o personagem espera no próprio esconderijo, ele passa de novo para uma cópia nova do esconderijo, até que a cópia esteja em um servidor de jogo diferente (no máximo 10 tentativas). A renovação de hora em hora espera um momento calmo e nunca manda o personagem para casa por causa disso. As pesquisas ao vivo pausam e as compras esperam alguns segundos enquanto isso. Um personagem que entra fora do esconderijo fica onde está.
 - **Ouro mínimo** (50.000 por padrão) para e desconecta o comércio por pacotes quando o ouro do personagem está abaixo dele. O campo é mostrado em **Comércio → Configurações** enquanto o **Auto-Armazenar** está ligado. Reponha o ouro do personagem antes de entrar de novo.
 - Uma linha sobre esperar o saldo de ouro significa que o POEFixer está esperando o saldo atual. Deixe terminar; não significa que o ouro é zero.
-- O [Auto-Armazenar](#auto-stash) e a reposição de moeda funcionam sem a janela do jogo. Com **Auto-Esconderijo (/hideout)** ligado, o personagem vai para casa depois de uma compra e a ida ao baú vem em seguida; com ele desligado, só vai para casa quando o inventário passa do limite.
+- O [Auto-Armazenar](#auto-stash) e a reposição de moeda funcionam sem a janela do jogo. Com **Auto-Esconderijo (/hideout)** ligado, o personagem vai para casa depois de uma compra e a ida ao baú vem em seguida; com ele desligado, só vai para casa quando o inventário precisa ser esvaziado.
 - Com o **Auto-Armazenar** desligado, o comércio por pacotes para quando o inventário não tem espaço para o item que está sendo comprado. Esse item não é comprado e nenhuma moeda é gasta nele. O POEFixer mostra a notificação na área de trabalho **Sem espaço para o item: trade interrompido**; se o evento **Comércio interrompido** estiver ligado, o Discord ou o Telegram também avisam você. Libere espaço no inventário do jogo (ou ligue o **Auto-Armazenar**) e depois clique em **Retomar** em **Comércio → Links**.
 - Se o esconderijo de um vendedor ainda não é compatível, aquela compra é ignorada e o log diz **Esconderijo não aprendido**. Os outros anúncios não são afetados.
 
@@ -1323,7 +1323,7 @@ A segunda tecla é apenas tocada, não segurada. Ela deixa de funcionar sozinha,
 
 - Buffs e debuffs de monstros. **Buff/Debuff** olha apenas o seu próprio personagem; **Contagem de Monstros** só conta os monstros perto de você por raridade.
 - Janelas do jogo como a tela do Templo ou a do exército: um atalho continua funcionando ali. Desmarque a caixa do grupo dele enquanto você as usa.
-- A quantidade de Rage. Rage não é um buff, por isso **Buff/Debuff** não tem um nome para ela e o Buff Overlay não a lista. Para Blood Rage, use **Repetir** e **Contagem de Monstros**, como na [próxima seção](#hotkey-skill-ready). A tecla então é pressionada assim que o jogo permite a habilidade, mesmo com muito pouca Rage.
+- A quantidade de Rage. Rage não é um buff, por isso **Buff/Debuff** não tem um nome para ela e o Buff Overlay não a lista. Para Blood Rage, use **Repetir** e **Contagem de Monstros**, como na [próxima seção](#hotkey-skill-ready). A tecla então é pressionada assim que o jogo permite a habilidade, mesmo com muito pouca Rage. <!-- until 428 -->
 
 Mais duas ações: **Manter** mantém a tecla pressionada por um tempo definido, repetidas vezes; sozinha, ela não espera condições. **Mover mouse** move o cursor até um monstro, um baú, um santuário ou outro alvo. Com ele, todas as condições ao lado precisam ser atendidas, e só são escolhidos alvos que estão na tela. Para baús, **Qualquer** pega todos os baús e **Caixa-forte** todos os tipos de caixa-forte.
 
@@ -1652,15 +1652,17 @@ O plugin procura o número nos mapas, não em uma cidade ou no esconderijo, ent�
 
 <a name="farm-counter-beacon-sound"></a>
 
-### Farm Counter: desligar o som depois de um Vaal Beacon
+### Farm Counter: ligar ou desligar o som depois de um Vaal Beacon
 
-O bipe curto que toca em um mapa depois que você conclui um Vaal Beacon (sinalizador Vaal) vem do plugin Farm Counter, não do jogo. Ele toca toda vez que o seu contador de sinalizadores de Atziri sobe, e já vem ligado quando você instala o plugin.
+O bipe curto que toca em um mapa depois que você conclui um Vaal Beacon (sinalizador Vaal) vem do plugin Farm Counter, não do jogo. Ele toca toda vez que o seu contador de sinalizadores de Atziri sobe.
+
+A partir da versão 1.1.6 do plugin, o som vem desligado quando você instala o plugin. A atualização não muda a sua configuração: se o som já estava ligado, continua ligado até você desligar.
 
 1. Abra **Plugins** e a aba Farm Counter.
 2. Nessa aba, abra **Atziri**.
-3. Desmarque **Sound on beacon gain** (Som ao ganhar sinalizador).
+3. Desmarque a caixa **Sound on beacon gain** (Som ao ganhar sinalizador) para desligar o som, ou marque-a para ligar.
 
-Para manter o som, só que mais baixo, deixe a caixa marcada e diminua o **Volume** logo abaixo; **Test** (Testar) toca o som. O contador de sinalizadores funciona do mesmo jeito sem o som.
+Para manter o som, só que mais baixo, deixe a caixa marcada e diminua o **Volume** logo abaixo; **Test** (Testar) toca o som. Os dois só aparecem enquanto a caixa está marcada. O contador de sinalizadores funciona do mesmo jeito sem o som.
 
 <a name="ninja-pricer"></a>
 

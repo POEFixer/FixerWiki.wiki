@@ -574,7 +574,7 @@ Vous n'avez pas besoin de cela pour acheter. Quand c'est désactivé, le personn
 
 Pour le désactiver, décochez **Rangement automatique**.
 
-Le dépôt et le réapprovisionnement peuvent utiliser des coffres différents, et chaque coffre a sa propre liste d'onglets. Les quatre colonnes de droite de l'inventaire sont réservées aux nouveaux achats : vous pouvez donc protéger jusqu'à 40 cases à gauche. Avec beaucoup de cases protégées, un grand objet peut ne pas trouver de place, et POEFixer le dit.
+Le dépôt et le réapprovisionnement peuvent utiliser des coffres différents, et chaque coffre a sa propre liste d'onglets. Certaines cases à droite de l'inventaire restent toujours libres pour les nouveaux achats et ne peuvent pas être protégées. Jusqu'à la version 427 incluse, ce sont les quatre colonnes de droite : vous pouvez donc protéger jusqu'à 40 cases. Avec beaucoup de cases protégées, un grand objet peut ne pas trouver de place, et POEFixer le dit.
 
 ![Échange → Paramètres avec le rangement automatique, les cases d'inventaire protégées et le réapprovisionnement de la monnaie](https://i.imgur.com/GdIktzq.png)
 
@@ -809,7 +809,7 @@ Le bouton **Paramètres** à côté de **Déconnexion** ouvre la liste des passe
 - **Renouveler l'instance du refuge (après la connexion et toutes les heures)** (sous **Reconnexion automatique**, activé par défaut) : après chaque connexion, le personnage passe une fois dans une nouvelle instance de son propre repaire avant tout achat, pour que les achats partent d'un serveur de jeu proche de la passerelle de connexion. Ensuite, une fois par heure, pendant que le personnage attend dans son propre repaire, il passe à nouveau dans une nouvelle copie du repaire, jusqu'à ce que la copie soit sur un autre serveur de jeu (10 essais au maximum). Le renouvellement horaire attend un moment calme et ne renvoie jamais le personnage chez lui pour cela. Pendant ce temps, les recherches en direct se mettent en pause et les achats attendent quelques secondes. Un personnage qui se connecte hors de son repaire reste là où il est.
 - **Or minimum** (50 000 par défaut) arrête et déconnecte le trade par paquets quand l'or du personnage passe en dessous. Le champ s'affiche dans **Échange → Paramètres** tant que **Rangement automatique** est activé. Rechargez l'or du personnage avant de vous reconnecter.
 - Une ligne indiquant qu'on attend le solde d'or signifie que POEFixer attend le solde actuel. Laissez-le finir ; cela ne veut pas dire que l'or est à zéro.
-- Le [rangement automatique](#auto-stash) et le réapprovisionnement de la monnaie fonctionnent sans la fenêtre du jeu. Avec **Retour refuge (/hideout)** activé, le personnage rentre après un achat et le passage au coffre suit ; désactivé, il ne rentre que quand l'inventaire dépasse sa limite.
+- Le [rangement automatique](#auto-stash) et le réapprovisionnement de la monnaie fonctionnent sans la fenêtre du jeu. Avec **Retour refuge (/hideout)** activé, le personnage rentre après un achat et le passage au coffre suit ; désactivé, il ne rentre que quand l'inventaire doit être vidé.
 - Avec **Rangement automatique** désactivé, le trade par paquets s'arrête quand l'inventaire n'a pas de place pour l'objet acheté. Cet objet n'est pas acheté et aucune monnaie n'est dépensée pour lui. POEFixer affiche la notification de bureau **Pas de place pour l'objet : trade arrêté** ; si l'événement **Échanges arrêtés** est activé, Discord ou Telegram vous préviennent aussi. Libérez de la place dans l'inventaire en jeu (ou activez **Rangement automatique**), puis appuyez sur **Reprendre** dans **Échange → Liens**.
 - Si le repaire d'un vendeur n'est pas encore pris en charge, cet achat est ignoré et le journal dit **Refuge non appris**. Les autres annonces ne sont pas touchées.
 
@@ -1323,7 +1323,7 @@ La seconde touche est seulement tapée, pas maintenue. Ce raccourci ne fonctionn
 
 - Les buffs et débuffs des monstres. **Buff/Debuff** ne regarde que votre propre personnage ; **Nombre de monstres** ne fait que compter les monstres près de vous par rareté.
 - Les fenêtres du jeu comme l'écran du Temple ou de l'armée : un raccourci continue d'y agir. Décochez la case de son groupe pendant que vous les utilisez.
-- La quantité de Rage. La Rage n'est pas un buff : **Buff/Debuff** n'a donc pas de nom pour elle, et Buff Overlay ne la montre pas dans sa liste. Pour Blood Rage, utilisez **Répéter** et **Nombre de monstres**, comme dans [la section suivante](#hotkey-skill-ready). La touche est alors pressée dès que le jeu permet la compétence, même avec très peu de Rage.
+- La quantité de Rage. La Rage n'est pas un buff : **Buff/Debuff** n'a donc pas de nom pour elle, et Buff Overlay ne la montre pas dans sa liste. Pour Blood Rage, utilisez **Répéter** et **Nombre de monstres**, comme dans [la section suivante](#hotkey-skill-ready). La touche est alors pressée dès que le jeu permet la compétence, même avec très peu de Rage. <!-- until 428 -->
 
 Deux autres actions : **Maintenir** garde la touche enfoncée pendant un temps réglé, encore et encore ; seule, elle n'attend pas de conditions. **Déplacement souris** déplace le curseur vers un monstre, un coffre, un autel ou une autre cible. Avec elle, toutes les conditions à côté doivent être remplies, et seules les cibles à l'écran sont prises. Pour les coffres, **Tous** prend chaque coffre et **Coffre-fort** tous les types de coffres-forts.
 
@@ -1652,15 +1652,17 @@ Le plugin cherche ce nombre dans les cartes, pas dans une ville ni dans un repai
 
 <a name="farm-counter-beacon-sound"></a>
 
-### Farm Counter : couper le son après une Vaal Beacon
+### Farm Counter : activer ou couper le son après une Vaal Beacon
 
-Le petit bip que vous entendez sur une carte après avoir terminé une Vaal Beacon (balise vaal) vient du plugin Farm Counter, pas du jeu. Il retentit chaque fois que votre compteur de balises d'Atziri augmente, et il est activé dès l'installation du plugin.
+Le petit bip que vous entendez sur une carte après avoir terminé une Vaal Beacon (balise vaal) vient du plugin Farm Counter, pas du jeu. Il retentit chaque fois que votre compteur de balises d'Atziri augmente.
+
+À partir de la version 1.1.6 du plugin, le son est désactivé à l'installation. La mise à jour ne change pas votre réglage : si le son était activé, il le reste jusqu'à ce que vous le coupiez.
 
 1. Ouvrez **Plugins**, puis l'onglet Farm Counter.
 2. Dans cet onglet, ouvrez **Atziri**.
-3. Décochez **Sound on beacon gain** (Son lors d'un gain de balise).
+3. Décochez la case **Sound on beacon gain** (Son lors d'un gain de balise) pour couper le son, ou cochez-la pour l'activer.
 
-Pour garder le son mais le rendre moins fort, laissez la case cochée et baissez **Volume** juste en dessous ; **Test** (Tester) joue le son. Le compteur de balises fonctionne de la même façon sans le son.
+Pour garder le son mais le rendre moins fort, laissez la case cochée et baissez **Volume** juste en dessous ; **Test** (Tester) joue le son. Les deux n'apparaissent que lorsque la case est cochée. Le compteur de balises fonctionne de la même façon sans le son.
 
 <a name="ninja-pricer"></a>
 

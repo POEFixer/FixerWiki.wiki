@@ -114,7 +114,7 @@ Una suscripción ejecuta una cuenta a la vez. Para pasarla al otro juego:
 2. Elige el otro juego en **TradeNode game**.
 3. Abre **Game accounts** y pulsa **Start** en una cuenta de ese juego. La suscripción cambia sola.
 
-Si el panel dice que la cuenta del otro juego está terminando su último trabajo, pulsa **Start** otra vez unos segundos más tarde.
+Si el panel dice que la cuenta anterior está terminando su último trabajo, pulsa **Start** otra vez unos segundos más tarde. Si el mensaje sigue, mira [Una cuenta está terminando su último trabajo](#tradenode-last-work).
 
 [Volver al índice](#contents)
 
@@ -254,7 +254,7 @@ Dos cuentas del mismo juego nunca funcionan juntas, tampoco con dos suscripcione
 
 - Añadir otra: rellena otra vez **Add a game account**.
 - Ejecutar otra: pulsa **Stop & release** en la que está en marcha, espera a **Stopped** y pulsa **Start** en la otra. O usa el [Horario](#tradenode-schedule).
-- La otra se rechaza porque una cuenta "is finishing its last work": pulsa **Start** otra vez después de 10 segundos. El mensaje puede nombrar el otro juego aunque se refiera a la cuenta que funcionaba antes. Si sigue rechazada después de dos minutos: pulsa **Start** en la cuenta que funcionó la última, espera a **Online**, deja sus búsquedas desactivadas, pulsa **Stop & release** y espera a **Stopped**. Después pulsa **Start** en la que quieres.
+- La otra se rechaza porque la cuenta anterior "is finishing its last work" (está terminando su último trabajo): pulsa **Start** otra vez después de 10 segundos. Si sigue rechazada después de dos minutos: inicia de nuevo la cuenta que funcionó la última, con sus búsquedas desactivadas, detenla cuando esté **Online** y después inicia la que quieres. [Paso a paso](#tradenode-last-work).
 - Sustituir una: pulsa **Stop & release** y después **Delete**. Con ella se borran sus datos de inicio de sesión guardados. La siguiente cuenta que añadas para este juego empieza con una copia de sus ajustes, grupos y búsquedas, desactivados. El POESESSID no se copia: pega el de la cuenta nueva. Comprueba la liga de las búsquedas antes de iniciarlas.
 - Conservar las dos cuentas y llevarte las búsquedas: [expórtalas e impórtalas](#tradenode-import) en la otra cuenta.
 - Jugar con otro personaje: pulsa **Choose a different character next time** en la cuenta que está en marcha, después **Stop & release** y **Start**. El panel pregunta qué personaje usar. En una cuenta detenida, en su lugar vacía el campo **Character** en **Account & session**.
@@ -262,6 +262,23 @@ Dos cuentas del mismo juego nunca funcionan juntas, tampoco con dos suscripcione
 - Quitar la contraseña guardada: detén la cuenta y pulsa **Forget the saved password**. Después, la cuenta ya no puede volver a iniciar sesión sola.
 
 Si **Stop & release** no hace nada, o el botón vuelve atrás, recarga la página y púlsalo otra vez.
+
+<a name="tradenode-last-work"></a>
+
+### Una cuenta está terminando su último trabajo
+
+Una suscripción ejecuta una cuenta a la vez, así que pasa de una cuenta a otra: entre tus cuentas de un mismo juego, y entre POE2 y POE1 cuando una sola suscripción sirve para los dos. Justo después de **Stop & release**, el panel puede rechazar **Start** en la cuenta siguiente: "The account that used your subscription before is finishing its last work." (La cuenta que usaba antes tu suscripción está terminando su último trabajo.) Se refiere a la cuenta que funcionó la última, sea del juego que sea.
+
+Durante unos segundos es normal: pulsa **Start** otra vez después de 10 segundos. Si había una compra en marcha cuando pulsaste **Stop & release**, la cuenta la termina primero y tarda un poco más.
+
+Si sigue rechazada después de dos minutos:
+
+1. En **Trade**, en la cuenta que funcionó la última, pulsa **Stop every search of this account**. Si no, sus búsquedas vuelven a comprar en cuanto esté **Online**. 10 minutos después de detener la cuenta se desactivan solas: entonces déjalas desactivadas. Si la cuenta es del otro juego, elige antes ese juego: **Overview** → **TradeNode game**.
+2. En **Game accounts**, pulsa **Start** en esa cuenta y espera a que muestre **Online**.
+3. Pulsa **Stop & release** y espera a que muestre **Stopped**.
+4. Pulsa **Start** en la cuenta que quieres. Si el mensaje sale otra vez, pulsa **Start** de nuevo después de 10 segundos.
+
+Si no ayuda, escribe al soporte y di el nombre de las dos cuentas.
 
 <a name="tradenode-account-states"></a>
 
@@ -1216,7 +1233,8 @@ Cuando **Start** está en gris o se rechaza, la tarjeta dice por qué.
 | Tu dirección de correo no está confirmada | Abre el enlace del correo, o pulsa **Send the link again**. |
 | Otra cuenta de este juego está en marcha | Pulsa **Stop & release** en ella y espera a **Stopped**. |
 | La cuenta del otro juego está usando la suscripción | Detén esa cuenta, o compra una suscripción también para este juego. |
-| Tu otra cuenta está terminando su último trabajo | Pulsa **Start** otra vez en unos segundos. Si sigue rechazada después de dos minutos: mira [Cuentas del juego](#tradenode-accounts). |
+| Otra de tus cuentas todavía usa tu suscripción | Si hay una en marcha, pulsa **Stop & release** en ella y espera a **Stopped**. Si no hay ninguna en marcha, pulsa **Start** otra vez dentro de un minuto. Si el mensaje sigue, haz [estos pasos](#tradenode-last-work). |
+| La cuenta que usaba antes tu suscripción está terminando su último trabajo | Pulsa **Start** otra vez en unos segundos. Si sigue rechazada después de dos minutos: mira [Una cuenta está terminando su último trabajo](#tradenode-last-work). |
 | El horario da esta hora a otra cuenta | Iníciala en su propia franja o en tiempo libre, o pon el horario en **Off**. |
 | Se necesita una contraseña | Escríbela y guárdala. |
 | Se está preparando una dirección para la cuenta | Espera cerca de un minuto y pulsa **Start** otra vez. |

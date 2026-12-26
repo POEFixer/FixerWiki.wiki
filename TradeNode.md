@@ -120,7 +120,7 @@ One subscription runs one account at a time. To move it to the other game:
 2. Choose the other game under **TradeNode game**.
 3. Open **Game accounts** and press **Start** on an account of that game. The subscription switches by itself.
 
-If the panel says your other game account is finishing its last work, press **Start** again a few seconds later.
+If the panel says that the account before it is finishing its last work, press **Start** again a few seconds later. If the message stays, see [An account is finishing its last work](#tradenode-last-work).
 
 [Back to contents](#contents)
 
@@ -268,7 +268,7 @@ Two accounts of the same game never run together, also not with two subscription
 
 - Add another: fill in **Add a game account** again.
 - Run another: press **Stop & release** on the running one, wait for **Stopped**, press **Start** on the other. Or use the [Schedule](#tradenode-schedule).
-- The other one is refused because an account "is finishing its last work": press **Start** again after 10 seconds. The message can name the other game although it means the account that ran before. Still refused after two minutes: press **Start** on the account that ran last, wait for **Online**, leave its searches off, press **Stop & release** and wait for **Stopped**. Then press **Start** on the one you want.
+- The other one is refused because the account before it "is finishing its last work": press **Start** again after 10 seconds. Still refused after two minutes: start the account that ran last once more, with its searches off, stop it when it is **Online**, then start the one you want. [Step by step](#tradenode-last-work).
 - Replace one: press **Stop & release**, then **Delete**. Its saved sign-in data is removed with it. The next account you add for this game starts with a copy of its settings, groups and searches, switched off. The POESESSID is not copied: paste the one of the new account. Check the league of the searches before you start them.
 - Keep both accounts and take the searches along: [export them and import them](#tradenode-import) into the other account.
 - Play another character: press **Choose a different character next time** on the running account, then **Stop & release** and **Start**. The panel asks which character to use. On a stopped account, empty the **Character** field in **Account & session** instead.
@@ -276,6 +276,24 @@ Two accounts of the same game never run together, also not with two subscription
 - Remove the saved password: stop the account and press **Forget the saved password**. After that the account cannot sign itself back in.
 
 If **Stop & release** does nothing, or the button jumps back, reload the page and press it again.
+
+<a name="tradenode-last-work"></a>
+
+### An account is finishing its last work
+<!-- kb: Start is refused: "The account that used your subscription before is finishing its last work". Several accounts of one game, or both games; if it stays. -->
+
+One subscription runs one account at a time, so it passes from account to account: between your accounts of one game, and between POE2 and POE1 when one subscription serves both. Right after **Stop & release** the panel can refuse **Start** on the next account: "The account that used your subscription before is finishing its last work." It means the account that ran last, of whichever game.
+
+This is normal for a few seconds: press **Start** again after 10 seconds. If a purchase was running when you pressed **Stop & release**, the account finishes it first, and it takes a little longer.
+
+Still refused after two minutes:
+
+1. In **Trade**, on the account that ran last, press **Stop every search of this account**. Otherwise its searches start buying again as soon as it is **Online**. 10 minutes after you stopped the account they switch off by themselves: leave them off then. If the account belongs to the other game, choose that game first: **Overview** → **TradeNode game**.
+2. In **Game accounts**, press **Start** on that account and wait until it shows **Online**.
+3. Press **Stop & release** and wait until it shows **Stopped**.
+4. Press **Start** on the account you want. If the message comes once more, press **Start** again after 10 seconds.
+
+If that does not help, write to support and name both accounts.
 
 <a name="tradenode-account-states"></a>
 
@@ -1281,7 +1299,8 @@ When **Start** is grey or refused, the card says why.
 | Your email address is not confirmed | Open the link in the e-mail, or press **Send the link again**. |
 | Another account of this game is running | Press **Stop & release** on it and wait for **Stopped**. |
 | The other game's account uses the subscription | Stop that account, or buy a subscription for this game too. |
-| Your other account is finishing its last work | Press **Start** again in a few seconds. Still refused after two minutes: see [Game accounts](#tradenode-accounts). |
+| Another of your accounts is still using your subscription | If one is running, press **Stop & release** on it and wait for **Stopped**. If none is running, press **Start** again in a minute. If the message stays, follow [these steps](#tradenode-last-work). |
+| The account that used your subscription before is finishing its last work | Press **Start** again in a few seconds. Still refused after two minutes: see [An account is finishing its last work](#tradenode-last-work). |
 | The schedule gives this time to another account | Start it in its own window or in free time, or turn the schedule **Off**. |
 | A password is required | Enter it, and save it. |
 | An address is being prepared for the account | Wait about a minute, press **Start** again. |

@@ -603,7 +603,7 @@ You do not need this to buy. With it off, the character buys and goes home until
 
 To turn it off, clear **Auto-Stash Inventory**.
 
-Deposit and refill can use different stashes, and each stash has its own tab list. The rightmost four inventory columns are reserved for new purchases, so you can protect up to 40 cells on the left. With many protected cells a large item may find no room, and POEFixer says so.
+Deposit and refill can use different stashes, and each stash has its own tab list. Some cells at the right of the inventory always stay free for new purchases and cannot be protected. Up to version 427 these are the rightmost four columns, so you can protect up to 40 cells. With many protected cells a large item may find no room, and POEFixer says so.
 
 ![Trade → Settings with Auto-Stash, protected inventory cells and currency refill](https://i.imgur.com/GdIktzq.png)
 
@@ -849,7 +849,7 @@ The button **Settings** beside **Disconnect** opens the list of gateways, the ga
 - **Refresh the hideout instance (after sign-in and hourly)** (under **Auto Reconnect**, on by default): after every sign-in the character moves once into a new instance of its own hideout before anything is bought, so purchases start from a game server near the sign-in gateway. Then, once an hour while the character waits in its own hideout, it moves into a new copy of the hideout again, until the copy is on a different game server (at most 10 tries). The hourly refresh waits for a quiet moment and never sends the character home for it. Live searches pause and purchases wait a few seconds meanwhile. A character that signs in outside its hideout stays where it is.
 - **Minimum gold** (50,000 by default) stops and disconnects Packet Trade when the character's gold is below it. The field is shown in **Trade → Settings** while **Auto-Stash Inventory** is on. Refill the character's gold before signing in again.
 - A line about waiting for the gold balance means POEFixer is waiting for the current balance. Let it finish; it does not mean the gold is zero.
-- [Auto-Stash](#auto-stash) and currency refill work without the game window. With **Auto-Hideout (/hideout)** on, the character goes home after a purchase and the stash visit follows; with it off, it goes home only when the inventory is over its limit.
+- [Auto-Stash](#auto-stash) and currency refill work without the game window. With **Auto-Hideout (/hideout)** on, the character goes home after a purchase and the stash visit follows; with it off, it goes home only when the inventory has to be emptied.
 - With **Auto-Stash Inventory** off, Packet Trade stops when the inventory has no room for the item being bought. That item is not bought and no currency is spent on it. POEFixer shows the desktop notification **No room for the item: trading stopped**; if the **Trading stopped** event is on, Discord or Telegram tell you too. Free up inventory space in game (or turn on **Auto-Stash Inventory**), then press **Resume** in **Trade → Links**.
 - If a seller's hideout is not supported yet, that purchase is skipped and the log says **Hideout Not Learned**. Other listings are not affected.
 
@@ -1388,7 +1388,7 @@ The second key is only tapped, not held. It no longer works by itself, only thro
 
 - Buffs and debuffs of monsters. **Buff/Debuff** looks only at your own character; **Monster Count** only counts monsters near you by rarity.
 - Windows of the game such as the Temple or the army screen: a hotkey goes on there. Clear the box of its group while you use them.
-- The amount of Rage. Rage is not a buff, so **Buff/Debuff** has no name for it and Buff Overlay does not list it. For Blood Rage use **Repeat** and **Monster Count**, as in [the next section](#hotkey-skill-ready). The key is then pressed as soon as the game allows the skill, also with very little Rage.
+- The amount of Rage. Rage is not a buff, so **Buff/Debuff** has no name for it and Buff Overlay does not list it. For Blood Rage use **Repeat** and **Monster Count**, as in [the next section](#hotkey-skill-ready). The key is then pressed as soon as the game allows the skill, also with very little Rage. <!-- until 428 -->
 
 Two more actions: **Hold** keeps the key down for a set time, over and over; on its own it does not wait for conditions. **Mouse move** moves the cursor to a monster, a chest, a shrine or another target. With it, all conditions beside it must match, and it takes only targets on the screen. For chests, **Any** takes every chest and **Strongbox** every kind of strongbox.
 
@@ -1397,7 +1397,7 @@ Two more actions: **Hold** keeps the key down for a set time, over and over; on 
 <a name="hotkey-skill-ready"></a>
 
 ### Press a skill as soon as it is ready
-<!-- kb: Use a skill when it is ready, off cooldown or has enough Glory (warcry, Ancestral Cry): no such condition, how to do it with Repeat -->
+<!-- kb: Use a skill when it is ready, off cooldown or has enough Glory (warcry, Ancestral Cry, Blood Rage): no such condition, how to do it with Repeat -->
 
 There is no condition "the skill is ready": a hotkey does not see the cooldown of a skill or its Glory. You do not need a timer for it either. The game does not use a skill that is not ready, so let the hotkey press often, and the skill comes with the first press after it is ready:
 
@@ -1735,16 +1735,18 @@ The plugin looks for the number on maps, not in a town or hideout, so there it c
 
 <a name="farm-counter-beacon-sound"></a>
 
-### Farm Counter: turn off the sound after a Vaal Beacon
-<!-- kb: Beep or sound on a map after you complete a Vaal Beacon (Vaal circle): it is Farm Counter; turn it off or lower it on the plugin's Atziri tab -->
+### Farm Counter: turn the sound after a Vaal Beacon on or off
+<!-- kb: Beep or sound on a map after you complete a Vaal Beacon (Vaal circle): it is Farm Counter; turn it off, on or lower it on the plugin's Atziri tab -->
 
-The short beep on a map after you complete a Vaal Beacon comes from the Farm Counter plugin, not from the game. It plays each time your count of Atziri beacons goes up, and it is on when you install the plugin.
+The short beep on a map after you complete a Vaal Beacon comes from the Farm Counter plugin, not from the game. It plays each time your count of Atziri beacons goes up.
+
+From plugin version 1.1.6 on, the sound is off when you install the plugin. The update does not change your own setting: if the sound was on before, it stays on until you turn it off.
 
 1. Open **Plugins** and the Farm Counter tab.
 2. In that tab, open **Atziri**.
-3. Untick **Sound on beacon gain**.
+3. Untick **Sound on beacon gain** to turn the sound off, or tick it to turn it on.
 
-To keep the sound but make it quieter, leave it ticked and lower **Volume** below it; **Test** plays the sound. The beacon counter works the same without the sound.
+To keep the sound but make it quieter, leave it ticked and lower **Volume** below it; **Test** plays the sound. Both appear only while the box is ticked. The beacon counter works the same without the sound.
 
 <a name="ninja-pricer"></a>
 
