@@ -95,6 +95,8 @@ If the trade site shows a browser check in one of those pinned tabs, POEFixer se
 
 To buy existing listings, stop live searches and click the link's shopping cart. Enter an item count and press **Buy Specific Amount**, or press **Buy ALL Listed**. Manual Buy and live searches cannot run together. Review the results in **Trade Logs**. A Manual Buy ends when POEFixer closes or loses the connection to the browser: start it again. If it bought nothing, the log of the search says why.
 
+With **Memory (User-Mode)**, a Manual Buy of 10 makes about 12 requests to the trade site. The extension does not slow them down in advance, not even with **Enable Rate Limiting** on. **Buy ALL Listed**, or a count of 0, searches again and again until you cancel it. If you often meet the limit of the site, see [how to need fewer requests](wiki_en#live-search-and-manual-buy).
+
 <a id="packages-multi-item-seller-batches"></a>
 
 Keep buying options in **Trade → Settings**. The same [Auto-Stash](wiki_en#auto-stash) settings apply. In Packages mode, several matching items from one seller may be bought during one visit. Check any result shown as **Unknown** before trying to buy that item again.

@@ -1073,8 +1073,10 @@ Gehe diese Liste von oben durch:
 4. Öffne die Suche auf der Handelsseite. Erscheinen dort keine neuen Gegenstände, gibt es nichts zu kaufen: Fasse sie weiter. Erscheinen sie dort, aber hier nicht, siehe [Zustände einer Suche](#tradenode-search-states).
 5. Die Liga der Suche ist die Liga des Charakters.
 6. Der [Währungsfilter](#tradenode-currency-filter) hat, falls er an ist, eine angehakte Zeile für die Währung, die Verkäufer verlangen.
-7. Die **Trade Logs** sind nicht leer. Dann lies die Gründe oben.
+7. Die **Trade Logs** sind nicht leer. Dann lies die Gründe oben. Kommen keine Versuche mehr, siehe unten.
 8. Jeder Kauf scheitert: Kaufe bei POE2 von Hand einen Gegenstand bei Ange und prüfe dann Währung und Gold.
+
+**Es gab viele Versuche, und jetzt gibt es keine mehr.** Das Konto ist **Online**, es ist kein Banner da und die Suchen zeigen **Monitoring**, aber in den **Trade Logs** steht seit 10 bis 15 Minuten kein einziger neuer Versuch. Klicke dann beim Konto auf **Stop & release**, warte auf **Stopped** und klicke auf **Start**. Die Suchen zu ändern oder die POESESSID noch einmal einzufügen, hilft hier meist nicht. Kommen auch danach keine Versuche, schreibe dem Support; nenne das Konto und die Uhrzeit des letzten Versuchs.
 
 Stimmt all das und es wird trotzdem nicht gekauft, schreibe dem Support mit der **Case**-Nummer eines gescheiterten Kaufs.
 

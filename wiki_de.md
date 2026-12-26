@@ -340,6 +340,16 @@ Stoppe eine Suche mit ihrem Stopp-Knopf. Jede Gruppe hat eigene Start- und Stopp
 
 Startest du einen zweiten manuellen Kauf, während einer läuft, wartet er und beginnt nach dem ersten von selbst. Brichst du einen manuellen Kauf ab, während der Charakter beim Verkäufer ist, geht er nach Hause, wenn **Auto-Versteck (/hideout)** an ist. Die Taste für **Handel stoppen** hält alles sofort an, auch einen laufenden Kauf und den Heimweg.
 
+**Manueller Kauf und die Grenze der Handelsseite.** Die Handelsseite begrenzt, wie viele Anfragen dein Konto stellen darf. Mit **Speicher (User-Mode)** und **Browser-Erweiterung** stellt ein manueller Kauf von 10 Gegenständen etwa 12: eine für die Suche, eine zum Lesen der Angebote und eine für jeden Verkäufer. Mit **Pakete (Paket-Snipe)** sind es etwa 2. So stößt du seltener an die Grenze:
+
+- Gib in der Suche auf der Handelsseite einen sinnvollen Mindest- und Höchstpreis an. Der manuelle Kauf beginnt mit den billigsten Angeboten, und abgelehnte (verkauft oder begehrt) verbrauchen am schnellsten Anfragen, weil sofort der nächste Verkäufer angefragt wird.
+- Mach einen Durchlauf mit 10 statt mehrerer kurzer: Jeder Start sucht neu.
+- Suchen, die du von Hand auf der Seite machst, zählen mit, andere Handelsprogramme auf demselben Konto auch.
+- **Flüsterverzögerung aktivieren** in den [Optionen der Suche](#search-settings) bremst den Kauf, aber nur nach einem besuchten Verkäufer, nicht nach einer Ablehnung.
+- Mit **Browser-Erweiterung** sucht **ALLE Gelisteten kaufen** oder die Anzahl 0 immer wieder neu, bis du abbrichst.
+
+Ist die Grenze erreicht, brich nicht ab und starte nicht neu: Der manuelle Kauf wartet so lange, wie die Seite sagt, und läuft meist von selbst weiter.
+
 Geht etwas Ernstes schief, stoppt POEFixer alles Kaufen und zeigt **Handel gestoppt**: siehe [die Gründe](#trade-stopped).
 
 Öffne die Einstellungen einer Suche, um ihre [Währungsfilter](#currency-filters) und [anderen Optionen](#search-settings) anzupassen. Öffne ihre Protokolle, um die Ergebnisse dieser Suche zu sehen, oder nutze den Klemmbrett-Knopf über den Suchen für den gesamten Verlauf.
@@ -516,7 +526,7 @@ Der Zahnrad-Knopf einer Suche öffnet die **Suchkonfiguration**. Außer den Wäh
 
 - **Auto-Wiederverbindung**: Die Suche verbindet sich von selbst wieder, wenn ihre Verbindung zur Handelsseite abbricht, egal wie lange der Ausfall dauert. Ist das bei **Integriert (tls-client)** aus, endet die Suche, wenn ihre Verbindung abbricht.
 - **Benachrichtigung aktivieren**: ein Pop-up für diese Suche. Bei **Speicher (User-Mode)** kommt es, wenn die Suche einen Gegenstand findet, zu dem gereist wird; bei **Pakete (Paket-Snipe)** erst, nachdem ein Kauf bestätigt ist. Die Pop-ups brauchen außerdem **Desktop-Benachrichtigungen aktivieren** unter [Benachrichtigungen](#notifications).
-- **Flüsterverzögerung aktivieren** und **Verzögerung (ms):** (1-10000, standardmäßig aus): wie lange nach den Gegenständen eines Verkäufers gewartet wird, bevor die nächsten bearbeitet werden.
+- **Flüsterverzögerung aktivieren** und **Verzögerung (ms):** (1-10000, standardmäßig aus): wie lange nach den Gegenständen eines Verkäufers gewartet wird, bevor die nächsten bearbeitet werden. Der manuelle Kauf benutzt sie auch. Nach einer abgelehnten Reise wird nicht gewartet; bei **Pakete (Paket-Snipe)** nur nach einem gekauften Gegenstand.
 
 Klicke auf **Speichern & Schließen**. Ein Zahnrad neben den **Gruppeneinstellungen** ist etwas anderes: Es gehört zur [Gruppe](#trade-groups). Ein anderer Link für eine laufende Suche gilt sofort: Die Suche verbindet sich damit neu.
 
@@ -685,7 +695,7 @@ Solange der Währungsmarkt wartet, nennt die Seite den Grund und oft die Zeit de
 
 In beiden Scanmethoden:
 
-- **Ratenbegrenzung aktivieren** (standardmäßig an): POEFixer pausiert, bevor die Anfragegrenze der Handelsseite erreicht ist. Aus, kann die Seite deine Adresse eine Weile sperren. Mit **Browser-Erweiterung** hält eine Wartezeit, die die Handelsseite nennt, alle Suchen und den manuellen Kauf an, bis sie vorbei ist, egal was du hier einstellst.
+- **Ratenbegrenzung aktivieren** (standardmäßig an): POEFixer pausiert, bevor die Anfragegrenze der Handelsseite erreicht ist. Aus, kann die Seite deine Adresse eine Weile sperren. Mit **Browser-Erweiterung** bremst das nichts im Voraus, aber eine Wartezeit, die die Handelsseite nennt, hält alle Suchen und den manuellen Kauf an, bis sie vorbei ist, egal was du hier einstellst. [So brauchst du weniger Anfragen](#live-search-and-manual-buy).
 - **Auto-Versteck (/hideout)** (standardmäßig an): Der Charakter kehrt nach den Käufen in dein Versteck zurück. Aus, geht er trotzdem nach Hause, wenn [Auto-Stash](#auto-stash) Platz schaffen muss.
 
 **Paketkauf** bei **Pakete (Paket-Snipe)**:
@@ -1135,6 +1145,8 @@ Der Tab **Tempel** hilft dir, den Vaal-Tempel von Atziri (Fate of the Vaal) zu b
 
 Ein Feld heißt nach einem Buchstaben und einer Zahl: E9 ist der Eingang, E1 das Feld vor Atziri. Im Raster heißt Blau: noch zu bauen. Rot heißt: Ein Raum von dir ist dem Plan im Weg. Ein weißer Pfeil heißt: Der Raum braucht ein höheres Level. Eine Karte **Weg** wird mit ihren offenen Seiten gezeichnet, weil nur die richtige Form passt.
 
+**Kristalle** oben im Tab sagt, wie viele du hast, von höchstens 60. Das Programm liest die Zahl, wenn du die Tempelkonsole öffnest, während dieser Tab offen ist; auf Atlas-Karten kann sie deshalb veraltet sein. Nimm dort [Farm Counter](#farm-counter-crystals).
+
 **Du hast schon einen Tempel?** Du musst nichts abreißen. Auf der Seite **Pläne** sagt die grüne Zeile jedes Plans, wie viele deiner Räume er nutzen kann. Sind Räume oder der Architekt im Weg, bietet der **Assistent** **Plan an meinen Tempel anpassen** an: Er speichert eine Kopie des Plans, die deine Räume behält und die Route um sie herumführt, und sagt, was das kostet. Würde ein Plan andersherum deutlich mehr von deinen Räumen nutzen, bietet er **Plan spiegeln** an. Pläne mit einer Baureihenfolge gehen von selbst zur nächsten Etappe weiter.
 
 **Du willst nur die kürzeste Route?** Klicke auf der Seite **Pläne** unter **Aus deinem Tempel** auf **Route zu Atziri** oder **Route zum Architekten**: Das Programm macht einen Plan mit möglichst wenigen neuen Wegen durch deinen Tempel.
@@ -1326,14 +1338,17 @@ AutoCraft benutzt eine Art von Währung, zum Beispiel die Chaos Orb, immer wiede
 - Bewegt sich die Maus nicht? Das ist normal, wenn Gegenstand und Währung beide in deinem Inventar sind. Sieh auf den Gegenstand: Seine Modifikatoren ändern sich. Die Maus bewegt sich nur bei einem Craft in der Truhe.
 
 1. Öffne **AutoCraft**, schalte **AutoCraft aktivieren** ein und öffne im Spiel dein Inventar oder deine Truhe.
-2. Halte die Maus über den Gegenstand und drücke Strg+Alt. Um mehrere Gegenstände in einem Durchlauf zu craften, drücke Strg+Alt über jedem; über einem schon gewählten Gegenstand nimmt es ihn wieder heraus. Linkes Strg mit der rechten Alt-Taste (AltGr) zählt nicht.
+2. Halte die Maus über den Gegenstand und drücke einmal Strg+Alt. Um mehrere Gegenstände in einem Durchlauf zu craften, drücke Strg+Alt über jedem; über einem schon gewählten Gegenstand nimmt es ihn wieder heraus. Schließt du das Craft-Fenster, wird die Liste geleert. Linkes Strg mit der rechten Alt-Taste (AltGr) zählt nicht.
+   Lass den Gegenstand in seinem Feld, bis der Craft endet: Das Programm merkt sich das Feld und folgt einem verschobenen Gegenstand nicht.
 3. Wähle die Crafting-Währung und setze ein **Limit** für ihren Verbrauch. Eine neue Vorlage hört nach 10 auf; erhöhe die Zahl für einen längeren Craft. Bei mehreren Gegenständen gilt das Limit für jeden Gegenstand. Eine Vorlage ohne Währung, etwa eine neue, nimmt die Chaos Orb, wenn es dort eine gibt, wo der Craft seine Währung nimmt (**Nehmen aus**, standardmäßig dein Inventar). Jeder Craft beginnt mit dem vollen Limit, und mehr als das Limit wird nie verbraucht.
 4. Tippe unter **Gewünschte Modifikatoren** einen Teil des Textes eines Modifikators ein und füge die benötigten Modifikatoren hinzu. Jeder verlangt eine Stufe ("T1+" heißt diese Stufe oder eine bessere für diese Art von Gegenstand) oder Werte, die du eingibst. Gib Werte so ein, wie das Spiel sie zeigt, zum Beispiel 30 für 30 Lebensregeneration pro Sekunde.
 5. Ordne die Bedingungen an, lies **Der Craft endet, sobald der Gegenstand Folgendes hat** und klicke auf **Craft starten**. Zum Stoppen drücke Esc oder Strg+Alt.
 
 Eine Stufe, die auf der Basis des Gegenstands nicht rollen kann, ist in der Liste grau: Ein Waystone (Tier 15) zum Beispiel bekommt nur T2. Ein Modifikator, den diese Basis gar nie bekommt, etwa Ausweichen auf einer Körperrüstung nur mit Rüstung, steht mit einer Markierung am Ende der Liste.
 
-Bei mehreren Gegenständen hat jeder gewählte Gegenstand im Spiel einen farbigen Rahmen: Blau wartet, Orange wird gerade gecraftet, Grün hat die Modifikatoren, Rot wurde ohne sie beendet. Der Craft nimmt die Gegenstände der Reihe nach mit derselben Währung und denselben Bedingungen und geht zum nächsten weiter, wenn ein Gegenstand fertig ist, sein Limit erreicht oder die Modifikatoren nicht bekommen kann. Die Liste **Gegenstände** im Craft-Fenster zeigt, wie es um jeden steht. Der nächste Gegenstand, den du nach einem Craft wählst, beginnt eine neue Liste ohne die Gegenstände, mit denen der Craft fertig ist.
+Solange das Craft-Fenster offen ist, hat jeder gewählte Gegenstand im Spiel einen farbigen Rahmen: Hellblau wartet, Orange wird gerade gecraftet, Grün hat die Modifikatoren, Rot wurde ohne sie beendet. Ein gelber Rahmen markiert nur den Gegenstand unter deiner Maus; er heißt nicht, dass der Gegenstand gewählt ist.
+
+Bei mehreren Gegenständen nimmt der Craft sie der Reihe nach mit derselben Währung und denselben Bedingungen und geht zum nächsten weiter, wenn ein Gegenstand fertig ist, sein Limit erreicht oder die Modifikatoren nicht bekommen kann. Die Liste **Gegenstände** im Craft-Fenster zeigt, wie es um jeden steht. Der nächste Gegenstand, den du nach einem Craft wählst, beginnt eine neue Liste ohne die Gegenstände, mit denen der Craft fertig ist.
 
 Gegenstände können in deinem Inventar und in verschiedenen Truhen-Tabs liegen. **Nehmen aus** legt fest, woher die Währung kommt: aus deinem Inventar (Standard) oder einem Truhen-Tab. Öffne die Truhe einmal, damit ihre Tabs in der Liste erscheinen. Der Craft öffnet die Tabs selbst, aber nicht die Seiten innerhalb eines Tabs, etwa die eines Karten-Tabs: Öffne die Seite mit den Gegenständen, bevor du startest. Liegt ein Gegenstand in einem anderen Tab als die Währung, werden zuerst Stapel der Währung in dein Inventar verschoben: Halte dort ein Feld frei. Was übrig bleibt, bleibt in deinem Inventar.
 
@@ -1384,6 +1399,7 @@ Vorlagen aus früheren Versionen werden umgewandelt. Eine, die sich nicht genau 
 |---|---|
 | Strg+Alt öffnet nichts | Schalte **AutoCraft aktivieren** ein, öffne im Spiel dein Inventar oder deine Truhe und halte die Maus über den Gegenstand. |
 | Die Maus bewegt sich nicht | Normal, wenn Gegenstand und Währung im Inventar sind. Sieh, ob sich die Modifikatoren des Gegenstands ändern. |
+| **Der Gegenstand ist nicht mehr an seinem Platz. Wähle ihn erneut mit Ctrl+Alt.** Im Protokoll: Target item not found | Der Gegenstand liegt nicht mehr in dem Feld, in dem du ihn gewählt hast, oder das Programm kann ihn dort nicht lesen; ein roter Rahmen markiert dieses Feld. Lege den Gegenstand in ein freies Feld, auch wenn er am Mauszeiger hängt, und lass ihn dort. Schließe das Craft-Fenster: Das löscht die alte Auswahl. Halte dann die Maus über den Gegenstand und drücke einmal Strg+Alt: Ein zweiter Druck nimmt ihn wieder heraus. Neben seinem Namen oben im Fenster müssen seine Seltenheit und seine Gegenstandsstufe stehen. |
 | Die Suche findet keine Modifikatoren | Schreibe den Modifikator auf Englisch oder in der Sprache deines Spiels, und nur einen Teil davon. Prüfe **Spielsprache** unter **Konfiguration → Einstellungen**. |
 | **Craft starten** bleibt aus: **Füge mindestens einen Modifikator hinzu.** | AutoCraft braucht etwas, wonach es suchen kann. Es kann keine Währung ohne gewünschten Modifikator benutzen. |
 | Die Währung ist ausgegangen | Die Währung muss dort liegen, wo **Nehmen aus** sagt: standardmäßig in deinem Inventar, nicht in der Truhe. Lege mehr dorthin oder wähle den Truhen-Tab. |
@@ -1598,7 +1614,24 @@ Todesstrafen verringern die Netto-XP. Die Zeitmesser pausieren mit dem Pausenmen
 
 Gegenstände, die du zwischen Rucksack und Truhe verschiebst, der eigenen oder der Gildentruhe, zählen in keiner Richtung als Beute, auch wenn die Truhe im Gebiet selbst steht, wie in The Burning Monolith (Der Brennende Monolith) oder im Simulacrum. Die Vaal Ruins (Vaal-Ruinen) vor Atziris Tempel und das Monastery of the Keepers (Kloster der Hüter) zählen nicht als Karten. Dafür brauchst du Plugin-Version 1.1.3 oder neuer.
 
-Zähler für Hiveblood und Atziri-Leuchtfeuer gibt es auch in den Overlay-Einstellungen.
+Das Fenster zeigt auch dein Hiveblood und deine [Tempel-Kristalle](#farm-counter-crystals). Beides ist nach der Installation an; die Optionen dafür stehen auf den eigenen Tabs des Plugins, **Hiveblood** (Schwarmblut) und **Atziri**.
+
+<a name="farm-counter-crystals"></a>
+
+### Farm Counter: wie viele Tempel-Kristalle du hast
+
+Das kostenlose Plugin Farm Counter zeigt, wie viele Kristalle für den Vaal-Tempel du hast. Das Spiel nennt sie Energised Crystals (Energiegeladene Kristalle); du bekommst sie von Vaal Beacons (Vaal-Leuchtfeuern). Das Plugin nennt sie **Atziri Beacons** (Atziris Leuchtfeuer).
+
+1. Öffne **Plugins → Plugin-Manager** und klicke neben Farm Counter auf **Installieren**. Nach der Installation ist der Zähler an.
+2. Geh auf eine Karte und sieh auf das Zählerfenster; anfangs steht es nahe der linken oberen Ecke. Die Zeile mit dem orangefarbenen Edelstein zeigt deine Kristalle. „17 / 60 (+2)“ heißt, dass du 17 hast und 2 davon auf dieser Karte bekommen hast.
+
+Das Plugin sucht die Zahl auf Karten, nicht in einer Stadt oder im Versteck; dort kann sie deshalb fehlen. Auf einer Karte kann es etwa eine halbe Minute dauern, bis die Zeile erscheint. Das Fenster verschwindet, solange deine Maus darüber ist.
+
+**Du siehst die Zeile nicht?** Öffne **Plugins** und den Tab Farm Counter. **Aktiviert** oben im Tab muss angehakt sein. Prüfe dann:
+
+- **Settings** (Einstellungen): **Show the counter window** (Zählerfenster anzeigen) ist angehakt.
+- **Atziri**: **Show Atziri Beacons overlay** (Overlay für Atziris Leuchtfeuer anzeigen) ist angehakt, **Show as separate window** (Als separates Fenster anzeigen) nicht. Das separate Fenster ist nur ein Balken ohne die Zahl.
+- **Atziri**, unter **Live** (Aktuell), während du auf einer Karte bist: „Current: 17 / 60“ (Aktuell: 17 / 60) heißt, dass es funktioniert. „Beacon counter not visible yet“ (Leuchtfeuer-Zähler noch nicht sichtbar) heißt, dass die Zahl noch nicht gefunden ist. Lade ein Vaal Beacon auf und warte eine halbe Minute; das kann helfen. Ändert sich der Text nicht, während du auf einer Karte bist, schicke dem Support einen Screenshot des Tabs **Atziri**.
 
 <a name="farm-counter-beacon-sound"></a>
 
@@ -1652,9 +1685,11 @@ Preise sind Schätzungen. Prüfe den Gegenstand und die aktuellen Handelsangebot
 
 **Es findet keine Routen, oder der Knopf tut nichts:** Warte, bis es meldet, dass die Preise geladen sind, scrolle den Atlas ein wenig nach allen Seiten, damit das Spiel ihn lädt, und klicke erneut auf **Find best path**. Sieh auf der Seite **Exclusions** (Ausschlüsse) nach, ob du Karten oder Biome ausgeschlossen hast. Hattest du mit Strg+Alt eine Karte zum Start gemacht, löse sie mit Esc.
 
+**Warum nur 100 Routen?** **Find best path** prüft jede Route, die es auf dem geladenen Teil des Atlas bauen kann, und zeigt dann die 100 wertvollsten. Nach den Schätzungen des Plugins ist keine weggelassene Route mehr wert als die letzte in der Liste. Keine Einstellung ändert die 100. **Search** ist anders: Es zeigt die Routen mit der Belohnung, die du eingetippt hast, nicht nur die besten 100, und kann deshalb mehr zeigen. Nutze es auch für Belohnungen ohne Preis, etwa „+25% Tribute“ (Tribut +25%): Bei **Find best path** zählen sie als 0.
+
 **Billige Routen ausblenden:** Es gibt keine Einstellung für einen Mindestwert. Die Routen stehen von der besten zur schlechtesten, die billigen sind also am Ende.
 
-Eine Route enthält nur Karten, die das Spiel dich wählen lässt. Sagt das Plugin, dass Zweige am Rand des geladenen Atlas enden, zoome heraus und plane neu. Die Werte sind Schätzungen; ein sehr seltener einzigartiger Gegenstand hat einen Platzhalterwert. Den ersten Rite eines Charakters plant das Plugin nicht. Enden Zweige auch bei ganz herausgezoomtem Atlas am Rand, führen sie zu Karten jenseits des erkundeten Teils, und die können nicht auf einer Route liegen.
+Eine Route enthält nur Karten, die das Spiel dich wählen lässt. Nennt das Plugin eine Zahl mit „branch(es) stop at the edge of the loaded atlas“ (Zweige enden am Rand des geladenen Atlas), zoome heraus und plane neu. Das sind abgeschnittene Wege, weniger ist also besser. Die Werte sind Schätzungen; ein sehr seltener einzigartiger Gegenstand hat einen Platzhalterwert. Den ersten Rite eines Charakters plant das Plugin nicht. Enden Zweige auch bei ganz herausgezoomtem Atlas am Rand, führen sie zu Karten jenseits des erkundeten Teils, und die können nicht auf einer Route liegen.
 
 <a name="ritual-helper"></a>
 
@@ -1826,6 +1861,14 @@ Bis seine Daten ankommen, zeigt eine Funktion **Warten auf Spieldaten**. Schläg
 
 Klappt eine Vorschau nicht, sagt die Zeile unter dem Schalter, was hilft: zum Beispiel das Spiel neu starten, das MTX im Shop noch einmal öffnen und auf EQUIP klicken, oder eine andere Kopie von POE2Fixer schließen, die in diesem Spiel schon MTX zeigt.
 
+**„MTX-Vorschauen funktionieren erst nach einem Neustart des Spiels wieder. Starte das Spiel neu.“** Meist steckt im laufenden Spiel noch eine Änderung aus einem früheren Lauf von POEFixer oder von einem anderen Tool. Den Schalter aus- und wieder einzuschalten, hilft nicht.
+
+1. Schließe das Spiel ganz. Sieh im Task-Manager nach, ob es wirklich weg ist.
+2. Schließe andere Kopien von POEFixer und andere Tools, die das Spiel verändern oder etwas darüber zeichnen.
+3. Starte das Spiel wieder und betritt es mit deinem Charakter.
+
+Bleibt die Zeile, halte die Maus darüber und schicke dem Support einen Screenshot mit dem Code im Tooltip, zusammen mit dem [Protokoll](#logs).
+
 <a name="effect-removal"></a>
 
 ### Visuelle Effekte entfernen
@@ -1863,6 +1906,14 @@ Sagt die Zeile unter dem Schalter **Für diese Spielversion nicht verfügbar**, 
 Öffne **Darstellung → Spiel**. Unter **Qualitätsvorgabe** bietet der Schieberegler sechs Modi, von **Original** bis **Ohne Bild**, was die Spielwelt und die Spieloberfläche ausblendet; jeder andere Modus als **Original** schaltet **Grafikreduzierung aktivieren** ein. Unter **Welt**, **Licht und Bildschirm** und **Oberfläche** kannst du auch einzeln wählen: die Welt oder nur ihre Partikel, Schweife, Abziehbilder oder das Gelände ausblenden, Schattenaktualisierungen einfrieren, Bildschirmeffekte oder SMAA-Kantenglättung abschalten oder die Spieloberfläche ausblenden. Schalte **Grafikreduzierung aktivieren** aus, um die ursprüngliche Grafik zu sehen; deine Wahl bleibt erhalten. POEFixer bleibt sichtbar; **Original wiederherstellen** schaltet die Reduzierung aus und löscht die Wahl dieses Tabs. Die Windows-Einstellungen sind nicht betroffen. Der FPS-Gewinn hängt von deiner Hardware und der Szene ab.
 
 ![Darstellung → Spiel mit der Qualitätsvorgabe und den Grafikoptionen](https://i.imgur.com/5W5Juiq.png)
+
+**„Grafikreduzierung konnte nicht angewendet werden.“** POEFixer konnte seine Änderung nicht in das laufende Spiel einbringen. Deine Wahl auf diesem Tab ist nicht die Ursache. Verschwindet die Zeile nach ein paar Sekunden, ist alles in Ordnung. Bleibt sie:
+
+1. Schließe das Spiel ganz. Sieh im Task-Manager nach, ob es wirklich weg ist.
+2. Schließe andere Kopien von POEFixer und andere Tools, die das Spiel verändern oder etwas darüber zeichnen.
+3. Starte das Spiel wieder und betritt es mit deinem Charakter. Die Zeile sollte zu **Grafikreduzierung ist aktiv.** wechseln.
+
+Bleibt sie immer noch, halte die Maus über die Zeile: Der Tooltip zeigt einen Code. Schicke dem Support einen Screenshot mit diesem Code, denn im Protokoll steht er nicht. Nenne auch dein Antivirenprogramm, deine Overlays und deine Spiel-Tools.
 
 <a name="game-text-editor"></a>
 

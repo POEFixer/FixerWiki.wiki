@@ -1121,7 +1121,7 @@ To buy more, use searches for items that fewer people look for.
 <a name="tradenode-no-purchases"></a>
 
 ### There are no purchases at all
-<!-- kb: Checklist when TradeNode buys nothing: account Online, search Monitoring, stop banner, POESESSID, currency, first purchase. -->
+<!-- kb: TradeNode buys nothing: checklist (POESESSID, currency, first purchase); Online and Monitoring, but no attempts in Trade Logs any more: stop and start -->
 
 Go through this list from the top:
 
@@ -1131,8 +1131,10 @@ Go through this list from the top:
 4. Open the search on the trade site. If no new items appear there, there is nothing to buy: make it wider. If they do appear there but not here, see [Search states](#tradenode-search-states).
 5. The league of the search is the league of the character.
 6. The [currency filter](#tradenode-currency-filter), if it is on, has a ticked row for the currency sellers ask.
-7. **Trade Logs** are not empty. Then read the reasons above.
+7. **Trade Logs** are not empty. Then read the reasons above. If the attempts have stopped, see below.
 8. Every purchase fails: on POE2 buy one item from Ange by hand, then check currency and gold.
+
+**There were many attempts, and now there are none.** The account is **Online**, there is no banner and the searches show **Monitoring**, but **Trade Logs** has had no attempt at all for 10 to 15 minutes. Then press **Stop & release** on the account, wait for **Stopped** and press **Start**. Changing the searches or pasting the POESESSID again usually does not help here. If no attempts come after that either, write to support; name the account and the time of the last attempt.
 
 If all this is right and it still does not buy, write to support with the **Case** number of a failed purchase.
 

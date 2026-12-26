@@ -89,6 +89,8 @@ Si le site de trade affiche une vérification du navigateur dans l'un de ces ong
 
 Pour acheter des annonces existantes, arrêtez les recherches en direct et cliquez sur le chariot du lien. Saisissez un nombre d'objets et appuyez sur **Acheter une quantité spécifique**, ou appuyez sur **Acheter TOUT ce qui est listé**. L'Achat manuel et les recherches en direct ne peuvent pas fonctionner en même temps. Consultez les résultats dans les **Journaux d'échange**. Un achat manuel se termine quand POEFixer se ferme ou perd la connexion avec le navigateur : relancez-le. S'il n'a rien acheté, le journal de la recherche dit pourquoi.
 
+Avec **Mémoire (Mode Utilisateur)**, un achat manuel de 10 objets fait environ 12 requêtes au site de trade. L'extension ne les ralentit pas à l'avance, même quand **Activer la limitation de débit** est activé. **Acheter TOUT ce qui est listé**, ou un nombre de 0, relance la recherche sans cesse jusqu'à ce que vous annuliez l'achat. Si vous atteignez souvent la limite du site, voir [comment faire moins de requêtes](wiki_fr#live-search-and-manual-buy).
+
 <a id="packages-multi-item-seller-batches"></a>
 
 Gardez les options d'achat dans **Échange → Paramètres**. Les mêmes réglages de [rangement automatique](wiki_fr#auto-stash) s'appliquent. En mode Packages, plusieurs objets correspondants d'un même vendeur peuvent être achetés pendant une seule visite. Vérifiez tout résultat affiché comme **Unknown** (inconnu) avant d'essayer d'acheter à nouveau cet objet.

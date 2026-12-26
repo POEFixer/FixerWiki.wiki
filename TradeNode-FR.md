@@ -1073,8 +1073,10 @@ Parcourez cette liste depuis le début :
 4. Ouvrez la recherche sur le site de trade. Si aucun nouvel objet n'y apparaît, il n'y a rien à acheter : élargissez-la. S'ils y apparaissent mais pas ici, voir [États d'une recherche](#tradenode-search-states).
 5. La ligue de la recherche est la ligue du personnage.
 6. Le [filtre de monnaie](#tradenode-currency-filter), s'il est activé, a une ligne cochée pour la monnaie que les vendeurs demandent.
-7. Les **Trade Logs** ne sont pas vides. Lisez alors les raisons ci-dessus.
+7. Les **Trade Logs** ne sont pas vides. Lisez alors les raisons ci-dessus. Si les essais se sont arrêtés, voir ci-dessous.
 8. Chaque achat échoue : sur POE2, achetez un objet à Ange à la main, puis vérifiez la monnaie et l'or.
+
+**Il y avait beaucoup d'essais, et maintenant il n'y en a plus.** Le compte est **Online**, il n'y a pas de bandeau et les recherches affichent **Monitoring**, mais les **Trade Logs** n'ont montré aucun nouvel essai depuis 10 à 15 minutes. Appuyez alors sur **Stop & release** sur le compte, attendez **Stopped** et appuyez sur **Start**. Modifier les recherches ou coller à nouveau le POESESSID n'aide généralement pas ici. Si aucun essai n'arrive après cela non plus, écrivez au support ; indiquez le compte et l'heure du dernier essai.
 
 Si tout cela est correct et qu'il n'achète toujours pas, écrivez au support avec le numéro de **Case** d'un achat raté.
 

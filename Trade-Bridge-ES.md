@@ -95,6 +95,8 @@ Si la web de comercio muestra una comprobación del navegador en una de esas pes
 
 Para comprar publicaciones ya existentes, detén las búsquedas en vivo y haz clic en el carrito del enlace. Escribe una cantidad de objetos y pulsa **Comprar Cantidad Específica**, o pulsa **Comprar TODO lo Listado**. Compra manual y las búsquedas en vivo no pueden funcionar a la vez. Revisa los resultados en los **Registros de comercio**. Una compra manual termina cuando POEFixer se cierra o pierde la conexión con el navegador: iníciala otra vez. Si no compró nada, el registro de la búsqueda dice por qué.
 
+Con **Memoria (Modo Usuario)**, una compra manual de 10 hace unas 12 peticiones a la web de comercio. La extensión no las frena por adelantado, ni siquiera con **Activar Límite de Peticiones** activado. **Comprar TODO lo Listado**, o una cantidad de 0, busca una y otra vez hasta que canceles la compra. Si te topas a menudo con el límite de la web, mira [cómo necesitar menos peticiones](wiki_es#live-search-and-manual-buy).
+
 <a id="packages-multi-item-seller-batches"></a>
 
 Las opciones de compra siguen en **Comercio → Configuración**. Se aplican los mismos ajustes de [Auto-Almacenar](wiki_es#auto-stash). En el modo Packages, se pueden comprar varios objetos coincidentes de un mismo vendedor en una sola visita. Comprueba cualquier resultado que aparezca como **Unknown** antes de intentar comprar ese objeto otra vez.

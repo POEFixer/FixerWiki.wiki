@@ -344,7 +344,7 @@ The highest price you want to pay belongs into the search on the trade site, int
 <a name="live-search-and-manual-buy"></a>
 
 ### Live Search or Manual Buy
-<!-- kb: Live Search buys new listings, Manual Buy buys listed ones; start, stop, Buy ALL Listed, Resume after a safety stop -->
+<!-- kb: Live Search buys new, Manual Buy listed items; start, stop, Buy ALL Listed; Manual Buy meets the rate limit: how many requests it makes, how to need fewer -->
 
 - Live Search watches for newly listed items that match your search.
 - **Manual Buy** buys from the results already available. Use the shopping cart beside a search, then enter an item count and press **Buy Specific Amount**, or press **Buy ALL Listed**. The count is how many listings it tries at most; a listing that is already gone counts too.
@@ -354,6 +354,16 @@ Both options can make purchases automatically once started. **Buy ALL Listed** c
 Stop a search with its stop button. Each group has its own start and stop buttons; see [Groups, order, export and import](#trade-groups). Stop live searches before using Manual Buy; let Manual Buy finish before starting live searches again.
 
 If you start a second **Manual Buy** while one runs, it waits and starts by itself after the first. If you cancel a Manual Buy while the character is at the seller, it goes home when **Auto-Hideout (/hideout)** is on. The key for **Stop Trade Operations** stops everything at once, also a purchase under way and the trip home.
+
+**Manual Buy and the limit of the trade site.** The trade site limits how many requests your account may make. With **Memory (User-Mode)** and **Browser extension**, a Manual Buy of 10 makes about 12: one to search, one to read the listings and one for each seller. With **Packages (Packet Snipe)** it is about 2. To meet the limit less often:
+
+- Set a sensible lowest and highest price in the search on the trade site. Manual Buy starts with the cheapest listings, and refused ones (sold or in demand) use up requests fastest, because the next seller is asked at once.
+- Make one run of 10 instead of several short ones: each start searches again.
+- Searches you make by hand on the site count too, and so do other trade tools on the same account.
+- **Enable Whisper Delay** in the [options of the search](#search-settings) slows it down, but only after a visited seller, not after a refused one.
+- With **Browser extension**, **Buy ALL Listed** or a count of 0 searches again and again until you cancel it.
+
+If the limit is reached, do not cancel and start again: Manual Buy waits as long as the site says and usually goes on by itself.
 
 When something serious goes wrong, POEFixer stops all buying and shows **Trade stopped**: see [the reasons](#trade-stopped).
 
@@ -542,7 +552,7 @@ The gear button of a search opens **Search Configuration**. Besides the currency
 
 - **Auto-Reconnect**: the search connects again by itself when its connection to the trade site drops, however long the outage lasts. With **Built-in (tls-client)** and this off, the search ends when its connection drops.
 - **Enable Notification**: a pop-up for this search. With **Memory (User-Mode)** it comes when the search finds an item to travel to; with **Packages (Packet Snipe)** only after a purchase is confirmed. The pop-ups also need **Enable Desktop Notifications** in [Notifications](#notifications).
-- **Enable Whisper Delay** and **Delay (ms):** (1-10000, off by default): how long to wait after the items of one seller before the next ones are handled.
+- **Enable Whisper Delay** and **Delay (ms):** (1-10000, off by default): how long to wait after the items of one seller before the next ones are handled. Manual Buy uses it too. There is no wait after a refused trip; with **Packages (Packet Snipe)** there is one only after a bought item.
 
 Press **Save & Close**. A gear next to **Group settings** is something else: it belongs to the [group](#trade-groups). Another link for a search that runs takes effect at once: the search reconnects on it.
 
@@ -718,7 +728,7 @@ While the exchange waits, the page names the cause and often the time of the nex
 
 In both scan methods:
 
-- **Enable Rate Limiting** (on by default): POEFixer pauses before the trade site's request limit is reached. Off, the site may block your address for a while. With **Browser extension**, a waiting time that the trade site names stops all searches and Manual Buy until it is over, whatever you set here.
+- **Enable Rate Limiting** (on by default): POEFixer pauses before the trade site's request limit is reached. Off, the site may block your address for a while. With **Browser extension** it does not slow anything down in advance; there, a waiting time that the trade site names stops all searches and Manual Buy until it is over, whatever you set here. [How to need fewer requests](#live-search-and-manual-buy).
 - **Auto-Hideout (/hideout)** (on by default): the character returns to your hideout after the purchases. Off, it still goes home when [Auto-Stash](#auto-stash) has to make room.
 
 **Packet Purchase** with **Packages (Packet Snipe)**:
@@ -1192,6 +1202,8 @@ The **Temple** tab helps you build the Vaal Temple of Atziri (Fate of the Vaal).
 
 A cell is named by a letter and a digit: E9 is the entrance, E1 the cell before Atziri. On the board blue means still to be built, red means that a room of yours stands in the way of the plan, and a white arrow that a room needs a higher tier. A **Path** card is drawn with its open sides, because only the right shape fits.
 
+**Crystals** at the top of the tab is how many you hold, out of 60; the program reads it when you open the Temple Console with this tab open, so on maps the number can be old. For maps use [Farm Counter](#farm-counter-crystals).
+
 **You already have a temple?** Nothing has to be torn down. On **Plans** the green line of each plan says how many of your rooms it can use. When rooms or the Architect are in the way, the **Assistant** offers **Change the plan to fit my temple**: it saves a copy of the plan that keeps your rooms and leads the road around them, and says what that costs. When a plan would use clearly more of your rooms the other way round, it offers **Mirror the plan**. Plans with an order of building go on to the next stage by themselves.
 
 **Only want the shortest road?** On **Plans**, under **From your temple**, press **Road to Atziri** or **Road to the Architect**: the program makes a plan with the fewest new paths through the temple you have.
@@ -1383,7 +1395,7 @@ Example Ancestral Cry: it spends Glory, which you gain by igniting enemies, so a
 <a name="9-autocraft"></a>
 
 ### AutoCraft: stop when the item matches
-<!-- kb: AutoCraft (free): roll one or several items with an orb until they have the modifiers you want; what it cannot do; the mouse does not move -->
+<!-- kb: AutoCraft (free): roll one or several items with an orb until they have the modifiers you want; what it cannot do; the mouse does not move; frame colours -->
 
 AutoCraft uses one kind of currency, for example the Chaos Orb, on an item again and again until the item has the modifiers you want. It works in the free version. It is part of POE2Fixer; TradeNode and POE1Fixer do not have it.
 
@@ -1392,14 +1404,17 @@ AutoCraft uses one kind of currency, for example the Chaos Orb, on an item again
 - The mouse does not move? That is normal when the item and the currency are both in your inventory. Look at the item: its modifiers change. The mouse moves only for a craft in the stash.
 
 1. Open **AutoCraft**, turn on **Enable AutoCraft** and open your inventory or stash in the game.
-2. Hover the item and press Ctrl+Alt. To craft several items in one run, press Ctrl+Alt over each of them; over a picked item it takes that item out again. Left Ctrl with the right Alt key (AltGr) does not count.
+2. Hover the item and press Ctrl+Alt once. To craft several items in one run, press Ctrl+Alt over each of them; over a picked item it takes that item out again. Closing the craft window clears the list. Left Ctrl with the right Alt key (AltGr) does not count.
+   Leave the item in its cell until the craft ends: the program remembers the cell and does not follow an item you move.
 3. Choose the crafting currency and set a **Limit** on its use. A new template stops after 10; raise the number for a longer craft. With several items, the limit is for each item. A template with no currency yet, such as a new one, takes the Chaos Orb when there is one where the craft takes its currency from (**Take from**, your inventory by default). Every craft starts with the full limit, and never more than the limit is used.
 4. Under **Modifiers you want**, type part of a modifier's text and add the modifiers you need. Each one asks for a tier ("T1+" means this tier or a better one for this type of item) or for values you enter. Type values as the game shows them, for example 30 for 30 Life Regeneration per second.
 5. Arrange the conditions, read **The craft ends when the item has**, then press **Start Crafting**. Press Esc or Ctrl+Alt to stop.
 
 A tier that cannot roll on the item's base is grey in the list: a Waystone (Tier 15), for example, only gets T2. A modifier this base never gets at all, such as evasion on a body armour with armour only, is at the end of the list with a mark.
 
-With several items, each picked item has a coloured frame in the game: blue is waiting, orange is being crafted, green has the modifiers, red ended without them. The craft takes the items in turn with the same currency and conditions, and goes on to the next one when an item is done, reaches its limit or cannot get the modifiers. The **Items** list in the craft window shows how each one stands. The next item you pick after a craft starts a new list, without the items the craft is done with.
+While the craft window is open, each picked item has a coloured frame in the game: light blue is waiting, orange is being crafted, green has the modifiers, red ended without them. A yellow frame only marks the item under your mouse; it does not mean that the item is picked.
+
+With several items, the craft takes them in turn with the same currency and conditions, and goes on to the next one when an item is done, reaches its limit or cannot get the modifiers. The **Items** list in the craft window shows how each one stands. The next item you pick after a craft starts a new list, without the items the craft is done with.
 
 Items can lie in your inventory and in different stash tabs. **Take from** sets where the currency comes from: your inventory (the default) or a stash tab. Open the stash once so that its tabs appear in the list. The craft opens the tabs itself, but not the pages inside a tab, such as those of a map tab: open the page with the items before you start. When an item lies in another tab than the currency, stacks of the currency are first moved into your inventory: keep a cell free there. What is left stays in your inventory.
 
@@ -1447,12 +1462,13 @@ Templates made in earlier versions are converted. One that cannot be converted e
 <a name="auto-craft-problems"></a>
 
 ### AutoCraft does not start or stops early
-<!-- kb: AutoCraft messages: currency ran out, limit reached, modifiers do not change, stash is closed, no room; why Start is disabled -->
+<!-- kb: AutoCraft messages: item is not in its slot (Target item not found), currency ran out, limit reached, modifiers do not change, stash closed; Start disabled -->
 
 | What you see | What to do |
 |---|---|
 | Ctrl+Alt opens nothing | Turn on **Enable AutoCraft**, open your inventory or stash in the game and hover the item. |
 | The mouse does not move | Normal when item and currency are in the inventory. See whether the item's modifiers change. |
+| **The item is not in its slot. Select it again with Ctrl+Alt.** In the log: Target item not found | The item is no longer in the cell where you picked it, or the program cannot read it there; a red frame marks that cell. Put the item into a free cell, also when it hangs on the mouse cursor, and leave it there. Close the craft window, which clears the old pick. Then hover the item and press Ctrl+Alt once: a second press takes it out again. Beside its name at the top of the window you must see its rarity and item level. |
 | The search finds no modifiers | Write the modifier in English or in the language of your game, and only a part of it. Check **Game language** in **Configuration → Settings**. |
 | **Start Crafting** stays off: **Add at least one modifier.** | AutoCraft needs something to look for. It cannot use a currency without a wanted modifier. |
 | The currency ran out | The currency must lie where **Take from** says: in your inventory by default, not in the stash. Put more there or choose the stash tab. |
@@ -1662,7 +1678,7 @@ The plugin is installed and checked for updates together with the others. The re
 <a name="farm-counter"></a>
 
 ### Farm Counter: track your farming
-<!-- kb: Farm Counter plugin: map and session loot, value, kills, gold, XP per hour, custom prices -->
+<!-- kb: Farm Counter plugin: map and session loot, value, kills, gold, Hiveblood, XP per hour, custom prices -->
 
 Farm Counter shows map and session loot, estimated value, kills, gold and XP.
 
@@ -1679,7 +1695,25 @@ Death penalties reduce net XP. Timers pause with the solo game's pause menu, and
 
 Items you move between the backpack and a stash, your own or the guild's, do not count as loot in either direction, even where the stash stands inside the area, as in The Burning Monolith or the Simulacrum. The Vaal Ruins in front of Atziri's Temple and the Monastery of the Keepers are not counted as maps. This needs plugin version 1.1.3 or newer.
 
-Hiveblood and Atziri beacon counters are also available in the overlay settings.
+The window also shows your Hiveblood and your [Temple crystals](#farm-counter-crystals). Both are on after installing; their options are on the plugin's own tabs **Hiveblood** and **Atziri**.
+
+<a name="farm-counter-crystals"></a>
+
+### Farm Counter: how many Temple crystals you have
+<!-- kb: How many Temple crystals do I have? The free plugin Farm Counter shows the Energised Crystals from Vaal Beacons as N / 60 on maps -->
+
+The free plugin Farm Counter shows how many crystals for the Vaal Temple you hold. The game calls them Energised Crystals, and you get them from Vaal Beacons. The plugin calls them **Atziri Beacons**.
+
+1. Open **Plugins → Plugin Manager** and press **Install** next to Farm Counter. The counter is on after installing.
+2. Go to a map and look at the counter window, at first near the upper left corner. The line with the orange gem is your crystals. "17 / 60 (+2)" means that you hold 17 and got 2 of them on this map.
+
+The plugin looks for the number on maps, not in a town or hideout, so there it can be missing. On a map it can take about half a minute until the line appears. The window hides while your mouse is over it.
+
+**You do not see the line?** Open **Plugins** and the Farm Counter tab. **Enabled** at its top must be ticked. Then check:
+
+- **Settings**: **Show the counter window** is ticked.
+- **Atziri**: **Show Atziri Beacons overlay** is ticked and **Show as separate window** is not. The separate window is only a bar without the number.
+- **Atziri**, under **Live**, while you are on a map: "Current: 17 / 60" means that it works. "Beacon counter not visible yet" means that the number is not found yet. Energise a Vaal Beacon and wait half a minute; that can help. If the text does not change while you are on a map, send support a screenshot of the **Atziri** tab.
 
 <a name="farm-counter-beacon-sound"></a>
 
@@ -1726,7 +1760,7 @@ Prices are estimates. Check the item and current trade listings before making an
 <a name="foretold-rewards"></a>
 
 ### Foretold Rewards: plan the Rite of the Nameless
-<!-- kb: Foretold Rewards plugin (free): Head of the King, best Ritual route on the Atlas, Find best path, no routes found, hide cheap routes -->
+<!-- kb: Foretold Rewards plugin (free): Head of the King, best Ritual route on the Atlas, Find best path, why only 100 routes, no routes found, hide cheap ones -->
 
 1. Install the plugin. **Show window** in its tab is on at first. If you closed the window, tick it again: the plugin remembers it.
 2. In the game, open the Atlas and apply the Head of the King, so that the purple line of the Rite is shown. The window appears only then.
@@ -1736,9 +1770,11 @@ Prices are estimates. Check the item and current trade listings before making an
 
 **It finds no routes, or the button does nothing:** wait until it says that the prices are loaded, scroll the Atlas a little to all sides so that the game loads it, and press **Find best path** again. On the page **Exclusions**, look whether you have excluded maps or biomes. If you had made a map the start with Ctrl+Alt, release it with Esc.
 
+**Why only 100 routes?** **Find best path** checks every route it can build on the loaded part of the Atlas and then lists the 100 most valuable ones. By the plugin's estimates no route left out is worth more than the last one in the list. No setting changes the 100. **Search** is different: it lists the routes with the reward you typed, not only the best 100, so it can show more. Use it also for rewards without a price, such as "+25% Tribute": they count as 0 in **Find best path**.
+
 **Hide cheap routes:** there is no setting for a minimum value. The routes stand from best to worst, so the cheap ones are at the end.
 
-A route holds only maps the game lets you choose. If the plugin says that branches stop at the edge of the loaded atlas, zoom out and plan again. The values are estimates; a very rare unique has a placeholder value. The plugin does not plan the first Rite of a character. If branches still stop at the edge with the Atlas zoomed out fully, they lead to maps beyond the explored part, which cannot be on a route.
+A route holds only maps the game lets you choose. If the plugin says that a number of "branch(es) stop at the edge of the loaded atlas", zoom out and plan again. These are paths that were cut off, so fewer is better. The values are estimates; a very rare unique has a placeholder value. The plugin does not plan the first Rite of a character. If branches still stop at the edge with the Atlas zoomed out fully, they lead to maps beyond the explored part, which cannot be on a route.
 
 <a name="ritual-helper"></a>
 
@@ -1914,11 +1950,19 @@ Until its data arrives, a feature shows **Waiting for game data**. If the downlo
 <a name="mtx-changer"></a>
 
 ### Preview MTX locally
-<!-- kb: Visuals → MTX Changer: see shop cosmetics on your screen only; nothing is bought -->
+<!-- kb: Visuals → MTX Changer: see shop cosmetics on your screen only, nothing is bought; "MTX previews cannot work in this run of the game" -->
 
 Open **Visuals → MTX Changer** and turn on **Enable**; hover the **?** next to it for a short explanation. Open an MTX in the game's shop and press EQUIP to apply its local preview. The line under the switch shows the state, for example **Ready — use EQUIP in the game**, **Waiting for game data** until its [game data](#game-data) arrives, or **Unavailable for this game version** when the game version is not supported. The Cursor Pack has no EQUIP button: choose its cursors in the **Cursor** list instead. This choice is temporary, and **Game cursor** returns to the cursor selected in the game. Turn the option off to restore the previous appearance. This does not purchase cosmetics or add them to your account.
 
 If a preview does not work, the line under the switch says what helps: for example restart the game, open the MTX in the shop again and press EQUIP, or close another copy of POE2Fixer that already previews MTX in this game.
+
+**"MTX previews cannot work in this run of the game. Restart the game."** Usually the running game still holds a change from an earlier run of POEFixer or from another tool. Turning the switch off and on does not help.
+
+1. Close the game completely. Check in the Task Manager that it is gone.
+2. Close other copies of POEFixer and other tools that change the game or draw over it.
+3. Start the game again and enter it with your character.
+
+If the line stays, hover it and send support a screenshot with the code in the tooltip, together with the [log](#logs).
 
 <a name="effect-removal"></a>
 
@@ -1955,11 +1999,19 @@ If the line under the switch says **Unavailable for this game version**, wait fo
 <a name="game-graphics"></a>
 
 ### Reduce game graphics
-<!-- kb: Visuals → Game: quality presets and switches for more FPS, Restore original -->
+<!-- kb: Visuals → Game: quality presets and switches for more FPS, Restore original; "Graphics reduction could not be applied." -->
 
 Open **Visuals → Game**. Under **Quality preset**, the slider offers six modes, from **Original** to **No image**, which hides the world and game interface; any mode other than **Original** turns on **Enable graphics reduction**. Under **World**, **Lighting and screen** and **Interface** you can also choose individually: hide the world or only its particles, trails, decals or terrain, freeze shadow updates, disable screen effects or SMAA anti-aliasing, or hide the game UI. Turn off **Enable graphics reduction** to see the original graphics; your choices are kept. POEFixer remains visible; **Restore original** turns the reduction off and clears this tab's choices. Windows settings are unaffected. FPS gains depend on your hardware and the scene.
 
 ![Visuals → Game with the Quality preset and graphics options](https://i.imgur.com/5W5Juiq.png)
+
+**"Graphics reduction could not be applied."** POEFixer could not put its change into the running game. Your choices on this tab are not the cause. If the line goes away after a few seconds, all is well. If it stays:
+
+1. Close the game completely. Check in the Task Manager that it is gone.
+2. Close other copies of POEFixer and other tools that change the game or draw over it.
+3. Start the game again and enter it with your character. The line should change to **Graphics reduction is active.**
+
+If it still stays, hover the line: the tooltip shows a code. Send support a screenshot with that code, because the log does not hold it. Also name your antivirus, overlays and game tools.
 
 <a name="game-text-editor"></a>
 

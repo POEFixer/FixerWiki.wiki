@@ -1074,8 +1074,10 @@ Repasa esta lista de arriba abajo:
 4. Abre la búsqueda en la web de comercio. Si ahí no aparecen objetos nuevos, no hay nada que comprar: hazla más amplia. Si ahí aparecen pero aquí no, mira [Estados de una búsqueda](#tradenode-search-states).
 5. La liga de la búsqueda es la liga del personaje.
 6. El [filtro de moneda](#tradenode-currency-filter), si está activado, tiene una fila marcada para la moneda que piden los vendedores.
-7. Los **Trade Logs** no están vacíos. En ese caso, lee los motivos de arriba.
+7. Los **Trade Logs** no están vacíos. En ese caso, lee los motivos de arriba. Si los intentos se han parado, mira más abajo.
 8. Todas las compras fallan: en POE2, cómprale a mano un objeto a Ange y después comprueba la moneda y el oro.
+
+**Había muchos intentos y ahora no hay ninguno.** La cuenta está **Online**, no hay ningún aviso y las búsquedas muestran **Monitoring**, pero en **Trade Logs** no aparece ni un solo intento desde hace 10 o 15 minutos. Entonces pulsa **Stop & release** en la cuenta, espera a **Stopped** y pulsa **Start**. Cambiar las búsquedas o pegar otra vez el POESESSID no suele servir aquí. Si después tampoco llegan intentos, escribe al soporte e indica la cuenta y la hora del último intento.
 
 Si todo esto está bien y sigue sin comprar, escribe al soporte con el número de **Case** de una compra fallida.
 

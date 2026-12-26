@@ -340,6 +340,16 @@ Detén una búsqueda con su botón de detener. Cada grupo tiene sus propios boto
 
 Si inicias una segunda compra manual mientras hay otra en marcha, espera y empieza sola después de la primera. Si cancelas una compra manual cuando el personaje está con el vendedor, vuelve a casa si **Auto-Escondite (/hideout)** está activado. La tecla de **Detener Operaciones de Comercio** lo detiene todo a la vez, también una compra en curso y el viaje de vuelta.
 
+**La compra manual y el límite de la web de comercio.** La web de comercio limita cuántas peticiones puede hacer tu cuenta. Con **Memoria (Modo Usuario)** y **Extensión del navegador**, una compra manual de 10 hace unas 12: una para buscar, una para leer las publicaciones y una por cada vendedor. Con **Paquetes (Snipe por paquetes)** son unas 2. Para toparte menos con el límite:
+
+- Pon un precio mínimo y uno máximo razonables en la búsqueda de la web de comercio. La compra manual empieza por las publicaciones más baratas, y las rechazadas (vendidas o muy solicitadas) son las que más rápido gastan peticiones, porque enseguida se pregunta al siguiente vendedor.
+- Haz una sola compra de 10 en lugar de varias cortas: cada inicio vuelve a buscar.
+- Las búsquedas que haces a mano en la web también cuentan, igual que otras herramientas de comercio en la misma cuenta.
+- **Activar retraso de susurro**, en las [opciones de la búsqueda](#search-settings), la frena, pero solo después de visitar a un vendedor, no después de un rechazo.
+- Con **Extensión del navegador**, **Comprar TODO lo Listado** o una cantidad de 0 busca una y otra vez hasta que canceles la compra.
+
+Si se alcanza el límite, no canceles para empezar de nuevo: la compra manual espera el tiempo que indica la web y normalmente sigue sola.
+
 Cuando algo grave va mal, POEFixer detiene todas las compras y muestra **Trade detenido**: mira [los motivos](#trade-stopped).
 
 Abre los ajustes de una búsqueda para cambiar sus [filtros de moneda](#currency-filters) y [otras opciones](#search-settings). Abre sus registros para ver los resultados de esa búsqueda, o usa el botón del portapapeles encima de las búsquedas para el historial conjunto.
@@ -516,7 +526,7 @@ El botón del engranaje de una búsqueda abre **Configuración de Búsqueda**. A
 
 - **Auto-Reconexión**: la búsqueda se conecta otra vez sola cuando se corta su conexión con el sitio de comercio, dure lo que dure el fallo. Con **Integrado (tls-client)** y esto desactivado, la búsqueda termina cuando se corta su conexión.
 - **Activar notificaciones**: una ventana emergente para esta búsqueda. Con **Memoria (Modo Usuario)** aparece cuando la búsqueda encuentra un objeto al que viajar; con **Paquetes (Snipe por paquetes)**, solo después de que se confirme una compra. Las ventanas emergentes necesitan además **Habilitar notificaciones de escritorio** en [Notificaciones](#notifications).
-- **Activar retraso de susurro** y **Retraso (ms):** (1-10000, desactivado de forma predeterminada): cuánto esperar después de los objetos de un vendedor antes de ocuparse de los siguientes.
+- **Activar retraso de susurro** y **Retraso (ms):** (1-10000, desactivado de forma predeterminada): cuánto esperar después de los objetos de un vendedor antes de ocuparse de los siguientes. La compra manual también lo usa. Después de un viaje rechazado no hay espera; con **Paquetes (Snipe por paquetes)** solo la hay después de un objeto comprado.
 
 Pulsa **Guardar y Cerrar**. El engranaje junto a **Configuración del grupo** es otra cosa: pertenece al [grupo](#trade-groups). Otro enlace para una búsqueda en marcha vale al momento: la búsqueda se reconecta con él.
 
@@ -685,7 +695,7 @@ Mientras el intercambio espera, la página dice la causa y a menudo la hora del 
 
 En los dos métodos de escaneo:
 
-- **Activar Límite de Peticiones** (activado de forma predeterminada): POEFixer hace una pausa antes de alcanzar el límite de peticiones de la web de comercio. Desactivado, la web puede bloquear tu dirección durante un tiempo. Con **Extensión del navegador**, un tiempo de espera que indica el sitio de comercio detiene todas las búsquedas y la compra manual hasta que termina, pongas lo que pongas aquí.
+- **Activar Límite de Peticiones** (activado de forma predeterminada): POEFixer hace una pausa antes de alcanzar el límite de peticiones de la web de comercio. Desactivado, la web puede bloquear tu dirección durante un tiempo. Con **Extensión del navegador** no frena nada por adelantado; ahí, un tiempo de espera que indica la web de comercio detiene todas las búsquedas y la compra manual hasta que termina, pongas lo que pongas aquí. [Cómo necesitar menos peticiones](#live-search-and-manual-buy).
 - **Auto-Escondite (/hideout)** (activado de forma predeterminada): el personaje vuelve a tu escondite después de las compras. Desactivado, vuelve a casa igualmente cuando [Auto-Almacenar](#auto-stash) tiene que hacer sitio.
 
 **Compra por paquetes** con **Paquetes (Snipe por paquetes)**:
@@ -1135,6 +1145,8 @@ La pestaña **Templo** te ayuda a construir el Templo vaal de Atziri (Fate of th
 
 Cada casilla se nombra con una letra y un número: E9 es la entrada y E1 la casilla antes de Atziri. En el tablero, el azul marca lo que falta por construir, el rojo, una sala tuya que estorba al plan, y una flecha blanca, una sala que necesita un nivel más alto. Una carta de **Camino** se dibuja con sus lados abiertos, porque solo sirve la forma correcta.
 
+**Cristales**, en la parte superior de la pestaña, indica cuántos tienes, de un máximo de 60. El programa lo lee cuando abres la Consola del templo con esta pestaña abierta, así que en los mapas el número puede ser antiguo. Para los mapas usa [Farm Counter](#farm-counter-crystals).
+
 **¿Ya tienes un templo?** No hace falta derribar nada. En **Planes**, la línea verde de cada plan dice cuántas de tus salas aprovecha. Cuando estorban algunas salas o el Arquitecto, el **Asistente** ofrece **Adaptar el plan a mi templo**: guarda una copia del plan que conserva tus salas y rodea con la ruta lo que estorba, y dice lo que cuesta. Cuando un plan aprovecharía claramente más salas tuyas puesto del revés, ofrece **Reflejar el plan**. Los planes con orden de construcción pasan solos a la fase siguiente.
 
 **¿Solo quieres la ruta más corta?** En **Planes**, en **A partir de tu templo**, pulsa **Ruta hasta Atziri** o **Ruta al Arquitecto**: el programa crea un plan con el mínimo de caminos nuevos por el templo que tienes.
@@ -1326,14 +1338,17 @@ AutoCraft usa un tipo de objeto monetario, por ejemplo el orbe del caos, en un o
 - ¿El ratón no se mueve? Es normal cuando el objeto y el objeto monetario están los dos en tu inventario. Mira el objeto: sus modificadores cambian. El ratón solo se mueve en un crafteo en el alijo.
 
 1. Abre **AutoCraft**, activa **Activar AutoCraft** y abre tu inventario o tu alijo en el juego.
-2. Pasa el ratón por el objeto y pulsa Ctrl+Alt. Para craftear varios objetos en una pasada, pulsa Ctrl+Alt sobre cada uno; sobre un objeto ya elegido, lo vuelve a quitar. Ctrl izquierdo con la tecla Alt derecha (AltGr) no cuenta.
+2. Pasa el ratón por el objeto y pulsa Ctrl+Alt una vez. Para craftear varios objetos en una pasada, pulsa Ctrl+Alt sobre cada uno; sobre un objeto ya elegido, lo vuelve a quitar. Al cerrar la ventana de crafteo, la lista se vacía. Ctrl izquierdo con la tecla Alt derecha (AltGr) no cuenta.
+   Deja el objeto en su casilla hasta que termine el crafteo: el programa recuerda la casilla y no sigue a un objeto que muevas.
 3. Elige el objeto monetario de crafteo y define un **Límite** para su uso. Una plantilla nueva para a los 10; sube el número para un crafteo más largo. Con varios objetos, el límite es para cada objeto. Una plantilla que todavía no tiene objeto monetario, como una nueva, toma el orbe del caos cuando hay uno en el sitio de donde el crafteo saca los objetos monetarios (**Tomar de**, tu inventario de forma predeterminada). Cada crafteo empieza con el límite completo, y nunca se usa más que el límite.
 4. En **Modificadores buscados**, escribe parte del texto de un modificador y añade los modificadores que necesites. Cada uno pide un nivel ("T1+" significa este nivel o uno mejor para este tipo de objeto) o los valores que introduzcas. Escribe los valores como los muestra el juego, por ejemplo 30 para 30 de regeneración de vida por segundo.
 5. Ordena las condiciones, lee **El crafteo termina cuando el objeto tiene** y pulsa **Iniciar crafteo**. Pulsa Esc o Ctrl+Alt para parar.
 
 Un nivel que no puede salir en la base del objeto aparece en gris en la lista: una Waystone (Tier 15), por ejemplo, solo consigue T2. Un modificador que esta base no consigue nunca, como evasión en una armadura de cuerpo que solo tiene armadura, está al final de la lista con una marca.
 
-Con varios objetos, cada objeto elegido tiene un marco de color en el juego: azul está esperando, naranja se está crafteando, verde tiene los modificadores, rojo terminó sin ellos. El crafteo toma los objetos por turno con el mismo objeto monetario y las mismas condiciones, y pasa al siguiente cuando un objeto está terminado, llega a su límite o no puede conseguir los modificadores. La lista **Objetos** de la ventana de crafteo muestra cómo va cada uno. El siguiente objeto que elijas después de un crafteo inicia una lista nueva, sin los objetos con los que el crafteo ya terminó.
+Mientras la ventana de crafteo está abierta, cada objeto elegido tiene un marco de color en el juego: azul claro está esperando, naranja se está crafteando, verde tiene los modificadores, rojo terminó sin ellos. Un marco amarillo solo señala el objeto que tienes bajo el ratón; no significa que esté elegido.
+
+Con varios objetos, el crafteo los toma por turno con el mismo objeto monetario y las mismas condiciones, y pasa al siguiente cuando un objeto está terminado, llega a su límite o no puede conseguir los modificadores. La lista **Objetos** de la ventana de crafteo muestra cómo va cada uno. El siguiente objeto que elijas después de un crafteo inicia una lista nueva, sin los objetos con los que el crafteo ya terminó.
 
 Los objetos pueden estar en tu inventario y en distintas pestañas del alijo. **Tomar de** define de dónde sale el objeto monetario: tu inventario (predeterminado) o una pestaña del alijo. Abre el alijo una vez para que sus pestañas aparezcan en la lista. El crafteo abre las pestañas por sí solo, pero no las páginas de dentro de una pestaña, como las de una pestaña de mapas: abre la página con los objetos antes de empezar. Cuando un objeto está en una pestaña distinta a la del objeto monetario, primero se pasan montones del objeto monetario a tu inventario: deja allí una casilla libre. Lo que sobra se queda en tu inventario.
 
@@ -1384,6 +1399,7 @@ Las plantillas creadas en versiones anteriores se convierten. Una que no se pued
 |---|---|
 | Ctrl+Alt no abre nada | Activa **Activar AutoCraft**, abre tu inventario o tu alijo en el juego y pasa el ratón por el objeto. |
 | El ratón no se mueve | Es normal cuando el objeto y el objeto monetario están en el inventario. Mira si cambian los modificadores del objeto. |
+| **El objeto no está en su casilla. Vuelve a seleccionarlo con Ctrl+Alt.** En el registro: Target item not found | El objeto ya no está en la casilla donde lo elegiste, o el programa no puede leerlo ahí; un marco rojo señala esa casilla. Pon el objeto en una casilla libre, también si lo llevas en el cursor, y déjalo ahí. Cierra la ventana de crafteo: así se borra la selección anterior. Después pasa el ratón por el objeto y pulsa Ctrl+Alt una sola vez: si lo pulsas otra vez, el objeto se quita. Junto a su nombre, en la parte superior de la ventana, tienes que ver su rareza y su nivel de objeto. |
 | La búsqueda no encuentra modificadores | Escribe el modificador en inglés o en el idioma de tu juego, y solo una parte. Comprueba **Idioma del juego** en **Configuración → Configuración**. |
 | **Iniciar crafteo** sigue desactivado: **Añade al menos un modificador.** | AutoCraft necesita algo que buscar. No puede usar un objeto monetario sin un modificador buscado. |
 | Se acabó el objeto monetario | El objeto monetario debe estar donde dice **Tomar de**: en tu inventario de forma predeterminada, no en el alijo. Pon más allí o elige la pestaña del alijo. |
@@ -1598,7 +1614,24 @@ Las penalizaciones por muerte reducen la experiencia neta. Los cronómetros se p
 
 Los objetos que mueves entre la mochila y un alijo, el tuyo o el del gremio, no cuentan como botín en ningún sentido, aunque el alijo esté dentro de la zona, como en The Burning Monolith (El monolito ardiente) o en el Simulacro. Las Vaal Ruins (Ruinas vaal), delante del Templo de Atziri, y el Monastery of the Keepers (Monasterio de los protectores) no cuentan como mapas. Se necesita la versión 1.1.3 del plugin o una más reciente.
 
-Los contadores de Hiveblood y de balizas de Atziri también están disponibles en los ajustes del overlay.
+La ventana también muestra tu Hiveblood y tus [cristales del templo](#farm-counter-crystals). Los dos están activados desde que instalas el plugin; sus opciones están en las pestañas **Hiveblood** (Sangre de colmena) y **Atziri** del propio plugin.
+
+<a name="farm-counter-crystals"></a>
+
+### Farm Counter: cuántos cristales del templo tienes
+
+El plugin gratuito Farm Counter muestra cuántos cristales para el Templo vaal tienes. El juego los llama Energised Crystals (cristales energizados), y los consigues en los Vaal Beacons (focos vaal). El plugin los llama **Atziri Beacons** (Focos de Atziri).
+
+1. Abre **Plugins → Gestor de plugins** y pulsa **Instalar** junto a Farm Counter. El contador está activado desde que instalas el plugin.
+2. Ve a un mapa y mira la ventana del contador, que al principio está cerca de la esquina superior izquierda. La línea con la gema naranja son tus cristales. "17 / 60 (+2)" significa que tienes 17 y que has conseguido 2 de ellos en este mapa.
+
+El plugin busca el número en los mapas, no en una ciudad ni en el escondite, así que allí puede faltar. En un mapa, la línea puede tardar alrededor de medio minuto en aparecer. La ventana se oculta mientras tienes el ratón encima.
+
+**¿No ves la línea?** Abre **Plugins** y la pestaña Farm Counter. **Activado**, en su parte superior, tiene que estar marcado. Después comprueba:
+
+- **Settings** (Configuración): **Show the counter window** (Mostrar la ventana del contador) está marcado.
+- **Atziri**: **Show Atziri Beacons overlay** (Mostrar focos de Atziri en el overlay) está marcado y **Show as separate window** (Mostrar en ventana separada) no lo está. La ventana separada es solo una barra sin el número.
+- **Atziri**, en **Live** (En vivo), mientras estás en un mapa: "Current: 17 / 60" (Actual: 17 / 60) significa que funciona. "Beacon counter not visible yet" (El contador de focos aún no es visible) significa que todavía no ha encontrado el número. Energiza un Vaal Beacon y espera medio minuto; eso puede ayudar. Si el texto no cambia mientras estás en un mapa, envía al soporte una captura de pantalla de la pestaña **Atziri**.
 
 <a name="farm-counter-beacon-sound"></a>
 
@@ -1652,9 +1685,11 @@ Los precios son estimaciones. Revisa el objeto y las publicaciones actuales de c
 
 **No encuentra rutas, o el botón no hace nada:** espera a que diga que los precios están cargados, desplaza un poco el Atlas hacia todos los lados para que el juego lo cargue y pulsa **Find best path** otra vez. En la página **Exclusions** (Exclusiones), mira si has excluido mapas o biomas. Si habías hecho de un mapa el comienzo con Ctrl+Alt, suéltalo con Esc.
 
+**¿Por qué solo 100 rutas?** **Find best path** comprueba todas las rutas que puede formar en la parte cargada del Atlas y después muestra las 100 más valiosas. Según las estimaciones del plugin, ninguna ruta que se queda fuera vale más que la última de la lista. Ningún ajuste cambia ese 100. **Search** es distinto: muestra las rutas con la recompensa que has escrito, no solo las 100 mejores, así que puede mostrar más. Úsalo también para recompensas sin precio, como "+25% Tribute" (Tributo +25%): en **Find best path** cuentan como 0.
+
 **Ocultar rutas baratas:** no hay ningún ajuste de valor mínimo. Las rutas están de la mejor a la peor, así que las baratas están al final.
 
-Una ruta contiene solo mapas que el juego te deja elegir. Si el plugin dice que las ramas se detienen en el borde del atlas cargado, aleja la vista y planifica otra vez. Los valores son estimaciones; un único muy raro tiene un valor provisional. El plugin no planifica el primer Rite de un personaje. Si las ramas siguen deteniéndose en el borde con el atlas alejado del todo, llevan a mapas más allá de la parte explorada, que no pueden estar en una ruta.
+Una ruta contiene solo mapas que el juego te deja elegir. Si el plugin dice que un número de "branch(es) stop at the edge of the loaded atlas" (ramas terminan en el borde del atlas cargado), aleja la vista y planifica otra vez. Son caminos que quedaron cortados, así que cuantos menos, mejor. Los valores son estimaciones; un único muy raro tiene un valor provisional. El plugin no planifica el primer Rite de un personaje. Si las ramas siguen deteniéndose en el borde con el atlas alejado del todo, llevan a mapas más allá de la parte explorada, que no pueden estar en una ruta.
 
 <a name="ritual-helper"></a>
 
@@ -1826,6 +1861,14 @@ Abre **Aspecto visual → MTX Changer** y activa **Activar**; pasa el ratón por
 
 Si una vista previa no funciona, la línea bajo el interruptor dice qué ayuda: por ejemplo reiniciar el juego, abrir otra vez el MTX en la tienda y pulsar EQUIP, o cerrar otra copia de POE2Fixer que ya muestra MTX en este juego.
 
+**"Las vistas previas de MTX no funcionarán hasta que reinicies el juego. Reinicia el juego."** Normalmente, el juego que está en marcha conserva todavía un cambio de una ejecución anterior de POEFixer o de otra herramienta. Desactivar el interruptor y volver a activarlo no ayuda.
+
+1. Cierra el juego por completo. Comprueba en el Administrador de tareas que ya no está.
+2. Cierra otras copias de POEFixer y otras herramientas que cambien el juego o dibujen encima de él.
+3. Inicia el juego otra vez y entra con tu personaje.
+
+Si la línea sigue ahí, pasa el ratón por ella y envía al soporte una captura de pantalla con el código de la descripción emergente, junto con el [registro](#logs).
+
 <a name="effect-removal"></a>
 
 ### Quitar efectos visuales
@@ -1863,6 +1906,14 @@ Si la línea de debajo del interruptor dice **No disponible para esta versión d
 Abre **Aspecto visual → Juego**. En **Ajuste de calidad**, el control deslizante ofrece seis modos, desde **Original** hasta **Sin imagen**, que oculta el mundo y la interfaz del juego; cualquier modo distinto de **Original** activa **Activar reducción gráfica**. En **Mundo**, **Iluminación y pantalla** e **Interfaz** también puedes elegir por separado: ocultar el mundo o solo sus partículas, estelas, calcomanías o terreno, congelar las actualizaciones de sombras, desactivar los efectos de pantalla o el antialiasing SMAA, u ocultar la interfaz del juego. Desactiva **Activar reducción gráfica** para ver los gráficos originales; tus elecciones se conservan. POEFixer sigue visible; **Restaurar original** desactiva la reducción y borra las elecciones de esta pestaña. Los ajustes de Windows no se ven afectados. La ganancia de FPS depende de tu hardware y de la escena.
 
 ![Aspecto visual → Juego con el Ajuste de calidad y las opciones gráficas](https://i.imgur.com/5W5Juiq.png)
+
+**"No se pudo aplicar la reducción gráfica."** POEFixer no ha podido aplicar su cambio al juego que está en marcha. Lo que has elegido en esta pestaña no es la causa. Si la línea desaparece a los pocos segundos, todo está bien. Si sigue ahí:
+
+1. Cierra el juego por completo. Comprueba en el Administrador de tareas que ya no está.
+2. Cierra otras copias de POEFixer y otras herramientas que cambien el juego o dibujen encima de él.
+3. Inicia el juego otra vez y entra con tu personaje. La línea debería cambiar a **La reducción gráfica está activa.**
+
+Si aun así sigue ahí, pasa el ratón por la línea: la descripción emergente muestra un código. Envía al soporte una captura de pantalla con ese código, porque el registro no lo contiene. Di también qué antivirus, overlays y herramientas para el juego usas.
 
 <a name="game-text-editor"></a>
 

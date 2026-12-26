@@ -89,6 +89,8 @@ Zeigt die Handelsseite in einem dieser angehefteten Tabs eine Browserprüfung, s
 
 Um vorhandene Angebote zu kaufen, stoppe die Live-Suchen und klicke auf den Einkaufswagen des Links. Gib eine Anzahl ein und klicke auf **Bestimmte Menge kaufen**, oder klicke auf **ALLE Gelisteten kaufen**. Manueller Kauf und Live-Suchen können nicht gleichzeitig laufen. Die Ergebnisse siehst du unter **Handelsprotokolle**. Ein manueller Kauf endet, wenn POEFixer sich schließt oder die Verbindung zum Browser verliert: Starte ihn dann neu. Hat er nichts gekauft, steht der Grund im Protokoll der Suche.
 
+Bei **Speicher (User-Mode)** stellt ein manueller Kauf von 10 Gegenständen etwa 12 Anfragen an die Handelsseite. Die Erweiterung bremst sie nicht im Voraus, auch nicht, wenn **Ratenbegrenzung aktivieren** an ist. **ALLE Gelisteten kaufen** oder die Anzahl 0 sucht immer wieder neu, bis du abbrichst. Stößt du oft an die Grenze der Seite, siehe [wie du mit weniger Anfragen auskommst](wiki_de#live-search-and-manual-buy).
+
 <a id="packages-multi-item-seller-batches"></a>
 
 Die Kaufoptionen bleiben unter **Handel → Einstellungen**. Es gelten dieselben [Auto-Stash](wiki_de#auto-stash)-Einstellungen. Im Modus Packages können bei einem Besuch mehrere passende Gegenstände desselben Verkäufers gekauft werden. Prüfe jedes Ergebnis, das als **Unknown** (unbekannt) angezeigt wird, bevor du versuchst, diesen Gegenstand noch einmal zu kaufen.

@@ -340,6 +340,16 @@ Arrêtez une recherche avec son bouton d'arrêt. Chaque groupe a ses propres bou
 
 Si vous lancez un deuxième achat manuel pendant qu'un autre tourne, il attend et démarre tout seul après le premier. Si vous annulez un achat manuel alors que le personnage est chez le vendeur, il rentre chez lui quand **Retour refuge (/hideout)** est activé. La touche **Arrêter Commerce** arrête tout d'un coup, y compris un achat en cours et le retour.
 
+**L'achat manuel et la limite du site de trade.** Le site de trade limite le nombre de requêtes que votre compte peut faire. Avec **Mémoire (Mode Utilisateur)** et **Extension de navigateur**, un achat manuel de 10 objets en fait environ 12 : une pour chercher, une pour lire les annonces et une pour chaque vendeur. Avec **Paquets (Snipe par paquets)**, c'est environ 2. Pour atteindre la limite moins souvent :
+
+- Fixez un prix minimal et un prix maximal raisonnables dans la recherche sur le site de trade. L'achat manuel commence par les annonces les moins chères, et les refus (objet vendu ou très demandé) consomment les requêtes le plus vite, car la demande au vendeur suivant part aussitôt.
+- Faites un seul achat de 10 au lieu de plusieurs petits : chaque démarrage refait la recherche.
+- Les recherches que vous faites à la main sur le site comptent aussi, tout comme les autres outils de trade sur le même compte.
+- **Activer le délai de chuchotement** dans les [options de la recherche](#search-settings) ralentit l'achat, mais seulement après un vendeur visité, pas après un refus.
+- Avec **Extension de navigateur**, **Acheter TOUT ce qui est listé** ou un nombre de 0 relance la recherche sans cesse jusqu'à ce que vous annuliez l'achat.
+
+Si la limite est atteinte, n'annulez pas pour recommencer : l'achat manuel attend aussi longtemps que le site le demande et reprend en général tout seul.
+
 Quand quelque chose de grave se passe, POEFixer arrête tous les achats et affiche **Trade arrêté** : voir [les raisons](#trade-stopped).
 
 Ouvrez les réglages d'une recherche pour ajuster ses [filtres de monnaie](#currency-filters) et ses [autres options](#search-settings). Ouvrez ses journaux pour voir les résultats de cette recherche, ou utilisez le bouton presse-papiers au-dessus des recherches pour l'historique combiné.
@@ -516,7 +526,7 @@ Le bouton en forme d'engrenage d'une recherche ouvre **Config Recherche**. En pl
 
 - **Auto-Reconnexion** : la recherche se reconnecte toute seule quand sa connexion au site de trade tombe, quelle que soit la durée de la panne. Avec **Intégré (tls-client)** et ce réglage désactivé, la recherche s'arrête quand sa connexion tombe.
 - **Activer les notifications** : une notification contextuelle pour cette recherche. Avec **Mémoire (Mode Utilisateur)**, elle apparaît quand la recherche trouve un objet vers lequel voyager ; avec **Paquets (Snipe par paquets)**, seulement après la confirmation d'un achat. Les notifications nécessitent aussi **Activer les notifications de bureau** dans [Notifications](#notifications).
-- **Activer le délai de chuchotement** et **Délai (ms) :** (1-10000, désactivé par défaut) : combien de temps attendre après les objets d'un vendeur avant de traiter les suivants.
+- **Activer le délai de chuchotement** et **Délai (ms) :** (1-10000, désactivé par défaut) : combien de temps attendre après les objets d'un vendeur avant de traiter les suivants. L'achat manuel l'utilise aussi. Il n'y a pas d'attente après un voyage refusé ; avec **Paquets (Snipe par paquets)**, il n'y en a une qu'après un objet acheté.
 
 Appuyez sur **Enregistrer & Fermer**. L'engrenage à côté de **Paramètres du groupe** est autre chose : il appartient au [groupe](#trade-groups). Un autre lien pour une recherche en marche prend effet tout de suite : la recherche se reconnecte avec lui.
 
@@ -685,7 +695,7 @@ Pendant que le marché attend, la page dit pourquoi et souvent quand aura lieu l
 
 Avec les deux méthodes de scan :
 
-- **Activer la limitation de débit** (activé par défaut) : POEFixer fait une pause avant que la limite de requêtes du site de trade soit atteinte. Désactivé, le site peut bloquer votre adresse pendant un moment. Avec **Extension de navigateur**, un temps d'attente indiqué par le site de trade arrête toutes les recherches et l'achat manuel jusqu'à sa fin, quel que soit votre réglage ici.
+- **Activer la limitation de débit** (activé par défaut) : POEFixer fait une pause avant que la limite de requêtes du site de trade soit atteinte. Désactivé, le site peut bloquer votre adresse pendant un moment. Avec **Extension de navigateur**, ce réglage ne ralentit rien à l'avance, mais un temps d'attente indiqué par le site de trade arrête toutes les recherches et l'achat manuel jusqu'à sa fin, quel que soit votre réglage ici. [Comment faire moins de requêtes](#live-search-and-manual-buy).
 - **Retour refuge (/hideout)** (activé par défaut) : le personnage revient dans votre repaire après les achats. Désactivé, il rentre quand même quand le [rangement automatique](#auto-stash) doit faire de la place.
 
 **Achat par paquets** avec **Paquets (Snipe par paquets)** :
@@ -1135,6 +1145,8 @@ L'onglet **Temple** vous aide à construire le Temple vaal d'Atziri (Fate of the
 
 Une case est désignée par une lettre et un chiffre : E9 est l'entrée, E1 la case devant Atziri. Sur la grille, le bleu veut dire « à construire », le rouge qu'une de vos salles gêne le plan, et une flèche blanche qu'une salle a besoin d'un palier plus élevé. Une carte **Chemin** est dessinée avec ses côtés ouverts, car seule la bonne forme convient.
 
+**Cristaux** en haut de l'onglet indique combien vous en avez, sur 60. Le programme lit ce nombre quand vous ouvrez la Console du Temple avec cet onglet ouvert ; pendant que vous jouez les cartes de l'Atlas, il peut donc être ancien. Pour ces cartes, utilisez [Farm Counter](#farm-counter-crystals).
+
 **Vous avez déjà un temple ?** Inutile de démolir quoi que ce soit. Sur la page **Plans**, la ligne verte de chaque plan dit combien de vos salles il peut reprendre. Quand des salles ou l'Architecte gênent, l'**Assistant** propose **Adapter le plan à mon temple** : il enregistre une copie du plan qui garde vos salles et fait passer la route autour d'elles, et il dit ce que cela coûte. Quand un plan reprendrait nettement plus de vos salles dans l'autre sens, il propose **Mettre en miroir**. Les plans qui ont un ordre de construction passent tout seuls à l'étape suivante.
 
 **Vous voulez seulement la route la plus courte ?** Sur la page **Plans**, sous **À partir de votre temple**, appuyez sur **Route vers Atziri** ou **Route vers l'Architecte** : le programme crée un plan avec le moins possible de nouveaux chemins à travers votre temple.
@@ -1326,14 +1338,17 @@ AutoCraft utilise un type de monnaie, par exemple l'Orbe du chaos, sur un objet 
 - La souris ne bouge pas ? C'est normal quand l'objet et la monnaie sont tous deux dans votre inventaire. Regardez l'objet : ses modificateurs changent. La souris ne bouge que pour un craft dans le coffre.
 
 1. Ouvrez **AutoCraft**, activez **Activer AutoCraft** et ouvrez votre inventaire ou votre coffre dans le jeu.
-2. Survolez l'objet et appuyez sur Ctrl+Alt. Pour crafter plusieurs objets en une fois, appuyez sur Ctrl+Alt sur chacun ; sur un objet déjà choisi, cela le retire. Ctrl gauche avec la touche Alt droite (AltGr) ne compte pas.
+2. Survolez l'objet et appuyez une fois sur Ctrl+Alt. Pour crafter plusieurs objets en une fois, appuyez sur Ctrl+Alt sur chacun ; sur un objet déjà choisi, cela le retire. Fermer la fenêtre de craft vide la liste. Ctrl gauche avec la touche Alt droite (AltGr) ne compte pas.
+   Laissez l'objet dans sa case jusqu'à la fin du craft : le programme retient la case et ne suit pas un objet que vous déplacez.
 3. Choisissez la monnaie de craft et réglez une **Limite** à son utilisation. Un nouveau modèle s'arrête après 10 ; augmentez le nombre pour un craft plus long. Avec plusieurs objets, la limite vaut pour chaque objet. Un modèle sans monnaie encore, comme un nouveau, prend l'Orbe du chaos quand il y en a un là où le craft prend sa monnaie (**Prendre dans**, votre inventaire par défaut). Chaque craft commence avec la limite entière, et jamais plus que la limite n'est utilisé.
 4. Sous **Modificateurs voulus**, tapez une partie du texte d'un modificateur et ajoutez ceux dont vous avez besoin. Chacun demande un palier (« T1+ » signifie ce palier ou un meilleur pour ce type d'objet) ou des valeurs que vous saisissez. Saisissez les valeurs comme le jeu les affiche, par exemple 30 pour 30 de régénération de vie par seconde.
 5. Arrangez les conditions, lisez **Le craft se termine quand l'objet a**, puis appuyez sur **Lancer le craft**. Appuyez sur Échap ou Ctrl+Alt pour arrêter.
 
 Un palier qui ne peut pas apparaître sur la base de l'objet est grisé dans la liste : une pierre de route (palier 15), par exemple, n'obtient que T2. Un modificateur que cette base n'obtient jamais, comme l'évasion sur une armure de corps à armure seule, est à la fin de la liste avec une marque.
 
-Avec plusieurs objets, chaque objet choisi a un cadre de couleur dans le jeu : bleu, il attend ; orange, il est en cours de craft ; vert, il a les modificateurs ; rouge, il a fini sans eux. Le craft prend les objets à tour de rôle avec la même monnaie et les mêmes conditions, et passe au suivant quand un objet est fini, atteint sa limite ou ne peut pas obtenir les modificateurs. La liste **Objets** dans la fenêtre de craft montre où en est chacun. Le prochain objet que vous choisissez après un craft commence une nouvelle liste, sans les objets dont le craft a fini.
+Tant que la fenêtre de craft est ouverte, chaque objet choisi a un cadre de couleur dans le jeu : bleu clair, il attend ; orange, il est en cours de craft ; vert, il a les modificateurs ; rouge, il a fini sans eux. Un cadre jaune marque seulement l'objet sous votre souris ; il ne veut pas dire que l'objet est choisi.
+
+Avec plusieurs objets, le craft les prend à tour de rôle avec la même monnaie et les mêmes conditions, et passe au suivant quand un objet est fini, atteint sa limite ou ne peut pas obtenir les modificateurs. La liste **Objets** dans la fenêtre de craft montre où en est chacun. Le prochain objet que vous choisissez après un craft commence une nouvelle liste, sans les objets dont le craft a fini.
 
 Les objets peuvent se trouver dans votre inventaire et dans différents onglets du coffre. **Prendre dans** définit d'où vient la monnaie : votre inventaire (par défaut) ou un onglet du coffre. Ouvrez le coffre une fois pour que ses onglets apparaissent dans la liste. Le craft ouvre lui-même les onglets, mais pas les pages à l'intérieur d'un onglet, comme celles d'un onglet de cartes : ouvrez la page avec les objets avant de démarrer. Quand un objet se trouve dans un autre onglet que la monnaie, des piles de la monnaie sont d'abord déplacées dans votre inventaire : gardez-y une case libre. Ce qui reste demeure dans votre inventaire.
 
@@ -1384,6 +1399,7 @@ Les **Modèles** gardent les configurations répétées. Cochez des modèles et 
 |---|---|
 | Ctrl+Alt n'ouvre rien | Activez **Activer AutoCraft**, ouvrez votre inventaire ou votre coffre dans le jeu et survolez l'objet. |
 | La souris ne bouge pas | Normal quand l'objet et la monnaie sont dans l'inventaire. Regardez si les modificateurs de l'objet changent. |
+| **L'objet n'est plus à sa place. Sélectionnez-le à nouveau avec Ctrl+Alt.** Dans le journal : Target item not found | L'objet n'est plus dans la case où vous l'avez choisi, ou le programme ne peut pas l'y lire ; un cadre rouge marque cette case. Mettez l'objet dans une case libre, même s'il est accroché au curseur de la souris, et laissez-le là. Fermez la fenêtre de craft, ce qui efface l'ancien choix. Survolez ensuite l'objet et appuyez une fois sur Ctrl+Alt : un deuxième appui le retire. À côté de son nom, en haut de la fenêtre, vous devez voir sa rareté et son niveau d'objet. |
 | La recherche ne trouve aucun modificateur | Écrivez le modificateur en anglais ou dans la langue de votre jeu, et seulement une partie. Vérifiez **Langue du jeu** dans **Paramètres → Paramètres**. |
 | **Lancer le craft** reste désactivé : **Ajoutez au moins un modificateur.** | AutoCraft a besoin de quelque chose à chercher. Il ne peut pas utiliser une monnaie sans modificateur voulu. |
 | La monnaie est épuisée | La monnaie doit se trouver là où **Prendre dans** l'indique : dans votre inventaire par défaut, pas dans le coffre. Mettez-en davantage ou choisissez l'onglet du coffre. |
@@ -1598,7 +1614,24 @@ Les pénalités de mort réduisent l'XP nette. Les chronomètres se mettent en p
 
 Les objets que vous déplacez entre le sac et un coffre, le vôtre ou celui de la guilde, ne comptent pas comme butin, dans un sens comme dans l'autre, même quand le coffre se trouve dans la zone, comme dans The Burning Monolith (Le Monolithe ardent) ou le Simulacre. Les Vaal Ruins (Ruines vaal) devant le Temple d'Atziri et le Monastery of the Keepers (Monastère des Gardiens) ne comptent pas comme des cartes. Il faut la version 1.1.3 du plugin ou une version plus récente.
 
-Les compteurs de Hiveblood et de balises d'Atziri sont aussi disponibles dans les réglages de l'overlay.
+La fenêtre montre aussi votre Hiveblood et vos [cristaux du Temple](#farm-counter-crystals). Les deux sont activés dès l'installation ; leurs options se trouvent dans les onglets du plugin lui-même, **Hiveblood** (Sang de Ruchené) et **Atziri**.
+
+<a name="farm-counter-crystals"></a>
+
+### Farm Counter : combien de cristaux du Temple vous avez
+
+Le plugin gratuit Farm Counter montre combien de cristaux vous avez pour le Temple vaal. Le jeu les appelle Energised Crystals (Cristaux énergisés), et vous les obtenez avec les Vaal Beacons (balises vaal). Le plugin les appelle **Atziri Beacons** (Balises d'Atziri).
+
+1. Ouvrez **Plugins → Gestionnaire de plugins** et appuyez sur **Installer** à côté de Farm Counter. Le compteur est activé dès l'installation.
+2. Allez dans une carte et regardez la fenêtre du compteur, placée au départ près du coin supérieur gauche. La ligne avec la gemme orange indique vos cristaux. « 17 / 60 (+2) » veut dire que vous en avez 17 et que vous en avez obtenu 2 dans cette carte.
+
+Le plugin cherche ce nombre dans les cartes, pas dans une ville ni dans un repaire : il peut donc y manquer. Dans une carte, la ligne peut mettre environ une demi-minute à apparaître. La fenêtre se cache tant que votre souris est dessus.
+
+**Vous ne voyez pas la ligne ?** Ouvrez **Plugins**, puis l'onglet Farm Counter. **Activé** en haut de l'onglet doit être coché. Vérifiez ensuite :
+
+- **Settings** (Paramètres) : **Show the counter window** (Afficher la fenêtre du compteur) est coché.
+- **Atziri** : **Show Atziri Beacons overlay** (Afficher l'overlay des balises d'Atziri) est coché et **Show as separate window** (Afficher dans une fenêtre séparée) ne l'est pas. La fenêtre séparée n'est qu'une barre sans le nombre.
+- **Atziri**, sous **Live** (En direct), pendant que vous êtes dans une carte : « Current: 17 / 60 » (Actuel : 17 / 60) veut dire que cela fonctionne. « Beacon counter not visible yet » (Compteur de balises pas encore visible) veut dire que le nombre n'est pas encore trouvé. Chargez une Vaal Beacon et attendez une demi-minute ; cela peut aider. Si le texte ne change pas pendant que vous êtes dans une carte, envoyez au support une capture d'écran de l'onglet **Atziri**.
 
 <a name="farm-counter-beacon-sound"></a>
 
@@ -1652,9 +1685,11 @@ Les prix sont des estimations. Vérifiez l'objet et les annonces actuelles avant
 
 **Il ne trouve aucun itinéraire, ou le bouton ne fait rien :** attendez qu'il dise que les prix sont chargés, faites défiler un peu l'Atlas de tous les côtés pour que le jeu le charge, et appuyez de nouveau sur **Find best path**. Sur la page **Exclusions**, regardez si vous avez exclu des cartes ou des biomes. Si vous aviez fait d'une carte le départ avec Ctrl+Alt, libérez-la avec Échap.
 
+**Pourquoi seulement 100 itinéraires ?** **Find best path** vérifie chaque itinéraire qu'il peut construire sur la partie chargée de l'Atlas, puis affiche les 100 plus précieux. D'après les estimations du plugin, aucun itinéraire laissé de côté ne vaut plus que le dernier de la liste. Aucun réglage ne change ce nombre de 100. **Search** fonctionne autrement : il liste les itinéraires qui ont la récompense que vous avez tapée, pas seulement les 100 meilleurs, et peut donc en montrer plus. Utilisez-le aussi pour les récompenses sans prix, comme « +25% Tribute » (Tribut +25%) : elles comptent pour 0 dans **Find best path**.
+
 **Masquer les itinéraires peu rentables :** il n'y a pas de réglage de valeur minimale. Les itinéraires vont du meilleur au pire : les moins rentables sont donc à la fin.
 
-Un itinéraire ne contient que des cartes que le jeu vous laisse choisir. Si le plugin dit que des branches s'arrêtent au bord de l'atlas chargé, dézoomez et planifiez à nouveau. Les valeurs sont des estimations ; un unique très rare a une valeur de substitution. Le plugin ne planifie pas le premier Rite d'un personnage. Si des branches s'arrêtent encore au bord avec l'atlas entièrement dézoomé, elles mènent à des cartes au-delà de la partie explorée, qui ne peuvent pas être sur un itinéraire.
+Un itinéraire ne contient que des cartes que le jeu vous laisse choisir. Si le plugin affiche un nombre avec « branch(es) stop at the edge of the loaded atlas » (branches s'arrêtent au bord de l'atlas chargé), dézoomez et planifiez à nouveau. Ce sont des chemins coupés : moins il y en a, mieux c'est. Les valeurs sont des estimations ; un unique très rare a une valeur de substitution. Le plugin ne planifie pas le premier Rite d'un personnage. Si des branches s'arrêtent encore au bord avec l'atlas entièrement dézoomé, elles mènent à des cartes au-delà de la partie explorée, qui ne peuvent pas être sur un itinéraire.
 
 <a name="ritual-helper"></a>
 
@@ -1826,6 +1861,14 @@ Ouvrez **Affichage → MTX Changer** et activez **Activer** ; survolez le **?** 
 
 Si un aperçu ne marche pas, la ligne sous l'interrupteur dit ce qui aide : par exemple redémarrer le jeu, rouvrir le MTX dans la boutique et appuyer sur EQUIP, ou fermer une autre copie de POE2Fixer qui affiche déjà des MTX dans ce jeu.
 
+**« Les aperçus de MTX ne fonctionneront plus avant le redémarrage du jeu. Redémarrez le jeu. »** En général, le jeu en cours garde encore une modification d'un lancement précédent de POEFixer ou d'un autre outil. Désactiver puis réactiver l'interrupteur n'aide pas.
+
+1. Fermez complètement le jeu. Vérifiez dans le Gestionnaire des tâches qu'il n'y est plus.
+2. Fermez les autres copies de POEFixer et les autres outils qui modifient le jeu ou dessinent par-dessus.
+3. Relancez le jeu et entrez-y avec votre personnage.
+
+Si la ligne reste, survolez-la et envoyez au support une capture d'écran avec le code de l'infobulle, ainsi que le [journal](#logs).
+
 <a name="effect-removal"></a>
 
 ### Supprimer des effets visuels
@@ -1863,6 +1906,14 @@ Si la ligne sous l'interrupteur dit **Indisponible pour cette version du jeu**, 
 Ouvrez **Affichage → Jeu**. Sous **Préréglage de qualité**, le curseur propose six modes, d'**Original** à **Sans image**, qui masque le monde et l'interface du jeu ; tout mode autre qu'**Original** active **Activer la réduction graphique**. Sous **Monde**, **Éclairage et écran** et **Interface**, vous pouvez aussi choisir individuellement : masquer le monde ou seulement ses particules, traînées, décalcomanies ou terrain, figer les mises à jour des ombres, désactiver les effets d'écran ou l'anticrénelage SMAA, ou masquer l'interface du jeu. Désactivez **Activer la réduction graphique** pour revoir les graphismes d'origine ; vos choix sont conservés. POEFixer reste visible ; **Rétablir l'original** désactive la réduction et efface les choix de cet onglet. Les réglages de Windows ne sont pas touchés. Les gains de FPS dépendent de votre matériel et de la scène.
 
 ![Affichage → Jeu avec le Préréglage de qualité et les options graphiques](https://i.imgur.com/5W5Juiq.png)
+
+**« La réduction graphique n'a pas pu être appliquée. »** POEFixer n'a pas pu placer sa modification dans le jeu en cours. Vos choix dans cet onglet n'en sont pas la cause. Si la ligne disparaît après quelques secondes, tout va bien. Si elle reste :
+
+1. Fermez complètement le jeu. Vérifiez dans le Gestionnaire des tâches qu'il n'y est plus.
+2. Fermez les autres copies de POEFixer et les autres outils qui modifient le jeu ou dessinent par-dessus.
+3. Relancez le jeu et entrez-y avec votre personnage. La ligne devrait passer à **La réduction graphique est active.**
+
+Si elle reste encore, survolez-la : l'infobulle montre un code. Envoyez au support une capture d'écran avec ce code, car le journal ne le contient pas. Indiquez aussi votre antivirus, vos overlays et vos outils de jeu.
 
 <a name="game-text-editor"></a>
 
