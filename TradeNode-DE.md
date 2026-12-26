@@ -1028,6 +1028,20 @@ Etwas, das du prüfen kannst:
 
 Konnte ein Angebot nicht bezahlt werden, überspringt das Konto bei POE2 fünf Minuten lang Angebote zu diesem Preis oder darüber in derselben Währung. Ein [Währungsfilter](#tradenode-currency-filter) mit einem **Max**, das du bezahlen kannst, verhindert solche Versuche.
 
+<a name="tradenode-bought-not-found"></a>
+
+### Im Protokoll steht Success, aber der Gegenstand fehlt
+
+**Success** heißt, dass das Spiel den Gegenstand im Rucksack des Charakters bestätigt hat. Danach legt Auto-stash ihn in die Truhe. So findest du ihn:
+
+1. Melde dich im Spiel mit dem Charakter dieses Kontos an und öffne die Truhe.
+2. Gib den Namen des Gegenstands in die Suche der Truhe ein und geh alle Tabs durch. Mit **Use any tab with room** kommt ein Gegenstand, der nicht in deine genannten Tabs passt, in einen anderen. Ein großer Gegenstand, zum Beispiel ein Bogen, braucht einen freien Platz in voller Größe und kann deshalb in einem anderen Tab liegen als deine kleinen.
+3. Sieh auch im Rucksack nach, in der Gildentruhe, falls du dort einlagerst, und in den Tabs deines Shops, falls **List the bought item in my shop** an ist.
+
+`4 [9, 8]` in einer Zeile des Protokolls sind der Tab und der Platz in der Truhe des Verkäufers, nicht in deiner.
+
+Wenn der Gegenstand nirgends ist, drücke nicht **Clear Trade Logs**. Öffne die Zeile und schick dem Support die Nummer unter **Case**.
+
 <a name="tradenode-log-details"></a>
 
 ### Zeilen in einer geöffneten Reihe
@@ -1255,7 +1269,7 @@ Solange dein Abonnement aktiv ist, bekommst du durch das Verknüpfen von Discord
 
 Anfangs sind diese aus: **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** und **Exchange order filled**. Hake sie an, wenn du für jedes eine Meldung willst.
 
-- **Purchase summary** kommt alle 1, 3, 5, 9, 12 oder 24 Stunden, nach deiner Wahl, und nur, wenn etwas versucht wurde.
+- **Purchase summary** kommt alle 1, 3, 5, 9, 12 oder 24 Stunden, nach deiner Wahl, und nur, wenn etwas versucht wurde. Änderst du das Intervall und speicherst, beginnt es ab diesem Moment neu: Die erste Zusammenfassung kommt ein volles Intervall später und umfasst nur diese Zeit.
 - **Billing and service problems** meldet auch, dass eine zusätzliche IP bald abläuft, dass ihre automatische Verlängerung nicht geklappt hat oder dass ihre Laufzeit zu Ende ist.
 - **Message contents** legt fest, welche Zeilen eine Kaufmeldung hat und in welcher Reihenfolge. **Preview** zeigt sie.
 - Um eine Suche stumm zu schalten, öffne **Edit this search** und nimm dort den Haken beim Benachrichtigungs-Kästchen weg.

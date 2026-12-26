@@ -378,7 +378,7 @@ Open a search's settings to adjust its [currency filters](#currency-filters) and
 
 | Status | Meaning |
 |---|---|
-| **Monitoring** | The search is connected and waits for new listings. |
+| **Monitoring** | The search is connected and waits for new listings. It finds items but does not travel? See [below](#trade-teleport-limit). |
 | **Linking...** | It is connecting, or it waits before the next try after a drop. If it stays like this, see [below](#search-does-not-connect). |
 | Waiting, with a number of minutes | With **Browser extension**: the connections of this hour are used up, the trade site asked your account to pause, or the last connections failed. The search connects by itself. Hover the status to see which of these it is and what to do. Do not stop and start searches meanwhile: that uses up more connections. See [below](#search-does-not-connect). <!-- since 423 --> |
 | **Paused** | It is connected but does not buy now: for example you are in a map (with **Memory (User-Mode)**), the account is not signed in (with Packages), you pressed the pause key, or a spend limit is reached. |
@@ -396,6 +396,24 @@ Open a search's settings to adjust its [currency filters](#currency-filters) and
 The row also counts how many times the search travelled, bought and failed; hover a number to see what it means. **Trade Logs** gives the reason for each purchase.
 
 If POEFixer says **The extension is active in two browsers. Turn it off in one of them.** above the searches: the two browsers take the connection from each other, and the searches keep dropping. Open the extensions page in one of the browsers and switch Trade Bridge off there. <!-- since 422 -->
+
+<a name="trade-teleport-limit"></a>
+
+### Searches find items, but there is no teleport
+<!-- kb: Live Search is Monitoring and finds items but does not teleport; log line "rate limit is at 90 %": how big the limit is, how long it lasts, restart, new IP -->
+
+With **Memory (User-Mode)** and **Built-in (tls-client)** a search can show **Monitoring** and find items while the character does not travel. The trade site's limit on teleport requests is then almost used up, and POEFixer waits (**Enable Rate Limiting**). The program shows no number for it. You see it only in the **System Logs** tab, in lines with `the trade site's rate limit is at 90 %`.
+
+- **What counts:** every request to teleport to a seller, also a refused one, and the teleports you press on the trade site yourself. Finding items does not use up this limit.
+- **How much:** the trade site counts per account. In December 2026 it allowed 15 requests in a minute, 75 in 10 minutes and 300 in an hour. It can change these numbers.
+- **How long it waits:** usually up to 10 minutes, and up to about an hour when the hourly limit is used up. It goes on by itself.
+- **What does not help:** stopping the searches, or a new IP address. A restart does not free the limit either. If the wait is longer than half an hour, one restart can still help, because POEFixer then asks the trade site again. Do not restart often: every start connects all searches again, and connecting has a limit of its own.
+
+To reach the limit less often:
+
+1. Turn off **Item is in demand, teleport anyway!** in **Trade → Settings → Teleport**. An item that somebody else is already buying then costs one request instead of two.
+2. Look in **Trade Logs** which searches fail most, and narrow them or switch them off.
+3. Stay at about 4 attempts a minute on average, all searches together.
 
 <a name="search-does-not-connect"></a>
 
@@ -728,7 +746,7 @@ While the exchange waits, the page names the cause and often the time of the nex
 
 In both scan methods:
 
-- **Enable Rate Limiting** (on by default): POEFixer pauses before the trade site's request limit is reached. Off, the site may block your address for a while. With **Browser extension** it does not slow anything down in advance; there, a waiting time that the trade site names stops all searches and Manual Buy until it is over, whatever you set here. [How to need fewer requests](#live-search-and-manual-buy).
+- **Enable Rate Limiting** (on by default): POEFixer pauses before the trade site's request limit is reached. Off, the site may block your address for a while. With **Browser extension** it does not slow anything down in advance; there, a waiting time that the trade site names stops all searches and Manual Buy until it is over, whatever you set here. How to need fewer requests: [Manual Buy](#live-search-and-manual-buy), [Live Search](#trade-teleport-limit).
 - **Auto-Hideout (/hideout)** (on by default): the character returns to your hideout after the purchases. Off, it still goes home when [Auto-Stash](#auto-stash) has to make room.
 
 **Packet Purchase** with **Packages (Packet Snipe)**:

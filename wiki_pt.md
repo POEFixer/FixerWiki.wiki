@@ -362,7 +362,7 @@ Abra as configurações de uma pesquisa para ajustar os [filtros de moeda](#curr
 
 | Status | Significado |
 |---|---|
-| **Monitorando** | A pesquisa está conectada e espera anúncios novos. |
+| **Monitorando** | A pesquisa está conectada e espera anúncios novos. Ela encontra itens, mas não viaja? Veja [abaixo](#trade-teleport-limit). |
 | **Vinculando...** | Ela está se conectando, ou espera a próxima tentativa depois de uma queda. Se continuar assim, veja [abaixo](#search-does-not-connect). |
 | Espera, com um número de minutos | Com **Extensão do navegador**: as conexões desta hora acabaram, o site de comércio pediu uma pausa à sua conta ou as últimas conexões falharam. A pesquisa se conecta sozinha. Passe o mouse sobre o status para ver qual desses é o caso e o que fazer. Enquanto isso, não pare nem inicie as pesquisas: isso gasta mais conexões. Veja [abaixo](#search-does-not-connect). <!-- since 423 --> |
 | **Pausada** | Está conectada, mas não compra agora: por exemplo, você está em um mapa (com **Memória (Modo Usuário)**), a conta não está conectada (com os Pacotes), você pressionou a tecla de pausa ou um limite de gastos foi atingido. |
@@ -380,6 +380,23 @@ Abra as configurações de uma pesquisa para ajustar os [filtros de moeda](#curr
 A linha também conta quantas vezes a pesquisa viajou, comprou e falhou; passe o mouse sobre um número para ver o que ele significa. Os **Registros de comércio** dão o motivo de cada compra.
 
 Se o POEFixer mostrar **A extensão está ativa em dois navegadores. Desative-a em um deles.** acima das buscas: os dois navegadores tiram a conexão um do outro, e as buscas caem o tempo todo. Abra a página de extensões em um dos navegadores e desative o Trade Bridge ali.
+
+<a name="trade-teleport-limit"></a>
+
+### As pesquisas encontram itens, mas não há teleporte
+
+Com **Memória (Modo Usuário)** e **Integrado (tls-client)**, uma pesquisa pode mostrar **Monitorando** e encontrar itens enquanto o personagem não viaja. Nesse caso, o limite do site de comércio para requisições de teleporte está quase esgotado, e o POEFixer espera (**Ativar Limite de Taxa**). O programa não mostra um número para isso. Você só vê isso na aba **Logs do Sistema**, em linhas com `the trade site's rate limit is at 90 %`.
+
+- **O que conta:** cada requisição de teleporte até um vendedor, mesmo recusada, e os teleportes em que você mesmo clica no site de comércio. Encontrar itens não gasta esse limite.
+- **Quanto:** o site de comércio aplica o limite por conta. Em dezembro de 2026, ele permitia 15 requisições em um minuto, 75 em 10 minutos e 300 em uma hora. Ele pode mudar esses números.
+- **Quanto tempo o POEFixer espera:** normalmente até 10 minutos, e até cerca de uma hora quando o limite da hora se esgota. Ele continua sozinho.
+- **O que não ajuda:** parar as pesquisas ou um endereço IP novo. Reiniciar também não libera o limite. Se a espera passar de meia hora, reiniciar uma vez ainda pode ajudar, porque aí o POEFixer pergunta de novo ao site de comércio. Não reinicie muitas vezes: cada início conecta todas as pesquisas de novo, e as conexões têm um limite próprio.
+
+Para esbarrar menos no limite:
+
+1. Desligue **O item está em demanda, teleportar mesmo assim!** em **Comércio → Configurações → Teleporte**. Assim, um item que outra pessoa já está comprando custa uma requisição em vez de duas.
+2. Veja nos **Registros de comércio** quais pesquisas mais falham, e deixe-as mais específicas ou desligue-as.
+3. Fique em cerca de 4 tentativas por minuto em média, somando todas as pesquisas.
 
 <a name="search-does-not-connect"></a>
 
@@ -695,7 +712,7 @@ Enquanto a casa de câmbio espera, a página diz o motivo e, muitas vezes, a hor
 
 Nos dois métodos de escaneamento:
 
-- **Ativar Limite de Taxa** (ligado por padrão): o POEFixer faz uma pausa antes de o limite de requisições do site de comércio ser atingido. Desligado, o site pode bloquear o seu endereço por um tempo. Com **Extensão do navegador**, esta opção não reduz o ritmo de nada de antemão; ali, um tempo de espera informado pelo site de comércio interrompe todas as pesquisas e a compra manual até acabar, seja qual for a sua escolha aqui. [Como precisar de menos requisições](#live-search-and-manual-buy).
+- **Ativar Limite de Taxa** (ligado por padrão): o POEFixer faz uma pausa antes de o limite de requisições do site de comércio ser atingido. Desligado, o site pode bloquear o seu endereço por um tempo. Com **Extensão do navegador**, esta opção não reduz o ritmo de nada de antemão; ali, um tempo de espera informado pelo site de comércio interrompe todas as pesquisas e a compra manual até acabar, seja qual for a sua escolha aqui. Como precisar de menos requisições: [Compra manual](#live-search-and-manual-buy), [Live Search](#trade-teleport-limit).
 - **Auto-Esconderijo (/hideout)** (ligado por padrão): o personagem volta para o seu esconderijo depois das compras. Desligado, ele ainda volta para casa quando o [Auto-Armazenar](#auto-stash) precisa abrir espaço.
 
 **Compra por pacotes** com **Pacotes (Snipe por pacotes)**:

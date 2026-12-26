@@ -362,7 +362,7 @@ Geht etwas Ernstes schief, stoppt POEFixer alles Kaufen und zeigt **Handel gesto
 
 | Status | Bedeutung |
 |---|---|
-| **Überwachung** | Die Suche ist verbunden und wartet auf neue Angebote. |
+| **Überwachung** | Die Suche ist verbunden und wartet auf neue Angebote. Sie findet Gegenstände, reist aber nicht? Siehe [unten](#trade-teleport-limit). |
 | **Verbinde...** | Sie verbindet sich gerade oder wartet nach einem Abbruch auf den nächsten Versuch. Bleibt es dabei, siehe [unten](#search-does-not-connect). |
 | Wartet, mit einer Anzahl Minuten | Mit **Browser-Erweiterung**: Die Verbindungen dieser Stunde sind aufgebraucht, die Handelsseite hat für dein Konto eine Pause verlangt, oder die letzten Verbindungen sind fehlgeschlagen. Die Suche verbindet sich von selbst. Fahre mit der Maus über den Status: Dort steht, was davon zutrifft und was zu tun ist. Stoppe und starte die Suchen inzwischen nicht: Das verbraucht weitere Verbindungen. Siehe [unten](#search-does-not-connect). <!-- since 423 --> |
 | **Pausiert** | Sie ist verbunden, kauft aber gerade nicht: Zum Beispiel bist du in einer Karte (bei **Speicher (User-Mode)**), das Konto ist nicht angemeldet (bei Packages), du hast die Pause-Taste gedrückt, oder ein Ausgabelimit ist erreicht. |
@@ -380,6 +380,23 @@ Geht etwas Ernstes schief, stoppt POEFixer alles Kaufen und zeigt **Handel gesto
 Die Zeile zählt außerdem, wie oft die Suche gereist ist, gekauft hat und gescheitert ist; halte die Maus über eine Zahl, um zu sehen, was sie bedeutet. Die **Handelsprotokolle** nennen den Grund für jeden Kauf.
 
 Wenn POEFixer über den Suchen **Die Erweiterung ist in zwei Browsern aktiv. Schalten Sie sie in einem davon aus.** meldet: Die beiden Browser nehmen sich gegenseitig die Verbindung weg, und die Suchen brechen immer wieder ab. Öffne in einem der Browser die Erweiterungsseite und schalte Trade Bridge dort aus.
+
+<a name="trade-teleport-limit"></a>
+
+### Suchen finden Gegenstände, aber es gibt keinen Teleport
+
+Mit **Speicher (User-Mode)** und **Integriert (tls-client)** kann eine Suche **Überwachung** zeigen und Gegenstände finden, während der Charakter nicht reist. Dann ist die Grenze der Handelsseite für Teleport-Anfragen fast erreicht, und POEFixer wartet (**Ratenbegrenzung aktivieren**). Das Programm zeigt dafür keine Zahl. Du siehst es nur im Tab **Systemprotokolle**, in Zeilen mit `the trade site's rate limit is at 90 %`.
+
+- **Was zählt:** jede Anfrage für einen Teleport zu einem Verkäufer, auch eine abgelehnte, und die Teleports, die du selbst auf der Handelsseite anklickst. Das Finden von Gegenständen zählt bei dieser Grenze nicht mit.
+- **Wie viel:** Die Handelsseite zählt pro Konto. Im Dezember 2026 erlaubte sie 15 Anfragen in einer Minute, 75 in 10 Minuten und 300 in einer Stunde. Sie kann diese Zahlen ändern.
+- **Wie lange POEFixer wartet:** meist bis zu 10 Minuten, und bis zu etwa einer Stunde, wenn die Grenze für die Stunde erreicht ist. Es geht von selbst weiter.
+- **Was nicht hilft:** die Suchen zu stoppen oder eine neue IP-Adresse. Auch ein Neustart setzt die Grenze nicht zurück. Dauert das Warten länger als eine halbe Stunde, kann ein einziger Neustart trotzdem helfen, weil POEFixer dann die Handelsseite neu fragt. Starte nicht oft neu: Jeder Start verbindet alle Suchen neu, und für das Verbinden gibt es eine eigene Grenze.
+
+So stößt du seltener an die Grenze:
+
+1. Schalte **Gegenstand ist gefragt, trotzdem teleportieren!** unter **Handel → Einstellungen → Teleport** aus. Ein Gegenstand, den gerade schon jemand anders kauft, kostet dann eine Anfrage statt zwei.
+2. Sieh unter **Handelsprotokolle** nach, welche Suchen am häufigsten scheitern, und fasse sie enger oder schalte sie aus.
+3. Bleib im Durchschnitt bei etwa 4 Versuchen pro Minute, für alle Suchen zusammen.
 
 <a name="search-does-not-connect"></a>
 
@@ -695,7 +712,7 @@ Solange der Währungsmarkt wartet, nennt die Seite den Grund und oft die Zeit de
 
 In beiden Scanmethoden:
 
-- **Ratenbegrenzung aktivieren** (standardmäßig an): POEFixer pausiert, bevor die Anfragegrenze der Handelsseite erreicht ist. Aus, kann die Seite deine Adresse eine Weile sperren. Mit **Browser-Erweiterung** bremst das nichts im Voraus, aber eine Wartezeit, die die Handelsseite nennt, hält alle Suchen und den manuellen Kauf an, bis sie vorbei ist, egal was du hier einstellst. [So brauchst du weniger Anfragen](#live-search-and-manual-buy).
+- **Ratenbegrenzung aktivieren** (standardmäßig an): POEFixer pausiert, bevor die Anfragegrenze der Handelsseite erreicht ist. Aus, kann die Seite deine Adresse eine Weile sperren. Mit **Browser-Erweiterung** bremst das nichts im Voraus, aber eine Wartezeit, die die Handelsseite nennt, hält alle Suchen und den manuellen Kauf an, bis sie vorbei ist, egal was du hier einstellst. So brauchst du weniger Anfragen: [Manueller Kauf](#live-search-and-manual-buy), [Live-Suche](#trade-teleport-limit).
 - **Auto-Versteck (/hideout)** (standardmäßig an): Der Charakter kehrt nach den Käufen in dein Versteck zurück. Aus, geht er trotzdem nach Hause, wenn [Auto-Stash](#auto-stash) Platz schaffen muss.
 
 **Paketkauf** bei **Pakete (Paket-Snipe)**:

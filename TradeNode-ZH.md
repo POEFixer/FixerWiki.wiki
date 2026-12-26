@@ -1028,6 +1028,20 @@ IP 屬於你的網站帳號，而不是某一個遊戲帳號。如果你改用�
 
 在 POE2 上，某個上架物品付不起之後，帳號會在 5 分鐘內略過同一通貨中該價格或以上的上架物品。設定 **Max** 在你付得起範圍內的[通貨過濾](#tradenode-currency-filter)可以避免這類嘗試。
 
+<a name="tradenode-bought-not-found"></a>
+
+### 紀錄顯示 Success，卻找不到物品
+
+**Success** 表示遊戲已確認物品進入角色的背包，之後 Auto-stash 會把它放進倉庫。尋找方法：
+
+1. 用該帳號的角色登入遊戲並開啟倉庫。
+2. 在倉庫的搜尋欄輸入物品名稱，並查看所有倉庫頁。選擇 **Use any tab with room** 時，放不進指定倉庫頁的物品會放到其他倉庫頁。大型物品（例如弓）需要一整塊符合其大小的空位，所以可能和小型物品不在同一個倉庫頁。
+3. 也請查看背包；如果你存放到公會倉庫，也要看那裡；如果開啟了 **List the bought item in my shop**，還要看商店分頁。
+
+紀錄列中的 `4 [9, 8]` 是賣家倉庫中的倉庫頁和位置，不是你的。
+
+如果到處都找不到，請不要按 **Clear Trade Logs**。展開該列，把 **Case** 下的編號傳給客服。
+
 <a name="tradenode-log-details"></a>
 
 ### 展開列中的各行
@@ -1255,7 +1269,7 @@ IP 屬於你的網站帳號，而不是某一個遊戲帳號。如果你改用�
 
 以下一開始是關閉的：**Purchases**、**Failed purchases**、**Search rate limited**、**Item listed in your shop**、**Exchange order placed** 和 **Exchange order filled**。如果想要每一項都收到訊息，請勾選。
 
-- **Purchase summary** 依你的選擇每 1、3、5、9、12 或 24 小時傳送一次，且只在有嘗試過東西時傳送。
+- **Purchase summary** 依你的選擇每 1、3、5、9、12 或 24 小時傳送一次，且只在有嘗試過東西時傳送。更改間隔並儲存後，會從那一刻重新開始計算：第一份摘要在一個完整的間隔之後傳送，且只涵蓋這段時間。
 - **Billing and service problems** 也會通知你：額外 IP 即將到期、它的自動續訂失敗，或它的期限已滿。
 - **Message contents** 設定購買訊息包含哪些行及其順序。**Preview** 顯示預覽。
 - 要讓某一個搜尋靜音，開啟 **Edit this search**，取消勾選那裡的通知方框。

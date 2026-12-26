@@ -1083,6 +1083,21 @@ Something you can check:
 
 After a listing could not be paid, on POE2 the account skips listings at that price or above in the same currency for 5 minutes. A [currency filter](#tradenode-currency-filter) with a **Max** you can pay prevents such attempts.
 
+<a name="tradenode-bought-not-found"></a>
+
+### The log says Success, but the item is not there
+<!-- kb: Trade Logs says Success or bought, but the item is not in the stash or the backpack; what "4 [9, 8]" in a row of the log means -->
+
+**Success** means that the game confirmed the item in the character's backpack. Auto-stash then puts it into the stash. To find it:
+
+1. Sign in to the game with the character of that account and open the stash.
+2. Type the item's name into the search of the stash and go through all tabs. With **Use any tab with room** an item that does not fit into your named tabs goes into another one. A big item, for example a bow, needs a free place of its full size, so it can lie in another tab than your small items.
+3. Look into the backpack too, into the guild stash if you deposit there, and into your shop tabs if **List the bought item in my shop** is on.
+
+`4 [9, 8]` in a row of the log is the tab and the place in the seller's stash, not in yours.
+
+If the item is nowhere, do not press **Clear Trade Logs**. Open the row and send support the number under **Case**.
+
 <a name="tradenode-log-details"></a>
 
 ### Lines in an opened row
@@ -1323,7 +1338,7 @@ While your subscription is active, linking Discord here also gives you the Trade
 
 At first these are off: **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** and **Exchange order filled**. Tick them if you want a message for each.
 
-- **Purchase summary** comes every 1, 3, 5, 9, 12 or 24 hours, as you choose, and only when something was attempted.
+- **Purchase summary** comes every 1, 3, 5, 9, 12 or 24 hours, as you choose, and only when something was attempted. When you change the interval and save, it starts again from that moment: the first summary comes one full interval later and covers only that time.
 - **Billing and service problems** also tells you that an additional IP expires soon, that its automatic renewal failed, or that its term has ended.
 - **Message contents** sets which lines a purchase message has and their order. **Preview** shows it.
 - To mute one search, open **Edit this search** and untick the notification box there.

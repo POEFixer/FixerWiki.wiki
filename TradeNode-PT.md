@@ -1028,6 +1028,20 @@ Algo que você pode conferir:
 
 Depois que um anúncio não pôde ser pago, no POE2 a conta pula por 5 minutos os anúncios com esse preço ou mais na mesma moeda. Um [filtro de moeda](#tradenode-currency-filter) com um **Max** que você pode pagar evita essas tentativas.
 
+<a name="tradenode-bought-not-found"></a>
+
+### O registro diz Success, mas o item não está lá
+
+**Success** significa que o jogo confirmou o item na mochila do personagem. Depois, o Auto-stash o guarda no baú. Para encontrá-lo:
+
+1. Entre no jogo com o personagem dessa conta e abra o baú.
+2. Digite o nome do item na busca do baú e percorra todas as abas. Com **Use any tab with room**, um item que não cabe nas abas indicadas vai para outra. Um item grande, por exemplo um arco, precisa de um espaço livre do seu tamanho inteiro, então pode estar em uma aba diferente da dos itens pequenos.
+3. Olhe também na mochila, no baú da guilda, se você guarda lá, e nas abas da sua loja, se **List the bought item in my shop** estiver ligado.
+
+`4 [9, 8]` em uma linha do registro é a aba e o lugar no baú do vendedor, não no seu.
+
+Se o item não estiver em lugar nenhum, não clique em **Clear Trade Logs**. Abra a linha e envie ao suporte o número em **Case**.
+
 <a name="tradenode-log-details"></a>
 
 ### Linhas em um registro aberto
@@ -1255,7 +1269,7 @@ Enquanto a sua assinatura está ativa, vincular o Discord aqui também lhe dá a
 
 No início, estes estão desligados: **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** e **Exchange order filled**. Marque-os se quiser uma mensagem para cada um.
 
-- **Purchase summary** chega a cada 1, 3, 5, 9, 12 ou 24 horas, conforme você escolher, e somente quando algo foi tentado.
+- **Purchase summary** chega a cada 1, 3, 5, 9, 12 ou 24 horas, conforme você escolher, e somente quando algo foi tentado. Quando você muda o intervalo e salva, a contagem recomeça nesse momento: o primeiro resumo chega um intervalo completo depois e cobre só esse tempo.
 - **Billing and service problems** também avisa que um IP adicional termina em breve, que a renovação automática dele falhou ou que o período dele terminou.
 - **Message contents** define quais linhas uma mensagem de compra tem e a ordem delas. **Preview** a mostra.
 - Para silenciar uma pesquisa, abra **Edit this search** e desmarque ali a caixa de notificação.

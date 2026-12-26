@@ -362,7 +362,7 @@ Ouvrez les réglages d'une recherche pour ajuster ses [filtres de monnaie](#curr
 
 | État | Signification |
 |---|---|
-| **Surveillance** | La recherche est connectée et attend de nouvelles annonces. |
+| **Surveillance** | La recherche est connectée et attend de nouvelles annonces. Elle trouve des objets mais ne voyage pas ? Voir [ci-dessous](#trade-teleport-limit). |
 | **Liaison...** | Elle se connecte, ou elle attend l'essai suivant après une coupure. Si cela dure, voir [ci-dessous](#search-does-not-connect). |
 | Attente, avec un nombre de minutes | Avec **Extension de navigateur** : les connexions de cette heure sont épuisées, le site de trade a demandé une pause à votre compte, ou les dernières connexions ont échoué. La recherche se connecte toute seule. Survolez le statut pour voir laquelle de ces raisons est en cause et quoi faire. En attendant, n'arrêtez pas et ne relancez pas les recherches : cela consomme d'autres connexions. Voir [ci-dessous](#search-does-not-connect). <!-- since 423 --> |
 | **En pause** | Elle est connectée mais n'achète pas pour l'instant : par exemple vous êtes dans une carte (avec **Mémoire (Mode Utilisateur)**), le compte n'est pas connecté (avec Packages), vous avez appuyé sur la touche de pause, ou une limite de dépenses est atteinte. |
@@ -380,6 +380,23 @@ Ouvrez les réglages d'une recherche pour ajuster ses [filtres de monnaie](#curr
 La ligne compte aussi combien de fois la recherche a voyagé, acheté et échoué ; survolez un nombre pour voir ce qu'il signifie. Les **Journaux d'échange** donnent la raison pour chaque achat.
 
 Si POEFixer affiche **L'extension est active dans deux navigateurs. Désactivez-la dans l'un des deux.** au-dessus des recherches : les deux navigateurs se prennent la connexion l'un à l'autre, et les recherches se coupent sans arrêt. Ouvrez la page des extensions dans l'un des navigateurs et désactivez-y Trade Bridge.
+
+<a name="trade-teleport-limit"></a>
+
+### Les recherches trouvent des objets, mais il n'y a pas de téléportation
+
+Avec **Mémoire (Mode Utilisateur)** et **Intégré (tls-client)**, une recherche peut afficher **Surveillance** et trouver des objets alors que le personnage ne voyage pas. La limite du site de trade pour les requêtes de téléportation est alors presque atteinte, et POEFixer attend (**Activer la limitation de débit**). Le programme n'affiche aucun nombre pour cela. Vous ne le voyez que dans l'onglet **Journaux Système**, dans les lignes avec `the trade site's rate limit is at 90 %`.
+
+- **Ce qui compte :** chaque requête de téléportation vers un vendeur, même refusée, et les téléportations que vous demandez vous-même sur le site de trade. Trouver des objets ne compte pas dans cette limite.
+- **Combien :** le site de trade applique la limite par compte. En décembre 2026, il autorisait 15 requêtes en une minute, 75 en 10 minutes et 300 en une heure. Il peut changer ces nombres.
+- **Combien de temps POEFixer attend :** en général jusqu'à 10 minutes, et jusqu'à une heure environ quand la limite pour une heure est atteinte. Il reprend tout seul.
+- **Ce qui n'aide pas :** arrêter les recherches, ou une nouvelle adresse IP. Un redémarrage ne remet pas non plus la limite à zéro. Si l'attente dépasse une demi-heure, un seul redémarrage peut quand même aider, car POEFixer interroge alors de nouveau le site de trade. Ne redémarrez pas souvent : chaque démarrage reconnecte toutes les recherches, et les connexions ont leur propre limite.
+
+Pour atteindre la limite moins souvent :
+
+1. Désactivez **L'objet est demandé, se téléporter quand même !** dans **Échange → Paramètres → Téléportation**. Un objet que quelqu'un d'autre est déjà en train d'acheter coûte alors une requête au lieu de deux.
+2. Regardez dans les **Journaux d'échange** quelles recherches échouent le plus, et rendez-les plus précises ou désactivez-les.
+3. Restez à environ 4 essais par minute en moyenne, toutes recherches confondues.
 
 <a name="search-does-not-connect"></a>
 
@@ -695,7 +712,7 @@ Pendant que le marché attend, la page dit pourquoi et souvent quand aura lieu l
 
 Avec les deux méthodes de scan :
 
-- **Activer la limitation de débit** (activé par défaut) : POEFixer fait une pause avant que la limite de requêtes du site de trade soit atteinte. Désactivé, le site peut bloquer votre adresse pendant un moment. Avec **Extension de navigateur**, ce réglage ne ralentit rien à l'avance, mais un temps d'attente indiqué par le site de trade arrête toutes les recherches et l'achat manuel jusqu'à sa fin, quel que soit votre réglage ici. [Comment faire moins de requêtes](#live-search-and-manual-buy).
+- **Activer la limitation de débit** (activé par défaut) : POEFixer fait une pause avant que la limite de requêtes du site de trade soit atteinte. Désactivé, le site peut bloquer votre adresse pendant un moment. Avec **Extension de navigateur**, ce réglage ne ralentit rien à l'avance, mais un temps d'attente indiqué par le site de trade arrête toutes les recherches et l'achat manuel jusqu'à sa fin, quel que soit votre réglage ici. Comment faire moins de requêtes : [Achat manuel](#live-search-and-manual-buy), [Recherche en direct](#trade-teleport-limit).
 - **Retour refuge (/hideout)** (activé par défaut) : le personnage revient dans votre repaire après les achats. Désactivé, il rentre quand même quand le [rangement automatique](#auto-stash) doit faire de la place.
 
 **Achat par paquets** avec **Paquets (Snipe par paquets)** :

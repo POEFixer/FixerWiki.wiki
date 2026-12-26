@@ -1029,6 +1029,20 @@ Algo que puedes comprobar:
 
 Cuando no se pudo pagar una publicación, en POE2 la cuenta se salta durante 5 minutos las publicaciones a ese precio o más en la misma moneda. Un [filtro de moneda](#tradenode-currency-filter) con un **Max** que puedas pagar evita esos intentos.
 
+<a name="tradenode-bought-not-found"></a>
+
+### El registro dice Success, pero el objeto no está
+
+**Success** significa que el juego confirmó el objeto en la mochila del personaje. Después, Auto-stash lo guarda en el alijo. Para encontrarlo:
+
+1. Entra en el juego con el personaje de esa cuenta y abre el alijo.
+2. Escribe el nombre del objeto en la búsqueda del alijo y recorre todas las pestañas. Con **Use any tab with room**, un objeto que no cabe en tus pestañas indicadas va a otra. Un objeto grande, por ejemplo un arco, necesita un hueco libre de su tamaño completo, así que puede estar en una pestaña distinta de la de tus objetos pequeños.
+3. Mira también en la mochila, en el alijo del gremio si guardas allí, y en las pestañas de tu tienda si **List the bought item in my shop** está activado.
+
+`4 [9, 8]` en una fila del registro es la pestaña y el lugar en el alijo del vendedor, no en el tuyo.
+
+Si el objeto no está en ninguna parte, no pulses **Clear Trade Logs**. Abre la fila y envía al soporte el número que aparece en **Case**.
+
 <a name="tradenode-log-details"></a>
 
 ### Líneas de una fila abierta
@@ -1256,7 +1270,7 @@ Mientras tu suscripción está activa, vincular Discord aquí te da además auto
 
 Al principio están desactivados: **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** y **Exchange order filled**. Márcalos si quieres un mensaje por cada uno.
 
-- **Purchase summary** llega cada 1, 3, 5, 9, 12 o 24 horas, como elijas, y solo cuando se ha intentado algo.
+- **Purchase summary** llega cada 1, 3, 5, 9, 12 o 24 horas, como elijas, y solo cuando se ha intentado algo. Si cambias el intervalo y guardas, empieza de nuevo desde ese momento: el primer resumen llega un intervalo completo después y cubre solo ese tiempo.
 - **Billing and service problems** también avisa de que una IP adicional termina pronto, de que su renovación automática no salió o de que su periodo ha terminado.
 - **Message contents** define qué líneas tiene un mensaje de compra y en qué orden. **Preview** lo muestra.
 - Para silenciar una búsqueda, abre **Edit this search** y desmarca ahí la casilla de notificación.

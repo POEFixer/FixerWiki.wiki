@@ -1028,6 +1028,20 @@ Quelque chose que vous pouvez vérifier :
 
 Après qu'une annonce n'a pas pu être payée, sur POE2 le compte ignore pendant 5 minutes les annonces à ce prix ou plus dans la même monnaie. Un [filtre de monnaie](#tradenode-currency-filter) avec un **Max** que vous pouvez payer évite de tels essais.
 
+<a name="tradenode-bought-not-found"></a>
+
+### Le journal indique Success, mais l'objet est introuvable
+
+**Success** signifie que le jeu a confirmé l'objet dans le sac du personnage. Le rangement automatique le met ensuite dans le coffre. Pour le trouver :
+
+1. Connectez-vous au jeu avec le personnage de ce compte et ouvrez le coffre.
+2. Tapez le nom de l'objet dans la recherche du coffre et parcourez tous les onglets. Avec **Use any tab with room**, un objet qui ne tient pas dans vos onglets indiqués va dans un autre. Un grand objet, par exemple un arc, a besoin d'une place libre de toute sa taille : il peut donc se trouver dans un autre onglet que vos petits objets.
+3. Regardez aussi dans le sac, dans le coffre de guilde si vous y déposez vos achats, et dans les onglets de votre boutique si **List the bought item in my shop** est activé.
+
+`4 [9, 8]` dans une ligne du journal est l'onglet et la place dans le coffre du vendeur, pas dans le vôtre.
+
+Si l'objet n'est nulle part, n'appuyez pas sur **Clear Trade Logs**. Ouvrez la ligne et envoyez au support le numéro sous **Case**.
+
 <a name="tradenode-log-details"></a>
 
 ### Les lignes d'une ligne ouverte
@@ -1255,7 +1269,7 @@ Tant que votre abonnement est actif, lier Discord ici vous donne aussi tout seul
 
 Au départ, ceux-ci sont désactivés : **Purchases**, **Failed purchases**, **Search rate limited**, **Item listed in your shop**, **Exchange order placed** et **Exchange order filled**. Cochez-les si vous voulez un message pour chacun.
 
-- **Purchase summary** arrive toutes les 1, 3, 5, 9, 12 ou 24 heures, au choix, et seulement quand quelque chose a été essayé.
+- **Purchase summary** arrive toutes les 1, 3, 5, 9, 12 ou 24 heures, au choix, et seulement quand quelque chose a été essayé. Si vous changez l'intervalle et enregistrez, il recommence à partir de ce moment : le premier récapitulatif arrive un intervalle complet plus tard et ne couvre que cette période.
 - **Billing and service problems** vous dit aussi qu'une IP supplémentaire se termine bientôt, que son renouvellement automatique a échoué ou que sa période est terminée.
 - **Message contents** définit quelles lignes contient un message d'achat et leur ordre. **Preview** le montre.
 - Pour rendre une recherche muette, ouvrez **Edit this search** et décochez la case de notification à cet endroit.
